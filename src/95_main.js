@@ -1,0 +1,134 @@
+// ============================================================ INPUT
+const CAM = { yaw: 0, pitch: 0, jump: 1, dead: 0, killer: null, spec: null, d: 4 };
+const INPUT = { keys: {}, fire: false, jump: false, soft: false, nolock: false, cast: {} };
+const TOUCH = { on: IS_TOUCH, sx: 0, sy: 0, stick: null, look: new Map() };
+const playing = () => screenNow === 'play' && $('pause').classList.contains('hide') && MS;
+const locked = () => document.pointerLockElement === $('gl');
+function tryLock() { if (TOUCH.on || INPUT.nolock) return; try { const p = $('gl').requestPointerLock(); if (p && p.catch) p.catch(() => { INPUT.fail = (INPUT.fail || 0) + 1; if (INPUT.fail > 3) INPUT.nolock = true; }); } catch (e) { INPUT.nolock = true; } }
+document.addEventListener('pointerlockchange', () => { if (locked()) { INPUT.fail = 0; $('prompt').textContent = ''; return; } INPUT.fire = false; INPUT.keys = {}; if (INPUT.soft) { INPUT.soft = false; return; } if (playing()) openPause(); });
+document.addEventListener('pointerlockerror', () => { INPUT.fail = (INPUT.fail || 0) + 1; if (INPUT.fail > 3) INPUT.nolock = true; });
+const lookBy = (dx, dy, k = 1) => { const z = .0022 * save.sens * k * (camera.fov / 72); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
+addEventListener('mousemove', e => { if (!playing() || TOUCH.on || !(locked() || INPUT.nolock)) return; if (Math.abs(e.movementX) < 400) lookBy(e.movementX, e.movementY); });
+$('gl').addEventListener('mousedown', e => { audioStart(); if (!playing() || TOUCH.on) return; e.preventDefault(); if (!locked() && !INPUT.nolock) { tryLock(); if (!INPUT.fail) return; } const a = actOf('Mouse' + e.button); if (a) pressAct(a); });
+addEventListener('mouseup', e => { const a = actOf('Mouse' + e.button); if (a) releaseAct(a); if (e.button > 2 && playing()) e.preventDefault(); }); addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+addEventListener('wheel', e => { if (!playing() || !e.deltaY) return; const a = actOf(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); if (a) { pressAct(a); setTimeout(() => releaseAct(a), 60); } }, { passive: true });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; if (!MS || screenNow !== 'play') return; const a = actOf(e.code); if (a && playing()) e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape' && !locked()) { if (!$('keys').classList.contains('hide')) $('keyBack').click(); else $('pause').classList.contains('hide') ? openPause() : $('pBack').click(); return; } if (a && playing()) pressAct(a); });
+addEventListener('keyup', e => { const a = actOf(e.code); if (a) releaseAct(a); }); addEventListener('blur', () => { INPUT.keys = {}; INPUT.fire = false; show('board', false); });
+loadBinds();
+// touch: left thumb moves, right thumb looks, buttons cast
+function buildTouch() {
+  const t = $('touch'); t.querySelectorAll('.tb').forEach(b => b.remove()); const S = me.build.slots; const B = [['pri', 26, 30, 84], ['jump', 120, 18, 58], ['dodge', 34, 126, 54], ['rmb', 104, 88, 56], ['q', 172, 58, 54], ['e', 98, 156, 54], ['f', 164, 126, 54], ['r', 30, 192, 60]];
+  for (const [k, r, b, s] of B) { if (SLOTS[k] && !S[k]) continue; const el = document.createElement('div'); el.className = 'tb sl'; el.id = 'tb-' + k; Object.assign(el.style, { [save.hand === 'left' ? 'left' : 'right']: `calc(${r}px + var(${save.hand === 'left' ? '--sal' : '--sar'}))`, bottom: `calc(${b}px + var(--sab))`, width: s + 'px', height: s + 'px', borderRadius: '50%' }); el.innerHTML = k === 'jump' ? icon('leap', 'earth') + '<i></i><b></b>' : (k === 'dodge' ? icon('dash', 'arcane') : spellIcon(S[k])) + '<i></i><b></b>'; el.dataset.k = k; t.append(el); }
+}
+$('touch').addEventListener('pointerdown', e => { e.preventDefault(); audioStart(); const b = e.target.closest('.tb'); try { $('touch').setPointerCapture(e.pointerId); } catch (x) { } if (b) { const k = b.dataset.k; if (k === 'pri') INPUT.fire = true; else if (k === 'jump') INPUT.jump = true; else if (k === 'dodge') INPUT.dodge = true; else INPUT.cast[k] = T; TOUCH.look.set(e.pointerId, { x: e.clientX, y: e.clientY, k }); return; } if ((save.hand === 'left' ? innerWidth - e.clientX : e.clientX) < innerWidth * .45 && !TOUCH.stick) { TOUCH.stick = { id: e.pointerId, x: e.clientX, y: e.clientY }; const s = $('stick').style; s.left = e.clientX + 'px'; s.top = e.clientY + 'px'; s.bottom = 'auto'; } else TOUCH.look.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
+$('touch').addEventListener('pointermove', e => { const s = TOUCH.stick; if (s && s.id === e.pointerId) { let x = (e.clientX - s.x) / 52, y = (e.clientY - s.y) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } TOUCH.sx = x; TOUCH.sy = y; $('stick').firstChild.style.transform = `translate(${x * 40}px,${y * 40}px)`; return; } const o = TOUCH.look.get(e.pointerId); if (o && playing()) { lookBy(e.clientX - o.x, e.clientY - o.y, 2.6); o.x = e.clientX; o.y = e.clientY; } });
+function stickHome() { const s = $('stick').style; s.left = save.hand === 'left' ? 'calc(100% - 100px)' : '100px'; s.top = 'auto'; s.bottom = '90px'; $('stick').firstChild.style.transform = ''; }
+const tEnd = e => { if (TOUCH.stick && TOUCH.stick.id === e.pointerId) { TOUCH.stick = null; TOUCH.sx = TOUCH.sy = 0; stickHome(); } const o = TOUCH.look.get(e.pointerId); if (o && o.k === 'pri') INPUT.fire = false; TOUCH.look.delete(e.pointerId); };
+$('touch').addEventListener('pointerup', tEnd); $('touch').addEventListener('pointercancel', tEnd);
+if (TOUCH.on) document.body.classList.add('touch'); stickHome();
+addEventListener('touchstart', () => { if (!TOUCH.on) { TOUCH.on = true; document.body.classList.add('touch'); barSig = ''; if (screenNow === 'play') show('touch'); } }, { passive: true });
+
+// ============================================================ MY WIZARD
+const camDir = () => v3(Math.sin(CAM.yaw) * Math.cos(CAM.pitch), Math.sin(CAM.pitch), Math.cos(CAM.yaw) * Math.cos(CAM.pitch));
+function aim() {
+  const d = camDir(), o = camera.position.clone(), a = o.clone().addScaledVector(d, Math.max(.5, CAM.d - .3)), b = o.clone().addScaledVector(d, 90); let f = ray(a, b, .02), t = a.clone().lerp(b, f), bl = a.distanceTo(t);
+  for (const u of foes(me.team)) { if (segUnit(a, b, u, .12) >= 0) { const L = a.distanceTo(u.pos); if (L < bl) { bl = L; t = a.clone().addScaledVector(d, L); } } }
+  if (TOUCH.on) { let bs = .985; for (const u of foes(me.team)) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(), s = v.normalize().dot(d); if (s > bs && L < 45 && los(o, q)) { bs = s; const k = L / (SPELLS[me.build.slots.pri].speed || 400) * .8; t = q.addScaledVector(_a.set(u.vel.x, 0, u.vel.z), k); } } }
+  const e = v3(me.pos.x, me.pos.y + 1.35, me.pos.z), dir = t.clone().sub(e); if (dir.length() < 1.2) dir.copy(d); return { dir: dir.normalize(), t };
+}
+function stepMe(dt) {
+  if (!me || me.dead) return; const k = INPUT.keys, on = playing(); let r = 0, f = 0; if (on) { if (k.fwd) f++; if (k.back) f--; if (k.right) r++; if (k.left) r--; if (TOUCH.on) { r += TOUCH.sx; f -= TOUCH.sy; } } const L = Math.hypot(r, f); if (L > 1) { r /= L; f /= L; } const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), mx = s * f - c * r, mz = c * f + s * r;
+  me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, mx, mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
+  if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); if (tryCast(me, 'pri', a.dir, a.t) < 0) oom(); } for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z < 0) oom(); } }
+}
+function oom() { if (T < (oom.t || 0)) return; oom.t = T + 1; sfx('no'); const p = $('prompt'); p.style.color = '#8fdcff'; p.textContent = 'Not enough mana'; setTimeout(() => { if (p.textContent === 'Not enough mana') p.textContent = ''; }, 900); }
+
+// ============================================================ CAMERA
+const camP = v3(), camL = v3();
+function stepCamera(dt) {
+  let fov = save.fov; const asp = innerWidth / innerHeight; let ox = 0, fp = false, asp0 = false;
+  if (screenNow === 'play' && MS) {
+    if (stepIntro()) { for (const e of ents.values()) if (!e.dead) e.model.root.visible = true; fov = 50; asp0 = true; }
+    let u = me && !me.dead ? me : null; if (asp0) u = null; CAM.spec = null; const drop = asp0 ? 0 : introDrop(); if (!asp0 && !u && me && me.dead) { if (T - CAM.dead > 2.5 || MS.ph !== 'fight') { for (const e of ents.values()) if (!e.dead && e.team === me.team) { u = e; break; } if (!u) for (const e of ents.values()) if (!e.dead) { u = e; break; } if (u) CAM.spec = u; } }
+    if (asp0) { }
+    else if (u && fpOn(u) && !drop) { fp = true; CAM.d = 0; const d = camDir(), A = u.model.A, bob = save.shake ? Math.min(1, A.mv) * (1 - A.air) : 0; camP.set(u.pos.x, u.pos.y + (u.sy || 0) + 1.66 - Math.abs(Math.cos(A.ph)) * .03 * bob - A.land * .1, u.pos.z); camera.position.copy(camP); camera.lookAt(_b.copy(camP).add(d)); fov += clamp(me.vel.length() - 7, 0, 14) * .5; if (asp < .8) fov += 12; }
+    else if (u) { if (u !== me) { CAM.yaw += angDiff(CAM.yaw, u.yaw) * Math.min(1, dt * 3); CAM.pitch = damp(CAM.pitch, -.12, 3, dt); }
+      const d = camDir(), rx = -Math.cos(CAM.yaw), rz = Math.sin(CAM.yaw), por = asp < .8; const h = v3(u.pos.x, u.pos.y + (u.sy || 0) + 1.72, u.pos.z), so = por ? .5 : 1, s = h.clone().add(_a.set(rx * so, .12, rz * so)); const f0 = ray(h, s, .18); s.lerpVectors(h, s, Math.max(0, f0 - .05)); const D = por ? 5.400 : 5, e = s.clone().addScaledVector(d, -D); const f = ray(s, e, .2); CAM.d = f * D < CAM.d ? f * D : damp(CAM.d, f * D, 7, dt); e.copy(s).addScaledVector(d, -Math.max(.25, CAM.d - .05));
+      const k = CAM.jump ? 1 : 1 - Math.exp(-34 * dt); camP.lerp(e, k); camP.x = lerp(camP.x, e.x, .5); camP.z = lerp(camP.z, e.z, .5); camera.position.copy(camP); camera.lookAt(_b.copy(camP).add(d)); if (u.model) u.model.root.visible = CAM.d > .9; if (u === me) fov += clamp(me.vel.length() - 7, 0, 14) * .7; if (por) fov += 12;
+    } else if (CAM.killer && !CAM.killer.dead) { const k = CAM.killer; camera.position.lerp(_a.set(camera.position.x, Math.max(camera.position.y, 3.500), camera.position.z), 1 - Math.exp(-dt)); camL.lerp(_b.set(k.pos.x, k.pos.y + 1.3, k.pos.z), 1 - Math.exp(-4 * dt)); camera.lookAt(camL); camP.copy(camera.position); }
+    if (drop > 0 && u === me) { const d = camDir(), h = drop; camera.position.addScaledVector(d, -13 * h); camera.position.y += 10 * h; camera.lookAt(_b.set(lerp(camP.x + d.x * 20, me.pos.x, h), lerp(camP.y + d.y * 20, me.pos.y + 1.2, h), lerp(camP.z + d.z * 20, me.pos.z, h))); CAM.jump = 1; } else CAM.jump = 0;
+  } else { const p = PV.pos, wd = screenNow === 'ward', a = wd ? .35 : .62 + Math.sin(T * .13) * .16, por = asp < .8, D = (wd ? 3.700 : 4.300) * (por ? 1.25 : 1); const tgt = _b.set(p.x, p.y + (por ? wd ? .5 : .7 : 1.18), p.z); const to = _c.set(p.x + Math.sin(a) * D, p.y + (wd ? 1.35 : 1.15) + Math.sin(T * .2) * .1, p.z + Math.cos(a) * D); const k = CAM.menu ? 1 - Math.exp(-3 * dt) : 1; CAM.menu = true; camP.lerp(to, k); camera.position.copy(camP); camL.lerp(tgt, k); camera.lookAt(camL); fov = 48; if (!por) ox = screenNow === 'home' ? -.17 : screenNow === 'ward' || screenNow === 'lobby' ? .16 : 0; }
+  if (screenNow === 'play') CAM.menu = false;
+  FX.kick = damp(FX.kick, 0, 9, dt); FX.shake = Math.max(0, FX.shake - dt * 1.9); if (FX.shake > .001) { const q = FX.shake * FX.shake * .05; camera.rotateX((Math.sin(T * 61) + Math.sin(T * 37)) * q); camera.rotateY((Math.sin(T * 53 + 2) + Math.sin(T * 41)) * q); camera.rotateZ(Math.sin(T * 47) * q * 1.4); } camera.rotateX(FX.kick * .012);
+  if (Math.abs(camera.fov - fov) > .01 || camera.aspect !== asp || CAM.ox !== ox) { camera.fov = damp(camera.fov, fov + FX.kick * 1.5, 12, dt); camera.aspect = asp; CAM.ox = damp(CAM.ox || 0, ox, 4, dt); if (Math.abs(CAM.ox - ox) < .001) CAM.ox = ox; if (CAM.ox) camera.setViewOffset(innerWidth, innerHeight, CAM.ox * innerWidth, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld(); stepView(dt, fp); if (INTRO.on) placeCards();
+}
+// the wizard shown on menu screens
+const PV = { m: null, pos: v3(), t: 0, key: '' };
+function setPreview(cast) { const on = screenNow === 'home' || screenNow === 'ward' || screenNow === 'lobby'; if (!on) { if (PV.m) { PV.m.dispose(); PV.m = null; PV.key = ''; } return; } if (W.pv) PV.pos.copy(W.pv); else PV.pos.set(0, 1.2, W.map === 'spire' ? 2.700 : 4.300); if (PV.key !== save.skin) { PV.m && PV.m.dispose(); PV.m = makeWizard(save.skin, null); scene.add(PV.m.root); PV.key = save.skin; } PV.m.root.position.copy(PV.pos); PV.m.root.visible = true; if (cast) PV.m.cast('off'); }
+function previewFx() { if (!PV.m) return; const el = save.school, e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
+
+// ============================================================ RENDERER AND FINAL GRADE
+let composer, bloom, grade, dyn = 1;
+const GRADE = {
+  uniforms: { tDiffuse: { value: null }, uE: { value: 1 }, uAs: { value: 1 }, uHurt: { value: 0 }, uCh: { value: 0 }, uFl: { value: 0 }, uFC: { value: new THREE.Color() }, uT: { value: 0 }, uBl: { value: 0 }, uBT: { value: 0 }, uDk: { value: 0 }, uSun: { value: new THREE.Vector3() }, uSC: { value: new THREE.Color() }, uPx: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector4() }, uW: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float uE,uAs,uHurt,uCh,uFl,uT,uBl,uBT,uDk;uniform vec3 uFC;uniform vec4 uLens;uniform vec3 uSun,uSC;uniform vec2 uPx;uniform vec4 uW[3];varying vec2 vUv;
+  vec3 aces(vec3 v){mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777);mat3 b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);v=a*v;v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081);return clamp(b*v,0.,1.);}
+  vec3 px(vec2 p){vec3 c=texture2D(tDiffuse,p).rgb;return(c.r>=0.&&c.g>=0.&&c.b>=0.&&c.r<9e3&&c.g<9e3&&c.b<9e3)?c:vec3(0.);}
+  void main(){vec2 u=vUv;for(int i=0;i<3;i++){vec4 w=uW[i];if(w.w>0.){vec2 d=(vUv-w.xy)*vec2(uAs,1.);float l=length(d);float r=smoothstep(.07,0.,abs(l-w.z));u-=normalize(d+1e-5)*r*w.w*.035/vec2(uAs,1.);}}
+   if(uLens.w>0.){vec2 d=(vUv-uLens.xy)*vec2(uAs,1.);float l=length(d)/uLens.z;if(l<3.){float k=uLens.w*exp(-l*1.4);float a=k*1.5;mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a));vec2 q=m*d*(1.+k*.55/(l+.35));u+=(q-d)/vec2(uAs,1.);}}
+   vec2 c=u-.5;float r2=dot(c,c);float ch=(.0012+uCh*.007+uHurt*.004)*r2*4.;vec3 col=vec3(px(u-c*ch).r,px(u).g,px(u+c*ch).b);
+   if(uPx.x>0.){vec3 nb=(px(u+vec2(uPx.x,0.))+px(u-vec2(uPx.x,0.))+px(u+vec2(0.,uPx.y))+px(u-vec2(0.,uPx.y)))*.25;col=max(vec3(0.),col+clamp(col-nb,-.12,.12)*.55);}
+   if(uSun.z>0.){vec2 st=(uSun.xy-u)/16.;float j=fract(sin(dot(vUv,vec2(127.1,311.7))+uT)*43758.5);vec2 p=u+st*j;float w=1.,s=0.;for(int i=0;i<16;i++){vec3 q=px(p);s+=clamp(dot(q,vec3(.333))-1.05,0.,1.6)*w*step(0.,p.x)*step(p.x,1.)*step(0.,p.y)*step(p.y,1.);p+=st;w*=.94;}col+=uSC*s*.034*uSun.z;}
+   col+=uFC*uFl;col=aces(col*uE*1.25);col=pow(col,vec3(1./2.2));float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.12-uHurt*.4);col=mix(col,col*col*(3.-2.*col),.22);
+   col+=mix(vec3(-.012,.0,.022),vec3(.018,.006,-.014),smoothstep(.15,.75,l));col*=1.-r2*.62;
+   if(uDk>0.)col=mix(col,vec3(l*1.12,l*.62,l*.66)*(1.-r2*.9),uDk*.5);
+   if(uBl>0.){vec2 b=(vUv-.5)*vec2(uAs,1.);float a=atan(b.y,b.x);float q=length(b)+.035*sin(a*5.+uBT*1.7)+.03*sin(a*9.-uBT*2.3)+.02*sin(a*17.+uBT*4.);float m=smoothstep(.05,.27,q);col=mix(col,vec3(.03,.0,.006)*smoothstep(.9,.2,q),uBl*m);col+=vec3(.5,.02,.05)*uBl*smoothstep(.05,.0,abs(q-.2))*.35;}
+   float n=fract(sin(dot(vUv*vec2(917.,613.)+uT,vec2(12.98,78.23)))*43758.5);col+=(n-.5)*.018;gl_FragColor=vec4(col,1.);}` };
+function buildComposer() {
+  if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); bloom && bloom.dispose(); } const w = innerWidth, h = innerHeight; const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: QUAL[Q].msaa }); composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera));
+  if (QUAL[Q].ao) { const ao = new GTAOPass(scene, camera, w, h); ao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.500, thickness: 1, scale: 1.2, samples: 12 }); const ov = ao.overrideVisibility; ao.overrideVisibility = function () { ov.call(this); const c = this._visibilityCache; for (const o of [...(FPV.on ? [me.model.root, FPV.m.root] : []), PT.mesh, seaMesh, skyMesh, ...live.map(l => l.o), ...shots.filter(s => s.tr).map(s => s.tr.o)]) { c.set(o, o.visible); o.visible = false; } }; composer.addPass(ao); }
+  bloom = null; if (QUAL[Q].bloom) { bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .42, .62, 1.05); { const m = bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); if(!(texel.r>=0.&&texel.g>=0.&&texel.b>=0.&&texel.r<9e3&&texel.g<9e3&&texel.b<9e3))texel=vec4(0.);'); if (!m.fragmentShader.includes('9e3')) console.warn('glow guard missing'); m.needsUpdate = true; } composer.addPass(bloom); } grade = new ShaderPass(GRADE); composer.addPass(grade); resize();
+}
+function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * dyn; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
+addEventListener('resize', resize);
+function setQuality(q) { if (q === Q) return; Q = q; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
+const perf = { t: 0, n: 0, bad: 0 };
+function autoScale(dt) { if (save.q !== 'auto' || document.hidden) return; perf.t += dt; perf.n++; if (perf.t < 1.5) return; const f = perf.n / perf.t; perf.t = perf.n = 0; if (f < 42 && dyn > .55) { dyn = Math.max(.55, dyn * .85); resize(); } else if (f > 57 && dyn < 1) { perf.bad++; if (perf.bad > 6) { perf.bad = 0; dyn = Math.min(1, dyn * 1.08); resize(); } } else if (f < 26 && Q > 0 && dyn <= .56 && screenNow !== 'play') setQuality(Q - 1); }
+const _v2 = new THREE.Vector2(), camDirV = v => v.set(0, 0, -1).transformDirection(camera.matrixWorld);
+function drawFrame(dt) {
+  const u = grade.uniforms; FX.hurt = Math.max(0, FX.hurt - dt * 1.500); FX.chroma = Math.max(0, FX.chroma - dt * 2.500); FX.flashA = Math.max(0, FX.flashA - dt * .7); u.uE.value = FX.exposure; u.uAs.value = innerWidth / innerHeight; u.uHurt.value = FX.hurt; u.uCh.value = FX.chroma; u.uFl.value = FX.flashA; u.uFC.value.copy(FX.flashC); u.uT.value = T % 7; if (Q > 0) { wp.copy(W.sunDir).multiplyScalar(300).add(camera.position).project(camera); const f = camDirV(_n).dot(W.sunDir); u.uSun.value.set(wp.x * .5 + .5, wp.y * .5 + .5, f > 0 ? clamp(f * 1.600, 0, 1) * (1 - FX.dark * .8) : 0); u.uSC.value.copy(sun.color); const d = renderer.getDrawingBufferSize(_v2); u.uPx.value.set(1 / d.x, 1 / d.y); } else { u.uSun.value.z = 0; u.uPx.value.x = 0; } FX.blind = damp(FX.blind || 0, screenNow === 'play' && me && !me.dead && has(me, 'blind') ? 1 : 0, 9, dt); u.uBl.value = FX.blind < .01 ? 0 : FX.blind; u.uBT.value = T; u.uDk.value = FX.dark < .01 ? 0 : FX.dark; const ln = FX.lens; if (ln && ln.u > T) { wp.copy(ln.p).project(camera); const d = camera.position.distanceTo(ln.p); u.uLens.value.set(wp.x * .5 + .5, wp.y * .5 + .5, ln.r / d, wp.z < 1 && d > 1 ? ln.k : 0); } else u.uLens.value.w = 0;
+  for (let i = FX.waves.length - 1; i >= 0; i--) { FX.waves[i].t += dt / FX.waves[i].d; if (FX.waves[i].t >= 1) FX.waves.splice(i, 1); } for (let i = 0; i < 3; i++) { const w = FX.waves[i], v = u.uW.value[i]; if (!w) { v.w = 0; continue; } wp.copy(w.p).project(camera); if (wp.z > 1) { v.w = 0; continue; } const d = camera.position.distanceTo(w.p); v.set(wp.x * .5 + .5, wp.y * .5 + .5, w.t * 5 * w.s / Math.max(3, d), (1 - w.t) * Math.min(1.500, w.s)); }
+  composer.render(dt);
+}
+
+// ============================================================ LOOP
+function tick(dt) {
+  T += dt; if (MS) {
+    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; netSet('m', c); }
+    if (isHost()) { const s = MS.n; hostTick(dt); if (s !== MS.n) enterPhase(); if (screenNow === 'lobby' && T > (tick.l || 0)) { tick.l = T + .5; const j = JSON.stringify(MS.ps); if (j !== tick.j) { tick.j = j; drawLobby(); } } if (MS.ph !== 'shop') for (const e of ents.values()) if (e.bot && !e.dead) botStep(e, dt); }
+    if (!introPhase()) INTRO.key = '';
+    stepMe(dt); stepUnits(dt); stepShots(dt); stepZones(dt); stepModes(dt); publish(); if (MS.ph === 'count') { const n = Math.ceil(phLeft); if (n !== tick.c) { tick.c = n; if (n <= 3 && n > 0) { ui.banner(String(n), 'Get ready', .9); sfx('tick'); } } } if (screenNow === 'shop') setT('shopS', 'Next round in ' + mmss(phLeft));
+  } netFlush(dt);
+  if (PV.m) PV.m.update(dt, _a.set(0, 0, 0), screenNow === 'ward' ? .35 + Math.sin(T * .5) * .9 : .25, 0, true, {});
+}
+let lastT = 0, netLast = performance.now();
+function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); step(dt); }
+function step(dt) { tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt); if (screenNow === 'play') { drawHud(dt); if (!TOUCH.on && playing() && !locked() && !INPUT.nolock && !$('prompt').textContent) { $('prompt').style.color = ''; $('prompt').textContent = 'Click to take aim'; } } drawFrame(dt); }
+addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
+// keep the match in step while this tab is in the background
+setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }
+  if (NET.mode !== 'solo' && MS && n - netLast > 200) { let g = Math.min(1, (n - netLast) / 1000); netLast = n; while (g > 0) { tick(Math.min(.05, g)); g -= .05; } } }, 100);
+
+async function boot() {
+  const say = async (p, m) => { $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('loadmsg').textContent = 'This browser cannot draw 3D graphics (WebGL is off or unsupported). Try a current Chrome, Edge, Firefox or Safari.'; return; }
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
+  $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
+  await say(15, 'Quarrying stone and weaving robes'); makeTextures(renderer); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
+  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); warm(); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
+}
+// draw one of everything once so nothing hitches the first time it is cast
+function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); renderer.compile(scene, camera); drawFrame(.016); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
+window.__ley = { INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H };
+boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
