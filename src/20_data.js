@@ -13,6 +13,7 @@ const EL = {
   water: { c: '#25c4c0', c2: '#dcfffa', dk: '#0b4a5c' },
   void: { c: '#ff2a48', c2: '#ffb3a8', dk: '#22040c' },
   holy: { c: '#ffe08a', c2: '#fffdf2', dk: '#8f6a1e' },
+  time: { c: '#35cfae', c2: '#ffd9a0', dk: '#1e4a48' },
   blade: { c: '#7fb0ff', c2: '#ffffff', dk: '#39465e' },
   arcane: { c: '#ff8fd0', c2: '#fff0fa', dk: '#8a2f68' }
 };
@@ -29,7 +30,8 @@ const SCHOOLS = {
   water: { name: 'Tidecaller', blurb: 'Rolling waves that carry enemies off ledges, and tentacles that guard whatever ground you choose.', start: ['tidebolt', 'tidalwave', 'krakenguard'] },
   void: { name: 'Voidbound', blurb: 'Borrows the power of the Watcher Below. Blinds enemies, corrupts the stone and tears the arena into a new shape.', start: ['blackbolt', 'blindingdark', 'veil'] },
   holy: { name: 'Lightbringer', blurb: 'Shields and heals the whole team, calls judgement from the sky, and raises a tower of light that burns anyone who comes near it.', start: ['sunspear', 'judgement', 'aegis'] },
-  blade: { name: 'Spellblade', blurb: 'A sword in a room full of staffs. Cuts up close, throws slashes at range, parries spells back at whoever cast them, and jumps three times. Tougher and faster than the rest.', start: ['bladecombo', 'moonslash', 'parry'], hp: 25, spd: 1.08, jumps: 1 }
+  blade: { name: 'Spellblade', blurb: 'A sword in a room full of staffs. Cuts up close, throws slashes at range, parries spells back at whoever cast them, and jumps three times. Tougher and faster than the rest.', start: ['bladecombo', 'moonslash', 'parry'], hp: 25, spd: 1.08, jumps: 1 },
+  time: { name: 'Chronomancer', blurb: 'Stops spells in mid-air, steps back three seconds when it goes wrong, and calls a second self to fight alongside.', start: ['secondhand', 'hourglass', 'frozenhour'] }
 };
 
 // cat: pri | off | def | util | ult      kind: how the spell behaves in the simulation
@@ -173,7 +175,7 @@ Object.assign(GLYPH, {
   tide: 'M2 20h20C20 9 12 3 5 7c5 0 7 4 4 7-3 2-6 3-7 6z', whirl: 'M12 12c2-2 4 1 2 3-3 3-8 0-7-5 1-6 9-7 13-2M12 12c-2 2-5 1-5-2M20 8c3 6-1 13-8 13-6 0-10-4-10-9', kraken: 'M12 22c0-6-8-5-8-12 0-4 5-4 5-1 0 2-2 2-2 1M12 22c0-7 2-8 2-13 0-5 6-6 7-2 0 2-3 3-3 1M12 22c0-5 5-5 7-9', eye: 'M1 12c5-8 17-8 22 0-5 8-17 8-22 0zM12 8a4 4 0 1 0 .1 0zM12 9v6', blindeye: 'M1 12c5-8 17-8 22 0-5 8-17 8-22 0zM3 21L21 3M12 8a4 4 0 1 0 .1 0z', maw: 'M2 8c5-5 15-5 20 0l-3 5-3-4-4 5-4-5-3 4zM3 16l3 4 3-4 3 5 3-5 3 4 3-4', pillars: 'M3 21v-7l2-3 2 3v7M9 21V7l3-5 3 5v14M17 21V12l2-3 2 3v9M1 22h22', rift: 'M12 1l-3 7 4 3-3 5 3 7M5 7c-3 3-3 7 0 10M19 7c3 3 3 7 0 10'
 });
 const ICON = { sunspear: 'lance', judgement: 'pillar', consecrate: 'hallow', aegis: 'shield', cleanse: 'sunray', ascend: 'wings', dawntower: 'tower', graviton: 'orbit', stasis: 'stasis', crush: 'weight', repulse: 'repulse', orbit: 'shield', weightless: 'feather', singularity: 'hole', tidebolt: 'drop', tidalwave: 'tide', whirlpool: 'whirl', krakenguard: 'kraken', tidalshell: 'shield', riptide: 'dash', tsunami: 'tide', blackbolt: 'eye', blindingdark: 'blindeye', maw: 'maw', veil: 'shield', bastion: 'pillars', gate: 'rift', unmaking: 'eye', fireball: 'flame', flamewave: 'wave', scorched: 'ground', cindercloak: 'shield', phoenix: 'dash', meteor: 'meteor', iceshard: 'shard', frostnova: 'nova', lance: 'lance', icewall: 'wall', glide: 'dash', blizzard: 'storm', soulbolt: 'skull', raisedead: 'bones', drain: 'beam', boneshield: 'shield', shadowstep: 'shadow', choir: 'skull', boulder: 'rock', quake: 'spikes', landslide: 'rock', stonewall: 'wall', stoneskin: 'shield', leap: 'leap', worldbreaker: 'spikes', spark: 'bolt', chainlightning: 'chain', gale: 'wind', staticfield: 'shield', thunderstep: 'blink', tempest: 'storm', thornvolley: 'leaf', entangle: 'root', spores: 'spore', healingbloom: 'heart', barkskin: 'shield', stag: 'dash', treant: 'tree', blink: 'blink', haste: 'boot', ward: 'dome', mend: 'heart' };
-const SCH_ICON = { fire: 'flame', ice: 'shard', necro: 'skull', earth: 'rock', storm: 'bolt', nature: 'leaf', gravity: 'orbit', water: 'tide', void: 'eye', holy: 'sunray', blade: 'sword' };
+const SCH_ICON = { fire: 'flame', ice: 'shard', necro: 'skull', earth: 'rock', storm: 'bolt', nature: 'leaf', gravity: 'orbit', water: 'tide', void: 'eye', holy: 'sunray', blade: 'sword', time: 'hourglass' };
 let gradN = 0;
 function icon(gl, el, ult) {
   const e = EL[el] || EL.arcane, id = 'g' + (gradN++);

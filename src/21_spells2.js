@@ -115,6 +115,24 @@ Object.assign(SPELLS, {
   heavenfall: { name: 'Heavenfall', el: 'blade', cat: 'ult', kind: 'meteor', cd: 40, mana: 45, dmg: 112, r: 6.8, delay: 1.3, kb: 15, st: ['stun', .9, 1], price: 900, d: 'A sword the size of a tower drops out of the sky.' },
   punch: { name: 'Punch', el: 'arcane', cat: 'innate', kind: 'punch', cd: .6, mana: 0, dmg: 10, range: 2.3, kb: 4, price: 0, d: 'A quick left hook.' }
 });
+// ---- time
+Object.assign(SPELLS, {
+  secondhand: { name: 'Second Hand', el: 'time', cat: 'pri', kind: 'bolt', cd: .42, mana: 4, dmg: 16, speed: 50, r: .22, look: 'hand', third: ['slow', 1.6, .55], d: 'A fast dart shaped like a clock hand. Every third hit on the same enemy slows them.' },
+  echobolt: { name: 'Echo Bolt', el: 'time', cat: 'pri', kind: 'bolt', cd: .85, mana: 7, dmg: 20, speed: 38, r: .3, look: 'hand', echo: 1, price: 200, d: 'Fires, then fires again from the same spot a second later, whether you are still there or not.' },
+  pendulum: { name: 'Pendulum', el: 'time', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 19, speed: 40, r: .42, boom: .5, pierce: 1, look: 'gear', price: 200, d: 'A brass cog that swings out, cuts through everyone and swings back.' },
+  age: { name: 'Age', el: 'time', cat: 'off', kind: 'bolt', cd: 8, mana: 20, dmg: 8, speed: 30, r: .4, home: 3, look: 'glass', st: ['age', 4.6, 2], price: 300, d: 'A curse that starts gently and hurts more with every tick until it runs out.' },
+  delayedblow: { name: 'Delayed Blow', el: 'time', cat: 'off', kind: 'bolt', cd: 10, mana: 24, dmg: 14, speed: 40, r: .4, look: 'gear', st: ['mark', 3, .4], price: 300, d: 'Marks an enemy for three seconds, then deals 40% of everything they took in that time once more.' },
+  hourglass: { name: 'Hourglass', el: 'time', cat: 'off', kind: 'zone', cd: 10, mana: 24, dmg: 12, r: 4.6, dur: 5.5, delay: .3, st: ['slow', .7, .5], slowShots: 1, price: 0, d: 'Falling sand slows enemies to half speed, and their spells to a crawl.' },
+  chime: { name: 'Midnight Chime', el: 'time', cat: 'off', kind: 'ring', cd: 9, mana: 24, dmg: 32, r: 11, st: ['slow', 2, .5], price: 300, d: 'The twelfth bell rolls out along the floor and slows whoever it passes. Enemies can jump it.' },
+  gears: { name: 'Loose Gears', el: 'time', cat: 'off', kind: 'orbit', cd: 13, mana: 26, dmg: 16, n: 4, rad: 2.6, dur: 8, look: 'gear', block: 1, price: 350, d: 'Four cogs circle you, grinding whoever comes close and stopping spells.' },
+  frozenhour: { name: 'Frozen Hour', el: 'time', cat: 'def', kind: 'field', cd: 15, mana: 28, r: 4.6, dur: 3, price: 0, d: 'A dome where nobody can be hurt. Spells that enter hang in the air and fly on when it ends. Everyone inside moves at half speed.' },
+  rewind: { name: 'Rewind', el: 'time', cat: 'def', kind: 'rewind', cd: 16, mana: 24, heal: 90, price: 350, d: 'Go back to where you stood three seconds ago, with the health you had then.' },
+  borrowed: { name: 'Borrowed Time', el: 'time', cat: 'def', kind: 'borrow', cd: 14, mana: 20, dur: 3, price: 300, d: 'For three seconds, damage waits. Afterwards you pay back three quarters of it slowly, with time to heal.' },
+  skip: { name: 'Skip', el: 'time', cat: 'util', kind: 'blink', cd: 6, mana: 14, dist: 8, price: 300, d: 'Miss out half a second and arrive where you were going. Passes through people, not walls.' },
+  fastforward: { name: 'Fast Forward', el: 'time', cat: 'util', kind: 'forward', cd: 15, mana: 20, dur: 4, val: 1.35, skip: 2.5, ally: 9, price: 300, d: 'You and nearby allies run faster and take 2.5 seconds off every recharge.' },
+  stopworld: { name: 'Stop the World', el: 'time', cat: 'ult', kind: 'stopworld', cd: 42, mana: 45, dmg: 10, r: 11, dur: 2, price: 900, d: 'Every enemy near you, and every spell of theirs, stops for two seconds. Stopped enemies take less than half damage.' },
+  paradox: { name: 'Paradox', el: 'time', cat: 'ult', kind: 'paradox', cd: 38, mana: 45, dur: 5, hp: 130, price: 900, d: 'A second you steps out and fights on its own for five seconds, using every spell you carry except ultimates.' }
+});
 const SPELL_IDS = Object.keys(SPELLS);
 SPELL_IDS.forEach((id, i) => { SPELLS[id].id = id; SPELLS[id].i = i; });
 Object.assign(GLYPH, {
@@ -140,3 +158,7 @@ Object.assign(GLYPH, {
   sword: 'M21 2l-1 5L9 18l-3-3L17 4zM4 13l7 7M7 17l-4 4M2 20l2 2', swords: 'M3 2l12 13-2 2L2 5zM21 2L9 15l2 2L22 5zM3 16l5 5M21 16l-5 5M5 19l-3 3M19 19l3 3', slash: 'M3 20C15 20 21 13 21 3c-4 8-9 13-18 17zM8 22c8-1 13-5 15-11', cross: 'M2 21C10 17 17 10 21 2 19 11 12 19 2 21zM22 21C14 17 7 10 3 2c2 9 9 17 19 19z', flurry: 'M2 7C8 7 14 5 21 1M2 13c7 0 13-2 20-7M3 19c7 0 13-2 20-7M9 23c5-1 9-2 13-5', parry: 'M4 21L18 7l3-5-5 3L2 19zM3 6l6 6M13 16l6 6M2 9l3-4 4-2', fist: 'M5 10V7a2 2 0 0 1 4 0V5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v2a2 2 0 0 1 3 1v6c0 4-3 7-7 7s-8-2-8-6zM5 12h8M9 7v4M13 6v5M17 8v4', skysword: 'M12 23l-3-6V4h6v13zM6 5h12M12 4V0M3 20l3 2M21 20l-3 2'
 });
 Object.assign(ICON, { bladecombo: 'sword', crescent: 'slash', flurry: 'flurry', moonslash: 'slash', crossslash: 'cross', earthsplit: 'spikes', whirlwind: 'whirl', bladehalo: 'swords', parry: 'parry', runeguard: 'shield', clearcut: 'ring', dashcut: 'dash', starfall: 'leap', thousandcuts: 'swords', heavenfall: 'skysword', punch: 'fist' });
+Object.assign(GLYPH, {
+  hourglass: 'M5 2h14M5 22h14M7 2c0 6 4 7 5 10-1 3-5 4-5 10M17 2c0 6-4 7-5 10 1 3 5 4 5 10M9 19l3-3 3 3', rewind: 'M3 4v6h6M3.500 10A9 9 0 1 1 3 14M12 7v5l3 3', gear: 'M12 8a4 4 0 1 0 .1 0zM12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3', echo: 'M2 12h11M9 7l5 5-5 5M16 5c3 4 3 10 0 14M20 3c4 6 4 12 0 18', forward: 'M3 5l8 7-8 7zM12 5l8 7-8 7zM22 5v14', pausedome: 'M2 20a10 12 0 0 1 20 0zM10 11v6M14 11v6', twin: 'M8 3a3 3 0 1 0 .1 0zM3 21c0-8 2-11 5-11s5 3 5 11M16 3a3 3 0 1 1-.1 6M15 10c4-1 6 3 6 11', pausebig: 'M12 2a10 10 0 1 0 .1 0zM9 8v8M15 8v8', hand: 'M4 20L17 7M20 4l-7 2 5 5zM4 20a2 2 0 1 0 .1 0', bell: 'M5 17c2-2 2-5 2-8a5 5 0 0 1 10 0c0 3 0 6 2 8zM10 20a2 2 0 0 0 4 0M2 8c0-2 1-4 2-5M22 8c0-2-1-4-2-5'
+});
+Object.assign(ICON, { secondhand: 'hand', echobolt: 'echo', pendulum: 'gear', age: 'hourglass', delayedblow: 'clock', hourglass: 'hourglass', chime: 'bell', gears: 'gear', frozenhour: 'pausedome', rewind: 'rewind', borrowed: 'clock', skip: 'forward', fastforward: 'forward', stopworld: 'pausebig', paradox: 'twin' });

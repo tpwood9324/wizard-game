@@ -1,5 +1,5 @@
 // ============================================================ ARENAS
-const W = { pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], cor: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
+const W = { rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], cor: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
 const STEP = .55, PH = 1.8, PR = .45;
 
 // ---- colliders. t 0 = turned box, 1 = cylinder, 2 = ring
@@ -13,13 +13,13 @@ function inside(c, x, z, pad) {
 // pits torn in the floor, and patches of corrupted stone; both open, hold, then close
 const openK = h => clamp((T - h.t0) / h.in, 0, 1) * clamp((h.u - T) / .7, 0, 1);
 const inHole = (x, z) => { for (const h of W.holes) if (T > h.t0 && Math.hypot(x - h.x, z - h.z) < h.r * openK(h) - .1) return true; return false; };
-const allCols = f => { for (const c of W.cols) f(c); for (const c of W.temp) f(c); };
+const allCols = f => { for (const c of W.cols) f(c); for (const c of W.rot) f(c); for (const c of W.temp) f(c); };
 // the still colliders, sorted into 4 m squares, so a lookup touches a handful instead of hundreds
 function indexCols() {
   const G = W.sq = new Map(), pad = 1.3; for (const c of W.cols) { const ex = c.t === 0 ? Math.abs(c.c) * c.hx + Math.abs(c.s) * c.hz : c.r, ez = c.t === 0 ? Math.abs(c.s) * c.hx + Math.abs(c.c) * c.hz : c.r; for (let i = Math.floor((c.x - ex - pad) / 4); i <= Math.floor((c.x + ex + pad) / 4); i++) for (let j = Math.floor((c.z - ez - pad) / 4); j <= Math.floor((c.z + ez + pad) / 4); j++) { const k = i * 1000 + j; let L = G.get(k); if (!L) G.set(k, L = []); L.push(c); } }
 }
 const NONE = [], colsAt = (x, z) => W.sq ? W.sq.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)) || NONE : W.cols;
-const nearCols = (x, z, f) => { for (const c of colsAt(x, z)) f(c); for (const c of W.temp) f(c); };
+const nearCols = (x, z, f) => { for (const c of colsAt(x, z)) f(c); for (const c of W.rot) f(c); for (const c of W.temp) f(c); };
 function groundAt(x, z, top, pad = .25) { let g = -99; const f = c => { if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
 function pushOut(p, R, y0, y1) {
   let hit = false;
@@ -63,7 +63,7 @@ const MAPS = {
 function buildMap(id) {
   if (W.lastMap === id) return; W.lastMap = W.map = id; const M = MAPS[id];
   if (W.root) { scene.remove(W.root); W.root.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); if (o.material && o.material.dispose && !o.material.keep) o.material.dispose(); }); }
-  W.root = new THREE.Group(); scene.add(W.root); W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.spawns = [[], []]; W.flames = []; W.anim = [];
+  W.root = new THREE.Group(); scene.add(W.root); W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
   WEATHER.uSnow.value = M.snow; WEATHER.uMossC.value.set(M.moss); WEATHER.uWet.value = M.snow ? .5 : 1;
   WEATHER.uAS.value = (M.ext || 40) * 2;
   const geo = { hedge: [], stone: [], block: [], rock: [], marble: [], metal: [], wood: [] };
@@ -156,7 +156,7 @@ function buildMap(id) {
 
   const mats = { stone: weathered(pbr('flag', M.stone)), block: weathered(pbr('block', M.block)), rock: weathered(pbr('rock', M.rock), .9), marble: weathered(pbr('marble', M.marble), .55), metal: pbr('metal', '#b98a4a', { envMapIntensity: 1.3 }), wood: pbr('wood', '#fff'), hedge: pbr('cloth', '#22401a') };
   for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(o); geo[k].length = 0; }
-  indexCols(); bakeContact(); buildSky(M); buildDressing(M); buildNav();
+  indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); W.rot = moving;   // the graph covers the floor; what turns on it is walked around
 }
 
 // soft shading where walls, columns and steps meet the floor, painted once per arena from above
@@ -211,7 +211,7 @@ function buildDressing(M) {
   const n = QUAL[Q].grass, R = seeded(77), bl = new THREE.PlaneGeometry(.09, .42, 1, 3); bl.translate(0, .2, 0); { const p = bl.attributes.position; for (let i = 0; i < p.count; i++) { const k = p.getY(i) / .42; p.setX(i, p.getX(i) * (1 - k * .85)); p.setZ(i, k * k * .12); } }
   const gm = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8, color: M.snow ? '#9fb8c4' : '#9aa845' }); gm.onBeforeCompile = s => { s.uniforms.wt = WIND; s.uniforms.uHole = WEATHER.uHole; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;uniform vec3 uHole[10];').replace('#include <begin_vertex>', '#include <begin_vertex>\n{float k=position.y/.42;vec3 o=instanceMatrix[3].xyz;for(int i=0;i<10;i++)if(length(o.xz-uHole[i].xy)<uHole[i].z)transformed*=0.;transformed.x+=k*k*.12*sin(wt*2.+o.x*.6+o.z*.4);}'); };
   const gr = new THREE.InstancedMesh(bl, gm, n), c = new THREE.Color(), e = new THREE.Euler(); let i = 0, tries = 0;
-  while (i < n && tries++ < (M.big ? 9000 : 4000)) { const a = R() * 6.283, r = 10 + Math.sqrt(R()) * (M.big ? W.fallR - 12 : 24), cx = Math.cos(a) * r, cz = Math.sin(a) * r; let near = R() < .12; for (const k of W.cols) if (k.y0 >= 0 && k.y0 < .1 && inside(k, cx, cz, .8)) near = true; if (!near) continue; const m = 8 + Math.floor(R() * 26); for (let k = 0; k < m && i < n; k++) { const x = cx + (R() - .5) * 1.5, z = cz + (R() - .5) * 1.5; if (Math.hypot(x, z) > W.fallR - .6 || groundAt(x, z, 9, .02) > .05 || groundAt(x, z, 9, .02) < -1) continue; const s = .5 + R() * .9; e.set((R() - .5) * .5, R() * 6.283, (R() - .5) * .5); gr.setMatrixAt(i, _m.compose(_a.set(x, -.02, z), _q.setFromEuler(e), _s.set(s, s, s))); gr.setColorAt(i, c.setHSL(M.snow ? .55 : .17 + R() * .07, M.snow ? .12 : .4, .4 + R() * .3)); i++; } }
+  while (i < n && tries++ < (M.big ? 9000 : 4000)) { const a = R() * 6.283, r = 10 + Math.sqrt(R()) * (M.big ? W.fallR - 12 : 24), cx = Math.cos(a) * r, cz = Math.sin(a) * r; let near = R() < .12; for (const k of W.cols) if (k.y0 >= 0 && k.y0 < .1 && inside(k, cx, cz, .8)) near = true; if (!near) continue; const m = 8 + Math.floor(R() * 26); for (let k = 0; k < m && i < n; k++) { const x = cx + (R() - .5) * 1.5, z = cz + (R() - .5) * 1.5; if (Math.hypot(x, z) > W.fallR - .6 || (W.rotors.length && rotorUnder({ x, y: 0, z })) || groundAt(x, z, 9, .02) > .05 || groundAt(x, z, 9, .02) < -1) continue; const s = .5 + R() * .9; e.set((R() - .5) * .5, R() * 6.283, (R() - .5) * .5); gr.setMatrixAt(i, _m.compose(_a.set(x, -.02, z), _q.setFromEuler(e), _s.set(s, s, s))); gr.setColorAt(i, c.setHSL(M.snow ? .55 : .17 + R() * .07, M.snow ? .12 : .4, .4 + R() * .3)); i++; } }
   gr.count = i; gr.receiveShadow = true; W.root.add(gr);
   // health flasks and the surge shard
   for (const p of W.packs) {
@@ -222,6 +222,7 @@ function buildDressing(M) {
   }
 }
 function stepWorld(dt) {
+  stepRotors(dt);
   W.holes = W.holes.filter(h => h.u > T); W.cor = W.cor.filter(h => h.u > T); WEATHER.uCT.value = T % 1000;
   WEATHER.uHole.value.forEach((v, i) => { const h = W.holes[i]; h && T > h.t0 ? v.set(h.x, h.z, h.r * openK(h)) : v.set(0, 0, 0); });
   WEATHER.uCor.value.forEach((v, i) => { const h = W.cor[W.cor.length - 1 - i]; h ? v.set(h.x, h.z, h.r * Math.sqrt(clamp((T - h.t0) / h.in, 0, 1)), clamp((h.u - T) / 2, 0, 1)) : v.set(0, 0, 0, 0); });
@@ -244,15 +245,16 @@ function buildNav() {
   for (let i = -lim; i <= lim; i++) for (let j = -lim; j <= lim; j++) {
     const x = i * st, z = j * st, tops = new Set(); if (Math.hypot(x, z) > W.fallR) continue;
     const near = colsAt(x, z); for (const c of near) if (inside(c, x, z, .02)) tops.add(+c.y1.toFixed(2)); const L = [];
-    for (const y of tops) { let ok = true; for (const c of near) if (c.y0 < y + PH && c.y1 > y + .05 && inside(c, x, z, -.2)) { ok = false; break; } if (ok && [[.8, 0], [-.8, 0], [0, .8], [0, -.8]].some(([a, b]) => groundAt(x + a, z + b, y + STEP, .02) < -2)) ok = false; if (ok && free(x, y, z)) { const n = { i: N.length, x, y, z, e: [] }; N.push(n); L.push(n); } } if (L.length) grid.set(i + ',' + j, L);
+    for (const y of tops) { let ok = true; for (const c of near) if (c.y0 < y + PH && c.y1 > y + .05 && inside(c, x, z, -.2)) { ok = false; break; } if (ok && [[.8, 0], [-.8, 0], [0, .8], [0, -.8]].some(([a, b]) => groundAt(x + a, z + b, y + STEP, .02) < W.low)) ok = false; if (ok && free(x, y, z)) { const n = { i: N.length, x, y, z, e: [] }; N.push(n); L.push(n); } } if (L.length) grid.set(i + ',' + j, L);
   }
-  const walk = (a, b, D) => { let y = a.y; const k = Math.ceil(D / .3); for (let s = 1; s <= k; s++) { const t = s / k, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t), g = groundAt(x, z, y + STEP, .1); if (g < -2 || !free(x, Math.max(g, y - 4), z)) return false; y = g; } return Math.abs(y - b.y) < .3; };
-  const link = (a, b, D) => { const dy = b.y - a.y; if (dy > 1.75 || dy < -5) return; if (walk(a, b, D)) a.e.push([b.i, D + Math.max(0, -dy) * .3, false]); else if (dy > .3 && free((a.x + b.x) / 2, b.y - .1, (a.z + b.z) / 2)) a.e.push([b.i, D + 1.5, true]); };
+  const walk = (a, b, D) => { let y = a.y; const k = Math.ceil(D / .3); for (let s = 1; s <= k; s++) { const t = s / k, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t), g = groundAt(x, z, y + STEP, .1); if (g < W.low || !free(x, Math.max(g, y - 4), z)) return false; y = g; } return Math.abs(y - b.y) < .3; };
+  const link = (a, b, D) => { const dy = b.y - a.y; if (dy > 1.75 || dy < -W.drop) return; if (walk(a, b, D)) a.e.push([b.i, D + Math.max(0, -dy) * .3, false]); else if (dy > .3 && free((a.x + b.x) / 2, b.y - .1, (a.z + b.z) / 2)) a.e.push([b.i, D + 1.5, true]); };
   for (const [k, L] of grid) { const [i, j] = k.split(',').map(Number); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (a || b) { const M = grid.get((i + a) + ',' + (j + b)); if (M) for (const p of L) for (const q of M) link(p, q, Math.hypot(a, b) * st); } }
   W.grid = grid; W.st = st;
+  if (W.shaft) { const S = W.shaft, p = N.filter(n => n.y < S.pit + .2).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]; if (p) for (const n of N) if (Math.abs(n.y - S.y) < .1 && Math.hypot(n.x, n.z) < S.ri + 2.600) p.e.push([n.i, 9, true, true]); }   // the pad
 }
 function nearNode(p) { let b = null, bd = 1e9; const i = Math.round(p.x / W.st), j = Math.round(p.z / W.st); for (let r = 1; r < 4 && !b; r++) for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) { const L = W.grid.get((i + a) + ',' + (j + c)); if (L) for (const n of L) { const d = Math.hypot(n.x - p.x, n.z - p.z) + Math.abs(n.y - p.y) * 2.5; if (d < bd && n.e.length) { bd = d; b = n; } } } return b; }
-function path(from, to) {
+function path(from, to, pads) {
   const a = nearNode(from), b = nearNode(to); if (!a || !b) return null; const g = new Map([[a.i, 0]]), par = new Map(), open = [[0, a.i]], done = new Set(); let it = 0;
-  while (open.length && it++ < 9000) { let k = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[k][0]) k = i; const [, c] = open.splice(k, 1)[0]; if (c === b.i) { const out = []; let x = c; while (x !== undefined) { out.push(W.nodes[x]); x = par.get(x); } return out.reverse(); } if (done.has(c)) continue; done.add(c); for (const [n, w] of W.nodes[c].e) { const q = g.get(c) + w; if (q < (g.get(n) ?? 1e9)) { g.set(n, q); par.set(n, c); const m = W.nodes[n]; open.push([q + Math.hypot(m.x - b.x, m.z - b.z) + Math.abs(m.y - b.y), n]); } } } return null;
+  while (open.length && it++ < 9000) { let k = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[k][0]) k = i; const [, c] = open.splice(k, 1)[0]; if (c === b.i) { const out = []; let x = c; while (x !== undefined) { out.push(W.nodes[x]); x = par.get(x); } return out.reverse(); } if (done.has(c)) continue; done.add(c); for (const [n, w, , pad] of W.nodes[c].e) { if (pad && !pads) continue; const q = g.get(c) + w; if (q < (g.get(n) ?? 1e9)) { g.set(n, q); par.set(n, c); const m = W.nodes[n]; open.push([q + Math.hypot(m.x - b.x, m.z - b.z) + Math.abs(m.y - b.y), n]); } } } return null;
 }

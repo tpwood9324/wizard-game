@@ -188,7 +188,8 @@ function towerBeams(m) {
 const UNIT = {
   skel: { make: makeSkeleton, el: 'necro', hp: 62, spd: 6.300, reach: 1.600, cd: 1.1, wind: .24, kb: 2.500, up: 1, ahead: 2.600 },
   treant: { make: makeTreant, el: 'nature', hp: 340, spd: 4.600, reach: 1.600, cd: 1.600, wind: .42, kb: 12, up: 5, ahead: 2.600 },
-  tower: { make: makeTower, el: 'holy', hp: 420, cd: .4, ahead: 4, area: 12, fixed: 1 }
+  tower: { make: makeTower, el: 'holy', hp: 420, cd: .4, ahead: 4, area: 12, fixed: 1 },
+  echo: { make: (col, by) => makeEcho(col, by), el: 'time', hp: 130 }
 };
 const UNIT_IDS = Object.keys(UNIT);
 
