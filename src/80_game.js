@@ -322,9 +322,10 @@ EV.dodge = d => { const e = ents.get(d[0]); if (!e) return; e.dashFx = { u: T + 
 // ============================================================ PER-FRAME UPDATE of every unit
 function stepUnits(dt) {
   for (const e of ents.values()) {
-    if (e.dead) continue; const hv = e.vel; if (!e.local) follow(e, dt); const reg = 14 * (1 + .2 * (e.build.pas.cla || 0)); if (e.local) e.mana = Math.min(100, e.mana + reg * dt);
+    if (e.dead) { e.model.root.visible = false; continue; } const hv = e.vel; if (!e.local) follow(e, dt); const reg = 14 * (1 + .2 * (e.build.pas.cla || 0)); if (e.local) e.mana = Math.min(100, e.mana + reg * dt);
     if (e.shieldU && (T > e.shieldU || e.shield <= 0)) { e.shieldU = 0; e.shield = 0; if (e.shieldCtx) { boomAt(e, e.shieldCtx); e.shieldCtx = null; } else bubble(v3(e.pos.x, e.pos.y + 1, e.pos.z), 1.6, '#ffffff', .25); }
-    e.sy = damp(e.sy || 0, 0, 14, dt); const m = e.model; const iv = introSpot(e); if (iv) m.root.position.copy(iv.p); else m.root.position.set(e.pos.x, e.pos.y + e.sy, e.pos.z); if (e !== me) { const hd = has(e, 'hidden') && me && me.team !== e.team; if (hd !== e.wasHid) { e.wasHid = hd; m.root.visible = !hd; } } const sh = e.shieldU > T; m.shield.visible = sh; if (sh) { m.shield.material.uniforms.a.value = (e === me ? .5 : 1) * (.35 + .65 * clamp(e.shield / (e.shieldMax || 1), 0, 1)); if (e.shieldSp && e.shieldSp.id === 'boneshield' && Math.random() < dt * 40) { const a = T * 5 + pick([0, 2.1, 4.2]); P(e.pos.x + Math.cos(a) * 1.1, e.pos.y + 1 + Math.sin(T * 3 + a) * .4, e.pos.z + Math.sin(a) * 1.1, -Math.sin(a) * 4, 0, Math.cos(a) * 4, .3, .2, .18, 12, [.8, .75, .6], 1, { add: 0, spin: 8 }); } }
+    e.sy = damp(e.sy || 0, 0, 14, dt); const m = e.model; const iv = introSpot(e); if (iv) m.root.position.copy(iv.p); else m.root.position.set(e.pos.x, e.pos.y + e.sy, e.pos.z); if (e !== me) m.root.visible = !(has(e, 'hidden') && me && me.team !== e.team);   // decided afresh every frame, so a body the camera hid for a moment always comes back
+    const sh = e.shieldU > T; m.shield.visible = sh; if (sh) { m.shield.material.uniforms.a.value = (e === me ? .5 : 1) * (.35 + .65 * clamp(e.shield / (e.shieldMax || 1), 0, 1)); if (e.shieldSp && e.shieldSp.id === 'boneshield' && Math.random() < dt * 40) { const a = T * 5 + pick([0, 2.1, 4.2]); P(e.pos.x + Math.cos(a) * 1.1, e.pos.y + 1 + Math.sin(T * 3 + a) * .4, e.pos.z + Math.sin(a) * 1.1, -Math.sin(a) * 4, 0, Math.cos(a) * 4, .3, .2, .18, 12, [.8, .75, .6], 1, { add: 0, spin: 8 }); } }
     m.update(dt, hv, iv ? iv.yaw : e.yaw, iv ? 0 : e.pitch, iv ? true : e.g, { freeze: has(e, 'freeze'), slow: has(e, 'slow'), poison: has(e, 'poison'), hidden: has(e, 'hidden') });
     const p = e.pos; if (e.dashFx && e.dashFx.u > T) { const el = e.dashFx.el, c = e.dashFx.team ? colLin(TEAMS[e.team].col) : EL[el].l; for (let i = 0; i < 3; i++) { P(p.x + rnd(-.3, .3), p.y + rnd(.2, 1.7), p.z + rnd(-.3, .3), hv.x * .15, .3, hv.z * .15, rnd(.25, .5), .6, .08, 0, c, .4, { hdr: 1.500 }); if (!e.dashFx.team) fxTrail(el, _p.set(p.x, p.y + rnd(.2, 1.6), p.z), hv, 2); } if (!e.dashFx.team && T > (e.dfT || 0)) { e.dfT = T + .06; decal(p, 1, el, 6); } }
     if (m.root.visible) { m.tip(_p); const q = m.glowC; P(_p.x, _p.y, _p.z, 0, 0, 0, .05, (.34 + m.A.cast * .5) * (seeFp(e) ? .55 : 1), .3, 0, [q.r, q.g, q.b], .3, { hdr: 1.300 }); const st = Math.floor(m.A.ph / Math.PI); if (st !== e.stp) { e.stp = st; if (e.g && Math.hypot(hv.x, hv.z) > 4 && !has(e, 'hidden')) { const sn = MAPS[W.map].snow; burst(_n.set(p.x, p.y + .08, p.z), sn ? 5 : 3, { spd: [.3, 1.100], flat: .4, up: .5, life: [.4, .8], s0: .14, s1: .5, tile: 2, c: sn ? [.75, .84, .95] : [.5, .4, .32], a: .26, add: 0, drag: 2 }); if (e === me) sfx('land', null, .16, 1.700); } } }
@@ -362,7 +363,7 @@ function hostNew(solo) {
   MS = { ph: 'lobby', rd: 0, win: [0, 0], pool: [0, 0], sc: [0, 0], ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: pick(mapsFor(save.mode in MODES ? save.mode : 'tdm')), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, rounds: 3 }, ps: [], n: 0 }; H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
 }
 const mapsFor = k => Object.keys(MAPS).filter(m => (MAPS[m].made || 'tdm') === k);
-const myCard = () => [save.name || 'Wizard', save.school, save.skin, -1, me ? maxHpOf(me.build) : BASE_HP, readyFlag ? 1 : 0];
+const myCard = () => [save.name || 'Wizard', save.school, save.skin, -1, me ? maxHpOf(me.build) : BASE_HP, readyFlag && MS ? MS.n + 1 : 0];   // ready is tied to the phase it was pressed in, so a lobby 'ready' never counts in the shop
 let readyFlag = false;
 const cleanCard = m => [String(m[0] || 'Wizard').slice(0, 14), Object.hasOwn(SCHOOLS, m[1]) ? m[1] : 'fire', String(m[2] || '').slice(0, 12).replace(/[^0-9a-z]/g, ''), m[3], clamp(+m[4] || BASE_HP, BASE_HP, BASE_HP + 80), m[5]];
 const teamCount = (t, bots = true) => MS.ps.filter(r => r[2] === t && (bots || !r[5])).length;
@@ -375,13 +376,15 @@ function hostPeers() { // react to what guests publish about themselves
   let ch = false; for (const p of NET.peers.values()) {
     const m = p.d.m; if (!Array.isArray(m)) continue; let r = MS.ps.find(q => q[10] === p.id); const c = cleanCard(m);
     if (!r) { if (teamCount(0, false) + teamCount(1, false) >= 8) continue; r = addPlayer(p.id, m); ch = true; if (MS.ph !== 'lobby') { syncRoster(); const e = ents.get(r[0]); e.dead = true; if (MS.ph === 'fight' || MS.ph === 'count') e.respawn = T + 2; bcast('gold', [r[0], 500 + 550 * MS.rd, 'late']); } }
-    if (r[1] !== c[0]) { r[1] = c[0]; ch = true; } if (MS.ph === 'lobby') { if (r[3] !== c[1] || r[4] !== c[2]) { r[3] = c[1]; r[4] = c[2]; ch = true; } if ((m[3] === 0 || m[3] === 1) && r[2] !== m[3] && p.tw !== m[3] && teamCount(m[3], false) < MS.cfg.size) { r[2] = m[3]; ch = true; } p.tw = m[3]; } const e = ents.get(r[0]); if (e) { e.wantHp = c[4]; e.ready = !!c[5]; }
+    if (r[1] !== c[0]) { r[1] = c[0]; ch = true; } if (MS.ph === 'lobby') { if (r[3] !== c[1] || r[4] !== c[2]) { r[3] = c[1]; r[4] = c[2]; ch = true; } if ((m[3] === 0 || m[3] === 1) && r[2] !== m[3] && p.tw !== m[3] && teamCount(m[3], false) < MS.cfg.size) { r[2] = m[3]; ch = true; } p.tw = m[3]; const ok = c[5] === MS.n + 1 ? 1 : 0; if ((r[12] || 0) !== ok) { r[12] = ok; ch = true; if (ok) sfx('ui'); } } const e = ents.get(r[0]); if (e) { e.wantHp = c[4]; e.ready = c[5] === MS.n + 1; }
   } if (ch) fillBots();
 }
 NET.onLeave = id => { if (!MS) return; if (isHost()) { const i = MS.ps.findIndex(r => r[10] === id); if (i >= 0) { ui.banner('', MS.ps[i][1] + ' left', 2); MS.ps.splice(i, 1); fillBots(); if (MS.ph === 'fight') for (const e of ents.values()) if (e.bot && e.dead && !e.respawn && e.hp === BASE_HP) e.respawn = T + 1; } } else if (!hostPeer()) lostHost(); };
 NET.onLost = () => lostHost();
 function setPhase(ph, dur) { MS.ph = ph; phLeft = dur; MS.n++; pushRoster(); }
-function hostStart() { MS.rd = 0; MS.win = [0, 0]; for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], 500, 'start']); }
+// the players the host is still waiting for. Computer wizards and the host are always ready
+const notReady = () => MS.ps.filter(r => !r[5] && r[10] !== NET.id && !r[12]);
+function hostStart() { if (notReady().length) return; for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = [0, 0]; for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], 500, 'start']); }
 function clearField() { for (const m of [...minions.values()]) { m.model.dispose(); minions.delete(m.id); } zones.length = 0; domes.length = 0; guards.length = 0; curtains.length = 0; W.temp.length = 0; W.holes = W.holes.filter(h => h.u > 1e8); W.cor.length = 0; clearModes(); FX.darkU = 0; FX.lens = null; for (const s of shots.splice(0)) { scene.remove(s.m); s.tr && s.tr.end(); } for (const L of live) L.dead = true; }
 function hostTick(dt) {
   phLeft -= dt; hostPeers(); if (H.stats && T > (H.statT || 0)) { H.stats = 0; H.statT = T + 1; pushRoster(); } const E = [...ents.values()];
@@ -395,7 +398,7 @@ function hostTick(dt) {
     if (w >= 0) { MS.win[w]++; MS.last = w; for (const e of E) bcast('gold', [e.id, e.team === w ? 550 : 450, 'round']); setPhase(MS.win[w] >= MS.cfg.rounds ? 'over' : 'rend', 5.5); }
   } else if (MS.ph === 'rend' && phLeft <= 0) { setPhase('shop', 35); }
 }
-function backToLobby() { MS.ph = 'lobby'; MS.n++; MS.win = [0, 0]; readyFlag = false; fillBots(); }
+function backToLobby() { MS.ph = 'lobby'; MS.n++; MS.win = [0, 0]; readyFlag = false; for (const r of MS.ps) r[12] = 0; fillBots(); }
 
 // ============================================================ BUYING
 const priceOf = (e, id) => { const r = e.build.own[id]; return r ? (r < 3 ? RANK_PRICE[r] : 0) : SPELLS[id].price; };

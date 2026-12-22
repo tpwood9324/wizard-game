@@ -53,13 +53,16 @@ function drawBoard() {
 // ---- lobby
 function drawLobby() {
   if (!MS) return; const host = isHost(), solo = NET.mode === 'solo'; setT('lobT', solo ? 'Practice match' : 'Match lobby'); show('codeWrap', !solo); setT('codeShow', NET.code);
+  const hostId = host ? NET.id : (hostPeer() || {}).id;
   $('schools').innerHTML = Object.keys(SCHOOLS).map(k => `<button class="sch ${save.school === k ? 'on' : ''}" data-s="${k}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`).join('');
   $('schoolInfo').textContent = SCHOOLS[save.school].blurb + ' Starts with ' + SCHOOLS[save.school].start.map(s => SPELLS[s].name).join(', ') + '.';
-  [0, 1].forEach(t => { $(t ? 'tB' : 'tA').innerHTML = MS.ps.filter(r => r[2] === t).map(r => `<div class="pl">${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : r[5] ? ' <span class="dim">bot</span>' : ''}</span></div>`).join('') || '<div class="dim">Waiting for a wizard</div>'; });
+  [0, 1].forEach(t => { $(t ? 'tB' : 'tA').innerHTML = MS.ps.filter(r => r[2] === t).map(r => `<div class="pl">${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : r[5] ? ' <span class="dim">bot</span>' : ''}</span>${solo || r[5] ? '' : r[10] === hostId ? '<em>Host</em>' : (r[10] === NET.id ? readyFlag : r[12]) ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`).join('') || '<div class="dim">Waiting for a wizard</div>'; });
   const C = MS.cfg, sel = (id, n, o, v) => `<label>${n}<select id="c-${id}" ${host ? '' : 'disabled'}>${o.map(([a, b]) => `<option value="${a}" ${String(a) === String(v) ? 'selected' : ''}>${b}</option>`).join('')}</select></label>`;
   const M = modeOf(), here = mapsFor(C.mode), other = Object.keys(MAPS).filter(k => !here.includes(k)); $('modeRow').innerHTML = Object.keys(MODES).map(k => `<button data-m="${k}" class="${C.mode === k ? 'on' : ''}" ${host ? '' : 'disabled'}>${MODES[k].name}</button>`).join(''); $('modeInfo').textContent = M.d;
   $('cfg').innerHTML = sel('map', 'Arena', [...here, ...other].map(k => [k, MAPS[k].name + (here.includes(k) ? '' : ' (' + ({ tdm: 'deathmatch', ctf: 'flag', kc: 'tags' })[MAPS[k].made || 'tdm'] + ')')]), C.map) + sel('size', 'Team size', [1, 2, 3, 4].map(n => [n, n + ' v ' + n]), C.size) + sel('diff', 'Computer wizards', [...DIFF.map((d, i) => [i, d.n]), ...(solo ? [] : [[-1, 'None']])], C.diff) + sel(M.key, M.goal, M.opts.map(n => [n, n]), C[M.key]) + sel('rounds', 'Rounds to win', [1, 2, 3, 4].map(n => [n, n]), C.rounds);
-  const st = $('lStart'), ok = teamCount(0) && teamCount(1); st.disabled = !host || !ok; st.textContent = host ? (ok ? 'Start match' : 'Both teams need a wizard') : 'Waiting for the host';
+  const st = $('lStart'), ok = teamCount(0) && teamCount(1); const wait = notReady();
+  st.disabled = host && (!ok || wait.length > 0); st.classList.toggle('go', host || !readyFlag);
+  st.textContent = host ? (!ok ? 'Both teams need a wizard' : wait.length > 1 ? `Waiting for ${wait.length} players to ready up` : wait.length ? `Waiting for ${wait[0][1]} to ready up` : 'Start match') : readyFlag ? 'Ready. Waiting for the host' : 'Ready up';
 }
 
 // ---- wardrobe
@@ -83,7 +86,7 @@ $('bReady').onclick = () => { readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 // ---- phase changes, on every machine
 function enterPhase() {
   const key = MS.ph + MS.n; if (key === mySeen) return; const prev = mySeen; mySeen = key; const w = MS.last;
-  if (MS.ph === 'lobby') { clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('over', false); setScreen('lobby'); drawLobby(); setPreview(); }
+  if (MS.ph === 'lobby') { readyFlag = false; clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('over', false); setScreen('lobby'); drawLobby(); setPreview(); }
   if (MS.ph === 'shop') { if (MS.rd === 0 && me && !isHost()) { me.build = newBuild(me.school); me.gold = 0; } readyFlag = false; setPreview(); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('pause', false); setScreen('shop'); drawShop(); $('cards').scrollTop = 0; }
   if (MS.ph === 'count') { letGo(); clearField(); setupModes(); setPreview(); barSig = ''; setScreen('play'); tryLock(); $('feed').textContent = ''; if (MS.rd === 1) { if (!isHost()) phLeft = INTRO.len + INTRO.tail; } else { ui.banner('Round ' + MS.rd, modeOf().how(goalN()), 2.800); sfx('horn', null, .8); } }
   if (MS.ph === 'fight') { if (isMode('ctf') && !FLAGS[0].g) setupModes(); if (screenNow !== 'play') { setScreen('play'); setPreview(); } ui.banner('Fight', '', 1.2); sfx('horn', null, 1, 1.5); }
@@ -109,7 +112,7 @@ $('schools').addEventListener('click', e => { const b = e.target.closest('button
 $('bSwap').onclick = () => { const r = MS.ps.find(q => q[10] === NET.id); if (!r) return; const t = 1 - r[2]; if (teamCount(t, false) >= MS.cfg.size) return; wishTeam = t; if (isHost()) { r[2] = t; fillBots(); drawLobby(); } sfx('ui'); };
 $('cfg').addEventListener('change', e => { if (!isHost()) return; const k = e.target.id.slice(2), v = e.target.value; MS.cfg[k] = k === 'map' ? v : +v; if (k === 'map') buildMap(v); fillBots(); drawLobby(); setPreview(); });
 $('modeRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !isHost() || b.dataset.m === MS.cfg.mode) return; MS.cfg.mode = save.mode = b.dataset.m; persist(); sfx('ui'); const L = mapsFor(MS.cfg.mode); if (!L.includes(MS.cfg.map)) { MS.cfg.map = pick(L); buildMap(MS.cfg.map); } fillBots(); drawLobby(); setPreview(); });
-$('lStart').onclick = () => { audioStart(); hostStart(); enterPhase(); }; $('lLeave').onclick = () => leave(); $('oLeave').onclick = () => leave(); $('oAgain').onclick = () => { if (isHost()) { backToLobby(); enterPhase(); } };
+$('lStart').onclick = () => { audioStart(); if (!isHost()) { readyFlag = !readyFlag; sfx('ui'); drawLobby(); return; } hostStart(); enterPhase(); }; $('lLeave').onclick = () => leave(); $('oLeave').onclick = () => leave(); $('oAgain').onclick = () => { if (isHost()) { backToLobby(); enterPhase(); } };
 $('bCopy').onclick = () => { try { navigator.clipboard.writeText(NET.code).then(() => { $('bCopy').textContent = 'Copied'; setTimeout(() => $('bCopy').textContent = 'Copy', 1200); }, () => { }); } catch (e) { } };
 function openPause(inGame = true) { $('sSens').value = save.sens; $('sVol').value = save.vol; $('sMus').value = save.mus; $('sFov').value = save.fov; $('sQ').value = save.q; $('sView').value = save.fp ? '1' : '0'; drawReticles(); $('sInv').checked = save.inv; $('sFull').checked = document.fullscreenElement ? true : save.full && !inGame; $('sShake').checked = save.shake; show('pLeave', inGame); $('pBack').textContent = inGame ? 'Resume' : 'Done'; show('pause'); }
 $('pBack').onclick = () => { if (document.activeElement) document.activeElement.blur(); show('pause', false); audioStart(); if (screenNow === 'play') tryLock(); }; $('pLeave').onclick = () => leave(); $('gear').onclick = () => { INPUT.keys = {}; openPause(); };

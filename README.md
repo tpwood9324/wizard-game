@@ -8,7 +8,8 @@ A 3D multiplayer wizard arena game that runs in the browser. Pick a school of ma
 
 1. One player enters a name and hosts a match. The lobby shows a four-letter code.
 2. Everyone else opens the same page, enters that code and joins.
-3. The host picks the mode and arena, then starts the match.
+3. Everyone picks a school and presses **Ready up**.
+4. The host picks the mode and arena, then starts the match once everyone is ready.
 
 The host's browser runs the match, so the host needs to keep the page open. Everyone needs the same version of the game. If a friend can't join, have them reload the page first.
 
