@@ -174,6 +174,7 @@ function decalTex(k) {
     if (k === 'water') { blot('#0c2f38', 46, 78, 30); }
     if (k === 'holy') { blot('#ffe9b0', 34, 74, 26); cracks('#fff6d8', 12, 4); }
     if (k === 'void') { blot('#050104', 70, 78, 32); cracks('#8a0f22', 11, 4); }
+    if (k === 'blade') { blot('#1a1e28', 14, 50, 20); g.strokeStyle = '#eef4ff'; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = R() * 6.283, x = (R() - .5) * 90, y = (R() - .5) * 90, L = 40 + R() * 50; g.lineWidth = 1 + R() * 3; g.beginPath(); g.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); } }
     if (k === 'arcane') { blot('#2a0f24', 30, 60, 26); }
   });
 }
@@ -230,6 +231,7 @@ function fxTrail(el, p, v, big = 1) {
   else if (el === 'water') { P(x, y, z, v.x * .1 + rnd(-.7, .7), rnd(-.4, .8), v.z * .1 + rnd(-.7, .7), rnd(.3, .6), .16 * big, .05, 14, [.12, .62, .66], .75, { add: .25, grav: 7 }); if (Math.random() < .45) P(x, y, z, rnd(-.3, .3), .2, rnd(-.3, .3), .5, .16 * big, .42 * big, 2, [.6, .9, .92], .22, { add: .2 }); }
   else if (el === 'holy') { P(x, y, z, rnd(-.6, .6), rnd(-.4, .8), rnd(-.6, .6), rnd(.3, .6), .08 * big, .02, 14, e.l2, 1, { hdr: 3 }); if (Math.random() < .5) P(x, y, z, 0, 0, 0, .25, .3 * big, .06, 9, e.l, .8, { hdr: 2, spin: 2 }); }
   else if (el === 'void') { P(x, y, z, rnd(-.3, .3), rnd(0, .6), rnd(-.3, .3), rnd(.4, .8), .3 * big, .7 * big, 2, [.012, .002, .006], .8, { add: 0 }); if (Math.random() < .6) P(x, y, z, rnd(-.5, .5), rnd(-.2, .7), rnd(-.5, .5), rnd(.3, .6), .2 * big, .04, 11, e.l, .9, { hdr: 2.2, spin: 2 }); }
+  else if (el === 'blade') { P(x, y, z, rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), rnd(.12, .3), .04 * big, .01, 1, e.l2, 1, { hdr: 3, str: .2 }); if (Math.random() < .3) P(x, y, z, 0, 0, 0, .2, .18 * big, .02, 9, e.l, .7, { hdr: 2 }); }
   else { P(x, y, z, rnd(-.5, .5), rnd(-.5, .5), rnd(-.5, .5), .4, .16 * big, .02, 9, e.l, .9, { hdr: 2 }); }
 }
 function fxImpact(el, p, s = 1, big = false) {
@@ -244,6 +246,7 @@ function fxImpact(el, p, s = 1, big = false) {
   if (el === 'water') { burst(p, 26 * s, { spd: [2, 7 * s], life: [.4, .9], s0: .16 * s, s1: .05, tile: 14, c: [.12, .6, .66], c2: [.55, .92, .95], a: .8, add: .25, grav: 13, up: 2.500 }); burst(p, 9 * s, { spd: [.6, 3 * s], life: [.5, 1.1], s0: .4 * s, s1: 1.4 * s, tile: 2, c: [.55, .85, .88], a: .3, add: .2, drag: 2.500, up: .6 }); }
   if (el === 'holy') { burst(p, 22 * s, { spd: [2, 7 * s], life: [.4, 1], s0: .12 * s, s1: .02, tile: 14, c: e.l, c2: e.l2, hdr: 3, drag: 2.500, up: 2 }); burst(p, 5 * s, { spd: [.4, 2], life: [.3, .6], s0: .5 * s, s1: .1, tile: 9, c: e.l2, hdr: 2.500, spin: 2 }); burst(p, 14 * s, { spd: [5, 13 * s], life: [.2, .45], s0: .05, s1: .01, tile: 1, c: e.l2, c2: e.l, hdr: 4.500, str: .14, drag: 3 }); }
   if (el === 'void') { burst(p, 14 * s, { spd: [.6, 3.500 * s], life: [.7, 1.500], s0: .5 * s, s1: 1.600 * s, tile: 2, c: [.012, .002, .006], a: .85, add: 0, drag: 2.200 }); burst(p, 12 * s, { spd: [1, 5 * s], life: [.4, .9], s0: .5 * s, s1: .05, tile: 11, c: e.l, hdr: 2, drag: 3, spin: 2 }); burst(p, 10 * s, { spd: [3, 8 * s], life: [.3, .6], s0: .05, s1: .01, tile: 1, c: e.l, hdr: 4, str: .15, drag: 2 }); }
+  if (el === 'blade') { burst(p, 20 * s, { spd: [5, 15 * s], life: [.15, .4], s0: .055, s1: .01, tile: 1, c: e.l2, c2: [1, .8, .45], hdr: 5, str: .15, drag: 3, grav: 7 }); burst(p, 1, { spd: [0, .3], life: [.12, .2], s0: .6 * s, s1: .1, tile: 9, c: e.l, hdr: 1.500, spin: 3 }); }
   if (el === 'arcane') { burst(p, 16 * s, { spd: [2, 6 * s], life: [.3, .8], s0: .2 * s, s1: .02, tile: 9, c: e.l, c2: e.l2, hdr: 2.500, drag: 3, spin: 4 }); }
   if (big) { bubble(p, 3.2 * s, e.c, .35); shock(p, 4.500 * s, e.c, .55); wave(p, .5 * s, .45); shakeAt(p, .5 * s, 30); }
 }

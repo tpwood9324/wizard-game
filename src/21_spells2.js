@@ -96,6 +96,25 @@ Object.assign(SPELLS, {
   blessing: { name: 'Blessing of Wings', el: 'holy', cat: 'util', kind: 'haste', cd: 14, mana: 18, dur: 4.5, val: 1.35, ally: 11, price: 300, d: 'You and every ally nearby run faster.' },
   heavenswrath: { name: 'Wrath of Heaven', el: 'holy', cat: 'ult', kind: 'rain', cd: 40, mana: 46, dmg: 46, n: 15, r: 9.5, splash: 2.9, dur: 4.5, price: 900, d: 'Fifteen pillars of judgement, one after another.' }
 });
+// ---- the Spellblade, and the punch every other school carries
+Object.assign(SPELLS, {
+  bladecombo: { name: 'Blade Combo', el: 'blade', cat: 'pri', kind: 'swing', cd: .44, mana: 2, dmg: 25, range: 3.7, ang: 1.15, kb: 2.5, d: 'Hold for three cuts in a row. The third comes straight down and hits half again as hard.' },
+  crescent: { name: 'Crescent Cut', el: 'blade', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 19, speed: 40, r: .7, look: 'slash', roll: [.2, -.5, .6, -.15], price: 200, d: 'Every swing throws a small blade of light. Weaker than steel, but it reaches.' },
+  flurry: { name: 'Flurry', el: 'blade', cat: 'pri', kind: 'swing', cd: .2, mana: 2.2, dmg: 11, range: 3.2, ang: .85, kb: .6, fast: 1, price: 200, d: 'Hold for a blur of short cuts. Nobody walks out of it unmarked.' },
+  moonslash: { name: 'Moon Slash', el: 'blade', cat: 'off', kind: 'bolt', cd: 5.5, mana: 18, dmg: 40, speed: 32, r: 1.3, look: 'slash', roll: [.12], pierce: 1, kb: 6, price: 0, d: 'Throw a wide crescent of light that passes through everyone in its way.' },
+  crossslash: { name: 'Cross Slash', el: 'blade', cat: 'off', kind: 'bolt', cd: 8, mana: 24, dmg: 27, speed: 44, r: 1, count: 2, spread: 0, look: 'slash', roll: [.79, -.79], pierce: 1, kb: 4, price: 300, d: 'Two slashes thrown as one. Both can land.' },
+  earthsplit: { name: 'Earthsplitter', el: 'blade', cat: 'off', kind: 'fissure', cd: 9, mana: 26, dmg: 46, len: 19, w: 1.7, launch: 5, price: 300, d: 'Bring the sword down and send the cut running along the floor.' },
+  whirlwind: { name: 'Whirlwind', el: 'blade', cat: 'off', kind: 'aura', cd: 11, mana: 26, dmg: 46, dps: 1, r: 3.6, dur: 2.6, spin: 1, haste: 1.2, price: 350, d: 'Spin with the blade out and keep moving. Everything beside you gets cut.' },
+  bladehalo: { name: 'Blade Halo', el: 'blade', cat: 'off', kind: 'orbit', cd: 13, mana: 28, dmg: 18, n: 5, rad: 2.7, dur: 8, look: 'sword', block: 1, price: 350, d: 'Five swords circle you. They cut whoever comes close and knock spells out of the air.' },
+  parry: { name: 'Parry', el: 'blade', cat: 'def', kind: 'parry', cd: 3.2, mana: 8, dur: .6, price: 0, d: 'For a heartbeat, turn aside everything from the front. Spells fly back at their caster, close attackers stagger, and your next strike hits half again as hard. Ultimates cannot be parried.' },
+  runeguard: { name: 'Runed Guard', el: 'blade', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 62, dur: 5, reflect: .35, price: 300, d: 'Runes along the blade soak up damage and answer a third of it.' },
+  clearcut: { name: 'Clearing Cut', el: 'blade', cat: 'def', kind: 'repulse', cd: 12, mana: 22, dmg: 24, r: 6, kb: 15, price: 300, d: 'One full turn of the sword. Throws everyone back and returns their shots.' },
+  dashcut: { name: 'Dash Cut', el: 'blade', cat: 'util', kind: 'dash', cd: 6.5, mana: 14, dmg: 30, spd: 33, time: .32, kb: 5, price: 300, d: 'Be on the other side of them before they notice the cut.' },
+  starfall: { name: 'Falling Strike', el: 'blade', cat: 'util', kind: 'leap', cd: 9, mana: 20, dmg: 40, r: 4.4, kb: 9, price: 300, d: 'Leap high and come down sword first.' },
+  thousandcuts: { name: 'Thousand Cuts', el: 'blade', cat: 'ult', kind: 'cuts', cd: 40, mana: 45, dmg: 13.5, r: 6.5, n: 18, dur: 2.1, st: ['slow', .6, .55], price: 900, d: 'Pick a spot. The air there fills with the sword.' },
+  heavenfall: { name: 'Heavenfall', el: 'blade', cat: 'ult', kind: 'meteor', cd: 40, mana: 45, dmg: 112, r: 6.8, delay: 1.3, kb: 15, st: ['stun', .9, 1], price: 900, d: 'A sword the size of a tower drops out of the sky.' },
+  punch: { name: 'Punch', el: 'arcane', cat: 'innate', kind: 'punch', cd: .6, mana: 0, dmg: 10, range: 2.3, kb: 4, price: 0, d: 'A quick left hook.' }
+});
 const SPELL_IDS = Object.keys(SPELLS);
 SPELL_IDS.forEach((id, i) => { SPELLS[id].id = id; SPELLS[id].i = i; });
 Object.assign(GLYPH, {
@@ -115,4 +134,9 @@ Object.assign(ICON, {
   gaze: 'beam', crawlingeye: 'bounce', tendrils: 'root', darkstar: 'orbs', realitytear: 'ray', hunger: 'fang', slither: 'dash', shades: 'ghost',
   blessedhammer: 'hammer', smite: 'bolt', truthring: 'ring', sunbeam: 'ray', blindinglight: 'nova', faithwall: 'curtain', blessing: 'boot', heavenswrath: 'rain'
 });
-ICON.quake = 'spikes'; ICON.worldbreaker = 'nova'; ICON.landslide = 'dots'; ICON.choir = 'rain'; ICON.overgrowth = 'pillars'; ICON.tsunami = 'nova'; ICON.unmaking = 'hole'; ICON.krakenguard = 'kraken'; ICON.goliath = 'giant';
+ICON.quake = 'spikes'; ICON.worldbreaker = 'nova'; ICON.landslide = 'dots'; ICON.choir = 'rain'; ICON.overgrowth = 'pillars'; ICON.tsunami = 'nova'; ICON.unmaking = 'hole'; ICON.krakenguard = 'kraken'; ICON.dawntower = 'tower';
+Object.assign(GLYPH, {
+  tower: 'M8 23l1-13h6l1 13M7 10l2-4h6l2 4M6 23h12M12 6V3M12 1v.1M4 5L2 3M20 5l2-2M3 10H1M21 10h2M12 14v5',
+  sword: 'M21 2l-1 5L9 18l-3-3L17 4zM4 13l7 7M7 17l-4 4M2 20l2 2', swords: 'M3 2l12 13-2 2L2 5zM21 2L9 15l2 2L22 5zM3 16l5 5M21 16l-5 5M5 19l-3 3M19 19l3 3', slash: 'M3 20C15 20 21 13 21 3c-4 8-9 13-18 17zM8 22c8-1 13-5 15-11', cross: 'M2 21C10 17 17 10 21 2 19 11 12 19 2 21zM22 21C14 17 7 10 3 2c2 9 9 17 19 19z', flurry: 'M2 7C8 7 14 5 21 1M2 13c7 0 13-2 20-7M3 19c7 0 13-2 20-7M9 23c5-1 9-2 13-5', parry: 'M4 21L18 7l3-5-5 3L2 19zM3 6l6 6M13 16l6 6M2 9l3-4 4-2', fist: 'M5 10V7a2 2 0 0 1 4 0V5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v2a2 2 0 0 1 3 1v6c0 4-3 7-7 7s-8-2-8-6zM5 12h8M9 7v4M13 6v5M17 8v4', skysword: 'M12 23l-3-6V4h6v13zM6 5h12M12 4V0M3 20l3 2M21 20l-3 2'
+});
+Object.assign(ICON, { bladecombo: 'sword', crescent: 'slash', flurry: 'flurry', moonslash: 'slash', crossslash: 'cross', earthsplit: 'spikes', whirlwind: 'whirl', bladehalo: 'swords', parry: 'parry', runeguard: 'shield', clearcut: 'ring', dashcut: 'dash', starfall: 'leap', thousandcuts: 'swords', heavenfall: 'skysword', punch: 'fist' });

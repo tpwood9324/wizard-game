@@ -13,6 +13,7 @@ const EL = {
   water: { c: '#25c4c0', c2: '#dcfffa', dk: '#0b4a5c' },
   void: { c: '#ff2a48', c2: '#ffb3a8', dk: '#22040c' },
   holy: { c: '#ffe08a', c2: '#fffdf2', dk: '#8f6a1e' },
+  blade: { c: '#7fb0ff', c2: '#ffffff', dk: '#39465e' },
   arcane: { c: '#ff8fd0', c2: '#fff0fa', dk: '#8a2f68' }
 };
 for (const k in EL) { EL[k].l = colLin(EL[k].c); EL[k].l2 = colLin(EL[k].c2); EL[k].ld = colLin(EL[k].dk); }
@@ -27,7 +28,8 @@ const SCHOOLS = {
   gravity: { name: 'Gravimancer', blurb: 'Holds people in mid-air, drags them together and turns their own spells around. Sets up kills for the whole team.', start: ['graviton', 'stasis', 'repulse'] },
   water: { name: 'Tidecaller', blurb: 'Rolling waves that carry enemies off ledges, and tentacles that guard whatever ground you choose.', start: ['tidebolt', 'tidalwave', 'krakenguard'] },
   void: { name: 'Voidbound', blurb: 'Borrows the power of the Watcher Below. Blinds enemies, corrupts the stone and tears the arena into a new shape.', start: ['blackbolt', 'blindingdark', 'veil'] },
-  holy: { name: 'Lightbringer', blurb: 'Shields and heals the whole team, calls judgement from the sky, and summons a hammer-bearing Goliath to hold ground.', start: ['sunspear', 'judgement', 'aegis'] }
+  holy: { name: 'Lightbringer', blurb: 'Shields and heals the whole team, calls judgement from the sky, and raises a tower of light that burns anyone who comes near it.', start: ['sunspear', 'judgement', 'aegis'] },
+  blade: { name: 'Spellblade', blurb: 'A sword in a room full of staffs. Cuts up close, throws slashes at range, parries spells back at whoever cast them, and jumps three times. Tougher and faster than the rest.', start: ['bladecombo', 'moonslash', 'parry'], hp: 25, spd: 1.08, jumps: 1 }
 };
 
 // cat: pri | off | def | util | ult      kind: how the spell behaves in the simulation
@@ -78,7 +80,7 @@ const SPELLS = {
   treant: { name: 'Wake the Grove', el: 'nature', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 40, unit: 'treant', n: 1, dur: 24, price: 900, d: 'An ancient treant wades into the fight on your side.' },
   // ---- gravity
   graviton: { name: 'Graviton', el: 'gravity', cat: 'pri', kind: 'bolt', cd: .62, mana: 6, dmg: 22, speed: 46, r: .34, splash: 2.5, kb: -6, d: 'A dense orb that yanks enemies toward where it lands.' },
-  stasis: { name: 'Stasis', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 26, dmg: 24, r: 3.8, delay: .5, st: ['float', 1.7, 1], price: 0, d: 'Lifts everyone in the area off the ground and freezes them in place.' },
+  stasis: { name: 'Stasis', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 26, dmg: 24, r: 3.8, delay: .5, st: ['float', 1.7, 1], price: 0, d: 'Lifts everyone in the area off the ground. They can still fight, but they cannot move until it lets go.' },
   crush: { name: 'Crushing Weight', el: 'gravity', cat: 'off', kind: 'zone', cd: 11, mana: 26, dmg: 19, r: 4.8, dur: 6, delay: .4, st: ['heavy', .8, .5], price: 350, d: 'Gravity triples here. Enemies are slowed and cannot jump.' },
   repulse: { name: 'Repulse', el: 'gravity', cat: 'def', kind: 'repulse', cd: 11, mana: 22, dmg: 14, r: 7, kb: 17, price: 0, d: 'Hurls enemies away and sends their projectiles back at them.' },
   orbit: { name: 'Orbit Shell', el: 'gravity', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 72, dur: 6, price: 300, d: 'A shell of circling mass that soaks up damage.' },
@@ -107,7 +109,7 @@ const SPELLS = {
   aegis: { name: 'Aegis of Dawn', el: 'holy', cat: 'def', kind: 'shield', cd: 14, mana: 26, amt: 48, dur: 5.5, ally: 10, price: 0, d: 'Shields you and every ally nearby.' },
   cleanse: { name: 'Cleansing Light', el: 'holy', cat: 'def', kind: 'cleanse', cd: 15, mana: 28, heal: 42, r: 9, price: 300, d: 'Heals allies around you and strips away burns, blindness, roots and every other affliction.' },
   ascend: { name: 'Ascend', el: 'holy', cat: 'util', kind: 'leap', cd: 10, mana: 20, dmg: 30, r: 4.2, kb: 8, price: 300, d: 'Rise on wings of light and come down like a hammer.' },
-  goliath: { name: 'Summon the Goliath', el: 'holy', cat: 'ult', kind: 'summon', cd: 45, mana: 50, dmg: 50, unit: 'goliath', n: 1, dur: 28, price: 900, d: 'A giant in shining armour guards the ring where it is summoned. It hammers any enemy who steps inside.' },
+  dawntower: { name: 'Tower of Dawn', el: 'holy', cat: 'ult', kind: 'summon', cd: 45, mana: 50, dmg: 12, unit: 'tower', n: 1, dur: 24, price: 900, d: 'Raise a holy tower. It locks a burning beam onto every enemy in its circle at once. Hide behind something, get out of the ring or break it.' },
   // ---- anyone can learn these
   blink: { name: 'Blink', el: 'arcane', cat: 'util', kind: 'blink', cd: 8, mana: 16, dist: 9.5, price: 250, any: 1, d: 'A short, instant teleport.' },
   haste: { name: 'Quicken', el: 'arcane', cat: 'util', kind: 'haste', cd: 13, mana: 16, dur: 4.5, val: 1.45, price: 250, any: 1, d: 'Run much faster for a few seconds.' },
@@ -121,7 +123,8 @@ const PASSIVES = {
   swi: { name: 'Swiftness', d: '+6% movement speed', price: 200, max: 3, ic: 'boot' },
   cla: { name: 'Clarity', d: '+20% mana regeneration', price: 200, max: 3, ic: 'drop' },
   cdr: { name: 'Quick Casting', d: 'Spells recharge and ultimates charge 7% faster', price: 300, max: 3, ic: 'clock' },
-  vam: { name: 'Siphon', d: 'Heal for 6% of damage dealt', price: 300, max: 3, ic: 'fang' }
+  vam: { name: 'Siphon', d: 'Heal for 6% of damage dealt', price: 300, max: 3, ic: 'fang' },
+  eye: { name: 'Clear Sight', d: 'Blindness wears off 25% sooner', price: 200, max: 3, ic: 'eye' }
 };
 const DODGE_CD = 1.5;   // seconds between dashes
 const RANK_PRICE = [0, 250, 450];
@@ -133,7 +136,7 @@ const SKIN = {
   hat: { n: 'Headwear', o: ['Crooked hat', 'Wide brim', 'Hood', 'Horned crown', 'Crystal circlet', 'Skull mask', 'Knight’s helm', 'Bare head'] },
   face: { n: 'Face', o: ['Long beard', 'Braided beard', 'Clean shaven', 'Moustache', 'Shadowed', 'War mask'] },
   back: { n: 'Back', o: ['Cloak', 'Tattered cloak', 'Spell tome', 'Spirit wings', 'Nothing'] },
-  staff: { n: 'Staff', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades'] },
+  staff: { n: 'Staff or sword', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades'] },
   pat: { n: 'Pattern (robes and cloak)', o: ['Plain', 'Constellations', 'Rune hem', 'Flames', 'Vines', 'Diamonds'] },
   c1: { n: 'Main colour', c: ['#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#d8cbb2', '#2a2730', '#b5642a', '#1f7f86', '#8a4a63', '#c79a2e'] },
   c2: { n: 'Second colour', c: ['#2a2730', '#d8cbb2', '#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#b5642a', '#1f7f86', '#f0e6d2', '#5a3a28'] },
@@ -169,8 +172,8 @@ Object.assign(GLYPH, {
   hammer: 'M4 3h13v7H4zM17 5h3v3h-3zM9 10h3v12H9z', pillar: 'M9 1h6v16H9zM3 21c2-4 16-4 18 0zM5 4l2 3M19 4l-2 3', hallow: 'M12 2v14M7 7h10M3 20c3-5 15-5 18 0M5 15l-2-2M19 15l2-2', wings: 'M12 21V8M12 9C9 3 5 2 1 4c0 6 4 9 11 9M12 9c3-6 7-7 11-5 0 6-4 9-11 9', sunray: 'M12 7a5 5 0 1 0 .1 0zM12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M20 4l-2 2M4 20l2-2',
   tide: 'M2 20h20C20 9 12 3 5 7c5 0 7 4 4 7-3 2-6 3-7 6z', whirl: 'M12 12c2-2 4 1 2 3-3 3-8 0-7-5 1-6 9-7 13-2M12 12c-2 2-5 1-5-2M20 8c3 6-1 13-8 13-6 0-10-4-10-9', kraken: 'M12 22c0-6-8-5-8-12 0-4 5-4 5-1 0 2-2 2-2 1M12 22c0-7 2-8 2-13 0-5 6-6 7-2 0 2-3 3-3 1M12 22c0-5 5-5 7-9', eye: 'M1 12c5-8 17-8 22 0-5 8-17 8-22 0zM12 8a4 4 0 1 0 .1 0zM12 9v6', blindeye: 'M1 12c5-8 17-8 22 0-5 8-17 8-22 0zM3 21L21 3M12 8a4 4 0 1 0 .1 0z', maw: 'M2 8c5-5 15-5 20 0l-3 5-3-4-4 5-4-5-3 4zM3 16l3 4 3-4 3 5 3-5 3 4 3-4', pillars: 'M3 21v-7l2-3 2 3v7M9 21V7l3-5 3 5v14M17 21V12l2-3 2 3v9M1 22h22', rift: 'M12 1l-3 7 4 3-3 5 3 7M5 7c-3 3-3 7 0 10M19 7c3 3 3 7 0 10'
 });
-const ICON = { sunspear: 'lance', judgement: 'pillar', consecrate: 'hallow', aegis: 'shield', cleanse: 'sunray', ascend: 'wings', goliath: 'hammer', graviton: 'orbit', stasis: 'stasis', crush: 'weight', repulse: 'repulse', orbit: 'shield', weightless: 'feather', singularity: 'hole', tidebolt: 'drop', tidalwave: 'tide', whirlpool: 'whirl', krakenguard: 'kraken', tidalshell: 'shield', riptide: 'dash', tsunami: 'tide', blackbolt: 'eye', blindingdark: 'blindeye', maw: 'maw', veil: 'shield', bastion: 'pillars', gate: 'rift', unmaking: 'eye', fireball: 'flame', flamewave: 'wave', scorched: 'ground', cindercloak: 'shield', phoenix: 'dash', meteor: 'meteor', iceshard: 'shard', frostnova: 'nova', lance: 'lance', icewall: 'wall', glide: 'dash', blizzard: 'storm', soulbolt: 'skull', raisedead: 'bones', drain: 'beam', boneshield: 'shield', shadowstep: 'shadow', choir: 'skull', boulder: 'rock', quake: 'spikes', landslide: 'rock', stonewall: 'wall', stoneskin: 'shield', leap: 'leap', worldbreaker: 'spikes', spark: 'bolt', chainlightning: 'chain', gale: 'wind', staticfield: 'shield', thunderstep: 'blink', tempest: 'storm', thornvolley: 'leaf', entangle: 'root', spores: 'spore', healingbloom: 'heart', barkskin: 'shield', stag: 'dash', treant: 'tree', blink: 'blink', haste: 'boot', ward: 'dome', mend: 'heart' };
-const SCH_ICON = { fire: 'flame', ice: 'shard', necro: 'skull', earth: 'rock', storm: 'bolt', nature: 'leaf', gravity: 'orbit', water: 'tide', void: 'eye', holy: 'sunray' };
+const ICON = { sunspear: 'lance', judgement: 'pillar', consecrate: 'hallow', aegis: 'shield', cleanse: 'sunray', ascend: 'wings', dawntower: 'tower', graviton: 'orbit', stasis: 'stasis', crush: 'weight', repulse: 'repulse', orbit: 'shield', weightless: 'feather', singularity: 'hole', tidebolt: 'drop', tidalwave: 'tide', whirlpool: 'whirl', krakenguard: 'kraken', tidalshell: 'shield', riptide: 'dash', tsunami: 'tide', blackbolt: 'eye', blindingdark: 'blindeye', maw: 'maw', veil: 'shield', bastion: 'pillars', gate: 'rift', unmaking: 'eye', fireball: 'flame', flamewave: 'wave', scorched: 'ground', cindercloak: 'shield', phoenix: 'dash', meteor: 'meteor', iceshard: 'shard', frostnova: 'nova', lance: 'lance', icewall: 'wall', glide: 'dash', blizzard: 'storm', soulbolt: 'skull', raisedead: 'bones', drain: 'beam', boneshield: 'shield', shadowstep: 'shadow', choir: 'skull', boulder: 'rock', quake: 'spikes', landslide: 'rock', stonewall: 'wall', stoneskin: 'shield', leap: 'leap', worldbreaker: 'spikes', spark: 'bolt', chainlightning: 'chain', gale: 'wind', staticfield: 'shield', thunderstep: 'blink', tempest: 'storm', thornvolley: 'leaf', entangle: 'root', spores: 'spore', healingbloom: 'heart', barkskin: 'shield', stag: 'dash', treant: 'tree', blink: 'blink', haste: 'boot', ward: 'dome', mend: 'heart' };
+const SCH_ICON = { fire: 'flame', ice: 'shard', necro: 'skull', earth: 'rock', storm: 'bolt', nature: 'leaf', gravity: 'orbit', water: 'tide', void: 'eye', holy: 'sunray', blade: 'sword' };
 let gradN = 0;
 function icon(gl, el, ult) {
   const e = EL[el] || EL.arcane, id = 'g' + (gradN++);

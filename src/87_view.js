@@ -5,9 +5,9 @@ const fpOn = u => save.fp && u === me && !u.dead && screenNow === 'play';
 const DOWN = v3(0, -1, 0), UPV = v3(0, 1, 0);
 
 function fpBuild() {
-  const key = save.skin + me.team; if (FPV.key === key) return;
+  const blade = me.school === 'blade', key = save.skin + me.team + blade; if (FPV.key === key) return;
   fpClear(); FPV.key = key;
-  const m = makeWizard(save.skin, TEAMS[me.team].col), rig = new THREE.Group();
+  const m = makeWizard(save.skin, TEAMS[me.team].col, blade), rig = new THREE.Group();
   for (const c of m.root.children) c.visible = false;
   rig.add(m.arms[0].A, m.arms[1].A); m.root.add(rig);
   m.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
@@ -45,12 +45,17 @@ function stepView(dt, on) {
   const k = A.cast, th = Math.sin(Math.min(1, (1 - k) * 2.6) * Math.PI / 2) * k, pri = A.castK === 'pri', slam = A.castK === 'ground' || A.castK === 'ult', rise = slam ? Math.sin(k * Math.PI) : 0;
   const wide = clamp(camera.aspect / 1.6, .5, 1.15), push = th * (pri ? .13 : .2);
   // staff hand
-  const hx = (-.4 + th * .07) * wide + bx, hy = -.4 + by + rise * .16, hz = .72 + push - rise * .06;
-  fpReach(m.arms[0], -1, -.38 * wide, -.6, .12, hx, hy, hz);
-  _d.set(.10 + th * .06, 1, .42 + th * .55 - rise * .35).normalize();
-  _qa.copy(m.arms[0].A.quaternion).multiply(m.arms[0].E.quaternion); _qb.setFromUnitVectors(UPV, _d); m.staff.quaternion.copy(_qa).invert().multiply(_qb); m.staff.position.set(0, -.02, .03).addScaledVector(_d.applyQuaternion(_qc.copy(_qa).invert()), -.42);
+  const sword = me.school === 'blade', sw = A.castK === 'swing' && k > 0, pa = A.castK === 'parry' && k > 0, pu = A.castK === 'punch' && k > 0, q = 1 - k;
+  let hx = (-.4 + th * .07) * wide + bx, hy = -.4 + by + rise * .16, hz = .72 + push - rise * .06;
+  if (pu) { hx = -.4 * wide + bx; hy = -.4 + by; hz = .72; }
+  _d.set(.10 + th * .06, 1, .42 + th * .55 - rise * .35); if (sword) _d.set(.34, 1, .5 + rise * .2); if (pu) _d.set(.10, 1, .42);
+  let sxr = -.38 * wide; if (sw) { const s = THREE.MathUtils.smoothstep(q, .02, .36), v = Math.min(1, q / .06) * (1 - THREE.MathUtils.smoothstep(q, .55, 1)), n = A.combo || 0, z = n ? 1 - s * 2 : s * 2 - 1; hx = lerp(hx, (n === 2 ? -.1 : -.12 + z * .34) * wide, v); hy = lerp(hy, n === 2 ? lerp(-.02, -.42, s) : -.26 - z * (n ? -.06 : .06), v); hz = lerp(hz, n === 2 ? lerp(.55, .74, s) : .72, v); sxr = lerp(sxr, -.2 * wide, v); _d.normalize().lerp(n === 2 ? _pole.set(.05, lerp(1, -.12, s), lerp(-.1, 1, s)) : _pole.set(z * 1.1, .3, .75), v); }
+  if (pa) { const v = Math.min(1, q * 9) * Math.min(1, k * 5); hx = lerp(hx, -.3 * wide, v); hy = lerp(hy, -.32, v); hz = lerp(hz, .62, v); _d.normalize().lerp(_pole.set(1, .52, .12), v); }
+  fpReach(m.arms[0], -1, sxr, -.6, .12, hx, hy, hz); _d.normalize();
+  _qa.copy(m.arms[0].A.quaternion).multiply(m.arms[0].E.quaternion); _qb.setFromUnitVectors(UPV, _d); m.staff.quaternion.copy(_qa).invert().multiply(_qb); m.staff.position.set(0, -.02, .03).addScaledVector(_d.applyQuaternion(_qc.copy(_qa).invert()), sword ? .02 : -.42);
   // free hand: low at rest, lifted for anything bigger than the main spell
-  const up = pri ? th * .25 : th; fpReach(m.arms[1], 1, .38 * wide, -.66, .1, (.40 - up * .12) * wide + bx, -.52 + up * .26 + by + rise * .12, .6 + up * .16);
+  const up = sw || pa ? 0 : pri ? th * .25 : th;
+  if (pu) { const v = punchK(q), f = Math.max(0, v); fpReach(m.arms[1], 1, lerp(.38, .3, f) * wide, -.5, .1 + f * .34, (.34 - f * .25) * wide, -.42 + f * .2, .52 + v * .5); } else fpReach(m.arms[1], 1, .38 * wide, -.66, .1, (.40 - up * .12) * wide + bx, -.52 + up * .26 + by + rise * .12, .6 + up * .16);
 
   m.glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k * 5; if (m.spin) { m.spin[0].rotation.y = T * 2; m.spin[1].rotation.x = T * 2.6; }
   m.U.uTA.value = src.U.uTA.value; m.U.uTint.value.copy(src.U.uTint.value); m.U.uHit.value = src.U.uHit.value * .4;

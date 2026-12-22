@@ -43,7 +43,20 @@ function patternTex(k) {
 const lathe = (pts, seg = 48, fold = 0, nf = 9, a0 = 0, a1 = Math.PI * 2, kf = -1) => { const g = new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(q[0], q[1])), seg, a0, a1); if (fold) { const p = g.attributes.position, ys = pts.map(q => q[1]), hi = Math.max(...ys), lo = Math.min(...ys); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), k = kf >= 0 ? kf : (hi - p.getY(i)) / (hi - lo); const s = 1 + fold * k * (Math.pow(Math.abs(Math.sin(a * nf / 2 + .4)), .7) - .5) + fold * .4 * k * Math.sin(a * nf * 1.7); p.setX(i, x * s); p.setZ(i, z * s); } g.computeVertexNormals(); if (a1 > 6.28) { const n = g.attributes.normal, m = pts.length; for (let i = 0; i < m; i++) { const j = seg * m + i, x = n.getX(i) + n.getX(j), y = n.getY(i) + n.getY(j), z = n.getZ(i) + n.getZ(j), l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l); n.setXYZ(j, x / l, y / l, z / l); } } } return g; };
 const curveTube = (pts, r0, r1, seg = 28, rs = 8) => { const c = new THREE.CatmullRomCurve3(pts.map(p => v3(...p))), g = new THREE.TubeGeometry(c, seg, 1, rs), p = g.attributes.position; const q = v3(); for (let i = 0; i <= seg; i++) { c.getPointAt(i / seg, q); const r = lerp(r0, r1, i / seg); for (let j = 0; j <= rs; j++) { const k = i * (rs + 1) + j; p.setXYZ(k, q.x + (p.getX(k) - q.x) * r, q.y + (p.getY(k) - q.y) * r, q.z + (p.getZ(k) - q.z) * r); } } return g; };
 
-function makeWizard(code, teamCol) {
+// how far the fist is out: a short wind-up, a snap forward, then back
+const punchK = q => q < .1 ? -q * 3 : q < .28 ? lerp(-.3, 1, Math.sin((q - .1) / .18 * Math.PI / 2)) : 1 - THREE.MathUtils.smoothstep(q, .42, 1);
+// the Spellblade's sword, held where the staff would be. The staff choice in the wardrobe picks the guard
+function makeSword(n, mesh, M, staff, gem) {
+  const edge = new THREE.Shape(); edge.moveTo(-.048, 0); edge.lineTo(-.043, .82); edge.lineTo(0, 1.02); edge.lineTo(.043, .82); edge.lineTo(.048, 0); const bg = new THREE.ExtrudeGeometry(edge, { depth: .006, bevelEnabled: true, bevelSize: .014, bevelThickness: .012, bevelSegments: 1 }).translate(0, .17, -.003);
+  const steel = M.steel, grip = M.leather;
+  mesh(bg, steel, staff); mesh(new THREE.BoxGeometry(.016, .66, .034), M.glow, staff, 0, .56, 0);
+  mesh(new THREE.CylinderGeometry(.02, .023, .25, 10), grip, staff, 0, 0, 0); for (let i = 0; i < 4; i++) mesh(new THREE.TorusGeometry(.023, .005, 5, 12).rotateX(Math.PI / 2), M.gold, staff, 0, -.08 + i * .055, 0);
+  if (n % 3 === 0) mesh(curveTube([[-.2, .2, 0], [-.12, .14, 0], [0, .135, 0], [.12, .14, 0], [.2, .2, 0]], .022, .009, 24, 8), M.gold, staff);
+  if (n % 3 === 1) { mesh(new RoundedBoxGeometry(.34, .038, .05, 2, .012), M.gold, staff, 0, .145, 0);[-1, 1].forEach(s => mesh(new THREE.OctahedronGeometry(.034), M.gold, staff, s * .18, .145, 0)); }
+  if (n % 3 === 2) [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) { const f = mesh(new THREE.ConeGeometry(.026, .2 - i * .04, 5).scale(1, 1, .5), M.gold, staff, s * (.09 + i * .012), .16 - i * .02, 0); f.rotation.z = -s * (1.1 + i * .28); } });
+  mesh(new THREE.OctahedronGeometry(.036), M.glow, staff, 0, .15, .03); mesh(new THREE.SphereGeometry(.033, 12, 8), M.gold, staff, 0, -.15, 0);
+}
+function makeWizard(code, teamCol, blade) {
   const k = parseSkin(code), C = (key) => SKIN[key].c[k[key]];
   const U = { uSw: { value: v3() }, wt: WIND, uRim: { value: new THREE.Color(teamCol || '#ffffff').multiplyScalar(teamCol ? 1 : .3) }, uHit: { value: 0 }, uTint: { value: new THREE.Color('#fff') }, uTA: { value: 0 } };
   const glowC = new THREE.Color(C('glow')), mats = [];
@@ -106,15 +119,17 @@ function makeWizard(code, teamCol) {
   if (k.back === 3) { const m = new THREE.MeshBasicMaterial({ color: glowC.clone().multiplyScalar(1.1), transparent: true, opacity: .42, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }); mats.push(m); wings = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * .08, .32, fit ? -.17 : -.27); chest.add(g); for (let i = 0; i < 6; i++) { const L = .95 - i * .09, f = new THREE.PlaneGeometry(.12, L, 1, 6), p = f.attributes.position; for (let q = 0; q < p.count; q++) { const t = p.getY(q) / L + .5; p.setX(q, p.getX(q) * (1 - Math.pow(t, 3)) * (.5 + t)); p.setY(q, t * L); p.setZ(q, -t * t * .12); } const o = new THREE.Mesh(f, m); o.rotation.z = -s * (.55 + i * .3); g.add(o); } return g; }); }
   // staff, held in the right hand (x < 0 because the wizard faces +z)
   const staff = new THREE.Group(); arms[0].H.add(staff); staff.position.set(0, -.02, .03); const gem = new THREE.Group(); gem.position.y = .86; staff.add(gem);
+  let spin = null;
+  if (blade) makeSword(k.staff, mesh, { gold, leather, glow, steel: plain('#e8eef8', { metalness: .85, roughness: .2, emissive: '#54688c', emissiveIntensity: .55 }) }, staff, gem); else {
   const shaft = curveTube([[0, -.95, 0], [.012, -.4, .008], [-.01, .1, -.006], [.006, .5, .006], [0, .74, 0]], .026, .023, 26, 9);
   mesh(shaft, k.staff === 3 ? plain('#e3d8bd', { roughness: .6 }) : k.staff === 5 ? gold : wood, staff); mesh(lathe([[0, -.99], [.02, -.95], [.034, -.86], [.028, -.82]], 12), gold, staff);[.12, .5].forEach(y => mesh(new THREE.TorusGeometry(.03, .009, 6, 14).rotateX(Math.PI / 2), gold, staff, 0, y, 0));
-  let spin = null;
   if (k.staff === 0) { mesh(curveTube([[0, .72, 0], [.05, .82, 0], [.14, .93, 0], [.1, 1.06, 0], [-.04, 1.08, 0], [-.12, .98, 0], [-.09, .87, 0], [-.02, .86, 0]], .026, .01, 40, 8), wood, staff); mesh(new THREE.IcosahedronGeometry(.062, 1), glow, gem, .01, .1, 0); }
   if (k.staff === 1) { mesh(new THREE.OctahedronGeometry(.075).scale(.8, 2.5, .8), glow, gem, 0, .12, 0); for (let i = 0; i < 4; i++) { const a = i * 1.571; const c = mesh(new THREE.OctahedronGeometry(.036).scale(.8, 2.2, .8), glow, gem, Math.cos(a) * .075, .02, Math.sin(a) * .075); c.rotation.set(Math.sin(a) * .4, 0, -Math.cos(a) * .4); } mesh(lathe([[.03, -.14], [.07, -.08], [.085, 0], [.06, -.01]], 14), gold, gem); }
   if (k.staff === 2) { mesh(new THREE.SphereGeometry(.075, 20, 14), glow, gem, 0, .1, 0); spin = [0, 1].map(i => { const o = mesh(new THREE.TorusGeometry(.135 - i * .025, .009, 6, 36), gold, gem, 0, .1, 0); o.rotation.x = i * 1.5; o.userData.keep = true; return o; }); mesh(lathe([[.026, -.14], [.055, -.06], [.05, .03]], 12), gold, gem); }
   if (k.staff === 3) { const b = plain('#efe6cf', { roughness: .5 }); mesh(new THREE.SphereGeometry(.085, 20, 14).scale(.9, 1, 1.05), b, gem, 0, .08, 0); mesh(new RoundedBoxGeometry(.085, .06, .08, 2, .015), b, gem, 0, -.005, .035);[-1, 1].forEach(s => { mesh(new THREE.SphereGeometry(.024, 10, 8), glow, gem, s * .032, .075, .072); mesh(curveTube([[s * .06, .13, 0], [s * .14, .19, 0], [s * .13, .3, .02]], .02, .003, 12, 6), b, gem); }); }
   if (k.staff === 4) { for (let i = 0; i < 5; i++) { const a = i * 1.257 + .3; mesh(curveTube([[0, -.16, 0], [Math.cos(a) * .1, -.02, Math.sin(a) * .1], [Math.cos(a + .5) * .12, .13, Math.sin(a + .5) * .12], [Math.cos(a + 1.2) * .04, .27, Math.sin(a + 1.2) * .04]], .02, .005, 18, 6), wood, gem); const lf = mesh(new THREE.SphereGeometry(.045, 8, 6).scale(.55, 1.2, .14), plain('#7fae3a', { side: THREE.DoubleSide }), gem, Math.cos(a) * .15, .06 + i * .03, Math.sin(a) * .15); lf.rotation.set(a, a * 2, .6); } mesh(new THREE.IcosahedronGeometry(.065, 1), glow, gem, 0, .08, 0); }
   if (k.staff === 5) { [-1, 1].forEach(s => { const sh = new THREE.Shape(); sh.moveTo(0, -.12); sh.quadraticCurveTo(.2, -.02, .15, .2); sh.lineTo(.1, .36); sh.quadraticCurveTo(.12, .1, .02, 0); const g = new THREE.ExtrudeGeometry(sh, { depth: .016, bevelSize: .006, bevelThickness: .008, bevelSegments: 1 }); g.scale(s, 1, 1); const o = mesh(g, gold, gem, 0, 0, -.008); o.material.side = THREE.DoubleSide; }); mesh(new THREE.OctahedronGeometry(.05).scale(.8, 1.4, .8), glow, gem, 0, .1, 0); }
+  }
   bake(root);
   // status and shield shells
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
@@ -131,7 +146,7 @@ function makeWizard(code, teamCol) {
     // v: world velocity, yaw: facing, pitch: aim, g: grounded, st: flags
     update(dt, v, yaw, pitch, g, st) {
       root.rotation.y = yaw; const c = Math.cos(yaw), s = Math.sin(yaw), lx = v.x * c - v.z * s, lz = v.x * s + v.z * c, sp = Math.hypot(lx, lz); const fz = st.freeze ? 0 : 1;
-      A.mv = damp(A.mv, g ? clamp(sp / 7, 0, 1.3) : .15, 10, dt); A.ph += dt * (3.4 + sp * 1.18) * fz * (lz < -.5 ? -1 : 1); A.air = damp(A.air, g ? 0 : 1, 12, dt); A.cast = Math.max(0, A.cast - dt * (A.castK === 'pri' ? 3.6 : 2.100)); A.hit = Math.max(0, A.hit - dt * 6);
+      A.mv = damp(A.mv, g ? clamp(sp / 7, 0, 1.3) : .15, 10, dt); A.ph += dt * (3.4 + sp * 1.18) * fz * (lz < -.5 ? -1 : 1); A.air = damp(A.air, g ? 0 : 1, 12, dt); A.cast = Math.max(0, A.cast - dt * ({ pri: 3.6, swing: 2.700, punch: 3.4, parry: 1.650 }[A.castK] || 2.100)); A.hit = Math.max(0, A.hit - dt * 6);
       A.sw.x = damp(A.sw.x, clamp(lx * .045, -.35, .35), 7, dt); A.sw.z = damp(A.sw.z, clamp(lz * .045, -.3, .4), 7, dt); A.sw.y = damp(A.sw.y, clamp(lz * .1 + Math.max(0, -v.y) * .05, 0, .75), 6, dt); U.uSw.value.copy(A.sw); U.uHit.value = A.hit * A.hit * 1.4;
       const w = Math.sin(A.ph), w2 = Math.cos(A.ph * 2), m = A.mv, idle = Math.sin(T * 1.7) * (1 - Math.min(1, m)) * fz;
       body.position.y = -.02 + Math.abs(w2) * .035 * m + idle * .008 - A.land * .18; A.land = Math.max(0, A.land - dt * 5);
@@ -146,6 +161,14 @@ function makeWizard(code, teamCol) {
       R0.A.rotation.x = lerp(-.62 + w * .16 * m, up + lift * Math.sin(k1 * Math.PI), Math.min(1, th * 1.6)) - A.air * .25; R0.A.rotation.z = -.2 - A.air * .2; R0.E.rotation.x = lerp(-.85, -.25, Math.min(1, th * 1.5));
       staff.rotation.x = lerp(1.5 - w * .1 * m, 1.95, Math.min(1, th * 1.5)); staff.rotation.z = .1;
       const two = A.castK === 'pri' ? .35 : 1; L0.A.rotation.x = lerp(.12 - w * .5 * m, -1.45 - pitch * .7 + lift * .6 * Math.sin(k1 * Math.PI), Math.min(1, th * 1.7) * two) - A.air * .3; L0.A.rotation.z = .16 + A.air * .5 + idle * .02; L0.E.rotation.x = lerp(-.35 - m * .3, -.2, th);
+      if (blade) { staff.rotation.x = 1.150 - w * .08 * m; staff.rotation.z = -.12; }
+      if (A.castK === 'swing' && k1 > 0) { // two cuts across, then one straight down
+        const q = 1 - k1, s = THREE.MathUtils.smoothstep(q, .02, .36), v = Math.min(1, q / .06) * (1 - THREE.MathUtils.smoothstep(q, .55, 1)), n = A.combo || 0, z = n === 2 ? .1 : (n ? 1 - s * 2 : s * 2 - 1);
+        R0.A.rotation.x = lerp(R0.A.rotation.x, n === 2 ? lerp(-3, -.75, s) - pitch * .5 : -1.450 - pitch * .7, v); R0.A.rotation.z = lerp(R0.A.rotation.z, n === 2 ? .15 : z * 1.050, v); R0.E.rotation.x = lerp(R0.E.rotation.x, -.18, v); staff.rotation.x = lerp(staff.rotation.x, n === 2 ? lerp(1.5, 2.700, s) : 2.750, v); staff.rotation.z = lerp(staff.rotation.z, n === 2 ? 0 : z * .5, v);
+        chest.rotation.y = lerp(chest.rotation.y, n === 2 ? 0 : z * .6, v); chest.rotation.x += v * (n === 2 ? lerp(-.2, .35, s) : .1); L0.A.rotation.x = lerp(L0.A.rotation.x, .5, v); L0.A.rotation.z = lerp(L0.A.rotation.z, .6, v); head.rotation.y = -chest.rotation.y * .8;
+      }
+      if (A.castK === 'parry' && k1 > 0) { const v = Math.min(1, (1 - k1) * 9) * Math.min(1, k1 * 5); R0.A.rotation.x = lerp(R0.A.rotation.x, -1.250 - pitch * .5, v); R0.A.rotation.z = lerp(R0.A.rotation.z, .3, v); R0.E.rotation.x = lerp(R0.E.rotation.x, -.55, v); staff.rotation.x = lerp(staff.rotation.x, 1.750, v); staff.rotation.z = lerp(staff.rotation.z, -.95, v); L0.A.rotation.x = lerp(L0.A.rotation.x, -1.300, v); L0.A.rotation.z = lerp(L0.A.rotation.z, -.25, v); L0.E.rotation.x = lerp(L0.E.rotation.x, -.8, v); }
+      if (A.castK === 'punch' && k1 > 0) { const v = punchK(1 - k1); R0.A.rotation.x = -.62 + v * .2; R0.E.rotation.x = -.85; staff.rotation.x = 1.5; chest.rotation.y = -v * .75; head.rotation.y = v * .6; chest.rotation.x += Math.max(0, v) * .12; L0.A.rotation.x = lerp(-.7, -1.500 - pitch * .8, Math.max(0, v)); L0.A.rotation.z = .1 - Math.max(0, v) * .2; L0.E.rotation.x = lerp(-1.700, -.05, Math.max(0, v)); }
       if (spin) { spin[0].rotation.y = T * 2; spin[1].rotation.x = T * 2.600; } if (wings) wings.forEach((g, i) => { g.rotation.y = (i ? -1 : 1) * (.35 + .22 * Math.sin(T * 2.600) + A.air * .4 * Math.sin(T * 12)); });
       glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k1 * 7;
       const S = shield.material.uniforms; S.t.value = T; S.hit.value = Math.max(0, S.hit.value - dt * 4);
