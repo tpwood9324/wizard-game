@@ -1,30 +1,27 @@
 // ============================================================ LOADOUT: drag a spell onto the key that should cast it
 // Mouse: drag anywhere on a spell you own. Touch: drag its picture. Tap or keyboard: pick the picture, then the slot.
 const DRAG = { id: null, from: null, on: false, x: 0, y: 0, ghost: null, msg: '', t: 0 };
-const KIND_WORD = { pri: 'main spells', off: 'attacks', def: 'defences', util: 'movement spells', ult: 'ultimates' };
-const slotTakes = k => { const c = SLOTS[k].cats; return c.length > 1 ? 'Any attack, defence or movement spell' : 'Takes ' + KIND_WORD[c[0]]; };
+const KIND_NAME = { pri: 'Main spell', off: 'Attack', def: 'Defence', util: 'Movement', ult: 'Ultimate' };
 const slotKey = k => TOUCH.on ? SLOTS[k].n : keyOf(k);
-const fits = (id, k) => SLOTS[k].cats.includes(SPELLS[id].cat);
 
 function drawLoadout() {
   const S = me.build.slots;
   $('loadout').innerHTML = `<h3>Your keys</h3><p id="ldMsg" role="status"></p><div id="slots">` + Object.keys(SLOTS).map(k => {
     const id = S[k];
-    return `<button class="slot" data-slot="${k}" ${id ? `data-spell="${id}"` : ''}><kbd>${esc(slotKey(k))}</kbd><span class="pic">${id ? spellIcon(id) : ''}</span><span class="txt"><b>${id ? SPELLS[id].name : 'Empty'}</b><small>${slotTakes(k)}</small></span></button>`;
+    return `<button class="slot" data-slot="${k}" ${id ? `data-spell="${id}"` : ''}><kbd>${esc(slotKey(k))}</kbd><span class="pic">${id ? spellIcon(id) : ''}</span><span class="txt"><b>${id ? SPELLS[id].name : 'Empty'}</b><small>${id ? KIND_NAME[SPELLS[id].cat] : 'Drop any spell here'}</small></span></button>`;
   }).join('') + '</div>';
   markSlots();
 }
 function markSlots() {
   const id = DRAG.id; document.body.classList.toggle('carrying', !!id);
-  for (const el of document.querySelectorAll('#slots .slot')) { const k = el.dataset.slot; el.classList.toggle('can', !!id && fits(id, k) && k !== DRAG.from); el.classList.toggle('cant', !!id && !fits(id, k)); }
+  for (const el of document.querySelectorAll('#slots .slot')) { const k = el.dataset.slot; el.classList.toggle('can', !!id && k !== DRAG.from); }
   for (const el of document.querySelectorAll('#cards .card')) el.classList.toggle('held', !!id && el.dataset.spell === id);
   const m = $('ldMsg'); if (!m) return;
-  m.textContent = id ? (DRAG.on ? 'Drop ' : 'Now pick a slot for ') + SPELLS[id].name + (DRAG.on ? ' on a lit slot.' : '.') : T < DRAG.t ? DRAG.msg : TOUCH.on ? 'Drag a spell’s picture onto a slot, or tap one and then the other.' : 'Drag any spell you own onto a key.';
+  m.textContent = id ? (DRAG.on ? 'Drop ' : 'Now pick a slot for ') + SPELLS[id].name + (DRAG.on ? ' on any key.' : '.') : T < DRAG.t ? DRAG.msg : TOUCH.on ? 'Drag a spell’s picture onto a slot, or tap one and then the other.' : 'Drag any spell you own onto any key.';
 }
 function say(msg) { DRAG.msg = msg; DRAG.t = T + 5; markSlots(); }
 function dropSpell(k) {
   const id = DRAG.id, from = DRAG.from; letGo(); if (!id || !k || k === from) return;
-  if (!fits(id, k)) { sfx('no'); say(`${slotKey(k)} only takes ${KIND_WORD[SLOTS[k].cats[0]]}.`); return; }
   equip(me, id, k); sfx('buy'); DRAG.msg = `${SPELLS[id].name} is on ${slotKey(k)}.`; DRAG.t = T + 5; drawShop();
 }
 function letGo() { DRAG.id = DRAG.from = null; DRAG.on = false; DRAG.hold = null; if (DRAG.ghost) DRAG.ghost.remove(); DRAG.ghost = null; for (const el of document.querySelectorAll('.slot.over')) el.classList.remove('over'); markSlots(); }

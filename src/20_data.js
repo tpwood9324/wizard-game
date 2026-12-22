@@ -1,5 +1,7 @@
 // ============================================================ DATA
-const TEAMS = [{ name: 'Sol', col: '#ffc857' }, { name: 'Umbra', col: '#b98bff' }];
+const TEAMS = [{ name: 'Sol', col: '#ffc857' }, { name: 'Umbra', col: '#b98bff' },
+  // Free For All: each wizard is a side of one, with a colour of their own
+  ...['#ff6b5a', '#5ab8ff', '#7fe06a', '#ffd84a', '#ff7fd0', '#4fe0d0', '#ff9d3c', '#d9d3ff'].map(col => ({ name: 'Rival', col }))];
 const EL = {
   fire: { c: '#ff7a2e', c2: '#ffd27a', dk: '#8a1f0c' },
   ice: { c: '#6fd4ff', c2: '#e8fbff', dk: '#1f5f96' },
@@ -123,7 +125,8 @@ const PASSIVES = {
 };
 const DODGE_CD = 1.5;   // seconds between dashes
 const RANK_PRICE = [0, 250, 450];
-const SLOTS = { pri: { key: 'LMB', cats: ['pri'], n: 'Main' }, rmb: { key: 'RMB', cats: ['off'], n: 'Offence' }, q: { key: 'Q', cats: ['def'], n: 'Defence' }, e: { key: 'E', cats: ['util'], n: 'Movement' }, f: { key: 'F', cats: ['off', 'def', 'util'], n: 'Any spell' }, r: { key: 'R', cats: ['ult'], n: 'Ultimate' } };
+// six slots, and any spell can go in any of them. home: the kind a new spell tries first, before any other empty slot
+const SLOTS = { pri: { n: 'Slot 1', home: ['pri'] }, rmb: { n: 'Slot 2', home: ['off'] }, q: { n: 'Slot 3', home: ['def'] }, e: { n: 'Slot 4', home: ['util'] }, f: { n: 'Slot 5', home: ['off', 'def', 'util'] }, r: { n: 'Slot 6', home: ['ult'] } };
 const CAT_NAME = { pri: 'Main spell', off: 'Offence', def: 'Defence', util: 'Movement', ult: 'Ultimate' };
 
 const SKIN = {

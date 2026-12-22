@@ -1,5 +1,5 @@
 // ============================================================ CONTROLS: remappable, with a mirrored left-handed layout
-const ACTIONS = { fwd: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump', dodge: 'Dodge', pri: 'Main spell', rmb: 'Offence spell', q: 'Defence spell', e: 'Movement spell', f: 'Any-spell slot', r: 'Ultimate', view: 'First or third person', board: 'Scores' };
+const ACTIONS = { fwd: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump', dodge: 'Dodge', pri: 'Spell slot 1 (hold)', rmb: 'Spell slot 2', q: 'Spell slot 3', e: 'Spell slot 4', f: 'Spell slot 5', r: 'Spell slot 6', view: 'First or third person', board: 'Scores' };
 // The left-handed layout mirrors the right-handed one across the keyboard: mouse in the left hand, right hand on I J K L
 const BIND_DEF = {
   right: { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', dodge: 'ShiftLeft', pri: 'Mouse0', rmb: 'Mouse2', q: 'KeyQ', e: 'KeyE', f: 'KeyF', r: 'KeyR', view: 'KeyV', board: 'Tab' },
@@ -28,7 +28,7 @@ function drawKeys(msg = '') {
 }
 const setHand = h => { save.hand = h; capture = null; persist(); loadBinds(); drawKeys(); if (TOUCH.on) stickHome(); sfx('ui'); };
 $('handR').onclick = () => setHand('right'); $('handL').onclick = () => setHand('left');
-$('keySwap').onclick = () => { const p = BIND.pri; setBind('rmb', p); drawKeys('Main and offence spells traded buttons.'); };
+$('keySwap').onclick = () => { const p = BIND.pri; setBind('rmb', p); drawKeys('Spell slots 1 and 2 traded buttons.'); };
 $('keyReset').onclick = () => { delete save.binds[save.hand]; persist(); loadBinds(); capture = null; drawKeys('Back to the standard layout.'); };
 $('keyBack').onclick = () => { capture = null; show('keys', false); }; $('bKeys').onclick = () => { drawKeys(); show('keys'); };
 $('keyList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || capture || T_CAP > performance.now()) return; e.preventDefault(); capture = b.dataset.a; b.blur(); drawKeys(); });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Leybreak: wizard arena</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%233a1622%22/%3E%3Cpath d=%22M18 3 25 23H7Z%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M18 3 25 23H17Z%22 fill=%22%23d9602a%22/%3E%3Cpath d=%22M8.6 18.5h14.8L25 23H7Z%22 fill=%22%23ffd66e%22/%3E%3Cellipse cx=%2216%22 cy=%2224%22 rx=%2214%22 ry=%224%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M16 9l1.5 3.5L21 14l-3.500 1.500L16 19l-1.500-3.500L11 14l3.500-1.500Z%22 fill=%22%23fff4d8%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Three modes: team deathmatch, capture the flag and kill confirmed, across six arenas. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
+<meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Four modes: team deathmatch, capture the flag, kill confirmed and free for all, across nine arenas. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
@@ -75,6 +75,10 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #shopTop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #shopTop h2{font-size:clamp(28px,4vw,44px)}
 #gold{font-size:28px;font-weight:800;color:var(--sol)}
+.teams.solo .team h3{color:var(--ink)}
+#rdyBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#rdyBar.hide{display:none}#rdyBar>b{margin-right:6px;font-size:17px}
+.rc{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-left:4px solid;border-radius:6px;background:rgba(20,9,14,.6);font-size:15.5px;line-height:1.1}.rc svg{width:24px;height:24px;border-radius:5px}.rc em{font-style:normal;font-weight:700;color:#ffc857}.rc.ok{background:rgba(40,96,54,.6)}.rc.ok em{color:#9dffb8}
+.pkt{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--a),rgba(20,6,10,.55) 0);box-shadow:0 0 0 2px rgba(20,6,10,.7);will-change:transform}.pkt::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(24,8,14,.88)}.pkt b{position:relative;font-size:19px;line-height:1}
 #shopBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start}
 #cards h3{grid-column:1/-1;font-size:26px;margin-top:6px}
@@ -96,6 +100,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .slot b{display:block;font-size:17px;line-height:1.1}.slot small{display:block;color:var(--dim);font-size:13.5px;line-height:1.2;font-weight:500}
 .slot.can{border-color:#ffe27a;background:rgba(255,214,110,.16)}.slot.cant{opacity:.35}.slot.can.over{background:rgba(255,214,110,.42);transform:scale(1.03)}
 .carrying,.carrying *{cursor:grabbing!important}
+@media(max-height:800px) and (min-width:760px){#loadout{padding:12px}#loadout h3{margin:0}#ldMsg{min-height:1.3em;margin:0 0 6px;font-size:15px}#slots{gap:5px}.slot{min-height:46px;padding:4px 6px;grid-template-columns:46px 40px minmax(0,1fr)}.slot .pic{width:40px;height:40px}.slot kbd{min-height:32px;font-size:15px}.slot b{font-size:16px}}
 #ghost{position:fixed;left:0;top:0;width:64px;height:64px;z-index:60;pointer-events:none;border-radius:10px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.7),0 0 0 2px #ffe27a}#ghost svg{width:100%;height:100%;display:block}
 /* hud */
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
@@ -105,6 +110,10 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .ret{width:32px;height:32px;display:block;overflow:visible}#retShape button{padding:4px;width:46px;height:46px;display:grid;place-items:center;background:rgba(120,110,120,.45)}#retShape button.on{outline:2px solid var(--ink)}
 .lab{display:block;margin:0 0 6px}
 .cine{visibility:hidden}
+#feed .kf small{margin:0 2px;font-size:13px;font-weight:600;opacity:.85}#feed .kf{gap:6px;font-size:15.5px}#feed .kf svg{width:26px;height:26px}#feed .mine{outline:2px solid #ffe27a;background:rgba(70,44,20,.92)}#feed .bad{outline-color:#ff5a50;background:rgba(92,20,22,.94)}
+#dcard{position:absolute;left:50%;top:calc(24% + 150px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:12px 20px 12px 12px;border-radius:12px;background:rgba(44,10,16,.94);border:2px solid #ff5a50;max-width:92vw}#dcard.hide{display:none}#dcard svg{width:66px;height:66px;border-radius:9px;flex:none}#dcard div{display:grid;gap:1px}#dcard b{font-size:26px;line-height:1.1}#dcard span{font-size:18px;font-weight:700}#dcard small{font-size:14.5px;color:var(--dim)}#dcard.in{animation:dc .35s cubic-bezier(.2,1.3,.4,1)}@keyframes dc{from{opacity:0;transform:translateX(-50%) scale(.8)}}
+@media(max-height:480px){#dcard{top:calc(16% + 84px);padding:7px 14px 7px 8px}#dcard svg{width:44px;height:44px}#dcard b{font-size:20px}#dcard span{font-size:15px}}
+@media(max-width:620px){#modeRow{grid-template-columns:repeat(2,1fr)}}
 #loose{position:fixed;left:50%;top:calc(92px + var(--sat));transform:translateX(-50%);z-index:7;max-width:92vw;padding:9px 16px;border-radius:8px;background:rgba(120,28,24,.94);text-align:center;font-size:17px;pointer-events:none}#loose a{pointer-events:auto;color:#ffe27a;font-weight:700}
 #build{position:fixed;right:calc(12px + var(--sar));bottom:calc(8px + var(--sab));font-size:14px;color:var(--dim);text-shadow:0 1px 4px #000}
 #intro{position:fixed;inset:0;z-index:6;overflow:hidden;cursor:pointer}
@@ -142,7 +151,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .sl i{position:absolute;inset:0;background:conic-gradient(rgba(20,6,10,.82) var(--a,0deg),transparent 0)}
 .sl b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;text-shadow:0 0 6px #000}
 .sl.full{border-color:#ffe27a;box-shadow:0 0 14px 2px rgba(255,214,110,.75)}
-#sl-r b,#tb-r b{font-size:17px}
+.sl.ult b{font-size:17px}
 .sl.no svg{filter:grayscale(.9) brightness(.55)}
 .sl.rdy{animation:rdy .4s}@keyframes rdy{0%{box-shadow:0 0 0 0 #fff}100%{box-shadow:0 0 0 14px transparent}}
 #ban{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;width:92vw;pointer-events:none}
@@ -157,7 +166,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .np i{display:block;height:6px;border-radius:2px;background:rgba(20,6,10,.7);margin-top:3px;overflow:hidden}
 .np i::before{content:"";display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--h,1));background:var(--c)}
 .dn{position:absolute;left:0;top:0;font-weight:800;font-size:22px;text-shadow:0 0 5px #1a060c,0 2px 2px #000;will-change:transform}
-#modeRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#modeRow button{min-height:48px;padding:4px 6px;font-size:14.5px;line-height:1.1}#modeRow button:disabled{opacity:1}
+#modeRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#modeRow button{min-height:48px;padding:4px 6px;font-size:14.5px;line-height:1.1}#modeRow button:disabled{opacity:1}
 .mk{position:absolute;left:0;top:0;text-align:center;font-weight:800;font-size:14px;line-height:1.1;color:var(--c);text-shadow:0 0 5px #1a060c,0 1px 2px #000;will-change:transform}
 .mk i{display:block;width:16px;height:16px;margin:0 auto 5px;background:var(--c);transform:rotate(45deg);border:2px solid #1a060c}.mk small{display:block;font-size:13px;color:var(--ink)}.mk.edge{opacity:.85}
 #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw)}
@@ -241,6 +250,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div id="feed"></div>
   <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div><div class="vb" id="mpb"><i></i></div></div>
   <div id="bar2"></div><div id="prompt"></div>
+  <div id="dcard" class="hide" role="status"></div>
   <div id="ban"><h2></h2><p></p></div>
   <div id="board" class="panel hide"></div>
   <button id="gear">Menu</button>
@@ -252,6 +262,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 
 <div id="shop" class="scr hide">
   <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button class="go" id="bReady">Ready</button></div></div>
+  <div id="rdyBar" class="hide" role="status"></div>
   <div id="shopBody"><div class="panel" id="cards"></div><div class="panel" id="loadout"></div></div>
 </div>
 
@@ -284,6 +295,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <p><b>Team Deathmatch.</b> Each team shares one pool of respawns. When it is empty, the fallen stay down, and the last team standing takes the round.</p>
   <p><b>Capture the Flag.</b> Take the enemy flag and carry it to your own. Yours has to be at home to score. Touch your dropped flag to send it back. Carriers move a little slower, and teleporting drops the flag.</p>
   <p><b>Kill Confirmed.</b> Fallen wizards drop a soul tag. Collect enemy tags to score. Collect your own team’s tags to deny them.</p>
+  <p><b>Free For All.</b> No teams: everyone is an enemy. The first to the kill goal takes the round.</p>
   <dl id="helpKeys"></dl>
   <p>Red flasks heal you. The bright shard in the middle of the arena makes your spells hit half again as hard for twelve seconds. Knock people off the edge: the fall counts as your kill.</p>
   <p><b>Ultimates</b> charge as you damage enemy wizards. The charge stays with you when you fall and between rounds, and casting spends all of it. Damage from an ultimate does not charge the next one.</p>

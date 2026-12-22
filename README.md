@@ -20,6 +20,7 @@ You can also practise alone against bots.
 - **Team Deathmatch:** each team shares a pool of respawns.
 - **Capture the Flag:** bring the enemy flag back to your own.
 - **Kill Confirmed:** collect the soul tags fallen wizards leave behind.
+- **Free For All:** no teams. First to the kill goal wins the round.
 
 ## Changing the game
 

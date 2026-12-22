@@ -21,7 +21,7 @@ function lineSpot(team, n) {
 }
 function introSpots() {
   const key = MS.n + W.map + ents.size; if (INTRO.key === key) return; INTRO.key = key; INTRO.spots = new Map(); INTRO.line = [null, null];
-  for (const t of [0, 1]) { const L = [...ents.values()].filter(e => e.team === t).sort((a, b) => a.id - b.id), s = L.length && lineSpot(t, L.length); if (!s) continue; INTRO.line[t] = s; L.forEach((e, i) => INTRO.spots.set(e.id, { p: s.row[L.length - 1 - i], yaw: s.yaw })); }
+  for (const t of [0, 1]) { const L = [...ents.values()].filter(e => e.side === t).sort((a, b) => a.id - b.id), s = L.length && lineSpot(t, L.length); if (!s) continue; INTRO.line[t] = s; L.forEach((e, i) => INTRO.spots.set(e.id, { p: s.row[L.length - 1 - i], yaw: s.yaw })); }
 }
 // where a wizard stands during the intro, or null
 const introSpot = e => INTRO.on && INTRO.spots ? INTRO.spots.get(e.id) || null : null;
@@ -29,7 +29,7 @@ const introSpot = e => INTRO.on && INTRO.spots ? INTRO.spots.get(e.id) || null :
 function introCards(team) {
   const box = $('inCards'); box.textContent = ''; INTRO.cards = []; if (team < 0) return;
   for (const r of MS.ps.filter(r => r[2] === team).sort((a, b) => a[0] - b[0])) {
-    const d = document.createElement('div'); d.className = 'ic' + (me && r[0] === me.id ? ' me' : ''); d.style.borderColor = TEAMS[team].col; d.innerHTML = `${icon(SCH_ICON[r[3]], r[3])}<b>${esc(r[1])}</b><small>${SCHOOLS[r[3]].name}${me && r[0] === me.id ? ' · you' : r[5] ? ' · bot' : ''}</small>`; box.append(d); INTRO.cards.push({ d, id: r[0] });
+    const d = document.createElement('div'); d.className = 'ic' + (me && r[0] === me.id ? ' me' : ''); d.style.borderColor = TEAMS[sideOf(r)].col; d.innerHTML = `${icon(SCH_ICON[r[3]], r[3])}<b>${esc(r[1])}</b><small>${SCHOOLS[r[3]].name}${me && r[0] === me.id ? ' · you' : r[5] ? ' · bot' : ''}</small>`; box.append(d); INTRO.cards.push({ d, id: r[0] });
   }
 }
 const ease = t => t * t * (3 - 2 * t);
@@ -37,16 +37,16 @@ const ease = t => t * t * (3 - 2 * t);
 function stepIntro() {
   const t = introT(), was = INTRO.on; INTRO.on = t >= 0 && screenNow === 'play'; if (was !== INTRO.on) { $('hud').classList.toggle('cine', INTRO.on); $('touch').classList.toggle('cine', INTRO.on); show('intro', INTRO.on); if (!INTRO.on) { INTRO.shot = ''; introCards(-1); if (MS && MS.ph === 'count') { CAM.jump = 1; ui.banner('Round 1', modeOf().how(goalN()), 1.2); sfx('horn', null, .8); } } }
   if (!INTRO.on) return false; introSpots(); setT('inSkip', isHost() ? (TOUCH.on ? 'Tap to skip' : 'Press ' + keyOf('jump') + ' to skip') : '');
-  let s = SHOTS.find(q => t < q[2]) || SHOTS[3]; const k = clamp((t - s[1]) / (s[2] - s[1]), 0, 1), team = s[0] === 'sol' ? 0 : s[0] === 'umbra' ? 1 : -1, ext = (MAPS[W.map].ext || 36) * .82, por = innerWidth / innerHeight < .8;
+  let s = SHOTS.find(q => t < q[2]) || SHOTS[3]; const k = clamp((t - s[1]) / (s[2] - s[1]), 0, 1), team = s[0] === 'sol' ? 0 : s[0] === 'umbra' ? 1 : -1, ext = (MAPS[W.map].ext || 36) * .82, up = MAPS[W.map].big ? 1.25 : 1, por = innerWidth / innerHeight < .8;
   if (INTRO.shot !== s[0]) {
     INTRO.shot = s[0]; const el = $('inTitle'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); introCards(team);
     if (team < 0) { if (s[0] === 'fly') { sfx('horn', null, .8, .75); } setT('inA', MAPS[W.map].name); setT('inB', modeOf().name + '. ' + modeOf().how(goalN())); $('inA').style.color = ''; }
-    else { setT('inA', TEAMS[team].name); setT('inB', me && me.team === team ? 'Your team' : 'Your rivals'); $('inA').style.color = TEAMS[team].col; sfx('tick', null, 1, .7); }
+    else { const ffa = isMode('ffa'); setT('inA', ffa ? (team ? 'And the rest' : 'The contenders') : TEAMS[team].name); setT('inB', ffa ? 'Every wizard for themselves' : me && me.team === team ? 'Your team' : 'Your rivals'); $('inA').style.color = ffa ? '' : TEAMS[team].col; sfx('tick', null, 1, .7); }
     show('inTitle', s[0] !== 'low');
   }
   const e = ease(k), L = team >= 0 && INTRO.line[team];
-  if (s[0] === 'fly') { const a = -.95 + k * .85, R = ext * (1.28 - .2 * k) * (por ? 1.25 : 1); camera.position.set(Math.sin(a) * R, lerp(30, 19, e), Math.cos(a) * R); camL.set(0, 1, 0); }
-  else if (s[0] === 'low') { const a = 2.5 + k * .75, R = ext * lerp(.62, .5, k); camera.position.set(Math.sin(a) * R, lerp(12.5, 10, k), Math.cos(a) * R); camL.set(0, 1.5, 0); }
+  if (s[0] === 'fly') { const a = -.95 + k * .85, R = ext * (1.28 - .2 * k) * (por ? 1.25 : 1); camera.position.set(Math.sin(a) * R, lerp(30, 19, e) * up, Math.cos(a) * R); camL.set(0, 1, 0); }
+  else if (s[0] === 'low') { const a = 2.5 + k * .75, R = ext * lerp(.62, .5, k); camera.position.set(Math.sin(a) * R, lerp(12.5, 10, k) * up, Math.cos(a) * R); camL.set(0, 1.5, 0); }
   else if (L) { const n = L.row.length, D = por ? 5.3 : 4.1 + n * .32, w = (n - 1) * .675, q = por ? lerp(w, -w, ease(clamp((k - .08) / .84, 0, 1))) : lerp(-.55, .55, e); camera.position.set(L.p.x + L.fx * D + L.rx * q, L.p.y + lerp(1.05, 1.45, e), L.p.z + L.fz * D + L.rz * q); camL.set(L.p.x + L.rx * q * (por ? 1 : .3), L.p.y + (por ? .75 : 1.02), L.p.z + L.rz * q * (por ? 1 : .3)); }
   else { const a = team * Math.PI + k * .5; camera.position.set(Math.sin(a) * ext * .6, 11, Math.cos(a) * ext * .6); camL.set(0, 1, 0); }
   if (team >= 0) for (const f of FLAGS) if (f.g) f.g.visible = false;   // nothing in front of the line-up

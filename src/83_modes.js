@@ -3,8 +3,13 @@
 const MODES = {
   tdm: { name: 'Team Deathmatch', key: 'pool', goal: 'Team respawns', opts: [3, 5, 10, 15, 20, 30], def: 10, secs: 210, resp: 4.5, how: n => n + ' respawns a side. Break them first.', d: 'Each team shares one pool of respawns. Empty theirs before they empty yours.' },
   ctf: { name: 'Capture the Flag', key: 'caps', goal: 'Captures to win a round', opts: [1, 2, 3, 4, 5], def: 3, secs: 300, resp: 5.5, how: n => 'Bring their flag to yours. First to ' + n + '.', d: 'Take the enemy flag and carry it back to your own. Your flag has to be at home to score. Respawns are unlimited.' },
-  kc: { name: 'Kill Confirmed', key: 'tags', goal: 'Tags to win a round', opts: [5, 10, 15, 20, 30], def: 15, secs: 240, resp: 3.5, how: n => 'Collect what they drop. First to ' + n + ' tags.', d: 'Fallen wizards leave a soul tag behind. Pick up enemy tags to score, and your own team’s to deny them.' }
+  kc: { name: 'Kill Confirmed', key: 'tags', goal: 'Tags to win a round', opts: [5, 10, 15, 20, 30], def: 15, secs: 240, resp: 3.5, how: n => 'Collect what they drop. First to ' + n + ' tags.', d: 'Fallen wizards leave a soul tag behind. Pick up enemy tags to score, and your own team’s to deny them.' },
+  ffa: { name: 'Free For All', key: 'frags', goal: 'Kills to win a round', opts: [5, 10, 15, 20, 25, 30], def: 10, secs: 300, resp: 3, how: n => 'Every wizard for themselves. First to ' + n + ' kills.', d: 'No teams. Everyone is an enemy, and the first to the kill goal takes the round. Respawns are unlimited.' }
 };
+// which side somebody fights for: a team, or in Free For All only themselves. Colours come from the same number
+const sideOf = r => MS && MS.cfg.mode === 'ffa' ? 2 + (r[13] || 0) : r[2];
+const sideName = t => { if (t < 2) return TEAMS[t].name; const r = MS.ps.find(q => (q[13] || 0) === t - 2); return r ? r[1] : 'A wizard'; };
+const zeros = () => Array(10).fill(0);
 const modeOf = () => MODES[(MS && MS.cfg.mode) || 'tdm'] || MODES.tdm;
 const isMode = k => MS && MS.cfg.mode === k;
 const goalN = () => MS.cfg[modeOf().key];
@@ -65,6 +70,11 @@ function modeTick(E) { // host, every step of a fight
 }
 // which team has won the round, or -1. A tie on the clock goes to one minute of next score wins, then to takedowns
 function modeWinner() {
+  if (isMode('ffa')) {
+    const L = MS.ps.map(r => [sideOf(r), MS.sc[sideOf(r)] || 0, r[9]]).sort((a, b) => b[1] - a[1] || b[2] - a[2]), a = L[0], b = L[1] || [0, -1]; if (!a) return -1;
+    if (a[1] >= goalN() || (a[1] > b[1] && (MS.ot || phLeft <= 0))) return a[0]; if (phLeft > 0) return -1;
+    if (!MS.ot) { MS.ot = 1; phLeft = 60; pushRoster(); bcast('say', ['Overtime', 'The next kill to break the tie takes the round']); return -1; } return a[0];
+  }
   const s = MS.sc, n = goalN(); if (s[0] >= n) return 0; if (s[1] >= n) return 1; if (MS.ot && s[0] !== s[1]) return s[0] > s[1] ? 0 : 1; if (phLeft > 0) return -1; if (s[0] !== s[1]) return s[0] > s[1] ? 0 : 1;
   if (!MS.ot) { MS.ot = 1; phLeft = 60; pushRoster(); bcast('say', ['Overtime', isMode('ctf') ? 'The next capture takes the round' : 'The next tag takes the round']); return -1; } const k = t => MS.ps.filter(r => r[2] === t).reduce((a, r) => a + r[6], 0); return k(0) === k(1) ? pick([0, 1]) : k(0) > k(1) ? 0 : 1;
 }

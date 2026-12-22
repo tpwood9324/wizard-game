@@ -14,10 +14,16 @@ function inside(c, x, z, pad) {
 const openK = h => clamp((T - h.t0) / h.in, 0, 1) * clamp((h.u - T) / .7, 0, 1);
 const inHole = (x, z) => { for (const h of W.holes) if (T > h.t0 && Math.hypot(x - h.x, z - h.z) < h.r * openK(h) - .1) return true; return false; };
 const allCols = f => { for (const c of W.cols) f(c); for (const c of W.temp) f(c); };
-function groundAt(x, z, top, pad = .25) { let g = -99; const f = c => { if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; allCols(f); return g; }
+// the still colliders, sorted into 4 m squares, so a lookup touches a handful instead of hundreds
+function indexCols() {
+  const G = W.sq = new Map(), pad = 1.3; for (const c of W.cols) { const ex = c.t === 0 ? Math.abs(c.c) * c.hx + Math.abs(c.s) * c.hz : c.r, ez = c.t === 0 ? Math.abs(c.s) * c.hx + Math.abs(c.c) * c.hz : c.r; for (let i = Math.floor((c.x - ex - pad) / 4); i <= Math.floor((c.x + ex + pad) / 4); i++) for (let j = Math.floor((c.z - ez - pad) / 4); j <= Math.floor((c.z + ez + pad) / 4); j++) { const k = i * 1000 + j; let L = G.get(k); if (!L) G.set(k, L = []); L.push(c); } }
+}
+const NONE = [], colsAt = (x, z) => W.sq ? W.sq.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)) || NONE : W.cols;
+const nearCols = (x, z, f) => { for (const c of colsAt(x, z)) f(c); for (const c of W.temp) f(c); };
+function groundAt(x, z, top, pad = .25) { let g = -99; const f = c => { if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
 function pushOut(p, R, y0, y1) {
   let hit = false;
-  allCols(c => {
+  (R > 1.2 ? allCols : f => nearCols(p.x, p.z, f))(c => {
     if (c.y0 >= y1 || c.y1 <= y0) return; if (c.floor && W.holes.length && inside(c, p.x, p.z, -1.5)) return; const dx = p.x - c.x, dz = p.z - c.z; if (dx * dx + dz * dz > (c.br + R) * (c.br + R)) return;
     if (c.t === 0) {
       const lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c; const qx = clamp(lx, -c.hx, c.hx), qz = clamp(lz, -c.hz, c.hz); let ex = lx - qx, ez = lz - qz; const d = Math.hypot(ex, ez); if (d >= R) return; let nx, nz;
@@ -57,7 +63,7 @@ const MAPS = {
 function buildMap(id) {
   if (W.lastMap === id) return; W.lastMap = W.map = id; const M = MAPS[id];
   if (W.root) { scene.remove(W.root); W.root.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); if (o.material && o.material.dispose && !o.material.keep) o.material.dispose(); }); }
-  W.root = new THREE.Group(); scene.add(W.root); W.cols = []; W.temp = []; W.holes = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.spawns = [[], []]; W.flames = []; W.anim = [];
+  W.root = new THREE.Group(); scene.add(W.root); W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.spawns = [[], []]; W.flames = []; W.anim = [];
   WEATHER.uSnow.value = M.snow; WEATHER.uMossC.value.set(M.moss); WEATHER.uWet.value = M.snow ? .5 : 1;
   WEATHER.uAS.value = (M.ext || 40) * 2;
   const geo = { hedge: [], stone: [], block: [], rock: [], marble: [], metal: [], wood: [] };
@@ -150,7 +156,7 @@ function buildMap(id) {
 
   const mats = { stone: weathered(pbr('flag', M.stone)), block: weathered(pbr('block', M.block)), rock: weathered(pbr('rock', M.rock), .9), marble: weathered(pbr('marble', M.marble), .55), metal: pbr('metal', '#b98a4a', { envMapIntensity: 1.3 }), wood: pbr('wood', '#fff'), hedge: pbr('cloth', '#22401a') };
   for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(o); geo[k].length = 0; }
-  bakeContact(); buildSky(M); buildDressing(M); buildNav();
+  indexCols(); bakeContact(); buildSky(M); buildDressing(M); buildNav();
 }
 
 // soft shading where walls, columns and steps meet the floor, painted once per arena from above
@@ -177,7 +183,7 @@ function buildSky(M) {
   const seaM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { nz: NZ, t: { value: 0 }, lv: { value: M.sea === 'lava' ? 1 : 0 }, a: { value: new THREE.Color(s.cloudD) }, b: { value: new THREE.Color(s.cloud) }, f: { value: new THREE.Color(s.low) }, sd: { value: dir } }, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `varying vec3 w;uniform float t,lv;uniform vec3 a,b,f,sd;${RNOISE}void main(){vec2 p=w.xz*.018+t*.012;float q=fbm(p*1.7-t*.01,999.);float n=fbm(p+q*.9,999.),n2=fbm(p+q*.9+sd.xz*.09,999.);float l=clamp((n-n2)*4.+.5,0.,1.);float d=length(w.xz);vec3 c=mix(a*.8,b,l*.8+.2*n);c=mix(c,f,smoothstep(90.,330.,d));if(lv>.5){vec2 z=w.xz*.05;float q1=fbm(z+t*.02+fbm(z*1.6-t*.015,999.)*1.3,999.),v=pow(max(0.,1.-abs(2.*q1-1.)),5.),h=smoothstep(.5,.75,fbm(z*.6-t*.01,999.));c=mix(vec3(.05,.012,.01),vec3(1.7,.32,.03),clamp(v*.9+h*.8,0.,1.));c=mix(c,f*1.2,smoothstep(110.,340.,d));gl_FragColor=vec4(c,1.);return;}gl_FragColor=vec4(c,smoothstep(.18,.5,n)*.95*(1.-smoothstep(300.,390.,d)*.7));}` });
   if (seaMesh) { scene.remove(seaMesh); seaMesh.material.dispose(); } seaMesh = new THREE.Mesh(new THREE.CircleGeometry(390, 64).rotateX(-Math.PI / 2), seaM); seaMesh.position.y = W.seaY; seaMesh.renderOrder = -9; scene.add(seaMesh);
   if (!sun) { sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; const c = sun.shadow.camera; c.left = -42; c.right = 42; c.top = 42; c.bottom = -42; c.near = 10; c.far = 170; sun.shadow.bias = -.0004; sun.shadow.normalBias = .045; scene.add(sun, sun.target); hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, .4); scene.add(hemi); }
-  sun.shadow.mapSize.set(QUAL[Q].shadow, QUAL[Q].shadow); { const c = sun.shadow.camera, e = (M.ext || 40) + 2; c.left = c.bottom = -e; c.right = c.top = e; c.updateProjectionMatrix(); } sun.color.set(s.sun); sun.intensity = s.sunI; sun.position.copy(dir).multiplyScalar(85); hemi.color.set(s.top).lerp(new THREE.Color('#fff'), .3); hemi.groundColor.set(s.fog); hemi.intensity = s.amb;
+  sun.shadow.mapSize.set(QUAL[Q].shadow, QUAL[Q].shadow); { const c = sun.shadow.camera, e = (M.ext || 40) + 2; c.left = c.bottom = -e; c.right = c.top = e; c.updateProjectionMatrix(); } sun.color.set(s.sun); sun.intensity = s.sunI; sun.position.copy(dir).multiplyScalar(M.big ? 112 : 85); sun.shadow.camera.far = M.big ? 225 : 170; sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = M.big ? .06 : .045; hemi.color.set(s.top).lerp(new THREE.Color('#fff'), .3); hemi.groundColor.set(s.fog); hemi.intensity = s.amb;
   scene.fog = new THREE.FogExp2(new THREE.Color(s.fog), .0042);
   const es = new THREE.Scene(); const a = skyMesh.clone(), b = seaMesh.clone(); es.add(a, b); const pm = new THREE.PMREMGenerator(renderer); if (envRT) envRT.dispose(); envRT = pm.fromScene(es, .02, 1, 800); scene.environment = envRT.texture; scene.environmentIntensity = s.stars ? 1.1 : .85; pm.dispose();
   FX.exposure = M.exp;
@@ -205,7 +211,7 @@ function buildDressing(M) {
   const n = QUAL[Q].grass, R = seeded(77), bl = new THREE.PlaneGeometry(.09, .42, 1, 3); bl.translate(0, .2, 0); { const p = bl.attributes.position; for (let i = 0; i < p.count; i++) { const k = p.getY(i) / .42; p.setX(i, p.getX(i) * (1 - k * .85)); p.setZ(i, k * k * .12); } }
   const gm = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8, color: M.snow ? '#9fb8c4' : '#9aa845' }); gm.onBeforeCompile = s => { s.uniforms.wt = WIND; s.uniforms.uHole = WEATHER.uHole; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;uniform vec3 uHole[10];').replace('#include <begin_vertex>', '#include <begin_vertex>\n{float k=position.y/.42;vec3 o=instanceMatrix[3].xyz;for(int i=0;i<10;i++)if(length(o.xz-uHole[i].xy)<uHole[i].z)transformed*=0.;transformed.x+=k*k*.12*sin(wt*2.+o.x*.6+o.z*.4);}'); };
   const gr = new THREE.InstancedMesh(bl, gm, n), c = new THREE.Color(), e = new THREE.Euler(); let i = 0, tries = 0;
-  while (i < n && tries++ < 4000) { const a = R() * 6.283, r = 10 + Math.sqrt(R()) * 24, cx = Math.cos(a) * r, cz = Math.sin(a) * r; let near = R() < .12; for (const k of W.cols) if (k.y0 >= 0 && k.y0 < .1 && inside(k, cx, cz, .8)) near = true; if (!near) continue; const m = 8 + Math.floor(R() * 26); for (let k = 0; k < m && i < n; k++) { const x = cx + (R() - .5) * 1.5, z = cz + (R() - .5) * 1.5; if (Math.hypot(x, z) > W.fallR - .6 || groundAt(x, z, 9, .02) > .05 || groundAt(x, z, 9, .02) < -1) continue; const s = .5 + R() * .9; e.set((R() - .5) * .5, R() * 6.283, (R() - .5) * .5); gr.setMatrixAt(i, _m.compose(_a.set(x, -.02, z), _q.setFromEuler(e), _s.set(s, s, s))); gr.setColorAt(i, c.setHSL(M.snow ? .55 : .17 + R() * .07, M.snow ? .12 : .4, .4 + R() * .3)); i++; } }
+  while (i < n && tries++ < (M.big ? 9000 : 4000)) { const a = R() * 6.283, r = 10 + Math.sqrt(R()) * (M.big ? W.fallR - 12 : 24), cx = Math.cos(a) * r, cz = Math.sin(a) * r; let near = R() < .12; for (const k of W.cols) if (k.y0 >= 0 && k.y0 < .1 && inside(k, cx, cz, .8)) near = true; if (!near) continue; const m = 8 + Math.floor(R() * 26); for (let k = 0; k < m && i < n; k++) { const x = cx + (R() - .5) * 1.5, z = cz + (R() - .5) * 1.5; if (Math.hypot(x, z) > W.fallR - .6 || groundAt(x, z, 9, .02) > .05 || groundAt(x, z, 9, .02) < -1) continue; const s = .5 + R() * .9; e.set((R() - .5) * .5, R() * 6.283, (R() - .5) * .5); gr.setMatrixAt(i, _m.compose(_a.set(x, -.02, z), _q.setFromEuler(e), _s.set(s, s, s))); gr.setColorAt(i, c.setHSL(M.snow ? .55 : .17 + R() * .07, M.snow ? .12 : .4, .4 + R() * .3)); i++; } }
   gr.count = i; gr.receiveShadow = true; W.root.add(gr);
   // health flasks and the surge shard
   for (const p of W.packs) {
@@ -223,7 +229,7 @@ function stepWorld(dt) {
   WIND.value += dt; skyMesh.material.uniforms.t.value += dt; seaMesh.material.uniforms.t.value += dt; for (const f of W.anim) if (typeof f === 'function') f();
   for (const p of W.packs) { p.in.visible = p.up; p.in.rotation.y = T * 1.4; p.in.position.y = .45 + Math.sin(T * 2 + p.p.x) * .1; if (p.up && Math.random() < dt * 5) { const c = p.k === 'hp' ? [1, .16, .16] : EL.arcane.l; P(p.p.x + rnd(-.5, .5), p.p.y + .1, p.p.z + rnd(-.5, .5), 0, rnd(.5, 1.2), 0, 1.1, .06, .01, 14, c, .9, { hdr: 2.500 }); } }
   const fr = Q ? 26 : 12; for (const f of W.flames) if (Math.random() < dt * fr) { const s = f.s; P(f.p.x + rnd(-.25, .25) * s, f.p.y + .1, f.p.z + rnd(-.25, .25) * s, rnd(-.2, .2), rnd(1.2, 2.200), rnd(-.2, .2), rnd(.45, .85), .5 * s, .1, 3, MAPS[W.map].snow ? [.25, .65, 1] : EL.fire.l, .75, { hdr: 1.900, rot: rnd(-.3, .3), spin: rnd(-1, 1), fin: .15 }); if (Math.random() < .12) P(f.p.x, f.p.y + .5, f.p.z, rnd(-.5, .5), rnd(1.500, 3), rnd(-.5, .5), rnd(1, 2), .035, .01, 14, EL.fire.l2, 1, { hdr: 4 }); }
-  if (Q > 0 && Math.random() < dt * 5) { const a = rnd(6.28), r = rnd(4, 32), x = Math.cos(a) * r, z = Math.sin(a) * r, g = groundAt(x, z, 3); if (g > -5) P(x, g + .7, z, rnd(.2, .7), .02, rnd(-.2, .3), rnd(6, 9), rnd(2, 3), rnd(4, 6), 2, MAPS[W.map].snow ? [.55, .7, .85] : [.9, .62, .46], .07, { add: .3, fin: .4, spin: rnd(-.1, .1) }); } // low drifting haze
+  if (Q > 0 && Math.random() < dt * 5) { const a = rnd(6.28), r = rnd(4, 32), q = MAPS[W.map].big ? camera.position : _n.set(0, 0, 0), x = q.x + Math.cos(a) * r, z = q.z + Math.sin(a) * r, g = groundAt(x, z, 3); if (g > -5) P(x, g + .7, z, rnd(.2, .7), .02, rnd(-.2, .3), rnd(6, 9), rnd(2, 3), rnd(4, 6), 2, MAPS[W.map].snow ? [.55, .7, .85] : [.9, .62, .46], .07, { add: .3, fin: .4, spin: rnd(-.1, .1) }); } // low drifting haze
   const we = MAPS[W.map].weather, cp = camera.position; for (const d of W.pads) if (Math.random() < dt * 16) P(d.p.x + rnd(-.5, .5), d.p.y + .2, d.p.z + rnd(-.5, .5), 0, rnd(3, 7), 0, rnd(.5, .9), .4, 1.100, 2, [.9, .6, .4], .22, { add: .3 });
   if (we === 'rain') { for (let i = 0; i < (Q ? 4 : 2); i++) P(cp.x + rnd(-12, 12), cp.y + rnd(3, 9), cp.z + rnd(-12, 12), 1.500, -24, .6, .5, .035, .035, 15, [.6, .78, .8], .5, { str: .045, add: .3 }); if (Math.random() < dt * 40) { const x = cp.x + rnd(-10, 10), z = cp.z + rnd(-10, 10), g = groundAt(x, z, cp.y + 1); if (g > -5) P(x, g + .04, z, 0, .3, 0, .25, .05, .22, 6, [.7, .85, .85], .4, { add: .5 }); } }
   else if (we === 'ember') { if (Math.random() < dt * 45) P(cp.x + rnd(-14, 14), cp.y + rnd(-5, 3), cp.z + rnd(-14, 14), rnd(-.4, .8), rnd(.6, 2), rnd(-.4, .4), rnd(2, 4), .035, .015, 14, EL.fire.l, 1, { hdr: 4, fin: .2 }); }
@@ -237,8 +243,8 @@ function buildNav() {
   const N = W.nodes = [], grid = new Map(), st = 1.5, lim = Math.ceil(W.fallR / st), free = (x, y, z) => { const p = { x, z }; return !pushOut(p, .5, y + STEP, y + PH); };
   for (let i = -lim; i <= lim; i++) for (let j = -lim; j <= lim; j++) {
     const x = i * st, z = j * st, tops = new Set(); if (Math.hypot(x, z) > W.fallR) continue;
-    for (const c of W.cols) if (inside(c, x, z, .02)) tops.add(+c.y1.toFixed(2)); const L = [];
-    for (const y of tops) { let ok = true; for (const c of W.cols) if (c.y0 < y + PH && c.y1 > y + .05 && inside(c, x, z, -.2)) { ok = false; break; } if (ok && [[.8, 0], [-.8, 0], [0, .8], [0, -.8]].some(([a, b]) => groundAt(x + a, z + b, y + STEP, .02) < -2)) ok = false; if (ok && free(x, y, z)) { const n = { i: N.length, x, y, z, e: [] }; N.push(n); L.push(n); } } if (L.length) grid.set(i + ',' + j, L);
+    const near = colsAt(x, z); for (const c of near) if (inside(c, x, z, .02)) tops.add(+c.y1.toFixed(2)); const L = [];
+    for (const y of tops) { let ok = true; for (const c of near) if (c.y0 < y + PH && c.y1 > y + .05 && inside(c, x, z, -.2)) { ok = false; break; } if (ok && [[.8, 0], [-.8, 0], [0, .8], [0, -.8]].some(([a, b]) => groundAt(x + a, z + b, y + STEP, .02) < -2)) ok = false; if (ok && free(x, y, z)) { const n = { i: N.length, x, y, z, e: [] }; N.push(n); L.push(n); } } if (L.length) grid.set(i + ',' + j, L);
   }
   const walk = (a, b, D) => { let y = a.y; const k = Math.ceil(D / .3); for (let s = 1; s <= k; s++) { const t = s / k, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t), g = groundAt(x, z, y + STEP, .1); if (g < -2 || !free(x, Math.max(g, y - 4), z)) return false; y = g; } return Math.abs(y - b.y) < .3; };
   const link = (a, b, D) => { const dy = b.y - a.y; if (dy > 1.75 || dy < -5) return; if (walk(a, b, D)) a.e.push([b.i, D + Math.max(0, -dy) * .3, false]); else if (dy > .3 && free((a.x + b.x) / 2, b.y - .1, (a.z + b.z) / 2)) a.e.push([b.i, D + 1.5, true]); };
