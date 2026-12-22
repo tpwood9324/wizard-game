@@ -4,15 +4,38 @@ const INPUT = { keys: {}, fire: false, jump: false, soft: false, nolock: false, 
 const TOUCH = { on: IS_TOUCH, sx: 0, sy: 0, stick: null, look: new Map() };
 const playing = () => screenNow === 'play' && $('pause').classList.contains('hide') && MS;
 const locked = () => document.pointerLockElement === $('gl');
-function tryLock() { if (TOUCH.on || INPUT.nolock) return; try { const p = $('gl').requestPointerLock(); if (p && p.catch) p.catch(() => { INPUT.fail = (INPUT.fail || 0) + 1; if (INPUT.fail > 3) INPUT.nolock = true; }); } catch (e) { INPUT.nolock = true; } }
-document.addEventListener('pointerlockchange', () => { if (locked()) { INPUT.fail = 0; $('prompt').textContent = ''; return; } INPUT.fire = false; INPUT.keys = {}; if (INPUT.soft) { INPUT.soft = false; return; } if (playing()) openPause(); });
-document.addEventListener('pointerlockerror', () => { INPUT.fail = (INPUT.fail || 0) + 1; if (INPUT.fail > 3) INPUT.nolock = true; });
+// Browsers refuse a new lock for about a second after Esc, so a refusal is retried, never taken as final.
+// Aiming without a lock is only for places that have never once allowed it.
+INPUT.fail = 0; INPUT.had = false; INPUT.raw = true; INPUT.retry = 0; INPUT.refused = null;
+function tryLock(n = 0) {
+  clearTimeout(INPUT.retry); if (TOUCH.on || INPUT.nolock || locked()) return;
+  const c = $('gl'); if (!c.requestPointerLock) { INPUT.nolock = true; return; }
+  let done = false;
+  const refused = () => {
+    if (done) return; done = true; INPUT.fail++;
+    if (!INPUT.had && INPUT.fail > 7) { INPUT.nolock = true; return; }
+    if (n < 7) INPUT.retry = setTimeout(() => { if (playing()) tryLock(n + 1); }, 300);
+  };
+  INPUT.refused = refused;
+  try {
+    const p = INPUT.raw ? c.requestPointerLock({ unadjustedMovement: true }) : c.requestPointerLock();   // raw mouse movement, free of the jumps some systems add
+    if (p && p.catch) p.catch(e => { if (INPUT.raw && e && e.name === 'NotSupportedError') { INPUT.raw = false; done = true; tryLock(n); } else refused(); });
+  } catch (e) { refused(); }
+}
+document.addEventListener('pointerlockchange', () => {
+  $('gl').style.cursor = locked() || screenNow !== 'play' ? (locked() ? 'none' : '') : 'default';
+  if (locked()) { INPUT.fail = 0; INPUT.had = true; clearTimeout(INPUT.retry); $('prompt').textContent = ''; return; }
+  INPUT.fire = false; INPUT.keys = {}; if (INPUT.soft) { INPUT.soft = false; return; } if (playing()) openPause();
+});
+document.addEventListener('pointerlockerror', () => { if (INPUT.refused) INPUT.refused(); });
 const lookBy = (dx, dy, k = 1) => { const z = .0022 * save.sens * k * (camera.fov / 72); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
 addEventListener('mousemove', e => { if (!playing() || TOUCH.on || !(locked() || INPUT.nolock)) return; if (Math.abs(e.movementX) < 400) lookBy(e.movementX, e.movementY); });
-$('gl').addEventListener('mousedown', e => { audioStart(); if (!playing() || TOUCH.on) return; e.preventDefault(); if (!locked() && !INPUT.nolock) { tryLock(); if (!INPUT.fail) return; } const a = actOf('Mouse' + e.button); if (a) pressAct(a); });
+$('gl').addEventListener('mousedown', e => { audioStart(); if (!playing() || TOUCH.on) return; e.preventDefault(); if (!locked() && !INPUT.nolock) { tryLock(); return; } const a = actOf('Mouse' + e.button); if (a) pressAct(a); });
 addEventListener('mouseup', e => { const a = actOf('Mouse' + e.button); if (a) releaseAct(a); if (e.button > 2 && playing()) e.preventDefault(); }); addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 addEventListener('wheel', e => { if (!playing() || !e.deltaY) return; const a = actOf(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); if (a) { pressAct(a); setTimeout(() => releaseAct(a), 60); } }, { passive: true });
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; if (!MS || screenNow !== 'play') return; const a = actOf(e.code); if (a && playing()) e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape' && !locked()) { if (!$('keys').classList.contains('hide')) $('keyBack').click(); else $('pause').classList.contains('hide') ? openPause() : $('pBack').click(); return; } if (a && playing()) pressAct(a); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; if (!MS || screenNow !== 'play') return; const a = actOf(e.code); if (a && playing()) e.preventDefault(); if (e.repeat) { if (playing() && MOVES.includes(a)) INPUT.keys[a] = true; return; } if (e.code === 'Escape' && locked()) { INPUT.soft = true; document.exitPointerLock(); INPUT.keys = {}; INPUT.fire = false; openPause(); return; }   // full screen hands Esc to the game
+  if (e.code === 'Escape') { if (!$('keys').classList.contains('hide')) $('keyBack').click(); else $('pause').classList.contains('hide') ? openPause() : $('pBack').click(); return; } if (a && playing()) pressAct(a); });
+const MOVES = ['fwd', 'back', 'left', 'right'];
 addEventListener('keyup', e => { const a = actOf(e.code); if (a) releaseAct(a); }); addEventListener('blur', () => { INPUT.keys = {}; INPUT.fire = false; show('board', false); });
 loadBinds();
 // touch: left thumb moves, right thumb looks, buttons cast
@@ -39,9 +62,9 @@ function aim() {
 function stepMe(dt) {
   if (!me || me.dead) return; const k = INPUT.keys, on = playing(); let r = 0, f = 0; if (on) { if (k.fwd) f++; if (k.back) f--; if (k.right) r++; if (k.left) r--; if (TOUCH.on) { r += TOUCH.sx; f -= TOUCH.sy; } } const L = Math.hypot(r, f); if (L > 1) { r /= L; f /= L; } const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), mx = s * f - c * r, mz = c * f + s * r;
   me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, mx, mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
-  if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); if (tryCast(me, 'pri', a.dir, a.t) < 0) oom(); } for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z < 0) oom(); } }
+  if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); if (tryCast(me, 'pri', a.dir, a.t) < 0) oom(); } for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z === -1) oom(); if (z === -2) oom('Your ultimate is not charged yet'); } }
 }
-function oom() { if (T < (oom.t || 0)) return; oom.t = T + 1; sfx('no'); const p = $('prompt'); p.style.color = '#8fdcff'; p.textContent = 'Not enough mana'; setTimeout(() => { if (p.textContent === 'Not enough mana') p.textContent = ''; }, 900); }
+function oom(why = 'Not enough mana') { if (T < (oom.t || 0)) return; oom.t = T + 1; sfx('no'); const p = $('prompt'); p.style.color = '#8fdcff'; p.textContent = why; setTimeout(() => { if (p.textContent === why) p.textContent = ''; }, 900); }
 
 // ============================================================ CAMERA
 const camP = v3(), camL = v3();
@@ -51,7 +74,11 @@ function stepCamera(dt) {
     if (stepIntro()) { for (const e of ents.values()) if (!e.dead) e.model.root.visible = true; fov = 50; asp0 = true; }
     let u = me && !me.dead ? me : null; if (asp0) u = null; CAM.spec = null; const drop = asp0 ? 0 : introDrop(); if (!asp0 && !u && me && me.dead) { if (T - CAM.dead > 2.5 || MS.ph !== 'fight') { for (const e of ents.values()) if (!e.dead && e.team === me.team) { u = e; break; } if (!u) for (const e of ents.values()) if (!e.dead) { u = e; break; } if (u) CAM.spec = u; } }
     if (asp0) { }
-    else if (u && fpOn(u) && !drop) { fp = true; CAM.d = 0; const d = camDir(), A = u.model.A, bob = save.shake ? Math.min(1, A.mv) * (1 - A.air) : 0; camP.set(u.pos.x, u.pos.y + (u.sy || 0) + 1.66 - Math.abs(Math.cos(A.ph)) * .03 * bob - A.land * .1, u.pos.z); camera.position.copy(camP); camera.lookAt(_b.copy(camP).add(d)); fov += clamp(me.vel.length() - 7, 0, 14) * .5; if (asp < .8) fov += 12; }
+    else if (u && fpOn(u) && !drop) { // first person: a steady eye. No walking bob, and landings ease in
+      fp = true; CAM.d = 0; const d = camDir(); CAM.dip = damp(CAM.dip || 0, u.model.A.land * .07, 14, dt);
+      camP.set(u.pos.x, u.pos.y + (u.sy || 0) + 1.66 - CAM.dip, u.pos.z); camera.position.copy(camP); camera.lookAt(_b.copy(camP).add(d));
+      fov += clamp(me.vel.length() - 10, 0, 12) * .35; if (asp < .8) fov += 12;
+    }
     else if (u) { if (u !== me) { CAM.yaw += angDiff(CAM.yaw, u.yaw) * Math.min(1, dt * 3); CAM.pitch = damp(CAM.pitch, -.12, 3, dt); }
       const d = camDir(), rx = -Math.cos(CAM.yaw), rz = Math.sin(CAM.yaw), por = asp < .8; const h = v3(u.pos.x, u.pos.y + (u.sy || 0) + 1.72, u.pos.z), so = por ? .5 : 1, s = h.clone().add(_a.set(rx * so, .12, rz * so)); const f0 = ray(h, s, .18); s.lerpVectors(h, s, Math.max(0, f0 - .05)); const D = por ? 5.400 : 5, e = s.clone().addScaledVector(d, -D); const f = ray(s, e, .2); CAM.d = f * D < CAM.d ? f * D : damp(CAM.d, f * D, 7, dt); e.copy(s).addScaledVector(d, -Math.max(.25, CAM.d - .05));
       const k = CAM.jump ? 1 : 1 - Math.exp(-34 * dt); camP.lerp(e, k); camP.x = lerp(camP.x, e.x, .5); camP.z = lerp(camP.z, e.z, .5); camera.position.copy(camP); camera.lookAt(_b.copy(camP).add(d)); if (u.model) u.model.root.visible = CAM.d > .9; if (u === me) fov += clamp(me.vel.length() - 7, 0, 14) * .7; if (por) fov += 12;
@@ -59,8 +86,8 @@ function stepCamera(dt) {
     if (drop > 0 && u === me) { const d = camDir(), h = drop; camera.position.addScaledVector(d, -13 * h); camera.position.y += 10 * h; camera.lookAt(_b.set(lerp(camP.x + d.x * 20, me.pos.x, h), lerp(camP.y + d.y * 20, me.pos.y + 1.2, h), lerp(camP.z + d.z * 20, me.pos.z, h))); CAM.jump = 1; } else CAM.jump = 0;
   } else { const p = PV.pos, wd = screenNow === 'ward', a = wd ? .35 : .62 + Math.sin(T * .13) * .16, por = asp < .8, D = (wd ? 3.700 : 4.300) * (por ? 1.25 : 1); const tgt = _b.set(p.x, p.y + (por ? wd ? .5 : .7 : 1.18), p.z); const to = _c.set(p.x + Math.sin(a) * D, p.y + (wd ? 1.35 : 1.15) + Math.sin(T * .2) * .1, p.z + Math.cos(a) * D); const k = CAM.menu ? 1 - Math.exp(-3 * dt) : 1; CAM.menu = true; camP.lerp(to, k); camera.position.copy(camP); camL.lerp(tgt, k); camera.lookAt(camL); fov = 48; if (!por) ox = screenNow === 'home' ? -.17 : screenNow === 'ward' || screenNow === 'lobby' ? .16 : 0; }
   if (screenNow === 'play') CAM.menu = false;
-  FX.kick = damp(FX.kick, 0, 9, dt); FX.shake = Math.max(0, FX.shake - dt * 1.9); if (FX.shake > .001) { const q = FX.shake * FX.shake * .05; camera.rotateX((Math.sin(T * 61) + Math.sin(T * 37)) * q); camera.rotateY((Math.sin(T * 53 + 2) + Math.sin(T * 41)) * q); camera.rotateZ(Math.sin(T * 47) * q * 1.4); } camera.rotateX(FX.kick * .012);
-  if (Math.abs(camera.fov - fov) > .01 || camera.aspect !== asp || CAM.ox !== ox) { camera.fov = damp(camera.fov, fov + FX.kick * 1.5, 12, dt); camera.aspect = asp; CAM.ox = damp(CAM.ox || 0, ox, 4, dt); if (Math.abs(CAM.ox - ox) < .001) CAM.ox = ox; if (CAM.ox) camera.setViewOffset(innerWidth, innerHeight, CAM.ox * innerWidth, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+  FX.kick = damp(FX.kick, 0, 9, dt); FX.shake = Math.max(0, FX.shake - dt * 1.9); if (FX.shake > .001) { const q = FX.shake * FX.shake * (fp ? .01 : .05); camera.rotateX((Math.sin(T * 61) + Math.sin(T * 37)) * q); camera.rotateY((Math.sin(T * 53 + 2) + Math.sin(T * 41)) * q); camera.rotateZ(Math.sin(T * 47) * q * 1.4); } camera.rotateX(FX.kick * (fp ? .004 : .012));
+  if (Math.abs(camera.fov - fov) > .01 || camera.aspect !== asp || CAM.ox !== ox) { camera.fov = damp(camera.fov, fov + (fp ? 0 : FX.kick * 1.5), 12, dt); camera.aspect = asp; CAM.ox = damp(CAM.ox || 0, ox, 4, dt); if (Math.abs(CAM.ox - ox) < .001) CAM.ox = ox; if (CAM.ox) camera.setViewOffset(innerWidth, innerHeight, CAM.ox * innerWidth, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
   camera.updateMatrixWorld(); stepView(dt, fp); if (INTRO.on) placeCards();
 }
 // the wizard shown on menu screens
@@ -93,13 +120,22 @@ function buildComposer() {
 function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * dyn; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
 addEventListener('resize', resize);
 function setQuality(q) { if (q === Q) return; Q = q; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
-const perf = { t: 0, n: 0, bad: 0 };
-function autoScale(dt) { if (save.q !== 'auto' || document.hidden) return; perf.t += dt; perf.n++; if (perf.t < 1.5) return; const f = perf.n / perf.t; perf.t = perf.n = 0; if (f < 42 && dyn > .55) { dyn = Math.max(.55, dyn * .85); resize(); } else if (f > 57 && dyn < 1) { perf.bad++; if (perf.bad > 6) { perf.bad = 0; dyn = Math.min(1, dyn * 1.08); resize(); } } else if (f < 26 && Q > 0 && dyn <= .56 && screenNow !== 'play') setQuality(Q - 1); }
+const perf = { t: 0, n: 0, bad: 0, slow: 0 };
+// Changing resolution costs a hitch, so in a match it only ever goes down, in one well-judged step. It comes back up between fights
+function autoScale(dt) {
+  if (save.q !== 'auto' || document.hidden) return; perf.t += dt; perf.n++; if (perf.t < 2) return;
+  const f = perf.n / perf.t, busy = screenNow === 'play' && MS && MS.ph === 'fight'; perf.t = perf.n = 0;
+  if (f < 45) { perf.bad = 0; if (++perf.slow < 2) return; perf.slow = 0; if (dyn > .55) { dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92)); resize(); } else if (f < 28 && Q > 0 && !busy) setQuality(Q - 1); return; }
+  perf.slow = 0; if (f > 57 && dyn < 1 && !busy && screenNow === 'play') { if (++perf.bad > 2) { perf.bad = 0; dyn = Math.min(1, dyn * 1.06); resize(); } }
+}
+// Three.js throws a shader away when the last effect using it ends, then rebuilds it on the next cast. Holding one extra claim on each keeps it
+const kept = new WeakSet();
+function keepShaders() { for (const p of renderer.info.programs) if (!kept.has(p)) { kept.add(p); p.usedTimes++; } }
 const _v2 = new THREE.Vector2(), camDirV = v => v.set(0, 0, -1).transformDirection(camera.matrixWorld);
 function drawFrame(dt) {
   const u = grade.uniforms; FX.hurt = Math.max(0, FX.hurt - dt * 1.500); FX.chroma = Math.max(0, FX.chroma - dt * 2.500); FX.flashA = Math.max(0, FX.flashA - dt * .7); u.uE.value = FX.exposure; u.uAs.value = innerWidth / innerHeight; u.uHurt.value = FX.hurt; u.uCh.value = FX.chroma; u.uFl.value = FX.flashA; u.uFC.value.copy(FX.flashC); u.uT.value = T % 7; if (Q > 0) { wp.copy(W.sunDir).multiplyScalar(300).add(camera.position).project(camera); const f = camDirV(_n).dot(W.sunDir); u.uSun.value.set(wp.x * .5 + .5, wp.y * .5 + .5, f > 0 ? clamp(f * 1.600, 0, 1) * (1 - FX.dark * .8) : 0); u.uSC.value.copy(sun.color); const d = renderer.getDrawingBufferSize(_v2); u.uPx.value.set(1 / d.x, 1 / d.y); } else { u.uSun.value.z = 0; u.uPx.value.x = 0; } FX.blind = damp(FX.blind || 0, screenNow === 'play' && me && !me.dead && has(me, 'blind') ? 1 : 0, 9, dt); u.uBl.value = FX.blind < .01 ? 0 : FX.blind; u.uBT.value = T; u.uDk.value = FX.dark < .01 ? 0 : FX.dark; const ln = FX.lens; if (ln && ln.u > T) { wp.copy(ln.p).project(camera); const d = camera.position.distanceTo(ln.p); u.uLens.value.set(wp.x * .5 + .5, wp.y * .5 + .5, ln.r / d, wp.z < 1 && d > 1 ? ln.k : 0); } else u.uLens.value.w = 0;
   for (let i = FX.waves.length - 1; i >= 0; i--) { FX.waves[i].t += dt / FX.waves[i].d; if (FX.waves[i].t >= 1) FX.waves.splice(i, 1); } for (let i = 0; i < 3; i++) { const w = FX.waves[i], v = u.uW.value[i]; if (!w) { v.w = 0; continue; } wp.copy(w.p).project(camera); if (wp.z > 1) { v.w = 0; continue; } const d = camera.position.distanceTo(w.p); v.set(wp.x * .5 + .5, wp.y * .5 + .5, w.t * 5 * w.s / Math.max(3, d), (1 - w.t) * Math.min(1.500, w.s)); }
-  composer.render(dt);
+  composer.render(dt); keepShaders();
 }
 
 // ============================================================ LOOP
@@ -129,6 +165,6 @@ async function boot() {
   await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); warm(); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
-function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); renderer.compile(scene, camera); drawFrame(.016); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H };
+function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); renderer.compile(scene, camera); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
+window.__ley = { EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H };
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });

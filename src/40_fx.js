@@ -110,6 +110,9 @@ function stepLive(dt) {
   }
 }
 const FRES = `varying vec3 vN,vV,vP;void main(){vec4 m=modelMatrix*vec4(position,1.);vP=position;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-m.xyz);gl_Position=projectionMatrix*viewMatrix*m;}`;
+// The first material made from each piece of shader code is kept for good, so the graphics card never has to rebuild that code mid-fight
+const keptCode = new Map(), dropMat = THREE.ShaderMaterial.prototype.dispose;
+THREE.ShaderMaterial.prototype.dispose = function () { const k = this.vertexShader + this.fragmentShader, m = keptCode.get(k); if (!m) keptCode.set(k, this); else if (m !== this) dropMat.call(this); };
 function shellMat(col, pow = 2.5, o = {}) {
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: o.side || THREE.FrontSide, uniforms: { nz: NZ, c: { value: new THREE.Color(col) }, a: { value: 1 }, t: { value: 0 }, p: { value: pow }, hit: { value: 0 } }, vertexShader: FRES,
     fragmentShader: `varying vec3 vN,vV,vP;uniform vec3 c;uniform float a,t,p,hit;${RNOISE}

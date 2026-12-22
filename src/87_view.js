@@ -33,14 +33,14 @@ function fpReach(arm, side, sx, sy, sz, hx, hy, hz) {
 function stepView(dt, on) {
   if (me && me.model) { me.model.ghost(on); if (on) { me.model.root.visible = true; me.model.shield.visible = false; me.model.iceB.visible = false; } }
   const cloak = $('fpShield'), sh = on && me.shieldU > T; cloak.style.opacity = sh ? .35 + .5 * clamp(me.shield / (me.shieldMax || 1), 0, 1) : 0; if (sh) cloak.style.color = '#' + me.model.shield.material.uniforms.c.value.getHexString();
-  if (!on) { if (FPV.m) { if (screenNow === 'play') FPV.m.root.visible = false; else fpClear(); } FPV.on = false; return; }
+  if (!on) { if (FPV.m) FPV.m.root.visible = false; FPV.on = false; if (!MS) fpClear(); else if (save.fp && me && me.model && MS.ph === 'count' && screenNow === 'play') { fpBuild(); FPV.m.root.visible = false; } return; }   // made during the countdown, so nothing hitches in the fight
   fpBuild(); const m = FPV.m, src = me.model, A = src.A;
   if (!FPV.on) { FPV.on = true; FPV.yaw = CAM.yaw; FPV.pitch = CAM.pitch; FPV.sx = FPV.sy = 0; FPV.eq = 1; }
 
   // the hands trail a quick turn a little, bob with each step, and dip on landing
-  FPV.sx = damp(FPV.sx, clamp(angDiff(FPV.yaw, CAM.yaw) / dt * .010, -.05, .05), 12, dt); FPV.sy = damp(FPV.sy, clamp((CAM.pitch - FPV.pitch) / dt * -.010, -.04, .04), 12, dt);
+  FPV.sx = damp(clamp(FPV.sx + angDiff(FPV.yaw, CAM.yaw) * .10, -.05, .05), 0, 10, dt); FPV.sy = damp(clamp(FPV.sy - (CAM.pitch - FPV.pitch) * .10, -.04, .04), 0, 10, dt); FPV.dip = damp(FPV.dip || 0, A.land * .05, 14, dt);
   FPV.yaw = CAM.yaw; FPV.pitch = CAM.pitch; FPV.eq = Math.max(0, FPV.eq - dt * 4);
-  const mv = Math.min(1, A.mv) * (1 - A.air), bx = Math.sin(A.ph) * .014 * mv + FPV.sx, by = -Math.abs(Math.cos(A.ph)) * .014 * mv + FPV.sy + Math.sin(T * 1.7) * .004 - A.land * .06 + A.air * .02 - FPV.eq * .35;
+  const mv = Math.min(1, A.mv) * (1 - A.air), bx = Math.sin(A.ph) * .009 * mv + FPV.sx, by = -(.5 + .5 * Math.cos(A.ph * 2)) * .009 * mv + FPV.sy + Math.sin(T * 1.7) * .004 - FPV.dip + A.air * .02 - FPV.eq * .35;
 
   const k = A.cast, th = Math.sin(Math.min(1, (1 - k) * 2.6) * Math.PI / 2) * k, pri = A.castK === 'pri', slam = A.castK === 'ground' || A.castK === 'ult', rise = slam ? Math.sin(k * Math.PI) : 0;
   const wide = clamp(camera.aspect / 1.6, .5, 1.15), push = th * (pri ? .13 : .2);

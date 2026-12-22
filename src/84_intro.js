@@ -58,4 +58,4 @@ function stepIntro() {
 function placeCards() { for (const c of INTRO.cards) { const u = ents.get(c.id), s = u && introSpot(u), q = s && project(s.p.x, s.p.y - .02, s.p.z); if (q) c.d.style.transform = `translate(-50%,0) translate(${q[0].toFixed(1)}px,${Math.min(q[1] + 8, innerHeight - 92).toFixed(1)}px)`; else c.d.style.transform = ''; } }
 // right after the intro the camera drops from above and behind into its usual place. Returns 0 when it has arrived
 const introDrop = () => introPhase() && phLeft <= INTRO.tail ? 1 - ease(clamp((INTRO.tail - phLeft) / 1.25, 0, 1)) : 0;
-$('intro').addEventListener('pointerdown', introSkip);
+$('intro').addEventListener('pointerdown', () => { introSkip(); tryLock(); });

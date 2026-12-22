@@ -130,6 +130,8 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .sl kbd{position:absolute;left:3px;top:2px;font:800 13px/1.2 "Alegreya Sans",sans-serif;text-shadow:0 0 4px #000,0 0 3px #000}
 .sl i{position:absolute;inset:0;background:conic-gradient(rgba(20,6,10,.82) var(--a,0deg),transparent 0)}
 .sl b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;text-shadow:0 0 6px #000}
+.sl.full{border-color:#ffe27a;box-shadow:0 0 14px 2px rgba(255,214,110,.75)}
+#sl-r b,#tb-r b{font-size:17px}
 .sl.no svg{filter:grayscale(.9) brightness(.55)}
 .sl.rdy{animation:rdy .4s}@keyframes rdy{0%{box-shadow:0 0 0 0 #fff}100%{box-shadow:0 0 0 14px transparent}}
 #ban{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;width:92vw;pointer-events:none}
@@ -252,6 +254,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div><span class="lab">Reticle colour</span><div class="chips" id="retCol"></div></div>
   <label>Reticle size<input type="range" id="sRet" min=".5" max="2" step=".05"></label>
   <label>Graphics<select id="sQ"><option value="auto">Automatic</option><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option><option value="3">Ultra</option></select></label>
+  <label class="row" id="fullRow"><input type="checkbox" id="sFull" style="width:22px;height:22px"> Full screen</label>
   <label class="row"><input type="checkbox" id="sInv" style="width:22px;height:22px"> Invert vertical look</label>
   <label class="row"><input type="checkbox" id="sShake" style="width:22px;height:22px"> Screen shake</label>
   <button id="bKeys">Controls and key bindings</button>
@@ -271,6 +274,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <p><b>Kill Confirmed.</b> Fallen wizards drop a soul tag. Collect enemy tags to score. Collect your own team’s tags to deny them.</p>
   <dl id="helpKeys"></dl>
   <p>Red flasks heal you. The bright shard in the middle of the arena makes your spells hit half again as hard for twelve seconds. Knock people off the edge: the fall counts as your kill.</p>
+  <p><b>Ultimates</b> charge as you damage enemy wizards. The charge stays with you when you fall and between rounds, and casting spends all of it. Damage from an ultimate does not charge the next one.</p>
   <p>Between rounds, spend gold on new spells, stronger ranks and passive powers. Losing a round still pays well.</p>
   <button class="go" id="hBack">Got it</button>
 </div></div>

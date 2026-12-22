@@ -42,3 +42,15 @@ function pressAct(a) { if (INTRO.on) { if (a === 'jump') introSkip(); return; } 
 function releaseAct(a) { INPUT.keys[a] = false; if (a === 'pri') INPUT.fire = false; if (a === 'board') show('board', false); }
 const ARROWS = { ArrowUp: 'fwd', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right' };   // always move, unless rebound
 const actOf = c => ACT_OF[c] || ARROWS[c];
+
+// ---- full screen. While it is on, a tap of Esc opens the menu instead of leaving, in browsers that allow it
+const canFull = () => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+async function goFull(on) {
+  if (!canFull()) return;
+  try {
+    if (on && !document.fullscreenElement) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']); }
+    else if (!on && document.fullscreenElement) await document.exitFullscreen();
+  } catch (e) { }   // refused, for example inside another page: carry on in the window
+}
+$('sFull').onchange = e => { save.full = e.target.checked; persist(); goFull(save.full); };
+$('fullRow').classList.toggle('hide', !canFull());

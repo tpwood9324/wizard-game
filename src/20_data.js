@@ -118,7 +118,7 @@ const PASSIVES = {
   pow: { name: 'Spellpower', d: '+7% damage and healing', price: 300, max: 4, ic: 'star' },
   swi: { name: 'Swiftness', d: '+6% movement speed', price: 200, max: 3, ic: 'boot' },
   cla: { name: 'Clarity', d: '+20% mana regeneration', price: 200, max: 3, ic: 'drop' },
-  cdr: { name: 'Quick Casting', d: 'Spells recharge 7% faster', price: 300, max: 3, ic: 'clock' },
+  cdr: { name: 'Quick Casting', d: 'Spells recharge and ultimates charge 7% faster', price: 300, max: 3, ic: 'clock' },
   vam: { name: 'Siphon', d: 'Heal for 6% of damage dealt', price: 300, max: 3, ic: 'fang' }
 };
 const RANK_PRICE = [0, 250, 450];
