@@ -80,7 +80,7 @@ const SPELLS = {
   treant: { name: 'Wake the Grove', el: 'nature', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 40, unit: 'treant', n: 1, dur: 24, price: 900, d: 'An ancient treant wades into the fight on your side.' },
   // ---- gravity
   graviton: { name: 'Graviton', el: 'gravity', cat: 'pri', kind: 'bolt', cd: .62, mana: 6, dmg: 22, speed: 46, r: .34, splash: 2.5, kb: -6, d: 'A dense orb that yanks enemies toward where it lands.' },
-  stasis: { name: 'Stasis', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 26, dmg: 24, r: 3.8, delay: .5, st: ['float', 1.7, 1], price: 0, d: 'Lifts everyone in the area off the ground. They can still fight, but they cannot move until it lets go.' },
+  stasis: { name: 'Stasis', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 26, dmg: 24, r: 3.8, delay: .5, st: ['float', 1.7, 1], price: 0, d: 'Lifts everyone in the area off the ground. They can still fight, but they cannot move until it lets go. A teleport breaks free.' },
   crush: { name: 'Crushing Weight', el: 'gravity', cat: 'off', kind: 'zone', cd: 11, mana: 26, dmg: 19, r: 4.8, dur: 6, delay: .4, st: ['heavy', .8, .5], price: 350, d: 'Gravity triples here. Enemies are slowed and cannot jump.' },
   repulse: { name: 'Repulse', el: 'gravity', cat: 'def', kind: 'repulse', cd: 11, mana: 22, dmg: 14, r: 7, kb: 17, price: 0, d: 'Hurls enemies away and sends their projectiles back at them.' },
   orbit: { name: 'Orbit Shell', el: 'gravity', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 72, dur: 6, price: 300, d: 'A shell of circling mass that soaks up damage.' },
