@@ -251,7 +251,8 @@ function buildNav() {
   const link = (a, b, D) => { const dy = b.y - a.y; if (dy > 1.75 || dy < -W.drop) return; if (walk(a, b, D)) a.e.push([b.i, D + Math.max(0, -dy) * .3, false]); else if (dy > .3 && free((a.x + b.x) / 2, b.y - .1, (a.z + b.z) / 2)) a.e.push([b.i, D + 1.5, true]); };
   for (const [k, L] of grid) { const [i, j] = k.split(',').map(Number); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (a || b) { const M = grid.get((i + a) + ',' + (j + b)); if (M) for (const p of L) for (const q of M) link(p, q, Math.hypot(a, b) * st); } }
   W.grid = grid; W.st = st;
-  if (W.shaft) { const S = W.shaft, p = N.filter(n => n.y < S.pit + .2).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]; if (p) for (const n of N) if (Math.abs(n.y - S.y) < .1 && Math.hypot(n.x, n.z) < S.ri + 2.600) p.e.push([n.i, 9, true, true]); }   // the pad
+  // jump pads: a one-way step up to anything a launch can reach
+  for (const d of W.pads) { const S = W.shaft, top = d.p.y + d.up * d.up / 46 - .5, p = N.filter(n => Math.abs(n.y - d.p.y) < .3).sort((a, b) => Math.hypot(a.x - d.p.x, a.z - d.p.z) - Math.hypot(b.x - d.p.x, b.z - d.p.z))[0]; if (p) for (const n of N) if (n.y > d.p.y + 1.800 && n.y < top && Math.hypot(n.x - d.p.x, n.z - d.p.z) < (S ? S.ri + 2.600 : 4.200)) p.e.push([n.i, 7, true, true]); }
 }
 function nearNode(p) { let b = null, bd = 1e9; const i = Math.round(p.x / W.st), j = Math.round(p.z / W.st); for (let r = 1; r < 4 && !b; r++) for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) { const L = W.grid.get((i + a) + ',' + (j + c)); if (L) for (const n of L) { const d = Math.hypot(n.x - p.x, n.z - p.z) + Math.abs(n.y - p.y) * 2.5; if (d < bd && n.e.length) { bd = d; b = n; } } } return b; }
 function path(from, to, pads) {
