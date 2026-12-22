@@ -316,7 +316,7 @@ function stepMove(e, mx, mz, jump, dt) {
     if (e.pos.y <= g + .001 && e.vel.y <= 0 || (e.g && !e.dash && e.vel.y <= 0 && e.pos.y - g < .5 && g > -5)) { const d = g - e.pos.y; e.sy = clamp((e.sy || 0) - d, -.6, .6); if (!e.g) { e.sy = 0; if (vy < -7) { e.model.A.land = clamp(-vy / 16, 0, 1); sfx('land', e.pos, clamp(-vy / 14, .3, 1)); if (vy < -11) burst(e.pos, 8, { spd: [1, 3], flat: .1, life: [.4, .8], s0: .3, s1: .9, tile: 2, c: [.4, .34, .28], a: .35, add: 0, drag: 3 }); } if (e.leap && T - e.leapT > .2) { boomAt(e, e.leap); e.leap = null; } } e.pos.y = g; e.vel.y = 0; e.g = true; e.gT = T; e.jumps = 0; } else if (e.pos.y > g + .05) e.g = false;
   }
 }
-function dodge(e, mx, mz) { if (e.dead || e.dodgeT > T || has(e, 'float') || has(e, 'freeze') || has(e, 'stun') || has(e, 'root') || MS.ph !== 'fight') return; e.dodgeT = T + 2.6; let L = Math.hypot(mx, mz); if (!L) { mx = Math.sin(e.yaw); mz = Math.cos(e.yaw); L = 1; } e.dash = { u: T + .17, v: v3(mx / L * 21, 1, mz / L * 21) }; bcast('dodge', [e.id]); }
+function dodge(e, mx, mz) { if (e.dead || e.dodgeT > T || has(e, 'float') || has(e, 'freeze') || has(e, 'stun') || has(e, 'root') || MS.ph !== 'fight') return; e.dodgeT = T + DODGE_CD; let L = Math.hypot(mx, mz); if (!L) { mx = Math.sin(e.yaw); mz = Math.cos(e.yaw); L = 1; } e.dash = { u: T + .17, v: v3(mx / L * 21, 1, mz / L * 21) }; bcast('dodge', [e.id]); }
 EV.dodge = d => { const e = ents.get(d[0]); if (!e) return; e.dashFx = { u: T + .2, el: 'arcane', team: 1 }; sfx('dodge', e.pos, .8); };
 
 // ============================================================ PER-FRAME UPDATE of every unit

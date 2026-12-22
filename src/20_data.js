@@ -121,6 +121,7 @@ const PASSIVES = {
   cdr: { name: 'Quick Casting', d: 'Spells recharge and ultimates charge 7% faster', price: 300, max: 3, ic: 'clock' },
   vam: { name: 'Siphon', d: 'Heal for 6% of damage dealt', price: 300, max: 3, ic: 'fang' }
 };
+const DODGE_CD = 1.5;   // seconds between dashes
 const RANK_PRICE = [0, 250, 450];
 const SLOTS = { pri: { key: 'LMB', cats: ['pri'], n: 'Main' }, rmb: { key: 'RMB', cats: ['off'], n: 'Offence' }, q: { key: 'Q', cats: ['def'], n: 'Defence' }, e: { key: 'E', cats: ['util'], n: 'Movement' }, f: { key: 'F', cats: ['off', 'def', 'util'], n: 'Any spell' }, r: { key: 'R', cats: ['ult'], n: 'Ultimate' } };
 const CAT_NAME = { pri: 'Main spell', off: 'Offence', def: 'Defence', util: 'Movement', ult: 'Ultimate' };
