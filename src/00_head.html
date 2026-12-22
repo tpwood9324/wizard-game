@@ -100,7 +100,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 /* hud */
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 #cross{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;overflow:visible;transform:scale(var(--z,1));transition:transform .08s}
-#cross.hit{transform:scale(calc(var(--z,1)*1.35)) rotate(45deg)}
+#mark{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;overflow:visible;opacity:0;color:#fff}
 #cross .f,.ret .f{fill:var(--f,none);stroke:none}#cross .o .f,.ret .o .f{fill:#1a060c;stroke:#1a060c;stroke-width:2.4;opacity:.75}
 .ret{width:32px;height:32px;display:block;overflow:visible}#retShape button{padding:4px;width:46px;height:46px;display:grid;place-items:center;background:rgba(120,110,120,.45)}#retShape button.on{outline:2px solid var(--ink)}
 .lab{display:block;margin:0 0 6px}
@@ -236,7 +236,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 
 <div id="hud" class="hide">
   <div id="hurt"></div><div id="fpShield"></div><div id="plates"></div><div id="dirs"></div>
-  <svg id="cross" viewBox="-17 -17 34 34" aria-hidden="true"></svg>
+  <svg id="mark" viewBox="-28 -28 56 56" aria-hidden="true" fill="none" stroke-linecap="round"><g><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="#1a060c" stroke-opacity=".8" stroke-width="6.5"/><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="currentColor" stroke-width="3.4"/></g></svg><svg id="cross" viewBox="-17 -17 34 34" aria-hidden="true"></svg>
   <div id="top"><div class="t s"><span id="pA">0</span><small id="wA"></small></div><div class="m"><span id="clk">0:00</span><small id="rnd"></small></div><div class="t u"><span id="pB">0</span><small id="wB"></small></div></div>
   <div id="feed"></div>
   <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div><div class="vb" id="mpb"><i></i></div></div>

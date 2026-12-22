@@ -3,7 +3,7 @@ const AU = { ctx: null };
 function audioStart() {
   if (AU.ctx) { AU.ctx.state === 'suspended' && AU.ctx.resume(); return; }
   try {
-    const c = AU.ctx = new (window.AudioContext || window.webkitAudioContext)(); AU.out = c.createGain(); AU.out.gain.value = save.vol; const cmp = c.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.ratio.value = 5; AU.out.connect(cmp).connect(c.destination); AU.master = c.createGain(); AU.master.connect(c.destination);
+    const c = AU.ctx = new (window.AudioContext || window.webkitAudioContext)(); AU.out = c.createGain(); AU.out.gain.value = save.vol; const cmp = c.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.ratio.value = 5; AU.out.connect(cmp).connect(c.destination); AU.mark = c.createGain(); AU.mark.gain.value = save.vol; AU.mark.connect(c.destination); AU.master = c.createGain(); AU.master.connect(c.destination);
     const n = c.sampleRate * 2, b = AU.noise = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     const ir = c.createBuffer(2, c.sampleRate * 1.8, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const q = ir.getChannelData(ch); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.4); } const rv = c.createConvolver(); rv.buffer = ir; const rg = c.createGain(); rg.gain.value = .32; rv.connect(rg).connect(AU.out); AU.rev = rv;
     // wind bed
@@ -25,15 +25,22 @@ const SFX = {
   void_c: [['o', .5, 'sawtooth', 74, 52, 0, .2], ['n', .45, 'bandpass', 1400, 300, 6, .5]], void_i: [['o', .7, 'sawtooth', 98, 40, 0, .24], ['o', .7, 'sawtooth', 104, 43, 0, .2], ['n', .6, 'bandpass', 480, 160, 3, .8]], wake: [['o', 3.2, 'sawtooth', 41, 33, 0, .4], ['o', 3.2, 'sawtooth', 43.500, 34, 0, .36], ['n', 3, 'lowpass', 260, 90, 1, 1.4], ['o', 2.600, 'sine', 620, 180, 0, .1, .3]], surf: [['n', 2.200, 'lowpass', 380, 1500, .6, 1.3], ['o', 1.500, 'sine', 52, 34, 0, .6]],
   arcane_c: [['o', .35, 'sine', 620, 1250, 0, .2], ['o', .4, 'sine', 930, 1870, 0, .12, .04]], arcane_i: [['o', .4, 'sine', 1200, 480, 0, .2], ['n', .3, 'bandpass', 2600, 900, 2, .3]],
   boom: [['n', 1.5, 'lowpass', 1500, 50, .5, 1.6], ['o', 1.1, 'sine', 88, 20, 0, 1.6], ['n', .2, 'highpass', 1800, 3000, .5, .4]], ult: [['o', 1.1, 'sawtooth', 65, 190, 0, .28], ['n', 1.1, 'bandpass', 250, 2300, 1.4, .5], ['o', 1, 'sine', 330, 660, 0, .18]],
-  hit: [['o', .06, 'square', 1250, 950, 0, .1], ['n', .05, 'highpass', 4000, 4000, .5, .2]], kill: [['o', .16, 'triangle', 660, 660, 0, .25], ['o', .35, 'triangle', 990, 990, 0, .25, .09]], hurt: [['n', .16, 'lowpass', 900, 200, .7, .6], ['o', .13, 'sine', 170, 75, 0, .5]],
+  // hit markers: short and dry, so they cut through the spell that caused them
+  mark_hit: [['o', .05, 'square', 1900, 1500, 0, .16], ['n', .035, 'highpass', 5200, 5200, .6, .5], ['o', .06, 'triangle', 520, 330, 0, .4]],
+  mark_big: [['o', .06, 'square', 1500, 1150, 0, .2], ['n', .05, 'highpass', 4200, 4200, .6, .6], ['o', .11, 'triangle', 330, 160, 0, .6], ['o', .05, 'square', 2300, 1900, 0, .12, .055]],
+  mark_shield: [['o', .13, 'sine', 2700, 2550, 0, .26], ['o', .16, 'sine', 4050, 3900, 0, .14], ['n', .03, 'highpass', 6500, 6500, .6, .35]],
+  mark_tick: [['o', .035, 'square', 1700, 1500, 0, .07], ['n', .025, 'highpass', 5600, 5600, .6, .2]],
+  mark_kill: [['o', .09, 'square', 1250, 1000, 0, .2], ['n', .06, 'highpass', 3800, 3800, .6, .6], ['o', .2, 'triangle', 240, 80, 0, .8], ['o', .13, 'triangle', 1320, 1320, 0, .32, .07], ['o', .3, 'triangle', 1980, 1980, 0, .3, .15]],
+  kill: [['o', .16, 'triangle', 660, 660, 0, .25], ['o', .35, 'triangle', 990, 990, 0, .25, .09]], hurt: [['n', .16, 'lowpass', 900, 200, .7, .6], ['o', .13, 'sine', 170, 75, 0, .5]],
   heal: [['o', .4, 'sine', 523, 523, 0, .16], ['o', .4, 'sine', 659, 659, 0, .16, .08], ['o', .6, 'sine', 784, 784, 0, .16, .16]], buy: [['o', .1, 'triangle', 880, 880, 0, .2], ['o', .25, 'triangle', 1318, 1318, 0, .2, .07]], no: [['o', .15, 'square', 180, 140, 0, .09]], jump: [['n', .13, 'bandpass', 500, 950, 1, .22]], dodge: [['n', .22, 'bandpass', 600, 2100, 1.2, .35]], land: [['n', .1, 'lowpass', 420, 120, .7, .4]], die: [['o', .9, 'sawtooth', 240, 42, 0, .28], ['n', .9, 'bandpass', 1300, 180, 1.5, .7]],
   horn: [['o', 1.300, 'sawtooth', 146.800, 146.800, 0, .15], ['o', 1.300, 'sawtooth', 220, 220, 0, .13, .04], ['o', 1.200, 'sawtooth', 293.700, 293.700, 0, .1, .1]], tick: [['o', .08, 'square', 740, 740, 0, .08]], ui: [['o', .05, 'triangle', 620, 700, 0, .09]], wall: [['n', .8, 'lowpass', 900, 140, .8, .9], ['o', .6, 'sine', 70, 40, 0, .7]]
 };
 let sfxN = 0;
 function sfx(name, pos, g = 1, pitch = 1) {
-  const c = AU.ctx, L = SFX[name]; if (!c || c.state !== 'running' || !L || sfxN > 40) return; let pan = 0;
+  const mark = name.startsWith('mark_');
+  const c = AU.ctx, L = SFX[name]; if (!c || c.state !== 'running' || !L || (sfxN > 40 && !mark)) return; let pan = 0;
   if (pos) { const d = camera.position.distanceTo(pos); g *= 1 / (1 + d * d * .006); if (g < .03) return; _a.copy(pos).applyMatrix4(camera.matrixWorldInverse); pan = clamp(_a.x / (Math.abs(_a.z) + 4), -.8, .8); }
-  const o = c.createGain(); o.gain.value = g; let e = o; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; o.connect(p); e = p; } e.connect(AU.out); e.connect(AU.rev); pitch *= rnd(.94, 1.06);
+  const o = c.createGain(); o.gain.value = g; let e = o; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; o.connect(p); e = p; } if (mark) e.connect(AU.mark); else { e.connect(AU.out); e.connect(AU.rev); } pitch *= rnd(.94, 1.06);
   for (const [k, d, t, f0, f1, q, v, dl = 0] of L) { const t0 = c.currentTime + dl, a = c.createGain(); a.gain.setValueAtTime(.0001, t0); a.gain.linearRampToValueAtTime(v, t0 + .008); a.gain.exponentialRampToValueAtTime(.0008, t0 + d); let s; if (k === 'n') { s = c.createBufferSource(); s.buffer = AU.noise; const f = c.createBiquadFilter(); f.type = t; f.Q.value = q; f.frequency.setValueAtTime(f0 * pitch, t0); f.frequency.exponentialRampToValueAtTime(f1 * pitch, t0 + d); s.connect(f).connect(a); s.start(t0, Math.random()); } else { s = c.createOscillator(); s.type = t; s.frequency.setValueAtTime(f0 * pitch, t0); s.frequency.exponentialRampToValueAtTime(Math.max(18, f1 * pitch), t0 + d); s.connect(a); s.start(t0); } a.connect(o); s.stop(t0 + d + .05); sfxN++; s.onended = () => sfxN--; }
 }
 

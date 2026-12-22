@@ -100,7 +100,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 /* hud */
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 #cross{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;overflow:visible;transform:scale(var(--z,1));transition:transform .08s}
-#cross.hit{transform:scale(calc(var(--z,1)*1.35)) rotate(45deg)}
+#mark{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;overflow:visible;opacity:0;color:#fff}
 #cross .f,.ret .f{fill:var(--f,none);stroke:none}#cross .o .f,.ret .o .f{fill:#1a060c;stroke:#1a060c;stroke-width:2.4;opacity:.75}
 .ret{width:32px;height:32px;display:block;overflow:visible}#retShape button{padding:4px;width:46px;height:46px;display:grid;place-items:center;background:rgba(120,110,120,.45)}#retShape button.on{outline:2px solid var(--ink)}
 .lab{display:block;margin:0 0 6px}
@@ -236,7 +236,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 
 <div id="hud" class="hide">
   <div id="hurt"></div><div id="fpShield"></div><div id="plates"></div><div id="dirs"></div>
-  <svg id="cross" viewBox="-17 -17 34 34" aria-hidden="true"></svg>
+  <svg id="mark" viewBox="-28 -28 56 56" aria-hidden="true" fill="none" stroke-linecap="round"><g><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="#1a060c" stroke-opacity=".8" stroke-width="6.5"/><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="currentColor" stroke-width="3.4"/></g></svg><svg id="cross" viewBox="-17 -17 34 34" aria-hidden="true"></svg>
   <div id="top"><div class="t s"><span id="pA">0</span><small id="wA"></small></div><div class="m"><span id="clk">0:00</span><small id="rnd"></small></div><div class="t u"><span id="pB">0</span><small id="wB"></small></div></div>
   <div id="feed"></div>
   <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div><div class="vb" id="mpb"><i></i></div></div>
@@ -317,7 +317,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 12';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 13';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1700,7 +1700,7 @@ const AU = { ctx: null };
 function audioStart() {
   if (AU.ctx) { AU.ctx.state === 'suspended' && AU.ctx.resume(); return; }
   try {
-    const c = AU.ctx = new (window.AudioContext || window.webkitAudioContext)(); AU.out = c.createGain(); AU.out.gain.value = save.vol; const cmp = c.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.ratio.value = 5; AU.out.connect(cmp).connect(c.destination); AU.master = c.createGain(); AU.master.connect(c.destination);
+    const c = AU.ctx = new (window.AudioContext || window.webkitAudioContext)(); AU.out = c.createGain(); AU.out.gain.value = save.vol; const cmp = c.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.ratio.value = 5; AU.out.connect(cmp).connect(c.destination); AU.mark = c.createGain(); AU.mark.gain.value = save.vol; AU.mark.connect(c.destination); AU.master = c.createGain(); AU.master.connect(c.destination);
     const n = c.sampleRate * 2, b = AU.noise = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     const ir = c.createBuffer(2, c.sampleRate * 1.8, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const q = ir.getChannelData(ch); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.4); } const rv = c.createConvolver(); rv.buffer = ir; const rg = c.createGain(); rg.gain.value = .32; rv.connect(rg).connect(AU.out); AU.rev = rv;
     // wind bed
@@ -1722,15 +1722,22 @@ const SFX = {
   void_c: [['o', .5, 'sawtooth', 74, 52, 0, .2], ['n', .45, 'bandpass', 1400, 300, 6, .5]], void_i: [['o', .7, 'sawtooth', 98, 40, 0, .24], ['o', .7, 'sawtooth', 104, 43, 0, .2], ['n', .6, 'bandpass', 480, 160, 3, .8]], wake: [['o', 3.2, 'sawtooth', 41, 33, 0, .4], ['o', 3.2, 'sawtooth', 43.500, 34, 0, .36], ['n', 3, 'lowpass', 260, 90, 1, 1.4], ['o', 2.600, 'sine', 620, 180, 0, .1, .3]], surf: [['n', 2.200, 'lowpass', 380, 1500, .6, 1.3], ['o', 1.500, 'sine', 52, 34, 0, .6]],
   arcane_c: [['o', .35, 'sine', 620, 1250, 0, .2], ['o', .4, 'sine', 930, 1870, 0, .12, .04]], arcane_i: [['o', .4, 'sine', 1200, 480, 0, .2], ['n', .3, 'bandpass', 2600, 900, 2, .3]],
   boom: [['n', 1.5, 'lowpass', 1500, 50, .5, 1.6], ['o', 1.1, 'sine', 88, 20, 0, 1.6], ['n', .2, 'highpass', 1800, 3000, .5, .4]], ult: [['o', 1.1, 'sawtooth', 65, 190, 0, .28], ['n', 1.1, 'bandpass', 250, 2300, 1.4, .5], ['o', 1, 'sine', 330, 660, 0, .18]],
-  hit: [['o', .06, 'square', 1250, 950, 0, .1], ['n', .05, 'highpass', 4000, 4000, .5, .2]], kill: [['o', .16, 'triangle', 660, 660, 0, .25], ['o', .35, 'triangle', 990, 990, 0, .25, .09]], hurt: [['n', .16, 'lowpass', 900, 200, .7, .6], ['o', .13, 'sine', 170, 75, 0, .5]],
+  // hit markers: short and dry, so they cut through the spell that caused them
+  mark_hit: [['o', .05, 'square', 1900, 1500, 0, .16], ['n', .035, 'highpass', 5200, 5200, .6, .5], ['o', .06, 'triangle', 520, 330, 0, .4]],
+  mark_big: [['o', .06, 'square', 1500, 1150, 0, .2], ['n', .05, 'highpass', 4200, 4200, .6, .6], ['o', .11, 'triangle', 330, 160, 0, .6], ['o', .05, 'square', 2300, 1900, 0, .12, .055]],
+  mark_shield: [['o', .13, 'sine', 2700, 2550, 0, .26], ['o', .16, 'sine', 4050, 3900, 0, .14], ['n', .03, 'highpass', 6500, 6500, .6, .35]],
+  mark_tick: [['o', .035, 'square', 1700, 1500, 0, .07], ['n', .025, 'highpass', 5600, 5600, .6, .2]],
+  mark_kill: [['o', .09, 'square', 1250, 1000, 0, .2], ['n', .06, 'highpass', 3800, 3800, .6, .6], ['o', .2, 'triangle', 240, 80, 0, .8], ['o', .13, 'triangle', 1320, 1320, 0, .32, .07], ['o', .3, 'triangle', 1980, 1980, 0, .3, .15]],
+  kill: [['o', .16, 'triangle', 660, 660, 0, .25], ['o', .35, 'triangle', 990, 990, 0, .25, .09]], hurt: [['n', .16, 'lowpass', 900, 200, .7, .6], ['o', .13, 'sine', 170, 75, 0, .5]],
   heal: [['o', .4, 'sine', 523, 523, 0, .16], ['o', .4, 'sine', 659, 659, 0, .16, .08], ['o', .6, 'sine', 784, 784, 0, .16, .16]], buy: [['o', .1, 'triangle', 880, 880, 0, .2], ['o', .25, 'triangle', 1318, 1318, 0, .2, .07]], no: [['o', .15, 'square', 180, 140, 0, .09]], jump: [['n', .13, 'bandpass', 500, 950, 1, .22]], dodge: [['n', .22, 'bandpass', 600, 2100, 1.2, .35]], land: [['n', .1, 'lowpass', 420, 120, .7, .4]], die: [['o', .9, 'sawtooth', 240, 42, 0, .28], ['n', .9, 'bandpass', 1300, 180, 1.5, .7]],
   horn: [['o', 1.300, 'sawtooth', 146.800, 146.800, 0, .15], ['o', 1.300, 'sawtooth', 220, 220, 0, .13, .04], ['o', 1.200, 'sawtooth', 293.700, 293.700, 0, .1, .1]], tick: [['o', .08, 'square', 740, 740, 0, .08]], ui: [['o', .05, 'triangle', 620, 700, 0, .09]], wall: [['n', .8, 'lowpass', 900, 140, .8, .9], ['o', .6, 'sine', 70, 40, 0, .7]]
 };
 let sfxN = 0;
 function sfx(name, pos, g = 1, pitch = 1) {
-  const c = AU.ctx, L = SFX[name]; if (!c || c.state !== 'running' || !L || sfxN > 40) return; let pan = 0;
+  const mark = name.startsWith('mark_');
+  const c = AU.ctx, L = SFX[name]; if (!c || c.state !== 'running' || !L || (sfxN > 40 && !mark)) return; let pan = 0;
   if (pos) { const d = camera.position.distanceTo(pos); g *= 1 / (1 + d * d * .006); if (g < .03) return; _a.copy(pos).applyMatrix4(camera.matrixWorldInverse); pan = clamp(_a.x / (Math.abs(_a.z) + 4), -.8, .8); }
-  const o = c.createGain(); o.gain.value = g; let e = o; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; o.connect(p); e = p; } e.connect(AU.out); e.connect(AU.rev); pitch *= rnd(.94, 1.06);
+  const o = c.createGain(); o.gain.value = g; let e = o; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; o.connect(p); e = p; } if (mark) e.connect(AU.mark); else { e.connect(AU.out); e.connect(AU.rev); } pitch *= rnd(.94, 1.06);
   for (const [k, d, t, f0, f1, q, v, dl = 0] of L) { const t0 = c.currentTime + dl, a = c.createGain(); a.gain.setValueAtTime(.0001, t0); a.gain.linearRampToValueAtTime(v, t0 + .008); a.gain.exponentialRampToValueAtTime(.0008, t0 + d); let s; if (k === 'n') { s = c.createBufferSource(); s.buffer = AU.noise; const f = c.createBiquadFilter(); f.type = t; f.Q.value = q; f.frequency.setValueAtTime(f0 * pitch, t0); f.frequency.exponentialRampToValueAtTime(f1 * pitch, t0 + d); s.connect(f).connect(a); s.start(t0, Math.random()); } else { s = c.createOscillator(); s.type = t; s.frequency.setValueAtTime(f0 * pitch, t0); s.frequency.exponentialRampToValueAtTime(Math.max(18, f1 * pitch), t0 + d); s.connect(a); s.start(t0); } a.connect(o); s.stop(t0 + d + .05); sfxN++; s.onended = () => sfxN--; }
 }
 
@@ -2098,7 +2105,7 @@ EV.dmg = d => {
   u.model.hit(); if (st && !isHost()) u.st[st] = { u: T + sd, v: sv }; if (st === 'freeze') { fxImpact('ice', p, 1.3); u.vel.set(0, 0, 0); } if (st === 'float') { if (T - (u.fT || -9) > 1.700) u.fy = u.pos.y; u.fT = T; u.vel.set(0, 0, 0); if (u.dash) u.dash = null; fxImpact('gravity', p, 1); } if (st === 'blind') { burst(v3(u.pos.x, u.pos.y + 1.650, u.pos.z), 10, { spd: [.2, .8], rad: .3, life: [.7, 1.4], s0: .4, s1: .9, tile: 2, c: [.01, .001, .004], a: .9, add: 0 }); if (u === me) sfx('void_i', null, .8); } if (st === 'root') for (let i = 0; i < 4; i++) rootFx(u.pos, .8);
   if (ab > 0 && !u.minion) { u.model.shield.material.uniforms.hit.value = 1; if (!isHost()) u.shield = Math.max(0, u.shield - ab); burst(p, 6, { spd: [2, 5], life: [.2, .4], s0: .1, s1: .02, tile: 9, c: el.l2, hdr: 2 }); }
   if (kx || ky || kz) { if (u.local && !u.minion && !has(u, 'freeze')) { if (u.dash) u.dash = null; u.vel.x += kx; u.vel.z += kz; u.vel.y = Math.max(u.vel.y, ky); if (ky > 2) u.g = false; u.kbT = T + .35; } else if (u.minion && isHost()) { u.kv.set(kx, 0, kz).multiplyScalar(u.kind === 'skel' ? .8 : .15); } }
-  if (me && by && (by === me || by.by === me.id)) { if (a > 0) ui.num(u, a, a >= 40 ? '#ffb13d' : '#fff', a >= 40); if (ab > 0) ui.num(u, ab, '#a9d8ff'); ui.hitmark(); sfx('hit', null, .55, 1 + Math.min(.5, a / 100)); }
+  if (me && by && u !== me && (by === me || by.by === me.id)) { if (a > 0) ui.num(u, a, a >= 40 ? '#ffb13d' : '#fff', a >= 40); if (ab > 0) ui.num(u, ab, '#a9d8ff'); if (a + ab > 0) ui.hitmark(d[12] || by !== me ? 'tick' : ab > a ? 'shield' : a >= 40 ? 'big' : 'hit'); }
   if (u === me && a + ab > 0) { FX.hurt = Math.min(1, FX.hurt + (a + ab * .3) / 45); if (save.shake) FX.shake = Math.min(1, FX.shake + (a + ab) / 90); sfx('hurt', null, clamp(a / 40, .3, 1)); if (by && by !== me) ui.dir(by.pos); }
 };
 function killEnt(u, lh) { // host only
@@ -2108,7 +2115,7 @@ function killEnt(u, lh) { // host only
 EV.die = d => {
   const u = ents.get(d[0]), by = ents.get(d[1]); if (!u) return; const sp = SPELLS[SPELL_IDS[d[2]]]; u.dead = true; u.hp = 0; u.shield = 0; u.shieldCtx = null; u.st = {}; u.dash = null; u.leap = null; u.respawn = d[3] ? T + d[3] : 0; if (!isHost()) MS.pool = [d[4], d[5]]; const p = v3(u.pos.x, u.pos.y + 1, u.pos.z);
   if (d[2] >= 0 && u.pos.y > -5) { const el = sp ? sp.el : 'arcane'; fxImpact(el, p, 2, true); burst(p, 46, { spd: [.6, 3.500], rad: .7, up: 2.4, life: [.7, 1.900], s0: .13, s1: .02, tile: 14, c: colLin(TEAMS[u.team].col), c2: EL[el].l2, hdr: 3, drag: 1.500 }); burst(p, 10, { spd: [.5, 2], rad: .4, up: 1, life: [1, 1.900], s0: .5, s1: 1.4, tile: 2, c: [.05, .04, .06], a: .5, add: 0, drag: 2 }); sfx('die', p, 1.2); }
-  u.model.root.visible = false; ui.feed(by, u, d[2]); if (by === me && by && u !== me) { ui.banner('', 'You broke ' + u.name, 1.6, 1); sfx('kill', null, .9); FX.chroma = .5; } if (u === me) { ui.banner('Fallen', by && by !== me ? 'by ' + by.name + (d[2] < 0 ? ', who sent you over the edge' : sp ? "'s " + sp.name : '') : 'into the clouds', 2.600); CAM.dead = T; CAM.killer = by; }
+  u.model.root.visible = false; ui.feed(by, u, d[2]); if (by === me && by && u !== me) { ui.banner('', 'You broke ' + u.name, 1.6, 1); ui.hitmark('kill'); FX.chroma = .5; } if (u === me) { ui.banner('Fallen', by && by !== me ? 'by ' + by.name + (d[2] < 0 ? ', who sent you over the edge' : sp ? "'s " + sp.name : '') : 'into the clouds', 2.600); CAM.dead = T; CAM.killer = by; }
   if (isMode('tdm') && MS.pool[u.team] === 0 && MS.ph === 'fight' && !u.respawn) { let n = 0; for (const e of ents.values()) if (e.team === u.team && !e.dead) n++; if (n === 1 && me && me.team === u.team && !me.dead) ui.banner('Last one standing', 'Your team is counting on you', 2.500); }
 };
 EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local) return; e.gold += d[1]; if (e === me) { ui.gold(d[1], d[2]); } };
@@ -3015,7 +3022,15 @@ const ui = {
   banT: 0,
   banner(h, p, dur = 2.2, small) { const b = $('ban'); b.children[0].textContent = h; b.children[1].textContent = p; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); b.style.opacity = 1; this.banT = T + dur; },
   warn(n) { this.banner('', 'Enemy casts ' + n + '!', 1.5); },
-  hitmark() { const c = $('cross'); c.classList.add('hit'); clearTimeout(this.hm); this.hm = setTimeout(() => c.classList.remove('hit'), 90); },
+  // hit: your spell landed. big: 40 damage or more. shield: absorbed. tick: burning, poison or your summons. kill: you broke them
+  hitmark(kind) {
+    const M = { tick: ['#ffffff', .62, 170, 1], hit: ['#ffffff', 1, 260, 2], shield: ['#8fd4ff', 1, 280, 2], big: ['#ffb13d', 1.3, 340, 3], kill: ['#ff4038', 1.65, 620, 4] }[kind], now = performance.now(), m = $('mark');
+    if (now < this.markU && M[3] < this.markR) return;   // a small hit never hides a big one
+    this.markU = now + M[2] * .7; this.markR = M[3]; m.style.color = M[0]; const s = M[1];
+    if (this.markA) this.markA.cancel();
+    this.markA = m.animate([{ opacity: 1, transform: `scale(${s * 1.55})` }, { opacity: 1, transform: `scale(${s})`, offset: .28 }, { opacity: 1, transform: `scale(${s})`, offset: .6 }, { opacity: 0, transform: `scale(${s * (kind === 'kill' ? 1.5 : 1.12)})` }], { duration: M[2], easing: 'ease-out' });
+    if (kind === 'kill' || now > (this.markS || 0)) { this.markS = now + 45; sfx('mark_' + kind); }   // one sound when a blast hits several at once
+  }, markU: 0, markR: 0,
   num(u, txt, col, big) { if (nums.length > 26) nums.shift().el.remove(); const el = document.createElement('div'); el.className = 'dn'; el.textContent = txt; el.style.color = col; el.style.opacity = 0; if (big) el.style.fontSize = '31px'; $('plates').append(el); nums.push({ el, t: 0, x: u.pos.x + rnd(-.3, .3), y: u.pos.y + (u.h || 1.9) + .2, z: u.pos.z + rnd(-.3, .3), dx: rnd(-26, 26) }); },
   dir(p) { const el = document.createElement('div'); $('dirs').append(el); const o = { el, p: p.clone(), t: T }; this.dirs.push(o); requestAnimationFrame(() => requestAnimationFrame(() => el.style.opacity = 0)); setTimeout(() => { el.remove(); this.dirs.splice(this.dirs.indexOf(o), 1); }, 900); }, dirs: [],
   feed(by, u, si) { const d = document.createElement('div'); const nm = e => `<span style="color:${TEAMS[e.team].col}">${esc(e.name)}</span>`; d.innerHTML = (by && by !== u ? nm(by) : '') + (si >= 0 ? spellIcon(SPELL_IDS[si]) : icon('fall', 'arcane')) + nm(u); $('feed').append(d); setTimeout(() => d.remove(), 5500); while ($('feed').children.length > 5) $('feed').firstChild.remove(); },
@@ -3118,7 +3133,7 @@ $('lStart').onclick = () => { audioStart(); if (!isHost()) { readyFlag = !readyF
 $('bCopy').onclick = () => { try { navigator.clipboard.writeText(NET.code).then(() => { $('bCopy').textContent = 'Copied'; setTimeout(() => $('bCopy').textContent = 'Copy', 1200); }, () => { }); } catch (e) { } };
 function openPause(inGame = true) { $('sSens').value = save.sens; $('sVol').value = save.vol; $('sMus').value = save.mus; $('sFov').value = save.fov; $('sQ').value = save.q; $('sView').value = save.fp ? '1' : '0'; drawReticles(); $('sInv').checked = save.inv; $('sFull').checked = document.fullscreenElement ? true : save.full && !inGame; $('sShake').checked = save.shake; show('pLeave', inGame); $('pBack').textContent = inGame ? 'Resume' : 'Done'; show('pause'); }
 $('pBack').onclick = () => { if (document.activeElement) document.activeElement.blur(); show('pause', false); audioStart(); if (screenNow === 'play') tryLock(); }; $('pLeave').onclick = () => leave(); $('gear').onclick = () => { INPUT.keys = {}; openPause(); };
-$('sSens').oninput = e => { save.sens = +e.target.value; persist(); }; $('sVol').oninput = e => { save.vol = +e.target.value; if (AU.out) AU.out.gain.value = save.vol; persist(); }; $('sMus').oninput = e => { save.mus = +e.target.value; if (MU.out) MU.out.gain.value = save.mus; persist(); audioStart(); }; $('sFov').oninput = e => { save.fov = +e.target.value; persist(); }; $('sInv').onchange = e => { save.inv = e.target.checked; persist(); }; $('sShake').onchange = e => { save.shake = e.target.checked; persist(); }; $('sQ').onchange = e => { save.q = e.target.value; persist(); setQuality(save.q === 'auto' ? (IS_TOUCH ? 1 : 2) : +save.q); };
+$('sSens').oninput = e => { save.sens = +e.target.value; persist(); }; $('sVol').oninput = e => { save.vol = +e.target.value; if (AU.out) AU.out.gain.value = AU.mark.gain.value = save.vol; persist(); }; $('sMus').oninput = e => { save.mus = +e.target.value; if (MU.out) MU.out.gain.value = save.mus; persist(); audioStart(); }; $('sFov').oninput = e => { save.fov = +e.target.value; persist(); }; $('sInv').onchange = e => { save.inv = e.target.checked; persist(); }; $('sShake').onchange = e => { save.shake = e.target.checked; persist(); }; $('sQ').onchange = e => { save.q = e.target.value; persist(); setQuality(save.q === 'auto' ? (IS_TOUCH ? 1 : 2) : +save.q); };
 
 setT('build', BUILD);
 // ============================================================ LOADOUT: drag a spell onto the key that should cast it
@@ -3365,6 +3380,6 @@ async function boot() {
 }
 // draw one of everything once so nothing hitches the first time it is cast
 function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); renderer.compile(scene, camera); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H };
+window.__ley = { sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H };
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
 </script></body></html>
