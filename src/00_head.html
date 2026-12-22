@@ -103,6 +103,8 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .ret{width:32px;height:32px;display:block;overflow:visible}#retShape button{padding:4px;width:46px;height:46px;display:grid;place-items:center;background:rgba(120,110,120,.45)}#retShape button.on{outline:2px solid var(--ink)}
 .lab{display:block;margin:0 0 6px}
 .cine{visibility:hidden}
+#loose{position:fixed;left:50%;top:calc(92px + var(--sat));transform:translateX(-50%);z-index:7;max-width:92vw;padding:9px 16px;border-radius:8px;background:rgba(120,28,24,.94);text-align:center;font-size:17px;pointer-events:none}#loose a{pointer-events:auto;color:#ffe27a;font-weight:700}
+#build{position:fixed;right:calc(12px + var(--sar));bottom:calc(8px + var(--sab));font-size:14px;color:var(--dim);text-shadow:0 1px 4px #000}
 #intro{position:fixed;inset:0;z-index:6;overflow:hidden;cursor:pointer}
 #intro::before,#intro::after{content:"";position:absolute;left:0;right:0;height:7.5vh;background:#0d0508;animation:bar .6s ease-out}#intro::before{top:0}#intro::after{bottom:0}@keyframes bar{from{height:0}}
 #inTitle{position:absolute;left:calc(5vw + var(--sal));top:calc(11vh + var(--sat));right:5vw;text-shadow:0 3px 22px rgba(20,4,10,.95),0 0 4px #1a060c}
@@ -200,7 +202,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <canvas id="gl" tabindex="-1"></canvas>
 <div id="load" class="scr"><h1>Leybreak</h1><div id="bar"><i></i></div><div id="loadmsg" class="dim">Waking the leylines</div></div>
 
-<div id="home" class="scr hide">
+<div id="home" class="scr hide"><div id="build"></div>
   <div><h1>Leybreak</h1><p class="tag">Pick a school of magic, bring your friends, and break the other team before your respawns run dry.</p></div>
   <div id="homeBox">
     <input type="text" id="nick" class="full" maxlength="14" placeholder="Your wizard's name" aria-label="Your wizard's name" autocomplete="off">
@@ -243,6 +245,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 </div>
 <div id="touch" class="hide"><div id="stick"><i></i></div></div>
 
+<div id="loose" class="hide"><b id="looseA"></b> <a id="looseB" href="https://tpwood9324.github.io/wizard-game/" target="_blank" rel="noopener">Open the game in its own tab</a></div>
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">

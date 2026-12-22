@@ -1,23 +1,23 @@
 // ============================================================ INPUT
 const CAM = { yaw: 0, pitch: 0, jump: 1, dead: 0, killer: null, spec: null, d: 4 };
-const INPUT = { keys: {}, fire: false, jump: false, soft: false, cast: {} };
+const INPUT = { keys: {}, fire: false, jump: false, soft: 0, cast: {} };
 const TOUCH = { on: IS_TOUCH, sx: 0, sy: 0, stick: null, look: new Map() };
 const playing = () => screenNow === 'play' && $('pause').classList.contains('hide') && MS;
 const locked = () => document.pointerLockElement === $('gl');
 // ---- the mouse. Capturing it is the best way to look around, but browsers may refuse for a moment, or always (inside some frames).
 // So looking never waits for it: without capture the view still follows the mouse, and keeps turning while the pointer rests near an edge.
-INPUT.retry = 0; INPUT.refusals = 0; INPUT.mx = INPUT.my = .5; INPUT.inside = false; INPUT.freeAt = 0;
+INPUT.retry = 0; INPUT.refusals = 0; INPUT.mx = INPUT.my = .5; INPUT.out = null; INPUT.freeAt = 0; INPUT.why = '';
 function tryLock(n = 0) {
   clearTimeout(INPUT.retry); if (TOUCH.on || locked()) return;
   const c = $('gl'); if (!c.requestPointerLock) return;
-  let done = false; const refused = () => { if (done || locked()) return; done = true; INPUT.refusals++; if (n < 5) INPUT.retry = setTimeout(() => { if (playing()) tryLock(n + 1); }, 400); };
+  let done = false; const refused = e => { if (e && e.name) INPUT.why = e.name; if (done || locked()) return; done = true; INPUT.refusals++; if (n < 5) INPUT.retry = setTimeout(() => { if (playing()) tryLock(n + 1); }, 400); };
   INPUT.refused = refused;
   try { const p = c.requestPointerLock(); if (p && p.catch) p.catch(refused); } catch (e) { refused(); }
 }
 function showPointer() { $('gl').style.cursor = locked() ? 'none' : screenNow === 'play' ? 'crosshair' : ''; }
 document.addEventListener('pointerlockchange', () => {
-  showPointer(); if (locked()) { INPUT.refusals = 0; clearTimeout(INPUT.retry); $('prompt').textContent = ''; return; }
-  INPUT.freeAt = T; INPUT.fire = false; INPUT.keys = {}; if (INPUT.soft) { INPUT.soft = false; return; } if (playing()) openPause();
+  showPointer(); if (locked()) { INPUT.refusals = 0; INPUT.why = ''; INPUT.out = null; clearTimeout(INPUT.retry); return; }
+  INPUT.freeAt = T; INPUT.fire = false; INPUT.keys = {}; const mine = performance.now() - INPUT.soft < 1000; INPUT.soft = 0; if (!mine && playing()) openPause();
 });
 document.addEventListener('pointerlockerror', () => { if (INPUT.refused) INPUT.refused(); });
 const lookBy = (dx, dy, k = 1) => { const z = .0022 * save.sens * k * (camera.fov / 72); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
@@ -26,22 +26,28 @@ addEventListener('pointermove', e => { // a real mouse always takes over again a
   TOUCH.on = false; document.body.classList.remove('touch'); show('touch', false); barSig = '';
 });
 addEventListener('mousemove', e => {
-  if (TOUCH.on) return; INPUT.mx = e.clientX / innerWidth; INPUT.my = e.clientY / innerHeight; INPUT.inside = true; if (!playing()) return;
+  if (TOUCH.on) return; INPUT.mx = e.clientX / innerWidth; INPUT.my = e.clientY / innerHeight; INPUT.out = null; if (!playing()) return;
   lookBy(clamp(e.movementX || 0, -180, 180), clamp(e.movementY || 0, -180, 180));   // some systems report a false leap now and then
 });
-document.addEventListener('mouseleave', () => { INPUT.inside = false; INPUT.outAt = T; });
+// The pointer has left the window, perhaps onto another screen: remember which side it left by, and keep turning that way until it returns
+document.documentElement.addEventListener('mouseleave', e => {
+  if (locked() || TOUCH.on) return; const x = e.clientX / innerWidth, y = e.clientY / innerHeight;
+  INPUT.out = { x: x > .97 ? 1 : x < .03 ? -1 : 0, y: y > .97 ? 1 : y < .03 ? -1 : 0 };
+});
+// while a button is held, the browser keeps reporting the mouse even outside the window
+$('gl').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !locked() && playing()) try { $('gl').setPointerCapture(e.pointerId); } catch (x) { } });
 // without capture: turn while the pointer sits in the outer part of the window
 function edgeLook(dt) {
-  if (locked() || TOUCH.on || !playing() || (!INPUT.inside && T - (INPUT.outAt || -9) > 1) || INTRO.on || T - INPUT.freeAt < .5) return; const push = v => { const d = Math.abs(v - .5) * 2; return d < .72 ? 0 : Math.sign(v - .5) * Math.pow((d - .72) / .28, 1.5); };
+  if (locked() || TOUCH.on || !playing() || INTRO.on || T - INPUT.freeAt < .5) return; if (INPUT.out) { lookBy(INPUT.out.x * 1100 * dt, INPUT.out.y * 350 * dt); return; } const push = v => { const d = Math.abs(v - .5) * 2; return d < .72 ? 0 : Math.sign(v - .5) * Math.pow((d - .72) / .28, 1.5); };
   lookBy(push(INPUT.mx) * 1500 * dt, push(INPUT.my) * 500 * dt);
 }
 $('gl').addEventListener('mousedown', e => { audioStart(); if (!playing() || TOUCH.on) return; e.preventDefault(); if (!locked()) tryLock(); const a = actOf('Mouse' + e.button); if (a) pressAct(a); });
 addEventListener('mouseup', e => { const a = actOf('Mouse' + e.button); if (a) releaseAct(a); if (e.button > 2 && playing()) e.preventDefault(); }); addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 addEventListener('wheel', e => { if (!playing() || !e.deltaY) return; const a = actOf(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); if (a) { pressAct(a); setTimeout(() => releaseAct(a), 60); } }, { passive: true });
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; if (!MS || screenNow !== 'play') return; const a = actOf(e.code); if (a && playing()) e.preventDefault(); if (e.repeat) { if (playing() && MOVES.includes(a)) INPUT.keys[a] = true; return; } if (e.code === 'Escape' && locked()) { INPUT.soft = true; document.exitPointerLock(); INPUT.keys = {}; INPUT.fire = false; openPause(); return; }   // full screen hands Esc to the game
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; if (!MS || screenNow !== 'play') return; const a = actOf(e.code); if (a && playing()) e.preventDefault(); if (e.repeat) { if (playing() && MOVES.includes(a)) INPUT.keys[a] = true; return; } if (e.code === 'Escape' && locked()) { INPUT.soft = performance.now(); document.exitPointerLock(); INPUT.keys = {}; INPUT.fire = false; openPause(); return; }   // full screen hands Esc to the game
   if (e.code === 'Escape') { if (!$('keys').classList.contains('hide')) $('keyBack').click(); else $('pause').classList.contains('hide') ? openPause() : $('pBack').click(); return; } if (a && playing()) pressAct(a); });
 const MOVES = ['fwd', 'back', 'left', 'right'];
-addEventListener('keyup', e => { const a = actOf(e.code); if (a) releaseAct(a); }); addEventListener('blur', () => { INPUT.keys = {}; INPUT.fire = false; show('board', false); });
+addEventListener('keyup', e => { const a = actOf(e.code); if (a) releaseAct(a); }); addEventListener('blur', () => { INPUT.out = null; INPUT.mx = INPUT.my = .5; INPUT.keys = {}; INPUT.fire = false; show('board', false); });
 loadBinds();
 // touch: left thumb moves, right thumb looks, buttons cast
 function buildTouch() {
@@ -55,6 +61,13 @@ const tEnd = e => { if (TOUCH.stick && TOUCH.stick.id === e.pointerId) { TOUCH.s
 $('touch').addEventListener('pointerup', tEnd); $('touch').addEventListener('pointercancel', tEnd);
 if (TOUCH.on) document.body.classList.add('touch'); stickHome();
 addEventListener('touchstart', () => { if (!TOUCH.on) { TOUCH.on = true; document.body.classList.add('touch'); barSig = ''; if (screenNow === 'play') show('touch'); } }, { passive: true });
+
+// says plainly when the mouse is loose, and why
+const FRAMED = (() => { try { return self !== top; } catch (e) { return true; } })();
+function drawCapture() {
+  const loose = !TOUCH.on && !!playing() && !locked() && !INTRO.on, stuck = INPUT.refusals > 3; show('loose', loose); if (!loose) return;
+  setT('looseA', stuck ? 'Your browser is not letting the game hold the mouse' + (INPUT.why ? ' (' + INPUT.why + ')' : '') + '.' : 'Click to lock the mouse to the game.'); show('looseB', stuck && FRAMED);
+}
 
 // ============================================================ MY WIZARD
 const camDir = () => v3(Math.sin(CAM.yaw) * Math.cos(CAM.pitch), Math.sin(CAM.pitch), Math.cos(CAM.yaw) * Math.cos(CAM.pitch));
@@ -155,7 +168,7 @@ function tick(dt) {
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); step(dt); }
-function step(dt) { tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt); if (screenNow === 'play') { drawHud(dt); if (!TOUCH.on && playing() && !locked() && !INTRO.on && !$('prompt').textContent && T > (INPUT.tipAt || 0)) { INPUT.tipAt = T + 25; const p = $('prompt'), w = INPUT.refusals > 5 ? 'The mouse can’t be captured here. Push it to an edge to keep turning.' : 'Click to capture the mouse'; p.style.color = ''; p.textContent = w; setTimeout(() => { if (p.textContent === w) p.textContent = ''; }, 5000); } } drawFrame(dt); }
+function step(dt) { tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFrame(dt); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }

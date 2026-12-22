@@ -103,6 +103,8 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .ret{width:32px;height:32px;display:block;overflow:visible}#retShape button{padding:4px;width:46px;height:46px;display:grid;place-items:center;background:rgba(120,110,120,.45)}#retShape button.on{outline:2px solid var(--ink)}
 .lab{display:block;margin:0 0 6px}
 .cine{visibility:hidden}
+#loose{position:fixed;left:50%;top:calc(92px + var(--sat));transform:translateX(-50%);z-index:7;max-width:92vw;padding:9px 16px;border-radius:8px;background:rgba(120,28,24,.94);text-align:center;font-size:17px;pointer-events:none}#loose a{pointer-events:auto;color:#ffe27a;font-weight:700}
+#build{position:fixed;right:calc(12px + var(--sar));bottom:calc(8px + var(--sab));font-size:14px;color:var(--dim);text-shadow:0 1px 4px #000}
 #intro{position:fixed;inset:0;z-index:6;overflow:hidden;cursor:pointer}
 #intro::before,#intro::after{content:"";position:absolute;left:0;right:0;height:7.5vh;background:#0d0508;animation:bar .6s ease-out}#intro::before{top:0}#intro::after{bottom:0}@keyframes bar{from{height:0}}
 #inTitle{position:absolute;left:calc(5vw + var(--sal));top:calc(11vh + var(--sat));right:5vw;text-shadow:0 3px 22px rgba(20,4,10,.95),0 0 4px #1a060c}
@@ -200,7 +202,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <canvas id="gl" tabindex="-1"></canvas>
 <div id="load" class="scr"><h1>Leybreak</h1><div id="bar"><i></i></div><div id="loadmsg" class="dim">Waking the leylines</div></div>
 
-<div id="home" class="scr hide">
+<div id="home" class="scr hide"><div id="build"></div>
   <div><h1>Leybreak</h1><p class="tag">Pick a school of magic, bring your friends, and break the other team before your respawns run dry.</p></div>
   <div id="homeBox">
     <input type="text" id="nick" class="full" maxlength="14" placeholder="Your wizard's name" aria-label="Your wizard's name" autocomplete="off">
@@ -243,6 +245,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 </div>
 <div id="touch" class="hide"><div id="stick"><i></i></div></div>
 
+<div id="loose" class="hide"><b id="looseA"></b> <a id="looseB" href="https://tpwood9324.github.io/wizard-game/" target="_blank" rel="noopener">Open the game in its own tab</a></div>
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
@@ -312,6 +315,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
+const BUILD = 'Version 9';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -2994,7 +2998,7 @@ applyReticle();
 const show = (id, on = true) => $(id).classList.toggle('hide', !on);
 const SCREENS = ['home', 'ward', 'lobby', 'shop'];
 let screenNow = '';
-function setScreen(s) { screenNow = s; for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = true; document.exitPointerLock(); } showPointer(); }
+function setScreen(s) { screenNow = s; for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = performance.now(); document.exitPointerLock(); } showPointer(); }
 const wardFrom = { s: 'home' };
 let wishTeam = -1;
 const plates = new Map(), nums = [];
@@ -3106,6 +3110,8 @@ $('bCopy').onclick = () => { try { navigator.clipboard.writeText(NET.code).then(
 function openPause(inGame = true) { $('sSens').value = save.sens; $('sVol').value = save.vol; $('sMus').value = save.mus; $('sFov').value = save.fov; $('sQ').value = save.q; $('sView').value = save.fp ? '1' : '0'; drawReticles(); $('sInv').checked = save.inv; $('sFull').checked = document.fullscreenElement ? true : save.full && !inGame; $('sShake').checked = save.shake; show('pLeave', inGame); $('pBack').textContent = inGame ? 'Resume' : 'Done'; show('pause'); }
 $('pBack').onclick = () => { if (document.activeElement) document.activeElement.blur(); show('pause', false); audioStart(); if (screenNow === 'play') tryLock(); }; $('pLeave').onclick = () => leave(); $('gear').onclick = () => { INPUT.keys = {}; openPause(); };
 $('sSens').oninput = e => { save.sens = +e.target.value; persist(); }; $('sVol').oninput = e => { save.vol = +e.target.value; if (AU.out) AU.out.gain.value = save.vol; persist(); }; $('sMus').oninput = e => { save.mus = +e.target.value; if (MU.out) MU.out.gain.value = save.mus; persist(); audioStart(); }; $('sFov').oninput = e => { save.fov = +e.target.value; persist(); }; $('sInv').onchange = e => { save.inv = e.target.checked; persist(); }; $('sShake').onchange = e => { save.shake = e.target.checked; persist(); }; $('sQ').onchange = e => { save.q = e.target.value; persist(); setQuality(save.q === 'auto' ? (IS_TOUCH ? 1 : 2) : +save.q); };
+
+setT('build', BUILD);
 // ============================================================ LOADOUT: drag a spell onto the key that should cast it
 // Mouse: drag anywhere on a spell you own. Touch: drag its picture. Tap or keyboard: pick the picture, then the slot.
 const DRAG = { id: null, from: null, on: false, x: 0, y: 0, ghost: null, msg: '', t: 0 };
@@ -3166,24 +3172,24 @@ $('shopBody').addEventListener('click', e => {
 });
 // ============================================================ INPUT
 const CAM = { yaw: 0, pitch: 0, jump: 1, dead: 0, killer: null, spec: null, d: 4 };
-const INPUT = { keys: {}, fire: false, jump: false, soft: false, cast: {} };
+const INPUT = { keys: {}, fire: false, jump: false, soft: 0, cast: {} };
 const TOUCH = { on: IS_TOUCH, sx: 0, sy: 0, stick: null, look: new Map() };
 const playing = () => screenNow === 'play' && $('pause').classList.contains('hide') && MS;
 const locked = () => document.pointerLockElement === $('gl');
 // ---- the mouse. Capturing it is the best way to look around, but browsers may refuse for a moment, or always (inside some frames).
 // So looking never waits for it: without capture the view still follows the mouse, and keeps turning while the pointer rests near an edge.
-INPUT.retry = 0; INPUT.refusals = 0; INPUT.mx = INPUT.my = .5; INPUT.inside = false; INPUT.freeAt = 0;
+INPUT.retry = 0; INPUT.refusals = 0; INPUT.mx = INPUT.my = .5; INPUT.out = null; INPUT.freeAt = 0; INPUT.why = '';
 function tryLock(n = 0) {
   clearTimeout(INPUT.retry); if (TOUCH.on || locked()) return;
   const c = $('gl'); if (!c.requestPointerLock) return;
-  let done = false; const refused = () => { if (done || locked()) return; done = true; INPUT.refusals++; if (n < 5) INPUT.retry = setTimeout(() => { if (playing()) tryLock(n + 1); }, 400); };
+  let done = false; const refused = e => { if (e && e.name) INPUT.why = e.name; if (done || locked()) return; done = true; INPUT.refusals++; if (n < 5) INPUT.retry = setTimeout(() => { if (playing()) tryLock(n + 1); }, 400); };
   INPUT.refused = refused;
   try { const p = c.requestPointerLock(); if (p && p.catch) p.catch(refused); } catch (e) { refused(); }
 }
 function showPointer() { $('gl').style.cursor = locked() ? 'none' : screenNow === 'play' ? 'crosshair' : ''; }
 document.addEventListener('pointerlockchange', () => {
-  showPointer(); if (locked()) { INPUT.refusals = 0; clearTimeout(INPUT.retry); $('prompt').textContent = ''; return; }
-  INPUT.freeAt = T; INPUT.fire = false; INPUT.keys = {}; if (INPUT.soft) { INPUT.soft = false; return; } if (playing()) openPause();
+  showPointer(); if (locked()) { INPUT.refusals = 0; INPUT.why = ''; INPUT.out = null; clearTimeout(INPUT.retry); return; }
+  INPUT.freeAt = T; INPUT.fire = false; INPUT.keys = {}; const mine = performance.now() - INPUT.soft < 1000; INPUT.soft = 0; if (!mine && playing()) openPause();
 });
 document.addEventListener('pointerlockerror', () => { if (INPUT.refused) INPUT.refused(); });
 const lookBy = (dx, dy, k = 1) => { const z = .0022 * save.sens * k * (camera.fov / 72); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
@@ -3192,22 +3198,28 @@ addEventListener('pointermove', e => { // a real mouse always takes over again a
   TOUCH.on = false; document.body.classList.remove('touch'); show('touch', false); barSig = '';
 });
 addEventListener('mousemove', e => {
-  if (TOUCH.on) return; INPUT.mx = e.clientX / innerWidth; INPUT.my = e.clientY / innerHeight; INPUT.inside = true; if (!playing()) return;
+  if (TOUCH.on) return; INPUT.mx = e.clientX / innerWidth; INPUT.my = e.clientY / innerHeight; INPUT.out = null; if (!playing()) return;
   lookBy(clamp(e.movementX || 0, -180, 180), clamp(e.movementY || 0, -180, 180));   // some systems report a false leap now and then
 });
-document.addEventListener('mouseleave', () => { INPUT.inside = false; INPUT.outAt = T; });
+// The pointer has left the window, perhaps onto another screen: remember which side it left by, and keep turning that way until it returns
+document.documentElement.addEventListener('mouseleave', e => {
+  if (locked() || TOUCH.on) return; const x = e.clientX / innerWidth, y = e.clientY / innerHeight;
+  INPUT.out = { x: x > .97 ? 1 : x < .03 ? -1 : 0, y: y > .97 ? 1 : y < .03 ? -1 : 0 };
+});
+// while a button is held, the browser keeps reporting the mouse even outside the window
+$('gl').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !locked() && playing()) try { $('gl').setPointerCapture(e.pointerId); } catch (x) { } });
 // without capture: turn while the pointer sits in the outer part of the window
 function edgeLook(dt) {
-  if (locked() || TOUCH.on || !playing() || (!INPUT.inside && T - (INPUT.outAt || -9) > 1) || INTRO.on || T - INPUT.freeAt < .5) return; const push = v => { const d = Math.abs(v - .5) * 2; return d < .72 ? 0 : Math.sign(v - .5) * Math.pow((d - .72) / .28, 1.5); };
+  if (locked() || TOUCH.on || !playing() || INTRO.on || T - INPUT.freeAt < .5) return; if (INPUT.out) { lookBy(INPUT.out.x * 1100 * dt, INPUT.out.y * 350 * dt); return; } const push = v => { const d = Math.abs(v - .5) * 2; return d < .72 ? 0 : Math.sign(v - .5) * Math.pow((d - .72) / .28, 1.5); };
   lookBy(push(INPUT.mx) * 1500 * dt, push(INPUT.my) * 500 * dt);
 }
 $('gl').addEventListener('mousedown', e => { audioStart(); if (!playing() || TOUCH.on) return; e.preventDefault(); if (!locked()) tryLock(); const a = actOf('Mouse' + e.button); if (a) pressAct(a); });
 addEventListener('mouseup', e => { const a = actOf('Mouse' + e.button); if (a) releaseAct(a); if (e.button > 2 && playing()) e.preventDefault(); }); addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 addEventListener('wheel', e => { if (!playing() || !e.deltaY) return; const a = actOf(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); if (a) { pressAct(a); setTimeout(() => releaseAct(a), 60); } }, { passive: true });
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; if (!MS || screenNow !== 'play') return; const a = actOf(e.code); if (a && playing()) e.preventDefault(); if (e.repeat) { if (playing() && MOVES.includes(a)) INPUT.keys[a] = true; return; } if (e.code === 'Escape' && locked()) { INPUT.soft = true; document.exitPointerLock(); INPUT.keys = {}; INPUT.fire = false; openPause(); return; }   // full screen hands Esc to the game
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; if (!MS || screenNow !== 'play') return; const a = actOf(e.code); if (a && playing()) e.preventDefault(); if (e.repeat) { if (playing() && MOVES.includes(a)) INPUT.keys[a] = true; return; } if (e.code === 'Escape' && locked()) { INPUT.soft = performance.now(); document.exitPointerLock(); INPUT.keys = {}; INPUT.fire = false; openPause(); return; }   // full screen hands Esc to the game
   if (e.code === 'Escape') { if (!$('keys').classList.contains('hide')) $('keyBack').click(); else $('pause').classList.contains('hide') ? openPause() : $('pBack').click(); return; } if (a && playing()) pressAct(a); });
 const MOVES = ['fwd', 'back', 'left', 'right'];
-addEventListener('keyup', e => { const a = actOf(e.code); if (a) releaseAct(a); }); addEventListener('blur', () => { INPUT.keys = {}; INPUT.fire = false; show('board', false); });
+addEventListener('keyup', e => { const a = actOf(e.code); if (a) releaseAct(a); }); addEventListener('blur', () => { INPUT.out = null; INPUT.mx = INPUT.my = .5; INPUT.keys = {}; INPUT.fire = false; show('board', false); });
 loadBinds();
 // touch: left thumb moves, right thumb looks, buttons cast
 function buildTouch() {
@@ -3221,6 +3233,13 @@ const tEnd = e => { if (TOUCH.stick && TOUCH.stick.id === e.pointerId) { TOUCH.s
 $('touch').addEventListener('pointerup', tEnd); $('touch').addEventListener('pointercancel', tEnd);
 if (TOUCH.on) document.body.classList.add('touch'); stickHome();
 addEventListener('touchstart', () => { if (!TOUCH.on) { TOUCH.on = true; document.body.classList.add('touch'); barSig = ''; if (screenNow === 'play') show('touch'); } }, { passive: true });
+
+// says plainly when the mouse is loose, and why
+const FRAMED = (() => { try { return self !== top; } catch (e) { return true; } })();
+function drawCapture() {
+  const loose = !TOUCH.on && !!playing() && !locked() && !INTRO.on, stuck = INPUT.refusals > 3; show('loose', loose); if (!loose) return;
+  setT('looseA', stuck ? 'Your browser is not letting the game hold the mouse' + (INPUT.why ? ' (' + INPUT.why + ')' : '') + '.' : 'Click to lock the mouse to the game.'); show('looseB', stuck && FRAMED);
+}
 
 // ============================================================ MY WIZARD
 const camDir = () => v3(Math.sin(CAM.yaw) * Math.cos(CAM.pitch), Math.sin(CAM.pitch), Math.cos(CAM.yaw) * Math.cos(CAM.pitch));
@@ -3321,7 +3340,7 @@ function tick(dt) {
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); step(dt); }
-function step(dt) { tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt); if (screenNow === 'play') { drawHud(dt); if (!TOUCH.on && playing() && !locked() && !INTRO.on && !$('prompt').textContent && T > (INPUT.tipAt || 0)) { INPUT.tipAt = T + 25; const p = $('prompt'), w = INPUT.refusals > 5 ? 'The mouse can’t be captured here. Push it to an edge to keep turning.' : 'Click to capture the mouse'; p.style.color = ''; p.textContent = w; setTimeout(() => { if (p.textContent === w) p.textContent = ''; }, 5000); } } drawFrame(dt); }
+function step(dt) { tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFrame(dt); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }
