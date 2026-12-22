@@ -2994,7 +2994,7 @@ applyReticle();
 const show = (id, on = true) => $(id).classList.toggle('hide', !on);
 const SCREENS = ['home', 'ward', 'lobby', 'shop'];
 let screenNow = '';
-function setScreen(s) { screenNow = s; for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = true; document.exitPointerLock(); } $('gl').style.cursor = s === 'play' ? 'none' : ''; }
+function setScreen(s) { screenNow = s; for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = true; document.exitPointerLock(); } showPointer(); }
 const wardFrom = { s: 'home' };
 let wishTeam = -1;
 const plates = new Map(), nums = [];
@@ -3166,37 +3166,42 @@ $('shopBody').addEventListener('click', e => {
 });
 // ============================================================ INPUT
 const CAM = { yaw: 0, pitch: 0, jump: 1, dead: 0, killer: null, spec: null, d: 4 };
-const INPUT = { keys: {}, fire: false, jump: false, soft: false, nolock: false, cast: {} };
+const INPUT = { keys: {}, fire: false, jump: false, soft: false, cast: {} };
 const TOUCH = { on: IS_TOUCH, sx: 0, sy: 0, stick: null, look: new Map() };
 const playing = () => screenNow === 'play' && $('pause').classList.contains('hide') && MS;
 const locked = () => document.pointerLockElement === $('gl');
-// Browsers refuse a new lock for about a second after Esc, so a refusal is retried, never taken as final.
-// Aiming without a lock is only for places that have never once allowed it.
-INPUT.fail = 0; INPUT.had = false; INPUT.raw = true; INPUT.retry = 0; INPUT.refused = null;
+// ---- the mouse. Capturing it is the best way to look around, but browsers may refuse for a moment, or always (inside some frames).
+// So looking never waits for it: without capture the view still follows the mouse, and keeps turning while the pointer rests near an edge.
+INPUT.retry = 0; INPUT.refusals = 0; INPUT.mx = INPUT.my = .5; INPUT.inside = false; INPUT.freeAt = 0;
 function tryLock(n = 0) {
-  clearTimeout(INPUT.retry); if (TOUCH.on || INPUT.nolock || locked()) return;
-  const c = $('gl'); if (!c.requestPointerLock) { INPUT.nolock = true; return; }
-  let done = false;
-  const refused = () => {
-    if (done) return; done = true; INPUT.fail++;
-    if (!INPUT.had && INPUT.fail > 7) { INPUT.nolock = true; return; }
-    if (n < 7) INPUT.retry = setTimeout(() => { if (playing()) tryLock(n + 1); }, 300);
-  };
+  clearTimeout(INPUT.retry); if (TOUCH.on || locked()) return;
+  const c = $('gl'); if (!c.requestPointerLock) return;
+  let done = false; const refused = () => { if (done || locked()) return; done = true; INPUT.refusals++; if (n < 5) INPUT.retry = setTimeout(() => { if (playing()) tryLock(n + 1); }, 400); };
   INPUT.refused = refused;
-  try {
-    const p = INPUT.raw ? c.requestPointerLock({ unadjustedMovement: true }) : c.requestPointerLock();   // raw mouse movement, free of the jumps some systems add
-    if (p && p.catch) p.catch(e => { if (INPUT.raw && e && e.name === 'NotSupportedError') { INPUT.raw = false; done = true; tryLock(n); } else refused(); });
-  } catch (e) { refused(); }
+  try { const p = c.requestPointerLock(); if (p && p.catch) p.catch(refused); } catch (e) { refused(); }
 }
+function showPointer() { $('gl').style.cursor = locked() ? 'none' : screenNow === 'play' ? 'crosshair' : ''; }
 document.addEventListener('pointerlockchange', () => {
-  $('gl').style.cursor = locked() || screenNow !== 'play' ? (locked() ? 'none' : '') : 'default';
-  if (locked()) { INPUT.fail = 0; INPUT.had = true; clearTimeout(INPUT.retry); $('prompt').textContent = ''; return; }
-  INPUT.fire = false; INPUT.keys = {}; if (INPUT.soft) { INPUT.soft = false; return; } if (playing()) openPause();
+  showPointer(); if (locked()) { INPUT.refusals = 0; clearTimeout(INPUT.retry); $('prompt').textContent = ''; return; }
+  INPUT.freeAt = T; INPUT.fire = false; INPUT.keys = {}; if (INPUT.soft) { INPUT.soft = false; return; } if (playing()) openPause();
 });
 document.addEventListener('pointerlockerror', () => { if (INPUT.refused) INPUT.refused(); });
 const lookBy = (dx, dy, k = 1) => { const z = .0022 * save.sens * k * (camera.fov / 72); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
-addEventListener('mousemove', e => { if (!playing() || TOUCH.on || !(locked() || INPUT.nolock)) return; if (Math.abs(e.movementX) < 400) lookBy(e.movementX, e.movementY); });
-$('gl').addEventListener('mousedown', e => { audioStart(); if (!playing() || TOUCH.on) return; e.preventDefault(); if (!locked() && !INPUT.nolock) { tryLock(); return; } const a = actOf('Mouse' + e.button); if (a) pressAct(a); });
+addEventListener('pointermove', e => { // a real mouse always takes over again after a stray touch on a touchscreen
+  if (e.pointerType !== 'mouse' || !TOUCH.on || TOUCH.stick || TOUCH.look.size || Math.hypot(e.movementX, e.movementY) < 2) return;
+  TOUCH.on = false; document.body.classList.remove('touch'); show('touch', false); barSig = '';
+});
+addEventListener('mousemove', e => {
+  if (TOUCH.on) return; INPUT.mx = e.clientX / innerWidth; INPUT.my = e.clientY / innerHeight; INPUT.inside = true; if (!playing()) return;
+  lookBy(clamp(e.movementX || 0, -180, 180), clamp(e.movementY || 0, -180, 180));   // some systems report a false leap now and then
+});
+document.addEventListener('mouseleave', () => { INPUT.inside = false; INPUT.outAt = T; });
+// without capture: turn while the pointer sits in the outer part of the window
+function edgeLook(dt) {
+  if (locked() || TOUCH.on || !playing() || (!INPUT.inside && T - (INPUT.outAt || -9) > 1) || INTRO.on || T - INPUT.freeAt < .5) return; const push = v => { const d = Math.abs(v - .5) * 2; return d < .72 ? 0 : Math.sign(v - .5) * Math.pow((d - .72) / .28, 1.5); };
+  lookBy(push(INPUT.mx) * 1500 * dt, push(INPUT.my) * 500 * dt);
+}
+$('gl').addEventListener('mousedown', e => { audioStart(); if (!playing() || TOUCH.on) return; e.preventDefault(); if (!locked()) tryLock(); const a = actOf('Mouse' + e.button); if (a) pressAct(a); });
 addEventListener('mouseup', e => { const a = actOf('Mouse' + e.button); if (a) releaseAct(a); if (e.button > 2 && playing()) e.preventDefault(); }); addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 addEventListener('wheel', e => { if (!playing() || !e.deltaY) return; const a = actOf(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); if (a) { pressAct(a); setTimeout(() => releaseAct(a), 60); } }, { passive: true });
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; if (!MS || screenNow !== 'play') return; const a = actOf(e.code); if (a && playing()) e.preventDefault(); if (e.repeat) { if (playing() && MOVES.includes(a)) INPUT.keys[a] = true; return; } if (e.code === 'Escape' && locked()) { INPUT.soft = true; document.exitPointerLock(); INPUT.keys = {}; INPUT.fire = false; openPause(); return; }   // full screen hands Esc to the game
@@ -3226,7 +3231,7 @@ function aim() {
   const e = v3(me.pos.x, me.pos.y + 1.35, me.pos.z), dir = t.clone().sub(e); if (dir.length() < 1.2) dir.copy(d); return { dir: dir.normalize(), t };
 }
 function stepMe(dt) {
-  if (!me || me.dead) return; const k = INPUT.keys, on = playing(); let r = 0, f = 0; if (on) { if (k.fwd) f++; if (k.back) f--; if (k.right) r++; if (k.left) r--; if (TOUCH.on) { r += TOUCH.sx; f -= TOUCH.sy; } } const L = Math.hypot(r, f); if (L > 1) { r /= L; f /= L; } const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), mx = s * f - c * r, mz = c * f + s * r;
+  edgeLook(dt); if (!me || me.dead) return; const k = INPUT.keys, on = playing(); let r = 0, f = 0; if (on) { if (k.fwd) f++; if (k.back) f--; if (k.right) r++; if (k.left) r--; if (TOUCH.on) { r += TOUCH.sx; f -= TOUCH.sy; } } const L = Math.hypot(r, f); if (L > 1) { r /= L; f /= L; } const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), mx = s * f - c * r, mz = c * f + s * r;
   me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, mx, mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
   if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); if (tryCast(me, 'pri', a.dir, a.t) < 0) oom(); } for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z === -1) oom(); if (z === -2) oom('Your ultimate is not charged yet'); } }
 }
@@ -3316,7 +3321,7 @@ function tick(dt) {
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); step(dt); }
-function step(dt) { tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt); if (screenNow === 'play') { drawHud(dt); if (!TOUCH.on && playing() && !locked() && !INPUT.nolock && !$('prompt').textContent) { $('prompt').style.color = ''; $('prompt').textContent = 'Click to take aim'; } } drawFrame(dt); }
+function step(dt) { tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt); if (screenNow === 'play') { drawHud(dt); if (!TOUCH.on && playing() && !locked() && !INTRO.on && !$('prompt').textContent && T > (INPUT.tipAt || 0)) { INPUT.tipAt = T + 25; const p = $('prompt'), w = INPUT.refusals > 5 ? 'The mouse can’t be captured here. Push it to an edge to keep turning.' : 'Click to capture the mouse'; p.style.color = ''; p.textContent = w; setTimeout(() => { if (p.textContent === w) p.textContent = ''; }, 5000); } } drawFrame(dt); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }
@@ -3332,6 +3337,6 @@ async function boot() {
 }
 // draw one of everything once so nothing hitches the first time it is cast
 function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); renderer.compile(scene, camera); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H };
+window.__ley = { TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H };
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
 </script></body></html>

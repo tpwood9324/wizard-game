@@ -2,7 +2,7 @@
 const show = (id, on = true) => $(id).classList.toggle('hide', !on);
 const SCREENS = ['home', 'ward', 'lobby', 'shop'];
 let screenNow = '';
-function setScreen(s) { screenNow = s; for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = true; document.exitPointerLock(); } $('gl').style.cursor = s === 'play' ? 'none' : ''; }
+function setScreen(s) { screenNow = s; for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = true; document.exitPointerLock(); } showPointer(); }
 const wardFrom = { s: 'home' };
 let wishTeam = -1;
 const plates = new Map(), nums = [];
