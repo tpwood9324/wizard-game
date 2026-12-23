@@ -19,6 +19,8 @@ You can also practise alone against bots.
 
 **Shooting range** on the title screen is a place to try things out alone. Nothing there goes over the network. Some dummies stand still and some move, and they come back two seconds after they break. Press **B** (or **Class and spells** on screen) to change class, put any spell on any key and raise its rank, all for free. The top of the screen shows your damage a second.
 
+The big board over the firing line has three buttons: change character, change appearance, and unlimited abilities on or off. Aim at one and fire. While abilities are unlimited there are no cooldowns, ultimates are always ready and blood magic costs no health; a main spell keeps its own rate of fire.
+
 The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there to add one. The rules are in `src/92_zrange.js`.
 
 ## Wardrobe

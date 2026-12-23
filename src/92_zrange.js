@@ -1,9 +1,12 @@
 // ============================================================ SHOOTING RANGE: try every class and spell on dummies. Runs only in this browser, never over the network
 // It is a match that never ends: phase 'fight', mode 'range', you on one team and the dummies on the other
 const RANGE_MODE = { name: 'Shooting range', key: 'pool', resp: 2, how: () => '' };
-const RANGE = { ult: true, first: 0, last: -99, sum: 0, dps: 0 };
+// free: abilities are unlimited, so nothing has a cooldown to wait for and ultimates are always ready
+const RANGE = { free: true, held: false, first: 0, last: -99, sum: 0, dps: 0 };
 const inRange = () => !!isMode('range');
 const rangeShop = () => inRange() && screenNow === 'shop';
+const rangeWard = () => inRange() && screenNow === 'ward';
+const rangeFree = e => e === me && RANGE.free && inRange();
 
 function startRange() {
   begin();
@@ -20,6 +23,8 @@ function startRange() {
   RANGE.sum = 0;
   RANGE.dps = 0;
   RANGE.last = -99;
+  RANGE.held = false;
+  setRangeFree(RANGE.free);
   phLeft = 600;
   syncRoster();
   mySeen = MS.ph + MS.n;   // the usual start of a fight, with its horn and banner, is not wanted here
@@ -32,7 +37,6 @@ function startRange() {
   setScreen('play');
   setPreview();
   tryLock();
-  ui.banner('Shooting range', TOUCH.on ? 'Tap Class and spells to change what you play' : `Press ${keyOf('swap')} to change class and spells`, 4);
 }
 
 // everything the class can use, already learned, with a sensible spell on every key
@@ -54,18 +58,23 @@ function rangeClass(k) {
   save.school = k;
   persist();
   row(me.id)[3] = k;
+  rangeRemake(null);
+  sfx(k + '_c', null, .7);
+}
+// makes your wizard again from its row in the match record. build: the spells to keep, or nothing for a fresh set
+function rangeRemake(build) {
   const was = { p: me.pos.clone(), ok: !me.dead && me.g, yaw: CAM.yaw, pitch: CAM.pitch };
   clearField();
   me.dead = true;
   me.remove();
   ents.delete(me.id);
   syncRoster();
-  rangeBuild(me);
+  if (build) me.build = build;
+  else rangeBuild(me);
   spawnEnt(me, true);
   if (was.ok) { me.pos.copy(was.p); CAM.yaw = me.yaw = was.yaw; CAM.pitch = was.pitch; }
   for (const e of ents.values()) if (e.dummy) e.st = {};
   barSig = '';
-  sfx(k + '_c', null, .7);
 }
 
 // ---- the class and spell screen. It is the shop, with everything free
@@ -101,7 +110,7 @@ function drawRangeShop() {
   setT('gold', 'Everything is free');
   $('bReady').textContent = 'Back to the range';
   fill('rgClasses', Object.keys(SCHOOLS).map(k => `<button class="sch ${k === me.school ? 'on' : ''}" data-s="${k}" aria-pressed="${k === me.school}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`).join(''));
-  $('rgUlt').checked = RANGE.ult;
+  $('rgFree').checked = RANGE.free;
 }
 $('rgClasses').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -114,18 +123,98 @@ $('rgClasses').addEventListener('click', e => {
   $('rgClasses').scrollLeft = x;
   $('rgClasses').scrollTop = y;
 });
-$('rgUlt').onchange = e => { RANGE.ult = e.target.checked; if (me && !RANGE.ult) me.ult = 0; sfx('ui'); };
+$('rgFree').onchange = e => { setRangeFree(e.target.checked); sfx('ui'); };
+$('rgLook').onclick = openRangeWard;
 $('rgReset').onclick = () => { if (!rangeShop()) return; letGo(); rangeBuild(me); sfx('ui'); drawShop(); };
 $('rgOpen').onclick = openRangeShop;
 $('pSwap').onclick = openRangeShop;
 $('bRange').onclick = startRange;
 addEventListener('keydown', e => {
-  if (!rangeShop() || !$('pause').classList.contains('hide') || e.repeat) return;
+  if (!(rangeShop() || rangeWard()) || !$('pause').classList.contains('hide') || e.repeat) return;
   if (e.code !== 'Escape' && actOf(e.code) !== 'swap') return;
   e.preventDefault();
   e.stopImmediatePropagation();
-  closeRangeShop();
+  if (rangeWard()) closeRangeWard();
+  else closeRangeShop();
 }, true);
+
+// ---- the wardrobe, opened from the range
+function openRangeWard() {
+  if (!inRange() || !me) return;
+  letGo();
+  INPUT.keys = {};
+  INPUT.fire = false;
+  sfx('ui');
+  setScreen('ward');
+  drawWard();
+  setPreview();
+}
+function closeRangeWard() {
+  if (!rangeWard()) return;
+  sfx('ui');
+  const r = row(me.id);
+  if (r[4] !== save.skin) {
+    r[4] = save.skin;
+    rangeRemake(me.build);
+  }
+  CAM.jump = 1;   // straight back to your wizard, not a flight from the mirror
+  CAM.ox = 0;
+  setScreen('play');
+  setPreview();
+  tryLock();
+}
+
+// ---- unlimited abilities, and the board over the firing line
+const RANGE_GAP = .3;   // seconds between casts of the same ability while abilities are unlimited
+function setRangeFree(on) {
+  RANGE.free = on;
+  if (me && !on) me.ult = 0;
+  for (const b of RANGE_BTNS) {
+    if (b.id !== 'free') continue;
+    b.m.material.map = b.m.material.emissiveMap = on ? b.free.on : b.free.off;
+  }
+}
+function rangeUnlimited() {
+  if (!me || !RANGE.free) return;
+  const ults = ultsOf(me);
+  if (ults.length) me.ult = Math.max(...ults.map(id => ultNeed(me, id)));
+  me.dodgeT = Math.min(me.dodgeT, T);
+  for (const slot of [...Object.keys(SLOTS), 'punch']) {
+    const id = me.build.slots[slot];
+    if (id && SPELLS[id].cat === 'pri') continue;   // a main spell keeps its own rate of fire
+    if (!((me.cd[slot] || 0) > T + RANGE_GAP)) continue;
+    me.cd[slot] = T + RANGE_GAP;
+    me.cd[slot + 'L'] = RANGE_GAP;
+  }
+}
+const RANGE_RAY = new THREE.Raycaster();
+RANGE_RAY.far = 45;
+function rangeAimed() {
+  RANGE_RAY.set(camera.position, camDir());
+  const hit = RANGE_RAY.intersectObjects(RANGE_BTNS.map(b => b.m), false)[0];
+  return hit ? RANGE_BTNS.find(b => b.m === hit.object) : null;
+}
+// Every frame, before any spell is cast. Returns true when this shot pressed a button, so no spell goes with it.
+// Only a fresh press counts: sweeping over the board while firing does nothing
+function rangePress() {
+  const fresh = INPUT.fire && !RANGE.held, b = playing() ? rangeAimed() : null;
+  RANGE.held = INPUT.fire;
+  for (const q of RANGE_BTNS) {
+    q.m.material.emissiveIntensity = q === b ? .8 : .35;
+    q.m.scale.setScalar(q === b ? 1.04 : 1);
+  }
+  if (!fresh || !b) return false;
+  INPUT.fire = false;
+  RANGE.held = false;
+  if (b.id === 'char') openRangeShop();
+  if (b.id === 'look') openRangeWard();
+  if (b.id === 'free') {
+    setRangeFree(!RANGE.free);
+    sfx('ready');
+    ui.banner('', RANGE.free ? 'Abilities are unlimited' : 'Abilities are back to normal', 2);
+  }
+  return true;
+}
 
 // ---- every step
 function rangeTick(E, dt) {
@@ -136,8 +225,8 @@ function rangeTick(E, dt) {
     if (T - (e.hurtT || -9) > 3 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + 70 * dt);
   }
   if (!me) return;
-  const ults = ultsOf(me);
-  if (RANGE.ult && ults.length) me.ult = Math.max(...ults.map(id => ultNeed(me, id)));
+  rangeUnlimited();
+  if (rangeWard()) me.model.root.visible = false;   // only the wizard in the wardrobe is on show
 }
 function spawnDummy(e) {
   const [x, y, z] = e.dummy.at;

@@ -36,6 +36,72 @@ function rangeSign(K, x, z, big, small) {
   W.root.add(face);
 }
 
+// ---- the big control board, hung over the firing line. Aim at a button and fire. It has the same buttons on both sides
+// RANGE_BTNS: the buttons on it now. { id, m: the mesh, free: the two pictures of the unlimited button }
+const RANGE_BOARD = { z: 17, y: 5, w: 14, h: 4.3 };
+let RANGE_BTNS = [];
+
+function drawRangeButton(g, w, h, o) {
+  g.fillStyle = o.bg;
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = o.edge;
+  g.lineWidth = 20;
+  g.strokeRect(14, 14, w - 28, h - 28);
+  g.textAlign = 'center';
+  g.fillStyle = '#ffffff';
+  g.font = '800 78px sans-serif';
+  g.fillText(o.top, w / 2, 148, w - 80);
+  g.fillStyle = o.edge;
+  g.font = '800 112px sans-serif';
+  g.fillText(o.big, w / 2, 278, w - 80);
+  g.fillStyle = '#ffffff';
+  g.font = '700 44px sans-serif';
+  g.fillText(o.small, w / 2, 372, w - 80);
+}
+const RANGE_FACES = {
+  look: { top: 'CHANGE', big: 'APPEARANCE', small: 'Outfits, hats, faces, colours', bg: '#3a1546', edge: '#ff9df0' },
+  char: { top: 'CHANGE', big: 'CHARACTER', small: 'Class and spells', bg: '#12305c', edge: '#8fd0ff' },
+  on: { top: 'ABILITIES', big: 'UNLIMITED', small: 'No waiting. Fire to turn off', bg: '#0f4a24', edge: '#7dff9c' },
+  off: { top: 'ABILITIES', big: 'NORMAL', small: 'Cooldowns on. Fire for unlimited', bg: '#5a2412', edge: '#ffb27a' }
+};
+const rangeFace = k => cvTex(720, 440, (g, w, h) => drawRangeButton(g, w, h, RANGE_FACES[k]));
+
+function rangeBoard(K) {
+  const B = RANGE_BOARD;
+  for (const s of [-1, 1]) K.box(s * (B.w / 2 + .3), 0, B.z, .5, B.y + B.h + .3, .5, 0, 'wood');
+  K.box(0, B.y, B.z, B.w, B.h, .2, 0, 'plank', { ghost: 1 });   // ghost: shots and spells pass through the board
+  const add = (tex, x, y, w, h, side) => {
+    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .8, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .35 });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    m.position.set(x * side, y, B.z + .13 * side);
+    if (side < 0) m.rotation.y = Math.PI;
+    W.root.add(m);
+    return m;
+  };
+  const title = cvTex(1720, 130, (g, w, h) => {
+    g.fillStyle = '#1c100a';
+    g.fillRect(0, 0, w, h);
+    g.textBaseline = 'middle';
+    g.fillStyle = '#ffe9bf';
+    g.font = '800 92px sans-serif';
+    g.fillText('RANGE CONTROLS', 40, h / 2 + 6);
+    g.textAlign = 'right';
+    g.fillStyle = '#e2b45a';
+    g.font = '700 62px sans-serif';
+    g.fillText('Aim at a button and fire', w - 40, h / 2 + 6);
+  });
+  const free = { on: rangeFace('on'), off: rangeFace('off') };
+  const tex = { char: rangeFace('char'), look: rangeFace('look'), free: free.on };
+  RANGE_BTNS = [];
+  for (const side of [1, -1]) {
+    add(title, 0, B.y + B.h - .6, 13.5, 1.02, side);
+    ['char', 'look', 'free'].forEach((id, i) => {
+      const m = add(tex[id], (i - 1) * 4.6, B.y + 1.6, 4.4, 2.69, side);
+      RANGE_BTNS.push({ id, m, free });
+    });
+  }
+}
+
 ARENAS.range = K => {
   W.fallR = 36;
   W.pv = v3(0, 0, 14);
@@ -57,6 +123,8 @@ ARENAS.range = K => {
     K.box(0, 0, z, d === 40 ? 40 : 54, .04, .14, 0, 'marble', { ghost: 1 });
     rangeSign(K, -15, z, d + ' m', d < 20 ? 'close' : d < 40 ? 'middle' : 'far');
   }
+
+  rangeBoard(K);
 
   // cover for one dummy to hide behind
   K.box(-20, 0, -15.6, 4.4, 1.25, .9, 0, 'marble');
