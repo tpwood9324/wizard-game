@@ -5,7 +5,7 @@ LOOK.wisp = () => { const o = new THREE.Mesh(G.sphL, lkMat('wiC', () => gm('#ff5
 // who a chasing shot latches on to: whoever is closest to the aim, in range and in sight
 function latch(e, o, dir, range) { let b = null, bs = .86; for (const u of foes(e.team)) { if (has(u, 'hidden')) continue; const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(); if (L > range) continue; const s = v.normalize().dot(dir) - L * .002; if (s > bs && exposed(o, u, q)) { bs = s; b = u; } } return b; }
 LOOK.blob = () => { const o = new THREE.Mesh(G.sphL, bloodM()), h = new THREE.Mesh(G.sphL, lkMat('blS', () => shellMat('#ff2a4a', 1.600, { plain: 1 }))); o.scale.setScalar(.2); h.scale.setScalar(.36); return inGroup([3, 5, 0], o, h); };
-// what a spell costs its caster, in health
+// what a spell costs a Bloodmage, in health. This is the only thing a spell's `mana` number is still used for
 const bloodCost = (e, sp) => has(e, 'frenzy') || !sp.mana ? 0 : Math.max(1, Math.round(sp.mana * SCHOOLS.blood.blood * (1 - .12 * (e.build.pas.cla || 0))));
 const bloodPower = e => SCHOOLS[e.school].blood ? (1 + .3 * (1 - clamp(e.hp / e.maxHp, 0, 1))) * (has(e, 'frenzy') ? 1.2 : 1) : 1;
 function payBlood(e, n) { if (!(n > 0)) return; e.hp = Math.max(1, e.hp - n); if (!isHost()) netEmit('pay', [e.id, n]); if (e.model) for (let i = 0; i < Math.min(8, 2 + n / 2); i++) P(e.pos.x + rnd(-.3, .3), e.pos.y + rnd(.8, 1.500), e.pos.z + rnd(-.3, .3), rnd(-.6, .6), rnd(.5, 2), rnd(-.6, .6), .6, .07, .02, 14, EL.blood.l, 1, { add: .3, hdr: 1.500, grav: 5 }); }

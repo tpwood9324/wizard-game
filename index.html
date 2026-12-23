@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-kUGaj2w3faRalJH6I+GLvGA6yjJmj6U6/35w1bccnsQ=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-rjbvvTKHu+yr+FHZxDFpUMMqManUG3cmdbJkCyC08Kg=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -184,7 +184,6 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .vb i,.vb u{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:0 50%}
 .vb u{background:#fff;opacity:.75;transition:transform .5s .15s}
 #hpb i{background:linear-gradient(#ff7a62,#d43a35)}#hpb em{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.75) 0 6px,rgba(190,235,255,.55) 6px 12px);transform-origin:0 50%;transform:scaleX(0)}
-#mpb{height:11px}#mpb i{background:linear-gradient(#7fd8e8,#2f93b8)}
 #hpn{font-weight:800;font-size:30px;line-height:1;text-shadow:0 2px 6px rgba(20,5,10,.8)}
 #hpn small{font-size:16px;color:var(--dim)}
 #sts{display:flex;gap:5px;min-height:24px;flex-wrap:wrap;margin-bottom:4px}
@@ -269,7 +268,7 @@ select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-s
 .tb{position:absolute;border-radius:50%;overflow:hidden;border:2px solid rgba(247,234,214,.45);background:rgba(35,16,22,.55);display:grid;place-items:center;font-weight:800;font-size:15px;pointer-events:auto}
 body.touch #bar2{display:none}
 body.touch #vit{bottom:auto;top:calc(64px + var(--sat));width:min(210px,40vw)}
-body.touch #hpn{font-size:22px}body.touch .vb{height:14px}body.touch #mpb{height:8px}
+body.touch #hpn{font-size:22px}body.touch .vb{height:14px}
 body.touch #prompt{bottom:auto;top:60%}
 #hzw{position:absolute;left:50%;top:64%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;padding:7px 15px 7px 10px;border-radius:10px;background:rgba(34,8,10,.9);border:2px solid #ffc21a;font-size:18px;white-space:nowrap;pointer-events:none}#hzw.hide{display:none}#hzw svg{width:24px;height:24px;flex:none}#hzw b{color:#ffd76a}#hzw.hit{border-color:#ff5a50;background:rgba(74,10,14,.94)}
 @media(max-width:700px),(max-height:480px){#hzw{top:52%;font-size:15px;padding:5px 11px 5px 8px}}
@@ -337,7 +336,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <svg id="mark" viewBox="-28 -28 56 56" aria-hidden="true" fill="none" stroke-linecap="round"><g><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="#1a060c" stroke-opacity=".8" stroke-width="6.5"/><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="currentColor" stroke-width="3.4"/></g></svg><svg id="cross" viewBox="-17 -17 34 34" aria-hidden="true"></svg>
   <div id="top"><div class="t s"><span id="pA">0</span><small id="wA"></small></div><div class="m"><span id="clk">0:00</span><small id="rnd"></small></div><div class="t u"><span id="pB">0</span><small id="wB"></small></div></div>
   <div id="feed"></div>
-  <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div><div class="vb" id="mpb"><i></i></div></div>
+  <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
   <div id="bar2"></div><div id="prompt"></div><div id="hzw" class="hide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 23 21.5H1Z" fill="#ffc21a"/><path d="M12 9v6M12 17.4v1.6" stroke="#1a060c" stroke-width="2.4"/></svg><b id="hzA"></b><span id="hzB"></span></div>
   <div id="dcard" class="hide" role="status"></div>
   <div id="flagEdge"></div><div id="flagMe" class="hide" role="status"><span id="flagIc"></span><div><b>You have the flag</b><small id="flagTx"></small></div></div>
@@ -455,7 +454,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 60';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 62';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -507,7 +506,7 @@ const SCHOOLS = {
   blade: { name: 'Spellblade', blurb: 'A sword in a room full of staffs. Cuts up close, throws slashes at range, parries spells back at whoever cast them, and holds three dashes instead of one. Tougher and faster than the rest.', start: ['bladecombo', 'moonslash', 'parry'], hp: 15, spd: 1.06, dashes: 3 },
   time: { name: 'Chronomancer', blurb: 'Stops spells in mid-air, steps back three seconds when it goes wrong, and calls a second self to fight alongside.', start: ['secondhand', 'hourglass', 'frozenhour'] },
   craft: { name: 'Artificer', blurb: 'Holds ground with turrets that only shoot inside their ring, so where you put them is everything. Traps, a grapple, and a war rig to climb into.', start: ['rivetgun', 'turret', 'barricade'] },
-  blood: { name: 'Bloodmage', blurb: 'Uses no mana. Every spell costs health, most of them take it back from whoever they hit, and all of them hit harder the closer you are to death.', start: ['bloodwisps', 'bloodboil', 'bloodward'], hp: 20, blood: .3 },
+  blood: { name: 'Bloodmage', blurb: 'Every spell costs health, most of them take it back from whoever they hit, and all of them hit harder the closer you are to death.', start: ['bloodwisps', 'bloodboil', 'bloodward'], hp: 20, blood: .3 },
   tickle: { name: 'Tickler', blurb: 'Two big magic hands that swat, grab and tickle. Anyone laughing jiggles on the spot and cannot walk, jump or dash. Fights up close, so it is tougher and quicker than most.', start: ['swat', 'tickleattack', 'grab'], hp: 25, spd: 1.08 }
 };
 
@@ -602,11 +601,12 @@ const PASSIVES = {
   vit: { name: 'Vitality', d: '+20 maximum health', price: 250, max: 4, ic: 'heart' },
   pow: { name: 'Spellpower', d: '+7% damage and healing', price: 300, max: 4, ic: 'star' },
   swi: { name: 'Swiftness', d: '+6% movement speed', price: 200, max: 3, ic: 'boot' },
-  cla: { name: 'Clarity', d: '+20% mana regeneration', price: 200, max: 3, ic: 'drop' },
+  cla: { name: 'Clarity', d: 'Spells cost 12% less health', price: 200, max: 3, ic: 'drop', only: 'blood' },
   cdr: { name: 'Quick Casting', d: 'Spells recharge and ultimates charge 7% faster', price: 300, max: 3, ic: 'clock' },
   vam: { name: 'Siphon', d: 'Heal for 6% of damage dealt', price: 300, max: 3, ic: 'fang' },
   eye: { name: 'Clear Sight', d: 'Blindness wears off 25% sooner', price: 200, max: 3, ic: 'eye' }
 };
+const passivesFor = school => Object.keys(PASSIVES).filter(id => !PASSIVES[id].only || PASSIVES[id].only === school);
 const DODGE_CD = 1.5;   // seconds between dashes
 const RANK_PRICE = [0, 250, 450];
 // six slots, and any spell can go in any of them. home: the kind a new spell tries first, before any other empty slot
@@ -8003,7 +8003,7 @@ function* foes(team) { for (const u of allUnits()) if (u.team !== team && alive(
 
 class Ent {
   constructor(r) {
-    this.id = r[0]; this.pos = v3(0, 40, 0); this.vel = v3(); this.yaw = 0; this.pitch = 0; this.hp = BASE_HP; this.maxHp = BASE_HP; this.shield = 0; this.shieldU = 0; this.shieldSp = null; this.dead = true; this.respawn = 0; this.st = {}; this.buf = []; this.g = true; this.jumps = 0; this.cd = {}; this.mana = 100; this.gold = 0; this.lastHit = null; this.assist = new Map(); this.dash = null; this.dodgeT = 0; this.gcd = 0; this.model = null; this.set(r);
+    this.id = r[0]; this.pos = v3(0, 40, 0); this.vel = v3(); this.yaw = 0; this.pitch = 0; this.hp = BASE_HP; this.maxHp = BASE_HP; this.shield = 0; this.shieldU = 0; this.shieldSp = null; this.dead = true; this.respawn = 0; this.st = {}; this.buf = []; this.g = true; this.jumps = 0; this.cd = {}; this.gold = 0; this.lastHit = null; this.assist = new Map(); this.dash = null; this.dodgeT = 0; this.gcd = 0; this.model = null; this.set(r);
   }
   set(r) {
     this.name = r[1]; this.side = r[2]; this.team = sideOf(r); this.bot = !!r[5]; this.k = r[6]; this.d = r[7]; this.a = r[8]; this.dmg = r[9]; this.peer = r[10]; this.local = this.peer === NET.id || (this.bot && isHost());
@@ -8069,9 +8069,9 @@ function chargeUlt(e, amt) {
 }
 function tryCast(e, slot, dir, tgt) {
   const id = slot === 'punch' ? (noHook(e) ? null : 'punch') : slot === 'pri' && has(e, 'rig') ? 'rigcannon' : slot === 'pri' && moonstruck(e) ? 'moonhowl' : e.build.slots[slot]; if (!id || e.dead || MS.ph !== 'fight' || e.gcd > T) return 0; if (has(e, 'freeze') || has(e, 'stun')) return 0; if (has(e, 'shushed') && slot !== 'punch') return -5; if (has(e, 'silence') && slot !== 'punch' && SPELLS[id].cat !== 'pri') return -4; if ((has(e, 'float') || has(e, 'laugh') || has(e, 'grab') || has(e, 'dance') || has(e, 'roll')) && ['dash', 'leap', 'rocket', 'grapple', 'vault', 'birdform', ...LEGWORK, 'rideplane', 'reelin'].includes(SPELLS[id].kind)) return 0; if (has(e, 'aloft')) return 0; if (has(e, 'bird') && T - e.st.bird.t0 < (e.bot ? 2.6 : .5)) return 0;   // lifted wizards can fight and teleport free, just not move
-  const sp = SPELLS[id], rk = e.build.own[id] || 1, cost = SCHOOLS[e.school].blood ? bloodCost(e, sp) : 0; if ((e.cd[slot] || 0) > T) return 0; if (flagLocked(e, sp)) return -3; const ult = sp.cat === 'ult'; if (ult && !ultReady(e, id)) return -2; if (cost ? e.hp <= cost + 1 || (e.bot && sp.cat !== 'pri' && cost > e.hp * .25) : e.mana < sp.mana && !SCHOOLS[e.school].blood) return -1;
+  const sp = SPELLS[id], rk = e.build.own[id] || 1, cost = SCHOOLS[e.school].blood ? bloodCost(e, sp) : 0; if ((e.cd[slot] || 0) > T) return 0; if (flagLocked(e, sp)) return -3; const ult = sp.cat === 'ult'; if (ult && !ultReady(e, id)) return -2; if (cost && (e.hp <= cost + 1 || (e.bot && sp.cat !== 'pri' && cost > e.hp * .25))) return -1;
   if (ult) e.ult = 0; else { const cdr = quick(e, rk) * hurry(e, sp) * FEEL.hands; e.cd[slot] = T + sp.cd * cdr; e.cd[slot + 'L'] = sp.cd * cdr; if (sp.cat === 'pri' || id === 'rigcannon' || id === 'moonhowl') for (const k in SLOTS) if (k !== slot && e.build.slots[k] && SPELLS[e.build.slots[k]].cat === 'pri') { e.cd[k] = Math.max(e.cd[k] || 0, e.cd[slot]); e.cd[k + 'L'] = sp.cd * cdr; } }   // main spells share one trigger: firing any of them holds back the rest
-  if (!SCHOOLS[e.school].blood) e.mana -= sp.mana; e.gcd = T + (sp.cat === 'pri' || slot === 'punch' ? .08 : .25);
+  e.gcd = T + (sp.cat === 'pri' || slot === 'punch' ? .08 : .25);
   castAt(e, sp, rk, dir, tgt); payBlood(e, cost); return 1;
 }
 function castAt(e, sp, rk, dir, tgt) {
@@ -8339,7 +8339,7 @@ EV.die = d => {
 };
 EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (e === me) { ui.gold(d[1], d[2]); } };
 EV.spawn = d => {
-  const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.mana = 100; e.g = true; e.dash = null; e.leap = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
+  const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.g = true; e.dash = null; e.leap = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
   if (d[6]) { e.cd = {}; if (MS.rd <= 1) e.ult = 0; } const c = TEAMS[e.team].col, p = v3(d[1], d[2], d[3]); runeCircle(p, c, 1.6, 1.3); burst(v3(p.x, p.y + .2, p.z), 24, { spd: [.1, .5], rad: 1, up: 4, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: colLin(c), hdr: 3 }); if (e === me) { CAM.yaw = e.yaw; CAM.pitch = -.08; CAM.jump = 1; sfx('arcane_c', null, .7); }
 };
 // Free For All: come back somewhere quiet. Only ground that can be walked to from a team spawn counts
@@ -8462,7 +8462,7 @@ EV.dodge = d => { const e = ents.get(d[0]); if (!e) return; e.dashFx = { u: T + 
 // ============================================================ PER-FRAME UPDATE of every unit
 function stepUnits(dt) {
   for (const e of ents.values()) {
-    if (e.dead) { e.model.root.visible = false; stepHands(e, dt); if (e.rig) stepRig(e, dt, e.vel); continue; } const hv = e.vel; if (!e.local) follow(e, dt); else e.low = canDuck(e) && !stopped(e) && MS.ph === 'fight'; e.dk = damp(e.dk || 0, e.low ? 1 : 0, 16, dt); if (e.dk < .002) e.dk = 0; const reg = 14 * (1 + .2 * (e.build.pas.cla || 0)); if (e.local) e.mana = Math.min(100, e.mana + reg * dt);
+    if (e.dead) { e.model.root.visible = false; stepHands(e, dt); if (e.rig) stepRig(e, dt, e.vel); continue; } const hv = e.vel; if (!e.local) follow(e, dt); else e.low = canDuck(e) && !stopped(e) && MS.ph === 'fight'; e.dk = damp(e.dk || 0, e.low ? 1 : 0, 16, dt); if (e.dk < .002) e.dk = 0;
     if (e.shieldU && (T > e.shieldU || e.shield <= 0)) { e.shieldU = 0; e.shield = 0; if (e.shieldCtx) { boomAt(e, e.shieldCtx); e.shieldCtx = null; } else { bubble(v3(e.pos.x, e.pos.y + 1, e.pos.z), 1.6, '#ffffff', .25); sfx('shield_break', e.pos, .9); } }
     e.sy = damp(e.sy || 0, 0, 14, dt); const m = e.model; const iv = introSpot(e); if (iv) m.root.position.copy(iv.p); else m.root.position.set(e.pos.x, e.pos.y + e.sy, e.pos.z); if (e !== me) m.root.visible = !(has(e, 'hidden') && me && me.team !== e.team);   // decided afresh every frame, so a body the camera hid for a moment always comes back
     m.root.position.y += stepRig(e, dt, hv); if (MS.ph === 'count' && e.st.safe) e.st.safe.u = T + SAFE;   // the five seconds start when the round does
@@ -8582,7 +8582,7 @@ function dropOtherTurrets(e, id) {
 function equip(e, id, slot) { dropOtherTurrets(e, id); const S = e.build.slots; slot = slot || freeSlot(e, id); if (!slot) return; const from = Object.keys(SLOTS).find(k => S[k] === id); if (from && from !== slot) S[from] = S[slot] || null; S[slot] = id; e.cd = {}; }
 function buySpell(e, id) { const p = priceOf(e, id), r = e.build.own[id] || 0; if (r >= 3 || !canLearn(e, id) || e.gold < p) return false; e.gold -= p; e.build.own[id] = r + 1; if (!r) equip(e, id); return true; }
 function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = isMode('range') ? 0 : PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; e.gold -= p; e.build.pas[id] = n + 1; return true; }
-function botShop(e) { for (let k = 0; k < 8; k++) { const o = []; for (const id of SPELL_IDS) if (canLearn(e, id) && (SPELLS[id].price || e.build.own[id]) && priceOf(e, id) && priceOf(e, id) <= e.gold) o.push([id, e.build.own[id] ? 1 : SPELLS[id].cat === 'ult' ? 9 : ['lift', 'pad'].includes(SPELLS[id].kind) ? 0 : ['dome', 'hide'].includes(SPELLS[id].kind) || SPELLS[id].cat === 'pri' ? .6 : 3]); for (const id in PASSIVES) if ((e.build.pas[id] || 0) < PASSIVES[id].max && PASSIVES[id].price + 50 * (e.build.pas[id] || 0) <= e.gold) o.push(['*' + id, 1]); if (!o.length) return; if (MS.rd > 0 && e.gold < 900 && !e.build.slots.r && Math.random() < .3) return; let s = o.reduce((a, q) => a + q[1], 0) * Math.random(); const c = o.find(q => (s -= q[1]) <= 0) || o[0]; if (c[0][0] === '*') buyPassive(e, c[0].slice(1)); else buySpell(e, c[0]); } }
+function botShop(e) { for (let k = 0; k < 8; k++) { const o = []; for (const id of SPELL_IDS) if (canLearn(e, id) && (SPELLS[id].price || e.build.own[id]) && priceOf(e, id) && priceOf(e, id) <= e.gold) o.push([id, e.build.own[id] ? 1 : SPELLS[id].cat === 'ult' ? 9 : ['lift', 'pad'].includes(SPELLS[id].kind) ? 0 : ['dome', 'hide'].includes(SPELLS[id].kind) || SPELLS[id].cat === 'pri' ? .6 : 3]); for (const id of passivesFor(e.school)) if ((e.build.pas[id] || 0) < PASSIVES[id].max && PASSIVES[id].price + 50 * (e.build.pas[id] || 0) <= e.gold) o.push(['*' + id, 1]); if (!o.length) return; if (MS.rd > 0 && e.gold < 900 && !e.build.slots.r && Math.random() < .3) return; let s = o.reduce((a, q) => a + q[1], 0) * Math.random(); const c = o.find(q => (s -= q[1]) <= 0) || o[0]; if (c[0][0] === '*') buyPassive(e, c[0].slice(1)); else buySpell(e, c[0]); } }
 
 // ============================================================ COMPUTER WIZARDS
 // react: seconds before the first shot. err, track, settle, scat, whiff: how their aim goes wrong. lead: how badly they judge your speed.
@@ -9473,9 +9473,9 @@ function makeEcho(col, by) {
   const r = row(by), m = makeWizard(r ? r[4] : '0', col, false); m.U.uRim.value.set(col).multiplyScalar(2.200); return m;
 }
 // what a double needs in order to be driven and drawn like a wizard
-function asWizard(m) { Object.assign(m, { school: 'time', build: newBuild('time'), jumps: 0, cd: {}, mana: 100, gcd: 0, pitch: 0, g: true, shield: 0, shieldU: 0, dash: null, dodgeT: 0, diff: 2, assist: new Map(), h: 1.900, r: .48, local: false }); m.name = ((row(m.by) || [])[1] || 'Wizard') + "'s double"; }
+function asWizard(m) { Object.assign(m, { school: 'time', build: newBuild('time'), jumps: 0, cd: {}, gcd: 0, pitch: 0, g: true, shield: 0, shieldU: 0, dash: null, dodgeT: 0, diff: 2, assist: new Map(), h: 1.900, r: .48, local: false }); m.name = ((row(m.by) || [])[1] || 'Wizard') + "'s double"; }
 function stepEcho(m, dt) {
-  if (drives(m)) { const o = ents.get(m.by); if (!isHost() && o && o.echoIs) m.build = o.echoIs; m.local = true; m.mana = Math.min(100, m.mana + 14 * dt); } else { m.local = false; follow(m, dt); } if (m.shieldU && (T > m.shieldU || m.shield <= 0)) { m.shieldU = 0; m.shield = 0; } remember(m);
+  if (drives(m)) { const o = ents.get(m.by); if (!isHost() && o && o.echoIs) m.build = o.echoIs; m.local = true; } else { m.local = false; follow(m, dt); } if (m.shieldU && (T > m.shieldU || m.shield <= 0)) { m.shieldU = 0; m.shield = 0; } remember(m);
   const w = m.model, sh = m.shieldU > T; w.shield.visible = sh; if (sh) w.shield.material.uniforms.a.value = .8; w.root.position.copy(m.pos); w.root.visible = true; w.update(stopped(m) ? 0 : dt, m.vel, m.yaw, m.pitch || 0, m.g !== false, { freeze: has(m, 'freeze'), slow: has(m, 'slow') }); jiggle(m, dt); markShape(m, dt); w.U.uTA.value = .5 + .12 * Math.sin(T * 9); w.U.uTint.value.set(sideCol(m.team) === ENEMY ? '#ff8f80' : '#7fe8d2');
   if (Math.random() < dt * 30) P(m.pos.x + rnd(-.4, .4), m.pos.y + rnd(.1, 1.900), m.pos.z + rnd(-.4, .4), 0, rnd(.3, 1), 0, .6, .07, .02, 14, Math.random() < .5 ? EL.time.l : EL.time.l2, 1, { hdr: 2.500 });
 }
@@ -10082,7 +10082,7 @@ LOOK.wisp = () => { const o = new THREE.Mesh(G.sphL, lkMat('wiC', () => gm('#ff5
 // who a chasing shot latches on to: whoever is closest to the aim, in range and in sight
 function latch(e, o, dir, range) { let b = null, bs = .86; for (const u of foes(e.team)) { if (has(u, 'hidden')) continue; const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(); if (L > range) continue; const s = v.normalize().dot(dir) - L * .002; if (s > bs && exposed(o, u, q)) { bs = s; b = u; } } return b; }
 LOOK.blob = () => { const o = new THREE.Mesh(G.sphL, bloodM()), h = new THREE.Mesh(G.sphL, lkMat('blS', () => shellMat('#ff2a4a', 1.600, { plain: 1 }))); o.scale.setScalar(.2); h.scale.setScalar(.36); return inGroup([3, 5, 0], o, h); };
-// what a spell costs its caster, in health
+// what a spell costs a Bloodmage, in health. This is the only thing a spell's `mana` number is still used for
 const bloodCost = (e, sp) => has(e, 'frenzy') || !sp.mana ? 0 : Math.max(1, Math.round(sp.mana * SCHOOLS.blood.blood * (1 - .12 * (e.build.pas.cla || 0))));
 const bloodPower = e => SCHOOLS[e.school].blood ? (1 + .3 * (1 - clamp(e.hp / e.maxHp, 0, 1))) * (has(e, 'frenzy') ? 1.2 : 1) : 1;
 function payBlood(e, n) { if (!(n > 0)) return; e.hp = Math.max(1, e.hp - n); if (!isHost()) netEmit('pay', [e.id, n]); if (e.model) for (let i = 0; i < Math.min(8, 2 + n / 2); i++) P(e.pos.x + rnd(-.3, .3), e.pos.y + rnd(.8, 1.500), e.pos.z + rnd(-.3, .3), rnd(-.6, .6), rnd(.5, 2), rnd(-.6, .6), .6, .07, .02, 14, EL.blood.l, 1, { add: .3, hdr: 1.500, grav: 5 }); }
@@ -19277,7 +19277,7 @@ function drawHud(dt) {
   if (!MS) return; drawScore(); drawHazard(); setT('clk', isMode('range') ? 'Range' : mmss(phLeft)); setT('rnd', isMode('range') ? (TOUCH.on ? 'practice' : keyOf('swap') + ' to change class') : MS.ot ? 'Overtime' : 'Round ' + Math.max(1, MS.rd)); drawMarks(); drawPacks();
   if (me && !me.dead || MS.ph !== 'fight') show('dcard', false); if (T > ui.banT) $('ban').style.opacity = Math.max(0, +$('ban').style.opacity - dt * 4); $('hurt').style.opacity = Math.max(FX.hurt, me && !me.dead && me.hp < me.maxHp * .3 ? .35 + .15 * Math.sin(T * 6) : 0);
   if (me) {
-    const k = clamp(me.hp / me.maxHp, 0, 1); $('hpn').innerHTML = `${Math.ceil(Math.max(0, me.hp))} <small>/ ${me.maxHp}${me.shieldU > T && me.shield > 0 ? ' + ' + Math.round(me.shield) : ''}</small>`; const b = $('hpb').children; b[0].style.transform = b[1].style.transform = `scaleX(${k})`; b[2].style.transform = `scaleX(${me.shieldU > T ? clamp(me.shield / me.maxHp, 0, 1) : 0})`; { const bl = SCHOOLS[me.school].blood, m = $('mpb').children[0].style; m.transform = `scaleX(${bl ? has(me, 'frenzy') ? 1 : 1 - k : me.mana / 100})`; m.filter = bl ? 'hue-rotate(165deg) saturate(2)' : ''; }   // for a Bloodmage this bar is how much harder their spells hit
+    const k = clamp(me.hp / me.maxHp, 0, 1); $('hpn').innerHTML = `${Math.ceil(Math.max(0, me.hp))} <small>/ ${me.maxHp}${me.shieldU > T && me.shield > 0 ? ' + ' + Math.round(me.shield) : ''}</small>`; const b = $('hpb').children; b[0].style.transform = b[1].style.transform = `scaleX(${k})`; b[2].style.transform = `scaleX(${me.shieldU > T ? clamp(me.shield / me.maxHp, 0, 1) : 0})`;
     const L = { safe: ['Protected ' + (MS.ph === 'fight' && me.st.safe ? Math.max(1, Math.ceil(me.st.safe.u - T)) : ''), '#ffffff'], burn: ['Burning', '#ff8a4a'], poison: ['Poisoned', '#b6f05a'], slow: ['Slowed', '#8fdcff'], root: ['Rooted', '#c2e86a'], freeze: ['Frozen', '#c8f1ff'], stun: ['Stunned', '#ffe27a'], haste: ['Quick', '#ff9fd8'], surge: ['Ley surge', '#ff8fd0'], float: ['Suspended', '#d3b0ff'], heavy: ['Crushed', '#b98bff'], light: ['Weightless', '#ead6ff'], blind: ['Blinded', '#ff7a86'], hidden: ['Unseen', '#9dffb8'], encase: ['Untouchable', '#c8f1ff'], parry: ['Parrying', '#bfe0ff'], edge: ['Sharpened', '#ffe27a'], bleed: ['Bleeding', '#ff8a96'], frenzy: ['Frenzy', '#ff5a72'], rig: ['War Rig', '#9ff2ff'], age: ['Ageing', '#ffd9a0'], mark: ['Marked', '#ffd9a0'], borrow: ['Borrowed time', '#8ff0d8'], laugh: ['Laughing', '#ff9fe6'], grab: ['Grabbed', '#ff9fe6'], ...newLabels(me) }; const s = Object.keys(L).filter(n => has(me, n)).map(n => `<span style="color:${L[n][1]}">${L[n][0]}</span>`).join(''); if ($('sts').innerHTML !== s) $('sts').innerHTML = s;
     drawBar(); drawFlagMe();
     if (me.dead && (MS.ph === 'fight')) { if (T > ui.banT - .4) { $('ban').style.opacity = 1; ui.banT = T + .4; const h = $('ban').children; h[0].textContent = me.respawn ? Math.max(1, Math.ceil(me.respawn - T)) : 'Out this round'; h[1].textContent = me.respawn ? 'until you return' : 'Your team has no respawns left. Watching ' + ((CAM.spec && CAM.spec.name) || 'the arena'); } }
@@ -19315,7 +19315,7 @@ function drawBar() {
   const f = (id, left, total, no, txt, ult) => { for (const el of [$('sl-' + id), $('tb-' + id)]) if (el) { const c = left > 0; el.children[1].style.setProperty('--a', c ? (left / total * 360).toFixed(0) + 'deg' : '0deg'); const b = el.lastElementChild; const t = txt !== undefined ? txt : left > .95 ? Math.ceil(left) : ''; if (b.textContent !== String(t)) b.textContent = t; if (el._c && !c && (total > 2 || ult)) { el.classList.remove('rdy'); void el.offsetWidth; el.classList.add('rdy'); } el._c = c; el.classList.toggle('no', !!no); el.classList.toggle('lock', no === 2); } };
   for (const k in S) if (S[k]) {
     const id = S[k], sp = SPELLS[id], ult = sp.cat === 'ult'; let full = false;
-    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, full && me.mana < sp.mana, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, flagLocked(me, sp) ? 2 : me.mana < sp.mana);
+    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, 0, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, flagLocked(me, sp) ? 2 : 0);
     for (const el of [$('sl-' + k), $('tb-' + k)]) if (el) { el.classList.toggle('full', full); el.classList.toggle('ult', ult); }
   }
   { const n = dashLeft(me), most = dashMax(me); f('dodge', n > 0 ? 0 : me.dodgeT - T - (most - 1) * DODGE_CD, DODGE_CD, carrying(me) ? 2 : 0, most > 1 && n > 0 ? n : undefined); } if (!noHook(me)) f('punch', (me.cd.punch || 0) - T, SPELLS.punch.cd);
@@ -19339,12 +19339,12 @@ lobWide.addEventListener('change', placeLobby); placeLobby();
 // every spell a class can use, to read before choosing. Looking at a class here does not pick it
 const BOOK = { k: 'fire' }, startsWith = k => SCHOOLS[k].start || [];
 function drawBook() {
-  const k = BOOK.k, C = SCHOOLS[k], who = { school: k, build: { pas: {} }, st: {} }, start = startsWith(k), hp = BASE_HP + (C.hp || 0), traits = [hp + ' health', C.spd ? (C.spd > 1 ? '+' : '') + Math.round((C.spd - 1) * 100) + '% speed' : 'Normal speed', (C.dashes || 1) + (C.dashes > 1 ? ' dashes' : ' dash')]; if (C.jumps) traits.push(C.jumps + 2 + ' jumps'); if (C.blood) traits.push('Spells cost health, not mana');
+  const k = BOOK.k, C = SCHOOLS[k], who = { school: k, build: { pas: {} }, st: {} }, start = startsWith(k), hp = BASE_HP + (C.hp || 0), traits = [hp + ' health', C.spd ? (C.spd > 1 ? '+' : '') + Math.round((C.spd - 1) * 100) + '% speed' : 'Normal speed', (C.dashes || 1) + (C.dashes > 1 ? ' dashes' : ' dash')]; if (C.jumps) traits.push(C.jumps + 2 + ' jumps'); if (C.blood) traits.push('Spells cost health');
   $('bookTabs').innerHTML = Object.keys(SCHOOLS).map(q => `<button class="sch ${q === k ? 'on' : ''}" data-s="${q}">${icon(SCH_ICON[q], q)}${SCHOOLS[q].name}</button>`).join('');
   const ids = SPELL_IDS.filter(id => SPELLS[id].cat !== 'innate' && SPELLS[id].el === k && !SPELLS[id].any), any = SPELL_IDS.filter(id => SPELLS[id].cat !== 'innate' && SPELLS[id].any);
   const card = id => `<div class="card">${spellIcon(id)}<b>${SPELLS[id].name}</b><small>${start.includes(id) ? 'You start with this' : (SPELLS[id].price || 0) + ' gold'}</small><p>${SPELLS[id].d}</p><small style="grid-column:1/-1">${stats(id, 1, who)}</small></div>`;
   let h = `<p class="lead">${C.blurb}</p><p class="lead dim">${traits.join(' · ')}</p>`; for (const [c, n] of [['pri', 'Main spells'], ['off', 'Attacks'], ['def', 'Defences'], ['util', 'Movement'], ['ult', 'Ultimates']]) { const L = ids.filter(i => SPELLS[i].cat === c); if (L.length) h += `<h3>${n}</h3>` + L.map(card).join(''); }
-  if (any.length) h += '<h3>Open to every class</h3>' + any.map(card).join(''); h += '<h3>Passive powers, for every class</h3>' + Object.keys(PASSIVES).map(id => { const q = PASSIVES[id]; return `<div class="card">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${q.price} gold, up to ${q.max}</small><p>${id === 'cla' && C.blood ? 'Spells cost 12% less health' : q.d}</p></div>`; }).join('');
+  if (any.length) h += '<h3>Open to every class</h3>' + any.map(card).join(''); h += '<h3>Passive powers</h3>' + passivesFor(k).map(id => { const q = PASSIVES[id]; return `<div class="card">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${q.price} gold, up to ${q.max}</small><p>${q.d}</p></div>`; }).join('');
   $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; $('bookPick').textContent = save.school === k ? 'Playing ' + C.name : 'Play ' + C.name; $('bookPick').disabled = save.school === k || (MS && MS.ph !== 'lobby');
 }
 $('bBook').onclick = () => { sfx('ui'); BOOK.k = save.school; drawBook(); show('book'); }; $('bookBack').onclick = () => { sfx('ui'); show('book', false); };
@@ -19443,12 +19443,12 @@ $('wardOpts').addEventListener('click', e => {
 $('wRand').onclick = () => wearSkin(randSkin());
 
 // ---- shop
-function stats(id, rk, who = me) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), o = []; if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(who, rk)) + ' damage dealt' : (s.cd * quick(who, rk)).toFixed(1) + ' s recharge', SCHOOLS[who.school].blood ? bloodCost(who, s) + ' health' : s.mana + ' mana'); return o.join(' · '); }
+function stats(id, rk, who = me) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), o = []; if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(who, rk)) + ' damage dealt' : (s.cd * quick(who, rk)).toFixed(1) + ' s recharge'); if (SCHOOLS[who.school].blood) o.push(bloodCost(who, s) + ' health'); return o.join(' · '); }
 function drawShop() {
   if (!me || !MS) return; const y = $('cards').scrollTop, B = me.build; setT('gold', me.gold + ' gold'); setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds'); $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
   const L = SPELL_IDS.filter(id => canLearn(me, id)); let h = '';
   for (const c of ['pri', 'off', 'def', 'util', 'ult']) { h += `<h3>${{ pri: 'Main spells', off: 'Attacks', def: 'Defences', util: 'Movement', ult: 'Ultimates' }[c]}</h3>`; for (const id of L.filter(i => SPELLS[i].cat === c)) { const r = B.own[id] || 0, p = priceOf(me, id), s = SPELLS[id], eq = Object.keys(B.slots).find(k => B.slots[k] === id); h += `<div class="card ${r ? 'own' : ''}" data-spell="${id}">${r ? `<button class="pic" aria-label="Pick up ${s.name}">${spellIcon(id)}</button>` : `<span class="pic">${spellIcon(id)}</span>`}<b>${s.name}</b><small>${r ? 'Rank ' + r + (eq ? ', on ' + esc(slotKey(eq)) : ', not on a key') : CAT_NAME[c] + (s.any ? ', any school' : '')}</small><p>${s.d}</p><small style="grid-column:1/-1">${stats(id, Math.max(1, r))}</small><div class="row">${r < 3 ? `<button data-buy="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${r ? 'Rank ' + (r + 1) : 'Learn'}${isMode('range') ? '' : ' · ' + p}</button>` : '<span class="dim">Mastered</span>'}</div></div>`; } }
-  h += '<h3>Passive powers</h3>' + Object.keys(PASSIVES).map(id => { const q = PASSIVES[id], n = B.pas[id] || 0, p = isMode('range') ? 0 : q.price + n * 50; return `<div class="card ${n ? 'own' : ''}">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${n} of ${q.max}</small><p>${id === 'cla' && SCHOOLS[me.school].blood ? 'Spells cost 12% less health' : q.d}</p><div class="row">${n < q.max ? `<button data-pas="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${isMode('range') ? 'Add one' : 'Buy · ' + p}</button>` : '<span class="dim">Full</span>'}</div></div>`; }).join('');
+  h += '<h3>Passive powers</h3>' + passivesFor(me.school).map(id => { const q = PASSIVES[id], n = B.pas[id] || 0, p = isMode('range') ? 0 : q.price + n * 50; return `<div class="card ${n ? 'own' : ''}">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${n} of ${q.max}</small><p>${q.d}</p><div class="row">${n < q.max ? `<button data-pas="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${isMode('range') ? 'Add one' : 'Buy · ' + p}</button>` : '<span class="dim">Full</span>'}</div></div>`; }).join('');
   $('cards').innerHTML = h; $('cards').scrollTop = y;
   drawRangeShop();
   drawLoadout();
@@ -20154,7 +20154,6 @@ function rangeTick(E, dt) {
     if (T - (e.hurtT || -9) > 3 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + 70 * dt);
   }
   if (!me) return;
-  me.mana = 100;
   const ults = ultsOf(me);
   if (RANGE.ult && ults.length) me.ult = Math.max(...ults.map(id => ultNeed(me, id)));
 }
@@ -20996,9 +20995,9 @@ function aim() {
 function stepMe(dt) {
   edgeLook(dt); if (REPLAY.on) return; if (!me || me.dead) { INPUT.duck = false; return; } const k = INPUT.keys, on = playing(); let r = 0, f = 0; if (on) { if (k.fwd) f++; if (k.back) f--; if (k.right) r++; if (k.left) r--; if (TOUCH.on) { r += TOUCH.sx; f -= TOUCH.sy; } } const L = Math.hypot(r, f); if (L > 1) { r /= L; f /= L; } const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), mx = s * f - c * r, mz = c * f + s * r;
   if (INPUT.jump || INPUT.dodge) INPUT.duck = false; me.duck = on && (TOUCH.on || save.duck ? INPUT.duck : !!k.duck); me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge && carrying(me)) oom('Not while you carry the flag'); if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, mx, mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
-  if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); const z = tryCast(me, 'pri', a.dir, a.t); if (z === -1) oom(SCHOOLS[me.school].blood ? 'Not enough health' : undefined); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); } for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z === -1) oom(SCHOOLS[me.school].blood ? 'Not enough health' : undefined); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); } }
+  if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); const z = tryCast(me, 'pri', a.dir, a.t); if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); } for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); } }
 }
-function oom(why = 'Not enough mana') { if (T < (oom.t || 0)) return; oom.t = T + 1; sfx('no'); const p = $('prompt'); p.style.color = '#8fdcff'; p.textContent = why; setTimeout(() => { if (p.textContent === why) p.textContent = ''; }, 900); }
+function oom(why) { if (T < (oom.t || 0)) return; oom.t = T + 1; sfx('no'); const p = $('prompt'); p.style.color = '#8fdcff'; p.textContent = why; setTimeout(() => { if (p.textContent === why) p.textContent = ''; }, 900); }
 
 // ============================================================ CAMERA
 const camP = v3(), camL = v3();

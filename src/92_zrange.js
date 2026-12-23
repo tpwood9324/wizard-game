@@ -136,7 +136,6 @@ function rangeTick(E, dt) {
     if (T - (e.hurtT || -9) > 3 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + 70 * dt);
   }
   if (!me) return;
-  me.mana = 100;
   const ults = ultsOf(me);
   if (RANGE.ult && ults.length) me.ult = Math.max(...ults.map(id => ultNeed(me, id)));
 }
