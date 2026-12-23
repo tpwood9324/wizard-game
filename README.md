@@ -15,6 +15,12 @@ The host's browser runs the match, so the host needs to keep the page open. Each
 
 You can also practise alone against bots.
 
+## Wardrobe
+
+The wardrobe has whole looks to put on in one press, and pages for building your own: 13 outfits, 24 kinds of headwear, 18 faces, 9 hairstyles, 14 backs, 8 kinds of shoulders and 20 patterns. A pattern can glow, be dyed in your other colour, or be stitched in metal.
+
+To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js` and its builder at the end of the matching list in `src/66_wardrobe.js` or `src/66_outfits2.js`. Only ever add to the end of a list, or saved looks will change. A new kind of part goes at the end of `SKIN` itself.
+
 ## Modes
 
 - **Team Deathmatch:** each team shares a pool of respawns.

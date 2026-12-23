@@ -161,7 +161,7 @@ CARRIED.hunt = BOWS;
 // the quiver on her back
 function quiverOn(X) {
   const g = new THREE.Group(), K = arrowParts(), white = X.plain('#eef2ff', { side: THREE.DoubleSide }), R = seeded(5);
-  g.position.set(-.13, .22, X.k.fit ? -.25 : -.34);
+  g.position.set(-.13, .22, BACK_Z[X.k.fit] - .06);
   g.rotation.set(.12, 0, .42);
   X.chest.add(g);
   X.mesh(lathe([[0, -.3], [.052, -.3], [.06, -.27], [.068, .12], [.076, .2], [.066, .2], [.056, .1]], 20), X.leather, g);

@@ -143,9 +143,12 @@ const SLOTS = { pri: { n: 'Slot 1', home: ['pri'] }, rmb: { n: 'Slot 2', home: [
 const CAT_NAME = { pri: 'Main spell', off: 'Offence', def: 'Defence', util: 'Movement', ult: 'Ultimate' };
 
 const SKIN = {
-  hat: { n: 'Headwear', o: ['Crooked hat', 'Wide brim', 'Hood', 'Horned crown', 'Crystal circlet', 'Skull mask', 'Knight’s helm', 'Bare head'] },
-  face: { n: 'Face', o: ['Long beard', 'Braided beard', 'Clean shaven', 'Moustache', 'Shadowed', 'War mask'] },
-  back: { n: 'Back', o: ['Cloak', 'Tattered cloak', 'Spell tome', 'Spirit wings', 'Nothing'] },
+  hat: { n: 'Headwear', o: ['Crooked hat', 'Wide brim', 'Hood', 'Horned crown', 'Crystal circlet', 'Skull mask', 'Knight’s helm', 'Bare head',
+    'Winged helm', 'Horned helm', 'Crusader helm', 'Dragon helm', 'Samurai helm', 'Royal crown', 'Jester cap', 'Straw hat', 'Pharaoh’s headdress', 'Turban', 'Top hat', 'Pumpkin head', 'Mushroom cap', 'Halo', 'Flower wreath', 'Plumed hat'] },
+  face: { n: 'Face', o: ['Long beard', 'Braided beard', 'Clean shaven', 'Moustache', 'Shadowed', 'War mask',
+    'Goatee', 'Full beard', 'Mutton chops', 'Spectacles', 'Eyepatch and scar', 'War paint', 'Glowing runes', 'Cloth mask', 'Plague mask', 'Fox mask', 'Oni mask', 'Smiling mask'] },
+  back: { n: 'Back', o: ['Cloak', 'Tattered cloak', 'Spell tome', 'Spirit wings', 'Nothing',
+    'Feathered wings', 'Raven wings', 'Dragon wings', 'Butterfly wings', 'War banner', 'Rune ring', 'Crossed blades', 'Traveller’s pack', 'Half cape'] },
   staff: { n: 'Staff', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades', 'Dragon claw', 'Crescent moon', 'Hourglass', 'Storm fork', 'Soul lantern', 'Hand wards'],   // hand wards: no staff at all, both hands cast
     // what other classes carry instead, picked with the same button. A pick past the end of a shorter list wraps round
     own: {
@@ -156,22 +159,71 @@ const SKIN = {
       thread: { n: 'Needle', o: ['Great needle', 'Great shears', 'Spool', 'Pincushion', 'Crochet hook', 'Puppet master'] },
       tickle: { n: 'Hands', o: ['Magic gloves', 'White gloves', 'Skeleton hands', 'Steel gauntlets', 'Furry paws', 'Clockwork hands'] }
     } },
-  pat: { n: 'Pattern (robes and cloak)', o: ['Plain', 'Constellations', 'Rune hem', 'Flames', 'Vines', 'Diamonds'] },
-  c1: { n: 'Main colour', c: ['#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#d8cbb2', '#2a2730', '#b5642a', '#1f7f86', '#8a4a63', '#c79a2e'] },
-  c2: { n: 'Second colour', c: ['#2a2730', '#d8cbb2', '#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#b5642a', '#1f7f86', '#f0e6d2', '#5a3a28'] },
-  met: { n: 'Metal', c: ['#e8b64c', '#d5dbe2', '#c9764b', '#3b3a44', '#7fd6b8', '#e79ab8'] },
-  glow: { n: 'Magic glow', c: ['#ff8a3a', '#6fd4ff', '#5dff8a', '#ff6fc4', '#b98bff', '#ffe27a', '#ff4a4a', '#ffffff'] },
-  skin: { n: 'Skin', c: ['#f0c8a4', '#d49a6e', '#a86b45', '#6b4128', '#9fb58a', '#a9b4cc'] },
-  fit: { n: 'Outfit', o: ['Wizard robes', 'Plate armour', 'Bare chest and skirt', 'Shirt and suspenders'] }   // last, so older saved looks still read correctly
+  pat: { n: 'Pattern', o: ['Plain', 'Constellations', 'Rune hem', 'Flames', 'Vines', 'Diamonds',
+    'Stripes', 'Harlequin', 'Tartan', 'Waves', 'Dragon scales', 'Lightning', 'Moons', 'Snowflakes', 'Roses', 'Skulls', 'Gears', 'Leopard', 'Peacock', 'Knotwork'] },
+  c1: { n: 'Main colour', c: ['#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#d8cbb2', '#2a2730', '#b5642a', '#1f7f86', '#8a4a63', '#c79a2e', '#f0ece2', '#d94f8c', '#14131a', '#7a4a2a', '#4fa3d9', '#93b83f', '#3a1f5e', '#e2572b'] },
+  c2: { n: 'Second colour', c: ['#2a2730', '#d8cbb2', '#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#b5642a', '#1f7f86', '#f0e6d2', '#5a3a28', '#c79a2e', '#d94f8c', '#14131a', '#8a4a63', '#4fa3d9', '#93b83f', '#3a1f5e', '#e2572b'] },
+  met: { n: 'Metal', c: ['#e8b64c', '#d5dbe2', '#c9764b', '#3b3a44', '#7fd6b8', '#e79ab8', '#6f9be0', '#b0343c', '#9a78d8', '#f4efe4'] },
+  glow: { n: 'Magic glow', c: ['#ff8a3a', '#6fd4ff', '#5dff8a', '#ff6fc4', '#b98bff', '#ffe27a', '#ff4a4a', '#ffffff', '#3affe0', '#c8ff3a', '#4a6bff', '#ff9ad8'] },
+  skin: { n: 'Skin', c: ['#f0c8a4', '#d49a6e', '#a86b45', '#6b4128', '#9fb58a', '#a9b4cc', '#4a2c1c', '#b8483c', '#5f86b8', '#8a6bb0', '#d8d2c6'] },
+  fit: { n: 'Outfit', o: ['Wizard robes', 'Plate armour', 'Bare chest and skirt', 'Shirt and suspenders',
+    'Battlemage coat', 'Royal robes', 'Monk’s wraps', 'Samurai armour', 'Dragonscale armour', 'Bone armour', 'Ranger’s leathers', 'Long coat', 'Crystal armour'] },
+  // new parts go at the end, so older saved looks still read correctly
+  hair: { n: 'Hair', o: ['Short and swept', 'Long and loose', 'Ponytail', 'Topknot', 'Mohawk', 'Twin braids', 'Afro', 'Spiky', 'Shaved'] },
+  hairc: { n: 'Hair and beard colour', c: ['#e8e0d4', '#5a3420', '#cfc6ba', '#2a1f1c', '#e0d2a8', '#b9552b', '#e9f3ff', '#0f0d12', '#d9a441', '#d94f8c', '#4fa3d9', '#5da85a', '#7d4fc0', '#c4252f'] },
+  sh: { n: 'Shoulders', o: ['As the outfit comes', 'Spiked plates', 'Dragon heads', 'Skulls', 'Crystals', 'Fur', 'Raven', 'Great plates'] },
+  dye: { n: 'Pattern finish', o: ['Glowing', 'Dyed', 'Metal thread'] }
 };
 // what goes with each outfit when it is first put on; every part can still be changed afterwards
-const LOOKS = [null, { hat: 6, face: 2, back: 0, met: 1 }, { hat: 7, face: 5, back: 4 }, { hat: 7, face: 3, back: 4 }];
+const LOOKS = [null, { hat: 6, face: 2, back: 0, met: 1 }, { hat: 7, face: 5, back: 4 }, { hat: 7, face: 3, back: 4 },
+  { hat: 7, face: 6, back: 4 }, { hat: 13, face: 7, back: 0 }, { hat: 7, face: 2, back: 4, hair: 8 }, { hat: 12, face: 16, back: 9 }, { hat: 11, face: 2, back: 7 },
+  { hat: 5, face: 4, back: 1 }, { hat: 2, face: 2, back: 12 }, { hat: 18, face: 3, back: 4 }, { hat: 4, face: 2, back: 4 }];
 const skinWith = (code, o) => { const s = code.split(''); for (const k in o) s[SKIN_KEYS.indexOf(k)] = o[k].toString(36); return s.join(''); };
 const WARDS = SKIN.staff.o.indexOf('Hand wards');
 const SKIN_KEYS = Object.keys(SKIN);
-const randSkin = () => { const s = SKIN_KEYS.map(k => Math.floor(Math.random() * (SKIN[k].o || SKIN[k].c).length).toString(36)).join(''), fit = Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 3); return fit ? skinWith(s, Object.assign({ fit }, LOOKS[fit])) : skinWith(s, { fit: 0, hat: Math.floor(Math.random() * 6), face: Math.floor(Math.random() * 5) }); };
+// whole looks, put on in one press. Staff, skin tone and hair colour stay as they are. Colours are places in the lists above
+const SETS = [
+  { n: 'Archmage', o: { fit: 0, hat: 0, face: 0, back: 0, sh: 0, hair: 0, pat: 1, dye: 0, c1: 1, c2: 0, met: 0, glow: 1 } },
+  { n: 'Battlemage', o: { fit: 4, hat: 7, face: 6, back: 4, sh: 0, hair: 0, pat: 2, dye: 0, c1: 0, c2: 0, met: 1, glow: 0 } },
+  { n: 'Sorcerer king', o: { fit: 5, hat: 13, face: 7, back: 0, sh: 0, hair: 1, pat: 19, dye: 2, c1: 3, c2: 2, met: 0, glow: 5 } },
+  { n: 'Dragon knight', o: { fit: 8, hat: 11, face: 2, back: 7, sh: 2, hair: 0, pat: 10, dye: 1, c1: 0, c2: 0, met: 3, glow: 0 } },
+  { n: 'Ronin', o: { fit: 7, hat: 15, face: 13, back: 11, sh: 0, hair: 3, pat: 9, dye: 1, c1: 5, c2: 3, met: 1, glow: 1 } },
+  { n: 'Shogun', o: { fit: 7, hat: 12, face: 16, back: 9, sh: 0, hair: 3, pat: 9, dye: 2, c1: 0, c2: 0, met: 0, glow: 6 } },
+  { n: 'Lich', o: { fit: 9, hat: 5, face: 4, back: 1, sh: 3, hair: 8, pat: 15, dye: 0, c1: 5, c2: 5, met: 3, glow: 2 } },
+  { n: 'Crusader', o: { fit: 1, hat: 10, face: 2, back: 0, sh: 0, hair: 0, pat: 0, dye: 0, c1: 10, c2: 2, met: 1, glow: 5 } },
+  { n: 'Valkyrie', o: { fit: 4, hat: 8, face: 11, back: 5, sh: 0, hair: 5, pat: 19, dye: 2, c1: 1, c2: 8, met: 1, glow: 5 } },
+  { n: 'Viking', o: { fit: 2, hat: 9, face: 1, back: 11, sh: 5, hair: 1, pat: 19, dye: 1, c1: 13, c2: 9, met: 1, glow: 0 } },
+  { n: 'Pumpkin king', o: { fit: 11, hat: 19, face: 4, back: 1, sh: 0, hair: 8, pat: 4, dye: 0, c1: 12, c2: 6, met: 3, glow: 0 } },
+  { n: 'Plague doctor', o: { fit: 11, hat: 18, face: 14, back: 12, sh: 6, hair: 0, pat: 0, dye: 0, c1: 12, c2: 9, met: 2, glow: 2 } },
+  { n: 'Pharaoh', o: { fit: 2, hat: 16, face: 12, back: 10, sh: 0, hair: 8, pat: 5, dye: 2, c1: 1, c2: 8, met: 0, glow: 8 } },
+  { n: 'Court jester', o: { fit: 5, hat: 14, face: 17, back: 4, sh: 0, hair: 0, pat: 7, dye: 1, c1: 3, c2: 10, met: 0, glow: 3 } },
+  { n: 'Fairy', o: { fit: 6, hat: 22, face: 12, back: 8, sh: 0, hair: 1, pat: 14, dye: 0, c1: 11, c2: 8, met: 5, glow: 11 } },
+  { n: 'Mushroom hermit', o: { fit: 0, hat: 20, face: 0, back: 12, sh: 0, hair: 0, pat: 4, dye: 1, c1: 2, c2: 9, met: 2, glow: 2 } },
+  { n: 'Fox spirit', o: { fit: 6, hat: 7, face: 15, back: 10, sh: 0, hair: 1, pat: 3, dye: 0, c1: 10, c2: 2, met: 0, glow: 0 } },
+  { n: 'Raven lord', o: { fit: 10, hat: 2, face: 4, back: 6, sh: 6, hair: 0, pat: 0, dye: 0, c1: 12, c2: 0, met: 3, glow: 4 } },
+  { n: 'Crystal warden', o: { fit: 12, hat: 4, face: 12, back: 10, sh: 4, hair: 7, pat: 13, dye: 0, c1: 7, c2: 3, met: 1, glow: 1 } },
+  { n: 'Fallen angel', o: { fit: 9, hat: 21, face: 2, back: 6, sh: 0, hair: 1, pat: 0, dye: 0, c1: 12, c2: 5, met: 3, glow: 6 } },
+  { n: 'Musketeer', o: { fit: 11, hat: 23, face: 6, back: 13, sh: 0, hair: 1, pat: 19, dye: 2, c1: 1, c2: 8, met: 0, glow: 5 } }
+];
+// headwear that suits each outfit, for the computer's wizards and 'Surprise me'
+const HATS_FOR = [[0, 1, 2, 3, 4, 5, 17, 20, 21, 22], [6, 8, 9, 10], [3, 7, 9, 16], [7, 18, 21, 23], [4, 7, 8, 10, 23], [3, 13, 14, 17], [7, 15, 17, 22], [12, 15], [9, 11], [2, 3, 5, 21], [2, 7, 23], [18, 19, 23], [4, 8, 21]];
+const randSkin = () => {
+  const some = L => L[Math.floor(Math.random() * L.length)];
+  const s = SKIN_KEYS.map(k => Math.floor(Math.random() * (SKIN[k].o || SKIN[k].c).length).toString(36)).join('');
+  if (Math.random() < .3) { const o = Object.assign({}, some(SETS).o); return skinWith(s, o); }
+  const fit = Math.random() < .3 ? 0 : 1 + Math.floor(Math.random() * (SKIN.fit.o.length - 1));
+  const o = { fit, hat: some(HATS_FOR[fit]) };
+  if (Math.random() < .6) o.sh = 0;                  // most wizards keep the shoulders their outfit came with
+  if (fit === 7) o.sh = 0;
+  if (Math.random() < .35) o.pat = 0;
+  return skinWith(s, o);
+};
 const parseSkin = s => { const o = {}; SKIN_KEYS.forEach((k, i) => { const L = (SKIN[k].o || SKIN[k].c).length; const v = parseInt(String(s || '')[i], 36); o[k] = (v >= 0 && v < L) ? v : 0; }); return o; };
-if (typeof save.skin !== 'string' || save.skin.length < 10) save.skin = '0010000000'; save.skin = save.skin.padEnd(SKIN_KEYS.length, '0').slice(0, SKIN_KEYS.length);
+// hair used to take its colour from the robe and the skin. An older saved look keeps the hair it had
+const oldHair = k => k.skin === 5 ? 6 : (k.c1 + k.skin) % 6;
+if (typeof save.skin !== 'string' || save.skin.length < 10) save.skin = '0010000000';
+if (save.skin.length < SKIN_KEYS.length) { save.skin = save.skin.padEnd(SKIN_KEYS.length, '0'); save.skin = skinWith(save.skin, { hairc: oldHair(parseSkin(save.skin)) }); }
+save.skin = save.skin.slice(0, SKIN_KEYS.length);
 
 const BOT_NAMES = ['Aldous', 'Morwenna', 'Quillon', 'Bramble', 'Isolde', 'Thessaly', 'Corvin', 'Odalys', 'Fennick', 'Grizelda', 'Percival', 'Wilhelmina', 'Osric', 'Nettle', 'Barnaby', 'Hesper'];
 

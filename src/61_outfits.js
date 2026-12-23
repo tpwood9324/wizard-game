@@ -47,11 +47,12 @@ const onBody = (P, x, y, side, off) => { const [rx, rz] = profAt(P, y), s = clam
 // builds the chosen outfit onto a wizard and hands back its legs and arms, which move like the robed ones
 function dress(fit, X) {
   const { mesh, M, plain, gold, leather, skin, glow, body, chest, C, handOn } = X;
-  const cloth1 = M('cloth', C('c1'), { side: THREE.DoubleSide }, { sway: 1 }), cloth2 = M('cloth', C('c2'), { side: THREE.DoubleSide }); cloth1.normalScale.setScalar(.4); cloth2.normalScale.setScalar(.4);
+  const cloth1 = M('cloth', C('c1'), Object.assign({ side: THREE.DoubleSide }, X.em), Object.assign({ sway: 1 }, X.dyed('c1'))), cloth2 = M('cloth', C('c2'), { side: THREE.DoubleSide }); cloth1.normalScale.setScalar(.4); cloth2.normalScale.setScalar(.4);
   const knob = (r, m, p, x, y, z, sx = 1, sy = 1, sz = 1) => mesh(new THREE.SphereGeometry(r, 18, 12).scale(sx, sy, sz), m, p, x, y, z);
   const leg = f => [-1, 1].map(s => { const L = new THREE.Group(); L.position.set(s * .1, .82, 0); body.add(L); const K = new THREE.Group(); K.position.y = -.39; L.add(K); L.userData.K = K; f(L, K, s); return L; });
   const arm = f => [-1, 1].map(s => { const A = new THREE.Group(); A.position.set(s * .27, .41, 0); chest.add(A); const E = new THREE.Group(); E.position.y = -.29; A.add(E); const m = f(A, E, s); const H = handOn(E, s, m); return { A, E, H }; });
   let legs, arms;
+  if (fit > 3) return MORE_OUTFITS[fit - 4](Object.assign({ cloth1, cloth2, knob, leg, arm }, X));
 
   if (fit === 1) { // ---- plate armour
     const plate = M('metal', steel(C('met')), { map: null, roughnessMap: null, metalnessMap: null, aoMap: null, roughness: .3, envMapIntensity: 1.35 }), trim = M('metal', X.k.met === 0 ? '#5b5d68' : '#d3a04a', { envMapIntensity: 1.5, side: THREE.DoubleSide }), mail = M('metal', '#5a5c66', { envMapIntensity: .8 }), dark = plain('#16131a', { roughness: .9 }); plate.side = THREE.DoubleSide; plate.normalScale.setScalar(.12); trim.normalScale.setScalar(.35);

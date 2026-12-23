@@ -236,7 +236,8 @@ function rideBook(m, style) {
   m.A.bare = true;
   m.A.wards = makeWards(m.arms, EL.lore.c, []);
   seatCloak(m.arms[0].A.parent);
-  if (!m.kit.fit) { seatRobe(m.body); crossLegs(m); }
+  if (!m.kit.fit || m.kit.fit > 3) seatRobe(m.body);
+  if (!m.kit.fit) crossLegs(m);
   const book = makeTome(style), crowd = runeCrowd(LOOSE), { body, legs } = m, D = { rx: 0, rz: 0, y: SEAT };
   D.fl = 0;
   D.bob = .09;

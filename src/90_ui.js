@@ -164,16 +164,68 @@ function drawLobby() {
 }
 
 // ---- wardrobe
+// the wardrobe is split into pages. close: how far in the camera moves (0 whole body, 1 the head)
+const WARD_TABS = {
+  sets: { n: 'Looks', keys: [], close: 0 },
+  outfit: { n: 'Outfit', keys: ['fit', 'sh', 'back', 'staff'], close: 0 },
+  head: { n: 'Head', keys: ['hat', 'hair', 'hairc'], close: 1 },
+  face: { n: 'Face', keys: ['face', 'skin'], close: 1 },
+  colour: { n: 'Colours', keys: ['pat', 'dye', 'c1', 'c2', 'met', 'glow'], close: 0 }
+};
+const wardTab = { now: 'sets' };
+const wearing = (k, o) => Object.keys(o).every(q => k[q] === o[q]);
+function wardOption(id, k) {
+  const own = SKIN[id].own && SKIN[id].own[save.school];
+  const S = own || SKIN[id];
+  const L = S.o || S.c;
+  const now = k[id] % L.length;
+  const chips = L.map((o, i) => {
+    const on = now === i;
+    if (S.o) return `<button data-k="${id}" data-i="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}">${o}</button>`;
+    return `<button data-k="${id}" data-i="${i}" class="sw ${on ? 'on' : ''}" aria-pressed="${on}" style="background:${o}" aria-label="${S.n} ${i + 1}"></button>`;
+  });
+  return `<div class="opt"><b>${S.n}</b><div class="chips">${chips.join('')}</div></div>`;
+}
+function wardSets(k) {
+  return '<div class="sets">' + SETS.map((q, i) => {
+    const on = wearing(k, q.o), c = id => SKIN[id].c[q.o[id]];
+    return `<button data-set="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}"><i><u style="background:${c('c1')}"></u><u style="background:${c('c2')}"></u><u style="background:${c('met')}"></u><u style="background:${c('glow')}"></u></i>${q.n}</button>`;
+  }).join('') + '</div>';
+}
 function drawWard() {
   const k = parseSkin(save.skin);
-  $('wardOpts').innerHTML = ['fit', ...SKIN_KEYS.filter(q => q !== 'fit')].map(id => {
-    const own = SKIN[id].own && SKIN[id].own[save.school], S = own || SKIN[id], L = S.o || S.c, now = k[id] % L.length;
-    const chips = L.map((o, i) => S.o ? `<button data-k="${id}" data-i="${i}" class="${now === i ? 'on' : ''}">${o}</button>` : `<button data-k="${id}" data-i="${i}" class="sw ${now === i ? 'on' : ''}" style="background:${o}" aria-label="${S.n} ${i + 1}"></button>`);
-    return `<div class="opt"><b>${S.n}</b><div class="chips">${chips.join('')}</div></div>`;
-  }).join('');
+  $('wardTabs').innerHTML = Object.keys(WARD_TABS).map(t => `<button data-t="${t}" class="${wardTab.now === t ? 'on' : ''}" aria-pressed="${wardTab.now === t}">${WARD_TABS[t].n}</button>`).join('');
+  $('wardOpts').innerHTML = wardTab.now === 'sets' ? wardSets(k) : WARD_TABS[wardTab.now].keys.map(id => wardOption(id, k)).join('');
 }
-$('wardOpts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const key = b.dataset.k, i = +b.dataset.i, was = parseSkin(save.skin); if (key === 'fit' && i !== was.fit) { if (!was.fit) save.robe = { hat: was.hat, face: was.face, back: was.back, met: was.met }; save.skin = skinWith(save.skin, Object.assign({ fit: i }, i ? LOOKS[i] : save.robe || {})); } else save.skin = skinWith(save.skin, { [key]: i }); persist(); sfx('ui'); const y = $('wardOpts').scrollTop; drawWard(); $('wardOpts').scrollTop = y; setPreview(true); });
-$('wRand').onclick = () => { save.skin = randSkin(); persist(); sfx('ui'); drawWard(); setPreview(true); };
+function wearSkin(code) {
+  save.skin = code;
+  persist();
+  sfx('ui');
+  const y = $('wardOpts').scrollTop;
+  drawWard();
+  $('wardOpts').scrollTop = y;
+  setPreview(true);
+}
+$('wardTabs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  wardTab.now = b.dataset.t;
+  sfx('ui');
+  drawWard();
+  $('wardOpts').scrollTop = 0;
+});
+$('wardOpts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.set) { wearSkin(skinWith(save.skin, SETS[+b.dataset.set].o)); return; }
+  const key = b.dataset.k, i = +b.dataset.i, was = parseSkin(save.skin);
+  if (key !== 'fit') { wearSkin(skinWith(save.skin, { [key]: i })); return; }
+  if (i === was.fit) return;
+  // each outfit brings what suits it, and the robes bring back whatever was worn with them before
+  if (!was.fit) save.robe = { hat: was.hat, face: was.face, back: was.back, met: was.met };
+  wearSkin(skinWith(save.skin, Object.assign({ fit: i }, i ? LOOKS[i] : save.robe || {})));
+});
+$('wRand').onclick = () => wearSkin(randSkin());
 
 // ---- shop
 function stats(id, rk, who = me) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), o = []; if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(who, rk)) + ' damage dealt' : (s.cd * quick(who, rk)).toFixed(1) + ' s recharge', SCHOOLS[who.school].blood ? bloodCost(who, s) + ' health' : s.mana + ' mana'); return o.join(' · '); }
