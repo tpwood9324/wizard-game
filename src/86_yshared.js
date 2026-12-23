@@ -425,6 +425,7 @@ const BOT_USE = {
 const HELD = { tickle: m => noStaff(m) };
 // hides the staff somebody picked and puts something else in the same hand. The magic still leaves from the same place
 function holdInstead(m, build) {
+  dropWards(m);
   m.staff.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints) o.visible = false; });
   const g = new THREE.Group();
   build(g, (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; }, m.glow);

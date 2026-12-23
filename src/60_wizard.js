@@ -114,7 +114,11 @@ function makeWizard(code, teamCol, blade) {
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
   const iceB = new THREE.Mesh(G.rock[0], new THREE.MeshPhysicalMaterial({ color: '#bfe9ff', roughness: .08, transparent: true, opacity: .55, clearcoat: 1, flatShading: true, emissive: '#1b5f8a', emissiveIntensity: .6 })); iceB.position.y = .95; iceB.scale.set(.85, 1.35, .85); iceB.visible = false; root.add(iceB);
 
+  // buttons, gems and buckles are too small for anyone to miss their shadow, and each one costs another draw
+  root.traverse(o => { if (!o.isMesh || !o.castShadow) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < .12) o.castShadow = false; });
   const A = { ph: 0, cast: 0, castK: 0, air: 0, lean: v3(), sw: v3(), mv: 0, hit: 0, land: 0 };
+  const wards = k.staff === WARDS && !blade ? makeWards(arms, glowC, mats) : null;
+  if (wards) { A.bare = true; A.wards = wards; }
   return {
     root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
     // in first person my own body is not drawn, but it still casts its shadow
@@ -151,6 +155,7 @@ function makeWizard(code, teamCol, blade) {
       if (A.castK === 'parry' && k1 > 0) { const v = Math.min(1, (1 - k1) * 9) * Math.min(1, k1 * 5); R0.A.rotation.x = lerp(R0.A.rotation.x, -1.250 - pitch * .5, v); R0.A.rotation.z = lerp(R0.A.rotation.z, .3, v); R0.E.rotation.x = lerp(R0.E.rotation.x, -.55, v); staff.rotation.x = lerp(staff.rotation.x, 1.750, v); staff.rotation.z = lerp(staff.rotation.z, -.95, v); L0.A.rotation.x = lerp(L0.A.rotation.x, -1.300, v); L0.A.rotation.z = lerp(L0.A.rotation.z, -.25, v); L0.E.rotation.x = lerp(L0.E.rotation.x, -.8, v); }
       if (A.castK === 'punch' && k1 > 0) { const v = punchK(1 - k1); R0.A.rotation.x = -.62 + v * .2; R0.E.rotation.x = -.85; staff.rotation.x = 1.5; chest.rotation.y = -v * .75; head.rotation.y = v * .6; chest.rotation.x += Math.max(0, v) * .12; L0.A.rotation.x = lerp(-.7, -1.500 - pitch * .8, Math.max(0, v)); L0.A.rotation.z = .1 - Math.max(0, v) * .2; L0.E.rotation.x = lerp(-1.700, -.05, Math.max(0, v)); }
       if (st.emo || A.emo) { A.emo = !!st.emo; body.position.x = body.position.z = body.rotation.y = 0; head.rotation.z = chest.rotation.z = 0; arms.forEach(a => { a.E.rotation.z = 0; }); if (fit) legs.forEach(g => { g.userData.K.rotation.z = 0; }); if (st.emo) emotePose({ body, chest, head, legs, arms, staff, fit }, st.emo); }
+      if (A.wards) stepWards(A.wards, k1);
       if (moveStaff && staff.visible) moveStaff(k1); if (wings) wings.forEach((g, i) => { g.rotation.y = (i ? -1 : 1) * (.35 + .22 * Math.sin(T * 2.600) + A.air * .4 * Math.sin(T * 12)); });
       glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k1 * 7;
       const S = shield.material.uniforms; S.t.value = T; S.hit.value = Math.max(0, S.hit.value - dt * 4);

@@ -144,7 +144,7 @@ const SKIN = {
   hat: { n: 'Headwear', o: ['Crooked hat', 'Wide brim', 'Hood', 'Horned crown', 'Crystal circlet', 'Skull mask', 'Knight’s helm', 'Bare head'] },
   face: { n: 'Face', o: ['Long beard', 'Braided beard', 'Clean shaven', 'Moustache', 'Shadowed', 'War mask'] },
   back: { n: 'Back', o: ['Cloak', 'Tattered cloak', 'Spell tome', 'Spirit wings', 'Nothing'] },
-  staff: { n: 'Staff or sword', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades', 'Dragon claw', 'Crescent moon', 'Hourglass', 'Storm fork', 'Soul lantern'],
+  staff: { n: 'Staff or sword', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades', 'Dragon claw', 'Crescent moon', 'Hourglass', 'Storm fork', 'Soul lantern', 'Hand wards'],   // hand wards: no staff at all, both hands cast
     blade: ['Runed longsword', 'Crystal edge', 'Star rapier', 'Bonecleaver', 'Thornleaf', 'Split blade', 'Dragon fang', 'Moon sabre', 'Clockwork blade', 'Thunderbolt', 'Soulflame'] },   // the Spellblade's swords, in the same order
   pat: { n: 'Pattern (robes and cloak)', o: ['Plain', 'Constellations', 'Rune hem', 'Flames', 'Vines', 'Diamonds'] },
   c1: { n: 'Main colour', c: ['#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#d8cbb2', '#2a2730', '#b5642a', '#1f7f86', '#8a4a63', '#c79a2e'] },
@@ -157,6 +157,7 @@ const SKIN = {
 // what goes with each outfit when it is first put on; every part can still be changed afterwards
 const LOOKS = [null, { hat: 6, face: 2, back: 0, met: 1 }, { hat: 7, face: 5, back: 4 }, { hat: 7, face: 3, back: 4 }];
 const skinWith = (code, o) => { const s = code.split(''); for (const k in o) s[SKIN_KEYS.indexOf(k)] = o[k].toString(36); return s.join(''); };
+const WARDS = SKIN.staff.o.indexOf('Hand wards');
 const SKIN_KEYS = Object.keys(SKIN);
 const randSkin = () => { const s = SKIN_KEYS.map(k => Math.floor(Math.random() * (SKIN[k].o || SKIN[k].c).length).toString(36)).join(''), fit = Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 3); return fit ? skinWith(s, Object.assign({ fit }, LOOKS[fit])) : skinWith(s, { fit: 0, hat: Math.floor(Math.random() * 6), face: Math.floor(Math.random() * 5) }); };
 const parseSkin = s => { const o = {}; SKIN_KEYS.forEach((k, i) => { const L = (SKIN[k].o || SKIN[k].c).length; const v = parseInt(String(s || '')[i], 36); o[k] = (v >= 0 && v < L) ? v : 0; }); return o; };

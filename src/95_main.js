@@ -144,12 +144,14 @@ function buildComposer() {
 }
 function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * dyn; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
 addEventListener('resize', resize);
-function setQuality(q) { if (q === Q) return; Q = q; REHEARSED.clear(); SPARE.clear(); readyModels.v = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
-const perf = { t: 0, n: 0, bad: 0, slow: 0 };
+function setQuality(q) { if (q === Q) return; Q = q; REHEARSED.clear(); UNSEEN.length = 0; SPARE.clear(); readyModels.v = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
+const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0 };
 // Changing resolution costs a hitch, so in a match it only ever goes down, in one well-judged step. It comes back up between fights
 function autoScale(dt) {
   if (save.q !== 'auto' || document.hidden) return; perf.t += dt; perf.n++; if (perf.t < 2) return;
+  const own = perf.cpu / perf.t; perf.cpu = 0;   // the share of the time spent in our own code. When that is most of it, fewer pixels would not help
   const f = perf.n / perf.t, menu = ['home', 'lobby', 'ward', 'shop', 'pick'].includes(screenNow) && !CUT.on, busy = !menu; perf.t = perf.n = 0;
+  if (f < 45 && own > .6) { perf.bad = perf.slow = 0; return; }
   if (f < 45) { perf.bad = 0; if (++perf.slow < 2 && f > 34) return; perf.slow = 0; if (dyn > .55) { dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92)); resize(); } else if (f < 28 && Q > 0 && !busy) setQuality(Q - 1); return; }
   perf.slow = 0; if (f > 57 && dyn < 1 && menu) { if (++perf.bad > 2) { perf.bad = 0; dyn = Math.min(1, dyn * 1.06); resize(); } }
 }
@@ -180,7 +182,7 @@ function tick(dt) {
   stepStage(dt);
 }
 let lastT = 0, netLast = performance.now();
-function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); step(dt); }
+function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); const t1 = performance.now(); step(dt); perf.cpu += (performance.now() - t1) / 1000; }
 function step(dt) { dt *= REPLAY.rate; tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFrame(dt); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
@@ -196,25 +198,78 @@ async function boot() {
   await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); warm(); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
-// builds the graphics-card code for everything in o, in the colour format the game really draws in
-function prime(o) { const t = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget1); try { renderer.compile(o, camera, o === scene ? null : scene); } finally { renderer.setRenderTarget(t); } keepShaders(); }
+// builds the graphics-card code for everything in o, in the colour format the game really draws in.
+// The driver only starts on it here, and works in the background. The wait comes at the first draw, so o is also put in a queue to be drawn
+// once, very small and out of sight, as soon as the driver is done. That sends over its shapes and textures too
+const UNSEEN = [];   // { o, t: when it was queued, done: what to do once it has been drawn }
+function prime(o, done) {
+  const t = renderer.getRenderTarget();
+  renderer.setRenderTarget(composer.renderTarget1);
+  try { renderer.compile(o, camera, o === scene ? null : scene); } finally { renderer.setRenderTarget(t); }
+  keepShaders();
+  if (o !== scene) UNSEEN.push({ o, t: performance.now(), done });
+}
+let peekRT = null;
+function peek(o) {
+  if (!peekRT) peekRT = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });
+  const hidden = [], was = [], home = o.parent, sh = renderer.shadowMap, auto = sh.autoUpdate, due = sh.needsUpdate, old = renderer.getRenderTarget();
+  if (home !== scene) scene.add(o);
+  for (const q of scene.children) if (q !== o && !q.isLight && q.visible) { hidden.push(q); q.visible = false; }
+  o.traverse(q => { was.push([q, q.visible, q.frustumCulled]); q.visible = true; q.frustumCulled = false; });
+  sh.autoUpdate = false; sh.needsUpdate = false;
+  renderer.setRenderTarget(peekRT);
+  try { renderer.render(scene, camera); } catch (x) { console.warn('peek', x); }
+  renderer.setRenderTarget(old);
+  sh.autoUpdate = auto; sh.needsUpdate = due;
+  for (const [q, v, f] of was) { q.visible = v; q.frustumCulled = f; }
+  for (const q of hidden) q.visible = true;
+  if (home !== scene) { scene.remove(o); if (home) home.add(o); }
+}
+// draws the next queued thing if the driver has finished with it. now: do not wait for the driver
+function peekNext(now) {
+  if (!UNSEEN.length) return false;
+  const q = UNSEEN[0];
+  if (!now && performance.now() - q.t < 3000 && !renderer.info.programs.every(p => p.isReady())) return false;
+  UNSEEN.shift();
+  peek(q.o);
+  if (q.done) q.done();
+  return true;
+}
 // During the match intro, every spell the players' classes could cast is set up once, out of sight, and taken away again.
 // Building a new effect for the graphics card can take a tenth of a second; better there than in the middle of a duel
-const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed']);
+const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem']);
 // All of the getting-ready happens behind the lobby and shop menus, a little at a time, so that neither the intro nor the fight ever waits for it.
 // Whatever is left when a match starts in a hurry is finished off at the very start of the countdown
 function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
 function warmUp() {
-  if (!me || document.hidden) return; const shop = MS.ph === 'shop', lobby = MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow) && !CUT.on, late = MS.ph === 'count' && MS.n !== warmUp.n; if (!shop && !lobby && !late) return; if (lobby && T < (warmUp.t || 0)) return;
-  const t0 = performance.now(), room = late ? 1500 : shop ? 14 : 5; do { if (!((lobby && readyStage()) || readyWizards() || readyWorkshop() || readyModels() || rehearse())) { warmUp.n = MS.n; break; } } while (performance.now() - t0 < room); if (late) warmUp.n = MS.n; if (lobby) warmUp.t = T + .12;
+  if (!me || document.hidden) return;
+  const shop = MS.ph === 'shop', lobby = MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow) && !CUT.on, late = MS.ph === 'count';
+  if (!shop && !lobby && !late) return;
+  if (lobby && T < (warmUp.t || 0)) return;
+  if (lobby) warmUp.t = T + .12;
+  // nothing holds up the countdown: a few milliseconds a frame, wizards first, since they are the first thing on screen
+  const t0 = performance.now(), room = shop ? 14 : 5;
+  do {
+    if (peekNext(late && phLeft < 3)) continue;
+    if (UNSEEN.length > 5) break;   // let the driver catch up
+    if (!(readyWizards() || readyLines() || (lobby && readyStage()) || readyWorkshop() || readyModels() || rehearse())) break;
+  } while (performance.now() - t0 < room);
+}
+// what a spell only shows later on: the ground bursting open, the blast at the end
+function afterShow(sp, p, t) {
+  const g = p.y, mid = v3(t.x, t.y + 1.3, t.z), c = { sp, e: { pos: p, team: 0 } };
+  if (sp.kind === 'fissure') { fissureFx(sp.el, v3(p.x, g, p.z), g, 1); fissureFx(sp.el, v3(p.x, g, p.z), g, 2); }
+  if (sp.kind === 'burst' && BURST_OUT[sp.el]) BURST_OUT[sp.el](c, t, sp.r, mid);
+  fxImpact(sp.el, mid, 1, true);
 }
 function rehearse() {
   if (!me) return false; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind))); if (!id) return false; REHEARSED.add(id);
   const sp = SPELLS[id], p = me.pos.clone(), o = v3(p.x, p.y + 1.4, p.z), t = v3(p.x, p.y, p.z - 5), dir = v3(0, 0, -1), e = { id: -1, team: me.team, school: sp.el, pos: p, vel: v3(), yaw: Math.PI, pitch: 0, hp: 100, maxHp: 100, st: {}, cd: {}, buf: [], g: true, dead: false, bot: true, local: false, build: { own: {}, pas: {}, slots: {} }, model: { root: { visible: false }, A: {}, tip: q => q.copy(o), cast() { }, hit() { } } }, lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields], was = lists.map(l => l.length), ns = shots.length, fx = Object.assign({}, FX), box = new THREE.Group();
-  DRY.on = true; try { KIND[sp.kind]({ e, sp, rk: 1, pw: 1, own: false }, o, dir, t, seeded(1)); } catch (x) { console.warn('rehearsal', id, x); }
-  for (const L of live.slice(was[1])) box.add(L.o); for (const s of shots.slice(ns)) { box.add(s.m); if (s.tr) box.add(s.tr.o); } try { prime(box); } catch (x) { console.warn('rehearsal', id, x); }
-  for (const L of live.slice(was[1])) L.o.traverse(m => { if (m.geometry && m.geometry.own) m.geometry.dispose(); if (m.material && m.material.own) m.material.dispose(); }); lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
+  DRY.on = true; try { KIND[sp.kind]({ e, sp, rk: 1, pw: 1, own: false }, o, dir, t, seeded(1)); afterShow(sp, p, t); } catch (x) { console.warn('rehearsal', id, x); }
+  for (const L of live.slice(was[1])) box.add(L.o); for (const s of shots.slice(ns)) { box.add(s.m); if (s.tr) box.add(s.tr.o); } prime(box, () => box.traverse(m => { if (m.geometry && m.geometry.own) m.geometry.dispose(); if (m.material && m.material.own) m.material.dispose(); }));
+  renderer.initTexture(decalTex(sp.el));
+  lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
 }
 function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); prime(scene); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder };
+window.__ley = { signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder };
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });

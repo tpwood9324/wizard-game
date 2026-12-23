@@ -10,11 +10,13 @@ function fpBuild() {
   const m = makeWizard(save.skin, TEAMS[me.team].col, blade), rig = new THREE.Group(); if (HELD[me.school]) HELD[me.school](m);
   for (const c of m.root.children) c.visible = false;
   rig.add(m.arms[0].A, m.arms[1].A); m.root.add(rig);
+  FPV.m = m;
+  signHands(m);
   m.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
   m.U.uRim.value.multiplyScalar(.35);
   scene.add(m.root); FPV.m = m;
 }
-function fpClear() { if (FPV.m) FPV.m.dispose(); FPV.m = null; FPV.key = ''; FPV.on = false; }
+function fpClear() { dropSignHands(); if (FPV.m) FPV.m.dispose(); FPV.m = null; FPV.key = ''; FPV.on = false; }
 
 // bends one arm so its hand lands on a point, elbow down and out
 const _sh = v3(), _d = v3(), _el = v3(), _pole = v3(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion();
@@ -58,6 +60,7 @@ function stepView(dt, on) {
   const up = sw || pa ? 0 : pri ? th * .25 : th;
   if (pu) { const v = punchK(q), f = Math.max(0, v); fpReach(m.arms[1], 1, lerp(.38, .3, f) * wide, -.5, .1 + f * .34, (.34 - f * .25) * wide, -.42 + f * .2, .52 + v * .5); } else fpReach(m.arms[1], 1, .38 * wide, -.66, .1, (.40 - up * .12) * wide + bx, -.52 + up * .26 + by + rise * .12, .6 + up * .16);
 
+  if (!pu && !sw && !pa) stepSign(m, wide, dt); else FPV.sign = null;
   m.glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k * 5; if (m.moveStaff && m.staff.visible) m.moveStaff(k);
   m.U.uTA.value = src.U.uTA.value; m.U.uTint.value.copy(src.U.uTint.value); m.U.uHit.value = src.U.uHit.value * .4;
   // hold the same size on screen whatever the field of view
@@ -67,7 +70,7 @@ function stepView(dt, on) {
 const FP_TURN = new THREE.Quaternion().setFromAxisAngle(UPV, Math.PI);
 
 // where the staff gem appears to be, at true distance, so sparks and beams leave from it
-function fpTip(out) { return (FPV.m.A.bare ? FPV.m.staff : FPV.m.gem).getWorldPosition(out).sub(camera.position).multiplyScalar(1 / FPV.k).add(camera.position); }
+function fpTip(out) { return (FPV.m.A.wards ? signPlace(out) : (FPV.m.A.bare ? FPV.m.staff : FPV.m.gem).getWorldPosition(out)).sub(camera.position).multiplyScalar(1 / FPV.k).add(camera.position); }
 const seeFp = e => e === me && FPV.on && FPV.m;
 
 function setView(fp) { save.fp = fp; persist(); CAM.jump = 1; $('sView').value = fp ? '1' : '0'; }

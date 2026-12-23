@@ -21,6 +21,22 @@ function indexCols() {
 const NONE = [], colsAt = (x, z) => W.sq ? W.sq.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)) || NONE : W.cols;
 const nearCols = (x, z, f) => { for (const c of colsAt(x, z)) f(c); for (const c of W.rot) f(c); for (const c of W.temp) f(c); };
 function groundAt(x, z, top, pad = .25) { let g = -99; const f = c => { if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
+// every collider near the line from a to b, each just once: walks the 4 m squares the line crosses
+let lineN = 0;
+function colsAlong(a, b, f) {
+  if (!W.sq) return allCols(f);
+  const n = ++lineN, dx = (b.x - a.x) / 4, dz = (b.z - a.z) / 4, x0 = a.x / 4, z0 = a.z / 4, sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1;
+  let i = Math.floor(x0), j = Math.floor(z0);
+  const i1 = Math.floor(x0 + dx), j1 = Math.floor(z0 + dz), stepX = dx ? Math.abs(1 / dx) : Infinity, stepZ = dz ? Math.abs(1 / dz) : Infinity;
+  let nextX = dx ? (sx > 0 ? i + 1 - x0 : x0 - i) * stepX : Infinity, nextZ = dz ? (sz > 0 ? j + 1 - z0 : z0 - j) * stepZ : Infinity;
+  for (let left = Math.abs(i1 - i) + Math.abs(j1 - j); left >= 0; left--) {
+    const L = W.sq.get(i * 1000 + j);
+    if (L) for (const c of L) if (c.seen !== n) { c.seen = n; f(c); }
+    if (nextX < nextZ) { i += sx; nextX += stepX; } else { j += sz; nextZ += stepZ; }
+  }
+  for (const c of W.rot) f(c);
+  for (const c of W.temp) f(c);
+}
 function pushOut(p, R, y0, y1) {
   let hit = false;
   (R > 1.2 ? allCols : f => nearCols(p.x, p.z, f))(c => {
@@ -36,7 +52,7 @@ function pushOut(p, R, y0, y1) {
 const RH = { n: v3(), c: null };
 function ray(a, b, rad = 0) {
   let best = 1; const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z; RH.c = null;
-  allCols(c => {
+  (rad > 1.2 ? allCols : f => colsAlong(a, b, f))(c => {
     const mx = (a.x + b.x) / 2 - c.x, mz = (a.z + b.z) / 2 - c.z, R = c.br + rad + Math.hypot(dx, dz) / 2; if (mx * mx + mz * mz > R * R) return;
     const y0 = c.y0 - rad, y1 = c.y1 + rad; let t0 = 0, t1 = best, nx = 0, ny = 0, nz = 0;
     const ox = a.x - c.x, oz = a.z - c.z;

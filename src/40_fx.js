@@ -138,13 +138,14 @@ function shock(pos, r, col, dur = .45, flat = true) {
 }
 function bubble(pos, r, col, dur = .35) { const m = shellMat(col, 1.6, { plain: 1 }); const o = new THREE.Mesh(G.sph, m); o.position.copy(pos); o.renderOrder = 13; addLive(o, dur, k => { o.scale.setScalar(r * (.25 + .75 * (1 - Math.pow(1 - k, 3)))); m.uniforms.a.value = (1 - k) * (1 - k) * 1.3; }); }
 const runeTex = {};
-function runeCircle(pos, col, r, dur) {
-  const t = runeTex.t || (runeTex.t = cvTex(512, 512, g => {
+const runeMap = () => runeTex.t || (runeTex.t = cvTex(512, 512, g => {
     g.translate(256, 256); g.strokeStyle = g.fillStyle = '#fff'; const ring = (r, w) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }; ring(246, 5); ring(204, 3); ring(120, 4);
     g.lineWidth = 4; for (const o of [0, Math.PI / 3]) { g.beginPath(); for (let i = 0; i < 3; i++) { const a = o + i * 2.0944; g.lineTo(Math.cos(a) * 204, Math.sin(a) * 204); } g.closePath(); g.stroke(); }
     const R = seeded(4); for (let i = 0; i < 24; i++) { g.save(); g.rotate(i * Math.PI / 12); g.translate(0, -225); g.lineWidth = 4; g.beginPath(); let x = -9 + R() * 18, y = -12; g.moveTo(x, y); for (let k = 0; k < 4; k++) { x = -9 + R() * 18; y += 6; g.lineTo(x, y); } g.stroke(); g.restore(); }
     for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.arc(0, -160, 17, 0, 7); g.stroke(); g.restore(); }
   }));
+function runeCircle(pos, col, r, dur) {
+  const t = runeMap();
   const m = new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(col).multiplyScalar(2.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }); m.own = true;
   const o = new THREE.Mesh(G.plane, m); o.position.copy(pos); o.position.y += .07; o.renderOrder = 11;
   return addLive(o, dur, k => { o.rotation.y = k * dur * 1.2; o.scale.setScalar(r * Math.min(1, .5 + k * 5)); m.opacity = Math.min(1, k * 8) * Math.min(1, (1 - k) * 5); });

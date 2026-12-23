@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-lJftFMzEkDUBOE20akp0E79Dk45avGto1oIrLSwCWmI=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-2VG+K6n8R7J1pyAnVElaQ2SK1lpeUJCOITmSdWZyOjU=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -423,7 +423,6 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 }
 </script>
 <script type="module">
-// ============================================================ CORE
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -447,7 +446,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 47';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 48';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -607,7 +606,7 @@ const SKIN = {
   hat: { n: 'Headwear', o: ['Crooked hat', 'Wide brim', 'Hood', 'Horned crown', 'Crystal circlet', 'Skull mask', 'Knight’s helm', 'Bare head'] },
   face: { n: 'Face', o: ['Long beard', 'Braided beard', 'Clean shaven', 'Moustache', 'Shadowed', 'War mask'] },
   back: { n: 'Back', o: ['Cloak', 'Tattered cloak', 'Spell tome', 'Spirit wings', 'Nothing'] },
-  staff: { n: 'Staff or sword', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades', 'Dragon claw', 'Crescent moon', 'Hourglass', 'Storm fork', 'Soul lantern'],
+  staff: { n: 'Staff or sword', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades', 'Dragon claw', 'Crescent moon', 'Hourglass', 'Storm fork', 'Soul lantern', 'Hand wards'],   // hand wards: no staff at all, both hands cast
     blade: ['Runed longsword', 'Crystal edge', 'Star rapier', 'Bonecleaver', 'Thornleaf', 'Split blade', 'Dragon fang', 'Moon sabre', 'Clockwork blade', 'Thunderbolt', 'Soulflame'] },   // the Spellblade's swords, in the same order
   pat: { n: 'Pattern (robes and cloak)', o: ['Plain', 'Constellations', 'Rune hem', 'Flames', 'Vines', 'Diamonds'] },
   c1: { n: 'Main colour', c: ['#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#d8cbb2', '#2a2730', '#b5642a', '#1f7f86', '#8a4a63', '#c79a2e'] },
@@ -620,6 +619,7 @@ const SKIN = {
 // what goes with each outfit when it is first put on; every part can still be changed afterwards
 const LOOKS = [null, { hat: 6, face: 2, back: 0, met: 1 }, { hat: 7, face: 5, back: 4 }, { hat: 7, face: 3, back: 4 }];
 const skinWith = (code, o) => { const s = code.split(''); for (const k in o) s[SKIN_KEYS.indexOf(k)] = o[k].toString(36); return s.join(''); };
+const WARDS = SKIN.staff.o.indexOf('Hand wards');
 const SKIN_KEYS = Object.keys(SKIN);
 const randSkin = () => { const s = SKIN_KEYS.map(k => Math.floor(Math.random() * (SKIN[k].o || SKIN[k].c).length).toString(36)).join(''), fit = Math.random() < .5 ? 0 : 1 + Math.floor(Math.random() * 3); return fit ? skinWith(s, Object.assign({ fit }, LOOKS[fit])) : skinWith(s, { fit: 0, hat: Math.floor(Math.random() * 6), face: Math.floor(Math.random() * 5) }); };
 const parseSkin = s => { const o = {}; SKIN_KEYS.forEach((k, i) => { const L = (SKIN[k].o || SKIN[k].c).length; const v = parseInt(String(s || '')[i], 36); o[k] = (v >= 0 && v < L) ? v : 0; }); return o; };
@@ -1259,13 +1259,14 @@ function shock(pos, r, col, dur = .45, flat = true) {
 }
 function bubble(pos, r, col, dur = .35) { const m = shellMat(col, 1.6, { plain: 1 }); const o = new THREE.Mesh(G.sph, m); o.position.copy(pos); o.renderOrder = 13; addLive(o, dur, k => { o.scale.setScalar(r * (.25 + .75 * (1 - Math.pow(1 - k, 3)))); m.uniforms.a.value = (1 - k) * (1 - k) * 1.3; }); }
 const runeTex = {};
-function runeCircle(pos, col, r, dur) {
-  const t = runeTex.t || (runeTex.t = cvTex(512, 512, g => {
+const runeMap = () => runeTex.t || (runeTex.t = cvTex(512, 512, g => {
     g.translate(256, 256); g.strokeStyle = g.fillStyle = '#fff'; const ring = (r, w) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }; ring(246, 5); ring(204, 3); ring(120, 4);
     g.lineWidth = 4; for (const o of [0, Math.PI / 3]) { g.beginPath(); for (let i = 0; i < 3; i++) { const a = o + i * 2.0944; g.lineTo(Math.cos(a) * 204, Math.sin(a) * 204); } g.closePath(); g.stroke(); }
     const R = seeded(4); for (let i = 0; i < 24; i++) { g.save(); g.rotate(i * Math.PI / 12); g.translate(0, -225); g.lineWidth = 4; g.beginPath(); let x = -9 + R() * 18, y = -12; g.moveTo(x, y); for (let k = 0; k < 4; k++) { x = -9 + R() * 18; y += 6; g.lineTo(x, y); } g.stroke(); g.restore(); }
     for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.arc(0, -160, 17, 0, 7); g.stroke(); g.restore(); }
   }));
+function runeCircle(pos, col, r, dur) {
+  const t = runeMap();
   const m = new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(col).multiplyScalar(2.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }); m.own = true;
   const o = new THREE.Mesh(G.plane, m); o.position.copy(pos); o.position.y += .07; o.renderOrder = 11;
   return addLive(o, dur, k => { o.rotation.y = k * dur * 1.2; o.scale.setScalar(r * Math.min(1, .5 + k * 5)); m.opacity = Math.min(1, k * 8) * Math.min(1, (1 - k) * 5); });
@@ -1416,6 +1417,22 @@ function indexCols() {
 const NONE = [], colsAt = (x, z) => W.sq ? W.sq.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)) || NONE : W.cols;
 const nearCols = (x, z, f) => { for (const c of colsAt(x, z)) f(c); for (const c of W.rot) f(c); for (const c of W.temp) f(c); };
 function groundAt(x, z, top, pad = .25) { let g = -99; const f = c => { if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
+// every collider near the line from a to b, each just once: walks the 4 m squares the line crosses
+let lineN = 0;
+function colsAlong(a, b, f) {
+  if (!W.sq) return allCols(f);
+  const n = ++lineN, dx = (b.x - a.x) / 4, dz = (b.z - a.z) / 4, x0 = a.x / 4, z0 = a.z / 4, sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1;
+  let i = Math.floor(x0), j = Math.floor(z0);
+  const i1 = Math.floor(x0 + dx), j1 = Math.floor(z0 + dz), stepX = dx ? Math.abs(1 / dx) : Infinity, stepZ = dz ? Math.abs(1 / dz) : Infinity;
+  let nextX = dx ? (sx > 0 ? i + 1 - x0 : x0 - i) * stepX : Infinity, nextZ = dz ? (sz > 0 ? j + 1 - z0 : z0 - j) * stepZ : Infinity;
+  for (let left = Math.abs(i1 - i) + Math.abs(j1 - j); left >= 0; left--) {
+    const L = W.sq.get(i * 1000 + j);
+    if (L) for (const c of L) if (c.seen !== n) { c.seen = n; f(c); }
+    if (nextX < nextZ) { i += sx; nextX += stepX; } else { j += sz; nextZ += stepZ; }
+  }
+  for (const c of W.rot) f(c);
+  for (const c of W.temp) f(c);
+}
 function pushOut(p, R, y0, y1) {
   let hit = false;
   (R > 1.2 ? allCols : f => nearCols(p.x, p.z, f))(c => {
@@ -1431,7 +1448,7 @@ function pushOut(p, R, y0, y1) {
 const RH = { n: v3(), c: null };
 function ray(a, b, rad = 0) {
   let best = 1; const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z; RH.c = null;
-  allCols(c => {
+  (rad > 1.2 ? allCols : f => colsAlong(a, b, f))(c => {
     const mx = (a.x + b.x) / 2 - c.x, mz = (a.z + b.z) / 2 - c.z, R = c.br + rad + Math.hypot(dx, dz) / 2; if (mx * mx + mz * mz > R * R) return;
     const y0 = c.y0 - rad, y1 = c.y1 + rad; let t0 = 0, t1 = best, nx = 0, ny = 0, nz = 0;
     const ox = a.x - c.x, oz = a.z - c.z;
@@ -2793,7 +2810,11 @@ function makeWizard(code, teamCol, blade) {
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
   const iceB = new THREE.Mesh(G.rock[0], new THREE.MeshPhysicalMaterial({ color: '#bfe9ff', roughness: .08, transparent: true, opacity: .55, clearcoat: 1, flatShading: true, emissive: '#1b5f8a', emissiveIntensity: .6 })); iceB.position.y = .95; iceB.scale.set(.85, 1.35, .85); iceB.visible = false; root.add(iceB);
 
+  // buttons, gems and buckles are too small for anyone to miss their shadow, and each one costs another draw
+  root.traverse(o => { if (!o.isMesh || !o.castShadow) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < .12) o.castShadow = false; });
   const A = { ph: 0, cast: 0, castK: 0, air: 0, lean: v3(), sw: v3(), mv: 0, hit: 0, land: 0 };
+  const wards = k.staff === WARDS && !blade ? makeWards(arms, glowC, mats) : null;
+  if (wards) { A.bare = true; A.wards = wards; }
   return {
     root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
     // in first person my own body is not drawn, but it still casts its shadow
@@ -2830,6 +2851,7 @@ function makeWizard(code, teamCol, blade) {
       if (A.castK === 'parry' && k1 > 0) { const v = Math.min(1, (1 - k1) * 9) * Math.min(1, k1 * 5); R0.A.rotation.x = lerp(R0.A.rotation.x, -1.250 - pitch * .5, v); R0.A.rotation.z = lerp(R0.A.rotation.z, .3, v); R0.E.rotation.x = lerp(R0.E.rotation.x, -.55, v); staff.rotation.x = lerp(staff.rotation.x, 1.750, v); staff.rotation.z = lerp(staff.rotation.z, -.95, v); L0.A.rotation.x = lerp(L0.A.rotation.x, -1.300, v); L0.A.rotation.z = lerp(L0.A.rotation.z, -.25, v); L0.E.rotation.x = lerp(L0.E.rotation.x, -.8, v); }
       if (A.castK === 'punch' && k1 > 0) { const v = punchK(1 - k1); R0.A.rotation.x = -.62 + v * .2; R0.E.rotation.x = -.85; staff.rotation.x = 1.5; chest.rotation.y = -v * .75; head.rotation.y = v * .6; chest.rotation.x += Math.max(0, v) * .12; L0.A.rotation.x = lerp(-.7, -1.500 - pitch * .8, Math.max(0, v)); L0.A.rotation.z = .1 - Math.max(0, v) * .2; L0.E.rotation.x = lerp(-1.700, -.05, Math.max(0, v)); }
       if (st.emo || A.emo) { A.emo = !!st.emo; body.position.x = body.position.z = body.rotation.y = 0; head.rotation.z = chest.rotation.z = 0; arms.forEach(a => { a.E.rotation.z = 0; }); if (fit) legs.forEach(g => { g.userData.K.rotation.z = 0; }); if (st.emo) emotePose({ body, chest, head, legs, arms, staff, fit }, st.emo); }
+      if (A.wards) stepWards(A.wards, k1);
       if (moveStaff && staff.visible) moveStaff(k1); if (wings) wings.forEach((g, i) => { g.rotation.y = (i ? -1 : 1) * (.35 + .22 * Math.sin(T * 2.600) + A.air * .4 * Math.sin(T * 12)); });
       glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k1 * 7;
       const S = shield.material.uniforms; S.t.value = T; S.hit.value = Math.max(0, S.hit.value - dt * 4);
@@ -3505,7 +3527,7 @@ function makeHeld(LIST, n, X, staff, U, own) {
   Object.defineProperty(B, 'steel', { get: () => steel = steel || X.plain('#dfe7f0', { metalness: .9, roughness: .22, envMapIntensity: 1.4 }) });
   Object.defineProperty(B, 'iron', { get: () => iron = iron || X.plain('#4a4852', { metalness: .8, roughness: .42, envMapIntensity: 1.4 }) });
   Object.defineProperty(B, 'ice', { get: () => { if (!ice) own.push(ice = staffGem(X.C('glow'), U, uIce)); return ice; } });
-  const move = LIST[n](B);
+  const make = LIST[n] || (LIST === SWORDS ? LIST[0] : null), move = make && make(B);   // hand wards have nothing to build, and a Spellblade always has a sword
   return k => { uGem.value = 1.9 + Math.sin(T * 3) * .15 + k * 1.8; uIce.value = uGem.value * .36; if (move) move(T, k); };
 }
 // ============================================================ SWORDS
@@ -4855,7 +4877,8 @@ function blinkTo(e, d, dist) { const a = v3(e.pos.x, e.pos.y + 1, e.pos.z), b = 
 EV.cast = d => {
   const e = unit(d[0]), sp = SPELLS[SPELL_IDS[d[1]]]; if (!e || !sp || !body(e) || !e.model.cast) return; const rk = d[2], o = v3(d[3], d[4], d[5]), dir = v3(d[6], d[7], d[8]), t = v3(d[9], d[10], d[11]), R = seeded(d[12]), pw = d[13], own = e.local, el = EL[sp.el];
   const ult = sp.cat === 'ult', ctx = { e, sp, rk, pw, own }; delete e.st.hidden; if (attacks(sp)) delete e.st.safe; e.model.cast(ult ? 'ult' : ['zone', 'fissure', 'wall', 'summon', 'nova', 'meteor', 'burst', 'wave', 'tentacles', 'warp', 'repulse'].includes(sp.kind) ? 'ground' : sp.cat === 'pri' ? 'pri' : 'off'); if (sp.look === 'slash') { e.model.A.castK = 'swing'; e.model.A.combo = e.combo = ((e.combo || 0) + 1) % 2; } e.lastCast = T; if (e.rig && sp.id === 'rigcannon') e.rig.fire();
-  const tip = e.model.root.visible ? e.model.tip(v3()) : o; const fp = seeFp(e); const steel = ['swing', 'punch', 'parry'].includes(sp.kind) || sp.look === 'slash'; if (sp.cd >= .3 && !steel) fxMuzzle(sp.el, tip, dir, (sp.cat === 'pri' ? 1 : 2) * (fp ? .45 : 1)); if (sp.cat !== 'pri' && !steel && runeTex.t) castCircle(fp ? tip.clone().addScaledVector(dir, 1.2) : tip, dir, el.c, ult ? 1.350 : .72, ult ? .8 : .5); if (!steel || sp.look) { sfx(sp.el + '_c', o, sp.cd < .3 ? .5 : sp.cat === 'pri' ? .9 : 1.3); if (ult) sfx('ult', o, 1); }
+  const tip = e.model.root.visible ? e.model.tip(v3()) : o; const fp = seeFp(e); const steel = ['swing', 'punch', 'parry'].includes(sp.kind) || sp.look === 'slash'; if (sp.cd >= .3 && !steel) fxMuzzle(sp.el, tip, dir, (sp.cat === 'pri' ? 1 : 2) * (fp ? .45 : 1)); if (sp.cat !== 'pri' && !steel && runeTex.t && !(fp && e.model.A.wards)) castCircle(fp ? tip.clone().addScaledVector(dir, 1.2) : tip, dir, el.c, ult ? 1.350 : .72, ult ? .8 : .5); if (!steel || sp.look) { sfx(sp.el + '_c', o, sp.cd < .3 ? .5 : sp.cat === 'pri' ? .9 : 1.3); if (ult) sfx('ult', o, 1); }
+  if (e === me) castSign(sp);
   if (e === me) { FX.kick = Math.max(FX.kick, sp.cat === 'pri' ? .25 : ult ? 1.3 : .8); if (save.shake && sp.cat !== 'pri') FX.shake = Math.max(FX.shake, ult ? .35 : .15); }
   if (ult) { runeCircle(v3(e.pos.x, groundAt(e.pos.x, e.pos.z, e.pos.y + .6), e.pos.z), el.c, 2.8, 1.6); burst(v3(e.pos.x, e.pos.y + .2, e.pos.z), 40, { spd: [.5, 1.500], rad: 1.6, up: 4, life: [.5, 1.2], s0: .1, s1: .02, tile: 14, c: el.l2, c2: el.l, hdr: 3, drag: 1 }); if (e !== me && me && e.team !== me.team) ui.warn(sp.name); }
   if (isHost() && ['blink', 'rewind'].includes(sp.kind) && carrying(e)) dropFlag(e, e.pos.clone());
@@ -5560,7 +5583,7 @@ const SHOTS = [['fly', 0, 3.1], ['low', 3.1, 5.6], ['sol', 5.6, 8.6], ['umbra', 
 const introSkip = () => { if (introT() >= 0 && isHost()) phLeft = INTRO.tail; };
 
 // finds level ground with a clear view for a row of n wizards, as near the team's own side as possible
-function lineSpot(team, n) {
+function findLine(team, n) {
   const S = W.spawns[team], c = v3(); for (const s of S) c.add(s); c.multiplyScalar(1 / S.length); const pts = [c, ...S, W.bases[team] || c]; let best = null, bs = -1e9; const gap = 1.35, D = 5.4;
   for (const p of pts) for (let ox = -6; ox <= 6; ox += 3) for (let oz = -6; oz <= 6; oz += 3) for (let k = 0; k < 8; k++) {
     const x = p.x + ox, z = p.z + oz, y = groundAt(x, z, p.y + 1.5, .2); if (y < -5) continue; const a = k * Math.PI / 4, fx = Math.sin(a), fz = Math.cos(a), rx = fz, rz = -fx; let ok = true, row = [];
@@ -5570,6 +5593,19 @@ function lineSpot(team, n) {
     if (s > bs) { bs = s; best = { p: v3(x, y, z), fx, fz, rx, rz, yaw: a, row }; }
   }
   return best;
+}
+// the search takes a while, so the answer is kept for as long as the arena stands, and worked out during the shop
+const LINE_SPOTS = new Map();
+function lineSpot(team, n) {
+  if (LINE_SPOTS.root !== W.root) { LINE_SPOTS.clear(); LINE_SPOTS.root = W.root; }
+  const k = team + ',' + n;
+  if (!LINE_SPOTS.has(k)) LINE_SPOTS.set(k, findLine(team, n));
+  return LINE_SPOTS.get(k);
+}
+function readyLines() {
+  if (MS.ph !== 'shop' || MS.rd > 0) return false;
+  for (const t of [0, 1]) { const n = [...ents.values()].filter(e => e.side === t).length; if (n && (LINE_SPOTS.root !== W.root || !LINE_SPOTS.has(t + ',' + n))) { lineSpot(t, n); return true; } }
+  return false;
 }
 function introSpots() {
   const key = MS.n + W.map + ents.size; if (INTRO.key === key) return; INTRO.key = key; INTRO.spots = new Map(); INTRO.line = [null, null];
@@ -6706,6 +6742,7 @@ const BOT_USE = {
 const HELD = { tickle: m => noStaff(m) };
 // hides the staff somebody picked and puts something else in the same hand. The magic still leaves from the same place
 function holdInstead(m, build) {
+  dropWards(m);
   m.staff.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints) o.visible = false; });
   const g = new THREE.Group();
   build(g, (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; }, m.glow);
@@ -7061,19 +7098,19 @@ const HAND_POSE = {
   fist: [[1.35, 1.4, 1.4, 1.4], 1, 0],
   point: [[0, 1.45, 1.5, 1.5], 1, 0]
 };
-function makeHand(side) {
-  const g = new THREE.Group(), inner = new THREE.Group(), glove = gloveM(), fingers = [];
+// glove: another material to wear, in which case there is no gold cuff
+function makeHand(side, wear) {
+  const g = new THREE.Group(), inner = new THREE.Group(), glove = wear || gloveM(), fingers = [];
   inner.scale.x = side;
   g.add(inner);
   const add = (geo, mat, parent, x = 0, y = 0, z = 0) => {
     const o = new THREE.Mesh(geo, mat);
     o.position.set(x, y, z);
-    o.castShadow = true;
     parent.add(o);
     return o;
   };
-  add(lkGeo('tkPalm', () => new RoundedBoxGeometry(.6, .22, .56, 3, .1)), glove, inner);
-  add(lkGeo('tkCuff', () => new THREE.TorusGeometry(.22, .065, 8, 24).scale(1.1, .72, 1)), cuffM(), inner, 0, 0, -.31);
+  add(lkGeo('tkPalm', () => new RoundedBoxGeometry(.6, .22, .56, 3, .1)), glove, inner).castShadow = true;
+  if (!wear) add(lkGeo('tkCuff', () => new THREE.TorusGeometry(.22, .065, 8, 24).scale(1.1, .72, 1)), cuffM(), inner, 0, 0, -.31);
   const near = lkGeo('tkF1', () => new THREE.CapsuleGeometry(.08, .17, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .12));
   const far = lkGeo('tkF2', () => new THREE.CapsuleGeometry(.075, .17, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .11));
   for (let i = 0; i < 4; i++) {
@@ -7083,7 +7120,7 @@ function makeHand(side) {
     b.position.z = .23;
     a.add(b);
     inner.add(a);
-    add(near, glove, a);
+    add(near, glove, a).castShadow = true;
     add(far, glove, b);
     fingers.push([a, b]);
   }
@@ -7147,6 +7184,7 @@ RINGS.tickle = { flow: [.035, '#ff3fc0', '#fff0a0', .03, 0], look: 'feather', n:
 
 // the Tickler's own hands are empty: no staff to get in the way of the big ones
 function noStaff(m) {
+  dropWards(m);
   m.staff.visible = false;
   m.A.bare = true;
 }
@@ -8582,11 +8620,13 @@ function fpBuild() {
   const m = makeWizard(save.skin, TEAMS[me.team].col, blade), rig = new THREE.Group(); if (HELD[me.school]) HELD[me.school](m);
   for (const c of m.root.children) c.visible = false;
   rig.add(m.arms[0].A, m.arms[1].A); m.root.add(rig);
+  FPV.m = m;
+  signHands(m);
   m.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
   m.U.uRim.value.multiplyScalar(.35);
   scene.add(m.root); FPV.m = m;
 }
-function fpClear() { if (FPV.m) FPV.m.dispose(); FPV.m = null; FPV.key = ''; FPV.on = false; }
+function fpClear() { dropSignHands(); if (FPV.m) FPV.m.dispose(); FPV.m = null; FPV.key = ''; FPV.on = false; }
 
 // bends one arm so its hand lands on a point, elbow down and out
 const _sh = v3(), _d = v3(), _el = v3(), _pole = v3(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion();
@@ -8630,6 +8670,7 @@ function stepView(dt, on) {
   const up = sw || pa ? 0 : pri ? th * .25 : th;
   if (pu) { const v = punchK(q), f = Math.max(0, v); fpReach(m.arms[1], 1, lerp(.38, .3, f) * wide, -.5, .1 + f * .34, (.34 - f * .25) * wide, -.42 + f * .2, .52 + v * .5); } else fpReach(m.arms[1], 1, .38 * wide, -.66, .1, (.40 - up * .12) * wide + bx, -.52 + up * .26 + by + rise * .12, .6 + up * .16);
 
+  if (!pu && !sw && !pa) stepSign(m, wide, dt); else FPV.sign = null;
   m.glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k * 5; if (m.moveStaff && m.staff.visible) m.moveStaff(k);
   m.U.uTA.value = src.U.uTA.value; m.U.uTint.value.copy(src.U.uTint.value); m.U.uHit.value = src.U.uHit.value * .4;
   // hold the same size on screen whatever the field of view
@@ -8639,12 +8680,262 @@ function stepView(dt, on) {
 const FP_TURN = new THREE.Quaternion().setFromAxisAngle(UPV, Math.PI);
 
 // where the staff gem appears to be, at true distance, so sparks and beams leave from it
-function fpTip(out) { return (FPV.m.A.bare ? FPV.m.staff : FPV.m.gem).getWorldPosition(out).sub(camera.position).multiplyScalar(1 / FPV.k).add(camera.position); }
+function fpTip(out) { return (FPV.m.A.wards ? signPlace(out) : (FPV.m.A.bare ? FPV.m.staff : FPV.m.gem).getWorldPosition(out)).sub(camera.position).multiplyScalar(1 / FPV.k).add(camera.position); }
 const seeFp = e => e === me && FPV.on && FPV.m;
 
 function setView(fp) { save.fp = fp; persist(); CAM.jump = 1; $('sView').value = fp ? '1' : '0'; }
 $('sDuck').onchange = e => { save.duck = e.target.value === '1'; INPUT.duck = false; persist(); };
 $('sView').onchange = e => setView(e.target.value === '1');
+// ============================================================ HAND WARDS: no staff. Both hands are free, and in first person they make a sign for every spell
+// Directions are as I see them: x is out to that hand's own side, y is up, z is away from me.
+// A key is [pose, where the fingers point, where the palm faces, shift from the middle of the view, turn], and a sign is a few keys in a row
+Object.assign(HAND_POSE, {
+  horns: [[.05, 1.45, 1.5, .1], 1, .5],
+  bless: [[.04, .06, 1.45, 1.5], 1, .15],
+  pinch: [[1.05, .3, .18, .1], .95, .8],
+  thumb: [[1.4, 1.45, 1.45, 1.45], -.3, 0]
+});
+const UPW = [0, 1, .1], AWAY = [0, 0, 1], BACK = [0, 0, -1], DOWNW = [0, -1, 0], SKYW = [0, 1, 0], ACROSS = [-1, .15, .2], INW = [-1, 0, 0];
+const SIGN = {
+  // what each kind of magic does to attack
+  fire: [['fist', UPW, INW, [0, -.06, 0]], ['claw', [0, .8, .5], AWAY, [0, .02, .06]], ['open', [.1, .7, .7], AWAY, [0, .04, .16]]],
+  ice: [['flat', UPW, INW, [0, .02, 0]], ['flat', ACROSS, DOWNW, [.04, -.02, .04]], ['open', [0, .75, .6], AWAY, [0, .02, .14]]],
+  necro: [['claw', [-.3, .3, .9], SKYW, [0, -.08, .02]], ['claw', [-.3, .8, .4], BACK, [0, .04, .02]], ['fist', [-.3, .8, .4], BACK, [0, .06, -.04]]],
+  earth: [['fist', AWAY, SKYW, [0, -.12, 0]], ['fist', UPW, BACK, [0, .06, .02]], ['flat', AWAY, DOWNW, [0, -.08, .1]]],
+  storm: [['bless', UPW, INW, [.02, .06, 0]], ['bless', [-.5, .6, .6], INW, [-.04, .04, .04]], ['bless', AWAY, DOWNW, [0, .02, .16]]],
+  nature: [['pinch', UPW, INW, [0, -.08, .02]], ['cup', [-.2, .4, .8], SKYW, [0, -.04, .04]], ['open', [0, .7, .6], SKYW, [0, .04, .1]]],
+  gravity: [['claw', AWAY, DOWNW, [0, .06, .04]], ['claw', [-.6, 0, .7], INW, [0, .02, .06]], ['fist', AWAY, DOWNW, [0, -.08, .08]]],
+  water: [['flat', ACROSS, DOWNW, [.1, .02, .02]], ['flat', [-.5, .4, .7], DOWNW, [-.02, .08, .06]], ['flat', [.3, -.1, 1], DOWNW, [.06, -.04, .14]]],
+  void: [['horns', UPW, BACK, [0, .04, 0]], ['horns', [-.7, .6, .3], BACK, [-.03, .05, .02]], ['claw', [0, .4, .9], DOWNW, [0, .02, .14]]],
+  holy: [['bless', UPW, AWAY, [0, .02, .02]], ['bless', UPW, AWAY, [0, .1, .04]], ['open', UPW, AWAY, [0, .06, .14]]],
+  blade: [['bless', ACROSS, DOWNW, [.06, -.02, .02]], ['bless', ACROSS, DOWNW, [-.1, .02, .04]], ['flat', AWAY, INW, [0, .02, .16]]],
+  time: [['pinch', AWAY, DOWNW, [0, .02, .04], -1.1], ['pinch', AWAY, DOWNW, [0, .02, .06], 1.1], ['point', AWAY, DOWNW, [0, .03, .14]]],
+  craft: [['pinch', UPW, INW, [0, -.02, .02]], ['fist', AWAY, INW, [0, 0, .04], .8], ['point', AWAY, INW, [0, .02, .15]]],
+  blood: [['open', [-.4, .3, .8], SKYW, [0, -.06, .02]], ['claw', [-.3, .7, .5], BACK, [0, .03, .02]], ['fist', UPW, BACK, [0, .06, .06]]],
+  tickle: [['claw', [-.3, .6, .7], AWAY, [0, 0, .04]], ['claw', [.3, .6, .7], AWAY, [0, .04, .1]], ['claw', [-.3, .6, .7], AWAY, [0, .02, .14]]],
+  // the cook takes a pinch and throws it, the conductor beats time, the snake rears and strikes, the seamstress draws a thread and pulls it tight
+  food: [['pinch', AWAY, DOWNW, [0, -.06, .02]], ['pinch', UPW, INW, [0, .08, .02]], ['open', [0, .3, 1], SKYW, [0, .02, .14]]],
+  music: [['pinch', UPW, AWAY, [0, .1, .02]], ['pinch', [-.5, .3, .8], DOWNW, [-.08, -.06, .06]], ['open', [.2, .9, .3], INW, [.06, .08, .1]]],
+  venom: [['cup', [0, .9, .4], AWAY, [0, .06, 0]], ['cup', [-.4, .5, .7], DOWNW, [-.04, .08, .02]], ['bless', [0, -.2, 1], DOWNW, [0, 0, .18]]],
+  thread: [['pinch', [-.6, .2, .7], DOWNW, [-.08, -.02, .06]], ['pinch', [.2, .8, .4], INW, [.1, .06, .02]], ['fist', [-.2, .8, .3], BACK, [.06, 0, -.04]]],
+  arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
+};
+// how a sign starts. The same gesture opens differently for different spells
+const SIGN_OPEN = [
+  [UPW, INW, [0, 0, 0]],
+  [ACROSS, DOWNW, [.04, 0, .02]],
+  [AWAY, SKYW, [0, -.08, .02]],
+  [[.5, .8, .2], BACK, [.06, .03, 0]],
+  [[-.5, .8, .2], AWAY, [-.04, .05, 0]],
+  [DOWNW, INW, [.02, .1, .02]]
+];
+// what the hands do for each sort of spell. a, b and z are the finger shapes of the class, so the same gesture looks different from one to the next
+const GESTURE = {
+  hold: (a, b, z) => [[z, UPW, AWAY, [0, .04, .14]]],
+  raise: (a, b, z) => [['flat', AWAY, SKYW, [0, -.14, .04]], [z, UPW, AWAY, [0, .12, .06]]],
+  fall: (a, b, z) => [[z, UPW, AWAY, [0, .16, .02]], ['fist', AWAY, DOWNW, [0, -.12, .1]]],
+  press: (a, b, z) => [[b, AWAY, DOWNW, [0, .08, .06]], ['open', AWAY, DOWNW, [0, -.1, .12]]],
+  burst: (a, b, z) => [['fist', AWAY, SKYW, [0, -.1, .06]], ['open', UPW, BACK, [0, .1, .08]]],
+  crack: (a, b, z) => [['fist', DOWNW, BACK, [0, .1, .02]], ['claw', AWAY, SKYW, [0, -.02, .16]]],
+  call: (a, b, z) => [['claw', [-.2, .2, 1], SKYW, [0, -.1, .1]], ['claw', UPW, BACK, [0, .06, -.02]], ['cup', [-.2, .4, .9], SKYW, [0, .02, .08]]],
+  drop: (a, b, z) => [['pinch', [0, -.3, 1], DOWNW, [0, .08, .08]], ['open', [0, -.2, 1], DOWNW, [0, -.06, .12]]],
+  spread: (a, b, z) => [[b, [-.7, .5, .4], INW, [-.12, 0, .02]], ['open', [.6, .5, .6], AWAY, [.12, .04, .1]]],
+  shape: (a, b, z) => [['cup', [-.4, .3, .9], INW, [-.1, -.02, .04]], ['cup', [-.3, .6, .7], INW, [-.07, .04, .02]], [z, [0, .6, .8], AWAY, [-.05, .02, .18]]],
+  pull: (a, b, z) => [['claw', AWAY, DOWNW, [0, .04, .18]], ['fist', [-.3, .7, .3], BACK, [.02, 0, -.06]]],
+  guard: (a, b, z) => [['flat', [-.7, .7, .1], BACK, [-.1, .02, .02]], ['open', UPW, AWAY, [-.02, .06, .14]]],
+  mend: (a, b, z) => [['cup', [-.3, .2, .9], SKYW, [-.04, -.08, .06]], ['open', [0, .3, .9], SKYW, [0, .1, .08]]],
+  turn: (a, b, z) => [[b, AWAY, DOWNW, [0, .02, .04], -1.2], [b, AWAY, DOWNW, [0, .03, .08], 1.2], [z, UPW, AWAY, [0, .04, .12]]],
+  circle: (a, b, z) => [[b, UPW, INW, [.1, 0, .04]], [b, ACROSS, DOWNW, [0, .1, .04]], [b, [-.6, 0, .8], INW, [-.08, 0, .06]], [z, UPW, AWAY, [0, -.02, .1]]],
+  go: (a, b, z) => [['bless', [.15, .1, 1], DOWNW, [0, .02, .18]]],
+  jump: (a, b, z) => [['flat', AWAY, DOWNW, [0, .08, .04]], ['flat', AWAY, DOWNW, [0, -.16, .08]]],
+  vanish: (a, b, z) => [['fist', UPW, INW, [-.06, .02, .02]], ['open', [.4, .8, .3], AWAY, [.08, .08, .06]]]
+};
+const GESTURE_FOR = {
+  beam: 'hold', ray: 'hold', cone: 'hold', breath: 'hold', gust: 'hold',
+  wall: 'raise', curtain: 'raise', palm: 'raise', dome: 'raise', quilt: 'raise', waffle: 'raise', cage: 'raise', field: 'raise',
+  meteor: 'fall', rain: 'fall', grand: 'fall', cuts: 'fall',
+  zone: 'press', pad: 'press', blackhole: 'press', warp: 'press', unmake: 'press', stopworld: 'press', monster: 'press',
+  burst: 'burst', rupture: 'burst', toll: 'burst', snip: 'burst',
+  fissure: 'crack', wave: 'crack',
+  summon: 'call', hydra: 'call', puppets: 'call', colossus: 'call', kraken: 'call', tentacles: 'call', turret: 'call', totem: 'call', amps: 'call', pot: 'call', rig: 'call',
+  mine: 'drop', voodoo: 'drop',
+  nova: 'spread', repulse: 'spread', ring: 'spread', orchestra: 'spread', avatar: 'spread',
+  orb: 'shape',
+  exsang: 'pull', yank: 'pull', sew: 'pull', grapple: 'pull', swingline: 'pull', feast: 'pull', transfuse: 'pull', tickle: 'pull',
+  shield: 'guard', encase: 'guard', hush: 'guard', shed: 'guard', hide: 'guard',
+  heal: 'mend', cleanse: 'mend', aura: 'mend', hymn: 'mend', seams: 'mend', repair: 'mend',
+  rewind: 'turn', borrow: 'turn', forward: 'turn', paradox: 'turn', haste: 'turn',
+  orbit: 'circle',
+  dash: 'go', rocket: 'go', leap: 'jump', lift: 'jump', light: 'jump',
+  blink: 'vanish', mist: 'vanish'
+};
+const SIGN_GATHER = [
+  [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],
+  [['claw', [.7, .6, .2], AWAY, [.12, .1, 0]], ['fist', [-.6, .6, .3], INW, [-.1, 0, .02]]]
+];
+const STEADY = new Set(['hold']);   // the last shape stays for as long as the spell does
+const isRapid = sp => sp.cat === 'pri' && sp.cd < .3;
+const noSign = sp => sp.cat === 'innate' && sp.kind === 'punch' || ['swing', 'parry'].includes(sp.kind);
+
+// one sign for every spell, worked out once. If two spells of a class would come out alike, the later one takes the next opening that is still free
+const SPELL_SIGN = new Map();
+function makeSigns() {
+  const used = {};
+  for (const id of SPELL_IDS) {
+    const sp = SPELLS[id];
+    if (noSign(sp)) continue;
+    const C = SIGN[sp.el] || SIGN.arcane, [a, b, z] = C.map(k => k[0]), name = GESTURE_FOR[sp.kind], seen = used[sp.el] = used[sp.el] || new Set();
+    let L = null;
+    for (let v = 0; v < SIGN_OPEN.length * 2; v++) {
+      const [f, n, p] = SIGN_OPEN[v % SIGN_OPEN.length], first = [v < SIGN_OPEN.length ? a : b, f, n, p], body = name ? GESTURE[name](a, b, z) : C.slice(1);
+      if (isRapid(sp)) L = [[v < SIGN_OPEN.length ? z : b, ...SIGN_OPEN[(v + 4) % SIGN_OPEN.length]]];
+      else if (sp.cat === 'pri') L = [first, C[2]];
+      else if (sp.cat === 'ult') L = [...SIGN_GATHER[v % 2], first, ...body, C[2]];
+      else L = [first, ...body];
+      const key = JSON.stringify(L);
+      if (!seen.has(key)) { seen.add(key); break; }
+    }
+    // main spells take turns between the hands. Aimed attacks and movement use one hand, everything else both
+    const both = sp.cat === 'ult' || sp.cat === 'def' || ['raise', 'press', 'spread', 'shape', 'mend', 'call', 'circle', 'burst'].includes(name);
+    SPELL_SIGN.set(sp.i, { L, both: both && sp.cat !== 'pri', steady: STEADY.has(name) || isRapid(sp) });
+  }
+}
+makeSigns();
+
+// where the sign is made (x out to the side, y up, z away from me) and where that arm comes from. Further away and lower covers less of the view
+const SIGN_AT = { x: .37, y: -.25, z: .88, sx: .46, sy: -.88, sz: .72 };
+const SIGN_TIME = { pri: .34, off: .8, def: .8, util: .55, ult: 1.6 };
+
+// called for every spell I cast. A quick main spell never cuts a bigger sign short
+function castSign(sp) {
+  if (!FPV.on || !FPV.hands) return;
+  const G = SPELL_SIGN.get(sp.i), S = FPV.sign, busy = S && T < S.t + S.d;
+  if (!G) return;
+  if (busy && S.id === sp.i && G.steady) { S.d = T - S.t + Math.max(.45, Math.min(2.5, sp.dur || 0)); return; }
+  if (busy && sp.cat === 'pri' && S.cat !== 'pri') return;
+  const play = SIGN_TIME[sp.cat] || .6;
+  FPV.sign = { id: sp.i, cat: sp.cat, t: T, play, d: G.steady ? Math.max(isRapid(sp) ? .45 : play, Math.min(2.5, sp.dur || 0)) : play, el: sp.el, L: G.L, big: sp.cat === 'pri' ? .7 : 1, swap: 0, ult: sp.cat === 'ult', both: G.both, lead: FPV.lead ? 1 : 0 };
+  if (!isRapid(sp)) FPV.lead = FPV.lead ? 0 : 1;
+}
+// where spells leave from when there is no staff: the hand that makes the sign
+function signPlace(out) {
+  const i = FPV.sign ? FPV.sign.lead : FPV.lead ? 1 : 0;
+  return FPV.m.root.localToWorld(out.set(SIGN_AT.x * clamp(camera.aspect / 1.6, .5, 1.15) * (i ? 1 : -1), SIGN_AT.y + .1, SIGN_AT.z));
+}
+
+// jointed hands in place of the simple ones, with the same skin or glove. Built along with my arms, and only for hand wards
+function sealMesh(col) {
+  const mat = new THREE.MeshBasicMaterial({ map: runeMap(), color: col || '#fff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const o = new THREE.Mesh(lkGeo('sealG', () => new THREE.PlaneGeometry(2, 2)), mat);
+  o.renderOrder = 13;
+  return o;
+}
+function signHands(m) {
+  if (!m.A.wards) return;
+  const out = [];
+  for (const o of m.A.wards) o.visible = false;
+  for (const i of [0, 1]) {
+    const H = m.arms[i].H, old = H.children.find(o => o.isMesh && !m.A.wards.includes(o));
+    if (!old) continue;
+    for (const o of H.children) if (o.isMesh) o.visible = false;
+    const h = makeHand(i ? -1 : 1, old.material), seal = sealMesh();
+    h.g.scale.setScalar(.19);
+    H.add(h.g);
+    seal.renderOrder = 22;
+    seal.visible = false;
+    m.root.add(seal);
+    out.push({ i, h, seal, q: new THREE.Quaternion() });
+  }
+  FPV.hands = out;
+  FPV.sign = null;
+}
+// what everybody else sees: a small ring of runes turning round each hand, brighter while it casts
+function makeWards(arms, col, mats) {
+  return arms.map(arm => {
+    const o = sealMesh(new THREE.Color(col).multiplyScalar(1.5));
+    mats.push(o.material);
+    o.position.set(0, -.13, .05);   // just clear of the sleeve
+    o.rotation.x = .3;   // upright while the arm hangs, so it can be seen from the front and behind
+    o.scale.setScalar(.2);
+    arm.H.add(o);
+    return o;
+  });
+}
+// hand wards only stand in for a staff. A class with something else in its hands keeps that, and makes no signs
+function dropWards(m) {
+  if (!m.A.wards) return;
+  for (const o of m.A.wards) o.visible = false;
+  m.A.wards = null;
+  m.A.bare = false;
+}
+function stepWards(wards, k) {
+  wards.forEach((o, i) => {
+    o.rotation.z = T * (i ? -1.6 : 1.6);
+    o.scale.setScalar(.2 + k * .12);
+    o.material.opacity = .75 + k * .25;
+  });
+}
+function dropSignHands() {
+  if (!FPV.hands) return;
+  for (const { h, seal } of FPV.hands) {
+    if (h.g.parent) h.g.parent.remove(h.g);
+    if (seal.parent) seal.parent.remove(seal);
+    seal.material.dispose();
+  }
+  FPV.hands = FPV.sign = null;
+}
+
+const _sf = v3(), _sn = v3(), _so = v3(), _sa = v3(), _sq = new THREE.Quaternion(), _sr = new THREE.Quaternion(), REST_F = v3(0, -1, .25), REST_N = v3(0, 0, 1);
+// lays the sign over the arms once they have been put where they would otherwise be
+function stepSign(m, wide, dt) {
+  if (!FPV.hands) return;
+  const S = FPV.sign, t = S ? T - S.t : 0, on = S && t < S.d;
+  if (S && !on) FPV.sign = null;
+  const v = on ? smooth(t, 0, .1) * (1 - smooth(t, S.d - .22, S.d)) : 0;
+  let pose = 'cup', wig = 0, k = 1 - Math.exp(-14 * dt), a = null, b = null, mix = 0;
+  if (on) {
+    const n = S.L.length, x = Math.min(n - .001, t / (S.play - .16) * n), i = Math.floor(x);
+    a = S.L[Math.max(0, i - 1)]; b = S.L[i]; mix = smooth(x - i, 0, .45);
+    pose = b[0]; k = 1 - Math.exp(-30 * dt);
+    wig = S.el === 'tickle' ? 1 : S.ult ? .12 : 0;
+    if (i !== S.swap) { S.swap = i; S.beat = T; }
+  }
+  for (const { i, h, q, seal } of FPV.hands) {
+    const arm = m.arms[i], s = i ? 1 : -1, mine = on && (S.both || S.lead === i);
+    if (mine) {
+      const mixed = (out, p, r) => out.set(lerp(p[0], r[0], mix) * s, lerp(p[1], r[1], mix), lerp(p[2], r[2], mix));
+      mixed(_so, a[3], b[3]).multiplyScalar(S.big);
+      const w = v * S.big, sx = lerp(.38, SIGN_AT.sx, w) * wide * s, sy = lerp(-.66, SIGN_AT.sy, w), sz = lerp(.1, SIGN_AT.sz, w);
+      const hx = lerp(.4 * wide * s, SIGN_AT.x * wide * s + _so.x, w), hy = lerp(-.52, SIGN_AT.y + _so.y * .8, w), hz = lerp(.6, SIGN_AT.z + _so.z * .5, w);
+      fpReach(arm, s, sx, sy, sz, hx, hy, hz);
+      mixed(_sf, a[1], b[1]); mixed(_sn, a[2], b[2]);
+      handTurn(_sq, _sf, _sn);
+      const turn = lerp(a[4] || 0, b[4] || 0, mix) * s;
+      if (turn) _sq.multiply(_sr.setFromAxisAngle(_sa.set(0, 0, 1), turn));
+    }
+    // the arm's own turning, so that the hand can be aimed on its own
+    _sr.copy(arm.A.quaternion).multiply(arm.E.quaternion);
+    if (!mine) _sq.copy(_sr).multiply(handTurn(new THREE.Quaternion(), REST_F, REST_N));
+    q.slerp(_sq, 1 - Math.exp(-(mine ? 26 : 12) * dt));
+    arm.H.position.y = -.385 - (mine ? .05 * v : 0);   // a little further out of the sleeve
+    arm.H.quaternion.copy(_sr).invert().multiply(q);
+    h.pose(mine ? pose : 'cup', mine ? wig : 0, k);
+    stepSeal(seal, arm, q, mine ? S : null, v);
+  }
+}
+// a small seal of light turns at the palm, and flares each time the hand changes shape
+function stepSeal(seal, arm, q, S, v) {
+  seal.visible = !!S && v > .02;
+  if (!seal.visible) return;
+  const beat = Math.max(0, 1 - (T - (S.beat || S.t)) * 5);
+  _so.set(0, arm.H.position.y, 0).applyQuaternion(arm.E.quaternion).add(arm.E.position).applyQuaternion(arm.A.quaternion).add(arm.A.position);
+  seal.position.copy(_so).add(_sa.set(0, -.07, .07).applyQuaternion(q));
+  seal.quaternion.copy(q).multiply(_sr.setFromAxisAngle(_sa.set(1, 0, 0), Math.PI / 2));
+  seal.rotateZ(T * (S.ult ? 5 : 3));
+  seal.scale.setScalar((S.ult ? .15 : .1) * S.big * (.7 + .3 * v + .35 * beat));
+  seal.material.color.set(EL[S.el].c).multiplyScalar(1.3 + beat * 2);
+  seal.material.opacity = v * (S.big < 1 ? .55 : .85);
+}
 // ============================================================ CONTROLS: remappable, with a mirrored left-handed layout
 const ACTIONS = { fwd: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump', dodge: 'Dodge', duck: 'Crouch', punch: 'Punch', pri: 'Spell slot 1 (hold)', rmb: 'Spell slot 2', q: 'Spell slot 3', e: 'Spell slot 4', f: 'Spell slot 5', r: 'Spell slot 6', view: 'First or third person', board: 'Scores' };
 // The left-handed layout mirrors the right-handed one across the keyboard: mouse in the left hand, right hand on I J K L
@@ -8897,7 +9188,9 @@ function drawLobby() {
 }
 
 // ---- wardrobe
-function drawWard() { const k = parseSkin(save.skin); $('wardOpts').innerHTML = ['fit', ...SKIN_KEYS.filter(q => q !== 'fit')].map(id => `<div class="opt"><b>${id === 'staff' ? (save.school === 'blade' ? 'Sword' : 'Staff') : SKIN[id].n}</b><div class="chips">${((save.school === 'blade' && SKIN[id].blade) || SKIN[id].o || SKIN[id].c).map((o, i) => SKIN[id].o ? `<button data-k="${id}" data-i="${i}" class="${k[id] === i ? 'on' : ''}">${o}</button>` : `<button data-k="${id}" data-i="${i}" class="sw ${k[id] === i ? 'on' : ''}" style="background:${o}" aria-label="${SKIN[id].n} ${i + 1}"></button>`).join('')}</div></div>`).join(''); }
+// some classes carry something of their own, so the choice only shows on the others
+const staffLabel = () => save.school === 'blade' ? 'Sword' : HELD[save.school] ? 'Staff (not used by the ' + SCHOOLS[save.school].name + ')' : 'Staff';
+function drawWard() { const k = parseSkin(save.skin); $('wardOpts').innerHTML = ['fit', ...SKIN_KEYS.filter(q => q !== 'fit')].map(id => `<div class="opt"><b>${id === 'staff' ? staffLabel() : SKIN[id].n}</b><div class="chips">${((save.school === 'blade' && SKIN[id].blade) || SKIN[id].o || SKIN[id].c).map((o, i) => SKIN[id].o ? `<button data-k="${id}" data-i="${i}" class="${(id === 'staff' && save.school === 'blade' && k.staff === WARDS ? 0 : k[id]) === i ? 'on' : ''}">${o}</button>` : `<button data-k="${id}" data-i="${i}" class="sw ${k[id] === i ? 'on' : ''}" style="background:${o}" aria-label="${SKIN[id].n} ${i + 1}"></button>`).join('')}</div></div>`).join(''); }
 $('wardOpts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const key = b.dataset.k, i = +b.dataset.i, was = parseSkin(save.skin); if (key === 'fit' && i !== was.fit) { if (!was.fit) save.robe = { hat: was.hat, face: was.face, back: was.back, met: was.met }; save.skin = skinWith(save.skin, Object.assign({ fit: i }, i ? LOOKS[i] : save.robe || {})); } else save.skin = skinWith(save.skin, { [key]: i }); persist(); sfx('ui'); const y = $('wardOpts').scrollTop; drawWard(); $('wardOpts').scrollTop = y; setPreview(true); });
 $('wRand').onclick = () => { save.skin = randSkin(); persist(); sfx('ui'); drawWard(); setPreview(true); };
 
@@ -9800,12 +10093,14 @@ function buildComposer() {
 }
 function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * dyn; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
 addEventListener('resize', resize);
-function setQuality(q) { if (q === Q) return; Q = q; REHEARSED.clear(); SPARE.clear(); readyModels.v = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
-const perf = { t: 0, n: 0, bad: 0, slow: 0 };
+function setQuality(q) { if (q === Q) return; Q = q; REHEARSED.clear(); UNSEEN.length = 0; SPARE.clear(); readyModels.v = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
+const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0 };
 // Changing resolution costs a hitch, so in a match it only ever goes down, in one well-judged step. It comes back up between fights
 function autoScale(dt) {
   if (save.q !== 'auto' || document.hidden) return; perf.t += dt; perf.n++; if (perf.t < 2) return;
+  const own = perf.cpu / perf.t; perf.cpu = 0;   // the share of the time spent in our own code. When that is most of it, fewer pixels would not help
   const f = perf.n / perf.t, menu = ['home', 'lobby', 'ward', 'shop', 'pick'].includes(screenNow) && !CUT.on, busy = !menu; perf.t = perf.n = 0;
+  if (f < 45 && own > .6) { perf.bad = perf.slow = 0; return; }
   if (f < 45) { perf.bad = 0; if (++perf.slow < 2 && f > 34) return; perf.slow = 0; if (dyn > .55) { dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92)); resize(); } else if (f < 28 && Q > 0 && !busy) setQuality(Q - 1); return; }
   perf.slow = 0; if (f > 57 && dyn < 1 && menu) { if (++perf.bad > 2) { perf.bad = 0; dyn = Math.min(1, dyn * 1.06); resize(); } }
 }
@@ -9836,7 +10131,7 @@ function tick(dt) {
   stepStage(dt);
 }
 let lastT = 0, netLast = performance.now();
-function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); step(dt); }
+function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); const t1 = performance.now(); step(dt); perf.cpu += (performance.now() - t1) / 1000; }
 function step(dt) { dt *= REPLAY.rate; tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFrame(dt); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
@@ -9852,26 +10147,79 @@ async function boot() {
   await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); warm(); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
-// builds the graphics-card code for everything in o, in the colour format the game really draws in
-function prime(o) { const t = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget1); try { renderer.compile(o, camera, o === scene ? null : scene); } finally { renderer.setRenderTarget(t); } keepShaders(); }
+// builds the graphics-card code for everything in o, in the colour format the game really draws in.
+// The driver only starts on it here, and works in the background. The wait comes at the first draw, so o is also put in a queue to be drawn
+// once, very small and out of sight, as soon as the driver is done. That sends over its shapes and textures too
+const UNSEEN = [];   // { o, t: when it was queued, done: what to do once it has been drawn }
+function prime(o, done) {
+  const t = renderer.getRenderTarget();
+  renderer.setRenderTarget(composer.renderTarget1);
+  try { renderer.compile(o, camera, o === scene ? null : scene); } finally { renderer.setRenderTarget(t); }
+  keepShaders();
+  if (o !== scene) UNSEEN.push({ o, t: performance.now(), done });
+}
+let peekRT = null;
+function peek(o) {
+  if (!peekRT) peekRT = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });
+  const hidden = [], was = [], home = o.parent, sh = renderer.shadowMap, auto = sh.autoUpdate, due = sh.needsUpdate, old = renderer.getRenderTarget();
+  if (home !== scene) scene.add(o);
+  for (const q of scene.children) if (q !== o && !q.isLight && q.visible) { hidden.push(q); q.visible = false; }
+  o.traverse(q => { was.push([q, q.visible, q.frustumCulled]); q.visible = true; q.frustumCulled = false; });
+  sh.autoUpdate = false; sh.needsUpdate = false;
+  renderer.setRenderTarget(peekRT);
+  try { renderer.render(scene, camera); } catch (x) { console.warn('peek', x); }
+  renderer.setRenderTarget(old);
+  sh.autoUpdate = auto; sh.needsUpdate = due;
+  for (const [q, v, f] of was) { q.visible = v; q.frustumCulled = f; }
+  for (const q of hidden) q.visible = true;
+  if (home !== scene) { scene.remove(o); if (home) home.add(o); }
+}
+// draws the next queued thing if the driver has finished with it. now: do not wait for the driver
+function peekNext(now) {
+  if (!UNSEEN.length) return false;
+  const q = UNSEEN[0];
+  if (!now && performance.now() - q.t < 3000 && !renderer.info.programs.every(p => p.isReady())) return false;
+  UNSEEN.shift();
+  peek(q.o);
+  if (q.done) q.done();
+  return true;
+}
 // During the match intro, every spell the players' classes could cast is set up once, out of sight, and taken away again.
 // Building a new effect for the graphics card can take a tenth of a second; better there than in the middle of a duel
-const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed']);
+const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem']);
 // All of the getting-ready happens behind the lobby and shop menus, a little at a time, so that neither the intro nor the fight ever waits for it.
 // Whatever is left when a match starts in a hurry is finished off at the very start of the countdown
 function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
 function warmUp() {
-  if (!me || document.hidden) return; const shop = MS.ph === 'shop', lobby = MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow) && !CUT.on, late = MS.ph === 'count' && MS.n !== warmUp.n; if (!shop && !lobby && !late) return; if (lobby && T < (warmUp.t || 0)) return;
-  const t0 = performance.now(), room = late ? 1500 : shop ? 14 : 5; do { if (!((lobby && readyStage()) || readyWizards() || readyWorkshop() || readyModels() || rehearse())) { warmUp.n = MS.n; break; } } while (performance.now() - t0 < room); if (late) warmUp.n = MS.n; if (lobby) warmUp.t = T + .12;
+  if (!me || document.hidden) return;
+  const shop = MS.ph === 'shop', lobby = MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow) && !CUT.on, late = MS.ph === 'count';
+  if (!shop && !lobby && !late) return;
+  if (lobby && T < (warmUp.t || 0)) return;
+  if (lobby) warmUp.t = T + .12;
+  // nothing holds up the countdown: a few milliseconds a frame, wizards first, since they are the first thing on screen
+  const t0 = performance.now(), room = shop ? 14 : 5;
+  do {
+    if (peekNext(late && phLeft < 3)) continue;
+    if (UNSEEN.length > 5) break;   // let the driver catch up
+    if (!(readyWizards() || readyLines() || (lobby && readyStage()) || readyWorkshop() || readyModels() || rehearse())) break;
+  } while (performance.now() - t0 < room);
+}
+// what a spell only shows later on: the ground bursting open, the blast at the end
+function afterShow(sp, p, t) {
+  const g = p.y, mid = v3(t.x, t.y + 1.3, t.z), c = { sp, e: { pos: p, team: 0 } };
+  if (sp.kind === 'fissure') { fissureFx(sp.el, v3(p.x, g, p.z), g, 1); fissureFx(sp.el, v3(p.x, g, p.z), g, 2); }
+  if (sp.kind === 'burst' && BURST_OUT[sp.el]) BURST_OUT[sp.el](c, t, sp.r, mid);
+  fxImpact(sp.el, mid, 1, true);
 }
 function rehearse() {
   if (!me) return false; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind))); if (!id) return false; REHEARSED.add(id);
   const sp = SPELLS[id], p = me.pos.clone(), o = v3(p.x, p.y + 1.4, p.z), t = v3(p.x, p.y, p.z - 5), dir = v3(0, 0, -1), e = { id: -1, team: me.team, school: sp.el, pos: p, vel: v3(), yaw: Math.PI, pitch: 0, hp: 100, maxHp: 100, st: {}, cd: {}, buf: [], g: true, dead: false, bot: true, local: false, build: { own: {}, pas: {}, slots: {} }, model: { root: { visible: false }, A: {}, tip: q => q.copy(o), cast() { }, hit() { } } }, lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields], was = lists.map(l => l.length), ns = shots.length, fx = Object.assign({}, FX), box = new THREE.Group();
-  DRY.on = true; try { KIND[sp.kind]({ e, sp, rk: 1, pw: 1, own: false }, o, dir, t, seeded(1)); } catch (x) { console.warn('rehearsal', id, x); }
-  for (const L of live.slice(was[1])) box.add(L.o); for (const s of shots.slice(ns)) { box.add(s.m); if (s.tr) box.add(s.tr.o); } try { prime(box); } catch (x) { console.warn('rehearsal', id, x); }
-  for (const L of live.slice(was[1])) L.o.traverse(m => { if (m.geometry && m.geometry.own) m.geometry.dispose(); if (m.material && m.material.own) m.material.dispose(); }); lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
+  DRY.on = true; try { KIND[sp.kind]({ e, sp, rk: 1, pw: 1, own: false }, o, dir, t, seeded(1)); afterShow(sp, p, t); } catch (x) { console.warn('rehearsal', id, x); }
+  for (const L of live.slice(was[1])) box.add(L.o); for (const s of shots.slice(ns)) { box.add(s.m); if (s.tr) box.add(s.tr.o); } prime(box, () => box.traverse(m => { if (m.geometry && m.geometry.own) m.geometry.dispose(); if (m.material && m.material.own) m.material.dispose(); }));
+  renderer.initTexture(decalTex(sp.el));
+  lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
 }
 function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); prime(scene); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder };
+window.__ley = { signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder };
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
 </script></body></html>

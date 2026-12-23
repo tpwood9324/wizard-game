@@ -23,19 +23,19 @@ const HAND_POSE = {
   fist: [[1.35, 1.4, 1.4, 1.4], 1, 0],
   point: [[0, 1.45, 1.5, 1.5], 1, 0]
 };
-function makeHand(side) {
-  const g = new THREE.Group(), inner = new THREE.Group(), glove = gloveM(), fingers = [];
+// glove: another material to wear, in which case there is no gold cuff
+function makeHand(side, wear) {
+  const g = new THREE.Group(), inner = new THREE.Group(), glove = wear || gloveM(), fingers = [];
   inner.scale.x = side;
   g.add(inner);
   const add = (geo, mat, parent, x = 0, y = 0, z = 0) => {
     const o = new THREE.Mesh(geo, mat);
     o.position.set(x, y, z);
-    o.castShadow = true;
     parent.add(o);
     return o;
   };
-  add(lkGeo('tkPalm', () => new RoundedBoxGeometry(.6, .22, .56, 3, .1)), glove, inner);
-  add(lkGeo('tkCuff', () => new THREE.TorusGeometry(.22, .065, 8, 24).scale(1.1, .72, 1)), cuffM(), inner, 0, 0, -.31);
+  add(lkGeo('tkPalm', () => new RoundedBoxGeometry(.6, .22, .56, 3, .1)), glove, inner).castShadow = true;
+  if (!wear) add(lkGeo('tkCuff', () => new THREE.TorusGeometry(.22, .065, 8, 24).scale(1.1, .72, 1)), cuffM(), inner, 0, 0, -.31);
   const near = lkGeo('tkF1', () => new THREE.CapsuleGeometry(.08, .17, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .12));
   const far = lkGeo('tkF2', () => new THREE.CapsuleGeometry(.075, .17, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .11));
   for (let i = 0; i < 4; i++) {
@@ -45,7 +45,7 @@ function makeHand(side) {
     b.position.z = .23;
     a.add(b);
     inner.add(a);
-    add(near, glove, a);
+    add(near, glove, a).castShadow = true;
     add(far, glove, b);
     fingers.push([a, b]);
   }
@@ -109,6 +109,7 @@ RINGS.tickle = { flow: [.035, '#ff3fc0', '#fff0a0', .03, 0], look: 'feather', n:
 
 // the Tickler's own hands are empty: no staff to get in the way of the big ones
 function noStaff(m) {
+  dropWards(m);
   m.staff.visible = false;
   m.A.bare = true;
 }

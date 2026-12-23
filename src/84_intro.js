@@ -8,7 +8,7 @@ const SHOTS = [['fly', 0, 3.1], ['low', 3.1, 5.6], ['sol', 5.6, 8.6], ['umbra', 
 const introSkip = () => { if (introT() >= 0 && isHost()) phLeft = INTRO.tail; };
 
 // finds level ground with a clear view for a row of n wizards, as near the team's own side as possible
-function lineSpot(team, n) {
+function findLine(team, n) {
   const S = W.spawns[team], c = v3(); for (const s of S) c.add(s); c.multiplyScalar(1 / S.length); const pts = [c, ...S, W.bases[team] || c]; let best = null, bs = -1e9; const gap = 1.35, D = 5.4;
   for (const p of pts) for (let ox = -6; ox <= 6; ox += 3) for (let oz = -6; oz <= 6; oz += 3) for (let k = 0; k < 8; k++) {
     const x = p.x + ox, z = p.z + oz, y = groundAt(x, z, p.y + 1.5, .2); if (y < -5) continue; const a = k * Math.PI / 4, fx = Math.sin(a), fz = Math.cos(a), rx = fz, rz = -fx; let ok = true, row = [];
@@ -18,6 +18,19 @@ function lineSpot(team, n) {
     if (s > bs) { bs = s; best = { p: v3(x, y, z), fx, fz, rx, rz, yaw: a, row }; }
   }
   return best;
+}
+// the search takes a while, so the answer is kept for as long as the arena stands, and worked out during the shop
+const LINE_SPOTS = new Map();
+function lineSpot(team, n) {
+  if (LINE_SPOTS.root !== W.root) { LINE_SPOTS.clear(); LINE_SPOTS.root = W.root; }
+  const k = team + ',' + n;
+  if (!LINE_SPOTS.has(k)) LINE_SPOTS.set(k, findLine(team, n));
+  return LINE_SPOTS.get(k);
+}
+function readyLines() {
+  if (MS.ph !== 'shop' || MS.rd > 0) return false;
+  for (const t of [0, 1]) { const n = [...ents.values()].filter(e => e.side === t).length; if (n && (LINE_SPOTS.root !== W.root || !LINE_SPOTS.has(t + ',' + n))) { lineSpot(t, n); return true; } }
+  return false;
 }
 function introSpots() {
   const key = MS.n + W.map + ents.size; if (INTRO.key === key) return; INTRO.key = key; INTRO.spots = new Map(); INTRO.line = [null, null];

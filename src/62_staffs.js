@@ -474,6 +474,6 @@ function makeHeld(LIST, n, X, staff, U, own) {
   Object.defineProperty(B, 'steel', { get: () => steel = steel || X.plain('#dfe7f0', { metalness: .9, roughness: .22, envMapIntensity: 1.4 }) });
   Object.defineProperty(B, 'iron', { get: () => iron = iron || X.plain('#4a4852', { metalness: .8, roughness: .42, envMapIntensity: 1.4 }) });
   Object.defineProperty(B, 'ice', { get: () => { if (!ice) own.push(ice = staffGem(X.C('glow'), U, uIce)); return ice; } });
-  const move = LIST[n](B);
+  const make = LIST[n] || (LIST === SWORDS ? LIST[0] : null), move = make && make(B);   // hand wards have nothing to build, and a Spellblade always has a sword
   return k => { uGem.value = 1.9 + Math.sin(T * 3) * .15 + k * 1.8; uIce.value = uGem.value * .36; if (move) move(T, k); };
 }
