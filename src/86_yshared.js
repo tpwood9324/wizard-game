@@ -292,7 +292,7 @@ function markText(u) {
 const newLabels = u => ({
   brush: ['Next colour: ' + (BRUSH_COLS[u.brush || 0]), PAINTS[BRUSH_COLS[u.brush || 0]]], hand: [handText(u), '#ffd86a'], arena: [luckText(), '#ffe27a'],
   stuffed: [`Stuffed ${Math.floor(helpings(u) + .05)} of ${FULL}`, '#ffd06a'], roll: ['Rolling', '#ffd06a'], venom: ['Venom \u00d7' + Math.max(1, Math.floor(venomOf(u))), '#c8f04a'], stitch: ['Stitched \u00d7' + Math.max(1, Math.floor(stitchesOf(u))), '#ff9fb4'],
-  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8']
+  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u)
 });
 
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks

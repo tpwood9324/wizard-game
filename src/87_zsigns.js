@@ -39,6 +39,10 @@ const SIGN = {
   rift: [['claw', [-.3, .5, .8], INW, [-.1, 0, .06]], ['claw', [.4, .5, .7], INW, [.1, .03, .08]], ['flat', AWAY, INW, [0, .02, .18]]],
   paint: [['fist', UPW, INW, [-.12, .02, .02]], ['fist', [.5, .6, .5], INW, [.12, .04, .06]], ['open', [0, .4, 1], DOWNW, [0, .02, .15]]],
   card: [['pinch', [-.4, .4, .8], DOWNW, [-.06, 0, 0]], ['pinch', [.2, .3, 1], DOWNW, [.04, .03, .08]], ['flat', [0, .1, 1], DOWNW, [0, .02, .18]]],
+  // fighters, for as long as they have hands to spare: a fist, a grip, a set of claws
+  fist: [['fist', UPW, INW, [0, 0, .02]], ['fist', AWAY, DOWNW, [0, .02, .06]], ['fist', AWAY, DOWNW, [0, .03, .18]]],
+  drake: [['fist', ACROSS, DOWNW, [.04, 0, .02]], ['claw', UPW, AWAY, [0, .05, .04]], ['open', AWAY, DOWNW, [0, .03, .16]]],
+  wolf: [['claw', UPW, BACK, [0, .02, .02]], ['claw', [-.4, .6, .6], AWAY, [-.05, .06, .04]], ['claw', AWAY, DOWNW, [.06, -.04, .16]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
 };
 // how a sign starts. The same gesture opens differently for different spells
