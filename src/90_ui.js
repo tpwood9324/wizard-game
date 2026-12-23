@@ -2,7 +2,7 @@
 const show = (id, on = true) => $(id).classList.toggle('hide', !on);
 const SCREENS = ['home', 'ward', 'lobby', 'shop'];
 let screenNow = '';
-function setScreen(s) { screenNow = s; for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = performance.now(); document.exitPointerLock(); } showPointer(); }
+function setScreen(s) { screenNow = s; if (s !== 'play') show('loose', false); for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = performance.now(); document.exitPointerLock(); } showPointer(); }
 const wardFrom = { s: 'home' };
 let wishTeam = -1, ownMap = false;   // ownMap: the host picked this arena by hand, so changing team size leaves it alone
 const plates = new Map(), nums = [];
@@ -164,17 +164,17 @@ $('bReady').onclick = () => { readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
 // ---- phase changes, on every machine
 function enterPhase() { if (MS && MS.ph !== 'lobby') show('book', false);
-  const key = MS.ph + MS.n; if (key === mySeen) return; const prev = mySeen; mySeen = key; const w = MS.last;
+  const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; endReplay(true); if (MS.ph === 'lobby' || (MS.ph === 'shop' && MS.rd === 0)) resetRecord();
   if (MS.ph === 'lobby') { readyFlag = false; clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('over', false); setScreen('lobby'); drawLobby(); setPreview(); }
   if (MS.ph === 'shop') { if (MS.rd === 0 && me && !isHost()) { me.build = newBuild(me.school); me.gold = 0; } readyFlag = false; setPreview(); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('pause', false); setScreen('shop'); drawShop(); $('cards').scrollTop = 0; }
   if (MS.ph === 'count') { letGo(); clearField(); setupModes(); setPreview(); barSig = ''; setScreen('play'); tryLock(); $('feed').textContent = ''; if (MS.rd === 1) { if (!isHost()) phLeft = INTRO.len + INTRO.tail; } else { ui.banner('Round ' + MS.rd, modeOf().how(goalN()), 2.800); sfx('horn', null, .8); } }
   if (MS.ph === 'fight') { if (isMode('ctf') && !FLAGS[0].g) setupModes(); if (screenNow !== 'play') { setScreen('play'); setPreview(); } ui.banner('Fight', '', 1.2); sfx('horn', null, 1, 1.5); }
   if (MS.ph === 'rend') { const mine = me && me.team === w; ui.banner(isMode('ffa') && mine ? 'You win the round' : sideName(w) + ' wins the round', mine ? 'Well fought.' : 'Regroup and spend your gold.', 5); sfx(mine ? 'kill' : 'die', null, 1); }
-  if (MS.ph === 'over') { const mine = me && me.team === w; clearField(); setScreen(''); $('ovT').textContent = mine ? 'Victory' : 'Defeat'; $('ovB').innerHTML = `<p style="margin:0 0 10px">${esc(sideName(w))} takes the match ${isMode('ffa') ? 'with ' + MS.win[w] + (MS.win[w] === 1 ? ' round' : ' rounds') + ' won' : MS.win[w] + ' to ' + MS.win[1 - w]}.</p><div style="overflow-x:auto">${drawBoard()}</div>`; $('oAgain').disabled = !isHost(); $('oAgain').textContent = isHost() ? 'Back to lobby' : 'Waiting for the host'; $('over').querySelector('.panel').style.width = 'min(760px,100%)'; show('over'); sfx('horn', null, 1, mine ? 1.5 : .75); }
+  if (MS.ph === 'over') { const mine = me && me.team === w; show('pause', false); show('board', false); sfx('horn', null, 1, mine ? 1.5 : .75); if (seen || screenNow !== 'play') { clearField(); setScreen(''); drawStats(); } else { REC.tail = T + 1.5; ui.banner(mine ? 'Victory' : 'Defeat', sideName(w) + (isMode('ffa') ? ' wins' : ' win') + ' the match', 1.5); } }
 }
 NET.onData = (id, d) => { if (isHost() || !d.r) return; const h = NET.peers.get(id); if (!h || !h.d.h) return; const j = JSON.stringify(d.r); if (j === NET.rj) return; NET.rj = j; const m = JSON.parse(j); if (!m || !Array.isArray(m.ps) || !m.cfg || !Object.hasOwn(MAPS, m.cfg.map) || !Object.hasOwn(MODES, m.cfg.mode)) return; if (!Array.isArray(m.sc)) m.sc = zeros(); if (!Array.isArray(m.win)) m.win = zeros(); for (const r of m.ps) { r[1] = String(r[1]).slice(0, 14); r[2] = r[2] ? 1 : 0; r[13] = clamp(Math.floor(+r[13]) || 0, 0, 7); if (!Object.hasOwn(SCHOOLS, r[3])) r[3] = 'fire'; r[4] = String(r[4]); for (const i of [6, 7, 8, 9, 14]) r[i] = +r[i] || 0; } MS = m; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase(); };
 function lostHost() { if (!MS || NET.mode === 'solo') return; leave('The host closed the match.'); }
-function leave(msg = '') { netStop(); NET.rj = ''; clearField(); for (const e of ents.values()) e.remove(); ents.clear(); me = null; MS = null; mySeen = ''; wishTeam = -1; readyFlag = false; for (const p of plates.values()) p.remove(); plates.clear(); show('over', false); show('pause', false); setScreen('home'); setPreview(); setT('netmsg', msg); }
+function leave(msg = '') { endReplay(true); resetRecord(); netStop(); NET.rj = ''; clearField(); for (const e of ents.values()) e.remove(); ents.clear(); me = null; MS = null; mySeen = ''; wishTeam = -1; readyFlag = false; for (const p of plates.values()) p.remove(); plates.clear(); show('over', false); show('pause', false); setScreen('home'); setPreview(); setT('netmsg', msg); }
 
 // ---- buttons
 const busy = b => { for (const id of ['bHost', 'bJoin', 'bSolo']) $(id).disabled = b; };
