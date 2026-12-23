@@ -15,7 +15,7 @@ const SONGS = {
     drums: { k: 'x.....x.x.....x.', s: '....x.......x...', h: '..x...x...x...xx', t: 'x..x..x.....x.x.' } }
 };
 for (const k in SONGS) SONGS[k].tune = SONGS[k].tune.map(l => l.split(' ').map(n => n === '.' ? null : +n));
-function musicStart() { const c = AU.ctx; if (!c || MU.gain) return; MU.gain = c.createGain(); MU.gain.gain.value = 0; MU.out = c.createGain(); MU.out.gain.value = save.mus; const lp = MU.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; MU.gain.connect(lp).connect(MU.out).connect(AU.master); const send = c.createGain(); send.gain.value = .55; MU.gain.connect(send); const r2 = c.createConvolver(); r2.buffer = AU.rev.buffer; send.connect(r2).connect(MU.out); setInterval(musicTick, 60); }
+function musicStart() { const c = AU.ctx; if (!c || MU.gain) return; MU.gain = c.createGain(); MU.gain.gain.value = 0; MU.out = c.createGain(); MU.out.gain.value = save.mus; const lp = MU.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; MU.gain.connect(lp).connect(MU.out).connect(AU.master); const send = c.createGain(); send.gain.value = .55; MU.gain.connect(send); const r2 = c.createConvolver(); r2.buffer = AU.hall; send.connect(r2).connect(MU.out); setInterval(musicTick, 60); }
 const songFor = () => screenNow === 'play' && MS && (MS.ph === 'fight' || MS.ph === 'count' || MS.ph === 'rend') ? songOf(W.map) : 'menu';
 // an arena without a song of its own borrows one, in another key and at another pace: song: [which, semitones up, speed]
 const songOf = id => { if (SONGS[id]) return id; const [k, up, sp] = MAPS[id].song || ['coliseum', 0, 1], S = SONGS[k]; SONGS[id] = Object.assign({}, S, { root: S.root + up, bpm: Math.round(S.bpm * sp) }); return id; };

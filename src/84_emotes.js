@@ -3,17 +3,6 @@ const EMOTES = [null,
   { n: 'Wave', d: 2.4, s: 'emo_hey' }, { n: 'Bow', d: 2.4, s: 'emo_bow' }, { n: 'Cheer', d: 2.8, s: 'emo_cheer' },
   { n: 'Laugh', d: 2.6, s: 'emo_laugh' }, { n: 'Dance', d: 60, s: 'emo_dance', every: 1.6 }, { n: 'Come at me', d: 2.4, s: 'emo_taunt' },
   { n: 'Flex', d: 2.8, s: 'emo_flex' }, { n: 'Facepalm', d: 2.6, s: 'emo_no' }, { n: 'Meditate', d: 60, s: 'emo_om', every: 4 }];
-Object.assign(SFX, {
-  emo_hey: [['o', .14, 'triangle', 520, 700, 0, .3], ['o', .2, 'triangle', 780, 640, 0, .3, .15]],
-  emo_bow: [['o', .3, 'triangle', 520, 390, 0, .25], ['o', .4, 'triangle', 390, 260, 0, .25, .28]],
-  emo_cheer: [['o', .16, 'sawtooth', 390, 520, 0, .1], ['o', .16, 'sawtooth', 520, 660, 0, .1, .16], ['o', .5, 'sawtooth', 780, 800, 0, .12, .32], ['n', .8, 'bandpass', 1400, 2400, .8, .2, .3]],
-  emo_laugh: [0, 1, 2, 3, 4, 5].map(i => ['o', .11, 'sawtooth', 330 - i * 14, 210 - i * 8, 0, .16, i * .17]),
-  emo_dance: [['o', .12, 'sine', 130, 50, 0, .7], ['o', .16, 'triangle', 523, 523, 0, .2, .2], ['n', .08, 'highpass', 5000, 5000, .6, .25, .4], ['o', .12, 'sine', 130, 50, 0, .7, .8], ['o', .16, 'triangle', 659, 659, 0, .2, 1], ['n', .08, 'highpass', 5000, 5000, .6, .25, 1.2]],
-  emo_taunt: [['o', .16, 'sawtooth', 210, 260, 0, .16], ['o', .3, 'sawtooth', 260, 150, 0, .18, .22]],
-  emo_flex: [['o', .5, 'sawtooth', 110, 165, 0, .16], ['o', .3, 'triangle', 990, 1480, 0, .14, .5]],
-  emo_no: [['n', .07, 'lowpass', 1800, 700, .6, .7, .22], ['o', .55, 'sawtooth', 240, 120, 0, .13, .4]],
-  emo_om: [['o', 2.4, 'sine', 130, 131, 0, .3], ['o', 2.4, 'sine', 196, 195, 0, .16]]
-});
 const canEmote = e => !e.dead && !has(e, 'laugh') && !has(e, 'grab') && !e.rig && e.g && !e.dash && !e.low && Math.hypot(e.vel.x, e.vel.z) < 1.5 && !has(e, 'float') && !has(e, 'freeze') && !has(e, 'stun');
 function emote(n) { if (!me || !EMOTES[n] || T < (me.emoT || 0) || INPUT.fire || !canEmote(me)) return; me.emoT = T + .5; bcast('emo', [me.id, n]); }
 SHAPE.emo = [0, 1];

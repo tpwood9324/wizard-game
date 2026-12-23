@@ -158,7 +158,9 @@ function groundZone(pos, r, el, dur) {
   const e = EL[el]; const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { nz: NZ, c: { value: new THREE.Color(e.c) }, c2: { value: new THREE.Color(e.c2) }, t: { value: 0 }, a: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 u;uniform vec3 c,c2;uniform float t,a;${RNOISE}void main(){float d=length(u);if(d>1.)discard;vec2 p=u*4.;float n=fbm(p+vec2(t*.35,-t*.25)+fbm(p*1.4-t*.3,999.)*1.6,999.);float vein=pow(max(0.,1.-abs(2.*n-1.)),6.);float rim=smoothstep(.9,.985,d)*(1.-smoothstep(.985,1.,d));vec3 k=c*(.12+vein*.9)*(1.-d*.45)+c2*rim*1.3+c*smoothstep(.72,1.,d)*.35;gl_FragColor=vec4(k*a,1.);}` }); m.own = true;
   const o = new THREE.Mesh(G.plane, m); o.position.copy(pos); o.position.y += .09; o.scale.setScalar(r); o.renderOrder = 10;
-  return addLive(o, dur, (k, dt) => { m.uniforms.t.value += dt; m.uniforms.a.value = Math.min(1, k * dur * 4) * Math.min(1, (1 - k) * dur * 2); });
+  const L = addLive(o, dur, (k, dt) => { m.uniforms.t.value += dt; m.uniforms.a.value = Math.min(1, k * dur * 4) * Math.min(1, (1 - k) * dur * 2); });
+  if (dur > 2) sfxLoop('bed_' + el, L, r);
+  return L;
 }
 
 // ---- decals
