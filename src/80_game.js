@@ -94,7 +94,7 @@ function castAt(e, sp, rk, dir, tgt) {
   const c = v3(e.pos.x, e.pos.y + 1.35 - duckBy(e) * .8, e.pos.z), rt = v3(-dir.z, 0, dir.x).normalize(); const o = c.clone().addScaledVector(rt, .32).addScaledVector(dir, .55); const f = ray(c, o, .05); if (f < 1) o.lerpVectors(c, o, Math.max(0, f - .1));
   // Low cover right in front of me: raise the hand over it, so that whoever I can see over the top I can also hit
   if (['bolt', 'beam', 'ray', 'orb', 'breath'].includes(sp.kind) && !(e.dk > .3)) { const far = o.distanceTo(tgt), pad = Math.min(.14, (sp.r || .1) * .35) + .02, k = far > 2 ? ray(o, tgt, pad) : 1, w = RH.c; if (k < 1 && k * far < 3.2 && w && w.y1 > e.pos.y + .5 && w.y1 < e.pos.y + 1.75) { const up = v3(o.x, Math.max(o.y, w.y1 + pad + .12), o.z); for (let i = 0; i < 3; i++) { if (ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) break; up.y += .12; } if (up.y < e.pos.y + 2.15 && ray(c, up, .05) >= 1 && ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) { o.copy(up); if (sp.kind !== 'bolt') dir = tgt.clone().sub(o).normalize(); } } }
-  const d = sp.kind === 'bolt' ? tgt.clone().sub(o).normalize() : dir.clone(); if (sp.kind === 'bolt' && sp.g) { const L = o.distanceTo(tgt), t = Math.min(1.600, L / sp.speed); d.multiplyScalar(sp.speed); d.y += .5 * sp.g * t; d.normalize(); }
+  const d = sp.kind === 'bolt' ? tgt.clone().sub(o).normalize() : dir.clone(); if (sp.kind === 'bolt' && sp.g) { const L = o.distanceTo(tgt), t = sp.zero ? sp.zero / sp.speed : Math.min(1.600, L / sp.speed); d.multiplyScalar(sp.speed); d.y += .5 * sp.g * t; d.normalize(); }
   let t = tgt.clone();
   if (['zone', 'meteor', 'burst', 'blackhole', 'warp', 'unmake', 'colossus', 'monster'].includes(sp.kind) || GROUNDED.has(sp.kind)) { const R = sp.kind === 'warp' || sp.kind === 'colossus' ? 9 : sp.id === 'healingbloom' ? 18 : 32, L = Math.hypot(t.x - e.pos.x, t.z - e.pos.z); if (L > R) { t.x = lerp(e.pos.x, t.x, R / L); t.z = lerp(e.pos.z, t.z, R / L); } let g = groundAt(t.x, t.z, t.y + 1.2, .2); if (g < -5) g = groundAt(t.x, t.z, 30, .2); if (g < -5) { t.copy(e.pos); g = e.pos.y; } t.y = g; }
   if (sp.kind === 'wall') { const fl = v3(dir.x, 0, dir.z).normalize(), D = clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), 3, 9); t.copy(e.pos).addScaledVector(fl, D); const g = groundAt(t.x, t.z, e.pos.y + 2.5, .2); t.y = g < -5 ? e.pos.y : g; }
@@ -126,8 +126,10 @@ const KIND = {
   bolt(c, o, dir, t, R) {
     const { sp, e } = c, n = sp.count || 1, prey = sp.lock ? latch(e, o, dir, sp.lock) : null;
     for (let i = 0; i < n; i++) {
-      const d = dir.clone(); if (sp.jit) { d.x += (R() - .5) * 2 * sp.jit; d.y += (R() - .5) * 2 * sp.jit; d.z += (R() - .5) * 2 * sp.jit; d.normalize(); } if (sp.fan) { const a = (i / (n - 1) - .5) * 1.7; d.applyAxisAngle(_c.set(0, 1, 0), a); d.y += .12 + R() * .25; d.normalize(); } else if (i || sp.id === 'landslide') { d.x += (R() - .5) * 2 * sp.spread; d.y += (R() - .5) * 2 * sp.spread; d.z += (R() - .5) * 2 * sp.spread; d.normalize(); }
-      addShot(c, o.clone(), d.multiplyScalar(sp.speed * (sp.id === 'landslide' ? .85 + R() * .3 : 1)), i); if (prey) { const s = shots[shots.length - 1]; s.prey = prey; s.life = 2.6; }
+      const d = dir.clone();
+      if (sp.fly) { const [x, y] = sp.fly[i], r = v3(-dir.z, 0, dir.x).normalize(), up = v3().crossVectors(r, dir); d.addScaledVector(r, x).addScaledVector(up, y).normalize(); }
+      if (sp.jit) { d.x += (R() - .5) * 2 * sp.jit; d.y += (R() - .5) * 2 * sp.jit; d.z += (R() - .5) * 2 * sp.jit; d.normalize(); } if (sp.fan) { const a = (i / (n - 1) - .5) * 1.7; d.applyAxisAngle(_c.set(0, 1, 0), a); d.y += .12 + R() * .25; d.normalize(); } else if (i && sp.spread) { d.x += (R() - .5) * 2 * sp.spread; d.y += (R() - .5) * 2 * sp.spread; d.z += (R() - .5) * 2 * sp.spread; d.normalize(); }
+      addShot(c, o.clone(), d.multiplyScalar(sp.speed), i); if (prey) { const s = shots[shots.length - 1]; s.prey = prey; s.life = 2.6; }
     }
     if (sp.el === 'tickle') throwHand(c);
     if (sp.echo && !c.again) { clockFace(o, .75, .45 * sp.echo + .2, 2, dir, 1.1); for (let k = 1; k <= sp.echo; k++) after(k * .42, () => { sfx('time_c', o, .8, 1 + k * .2); sfx('tock', o, .5, 1 + k * .15); fxMuzzle('time', o, dir, 1.6); shock(o, 1, TIMEC, .25, false); KIND.bolt(Object.assign({}, c, { again: 1 }), o, dir, t, R); }); }
