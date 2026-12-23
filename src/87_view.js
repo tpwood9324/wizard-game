@@ -58,7 +58,7 @@ function stepView(dt, on) {
   const up = sw || pa ? 0 : pri ? th * .25 : th;
   if (pu) { const v = punchK(q), f = Math.max(0, v); fpReach(m.arms[1], 1, lerp(.38, .3, f) * wide, -.5, .1 + f * .34, (.34 - f * .25) * wide, -.42 + f * .2, .52 + v * .5); } else fpReach(m.arms[1], 1, .38 * wide, -.66, .1, (.40 - up * .12) * wide + bx, -.52 + up * .26 + by + rise * .12, .6 + up * .16);
 
-  m.glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k * 5; if (m.spin) { m.spin[0].rotation.y = T * 2; m.spin[1].rotation.x = T * 2.6; }
+  m.glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k * 5; if (m.moveStaff && m.staff.visible) m.moveStaff(k);
   m.U.uTA.value = src.U.uTA.value; m.U.uTint.value.copy(src.U.uTint.value); m.U.uHit.value = src.U.uHit.value * .4;
   // hold the same size on screen whatever the field of view
   const z = Math.tan(camera.fov * Math.PI / 360) / Math.tan(36 * Math.PI / 180) * clamp(camera.aspect / 1.1, .6, 1), r = m.root;   // and smaller on an upright phone
