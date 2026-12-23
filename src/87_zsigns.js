@@ -30,6 +30,7 @@ const SIGN = {
   music: [['pinch', UPW, AWAY, [0, .1, .02]], ['pinch', [-.5, .3, .8], DOWNW, [-.08, -.06, .06]], ['open', [.2, .9, .3], INW, [.06, .08, .1]]],
   venom: [['cup', [0, .9, .4], AWAY, [0, .06, 0]], ['cup', [-.4, .5, .7], DOWNW, [-.04, .08, .02]], ['bless', [0, -.2, 1], DOWNW, [0, 0, .18]]],
   thread: [['pinch', [-.6, .2, .7], DOWNW, [-.08, -.02, .06]], ['pinch', [.2, .8, .4], INW, [.1, .06, .02]], ['fist', [-.2, .8, .3], BACK, [.06, 0, -.04]]],
+  hunt: [['pinch', AWAY, INW, [0, -.02, .12]], ['pinch', [0, .5, .8], INW, [.02, .02, -.04]], ['open', [0, .5, .8], AWAY, [.05, .03, -.02]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
 };
 // how a sign starts. The same gesture opens differently for different spells
@@ -79,7 +80,7 @@ const GESTURE_FOR = {
   rewind: 'turn', borrow: 'turn', forward: 'turn', paradox: 'turn', haste: 'turn',
   orbit: 'circle',
   dash: 'go', rocket: 'go', leap: 'jump', lift: 'jump', light: 'jump',
-  blink: 'vanish', mist: 'vanish'
+  blink: 'vanish', mist: 'vanish', birdform: 'vanish', camo: 'guard', vault: 'jump', arrowrain: 'fall', flock: 'call', moonshot: 'pull'
 };
 const SIGN_GATHER = [
   [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],

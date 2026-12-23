@@ -47,7 +47,7 @@ const curveTube = (pts, r0, r1, seg = 28, rs = 8) => { const c = new THREE.Catmu
 const punchK = q => q < .1 ? -q * 3 : q < .28 ? lerp(-.3, 1, Math.sin((q - .1) / .18 * Math.PI / 2)) : 1 - THREE.MathUtils.smoothstep(q, .42, 1);
 // school decides what is in the right hand: see CARRIED in 64_props.js
 function makeWizard(code, teamCol, school) {
-  const blade = school === 'blade';
+  const blade = school === 'blade', bow = school === 'hunt';
   const k = parseSkin(code), C = (key) => SKIN[key].c[k[key]];
   const U = { uSw: { value: v3() }, wt: WIND, uRim: { value: new THREE.Color(teamCol || '#ffffff').multiplyScalar(teamCol ? 1 : .3) }, uHit: { value: 0 }, uTint: { value: new THREE.Color('#fff') }, uTA: { value: 0 } };
   const glowC = new THREE.Color(C('glow')), mats = [];
@@ -108,8 +108,9 @@ function makeWizard(code, teamCol, school) {
   if (k.back <= 1) { const g = new THREE.PlaneGeometry(.74, 1.22, 12, 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), t = .5 - y / 1.22; const w = .62 + t * .55; p.setX(i, x * w); p.setZ(i, -.03 - .035 * Math.cos(x * 26) * t - (.37 * .37 - x * x) * .9 * (1 - t * .5) - .02); if (k.back === 1 && t > .82) p.setY(i, y + (.12 + .12 * Math.sin(x * 47) + .08 * Math.sin(x * 23)) * (t - .82) / .18); } g.computeVertexNormals(); const c = mesh(tile(g, 1, 1), M('cloth', C('c2'), Object.assign({ side: THREE.DoubleSide }, k.pat && k.back === 0 ? em : {}), { cape: 1 }), chest, 0, -.1, fit === 1 ? -.19 : fit ? -.15 : -.29); mesh(new THREE.TorusGeometry(.03, .01, 6, 14), gold, chest, -.2, .48, .17); mesh(new THREE.TorusGeometry(.03, .01, 6, 14), gold, chest, .2, .48, .17); }
   if (k.back === 2) { const b = new THREE.Group(); b.position.set(0, .16, fit ? -.25 : -.34); b.rotation.z = .25; chest.add(b); mesh(new RoundedBoxGeometry(.36, .46, .035, 2, .012), leather, b, 0, 0, -.05); mesh(new RoundedBoxGeometry(.36, .46, .035, 2, .012), leather, b, 0, 0, .05); mesh(new RoundedBoxGeometry(.33, .42, .08, 1, .008), plain('#e8dcc0'), b, .008, 0, 0); mesh(new THREE.TorusGeometry(.09, .012, 6, 24), gold, b, 0, 0, -.072); mesh(new THREE.OctahedronGeometry(.05), glow, b, 0, 0, -.075); for (const [x, y] of [[-.15, .2], [.15, .2], [-.15, -.2], [.15, -.2]]) mesh(new RoundedBoxGeometry(.06, .06, .12, 1, .01), gold, b, x, y, 0); }
   if (k.back === 3) { const m = new THREE.MeshBasicMaterial({ color: glowC.clone().multiplyScalar(1.1), transparent: true, opacity: .42, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }); mats.push(m); wings = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * .08, .32, fit ? -.17 : -.27); chest.add(g); for (let i = 0; i < 6; i++) { const L = .95 - i * .09, f = new THREE.PlaneGeometry(.12, L, 1, 6), p = f.attributes.position; for (let q = 0; q < p.count; q++) { const t = p.getY(q) / L + .5; p.setX(q, p.getX(q) * (1 - Math.pow(t, 3)) * (.5 + t)); p.setY(q, t * L); p.setZ(q, -t * t * .12); } const o = new THREE.Mesh(f, m); o.rotation.z = -s * (.55 + i * .3); g.add(o); } return g; }); }
-  // staff, held in the right hand (x < 0 because the wizard faces +z)
-  const staff = new THREE.Group(); arms[0].H.add(staff); staff.position.set(0, -.02, .03); const gem = new THREE.Group(); gem.position.y = TIP_Y; staff.add(gem);   // gem marks where spells leave from
+  // staff, held in the right hand (x < 0 because the wizard faces +z). A bow goes in the left, so that the right can draw it
+  const staff = new THREE.Group(); arms[bow ? 1 : 0].H.add(staff); staff.position.set(0, -.02, .03); const gem = new THREE.Group(); gem.position.y = TIP_Y; staff.add(gem);   // gem marks where spells leave from
+  if (bow) { gem.position.set(.02, REST_Y, .5); quiverOn(X); }
   const moveStaff = makeHeld(CARRIED[school] || STAFFS, k.staff, X, staff, U, mats);
   bake(root);
   // status and shield shells
@@ -156,7 +157,9 @@ function makeWizard(code, teamCol, school) {
       }
       if (A.castK === 'parry' && k1 > 0) { const v = Math.min(1, (1 - k1) * 9) * Math.min(1, k1 * 5); R0.A.rotation.x = lerp(R0.A.rotation.x, -1.250 - pitch * .5, v); R0.A.rotation.z = lerp(R0.A.rotation.z, .3, v); R0.E.rotation.x = lerp(R0.E.rotation.x, -.55, v); staff.rotation.x = lerp(staff.rotation.x, 1.750, v); staff.rotation.z = lerp(staff.rotation.z, -.95, v); L0.A.rotation.x = lerp(L0.A.rotation.x, -1.300, v); L0.A.rotation.z = lerp(L0.A.rotation.z, -.25, v); L0.E.rotation.x = lerp(L0.E.rotation.x, -.8, v); }
       if (A.castK === 'punch' && k1 > 0) { const v = punchK(1 - k1); R0.A.rotation.x = -.62 + v * .2; R0.E.rotation.x = -.85; staff.rotation.x = 1.5; chest.rotation.y = -v * .75; head.rotation.y = v * .6; chest.rotation.x += Math.max(0, v) * .12; L0.A.rotation.x = lerp(-.7, -1.500 - pitch * .8, Math.max(0, v)); L0.A.rotation.z = .1 - Math.max(0, v) * .2; L0.E.rotation.x = lerp(-1.700, -.05, Math.max(0, v)); }
+      if (bow) armsPlain(arms);
       if (st.emo || A.emo) { A.emo = !!st.emo; body.position.x = body.position.z = body.rotation.y = 0; head.rotation.z = chest.rotation.z = 0; arms.forEach(a => { a.E.rotation.z = 0; }); if (fit) legs.forEach(g => { g.userData.K.rotation.z = 0; }); if (st.emo) emotePose({ body, chest, head, legs, arms, staff, fit }, st.emo); }
+      if (bow) bowPose({ body, chest, head, arms, staff, A }, pitch, w, m, th, !!st.emo);
       if (A.wards) stepWards(A.wards, k1);
       if (moveStaff && staff.visible) moveStaff(k1); if (wings) wings.forEach((g, i) => { g.rotation.y = (i ? -1 : 1) * (.35 + .22 * Math.sin(T * 2.600) + A.air * .4 * Math.sin(T * 12)); });
       glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k1 * 7;

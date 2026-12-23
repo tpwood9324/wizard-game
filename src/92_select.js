@@ -215,7 +215,7 @@ function endCut() {
   for (const o of CUT.props.splice(0)) { o.m.dispose(); scene.remove(o.m.root); }
   for (const L of live) if (!CUT.before.has(L)) L.dead = true;
   if (PV.hands) PV.hands.act = [null, null];
-  CUT.before = null; if (PV.m) PV.m.root.position.copy(PV.pos); show('cut', false); $('pick').classList.remove('away');
+  CUT.before = null; if (PV.m) { PV.m.root.position.copy(PV.pos); PV.m.root.visible = true; PV.m.A.scene = null; } show('cut', false); $('pick').classList.remove('away');
 }
 // every frame. Returns what the wizard on stage should be doing, or null for just standing
 function stepCut(dt) {
