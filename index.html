@@ -731,8 +731,8 @@ Object.assign(SPELLS, {
   rivetgun: { name: 'Rivet Gun', el: 'craft', cat: 'pri', kind: 'bolt', cd: .36, mana: 4, dmg: 13.5, speed: 80, r: .22, jit: .012, look: 'rivet', d: 'Hold to drive out red-hot rivets, one steady thump at a time.' },
   slugshot: { name: 'Slug Shot', el: 'craft', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 40, speed: 95, r: .28, kb: 5, look: 'shell', price: 200, d: 'One heavy shell at a time. Fast, straight and hard.' },
   sawblade: { name: 'Bouncing Saw', el: 'craft', cat: 'pri', kind: 'bolt', cd: .75, mana: 7, dmg: 21, speed: 38, r: .4, bounce: 3, pierce: 1, look: 'gear', price: 200, d: 'A loose saw that skips off walls and floors three times.' },
-  turret: { name: 'Gun Turret', el: 'craft', cat: 'off', kind: 'turret', unit: 'turret', max: 2, cd: 9, mana: 26, dmg: 8, dur: 22, reach: 12, price: 0, d: 'Set a turret where you aim. It shoots the closest enemy it can see, but only inside its 12 metre ring. You can have two small turrets up.' },
-  burner: { name: 'Flame Turret', el: 'craft', cat: 'off', kind: 'turret', unit: 'burner', max: 2, cd: 10, mana: 26, dmg: 9, dur: 22, reach: 6.5, st: ['burn', 1.5, 5], price: 350, d: 'Reaches only 6.5 metres, and is miserable to stand near. Made for doorways and corners.' },
+  turret: { name: 'Gun Turret', el: 'craft', cat: 'off', kind: 'turret', unit: 'turret', max: 2, cd: 9, mana: 26, dmg: 8, dur: 22, reach: 12, price: 0, d: 'Set a turret where you aim. It shoots the closest enemy it can see, but only inside its 12 metre ring. You can have two up. Only one kind of small turret can be equipped at a time.' },
+  burner: { name: 'Flame Turret', el: 'craft', cat: 'off', kind: 'turret', unit: 'burner', max: 2, cd: 10, mana: 26, dmg: 9, dur: 22, reach: 6.5, st: ['burn', 1.5, 5], price: 350, d: 'Reaches only 6.5 metres, and is miserable to stand near. Made for doorways and corners. Only one kind of small turret can be equipped at a time.' },
   snaptrap: { name: 'Snap Trap', el: 'craft', cat: 'off', kind: 'mine', cd: 7, mana: 18, dmg: 34, r: 2.6, dur: 35, st: ['root', 1.8, 1], price: 300, d: 'Steel jaws, hard to spot. Whoever treads on them stays there a while. Three can be set.' },
   clusterbomb: { name: 'Cluster Bomb', el: 'craft', cat: 'off', kind: 'bolt', cd: 8, mana: 24, dmg: 40, speed: 26, r: .3, g: 14, splash: 3.2, split: 5, kb: 6, look: 'bomb', price: 300, d: 'Lob it. It bursts, and then the pieces burst.' },
   barricade: { name: 'Barricade', el: 'craft', cat: 'def', kind: 'wall', cd: 11, mana: 20, w: 5.5, h: 2.4, dur: 9, price: 0, d: 'Bolts a steel wall together in front of you. Good company for a turret.' },
@@ -740,7 +740,7 @@ Object.assign(SPELLS, {
   plating: { name: 'Riveted Plate', el: 'craft', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 70, dur: 6, price: 300, d: 'Strap on armour that soaks up damage.' },
   grapple: { name: 'Grapple', el: 'craft', cat: 'util', kind: 'grapple', cd: 7, mana: 14, range: 26, spd: 34, price: 300, d: 'Fire a hook at any wall or ledge and be pulled to it.' },
   bootjets: { name: 'Boot Jets', el: 'craft', cat: 'util', kind: 'rocket', cd: 9, mana: 16, up: 15, fwd: 8, float: 1.6, price: 300, d: 'Up and forward in one noisy leap, then a softer landing.' },
-  bastiongun: { name: 'Bastion Gun', el: 'craft', cat: 'ult', kind: 'turret', unit: 'bastion', max: 1, cd: 38, mana: 45, dmg: 30, dur: 24, reach: 16, kb: 7, price: 900, d: 'A twin cannon behind a steel plate. Slow to turn, tough to break, and it hits like you mean it, up to 16 metres.' },
+  bastiongun: { name: 'Bastion Gun', el: 'craft', cat: 'ult', kind: 'turret', unit: 'bastion', max: 1, cd: 38, mana: 45, dmg: 30, dur: 24, reach: 16, kb: 7, price: 900, d: 'A twin cannon behind a steel plate. Slow to turn, tough to break, and it hits like you mean it, up to 16 metres. Can be equipped alongside a small turret.' },
   warrig: { name: 'War Rig', el: 'craft', cat: 'ult', kind: 'rig', cd: 42, mana: 45, amt: 230, dur: 14, price: 900, d: 'Climb into a walking suit for up to 14 seconds. It soaks 230 damage and turns your first spell into an explosive cannon.' },
   rigcannon: { name: 'Rig Cannon', el: 'craft', cat: 'innate', kind: 'bolt', cd: .46, mana: 0, dmg: 25, speed: 52, r: .32, splash: 2.6, kb: 5, look: 'shell', price: 0, d: 'The War Rig\'s cannon.' }
 });
@@ -3470,7 +3470,14 @@ const priceOf = (e, id) => { const r = e.build.own[id]; return r ? (r < 3 ? RANK
 const canLearn = (e, id) => SPELLS[id].cat !== 'innate' && (SPELLS[id].any || SPELLS[id].el === e.school);
 function freeSlot(e, id) { const S = e.build.slots, K = Object.keys(SLOTS), c = SPELLS[id].cat; return K.find(k => !S[k] && SLOTS[k].home.includes(c)) || (e.bot ? K.find(k => SLOTS[k].home.includes(c)) : K.find(k => !S[k])); }
 // puts a spell in a slot. If it was already in another, the two trade places
-function equip(e, id, slot) { const S = e.build.slots; slot = slot || freeSlot(e, id); if (!slot) return; const from = Object.keys(SLOTS).find(k => S[k] === id); if (from && from !== slot) S[from] = S[slot] || null; S[slot] = id; e.cd = {}; }
+const isSmallTurret = id => !!id && SPELLS[id].kind === 'turret' && SPELLS[id].cat !== 'ult';
+// only one small turret can be on a key at a time, with or without the Bastion Gun: equipping one takes the other off. It is still owned, and can be put back in the shop
+function dropOtherTurrets(e, id) {
+  if (!isSmallTurret(id)) return;
+  const S = e.build.slots;
+  for (const k of Object.keys(SLOTS)) if (S[k] !== id && isSmallTurret(S[k])) S[k] = null;
+}
+function equip(e, id, slot) { dropOtherTurrets(e, id); const S = e.build.slots; slot = slot || freeSlot(e, id); if (!slot) return; const from = Object.keys(SLOTS).find(k => S[k] === id); if (from && from !== slot) S[from] = S[slot] || null; S[slot] = id; e.cd = {}; }
 function buySpell(e, id) { const p = priceOf(e, id), r = e.build.own[id] || 0; if (r >= 3 || !canLearn(e, id) || e.gold < p) return false; e.gold -= p; e.build.own[id] = r + 1; if (!r) equip(e, id); return true; }
 function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; e.gold -= p; e.build.pas[id] = n + 1; return true; }
 function botShop(e) { for (let k = 0; k < 8; k++) { const o = []; for (const id of SPELL_IDS) if (canLearn(e, id) && (SPELLS[id].price || e.build.own[id]) && priceOf(e, id) && priceOf(e, id) <= e.gold) o.push([id, e.build.own[id] ? 1 : SPELLS[id].cat === 'ult' ? 9 : ['lift', 'pad'].includes(SPELLS[id].kind) ? 0 : ['dome', 'hide'].includes(SPELLS[id].kind) || SPELLS[id].cat === 'pri' ? .6 : 3]); for (const id in PASSIVES) if ((e.build.pas[id] || 0) < PASSIVES[id].max && PASSIVES[id].price + 50 * (e.build.pas[id] || 0) <= e.gold) o.push(['*' + id, 1]); if (!o.length) return; if (MS.rd > 0 && e.gold < 900 && !e.build.slots.r && Math.random() < .3) return; let s = o.reduce((a, q) => a + q[1], 0) * Math.random(); const c = o.find(q => (s -= q[1]) <= 0) || o[0]; if (c[0][0] === '*') buyPassive(e, c[0].slice(1)); else buySpell(e, c[0]); } }
@@ -5562,7 +5569,7 @@ function drawShop() {
   $('cards').innerHTML = h; $('cards').scrollTop = y;
   drawLoadout();
 }
-$('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !me) return; let ok = true; if (b.dataset.buy) { const id = b.dataset.buy, had = me.build.own[id]; ok = buySpell(me, id); if (ok && !had) { const k = Object.keys(me.build.slots).find(q => me.build.slots[q] === id); say(k ? `${SPELLS[id].name} is on ${slotKey(k)}.` : `${SPELLS[id].name} learned. Drag it onto a key to use it.`); } } else if (b.dataset.pas) ok = buyPassive(me, b.dataset.pas); else return; sfx(ok ? 'buy' : 'no'); drawShop(); });
+$('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !me) return; let ok = true; if (b.dataset.buy) { const id = b.dataset.buy, had = me.build.own[id]; ok = buySpell(me, id); if (ok && !had) { const k = Object.keys(me.build.slots).find(q => me.build.slots[q] === id); say(k ? `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id) : `${SPELLS[id].name} learned. Drag it onto a key to use it.`); } } else if (b.dataset.pas) ok = buyPassive(me, b.dataset.pas); else return; sfx(ok ? 'buy' : 'no'); drawShop(); });
 $('bReady').onclick = () => { readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
 // ---- phase changes, on every machine
@@ -5624,10 +5631,11 @@ function markSlots() {
   const m = $('ldMsg'); if (!m) return;
   m.textContent = id ? (DRAG.on ? 'Drop ' : 'Now pick a slot for ') + SPELLS[id].name + (DRAG.on ? ' on any key.' : '.') : T < DRAG.t ? DRAG.msg : TOUCH.on ? 'Drag a spell’s picture onto a slot, or tap one and then the other.' : 'Drag any spell you own onto any key.';
 }
+const turretNote = id => isSmallTurret(id) ? ' You can only equip one small turret at a time.' : '';
 function say(msg) { DRAG.msg = msg; DRAG.t = T + 5; markSlots(); }
 function dropSpell(k) {
   const id = DRAG.id, from = DRAG.from; letGo(); if (!id || !k || k === from) return;
-  equip(me, id, k); sfx('buy'); DRAG.msg = `${SPELLS[id].name} is on ${slotKey(k)}.`; DRAG.t = T + 5; drawShop();
+  equip(me, id, k); sfx('buy'); DRAG.msg = `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id); DRAG.t = T + 5; drawShop();
 }
 function letGo() { DRAG.id = DRAG.from = null; DRAG.on = false; DRAG.hold = null; if (DRAG.ghost) DRAG.ghost.remove(); DRAG.ghost = null; for (const el of document.querySelectorAll('.slot.over')) el.classList.remove('over'); markSlots(); }
 function pick1(id, from) { if (DRAG.id === id) { letGo(); return; } DRAG.id = id; DRAG.from = from; sfx('ui'); markSlots(); }

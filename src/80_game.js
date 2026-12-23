@@ -492,7 +492,14 @@ const priceOf = (e, id) => { const r = e.build.own[id]; return r ? (r < 3 ? RANK
 const canLearn = (e, id) => SPELLS[id].cat !== 'innate' && (SPELLS[id].any || SPELLS[id].el === e.school);
 function freeSlot(e, id) { const S = e.build.slots, K = Object.keys(SLOTS), c = SPELLS[id].cat; return K.find(k => !S[k] && SLOTS[k].home.includes(c)) || (e.bot ? K.find(k => SLOTS[k].home.includes(c)) : K.find(k => !S[k])); }
 // puts a spell in a slot. If it was already in another, the two trade places
-function equip(e, id, slot) { const S = e.build.slots; slot = slot || freeSlot(e, id); if (!slot) return; const from = Object.keys(SLOTS).find(k => S[k] === id); if (from && from !== slot) S[from] = S[slot] || null; S[slot] = id; e.cd = {}; }
+const isSmallTurret = id => !!id && SPELLS[id].kind === 'turret' && SPELLS[id].cat !== 'ult';
+// only one small turret can be on a key at a time, with or without the Bastion Gun: equipping one takes the other off. It is still owned, and can be put back in the shop
+function dropOtherTurrets(e, id) {
+  if (!isSmallTurret(id)) return;
+  const S = e.build.slots;
+  for (const k of Object.keys(SLOTS)) if (S[k] !== id && isSmallTurret(S[k])) S[k] = null;
+}
+function equip(e, id, slot) { dropOtherTurrets(e, id); const S = e.build.slots; slot = slot || freeSlot(e, id); if (!slot) return; const from = Object.keys(SLOTS).find(k => S[k] === id); if (from && from !== slot) S[from] = S[slot] || null; S[slot] = id; e.cd = {}; }
 function buySpell(e, id) { const p = priceOf(e, id), r = e.build.own[id] || 0; if (r >= 3 || !canLearn(e, id) || e.gold < p) return false; e.gold -= p; e.build.own[id] = r + 1; if (!r) equip(e, id); return true; }
 function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; e.gold -= p; e.build.pas[id] = n + 1; return true; }
 function botShop(e) { for (let k = 0; k < 8; k++) { const o = []; for (const id of SPELL_IDS) if (canLearn(e, id) && (SPELLS[id].price || e.build.own[id]) && priceOf(e, id) && priceOf(e, id) <= e.gold) o.push([id, e.build.own[id] ? 1 : SPELLS[id].cat === 'ult' ? 9 : ['lift', 'pad'].includes(SPELLS[id].kind) ? 0 : ['dome', 'hide'].includes(SPELLS[id].kind) || SPELLS[id].cat === 'pri' ? .6 : 3]); for (const id in PASSIVES) if ((e.build.pas[id] || 0) < PASSIVES[id].max && PASSIVES[id].price + 50 * (e.build.pas[id] || 0) <= e.gold) o.push(['*' + id, 1]); if (!o.length) return; if (MS.rd > 0 && e.gold < 900 && !e.build.slots.r && Math.random() < .3) return; let s = o.reduce((a, q) => a + q[1], 0) * Math.random(); const c = o.find(q => (s -= q[1]) <= 0) || o[0]; if (c[0][0] === '*') buyPassive(e, c[0].slice(1)); else buySpell(e, c[0]); } }
