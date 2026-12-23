@@ -341,7 +341,9 @@ function stepMove(e, mx, mz, jump, dt) {
     if (e.pos.y <= g + .001 && e.vel.y <= 0 || (e.g && !e.dash && e.vel.y <= 0 && e.pos.y - g < .5 && g > -5)) { const d = g - e.pos.y; e.sy = clamp((e.sy || 0) - d, -.6, .6); if (!e.g) { e.sy = 0; if (vy < -7) { e.model.A.land = clamp(-vy / 16, 0, 1); sfx('land', e.pos, clamp(-vy / 14, .3, 1)); if (vy < -11) burst(e.pos, 8, { spd: [1, 3], flat: .1, life: [.4, .8], s0: .3, s1: .9, tile: 2, c: [.4, .34, .28], a: .35, add: 0, drag: 3 }); } if (e.leap && T - e.leapT > .2) { boomAt(e, e.leap); e.leap = null; } } e.pos.y = g; e.vel.y = 0; e.g = true; e.gT = T; e.jumps = 0; } else if (e.pos.y > g + .05) e.g = false;
   }
 }
-function dodge(e, mx, mz) { if (e.dead || e.dodgeT > T || has(e, 'float') || has(e, 'freeze') || has(e, 'stun') || has(e, 'root') || MS.ph !== 'fight') return; e.dodgeT = T + DODGE_CD; let L = Math.hypot(mx, mz); if (!L) { mx = Math.sin(e.yaw); mz = Math.cos(e.yaw); L = 1; } e.dash = { u: T + .17, v: v3(mx / L * 21, 1, mz / L * 21) }; bcast('dodge', [e.id]); }
+// dodgeT is when every dash is back. One comes back every DODGE_CD seconds, and most wizards hold just one
+const dashMax = e => SCHOOLS[e.school].dashes || 1, dashLeft = e => dashMax(e) - Math.max(0, Math.ceil((e.dodgeT - T) / DODGE_CD - 1e-6));
+function dodge(e, mx, mz) { if (e.dead || e.dash || dashLeft(e) < 1 || has(e, 'float') || has(e, 'freeze') || has(e, 'stun') || has(e, 'root') || MS.ph !== 'fight') return; e.dodgeT = Math.max(T, e.dodgeT) + DODGE_CD; let L = Math.hypot(mx, mz); if (!L) { mx = Math.sin(e.yaw); mz = Math.cos(e.yaw); L = 1; } e.dash = { u: T + .17, v: v3(mx / L * 21, 1, mz / L * 21) }; bcast('dodge', [e.id]); }
 EV.dodge = d => { const e = ents.get(d[0]); if (!e) return; e.dashFx = { u: T + .2, el: 'arcane', team: 1 }; sfx('dodge', e.pos, .8); };
 
 // ============================================================ PER-FRAME UPDATE of every unit
@@ -462,6 +464,7 @@ function botStep(e, dt) {
     const wy = A.vis || !(mx || mz) ? Math.atan2(d.x, d.z) : Math.atan2(mx, mz); const dy = angDiff(e.yaw, wy); e.yaw += dy * Math.min(1, dt * D.turn); e.pitch = damp(e.pitch, A.vis ? Math.asin(clamp(d.y, -1, 1)) : 0, D.turn, dt);
     if (A.vis && A.see > D.react && Math.abs(dy) < .35) { const fd = v3(Math.sin(e.yaw) * Math.cos(e.pitch), Math.sin(e.pitch), Math.cos(e.yaw) * Math.cos(e.pitch)), tg = E.clone().addScaledVector(fd, dist); if (!ps.range || dist < ps.range + 1.2) { if (Math.random() < D.fire * dt * 14) tryCast(e, 'pri', fd, tg); } if (dist < 2.4 && Math.random() < dt * 1.6 * D.fire) tryCast(e, 'punch', fd, tg); botSpells(e, t, dist, fd, aim, D, A); }
     if (has(e, 'burn') && !has(e, 'root') && Math.random() < dt * .5 * D.fire) dodge(e, mx, mz);
+    if (e.school === 'blade' && A.vis && !A.fetch && dist > 4.2 && dist < 15 && dashLeft(e) > (dist > 9 ? 1 : 0) && Math.random() < dt * 5 * D.fire) { const x = (t.pos.x - e.pos.x) / dist, z = (t.pos.z - e.pos.z) / dist; if ([2, 4].every(k => groundAt(e.pos.x + x * k, e.pos.z + z * k, e.pos.y + 1) > e.pos.y - W.drop)) dodge(e, x, z); }   // sword wizards spend their dashes closing the gap
   } else if (mx || mz) e.yaw += angDiff(e.yaw, Math.atan2(mx, mz)) * Math.min(1, dt * 7);
   if (W.shaft && !e.g) { const S = W.shaft, d = Math.hypot(e.pos.x, e.pos.z); if (d < S.ri + .7) { const ox = d > .2 ? e.pos.x / d : Math.sin(e.id), oz = d > .2 ? e.pos.z / d : Math.cos(e.id); if (e.pos.y > S.y + .3) { mx = ox; mz = oz; } else if (e.vel.y > 1) { const k = Math.min(1, d); mx = -ox * k; mz = -oz * k; } } }   // up the middle, then out onto the ring
   stepMove(e, mx, mz, jump, dt);

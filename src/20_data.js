@@ -30,7 +30,7 @@ const SCHOOLS = {
   water: { name: 'Tidecaller', blurb: 'Rolling waves that carry enemies off ledges, and tentacles that guard whatever ground you choose.', start: ['tidebolt', 'tidalwave', 'krakenguard'] },
   void: { name: 'Voidbound', blurb: 'Borrows the power of the Watcher Below. Blinds enemies, corrupts the stone and tears the arena into a new shape.', start: ['blackbolt', 'blindingdark', 'veil'] },
   holy: { name: 'Lightbringer', blurb: 'Shields and heals the whole team, calls judgement from the sky, and raises a tower of light that burns anyone who comes near it.', start: ['sunspear', 'judgement', 'aegis'] },
-  blade: { name: 'Spellblade', blurb: 'A sword in a room full of staffs. Cuts up close, throws slashes at range, parries spells back at whoever cast them, and jumps three times. Tougher and faster than the rest.', start: ['bladecombo', 'moonslash', 'parry'], hp: 25, spd: 1.08, jumps: 1 },
+  blade: { name: 'Spellblade', blurb: 'A sword in a room full of staffs. Cuts up close, throws slashes at range, parries spells back at whoever cast them, and holds three dashes instead of one. Tougher and faster than the rest.', start: ['bladecombo', 'moonslash', 'parry'], hp: 25, spd: 1.08, dashes: 3 },
   time: { name: 'Chronomancer', blurb: 'Stops spells in mid-air, steps back three seconds when it goes wrong, and calls a second self to fight alongside.', start: ['secondhand', 'hourglass', 'frozenhour'] }
 };
 
@@ -81,9 +81,9 @@ const SPELLS = {
   stag: { name: 'Stag Rush', el: 'nature', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 28, spd: 29, time: .38, kb: 10, price: 300, d: 'Charge forward and scatter whoever is in the way.' },
   treant: { name: 'Wake the Grove', el: 'nature', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 40, unit: 'treant', n: 1, dur: 24, price: 900, d: 'An ancient treant wades into the fight on your side.' },
   // ---- gravity
-  graviton: { name: 'Graviton', el: 'gravity', cat: 'pri', kind: 'bolt', cd: .62, mana: 6, dmg: 22, speed: 46, r: .34, splash: 2.5, kb: -6, d: 'A dense orb that yanks enemies toward where it lands.' },
-  stasis: { name: 'Stasis', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 26, dmg: 24, r: 3.8, delay: .5, st: ['float', 1.7, 1], price: 0, d: 'Lifts everyone in the area off the ground. They can still fight, but they cannot move until it lets go. A teleport breaks free.' },
-  crush: { name: 'Crushing Weight', el: 'gravity', cat: 'off', kind: 'zone', cd: 11, mana: 26, dmg: 19, r: 4.8, dur: 6, delay: .4, st: ['heavy', .8, .5], price: 350, d: 'Gravity triples here. Enemies are slowed and cannot jump.' },
+  graviton: { name: 'Graviton', el: 'gravity', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 24, speed: 50, r: .34, splash: 2.8, kb: -6, d: 'A dense orb that yanks enemies toward where it lands.' },
+  stasis: { name: 'Stasis', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 26, dmg: 30, r: 4.1, delay: .4, st: ['float', 2, 1], price: 0, d: 'Lifts everyone in the area off the ground. They can still fight, but they cannot move until it lets go. A teleport breaks free.' },
+  crush: { name: 'Crushing Weight', el: 'gravity', cat: 'off', kind: 'zone', cd: 11, mana: 26, dmg: 22, r: 4.8, dur: 6, delay: .4, st: ['heavy', .8, .5], price: 350, d: 'Gravity triples here. Enemies are slowed and cannot jump.' },
   repulse: { name: 'Repulse', el: 'gravity', cat: 'def', kind: 'repulse', cd: 11, mana: 22, dmg: 14, r: 7, kb: 17, price: 0, d: 'Hurls enemies away and sends their projectiles back at them.' },
   orbit: { name: 'Orbit Shell', el: 'gravity', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 72, dur: 6, price: 300, d: 'A shell of circling mass that soaks up damage.' },
   weightless: { name: 'Weightless', el: 'gravity', cat: 'util', kind: 'light', cd: 12, mana: 16, dur: 5, val: 1.2, price: 300, d: 'You barely fall. Huge jumps, a third jump and extra speed.' },
