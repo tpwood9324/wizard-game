@@ -200,14 +200,5 @@ KIND.pot = (c, o, dir, t) => {
     return false;
   } });
 };
-// ---- a wooden spoon as tall as they are
-HELD.food = m => holdInstead(m, (g, add, glow) => {
-  const wood = dough('spoonW', '#a9713c');
-  add(shapeOf('spoonS', () => curveTube([[0, -.95, 0], [.01, -.3, .01], [-.01, .3, 0], [0, .72, 0]], .028, .034, 22, 9)), wood);
-  add(shapeOf('spoonB', () => new THREE.SphereGeometry(.17, 22, 14).scale(1, 1.35, .42)), wood, 0, .9, 0);
-  add(shapeOf('spoonI', () => new THREE.SphereGeometry(.135, 20, 12).scale(1, 1.32, .3)), dough('spoonD', '#5f3516'), 0, .9, .042);
-  add(shapeOf('spoonG', () => new THREE.SphereGeometry(.055, 14, 10).scale(1, 1.2, .8)), glow, 0, .88, .075);
-  add(shapeOf('spoonR', () => new THREE.TorusGeometry(.036, .012, 6, 18).rotateX(Math.PI / 2)), silver(), 0, .66, 0);
-});
 RINGS.food = { flow: [.06, '#a83210', '#ffc36a', .04, 1], look: 'snack', n: 6, s: 1 };
 LOOK.snack = () => { const i = LOOK.snackN = ((LOOK.snackN || 0) + 1) % 3, g = [burger, doughnut, cake][i](); g.scale.setScalar(.17); return inGroup([0, 2, 0], g); };

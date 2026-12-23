@@ -461,19 +461,22 @@ const STAFFS = [
   },
 ];
 
-// builds number n from a list (STAFFS or SWORDS) into the hand and hands back the function that moves it. X is the wizard's own set of materials
+// builds number n from a list (STAFFS, SWORDS or one from 64_props.js) into the hand and hands back the function that moves it. X is the wizard's own set of materials
 function makeHeld(LIST, n, X, staff, U, own) {
   const uGem = { value: 1.9 }, gem = staffGem(X.C('glow'), U, uGem); own.push(gem);
   const B = {
     staff, gem, plain: X.plain, gold: X.gold, leather: X.leather, glow: X.glow,
     wood: c => X.M('wood', c), metal: c => X.M('metal', c, { envMapIntensity: 1.5 }),
     add: (g, m, x = 0, y = 0, z = 0, p) => X.mesh(g, m, p || staff, x, y, z),
-    joint: (p, x = 0, y = 0, z = 0) => { const o = new THREE.Group(); o.position.set(x, y, z); p.add(o); return o; }
+    joint: (p, x = 0, y = 0, z = 0) => { const o = new THREE.Group(); o.position.set(x, y, z); o.userData.moves = true; p.add(o); return o; }
   };
   let steel, iron, ice; const uIce = { value: .7 };   // made only for the pieces that use them. ice is the gem at a lower glow, for anything large
   Object.defineProperty(B, 'steel', { get: () => steel = steel || X.plain('#dfe7f0', { metalness: .9, roughness: .22, envMapIntensity: 1.4 }) });
   Object.defineProperty(B, 'iron', { get: () => iron = iron || X.plain('#4a4852', { metalness: .8, roughness: .42, envMapIntensity: 1.4 }) });
   Object.defineProperty(B, 'ice', { get: () => { if (!ice) own.push(ice = staffGem(X.C('glow'), U, uIce)); return ice; } });
-  const make = LIST[n] || (LIST === SWORDS ? LIST[0] : null), move = make && make(B);   // hand wards have nothing to build, and a Spellblade always has a sword
+  const make = LIST === STAFFS && n === WARDS ? null : LIST[n % LIST.length], move = make && make(B);   // hand wards have nothing to build
+  // a plain group is only there to place things: lift its pieces out, so everything that moves together is drawn together
+  const L = []; staff.traverse(o => { if (o.isMesh) L.push(o); });
+  for (const m of L) while (m.parent !== staff && !m.parent.userData.moves) { const g = m.parent; g.updateMatrix(); m.updateMatrix(); m.matrix.premultiply(g.matrix); m.matrix.decompose(m.position, m.quaternion, m.scale); g.parent.add(m); }
   return k => { uGem.value = 1.9 + Math.sin(T * 3) * .15 + k * 1.8; uIce.value = uGem.value * .36; if (move) move(T, k); };
 }

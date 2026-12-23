@@ -45,7 +45,9 @@ const curveTube = (pts, r0, r1, seg = 28, rs = 8) => { const c = new THREE.Catmu
 
 // how far the fist is out: a short wind-up, a snap forward, then back
 const punchK = q => q < .1 ? -q * 3 : q < .28 ? lerp(-.3, 1, Math.sin((q - .1) / .18 * Math.PI / 2)) : 1 - THREE.MathUtils.smoothstep(q, .42, 1);
-function makeWizard(code, teamCol, blade) {
+// school decides what is in the right hand: see CARRIED in 64_props.js
+function makeWizard(code, teamCol, school) {
+  const blade = school === 'blade';
   const k = parseSkin(code), C = (key) => SKIN[key].c[k[key]];
   const U = { uSw: { value: v3() }, wt: WIND, uRim: { value: new THREE.Color(teamCol || '#ffffff').multiplyScalar(teamCol ? 1 : .3) }, uHit: { value: 0 }, uTint: { value: new THREE.Color('#fff') }, uTA: { value: 0 } };
   const glowC = new THREE.Color(C('glow')), mats = [];
@@ -108,7 +110,7 @@ function makeWizard(code, teamCol, blade) {
   if (k.back === 3) { const m = new THREE.MeshBasicMaterial({ color: glowC.clone().multiplyScalar(1.1), transparent: true, opacity: .42, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }); mats.push(m); wings = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * .08, .32, fit ? -.17 : -.27); chest.add(g); for (let i = 0; i < 6; i++) { const L = .95 - i * .09, f = new THREE.PlaneGeometry(.12, L, 1, 6), p = f.attributes.position; for (let q = 0; q < p.count; q++) { const t = p.getY(q) / L + .5; p.setX(q, p.getX(q) * (1 - Math.pow(t, 3)) * (.5 + t)); p.setY(q, t * L); p.setZ(q, -t * t * .12); } const o = new THREE.Mesh(f, m); o.rotation.z = -s * (.55 + i * .3); g.add(o); } return g; }); }
   // staff, held in the right hand (x < 0 because the wizard faces +z)
   const staff = new THREE.Group(); arms[0].H.add(staff); staff.position.set(0, -.02, .03); const gem = new THREE.Group(); gem.position.y = TIP_Y; staff.add(gem);   // gem marks where spells leave from
-  const moveStaff = makeHeld(blade ? SWORDS : STAFFS, k.staff, X, staff, U, mats);
+  const moveStaff = makeHeld(CARRIED[school] || STAFFS, k.staff, X, staff, U, mats);
   bake(root);
   // status and shield shells
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
@@ -117,7 +119,7 @@ function makeWizard(code, teamCol, blade) {
   // buttons, gems and buckles are too small for anyone to miss their shadow, and each one costs another draw
   root.traverse(o => { if (!o.isMesh || !o.castShadow) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < .12) o.castShadow = false; });
   const A = { ph: 0, cast: 0, castK: 0, air: 0, lean: v3(), sw: v3(), mv: 0, hit: 0, land: 0 };
-  const wards = k.staff === WARDS && !blade ? makeWards(arms, glowC, mats) : null;
+  const wards = k.staff === WARDS && !CARRIED[school] ? makeWards(arms, glowC, mats) : null;
   if (wards) { A.bare = true; A.wards = wards; }
   return {
     root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,

@@ -144,8 +144,16 @@ const SKIN = {
   hat: { n: 'Headwear', o: ['Crooked hat', 'Wide brim', 'Hood', 'Horned crown', 'Crystal circlet', 'Skull mask', 'Knight’s helm', 'Bare head'] },
   face: { n: 'Face', o: ['Long beard', 'Braided beard', 'Clean shaven', 'Moustache', 'Shadowed', 'War mask'] },
   back: { n: 'Back', o: ['Cloak', 'Tattered cloak', 'Spell tome', 'Spirit wings', 'Nothing'] },
-  staff: { n: 'Staff or sword', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades', 'Dragon claw', 'Crescent moon', 'Hourglass', 'Storm fork', 'Soul lantern', 'Hand wards'],   // hand wards: no staff at all, both hands cast
-    blade: ['Runed longsword', 'Crystal edge', 'Star rapier', 'Bonecleaver', 'Thornleaf', 'Split blade', 'Dragon fang', 'Moon sabre', 'Clockwork blade', 'Thunderbolt', 'Soulflame'] },   // the Spellblade's swords, in the same order
+  staff: { n: 'Staff', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades', 'Dragon claw', 'Crescent moon', 'Hourglass', 'Storm fork', 'Soul lantern', 'Hand wards'],   // hand wards: no staff at all, both hands cast
+    // what other classes carry instead, picked with the same button. A pick past the end of a shorter list wraps round
+    own: {
+      blade: { n: 'Sword', o: ['Runed longsword', 'Crystal edge', 'Star rapier', 'Bonecleaver', 'Thornleaf', 'Split blade', 'Dragon fang', 'Moon sabre', 'Clockwork blade', 'Thunderbolt', 'Soulflame'] },
+      food: { n: 'Utensil', o: ['Wooden spoon', 'Soup ladle', 'Dinner fork', 'Whisk', 'Frying pan', 'Lollipop'] },
+      music: { n: 'Instrument', o: ['Tuning fork', 'Grand baton', 'Fiddle', 'War trumpet', 'Treble clef', 'Stage microphone'] },
+      venom: { n: 'Venom staff', o: ['Cobra', 'Twin vipers', 'Scorpion', 'Widow', 'Alchemist’s flask', 'Death cap'] },
+      thread: { n: 'Needle', o: ['Great needle', 'Great shears', 'Spool', 'Pincushion', 'Crochet hook', 'Puppet master'] },
+      tickle: { n: 'Hands', o: ['Magic gloves', 'White gloves', 'Skeleton hands', 'Steel gauntlets', 'Furry paws', 'Clockwork hands'] }
+    } },
   pat: { n: 'Pattern (robes and cloak)', o: ['Plain', 'Constellations', 'Rune hem', 'Flames', 'Vines', 'Diamonds'] },
   c1: { n: 'Main colour', c: ['#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#d8cbb2', '#2a2730', '#b5642a', '#1f7f86', '#8a4a63', '#c79a2e'] },
   c2: { n: 'Second colour', c: ['#2a2730', '#d8cbb2', '#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#b5642a', '#1f7f86', '#f0e6d2', '#5a3a28'] },

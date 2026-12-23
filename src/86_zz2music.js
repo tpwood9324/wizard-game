@@ -233,11 +233,4 @@ METEOR_IN.fortissimo = (c, t, sp) => {
 };
 METEOR_OUT.fortissimo = (c, t, r) => { sfx('organ', t, 2.4); for (let i = 0; i < 4; i++) after(i * .1, () => { shock(t, r * (1 + i * .4), i % 2 ? EL.music.c2 : EL.music.c, .6); soundRing(v3(t.x, t.y + 1 + i, t.z), UPV, r * .7, i % 2 ? EL.music.c2 : EL.music.c, .7); }); for (let i = 0; i < 16; i++) musicBit(v3(t.x + rnd(-r, r) * .7, t.y + rnd(3, 7), t.z + rnd(-r, r) * .7), 3); };
 
-// ---- a tuning fork, humming
-HELD.music = m => holdInstead(m, (g, add, glow) => {
-  add(lkGeo('muFs', () => curveTube([[0, -.95, 0], [.006, -.3, .005], [-.005, .2, 0], [0, .52, 0]], .022, .03, 20, 9)), lacquer());
-  add(lkGeo('muFk', () => curveTube([[-.12, 1.12, 0], [-.12, .78, 0], [-.1, .62, 0], [0, .54, 0], [.1, .62, 0], [.12, .78, 0], [.12, 1.12, 0]], .024, .024, 40, 9)), goldM());
-  add(lkGeo('muFb', () => new THREE.SphereGeometry(.055, 14, 10)), glow, 0, .8, 0);
-  for (const y of [-.2, .1, .4]) add(lkGeo('muFr', () => new THREE.TorusGeometry(.034, .01, 6, 18).rotateX(Math.PI / 2)), goldM(), 0, y, 0);
-});
 RINGS.music = { flow: [.026, '#2ee6ff', '#ff9df0', .05, 0], look: 'note', n: 7, s: .62 };

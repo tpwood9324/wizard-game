@@ -150,7 +150,7 @@ function signHands(m) {
     const H = m.arms[i].H, old = H.children.find(o => o.isMesh && !m.A.wards.includes(o));
     if (!old) continue;
     for (const o of H.children) if (o.isMesh) o.visible = false;
-    const h = makeHand(i ? -1 : 1, old.material), seal = sealMesh();
+    const h = makeHand(i ? -1 : 1, 0, old.material), seal = sealMesh();
     h.g.scale.setScalar(.19);
     H.add(h.g);
     seal.renderOrder = 22;

@@ -95,7 +95,7 @@ function stepStage(dt) {
     const q = e.lob; if (!q.n && T > q.at) { q.n = pick(STAGE_EMOTES); q.t = 0; }
     let emo = null; if (q.n) { const d = EMOTES[q.n].d; q.t += dt; if (q.t > d) { q.n = 0; q.at = T + rnd(8, 22); } else emo = { n: q.n, t: q.t, v: Math.min(1, q.t * 5, (d - q.t) * 5) }; }
     m.update(dt, _a.set(0, 0, 0), s.yaw, 0, true, { emo });
-    if (r[3] === 'tickle') { if (!e.hands) e.hands = newPair(); e.hands.L.forEach(h => { h.g.visible = true; }); placePair(e.hands, m.root.position, s.yaw, 0, dt); e.hands.L.forEach(h => { h.g.position.lerp(_a.set(s.p.x, y + 1.2, s.p.z), .3); h.g.scale.multiplyScalar(.6); }); }   // smaller and closer in than in a fight, so they do not cover the neighbours
+    if (r[3] === 'tickle') { if (e.hands && e.hands.style !== handStyle(e)) dropPair(e); if (!e.hands) e.hands = newPair(e); e.hands.L.forEach(h => { h.g.visible = true; }); placePair(e.hands, m.root.position, s.yaw, 0, dt); e.hands.L.forEach(h => { h.g.position.lerp(_a.set(s.p.x, y + 1.2, s.p.z), .3); h.g.scale.multiplyScalar(.6); }); }   // smaller and closer in than in a fight, so they do not cover the neighbours
     else if (!m.A.bare) { m.tip(_p); const c = m.glowC; P(_p.x, _p.y, _p.z, 0, 0, 0, .05, .3 + m.A.cast * .4, .26, 0, [c.r, c.g, c.b], .3, { hdr: 1.3 }); }
     const mine = r[10] === NET.id, solo = NET.mode === 'solo', ready = mine ? readyFlag : r[12], host = r[10] === (isHost() ? NET.id : (hostPeer() || {}).id);
     tags += `<div data-id="${e.id}" class="${mine ? 'me' : ''}"><b>${esc(r[1])}</b><small>${SCHOOLS[r[3]].name}</small>${solo || r[5] ? '' : host ? '<em>Host</em>' : ready ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`;

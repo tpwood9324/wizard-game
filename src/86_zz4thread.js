@@ -284,12 +284,5 @@ KIND.grand = (c, o, dir, t, R) => {
   });
 };
 
-// ---- a needle taller than they are, threaded
-HELD.thread = m => holdInstead(m, (g, add, glow) => {
-  const n = add(needleGeo(), steelN(), 0, .02, 0, -Math.PI / 2);
-  n.scale.set(1.5, 1.5, 2.15);
-  add(lkGeo('thHs', () => { const L = [[0, -.92, .02]]; for (let i = 0; i < 16; i++) { const a = i * 1.05; L.push([Math.cos(a) * .045, -.5 + i * .02, Math.sin(a) * .045]); } L.push([.09, -.3, .03], [.16, -.62, .06], [.1, -.9, .05]); return curveTube(L, .008, .008, 90, 5); }), lkMat('thHt2', () => new THREE.MeshStandardMaterial({ color: '#ff5f86', roughness: .7, emissive: '#8a1a38', emissiveIntensity: .5 })));
-  add(lkGeo('thHg', () => new THREE.OctahedronGeometry(.045).scale(1, 1.6, 1)), glow, 0, .84, 0);
-});
 RINGS.thread = { flow: [.028, '#ff4f7a', '#ffd9e0', .006, 1], look: 'sew', n: 8, s: 1 };
 LOOK.sew = () => { const i = LOOK.sewN = ((LOOK.sewN || 0) + 1) % 2, g = i ? LOOK.button() : LOOK.needle(); g.scale.setScalar(i ? .42 : .34); return inGroup([0, 0, 0], g); };

@@ -23,21 +23,76 @@ const HAND_POSE = {
   fist: [[1.35, 1.4, 1.4, 1.4], 1, 0],
   point: [[0, 1.45, 1.5, 1.5], 1, 0]
 };
-// glove: another material to wear, in which case there is no gold cuff
-function makeHand(side, wear) {
-  const g = new THREE.Group(), inner = new THREE.Group(), glove = wear || gloveM(), fingers = [];
+// six styles, in the order of SKIN.staff.own.tickle. Each gives the pieces of the palm, the two finger joints and the thumb as [shape, metal or cloth].
+// Shapes are made once and shared by every hand of that style. The back of the hand is up, +y
+const at3 = (g, x, y, z) => g.translate(x, y, z);
+const joinG = L => mergeGeometries(L.map(g => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; }));
+const capZ = (r, L, z) => new THREE.CapsuleGeometry(r, L, 4, 10).rotateX(Math.PI / 2).translate(0, 0, z);
+const boneZ = (r, L) => lathe([[0, 0], [r * 1.1, .008], [r * 1.5, L * .09], [r * .95, L * .24], [r * .72, L * .5], [r * .9, L * .76], [r * 1.35, L * .91], [r * .9, L * .985], [0, L]], 12).rotateX(Math.PI / 2);
+const handM = (k, c, o = {}) => lkMat('tkh' + k, () => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .5 }, o)));
+const magicM = () => lkMat('tkhGlow', () => gm(PINK, 2.6));
+const darts = y => joinG([-.14, 0, .14].map(x => at3(capZ(.017, .24, 0), x, y, .06)));
+const HAND_STYLES = [
+  () => {   // magic gloves
+    const g = gloveM();
+    return { palm: [['p', () => new RoundedBoxGeometry(.6, .22, .56, 3, .1), g], ['c', () => new THREE.TorusGeometry(.22, .065, 8, 24).scale(1.1, .72, 1).translate(0, 0, -.31), cuffM()], ['d', () => darts(.108), handM('dk', '#b02a86', { roughness: .4 })], ['b', () => at3(new THREE.SphereGeometry(.04, 14, 8).scale(1, .6, 1), 0, .115, -.17), cuffM()]],
+      near: [['n', () => capZ(.08, .17, .12), g]], far: [['f', () => capZ(.075, .17, .11), g]], thumb: [['t', () => capZ(.09, .27, .17), g]] };
+  },
+  () => {   // white gloves
+    const g = handM('w', '#fdfaf4', { roughness: .55, emissive: '#6a5f78', emissiveIntensity: .25 }), k = handM('wk', '#1c1820', { roughness: .5 });
+    return { palm: [['p', () => joinG([new RoundedBoxGeometry(.62, .25, .58, 4, .12), new THREE.TorusGeometry(.2, .085, 12, 28).scale(1.15, .8, 1).translate(0, 0, -.33), new THREE.TorusGeometry(.17, .06, 10, 28).scale(1.15, .8, 1).translate(0, 0, -.43)]), g], ['d', () => darts(.122), k], ['b', () => at3(new THREE.CylinderGeometry(.045, .045, .03, 18), 0, .13, -.19), cuffM()]],
+      near: [['n', () => capZ(.092, .15, .12), g]], far: [['f', () => at3(new THREE.SphereGeometry(.1, 16, 12).scale(1, .95, 1.5), 0, 0, .12), g]], thumb: [['t', () => joinG([capZ(.095, .2, .13), at3(new THREE.SphereGeometry(.108, 16, 12), 0, 0, .29)]), g]] };
+  },
+  () => {   // skeleton hands
+    const b = handM('b', '#efe3c4', { roughness: .55, emissive: '#5a3a55', emissiveIntensity: .22 }), ir = handM('i', '#4a4652', { metalness: .8, roughness: .4 });
+    return { palm: [
+      ['p', () => { const L = FINGER_X.map((x, i) => { const g = boneZ(.042, .46), a = Math.atan2(x * .55, .46); return g.rotateY(a).translate(x * .45, 0, -.2); }); for (const [x, z] of [[-.1, -.22], [0, -.24], [.1, -.22], [-.05, -.3], [.06, -.3]]) L.push(at3(new THREE.SphereGeometry(.062, 12, 8).scale(1, .75, .85), x, 0, z)); L.push(at3(boneZ(.055, .2), -.055, 0, -.5), at3(boneZ(.055, .2), .065, 0, -.5)); L.push(boneZ(.046, .29).rotateY(.86).translate(.05, -.01, -.25)); return joinG(L); }, b],
+      ['c', () => joinG([new THREE.TorusGeometry(.17, .04, 8, 26).scale(1.1, .8, 1).translate(0, 0, -.4), at3(new THREE.TorusGeometry(.045, .014, 6, 16), .2, -.03, -.4), at3(new THREE.TorusGeometry(.045, .014, 6, 16).rotateY(1.571), .23, -.1, -.4), at3(new THREE.TorusGeometry(.045, .014, 6, 16), .22, -.17, -.4)]), ir],
+      ['g', () => at3(new THREE.SphereGeometry(.07, 16, 12).scale(1.2, .6, 1.2), 0, 0, -.02), magicM()]],
+      near: [['n', () => boneZ(.046, .24), b]], far: [['f', () => joinG([boneZ(.041, .15), at3(new THREE.ConeGeometry(.04, .13, 10).rotateX(Math.PI / 2), 0, 0, .205)]), b]], thumb: [['t', () => joinG([boneZ(.05, .19), at3(boneZ(.042, .1), 0, 0, .19), at3(new THREE.ConeGeometry(.042, .11, 10).rotateX(Math.PI / 2), 0, 0, .335)]), b]] };
+  },
+  () => {   // steel gauntlets
+    const st = handM('s', '#c4ccda', { metalness: .88, roughness: .28, envMapIntensity: 1.4, emissive: '#4a3458', emissiveIntensity: .35 }), lt = handM('sl', '#3a2230', { roughness: .8 }), gd = cuffM();
+    const lame = (w, L, z) => at3(new THREE.CylinderGeometry(w, w * .94, L, 16, 1, false, -1.75, 3.5).rotateX(Math.PI / 2).rotateZ(Math.PI), 0, .004, z);
+    return { palm: [['p', () => new RoundedBoxGeometry(.56, .18, .54, 3, .08), lt],
+      ['a', () => joinG([at3(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, 1.571).scale(.32, .15, .2), 0, .02, .1), at3(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, 1.571).scale(.31, .165, .2), 0, .02, -.06), at3(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, 1.571).scale(.28, .175, .18), 0, .02, -.2), lathe([[.19, 0], [.205, .03], [.235, .14], [.31, .27], [.325, .285], [.3, .28], [.22, .14], [.18, .03]], 30).rotateX(-Math.PI / 2).scale(1.05, .8, 1).translate(0, 0, -.25)]), st],
+      ['t', () => joinG([new THREE.TorusGeometry(.318, .02, 8, 36).scale(1.05, .8, 1).translate(0, 0, -.53), new THREE.TorusGeometry(.2, .024, 8, 30).scale(1.1, .8, 1).translate(0, 0, -.27), ...FINGER_X.map(x => at3(new THREE.ConeGeometry(.042, .11, 10), x, .15, .2)), at3(new THREE.TorusGeometry(.062, .014, 8, 22).rotateX(Math.PI / 2), 0, .185, -.05)]), gd],
+      ['g', () => at3(new THREE.SphereGeometry(.052, 16, 10).scale(1, .7, 1), 0, .185, -.05), magicM()]],
+      near: [['n', () => capZ(.062, .17, .12), lt], ['a', () => joinG([lame(.094, .13, .07), lame(.088, .11, .17)]), st]], far: [['n', () => capZ(.058, .15, .1), lt], ['a', () => joinG([lame(.086, .11, .05), at3(new THREE.SphereGeometry(.082, 14, 10).scale(1, 1, 1.35), 0, .006, .15)]), st]], thumb: [['n', () => capZ(.07, .24, .16), lt], ['a', () => joinG([lame(.1, .13, .09), lame(.094, .11, .2), at3(new THREE.SphereGeometry(.09, 14, 10).scale(1, 1, 1.2), 0, .006, .28)]), st]] };
+  },
+  () => {   // furry paws
+    const f = handM('f', '#b06a38', { roughness: .95, emissive: '#5a2030', emissiveIntensity: .25 }), l = handM('fl', '#e8b98a', { roughness: .95 }), pd = handM('fp', '#ff7fb8', { roughness: .45, emissive: '#a02868', emissiveIntensity: .3 }), cl = handM('fc', '#fff3d6', { roughness: .25 });
+    const tufts = (n, r, z, h, tilt) => { const L = []; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + (i % 2) * .1; L.push(new THREE.ConeGeometry(.05, h, 5).rotateX(-Math.PI / 2 + tilt).rotateZ(-a).translate(Math.sin(a) * r * 1.12, Math.cos(a) * r * .8, z)); } return L; };
+    const claw = z => new THREE.ConeGeometry(.034, .15, 9).rotateX(Math.PI / 2 + .35).translate(0, -.012, z);
+    return { palm: [['p', () => joinG([at3(new THREE.SphereGeometry(1, 26, 18).scale(.35, .185, .36), 0, 0, 0), ...tufts(9, .1, .06, .16, .95).filter((_, i) => i < 3 || i > 6), ...tufts(16, .2, -.36, .24, .42)]), f], ['c', () => joinG(tufts(16, .17, -.42, .2, .3)), l],
+      ['d', () => joinG([at3(new THREE.SphereGeometry(1, 20, 12).scale(.18, .06, .14), 0, -.16, -.06), ...[-.13, 0, .13].map(x => at3(new THREE.SphereGeometry(1, 14, 10).scale(.066, .05, .066), x, -.155, .14))]), pd]],
+      near: [['n', () => at3(new THREE.SphereGeometry(1, 16, 12).scale(.108, .1, .17), 0, 0, .11), f]], far: [['n', () => at3(new THREE.SphereGeometry(1, 16, 12).scale(.108, .1, .14), 0, 0, .06), f], ['d', () => at3(new THREE.SphereGeometry(1, 12, 8).scale(.06, .035, .066), 0, -.085, .07), pd], ['w', () => claw(.215), cl]], thumb: [['n', () => at3(new THREE.SphereGeometry(1, 16, 12).scale(.115, .105, .22), 0, 0, .15), f], ['d', () => at3(new THREE.SphereGeometry(1, 12, 8).scale(.06, .035, .066), 0, -.09, .23), pd], ['w', () => claw(.385), cl]] };
+  },
+  () => {   // clockwork hands
+    const br = handM('r', '#e0a548', { metalness: .85, roughness: .3, envMapIntensity: 1.3, emissive: '#5a2a30', emissiveIntensity: .35 }), st = handM('rs', '#aab4c4', { metalness: .9, roughness: .25, envMapIntensity: 1.3 });
+    const rodZ = (r, L, x, y, z) => at3(new THREE.CylinderGeometry(r, r, L, 10).rotateX(Math.PI / 2), x, y, z), hinge = z => at3(new THREE.CylinderGeometry(.058, .058, .15, 16).rotateZ(Math.PI / 2), 0, 0, z);
+    return { palm: [['p', () => joinG([at3(new RoundedBoxGeometry(.58, .05, .5, 2, .02), 0, -.07, 0), at3(new RoundedBoxGeometry(.6, .1, .09, 2, .03), 0, 0, .23), at3(new RoundedBoxGeometry(.44, .13, .08, 2, .03), 0, 0, -.25), at3(new RoundedBoxGeometry(.06, .1, .5, 2, .02), -.27, 0, 0), at3(new RoundedBoxGeometry(.06, .1, .5, 2, .02), .27, 0, 0), new THREE.TorusGeometry(.2, .05, 10, 28).scale(1.1, .76, 1).translate(0, 0, -.34), new THREE.TorusGeometry(.17, .026, 8, 28).scale(1.1, .76, 1).translate(0, 0, -.43)]), br],
+      ['s', () => joinG([...[-.16, .16].map(x => rodZ(.024, .44, x, .03, 0)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => at3(new THREE.SphereGeometry(.022, 8, 6), Math.sin(i * .785) * .27, Math.cos(i * .785) * .19, -.34))]), st], ['g', () => at3(new THREE.SphereGeometry(.055, 18, 12), 0, .08, .03), magicM()]],
+      cogs: [[0, .085, .03, .15, 14, 1], [.17, .1, -.13, .09, 10, -1.7], [-.17, .1, -.12, .09, 10, -1.7]], cogM: st,
+      near: [['n', () => joinG([hinge(0), rodZ(.03, .2, -.034, 0, .12), rodZ(.03, .2, .034, 0, .12)]), br], ['s', () => rodZ(.018, .24, 0, .06, .12), st]], far: [['n', () => joinG([hinge(0), at3(new THREE.CylinderGeometry(.04, .062, .15, 14).rotateX(Math.PI / 2), 0, 0, .1), at3(new THREE.SphereGeometry(.05, 14, 10), 0, 0, .18)]), br], ['g', () => at3(new THREE.TorusGeometry(.055, .013, 7, 20), 0, 0, .13), magicM()]], thumb: [['n', () => joinG([hinge(0), rodZ(.04, .18, 0, 0, .1), at3(new THREE.SphereGeometry(.062, 14, 10), 0, 0, .2), at3(new THREE.CylinderGeometry(.044, .06, .12, 14).rotateX(Math.PI / 2), 0, 0, .27), at3(new THREE.SphereGeometry(.05, 14, 10), 0, 0, .34)]), br]] };
+  }
+];
+// which style a wizard wears. The menu's own wizard uses the look in the wardrobe
+const handStyle = e => parseSkin(e && e.skinCode ? e.skinCode : save.skin).staff % HAND_STYLES.length;
+
+// wear: one material for the whole hand, as a plain glove without its trimmings
+function makeHand(side, style = 0, wear = null) {
+  const g = new THREE.Group(), inner = new THREE.Group(), fingers = [], S = HAND_STYLES[style](), cogs = [];
   inner.scale.x = side;
   g.add(inner);
-  const add = (geo, mat, parent, x = 0, y = 0, z = 0) => {
-    const o = new THREE.Mesh(geo, mat);
-    o.position.set(x, y, z);
+  const put = (part, parent) => S[part].forEach(([k, geo, mat], i) => {
+    if (wear && i) return;
+    const o = new THREE.Mesh(lkGeo('tkh' + style + part + k, geo), wear || mat);
+    o.castShadow = !i && (part === 'palm' || part === 'near');   // the small parts are not worth a shadow of their own
     parent.add(o);
-    return o;
-  };
-  add(lkGeo('tkPalm', () => new RoundedBoxGeometry(.6, .22, .56, 3, .1)), glove, inner).castShadow = true;
-  if (!wear) add(lkGeo('tkCuff', () => new THREE.TorusGeometry(.22, .065, 8, 24).scale(1.1, .72, 1)), cuffM(), inner, 0, 0, -.31);
-  const near = lkGeo('tkF1', () => new THREE.CapsuleGeometry(.08, .17, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .12));
-  const far = lkGeo('tkF2', () => new THREE.CapsuleGeometry(.075, .17, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .11));
+  });
+  put('palm', inner);
+  for (const [x, y, z, r, n, sp] of S.cogs || []) { const o = new THREE.Mesh(lkGeo('tkhCog' + n, () => plate(cogShape(n, r, r * .8, r * .4), .025, .005).rotateX(-Math.PI / 2)), S.cogM); o.position.set(x, y, z); inner.add(o); cogs.push([o, sp]); }
   for (let i = 0; i < 4; i++) {
     const a = new THREE.Group(), b = new THREE.Group();
     a.position.set(FINGER_X[i], 0, .25);
@@ -45,19 +100,20 @@ function makeHand(side, wear) {
     b.position.z = .23;
     a.add(b);
     inner.add(a);
-    add(near, glove, a).castShadow = true;
-    add(far, glove, b);
+    put('near', a);
+    put('far', b);
     fingers.push([a, b]);
   }
   const thumb = new THREE.Group();
   thumb.position.set(.26, -.02, -.06);
   inner.add(thumb);
-  add(lkGeo('tkTh', () => new THREE.CapsuleGeometry(.09, .27, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .17)), glove, thumb);
+  put('thumb', thumb);
   const cur = [0, 0, 0, 0, 0, 0];
   return {
     g, side,
     // name: which pose, wiggle: how busily the fingers work, k: how much of the way to go this frame
     pose(name, wiggle = 0, k = 1) {
+      for (const [o, sp] of cogs) o.rotation.y = T * sp * (1 + wiggle * 2);
       const [curl, th, spread] = HAND_POSE[name];
       for (let i = 0; i < 4; i++) cur[i] = lerp(cur[i], curl[i], k);
       cur[4] = lerp(cur[4], th, k);
@@ -84,14 +140,14 @@ function handTurn(out, f, n) {
 }
 const smooth = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
 // a hand on its own in the world, gone after dur. step(k, h) places it each frame
-function looseHand(side, dur, step) {
-  const h = makeHand(side);
+function looseHand(side, dur, step, style = 0) {
+  const h = makeHand(side, style);
   addLive(h.g, dur, (k, dt) => step(k, h, dt));
   return h;
 }
 
-LOOK.grabhand = () => { const h = makeHand(1); h.pose('claw'); h.g.scale.setScalar(1.3); return h.g; };
-LOOK.pokehand = () => { const h = makeHand(1); h.pose('point'); h.g.scale.setScalar(.62); return h.g; };
+LOOK.grabhand = (sp, e) => { const h = makeHand(1, e ? handStyle(e) : 0); h.pose('claw'); h.g.scale.setScalar(1.3); return h.g; };
+LOOK.pokehand = (sp, e) => { const h = makeHand(1, e ? handStyle(e) : 0); h.pose('point'); h.g.scale.setScalar(.62); return h.g; };
 LOOK.feather = () => {
   const geo = lkGeo('tkFe', () => {
     const q = new THREE.PlaneGeometry(.2, .85, 4, 10), p = q.attributes.position;
@@ -116,8 +172,8 @@ function noStaff(m) {
 
 // ============================================================ THE PAIR THAT BELONGS TO A WIZARD
 // Each hand rests beside its owner. A move (H.act) takes one over for a while, then lets it drift back
-function newPair() {
-  const H = { L: [makeHand(1), makeHand(-1)], at: [v3(), v3()], q: [new THREE.Quaternion(), new THREE.Quaternion()], act: [null, null], fresh: true, n: 0 };
+function newPair(e) {
+  const style = handStyle(e), H = { style, L: [makeHand(1, style), makeHand(-1, style)], at: [v3(), v3()], q: [new THREE.Quaternion(), new THREE.Quaternion()], act: [null, null], fresh: true, n: 0 };
   H.L.forEach(h => scene.add(h.g));
   return H;
 }
@@ -195,7 +251,8 @@ function placePair(H, base, yaw, pitch, dt, o = {}) {
 // every frame, for every wizard in the match
 function stepHands(e, dt) {
   if (e.school !== 'tickle') { dropPair(e); return; }
-  if (!e.hands) e.hands = newPair();
+  if (e.hands && e.hands.style !== handStyle(e)) dropPair(e);
+  if (!e.hands) e.hands = newPair(e);
   const H = e.hands, root = e.model.root, show = !e.dead && (root.visible || !!seeFp(e));
   H.L.forEach(h => { h.g.visible = show; });
   if (e.dead) { H.act = [null, null]; H.fresh = true; }
@@ -207,6 +264,7 @@ function stepHands(e, dt) {
 // the menu's wizard has a pair too
 function stepMenuHands(dt) {
   if (!PV.m || onStage() !== 'tickle') { dropPair(PV); return; }
+  if (PV.hands && PV.hands.style !== handStyle()) dropPair(PV);
   if (!PV.hands) PV.hands = newPair();
   PV.hands.L.forEach(h => { h.g.visible = true; });
   placePair(PV.hands, PV.m.root.position, PV.m.root.rotation.y, 0, dt);
@@ -382,7 +440,7 @@ BURST_IN.tickle = (c, t, r, delay) => {
     handTurn(h.g.quaternion, v3(0, 1, 0).addScaledVector(f, .25), side.clone().multiplyScalar(-s));
     h.g.scale.setScalar(Math.max(.001, 2.9 * Math.min(1, at * 6) * out));
     h.pose('flat');
-  });
+  }, handStyle(c.e));
 };
 BURST_OUT.tickle = (c, t, r, mid) => {
   wave(mid, 1.4, .5);
@@ -393,7 +451,7 @@ BURST_OUT.tickle = (c, t, r, mid) => {
 };
 
 // ---- a hand that bursts out of the floor, wiggles and sinks again. For the trap and Hands Up
-function popHand(p, size, dur, side = Math.random() < .5 ? 1 : -1) {
+function popHand(p, size, dur, side = Math.random() < .5 ? 1 : -1, style = 0) {
   const yaw = rnd(6.28), n = v3(Math.sin(yaw), 0, Math.cos(yaw));
   looseHand(side, dur, (k, h) => {
     const at = k * dur, up = 1 - Math.pow(1 - Math.min(1, at * 7), 3), down = clamp((dur - at) / .25, 0, 1);
@@ -401,7 +459,7 @@ function popHand(p, size, dur, side = Math.random() < .5 ? 1 : -1) {
     handTurn(h.g.quaternion, v3(Math.sin(T * 6 + yaw) * .2, 1, Math.cos(T * 6 + yaw) * .2), n);
     h.g.scale.setScalar(size);
     h.pose('claw', 1);
-  });
+  }, style);
 }
 
 // ---- Talk to the Hand: two raised palms that no enemy projectile gets past
@@ -419,7 +477,7 @@ KIND.palm = (c, o, dir, t) => {
     handTurn(h.g.quaternion, v3(0, 1, 0).addScaledVector(side, s * .06), f);
     h.g.scale.setScalar(size);
     h.pose('open', .05);
-  });
+  }, handStyle(e));
 };
 
 // ---- the pair whirls round its owner, for Swat Away
@@ -467,7 +525,7 @@ KIND.monster = (c, o, dir, t) => {
       handTurn(h.g.quaternion, v3(-Math.cos(a), -.35, -Math.sin(a)), v3(-Math.cos(a) * .4, -1, -Math.sin(a) * .4));
       h.g.scale.setScalar(Math.max(.001, 2.1 * out));
       h.pose('claw', 1);
-    });
+    }, handStyle(e));
     fxImpact('tickle', v3(ring.x, t.y + .3, ring.z), 1.2);
   }
   zones.push({ c, custom: true, u: T + dur, tick: T + rise, step() {
@@ -482,7 +540,7 @@ KIND.monster = (c, o, dir, t) => {
 };
 
 // ---- The Big Slap: the hand that comes down for it
-function skyHand(t, sp) {
+function skyHand(t, sp, style) {
   const dur = sp.delay + .9, yaw = rnd(6.28), f = v3(Math.sin(yaw), 0, Math.cos(yaw)), size = 9.5;
   looseHand(1, dur, (k, h) => {
     const s = k * dur, fall = clamp(s / sp.delay, 0, 1), lift = clamp((s - sp.delay - .45) / .45, 0, 1);
@@ -490,5 +548,5 @@ function skyHand(t, sp) {
     handTurn(h.g.quaternion, v3(f.x, (1 - fall) * .5, f.z), v3(0, -1, 0));
     h.g.scale.setScalar(size * (1 - lift * .95));
     h.pose('flat');
-  });
+  }, style);
 }

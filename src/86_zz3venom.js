@@ -192,13 +192,4 @@ ZONE_IN.toxicflood = (c, t, r, D) => {
 };
 ZONE_FX.toxicflood = (x, y, z) => fogPuff(x, y, z, 1.5);
 
-// ---- a staff with a live cobra on it
-HELD.venom = m => holdInstead(m, (g, add, glow) => {
-  add(lkGeo('vnSs', () => curveTube([[0, -.95, 0], [.01, -.4, .01], [-.01, .1, 0], [0, .62, 0]], .024, .026, 22, 8)), lkMat('vnSw', () => new THREE.MeshStandardMaterial({ color: '#2c1c34', roughness: .6 })));
-  add(lkGeo('vnSc2', () => { const L = []; for (let i = 0; i <= 26; i++) { const a = i * .62, r = .055; L.push([Math.cos(a) * r, -.35 + i * .042, Math.sin(a) * r]); } L.push([0, .84, .05], [0, .96, .06], [0, 1.02, .13]); return curveTube(L, .022, .036, 120, 8); }), scaleM());
-  add(lkGeo('vnSh', () => new THREE.SphereGeometry(.13, 18, 10).scale(1, 1.25, .28)), scaleM(), 0, .92, .03);
-  add(lkGeo('vnShd', () => new THREE.SphereGeometry(.062, 14, 10).scale(.95, .7, 1.45)), scaleM(), 0, 1.05, .12);
-  for (const s of [-1, 1]) add(lkGeo('vnSe', () => new THREE.SphereGeometry(.014, 8, 6)), glow, s * .038, 1.075, .17);
-  add(lkGeo('vnSo', () => new THREE.SphereGeometry(.05, 14, 10)), glow, 0, .74, .06);
-});
 RINGS.venom = { flow: [.07, '#5a8a00', '#d8ff6a', .05, 1], look: 'flask', n: 5, s: .62 };

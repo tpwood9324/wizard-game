@@ -421,18 +421,8 @@ const BOT_USE = {
   swingline: (e, t, s, dist, low) => dist > 15 && !low
 };
 
-// ============================================================ WHAT EACH SCHOOL HOLDS INSTEAD OF A STAFF
+// ============================================================ SCHOOLS WITH EMPTY HANDS
 const HELD = { tickle: m => noStaff(m) };
-// hides the staff somebody picked and puts something else in the same hand. The magic still leaves from the same place
-function holdInstead(m, build) {
-  dropWards(m);
-  m.staff.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints) o.visible = false; });
-  const g = new THREE.Group();
-  build(g, (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; }, m.glow);
-  m.staff.add(g);
-  const ghost = m.ghost;
-  m.ghost = function (on) { ghost.call(this, on); g.visible = !on; };
-}
 
 // ---- sounds, as layers: ['n', seconds, filter, from Hz, to Hz, sharpness, loudness, delay] is noise, ['o', seconds, wave, from Hz, to Hz, 0, loudness, delay] is a note
 const LAYERS = {

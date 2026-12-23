@@ -164,9 +164,14 @@ function drawLobby() {
 }
 
 // ---- wardrobe
-// some classes carry something of their own, so the choice only shows on the others
-const staffLabel = () => save.school === 'blade' ? 'Sword' : HELD[save.school] ? 'Staff (not used by the ' + SCHOOLS[save.school].name + ')' : 'Staff';
-function drawWard() { const k = parseSkin(save.skin); $('wardOpts').innerHTML = ['fit', ...SKIN_KEYS.filter(q => q !== 'fit')].map(id => `<div class="opt"><b>${id === 'staff' ? staffLabel() : SKIN[id].n}</b><div class="chips">${((save.school === 'blade' && SKIN[id].blade) || SKIN[id].o || SKIN[id].c).map((o, i) => SKIN[id].o ? `<button data-k="${id}" data-i="${i}" class="${(id === 'staff' && save.school === 'blade' && k.staff === WARDS ? 0 : k[id]) === i ? 'on' : ''}">${o}</button>` : `<button data-k="${id}" data-i="${i}" class="sw ${k[id] === i ? 'on' : ''}" style="background:${o}" aria-label="${SKIN[id].n} ${i + 1}"></button>`).join('')}</div></div>`).join(''); }
+function drawWard() {
+  const k = parseSkin(save.skin);
+  $('wardOpts').innerHTML = ['fit', ...SKIN_KEYS.filter(q => q !== 'fit')].map(id => {
+    const own = SKIN[id].own && SKIN[id].own[save.school], S = own || SKIN[id], L = S.o || S.c, now = k[id] % L.length;
+    const chips = L.map((o, i) => S.o ? `<button data-k="${id}" data-i="${i}" class="${now === i ? 'on' : ''}">${o}</button>` : `<button data-k="${id}" data-i="${i}" class="sw ${now === i ? 'on' : ''}" style="background:${o}" aria-label="${S.n} ${i + 1}"></button>`);
+    return `<div class="opt"><b>${S.n}</b><div class="chips">${chips.join('')}</div></div>`;
+  }).join('');
+}
 $('wardOpts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const key = b.dataset.k, i = +b.dataset.i, was = parseSkin(save.skin); if (key === 'fit' && i !== was.fit) { if (!was.fit) save.robe = { hat: was.hat, face: was.face, back: was.back, met: was.met }; save.skin = skinWith(save.skin, Object.assign({ fit: i }, i ? LOOKS[i] : save.robe || {})); } else save.skin = skinWith(save.skin, { [key]: i }); persist(); sfx('ui'); const y = $('wardOpts').scrollTop; drawWard(); $('wardOpts').scrollTop = y; setPreview(true); });
 $('wRand').onclick = () => { save.skin = randSkin(); persist(); sfx('ui'); drawWard(); setPreview(true); };
 

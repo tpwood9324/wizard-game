@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-2VG+K6n8R7J1pyAnVElaQ2SK1lpeUJCOITmSdWZyOjU=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-am+nu4vHkPzaaMmeG2kazwAhmW/QanXAe249JgBUOlU=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -606,8 +606,16 @@ const SKIN = {
   hat: { n: 'Headwear', o: ['Crooked hat', 'Wide brim', 'Hood', 'Horned crown', 'Crystal circlet', 'Skull mask', 'Knight’s helm', 'Bare head'] },
   face: { n: 'Face', o: ['Long beard', 'Braided beard', 'Clean shaven', 'Moustache', 'Shadowed', 'War mask'] },
   back: { n: 'Back', o: ['Cloak', 'Tattered cloak', 'Spell tome', 'Spirit wings', 'Nothing'] },
-  staff: { n: 'Staff or sword', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades', 'Dragon claw', 'Crescent moon', 'Hourglass', 'Storm fork', 'Soul lantern', 'Hand wards'],   // hand wards: no staff at all, both hands cast
-    blade: ['Runed longsword', 'Crystal edge', 'Star rapier', 'Bonecleaver', 'Thornleaf', 'Split blade', 'Dragon fang', 'Moon sabre', 'Clockwork blade', 'Thunderbolt', 'Soulflame'] },   // the Spellblade's swords, in the same order
+  staff: { n: 'Staff', o: ['Crook', 'Crystal spire', 'Ringed orb', 'Skull', 'Living branch', 'Twin blades', 'Dragon claw', 'Crescent moon', 'Hourglass', 'Storm fork', 'Soul lantern', 'Hand wards'],   // hand wards: no staff at all, both hands cast
+    // what other classes carry instead, picked with the same button. A pick past the end of a shorter list wraps round
+    own: {
+      blade: { n: 'Sword', o: ['Runed longsword', 'Crystal edge', 'Star rapier', 'Bonecleaver', 'Thornleaf', 'Split blade', 'Dragon fang', 'Moon sabre', 'Clockwork blade', 'Thunderbolt', 'Soulflame'] },
+      food: { n: 'Utensil', o: ['Wooden spoon', 'Soup ladle', 'Dinner fork', 'Whisk', 'Frying pan', 'Lollipop'] },
+      music: { n: 'Instrument', o: ['Tuning fork', 'Grand baton', 'Fiddle', 'War trumpet', 'Treble clef', 'Stage microphone'] },
+      venom: { n: 'Venom staff', o: ['Cobra', 'Twin vipers', 'Scorpion', 'Widow', 'Alchemist’s flask', 'Death cap'] },
+      thread: { n: 'Needle', o: ['Great needle', 'Great shears', 'Spool', 'Pincushion', 'Crochet hook', 'Puppet master'] },
+      tickle: { n: 'Hands', o: ['Magic gloves', 'White gloves', 'Skeleton hands', 'Steel gauntlets', 'Furry paws', 'Clockwork hands'] }
+    } },
   pat: { n: 'Pattern (robes and cloak)', o: ['Plain', 'Constellations', 'Rune hem', 'Flames', 'Vines', 'Diamonds'] },
   c1: { n: 'Main colour', c: ['#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#d8cbb2', '#2a2730', '#b5642a', '#1f7f86', '#8a4a63', '#c79a2e'] },
   c2: { n: 'Second colour', c: ['#2a2730', '#d8cbb2', '#8e1f2b', '#2b4f8f', '#2f6b48', '#5b2f7d', '#b5642a', '#1f7f86', '#f0e6d2', '#5a3a28'] },
@@ -2741,7 +2749,9 @@ const curveTube = (pts, r0, r1, seg = 28, rs = 8) => { const c = new THREE.Catmu
 
 // how far the fist is out: a short wind-up, a snap forward, then back
 const punchK = q => q < .1 ? -q * 3 : q < .28 ? lerp(-.3, 1, Math.sin((q - .1) / .18 * Math.PI / 2)) : 1 - THREE.MathUtils.smoothstep(q, .42, 1);
-function makeWizard(code, teamCol, blade) {
+// school decides what is in the right hand: see CARRIED in 64_props.js
+function makeWizard(code, teamCol, school) {
+  const blade = school === 'blade';
   const k = parseSkin(code), C = (key) => SKIN[key].c[k[key]];
   const U = { uSw: { value: v3() }, wt: WIND, uRim: { value: new THREE.Color(teamCol || '#ffffff').multiplyScalar(teamCol ? 1 : .3) }, uHit: { value: 0 }, uTint: { value: new THREE.Color('#fff') }, uTA: { value: 0 } };
   const glowC = new THREE.Color(C('glow')), mats = [];
@@ -2804,7 +2814,7 @@ function makeWizard(code, teamCol, blade) {
   if (k.back === 3) { const m = new THREE.MeshBasicMaterial({ color: glowC.clone().multiplyScalar(1.1), transparent: true, opacity: .42, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }); mats.push(m); wings = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * .08, .32, fit ? -.17 : -.27); chest.add(g); for (let i = 0; i < 6; i++) { const L = .95 - i * .09, f = new THREE.PlaneGeometry(.12, L, 1, 6), p = f.attributes.position; for (let q = 0; q < p.count; q++) { const t = p.getY(q) / L + .5; p.setX(q, p.getX(q) * (1 - Math.pow(t, 3)) * (.5 + t)); p.setY(q, t * L); p.setZ(q, -t * t * .12); } const o = new THREE.Mesh(f, m); o.rotation.z = -s * (.55 + i * .3); g.add(o); } return g; }); }
   // staff, held in the right hand (x < 0 because the wizard faces +z)
   const staff = new THREE.Group(); arms[0].H.add(staff); staff.position.set(0, -.02, .03); const gem = new THREE.Group(); gem.position.y = TIP_Y; staff.add(gem);   // gem marks where spells leave from
-  const moveStaff = makeHeld(blade ? SWORDS : STAFFS, k.staff, X, staff, U, mats);
+  const moveStaff = makeHeld(CARRIED[school] || STAFFS, k.staff, X, staff, U, mats);
   bake(root);
   // status and shield shells
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
@@ -2813,7 +2823,7 @@ function makeWizard(code, teamCol, blade) {
   // buttons, gems and buckles are too small for anyone to miss their shadow, and each one costs another draw
   root.traverse(o => { if (!o.isMesh || !o.castShadow) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < .12) o.castShadow = false; });
   const A = { ph: 0, cast: 0, castK: 0, air: 0, lean: v3(), sw: v3(), mv: 0, hit: 0, land: 0 };
-  const wards = k.staff === WARDS && !blade ? makeWards(arms, glowC, mats) : null;
+  const wards = k.staff === WARDS && !CARRIED[school] ? makeWards(arms, glowC, mats) : null;
   if (wards) { A.bare = true; A.wards = wards; }
   return {
     root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
@@ -3514,20 +3524,23 @@ const STAFFS = [
   },
 ];
 
-// builds number n from a list (STAFFS or SWORDS) into the hand and hands back the function that moves it. X is the wizard's own set of materials
+// builds number n from a list (STAFFS, SWORDS or one from 64_props.js) into the hand and hands back the function that moves it. X is the wizard's own set of materials
 function makeHeld(LIST, n, X, staff, U, own) {
   const uGem = { value: 1.9 }, gem = staffGem(X.C('glow'), U, uGem); own.push(gem);
   const B = {
     staff, gem, plain: X.plain, gold: X.gold, leather: X.leather, glow: X.glow,
     wood: c => X.M('wood', c), metal: c => X.M('metal', c, { envMapIntensity: 1.5 }),
     add: (g, m, x = 0, y = 0, z = 0, p) => X.mesh(g, m, p || staff, x, y, z),
-    joint: (p, x = 0, y = 0, z = 0) => { const o = new THREE.Group(); o.position.set(x, y, z); p.add(o); return o; }
+    joint: (p, x = 0, y = 0, z = 0) => { const o = new THREE.Group(); o.position.set(x, y, z); o.userData.moves = true; p.add(o); return o; }
   };
   let steel, iron, ice; const uIce = { value: .7 };   // made only for the pieces that use them. ice is the gem at a lower glow, for anything large
   Object.defineProperty(B, 'steel', { get: () => steel = steel || X.plain('#dfe7f0', { metalness: .9, roughness: .22, envMapIntensity: 1.4 }) });
   Object.defineProperty(B, 'iron', { get: () => iron = iron || X.plain('#4a4852', { metalness: .8, roughness: .42, envMapIntensity: 1.4 }) });
   Object.defineProperty(B, 'ice', { get: () => { if (!ice) own.push(ice = staffGem(X.C('glow'), U, uIce)); return ice; } });
-  const make = LIST[n] || (LIST === SWORDS ? LIST[0] : null), move = make && make(B);   // hand wards have nothing to build, and a Spellblade always has a sword
+  const make = LIST === STAFFS && n === WARDS ? null : LIST[n % LIST.length], move = make && make(B);   // hand wards have nothing to build
+  // a plain group is only there to place things: lift its pieces out, so everything that moves together is drawn together
+  const L = []; staff.traverse(o => { if (o.isMesh) L.push(o); });
+  for (const m of L) while (m.parent !== staff && !m.parent.userData.moves) { const g = m.parent; g.updateMatrix(); m.updateMatrix(); m.matrix.premultiply(g.matrix); m.matrix.decompose(m.position, m.quaternion, m.scale); g.parent.add(m); }
   return k => { uGem.value = 1.9 + Math.sin(T * 3) * .15 + k * 1.8; uIce.value = uGem.value * .36; if (move) move(T, k); };
 }
 // ============================================================ SWORDS
@@ -3811,6 +3824,478 @@ const SWORDS = [
     return (t, k) => { fl.scale.set(1 + Math.sin(t * 9) * .07, 1 + Math.sin(t * 11.3) * .1 + Math.sin(t * 6.1) * .06 + k * .2, 1 + Math.cos(t * 8.2) * .07); O.rotation.y = -t; O.position.y = .5 + Math.sin(t * .9) * .05 + k * .15; };
   },
 ];
+// ============================================================ WHAT THE ODD CLASSES CARRY
+// Six spoons, six instruments, six poisons and six needles. Built with the same parts as the staffs, and held the same way:
+// the foot is at -1, the head starts near .7, and spells leave from TIP_Y.
+const into = (B, parent) => Object.assign(Object.create(B), { add: (g, m, x, y, z, p) => B.add(g, m, x, y, z, p || parent) });   // the same kit, but everything lands in parent
+const matt = (B, c, o = {}) => B.plain(c, Object.assign({ roughness: .85 }, o));
+const ball = (r, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
+const coil = (y0, y1, r, turns, a0 = 0, n = turns * 10) => { const v = []; for (let i = 0; i <= n; i++) { const t = i / n; v.push(polar(typeof r === 'function' ? r(t) : r, a0 + t * turns * 6.2832, lerp(y0, y1, t))); } return v; };
+const ends = (t, k = 8) => Math.min(1, t * k) * Math.min(1, (1 - t) * k);   // rounds off both ends of a pipe
+const pole = (B, mat, rf) => { shaft(B, mat, .025, .7, rf || smoothR); band(B, .6, .026, 1.3); };
+// a neat metal cup on the end of the pole, for whatever sits on top
+const socket = (B, y = .68, r = .04) => B.add(lathe([[.024, y - .05], [.032, y - .042], [.027, y - .026], [r * .8, y], [r, y + .022], [r * .94, y + .034], [0, y + .036]], 24), B.gold);
+
+// a hollow oval hollowBowl that faces +z
+function hollowBowl(rx, ry, deep, thick) {
+  const g = new THREE.SphereGeometry(1, 40, 26), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const z = p.getZ(i); p.setXYZ(i, p.getX(i) * rx, p.getY(i) * ry, z > 0 ? -deep * Math.pow(z, .8) : -.008 + (deep + thick) * z); }
+  g.computeVertexNormals(); return g;
+}
+// things that rise and burst, over and over. spots is a list of [x, y, z, size]
+function bubbles(B, m, spots, parent) {
+  const L = spots.map(([x, y, z, s]) => { const J = B.joint(parent || B.staff, x, y, z); B.add(ball(s, 12, 8), m, 0, 0, 0, J); return J; });
+  return (t, k) => L.forEach((J, i) => { const q = (t * (.55 + i * .13) + i * .37) % 1; J.scale.setScalar(Math.max(.01, q < .85 ? Math.sin(q / .85 * 1.7) : (1 - q) * 5) * (1 + k * .6)); });
+}
+// a musical note about .1 tall. two: a pair joined by a beam
+function noteAt(B, m, p, x, y, z, s = 1, two = false) {
+  const G2 = new THREE.Group(); G2.position.set(x, y, z); G2.scale.setScalar(s); p.add(G2);
+  for (const q of two ? [-.026, .026] : [0]) { B.add(ball(.017, 12, 8).scale(1.25, .85, .7).rotateZ(.4), m, q - .015, -.04, 0, G2); B.add(new THREE.CylinderGeometry(.0034, .0034, .09, 6), m, q + .0035, .008, 0, G2); }
+  if (two) B.add(new THREE.BoxGeometry(.059, .015, .006), m, .0035, .05, 0, G2); else B.add(pipe([[.004, .052, 0], [.022, .03, 0], [.034, .01, 0], [.028, -.012, 0]], taper(.0065, .001), 10, 5), m, 0, 0, 0, G2);
+  return G2;
+}
+
+// ============================================================ GASTROMANCER
+const SPOONS = [
+  // Wooden spoon: carved, well used, and full to the brim
+  B => {
+    const w = B.wood('#e2b27c');
+    shaft(B, w, .026, .6, r => (y, a) => r * (1 + (y > -.75 && y < -.25 ? .13 * Math.sin(a * 2 + y * 34) : 0)));
+    B.add(pipe([[0, .56, 0], [0, .66, -.004], [0, .74, -.014], [0, .82, -.03]], (t, a) => lerp(.028, .042, t) * (1 + .25 * t * Math.abs(Math.cos(a))), 20, 12), w);
+    band(B, .56, .028, 1.4);
+    B.add(hollowBowl(.128, .188, .064, .022), w, 0, .955, .01);
+    B.add(new THREE.TorusGeometry(1, .062, 8, 44).scale(.125, .185, .19), w, 0, .955, .01);
+    B.add(ball(1, 30, 16).scale(.106, .158, .012), B.ice, 0, .955, -.016);
+    // it has started to run over
+    for (const [x, L] of [[-.03, .1], [.028, .06], [.062, .035]]) { const y0 = .955 - .187 * Math.sqrt(1 - (x / .127) ** 2); B.add(pipe([[x, y0 + .03, .002], [x, y0 + .002, .02], [x, y0 - L * .5, .014], [x, y0 - L, .012]], t => lerp(.0095, .007, t) * Math.min(1, t * 5 + .3) + .006 * Math.exp(-(((t - .93) / .09) ** 2)) * (t < .97), 20, 8), B.ice); }
+    const herb = matt(B, '#5f9a2e', { side: THREE.DoubleSide }); growLeaf(B, herb, .02, .99, .006, .4, .5, .062); growLeaf(B, herb, .02, .99, .006, 2.4, .6, .055); growLeaf(B, herb, .02, .99, .006, 1.4, 1.1, .048);
+    for (const [x, y] of [[-.06, 1.02], [-.045, .9], [.055, .9], [.07, .99]]) B.add(ball(.014, 10, 8).scale(1, 1, .6), matt(B, '#d8452a', { roughness: .35 }), x, y, .004);
+    const bub = bubbles(B, B.gem, [[-.015, 1.06, .004, .019], [.05, 1.05, .004, .013], [-.07, .95, .004, .012], [.01, .86, .004, .017]]);
+    return bub;
+  },
+
+  // Soup ladle: hammered copper, noodles over the side
+  B => {
+    const cop = B.metal('#d6835a'), dough1 = matt(B, '#f3dc9c', { roughness: .55 });
+    pole(B, B.wood('#7a5a44')); socket(B);
+    B.add(pipe([[0, .7, 0], [0, .76, 0], [0, .81, 0]], flat(.017), 8, 10), cop);
+    B.add(lathe([[0, .795], [.05, .802], [.098, .832], [.128, .88], [.139, .94], [.146, .952], [.139, .96], [.128, .952], [.117, .885], [.088, .842], [.045, .818], [0, .814]], 40), cop);
+    B.add(pipe([[-.136, .95, 0], [-.165, 1.0, 0], [-.168, 1.1, 0], [-.135, 1.19, 0], [-.085, 1.2, 0], [-.07, 1.16, 0], [-.09, 1.14, 0]], (t, a) => lerp(.0135, .006, t) * (1 + .3 * Math.abs(Math.sin(a))), 44, 10), cop);
+    for (const y of [.955, .985]) B.add(ball(.0085, 10, 8), B.gold, -.146 - (y - .955) * .4, y, .016);
+    B.add(new THREE.CircleGeometry(.126, 36).rotateX(-Math.PI / 2), B.gem, 0, .934, 0);
+    for (let i = 0; i < 6; i++) { const a = i * .55 - .9, q = .05 + (i % 3) * .022, L = .1 + (i * 37 % 5) * .022; B.add(pipe([polar(q, a + .9, .936), polar(.1, a + .2, .95), polar(.143, a, .963), polar(.158, a, .92), polar(.15, a + .05, .92 - L * .6), polar(.155, a + .02, .92 - L)], t => .0058 * ends(t, 12) + .0003, 34, 6), dough1); }
+    for (const [x, z, c] of [[-.05, .05, '#f07a2a'], [.0, -.07, '#f07a2a'], [-.075, -.02, '#5f9a2e'], [-.02, .02, '#5f9a2e']]) B.add(new THREE.CylinderGeometry(.021, .021, .012, 14), matt(B, c, { roughness: .4 }), x, .94, z).rotation.z = .16;
+    B.add(ball(.032, 14, 10).scale(1, .75, 1), dough1, .03, .945, -.035);
+    const bub = bubbles(B, B.gem, [[-.03, .938, -.03, .015], [.055, .938, .04, .012], [.01, .938, .075, .014]]), S = B.joint(B.staff, 0, .97, 0);
+    for (let i = 0; i < 4; i++) B.add(pipe(coil(0, .16, .012, 1, i * 1.6).map(p => [p[0] + Math.cos(i * 1.6) * .05, p[1] + i * .02, p[2] + Math.sin(i * 1.6) * .05]), t => .0036 * Math.sin(t * 3.14) + .0002, 16, 5), B.ice, 0, 0, 0, S);
+    return (t, k) => { bub(t, k); S.rotation.y = t * .8; S.position.y = .97 + (t * .16 % .08); S.scale.set(1, 1 + k * .6, 1); };
+  },
+
+  // Dinner fork: silver service, with a meatball it has already won
+  B => {
+    const sil = B.metal('#dfe5ee'), meat = matt(B, '#7a3d1e'), pasta = matt(B, '#f3d98e', { roughness: .5 });
+    shaft(B, sil, .024, .62, r => y => r * (1 + .16 * Math.sin(Math.min(1, Math.max(0, (y + .75) / .4)) * 3.14)));
+    band(B, .56, .026, 1.6);
+    B.add(pipe([[0, .58, 0], [0, .68, 0], [0, .78, -.006]], (t, a) => lerp(.023, .03, t) * (1 + t * .9 * Math.pow(Math.abs(Math.cos(a)), 2)), 16, 14), sil);
+    const sh = new THREE.Shape(); sh.moveTo(-.026, .75); sh.bezierCurveTo(-.06, .79, -.1, .8, -.103, .9); sh.lineTo(.103, .9); sh.bezierCurveTo(.1, .8, .06, .79, .026, .75); sh.closePath(); B.add(plate(sh, .01, .007), B.steel);
+    for (const x of [-.087, -.029, .029, .087]) B.add(pipe([[x, .885, 0], [x, 1.0, .006], [x * .98, 1.14, .004], [x * .94, 1.27, -.008]], t => .0165 * Math.pow(1 - t * .92, .45), 26, 9), B.steel);
+    const mb = new THREE.IcosahedronGeometry(.088, 5), p = mb.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), s = 1 + .05 * Math.sin(x * 90) * Math.sin(y * 80 + 1) + .04 * Math.sin(z * 110 + x * 60); p.setXYZ(i, x * s, y * s, z * s); } mb.computeVertexNormals(); mb.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.count * 2), 2));
+    B.add(mb, meat, 0, 1.055, .004);
+    const rand = seeded(5); for (let i = 0; i < 9; i++) { const o = B.add(new THREE.TorusGeometry(.0925 + rand() * .008, .0056, 6, 44), pasta, 0, 1.05 + (rand() - .5) * .03, .004); o.rotation.set(rand() * 3, rand() * 3, 0); }
+    for (let i = 0; i < 3; i++) { const x = [-.05, .02, .07][i], L = [.11, .17, .08][i]; B.add(pipe([[x, 1.0, .06], [x * 1.2, .96, .078], [x * 1.25, .96 - L * .6, .062], [x * 1.1 + .01, .96 - L, .066]], t => .0056 * ends(t, 10) + .0003, 22, 6), pasta); }
+    // sauce over the top
+    B.add(new THREE.SphereGeometry(.0965, 26, 10, 0, 6.2832, 0, 1.05), B.gem, 0, 1.056, .004); for (let i = 0; i < 7; i++) { const a = i * .9; B.add(pipe([polar(.072, a, 1.115), polar(.09, a, 1.085), polar(.097, a, 1.06 - (i % 3) * .016)], t => .0125 * Math.sqrt(1 - t * .9) * Math.min(1, t * 4 + .5), 10, 7), B.gem); }
+    growLeaf(B, matt(B, '#5f9a2e', { side: THREE.DoubleSide }), .012, 1.148, .01, .6, .5, .055);
+    const bub = bubbles(B, B.gem, [[-.03, 1.14, .03, .011], [.04, 1.13, .02, .01]]); return bub;
+  },
+
+  // Whisk: a cage of wire that never stops turning, with the batter still inside
+  B => {
+    const sil = B.metal('#dfe5ee'); pole(B, B.wood('#b8744a'));
+    B.add(lathe([[.026, .62], [.034, .63], [.034, .7], [.03, .72], [.022, .73], [0, .73]], 24), sil); B.add(pipe(coil(.64, .7, .0355, 5), flat(.004), 80, 5), B.gold);
+    const W = B.joint(B.staff, 0, 0, 0), half = [[.012, .7], [.03, .76], [.08, .85], [.123, .96], [.128, 1.06], [.09, 1.16], [.035, 1.205]];
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 6, L = half.map(([r, y]) => polar(r, a, y + (i % 2) * .012)); B.add(pipe([...L, ...half.slice().reverse().map(([r, y]) => polar(-r, a, y + (i % 2) * .012))], flat(.0052), 60, 6), sil, 0, 0, 0, W); }
+    // a peak of glowing batter, and the ribbon it leaves
+    const M = B.joint(B.staff, 0, .955, 0); B.add(rod(-.085, .12, 34, 24, (y, a) => { const t = (y + .085) / .205; return (.064 * Math.pow(Math.sin(Math.min(1, t * 1.15 + .05) * 3.05), .8) * (1 - t * .3) + .0006) * (1 + .13 * Math.sin(a * 5 + t * 9)); }), B.gem, 0, 0, 0, M);
+    B.add(pipe(coil(.8, 1.12, t => .092 + .02 * Math.sin(t * 3.14), 2.2), t => .0085 * Math.sin(t * 3.14) + .0004, 60, 7), B.ice, 0, 0, 0, W);
+    for (const [a, y, s] of [[.4, .8, .012], [2.4, 1.14, .01], [4.2, .9, .014], [5.3, 1.05, .011]]) B.add(ball(s, 10, 8), B.gem, ...polar(.125, a, y), W);
+    let turn = 0, was = 0; return (t, k) => { turn += Math.min(.1, Math.max(0, t - was)) * (2 + k * 26); was = t; W.rotation.y = turn; M.rotation.y = -turn * .5; M.scale.setScalar(1 + k * .25); };
+  },
+
+  // Frying pan: cast iron, and breakfast is ready
+  B => {
+    const cast = B.plain('#2b2a2e', { metalness: .55, roughness: .5 }), white = matt(B, '#fffaf0', { roughness: .3 }), red = matt(B, '#b23a2a', { roughness: .45 }), fat = matt(B, '#f3cfae', { roughness: .45 });
+    shaft(B, B.wood('#6a4a38'), .026, .66); band(B, .6, .028, 1.5);
+    B.add(pipe([[0, .62, 0], [0, .72, 0], [0, .82, -.004], [0, .86, -.004]], (t, a) => lerp(.021, .019, t) * (1 + (.2 + t * .8) * Math.pow(Math.abs(Math.cos(a)), 2)), 18, 14), cast);
+    const Y = 1.02; B.add(lathe([[0, -.03], [.14, -.03], [.158, -.022], [.19, .03], [.197, .034], [.194, .042], [.184, .04], [.152, -.01], [.138, -.016], [0, -.016]], 48).rotateX(Math.PI / 2), cast, 0, Y, 0);
+    for (const s of [-1, 1]) B.add(ball(.0095, 10, 8), B.gold, s * .016, .88, -.012);
+    B.add(pipe([[-.045, 1.2, -.004], [-.03, 1.245, -.004], [.03, 1.245, -.004], [.045, 1.2, -.004]], flat(.011), 20, 8), cast);
+    const e = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832, r = .092 + .014 * Math.sin(a * 3 + 1) + .008 * Math.sin(a * 5) + .006 * Math.sin(a * 8 + 2); i ? e.lineTo(Math.cos(a) * r, Math.sin(a) * r * .92) : e.moveTo(r, 0); }
+    B.add(plate(e, .003, .0055), white, -.028, Y + .012, -.008); B.add(ball(1, 26, 18).scale(.043, .043, .03), B.gem, -.034, Y + .018, .002);
+    // bacon: streaks of lean and fat that ripple together
+    for (const [y, m, w] of [[-.024, red, .0135], [-.008, fat, .009], [.006, red, .012], [.019, fat, .007]]) { const v = []; for (let i = 0; i <= 14; i++) { const t = i / 14; v.push([.062 + y + .009 * Math.sin(t * 17), Y - .105 + t * .205, -.002 + .007 * Math.sin(t * 22)]); } B.add(pipe(v, (t, a) => w * Math.min(1, (1 - t) * 14 + .1) * (.42 + .5 * Math.abs(Math.cos(a))), 44, 8), m); }
+    const rand = seeded(9); for (let i = 0; i < 16; i++) { const a = rand() * 6.28, r = Math.sqrt(rand()) * .07; B.add(ball(.0032, 6, 4), cast, -.03 + Math.cos(a) * r, Y + .012 + Math.sin(a) * r, .001); }
+    const fatP = bubbles(B, B.gem, [[-.115, Y - .04, -.012, .009], [.02, Y + .115, -.012, .011], [-.06, Y - .105, -.012, .01], [.03, Y - .09, -.012, .008], [.115, Y + .07, -.012, .009]]);
+    return fatP;
+  },
+
+  // Lollipop: far too big to finish
+  B => {
+    const wht = matt(B, '#fff4f8', { roughness: .22 }), pink = matt(B, '#ff5fa2', { roughness: .22 }), Y = 1.02, R = .175;
+    shaft(B, wht, .022, .86); for (const d of [0, 3.14]) { B.add(pipe(coil(-.84, -.17, .0225, 5, d), flat(.0042), 120, 5), pink); B.add(pipe(coil(.53, .85, .0225, 2.5, d), flat(.0042), 60, 5), pink); }
+    B.add(ball(1, 44, 26).scale(R, R, .05), wht, 0, Y, 0); B.add(new THREE.TorusGeometry(R - .002, .0125, 10, 60), pink, 0, Y, 0);
+    for (const f of [-1, 1]) for (let i = 0; i < 6; i++) { const v = []; for (let j = 0; j <= 16; j++) { const t = j / 16, r = .004 + t * (R - .012), a = i * 1.047 + t * 3.6 * f; v.push([Math.cos(a) * r, Math.sin(a) * r, f * .048 * Math.sqrt(1 - Math.min(1, (r / R) ** 2))]); } B.add(pipe(v, t => lerp(.004, .0165, t) * Math.min(1, (1 - t) * 9 + .02), 40, 7), i % 2 ? B.gem : pink, 0, Y, 0); }
+    // tied with a bow
+    const rib = B.gold; for (const s of [-1, 1]) { B.add(pipe([[0, .8, .026], [s * .05, .835, .04], [s * .095, .82, .03], [s * .085, .785, .03], [s * .04, .785, .036], [0, .8, .026]], (t, a) => .0115 * (1 + .9 * Math.abs(Math.sin(a))) * (.55 + .45 * Math.sin(t * 3.14)), 34, 8), rib); B.add(pipe([[s * .004, .795, .028], [s * .03, .74, .042], [s * .036, .685, .034], [s * .058, .64, .04]], (t, a) => .0095 * (1 + .9 * Math.abs(Math.sin(a))) * Math.min(1, (1 - t) * 12 + .1), 24, 8), rib); } B.add(ball(.0175, 14, 10), rib, 0, .8, .032);
+    const O = B.joint(B.staff, 0, Y, 0); for (let i = 0; i < 4; i++) { const G2 = new THREE.Group(); G2.position.set(...polar(.235, i * 1.571, (i % 2 - .5) * .1)); O.add(G2); const m = i % 2 ? B.gem : pink; B.add(ball(.0155, 14, 10), m, 0, 0, 0, G2); for (const s of [-1, 1]) B.add(new THREE.ConeGeometry(.0125, .02, 8, 1).rotateZ(s * 1.571), m, s * .021, 0, 0, G2); }
+    return (t, k) => { O.rotation.y = t * (.8) + k * 2; O.rotation.x = .2; };
+  }
+];
+
+// ============================================================ MAESTRO
+const FORKS = [
+  // Tuning fork: struck once, long ago, and still ringing
+  B => {
+    pole(B, B.wood('#3c2f3a')); socket(B, .66, .036);
+    const sq = r => (t, a) => r * (.86 + .3 * Math.pow(Math.abs(Math.sin(a * 2)), 1.6)), P = [];
+    B.add(pipe([[0, .68, 0], [0, .73, 0], [0, .77, 0]], flat(.02), 8, 12), B.gold); B.add(ball(.032, 20, 14), B.gold, 0, .75, 0);
+    B.add(pipe([[-.092, .92, 0], [-.09, .85, 0], [-.055, .795, 0], [0, .775, 0], [.055, .795, 0], [.09, .85, 0], [.092, .92, 0]], sq(.0235), 40, 16), B.gold);
+    for (const s of [-1, 1]) {
+      const J = B.joint(B.staff, s * .092, .9, 0); P.push(J);
+      B.add(pipe([[0, 0, 0], [0, .15, 0], [0, .38, 0]], (t, a) => sq(lerp(.0235, .0205, t))(t, a) * Math.min(1, (1 - t) * 30 + .2), 24, 16), B.gold, 0, 0, 0, J);
+      for (const f of [-1, 1]) B.add(pipe([[0, .03, f * .0225], [0, .18, f * .0215], [0, .33, f * .02]], t => .0052 * ends(t, 7) + .0002, 16, 6), B.gem, 0, 0, 0, J);
+      for (const y of [.02, .35]) B.add(new THREE.TorusGeometry(.0245, .0048, 7, 24).rotateX(Math.PI / 2), B.steel, 0, y, 0, J);
+    }
+    B.add(ball(.041, 26, 18), B.gem, 0, .935, 0);
+    // the note itself, strung between the prongs
+    const S = [1.03, 1.09, 1.15, 1.21].map((y, i) => { const v = []; for (let j = 0; j <= 20; j++) { const t = j / 20; v.push([lerp(-.075, .075, t), .017 * Math.sin(t * 3.14 * (i + 2)) * Math.sin(t * 3.14), 0]); } const J = B.joint(B.staff, 0, y, 0); B.add(pipe(v, flat(.0032), 40, 5), B.gem, 0, 0, 0, J); return J; });
+    return (t, k) => { P.forEach((J, i) => { J.rotation.z = (i ? 1 : -1) * Math.sin(t * 70) * (.005 + k * .04); }); S.forEach((J, i) => { J.scale.y = Math.sin(t * (9 + i * 3)) * (1 + k * 1.6); }); };
+  },
+
+  // Grand baton: white as chalk, with the whole score winding round it
+  B => {
+    const ivory = B.plain('#fbf5e6', { roughness: .3 }), cork = B.wood('#d9a878'), ink = B.plain('#17131f', { roughness: .25 });
+    B.add(rod(-.62, 1.3, 40, 14, y => lerp(.0225, .0055, Math.max(0, (y + .1) / 1.4)), straight), ivory);
+    B.add(lathe([[0, -1.0], [.016, -.995], [.034, -.965], [.045, -.9], [.042, -.82], [.029, -.72], [.0225, -.64], [.024, -.62], [0, -.615]], 28), cork); for (const y of [-.63, -.96]) B.add(new THREE.TorusGeometry(y < -.9 ? .037 : .025, .005, 8, 26).rotateX(Math.PI / 2), B.gold, 0, y, 0);
+    grip(B, -.13, .13, .0215, straight); grip(B, .32, .5, .019, straight);
+    B.add(stone(.021, .042), B.gem, 0, 1.31, 0); B.add(new THREE.TorusGeometry(.0125, .004, 7, 20).rotateX(Math.PI / 2), B.gold, 0, 1.268, 0);
+    const S = B.joint(B.staff, 0, 0, 0), rad = t => .055 + .075 * Math.sin(t * 3.14), at = (t, line) => polar(rad(t), t * 11, .62 + t * .5 + line * .0165);
+    for (let i = 0; i < 5; i++) { const v = []; for (let j = 0; j <= 30; j++) v.push(at(j / 30, i)); B.add(pipe(v, t => .0024 * ends(t, 10) + .0002, 90, 5), B.gold, 0, 0, 0, S); }
+    for (let i = 0; i < 9; i++) { const t = .09 + i * .102, p = at(t, (i * 7) % 5), o = noteAt(B, i % 3 ? ink : B.gem, S, p[0] * 1.05, p[1] + .035, p[2] * 1.05, .92, i % 3 === 1); o.rotation.y = -t * 11 + 1.571; }
+    B.add(ball(.036, 22, 16), B.gem, 0, .96, 0); for (const y of [.92, 1.0]) B.add(new THREE.TorusGeometry(.021, .0055, 7, 24).rotateX(Math.PI / 2), B.gold, 0, y, 0);
+    return (t, k) => { S.rotation.y = t * .7 + k * 3; S.scale.set(1 + k * .3, 1, 1 + k * .3); };
+  },
+
+  // Fiddle: varnish, ebony and four strings of light
+  B => {
+    const red = B.plain('#8a3413', { roughness: .2, envMapIntensity: 1.3 }), top = B.plain('#c8712c', { roughness: .22, envMapIntensity: 1.3 }), ink = B.plain('#15110f', { roughness: .22 });
+    pole(B, B.wood('#5a3a30')); socket(B, .66, .036);
+    const half = [[.0, .705], [.06, .708], [.106, .745], [.112, .81], [.083, .868], [.063, .905], [.072, .95], [.09, .985], [.088, 1.04], [.05, 1.082], [0, 1.09]].map(p => new THREE.Vector2(...p)), out = new THREE.SplineCurve(half).getPoints(40);
+    const outline = [...out, ...out.slice(1, -1).reverse().map(p => new THREE.Vector2(-p.x, p.y))];
+    B.add(plate(new THREE.Shape(outline), .04, .007), red);
+    const inner = outline.map(p => new THREE.Vector2(p.x * .93, .9 + (p.y - .9) * .955)); B.add(plate(new THREE.Shape(inner), .003, .006), top, 0, 0, .026); B.add(plate(new THREE.Shape(inner), .003, .006), top, 0, 0, -.026);
+    for (const f of [-1, 1]) { B.add(pipe(inner.filter((_, i) => i % 2 === 0).map(p => [p.x * .955, .9 + (p.y - .9) * .97, f * .0345]), flat(.0022), 120, 4, true), ink); }
+    for (const s of [-1, 1]) { B.add(pipe([[s * .044, .925, .035], [s * .036, .918, .036], [s * .041, .885, .036], [s * .051, .85, .036], [s * .046, .82, .036], [s * .056, .826, .035]], t => .0044 * (.55 + .45 * Math.sin(t * 3.14)), 26, 6), ink); B.add(ball(.0062, 8, 6).scale(1, 1, .5), ink, s * .044, .924, .036); B.add(ball(.0068, 8, 6).scale(1, 1, .5), ink, s * .055, .827, .036); }
+    // neck, scroll and pegs
+    B.add(pipe([[0, 1.07, .012], [0, 1.18, .014], [0, 1.28, .01]], (t, a) => .0185 * (1 - .15 * t), 14, 10), red); const fb = new THREE.Shape(); fb.moveTo(-.021, .905); fb.lineTo(-.0145, 1.27); fb.lineTo(.0145, 1.27); fb.lineTo(.021, .905); fb.closePath(); B.add(plate(fb, .008, .003), ink, 0, 0, .044);
+    B.add(pipe([[0, 1.27, .01], [0, 1.335, .0], [0, 1.375, .018], [0, 1.375, .046], [0, 1.35, .052], [0, 1.343, .034], [0, 1.356, .03]], t => lerp(.018, .009, t), 34, 9), red);
+    for (let i = 0; i < 4; i++) { const s = i % 2 ? 1 : -1, y = 1.285 + (i >> 1) * .03; B.add(new THREE.CylinderGeometry(.0045, .0045, .05, 7).rotateZ(1.571), ink, s * .022, y, .006); B.add(ball(.0125, 12, 8).scale(.8, 1, .5), B.gold, s * .053, y, .006); }
+    const tp = new THREE.Shape(); tp.moveTo(-.011, .722); tp.lineTo(-.024, .806); tp.lineTo(.024, .806); tp.lineTo(.011, .722); tp.closePath(); B.add(plate(tp, .006, .003), ink, 0, 0, .047); B.add(new THREE.BoxGeometry(.066, .024, .005), top, 0, .862, .045);
+    const S = B.joint(B.staff, 0, 0, 0); for (let i = 0; i < 4; i++) { const q = (i - 1.5) / 1.5; B.add(pipe([[q * .017, .8, .053], [q * .021, .862, .061], [q * .0115, 1.275, .053]], flat(.0021), 10, 5), B.gem, 0, 0, 0, S); }
+    // its bow, tucked behind
+    B.add(pipe([[-.17, .73, -.045], [-.03, .93, -.058], [.13, 1.2, -.045]], t => .0068 * (1 - t * .3), 22, 7), ink); B.add(pipe([[-.158, .725, -.045], [.138, 1.19, -.045]], flat(.0034), 4, 5), B.ice); B.add(new THREE.BoxGeometry(.03, .02, .012), B.gold, -.155, .74, -.045).rotation.z = 1;
+    const N = B.joint(B.staff, 0, 1.0, 0), notes = [0, 1, 2].map(i => noteAt(B, B.gem, B.joint(N), .15, 0, 0, .8, i === 1));
+    return (t, k) => { S.position.x = Math.sin(t * 62) * (.0006 + k * .004); notes.forEach((n, i) => { const q = (t * .35 + i / 3) % 1; n.parent.rotation.y = i * 2.1 + t * .8; n.parent.position.y = -.2 + q * .45; n.parent.scale.setScalar(Math.sin(q * 3.14) * (1 + k)); }); };
+  },
+
+  // War trumpet: three valves, one bell, no quiet setting
+  B => {
+    const br = B.gold, dark = B.plain('#241a14', { roughness: .9 });
+    pole(B, B.wood('#4a3438')); socket(B, .66, .034);
+    // one long pipe: up the left, round the top, down the right, round the bottom and up into the bell
+    B.add(pipe([[0, .69, 0], [-.05, .715, 0], [-.074, .77, 0], [-.074, .93, 0], [-.06, .985, 0], [-.02, 1.0, 0], [.02, .985, 0], [.034, .93, .0], [.034, .81, .012], [.05, .765, .03], [.085, .765, .034], [.102, .81, .03], [.1, .93, .018], [.075, 1.02, .006], [.022, 1.075, 0], [0, 1.12, 0], [0, 1.17, 0]], t => lerp(.0145, .0215, t), 130, 11), br);
+    B.add(lathe([[.0205, 1.13], [.0235, 1.17], [.032, 1.215], [.052, 1.26], [.09, 1.297], [.137, 1.316], [.144, 1.322], [.138, 1.327], [.09, 1.309], [.048, 1.27], [.026, 1.22], [.014, 1.16]], 44), br); B.add(new THREE.CircleGeometry(.05, 28).rotateX(-Math.PI / 2), B.gem, 0, 1.268, 0);
+    for (let i = 0; i < 3; i++) { const y = .8 + i * .062; B.add(new THREE.CylinderGeometry(.021, .021, .115, 18).rotateX(1.571), br, -.02, y, .012); for (const z of [-.045, .07]) B.add(new THREE.TorusGeometry(.0215, .0045, 7, 22), B.steel, -.02, y, z); }
+    const V = [0, 1, 2].map(i => { const J = B.joint(B.staff, -.02, .8 + i * .062, .085); B.add(new THREE.CylinderGeometry(.006, .006, .04, 8).rotateX(1.571), B.steel, 0, 0, -.005, J); B.add(new THREE.CylinderGeometry(.0155, .0155, .007, 18).rotateX(1.571), B.gem, 0, 0, .017, J); return J; });
+    for (const [x, y] of [[-.074, .84], [.034, .87], [.101, .87]]) B.add(new THREE.TorusGeometry(.0185, .0045, 7, 22).rotateX(1.571), B.steel, x, y, x > .05 ? .025 : .004);
+    // a pennant from the tubing
+    const cl = B.plain(new THREE.Color(EL.music.dk), { side: THREE.DoubleSide, roughness: .8 }), F = B.joint(B.staff, -.092, .94, 0), pg = new THREE.PlaneGeometry(.12, .2, 8, 10), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), y = pp.getY(i); pp.setXYZ(i, x - .06, y - .1 + (y < -.09 ? Math.abs(x) * .7 : 0), .011 * Math.sin(x * 50)); } pg.computeVertexNormals(); B.add(pg, cl, 0, 0, 0, F); B.add(pipe([[.004, 0, 0], [-.124, 0, 0]], flat(.0048), 4, 6), br, 0, 0, 0, F); for (const f of [-1, 1]) noteAt(B, B.gem, F, -.06, -.09, f * .016, .95, true);
+    const notes = [0, 1, 2].map(i => noteAt(B, B.gem, B.joint(B.staff, 0, 1.3, 0), [.03, -.04, .01][i], 0, [0, .02, -.03][i], .85, i === 2));
+    return (t, k) => { V.forEach((J, i) => { J.position.z = .085 - (Math.sin(t * 5 + i * 2.1) > .55 ? .013 : 0) - k * .01; }); dangle(F, Math.sin(t * 2.1) * .14 + k * .4, 0); notes.forEach((n, i) => { const q = (t * .5 + i / 3) % 1; n.parent.position.y = 1.3 + q * .26; n.parent.rotation.y = t + i; n.parent.scale.setScalar(Math.sin(q * 3.14) * (1 + k * .8)); }); };
+  },
+
+  // Treble clef: written in gold, big enough to read from the balcony
+  B => {
+    pole(B, B.wood('#2f2838')); socket(B, .655, .036);
+    // the big hollowBowl opens out of the inner curl, climbs to the top loop, then runs straight down through the middle
+    B.add(pipe([[.03, .752, 0], [-.04, .762, 0], [-.1, .826, 0], [-.106, .92, 0], [-.062, 1.01, 0], [.0, 1.085, 0], [.046, 1.16, 0], [.05, 1.24, 0], [.022, 1.3, 0], [-.008, 1.27, .002], [-.016, 1.18, .012], [0, 1.04, .026], [.022, .88, .034], [.036, .77, .03], [.026, .715, .02], [-.012, .7, .012], [-.04, .715, .008]], t => (.0105 + .0085 * Math.pow(Math.sin(Math.min(1, t * 2.2) * 3.14), 2) + .003 * (t > .6)), 150, 11), B.gold);
+    B.add(pipe([[.03, .752, 0], [.078, .79, 0], [.092, .86, 0], [.07, .935, .002], [.012, .962, .006], [-.044, .93, .012], [-.046, .876, .018], [-.002, .85, .022], [.036, .874, .024], [.03, .91, .026]], t => lerp(.0125, .009, t) + .007 * Math.sin(t * 3.14), 90, 11), B.gold);
+    B.add(ball(.022, 18, 14), B.gold, -.043, .72, .008); B.add(ball(.02, 18, 14), B.gem, .028, .905, .028);
+    B.add(stone(.016, .028), B.gem, .018, 1.34, 0);
+    // the stave it stands on
+    const v = i => { const L = []; for (let j = 0; j <= 14; j++) { const t = j / 14; L.push([lerp(-.17, .17, t), .84 + i * .046 + .012 * Math.sin(t * 6.28), -.02]); } return L; };
+    for (let i = 0; i < 5; i++) B.add(pipe(v(i), t => .003 * ends(t, 6) + .0002, 30, 5), B.ice);
+    const O = B.joint(B.staff, 0, 1.0, 0); for (let i = 0; i < 4; i++) { const a = i * 1.571, n = noteAt(B, B.gem, O, Math.cos(a) * .2, (i % 2 - .5) * .13, Math.sin(a) * .2, .95, i % 2 === 1); n.rotation.y = -a + 1.571; }
+    return (t, k) => { O.rotation.y = t * .9 + k * 2.5; O.position.y = 1.0 + Math.sin(t * 2) * .012; };
+  },
+
+  // Stage microphone: a chrome cage with the voice still in it
+  B => {
+    const chrome = B.steel, blk = B.plain('#141318', { roughness: .4 });
+    shaft(B, B.iron, .022, .74, smoothR, straight); band(B, .56, .024, 1.5, straight); B.add(lathe([[.022, .6], [.032, .61], [.034, .65], [.032, .69], [.022, .7]], 22), blk); for (let i = 0; i < 3; i++) B.add(new THREE.TorusGeometry(.0345, .003, 6, 24).rotateX(1.571), chrome, 0, .63 + i * .02, 0);
+    // yoke
+    B.add(pipe([[-.128, .985, 0], [-.126, .87, 0], [-.08, .785, 0], [0, .76, 0], [.08, .785, 0], [.126, .87, 0], [.128, .985, 0]], (t, a) => .0125 * (1 + .25 * Math.abs(Math.sin(a))), 50, 9), chrome); for (const s of [-1, 1]) { B.add(new THREE.CylinderGeometry(.022, .022, .018, 20).rotateZ(1.571), B.gold, s * .13, .985, 0); B.add(new THREE.CylinderGeometry(.008, .008, .05, 10).rotateZ(1.571), chrome, s * .11, .985, 0); }
+    const H = B.joint(B.staff, 0, .985, 0), ex = [.092, .15, .078], pt = (u, a, k = 1) => [Math.sin(u) * Math.cos(a) * ex[0] * k, Math.cos(u) * ex[1] * k, Math.sin(u) * Math.sin(a) * ex[2] * k];
+    B.add(ball(1, 28, 20).scale(ex[0] * .8, ex[1] * .84, ex[2] * .8), B.gem, 0, 0, 0, H);
+    for (let i = 0; i < 14; i++) { const a = i * .4488, v = []; for (let j = 0; j <= 10; j++) v.push(pt(lerp(.16, 2.98, j / 10), a)); B.add(pipe(v, flat(.0046), 26, 6), chrome, 0, 0, 0, H); }
+    for (const u of [.55, .95, 2.19, 2.59]) { const v = []; for (let j = 0; j < 24; j++) v.push(pt(u, j / 24 * 6.2832)); B.add(pipe(v, flat(.0044), 48, 6, true), chrome, 0, 0, 0, H); }
+    { const v = []; for (let j = 0; j < 24; j++) v.push(pt(1.571, j / 24 * 6.2832, 1.03)); B.add(pipe(v, (t, a) => .013 * (.55 + .5 * Math.abs(Math.sin(a))), 60, 10, true), B.gold, 0, 0, 0, H); }
+    for (const s of [-1, 1]) B.add(ball(.026, 18, 12).scale(1, .7, 1), chrome, 0, s * .147, 0, H); B.add(stone(.0165, .02), B.gem, 0, 0, .088, H).rotation.x = 1.571; B.add(new THREE.TorusGeometry(.018, .004, 7, 22), B.gold, 0, 0, .087, H);
+    // a cable looped round the stand
+    B.add(pipe([[.02, .8, -.03], [.03, .74, -.045], ...coil(.57, .73, .034, 3).reverse(), [.06, .53, .02], [.085, .42, .03], [.06, .3, .035], [.02, .24, .026]], t => .0065 * Math.min(1, (1 - t) * 20 + .1), 130, 7), blk);
+    const W = [0, 1].map(() => { const J = B.joint(H); const v = []; for (let j = 0; j < 40; j++) { const a = j / 40 * 6.2832; v.push([Math.cos(a), Math.sin(a) * 1.25, 0]); } B.add(pipe(v, flat(.022), 60, 5, true), B.ice, 0, 0, 0, J); return J; });
+    return (t, k) => { H.rotation.x = Math.sin(t * 1.1) * .07 - k * .3; W.forEach((J, i) => { const q = (t * .8 + i / 2) % 1, s = .11 + q * (.07 + k * .15); J.scale.set(s, s, Math.max(.01, (1 - q)) * .1); J.visible = q > .02; }); };
+  }
+];
+
+// ============================================================ VENOMANCER
+const snakeSkin = (B, c) => B.plain(c, { roughness: .34, metalness: .18, envMapIntensity: 1.2 });
+// a scaled body along a line. rf(t) is how thick it is
+const serpent = (B, m, pts, rf, seg, rows, p) => B.add(pipe(pts, (t, a) => { const q = t * rows, i = Math.floor(q), u = a / 6.2832 * 8 + (i % 2) * .5, c = Math.abs(u - Math.floor(u) - .5) * 2; return rf(t) * (1 + .17 * (1 - (q - i) * .8) * Math.max(0, 1 - Math.pow(c, 1.7))); }, seg, 16), m, 0, 0, 0, p);
+// a viper's head at the origin, looking along +z. Hands back its jaw and tongue
+function viper(B, m, parent) {
+  const mouth = matt(B, '#8e2a4a', { roughness: .4 }), bone = B.plain('#f6ecd0', { roughness: .3 }), g = ball(1, 28, 20), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const w = z < 0 ? 1.18 - .3 * z * z : 1 - .42 * z; x *= .046 * w; const hump = .01 * Math.exp(-(((Math.abs(x) - .026) / .012) ** 2 + ((z - .1) / .3) ** 2)); y = y > 0 ? y * .036 * (1 - .4 * Math.max(0, z)) + hump : y * .012; p.setXYZ(i, x, y, z * .078); }
+  g.computeVertexNormals(); B.add(g, m, 0, 0, 0, parent);
+  B.add(ball(1, 18, 10).scale(.034, .008, .06), mouth, 0, -.0085, .006, parent);
+  for (const s of [-1, 1]) {
+    B.add(ball(.0095, 12, 8), B.glow, s * .034, .019, .018, parent); B.add(pipe([[s * .02, .035, -.02], [s * .034, .033, .01], [s * .034, .024, .038]], t => .0062 * Math.sin(t * 2.6 + .3), 12, 6), m, 0, 0, 0, parent);
+    B.add(pipe([[s * .016, -.006, .056], [s * .017, -.026, .06], [s * .0155, -.044, .051]], taper(.0052, .0004), 12, 6), bone, 0, 0, 0, parent); B.add(ball(.0022, 6, 4), mouth, s * .008, .012, .074, parent);
+  }
+  const J = B.joint(parent, 0, -.01, -.03), G2 = ball(1, 22, 12), q = G2.attributes.position; for (let i = 0; i < q.count; i++) { const z = q.getZ(i); q.setXYZ(i, q.getX(i) * .038 * (1 - .35 * Math.max(0, z)), q.getY(i) * (q.getY(i) > 0 ? .004 : .014), z * .05 + .042); } G2.computeVertexNormals(); B.add(G2, m, 0, 0, 0, J); B.add(ball(1, 16, 8).scale(.028, .006, .042), mouth, 0, .002, .042, J);
+  const tg = B.joint(J, 0, .008, .06); B.add(pipe([[0, 0, 0], [0, .004, .03], [0, 0, .055]], flat(.0028), 8, 5), mouth, 0, 0, 0, tg); for (const s of [-1, 1]) B.add(pipe([[0, 0, .053], [s * .005, .002, .068], [s * .011, .008, .08]], taper(.0026, .0004), 8, 5), mouth, 0, 0, 0, tg);
+  return (t, k) => { J.rotation.x = .3 + Math.max(0, Math.sin(t * 1.3)) * .1 + k * .55; const f = Math.max(0, Math.sin(t * 2.3)); tg.scale.z = .15 + f * .95; tg.rotation.x = Math.sin(t * 27) * .22 * f; };
+}
+const SERPENTS = [
+  // Cobra: reared, hooded and quite ready
+  B => {
+    const m = snakeSkin(B, '#4f7a2c'), belly = B.plain('#d9d08a', { roughness: .4 }); pole(B, B.wood('#4a3344'), barkR);
+    const v = [[.028, .3, -.03], [.045, .4, .02], [.0, .47, .048], [-.046, .52, .012], ...coil(.54, .78, .05, 2, 2.9), [.03, .82, -.03], [.0, .89, -.028], [0, .97, -.012], [0, 1.05, -.006], [0, 1.09, .02]];
+    serpent(B, m, v, t => .031 * Math.pow(Math.min(1, t * 2.4 + .06), .8) * (t > .8 ? 1 - (t - .8) * .8 : 1), 190, 70);
+    // the hood: wide, hollow at the front, with ribs you can count
+    const g = ball(1, 44, 30), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), w = .135 * (y > 0 ? 1 - .25 * y * y : 1 - .35 * y * y), dish = .055 * (1 - x * x); p.setXYZ(i, x * w, y * .165, (z > 0 ? z * .006 - dish + .036 : z * .02 - dish + .034) + .0035 * Math.sin(y * 34) * (1 - x * x) * (z > 0)); } g.computeVertexNormals(); B.add(g, m, 0, .975, .012);
+    for (let i = 0; i < 8; i++) { const y = .85 + i * .031, w = .046 * Math.sqrt(1 - ((y - .975) / .18) ** 2); B.add(pipe([[-w, y, .002 + .008], [0, y - .005, -.002], [w, y, .002 + .008]], t => .0125 * (.4 + .6 * Math.sin(t * 3.14)), 12, 7), belly); }
+    // eyespots on the back of the hood, a jewel on the front
+    for (const s of [-1, 1]) { B.add(new THREE.TorusGeometry(.024, .0065, 7, 24), B.gem, s * .062, 1.0, -.022).rotation.y = s * -.5; B.add(ball(.0105, 10, 8).scale(1, 1, .5), B.gem, s * .062, 1.0, -.023); } B.add(pipe([[-.05, .972, -.03], [-.02, .945, -.04], [.02, .945, -.04], [.05, .972, -.03]], flat(.0052), 16, 6), B.gem);
+    B.add(ball(1, 22, 16).scale(.0215, .031, .015), B.gem, 0, .945, .016); B.add(new THREE.TorusGeometry(1, .16, 8, 30).scale(.023, .0325, .024), B.gold, 0, .945, .013);
+    const H = B.joint(B.staff, 0, 1.1, .045); H.scale.setScalar(1.15); const move = viper(B, m, H);
+    return (t, k) => { move(t, k); H.rotation.y = Math.sin(t * .8) * .22; H.rotation.x = .1 + Math.sin(t * 1.1) * .06 - k * .3; H.position.z = .045 + k * .06; };
+  },
+
+  // Twin vipers: wound together, arguing over the same vial
+  B => {
+    pole(B, B.wood('#3f3548')); const ms = [snakeSkin(B, '#5d8a2a'), snakeSkin(B, '#6a3a86')], moves = [], heads = [];
+    B.add(rod(.6, .96, 12, 12, y => lerp(.02, .012, (y - .6) / .36), straight), B.gold);
+    [1, -1].forEach((s, n) => {
+      const v = []; for (let i = 0; i <= 24; i++) { const t = i / 24, a = t * 9.6, A = .036 + .07 * t; v.push([s * Math.sin(a) * A, .47 + t * .52, s * Math.cos(a) * .036]); }
+      const [ex, , ez] = v[24]; v.push([s * .135 * Math.sign(ex * s || 1), 1.05, ez * .5], [s * .125 * Math.sign(ex * s || 1), 1.115, 0], [s * .088 * Math.sign(ex * s || 1), 1.135, 0]);
+      serpent(B, ms[n], v, t => .0245 * Math.pow(Math.min(1, t * 2.6 + .04), .8) * (1 - .25 * t), 170, 66);
+      const q = Math.sign(v[26][0]), H = B.joint(B.staff, q * .078, 1.14, 0); H.scale.setScalar(.82); H.rotation.y = -q * 1.571; moves.push(viper(B, ms[n], H)); heads.push([H, q]);
+    });
+    B.add(lathe([[.012, .95], [.03, .957], [.024, .97], [.034, .985], [.03, .995], [0, .996]], 22), B.gold);
+    const glass = B.plain('#dff3ff', { roughness: .05, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide }), gl = B.add(lathe([[0, .994], [.03, .998], [.045, 1.02], [.043, 1.05], [.018, 1.078], [.014, 1.1], [.019, 1.106]], 24), glass); gl.castShadow = false;
+    B.add(lathe([[0, 1.0], [.027, 1.004], [.04, 1.022], [.039, 1.042], [0, 1.043]], 22), B.gem); const bub = bubbles(B, B.gem, [[.01, 1.045, .008, .008], [-.012, 1.044, -.006, .006]]);
+    for (let i = 0; i < 4; i++) B.add(pipe([polar(.028, i * 1.571 + .8, .985), polar(.049, i * 1.571 + .8, 1.01), polar(.046, i * 1.571 + .8, 1.045)], taper(.006, .001), 10, 6), B.gold);
+    return (t, k) => { bub(t, k); moves.forEach((f, i) => f(t + i * 1.9, k)); heads.forEach(([H, q], i) => { H.position.y = 1.14 + Math.sin(t * 1.4 + i * 2) * .008; H.position.x = q * (.078 - k * .02); H.rotation.x = Math.sin(t * 1.2 + i * 3) * .12; }); };
+  },
+
+  // Scorpion: a tail as thick as an arm, and a drop that is always about to fall
+  B => {
+    const ch = B.plain('#3a2340', { roughness: .24, metalness: .25, envMapIntensity: 1.4 }), pale = B.plain('#b98a4a', { roughness: .35 }); pole(B, B.wood('#51384a'), barkR);
+    const cv2 = new THREE.CatmullRomCurve3([[0, .7, 0], [-.06, .77, 0], [-.115, .87, 0], [-.128, .99, 0], [-.09, 1.11, 0], [.0, 1.18, 0], [.082, 1.15, 0]].map(p => v3(...p))), q = v3(), d = v3(), N = 9;
+    B.add(ball(.052, 22, 16).scale(1.1, .8, .95), ch, 0, .69, 0);
+    for (let i = 0; i < N; i++) {
+      const t = (i + .35) / N, s = lerp(1, .66, i / (N - 1)); cv2.getPointAt(t, q); cv2.getTangentAt(t, d);
+      const S = new THREE.Group(); S.position.copy(q); S.quaternion.setFromUnitVectors(v3(0, 1, 0), d); S.scale.setScalar(s); B.staff.add(S);
+      B.add(rod(-.05, .046, 12, 20, (y, a) => { const u = (y + .05) / .096; return .043 * Math.pow(Math.sin(Math.min(1, u * .9 + .12) * 3.05), .55) * (1 + .09 * Math.pow(Math.abs(Math.sin(a * 3)), 6)) + .002; }), ch, 0, 0, 0, S);
+      B.add(new THREE.TorusGeometry(.029, .0065, 7, 24).rotateX(1.571), B.gem, 0, .044, 0, S);
+      for (const f of [-1, 1]) B.add(new THREE.ConeGeometry(.0075, .024, 7), ch, -.042, .012, f * .012, S).rotation.z = 1.2;
+    }
+    const K = B.joint(B.staff, .098, 1.135, 0); K.rotation.z = -.5;
+    B.add(ball(1, 24, 18).scale(.042, .05, .04), pale, .008, -.026, 0, K); B.add(pipe([[.01, -.06, 0], [.03, -.1, 0], [.022, -.145, 0], [-.012, -.182, 0]], t => .0195 * Math.pow(1 - t, .75) + .0004, 24, 9), ch, 0, 0, 0, K); for (const f of [-1, 1]) B.add(pipe([[.03, .0, f * .03], [.038, -.04, f * .028], [.03, -.08, f * .012]], t => .0046 * Math.sin(t * 3.14) + .0003, 14, 5), B.gem, 0, 0, 0, K);
+    // pincers fold round the collar
+    for (const s of [-1, 1]) { B.add(pipe([[s * .03, .665, .02], [s * .085, .64, .03], [s * .12, .68, .03], [s * .125, .73, .028]], (t) => .0135 * (1 + .3 * Math.abs(Math.sin(t * 9.4))), 26, 8), ch); B.add(pipe([[s * .122, .72, .028], [s * .15, .765, .03], [s * .145, .82, .03], [s * .112, .855, .03]], t => .021 * Math.pow(1 - t, .6) * Math.min(1, t * 5 + .5) + .0004, 22, 9), ch); B.add(pipe([[s * .118, .73, .028], [s * .102, .77, .03], [s * .1, .81, .03], [s * .115, .84, .03]], t => .0125 * Math.pow(1 - t, .6) + .0004, 16, 8), pale); }
+    B.add(ball(.044, 26, 18), B.gem, .005, .96, 0); for (let i = 0; i < 3; i++) { const o = B.add(new THREE.TorusGeometry(.05, .0032, 6, 34), B.gold, .005, .96, 0); o.rotation.set(i * 1.05, i * .7, 0); }
+    const D = B.joint(B.staff, .012, .97, 0); B.add(lathe([[0, -.017], [.0085, -.012], [.0105, -.004], [.006, .008], [0, .022]], 14), B.gem, 0, 0, 0, D);
+    return (t, k) => { K.rotation.z = -.5 + Math.sin(t * 1.5) * .07 - k * .75; const f = (t * .55) % 1; D.position.y = 1.004 - .03 * Math.min(1, f * 2) - Math.max(0, f - .55) ** 2 * 1.5; D.scale.setScalar(f < .55 ? .3 + f * 1.3 : f > .9 ? (1 - f) * 10 : 1); };
+  },
+
+  // Widow: the web, its owner, and what she is saving for later
+  B => {
+    const blk = B.plain('#1b161f', { roughness: .16, metalness: .3, envMapIntensity: 1.6 }), silk = B.plain('#eef2f6', { roughness: .6, emissive: '#7f8a94', emissiveIntensity: .1 }), w = B.wood('#5a4048'); pole(B, w, barkR);
+    // two thorned branches make the hoop
+    for (const s of [-1, 1]) { const at = t => [s * .185 * Math.sin(t * 3.05 + .05), .7 + (1 - Math.cos(t * 3.05 + .05)) * .3, .008 * Math.sin(t * 14)], v = []; for (let i = 0; i <= 18; i++) v.push(at(i / 18)); v[0] = [0, .66, 0]; B.add(pipe(v, (t, a) => lerp(.0185, .006, t) * (1 + .12 * Math.sin(a * 3 + t * 30)), 60, 8), w); for (let i = 1; i < 8; i++) { const [x, y, z] = at(i / 8), dx = x, dy = y - 1, L = Math.hypot(dx, dy), o = B.add(new THREE.ConeGeometry(.0068, .04, 6), w, x + dx / L * .02, y + dy / L * .02, z); o.quaternion.setFromUnitVectors(v3(0, 1, 0), v3(dx / L, dy / L, (i % 2 - .5) * .6).normalize()); } }
+    const R = 11, web = (i, k) => { const a = i / R * 6.2832 + .15; return [Math.cos(a) * .183 * k, 1 + Math.sin(a) * .29 * k, 0]; };
+    for (let i = 0; i < R; i++) B.add(pipe([[0, 1, 0], web(i, 1)], flat(.0017), 2, 4), silk);
+    for (let k = 1; k < 7; k++) for (let i = 0; i < R; i++) { const a = web(i, k / 6.6), b = web(i + 1, k / 6.6), m2 = [(a[0] + b[0]) / 2 * .94, 1 + ((a[1] + b[1]) / 2 - 1) * .94, 0]; B.add(pipe([a, m2, b], flat(.0014), 4, 4), k === 3 || k === 6 ? B.ice : silk); }
+    // the widow
+    const S = B.joint(B.staff, 0, .985, .034); B.add(ball(1, 28, 22).scale(.056, .064, .054), blk, 0, .058, .014, S); B.add(ball(1, 22, 16).scale(.034, .036, .026), blk, 0, -.018, .004, S); for (const s of [1, -1]) B.add(facet(new THREE.ConeGeometry(.017, .024, 4)), B.gem, 0, .058 + s * .0115, .066, S).rotation.x = s > 0 ? Math.PI : 0;
+    for (let i = 0; i < 6; i++) B.add(ball(i < 2 ? .0062 : .0042, 8, 6), B.glow, (i % 2 ? 1 : -1) * (.007 + (i >> 1) * .0065), -.042 + (i >> 1) * .007, .022 - (i >> 1) * .001, S); for (const s of [-1, 1]) B.add(pipe([[s * .009, -.046, .014], [s * .014, -.064, .02], [s * .006, -.078, .016]], taper(.0058, .0006), 10, 6), blk, 0, 0, 0, S);
+    const legs = [0, 1].map(() => B.joint(S)); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const up = [.13, .05, -.05, -.13][i], out = [.105, .15, .15, .1][i]; B.add(pipe([[s * .024, -.014 + (1.5 - i) * .009, .004], [s * out * .5, up * .55 + .012, .064], [s * out * .85, up * .95, .04], [s * out * 1.02, up * 1.35, -.03]], t => lerp(.0082, .003, t) * (1 + .4 * Math.exp(-(((t - .36) / .05) ** 2)) + .35 * Math.exp(-(((t - .7) / .05) ** 2))), 30, 7), blk, 0, 0, 0, legs[(i + (s > 0)) % 2]); }
+    // parcels on threads
+    const D = [[-.1, .075, .028], [.105, .055, .021]].map(([x, L, r]) => { const J = B.joint(B.staff, x, 1 - .29 * Math.sqrt(1 - (x / .185) ** 2), 0); B.add(pipe([[0, 0, 0], [0, -L, 0]], flat(.0018), 2, 4), silk, 0, 0, 0, J); B.add(rod(-L - r * 2.6, -L, 16, 14, (y, a) => { const t = (y + L + r * 2.6) / (r * 2.6); return r * Math.sqrt(Math.max(0, Math.sin(t * 3.14))) * (1 + .08 * Math.sin(y * 420 + a)); }), silk, 0, 0, 0, J); B.add(ball(r * .55, 12, 8), B.gem, 0, -L - r * 1.3, r * .62, J); return J; });
+    return (t, k) => { const w2 = Math.sin(t * 7) * (Math.sin(t * .7) > .3 ? 1 : .12); legs[0].rotation.z = w2 * .035; legs[1].rotation.z = -w2 * .035; S.position.y = .985 + Math.sin(t * .7) * .012; S.position.z = .034 + k * .07; S.rotation.x = -k * .5; D.forEach((J, i) => dangle(J, Math.sin(t * 1.6 + i) * .1, Math.sin(t * 2 + i * 2) * .16 + k * .4)); };
+  },
+
+  // Alchemist's flask: do not shake
+  B => {
+    const cop = B.metal('#d07a48'), glass = B.plain('#dff3ff', { roughness: .04, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide }), cork = B.wood('#c99a6a'); pole(B, B.wood('#4d3a4c')); socket(B, .67, .04);
+    const gl = B.add(lathe([[0, .795], [.06, .802], [.108, .84], [.126, .9], [.113, .965], [.07, 1.02], [.034, 1.058], [.029, 1.13], [.031, 1.17], [.041, 1.176], [.042, 1.186], [.034, 1.19]], 40), glass); gl.castShadow = false; gl.renderOrder = 3;
+    B.add(lathe([[0, .803], [.057, .81], [.102, .845], [.1185, .9], [.1135, .938], [0, .939]], 36), B.gem); B.add(new THREE.CylinderGeometry(.029, .025, .05, 18), cork, 0, 1.195, 0);
+    for (let i = 0; i < 4; i++) { const a = i * 1.571 + .785; B.add(pipe([polar(.03, a, .69), polar(.095, a, .745), polar(.137, a, .84), polar(.14, a, .92), polar(.118, a, .985), polar(.128, a, 1.01)], t => lerp(.0125, .004, t), 34, 8), B.iron); B.add(ball(.0095, 10, 8), B.gold, ...polar(.127, a, 1.015)); }
+    B.add(new THREE.TorusGeometry(.139, .0056, 7, 44).rotateX(1.571), B.gold, 0, .895, 0); B.add(new THREE.TorusGeometry(.033, .0062, 7, 26).rotateX(1.571), B.gold, 0, 1.075, 0);
+    // a coil that drips into a second bottle
+    B.add(pipe([[0, 1.21, 0], [0, 1.25, 0], [.04, 1.285, 0], [.09, 1.27, 0], [.115, 1.22, .0], ...coil(1.03, 1.2, .022, 4).reverse().map(p => [p[0] + .15, p[1], p[2]]), [.165, 1.0, 0], [.166, .975, 0]], flat(.0068), 170, 7), cop);
+    const v2 = B.add(lathe([[0, .87], [.024, .872], [.029, .885], [.027, .92], [.012, .943], [.011, .962], [.016, .966]], 20), glass, .166, 0, 0); v2.castShadow = false; B.add(lathe([[0, .874], [.022, .876], [.0255, .888], [.0245, .908], [0, .909]], 18), B.gem, .166, 0, 0); B.add(pipe([[.139, .895, 0], [.166, .868, 0], [.19, .885, 0]], flat(.0056), 12, 6), B.iron);
+    // whatever is at the bottom has eyes
+    const E = B.joint(B.staff, 0, .87, .075); for (const s of [-1, 1]) { B.add(ball(.0165, 14, 10), B.plain('#fffbe8', { roughness: .2 }), s * .024, 0, .012, E); B.add(ball(.0082, 10, 8), B.plain('#120d14', { roughness: .1 }), s * .024, 0, .0255, E); }
+    const bub = bubbles(B, B.gem, [[-.05, .94, .03, .017], [.04, .94, -.04, .02], [.055, .94, .04, .013], [-.02, .94, -.06, .014], [0, .94, .07, .012]]), U = [0, 1, 2].map(i => { const J = B.joint(B.staff); B.add(ball(.0075, 10, 8), B.gem, 0, 0, 0, J); return J; });
+    return (t, k) => { bub(t, k); E.position.x = Math.sin(t * .6) * .024; E.position.y = .87 + Math.sin(t * 1.1) * .01; E.scale.y = t % 3.7 < .13 ? .1 : 1; U.forEach((J, i) => { const q = (t * (.6 + k) + i / 3) % 1; J.position.set(Math.sin(q * 9 + i) * .012, .95 + q * .21, Math.cos(q * 7 + i) * .012); J.scale.setScalar(1 - q * .5); }); };
+  },
+
+  // Death cap: a fairy ring on a stick
+  B => {
+    const cap = B.plain('#7a2f8c', { roughness: .26, envMapIntensity: 1.2 }), stem = matt(B, '#c9b999', { roughness: .7 }), pale = B.plain('#f7ecd8', { roughness: .5 }), w = B.wood('#6b5648'); pole(B, w, barkR);
+    const shroom = (x, y, z, s, lean, H2 = .22) => {
+      const S = new THREE.Group(); S.position.set(x, y, z); S.scale.setScalar(s); S.rotation.set(0, 0, lean); B.staff.add(S);
+      B.add(rod(0, H2, 16, 14, (q, a) => { const t = q / H2; return (.034 - .012 * t + .02 * Math.pow(Math.max(0, .25 - t) * 4, 2)) * (1 + .05 * Math.sin(a * 7)); }, q => [.012 * Math.sin(q * 14), 0]), stem, 0, 0, 0, S);
+      B.add(lathe([[.028, H2 * .74], [.06, H2 * .64], [.064, H2 * .62], [.05, H2 * .7], [.024, H2 * .8]], 26, 0), pale, 0, 0, 0, S);
+      B.add(rod(H2 - .012, H2 + .032, 5, 88, (q, a) => { const t = (q - H2 + .012) / .044; return lerp(.024, .146, t) * (1 - .05 * (Math.sin(a * 22) > 0) * (1 - t)); }), B.ice, 0, 0, 0, S);
+      B.add(lathe([[.135, H2 + .022], [.152, H2 + .022], [.158, H2 + .035], [.152, H2 + .062], [.128, H2 + .1], [.088, H2 + .132], [.042, H2 + .15], [0, H2 + .155]], 40), cap, 0, 0, 0, S);
+      const dome = (a, e) => { const c = Math.cos(e), yy = H2 + .03 + Math.sin(e) * .126; return [Math.cos(a) * c * .157, yy, Math.sin(a) * c * .157]; };
+      [[0, .55, .024], [1.3, .35, .017], [2.4, .72, .021], [3.5, .3, .02], [4.4, .62, .015], [5.4, .34, .022], [.7, 1.05, .018], [3.9, 1.12, .02], [2.0, .3, .012], [4.9, .95, .012]].forEach(([a, e, r], i) => { const o = B.add(ball(r, 12, 8).scale(1, .38, 1), i % 3 ? pale : B.gem, ...dome(a, e), S); o.quaternion.setFromUnitVectors(v3(0, 1, 0), v3(Math.cos(a) * Math.cos(e), Math.sin(e) * 1.15, Math.sin(a) * Math.cos(e)).normalize()); });
+    };
+    shroom(0, .7, 0, 1.0, .04, .25); shroom(.028, .6, .018, .44, -.62, .24); shroom(-.024, .56, .02, .38, .75, .2); shroom(-.012, .67, -.028, .32, .95, .24); shroom(.02, .545, -.02, .3, -.9, .2);
+    for (let i = 0; i < 7; i++) { const a = i * .9, v = coil(.42 + (i % 3) * .04, .7, t => .029 + .004 * Math.sin(t * 20 + i), .5, a, 10); B.add(pipe(v, t => .0052 * ends(t, 5) + .0004, 26, 6), i % 2 ? stem : w); }
+    const P2 = [0, 1, 2, 3, 4].map(i => { const J = B.joint(B.staff); B.add(ball(.0062, 8, 6), B.glow, 0, 0, 0, J); return J; });
+    return (t, k) => P2.forEach((J, i) => { const q = (t * (.16 + k * .4) + i / 5) % 1, a = i * 2.4 + q * 3; J.position.set(Math.cos(a) * (.1 + q * .08), .93 - q * .22 + (i % 2) * q * .3, Math.sin(a) * (.1 + q * .08)); J.scale.setScalar(Math.sin(q * 3.14) + .01); });
+  }
+];
+
+// ============================================================ SEAMSTRESS
+const threadM = (B, c = '#ff5f86', lit = .28) => matt(B, c, { roughness: .7, emissive: new THREE.Color(c), emissiveIntensity: lit });
+// a wound ball: strands of yarn crossing a round core
+function yarnBall(B, p, r, m, m2, n, seed) {
+  B.add(ball(r * .955, 22, 16), m, 0, 0, 0, p); const rand = seeded(seed);
+  for (let i = 0; i < n; i++) { const o = B.add(new THREE.TorusGeometry(r * (.965 + rand() * .035), r * .058, 5, 36), i % 4 ? m : m2, 0, 0, 0, p), a = i / n * 9.4; o.rotation.set(Math.sin(a) * 1.4 + (i % 3) * .11, a * 1.3 + (i % 3) * .1, 0); }
+}
+const pinAt = (B, m, from, dir, L, head, p) => { const d = v3(...dir).normalize(), q = v3(...from), o = B.add(new THREE.CylinderGeometry(.0024, .0024, L, 6), B.steel, 0, 0, 0, p); o.position.copy(q).addScaledVector(d, L / 2); o.quaternion.setFromUnitVectors(v3(0, 1, 0), d); q.addScaledVector(d, L); B.add(ball(head, 12, 8), m, q.x, q.y, q.z, p); };
+const NEEDLES = [
+  // Great needle: point down, thread through the eye
+  B => {
+    const st = B.metal('#e4eaf4'), th = threadM(B);
+    B.add(rod(-1.02, .72, 60, 16, y => y < -.7 ? .0205 * Math.pow((y + 1.02) / .32, .75) + .0004 : .0205 + .003 * Math.max(0, y), straight), st); grip(B, -.13, .13, .0205, straight); grip(B, .32, .5, .0215, straight); band(B, .6, .0225, 1.4, straight);
+    // the eye
+    const v = []; for (let i = 0; i < 28; i++) { const a = i / 28 * 6.2832; v.push([Math.sin(a) * .05 * (1 + .12 * Math.cos(a)), .93 - Math.cos(a) * .205, 0]); } B.add(pipe(v, (t, a) => .0205 * (1 - .22 * Math.abs(Math.cos(t * 6.2832))) * (.82 + .25 * Math.abs(Math.cos(a))), 80, 12, true), st);
+    for (const f of [-1, 1]) for (const s of [-1, 1]) B.add(pipe([[s * .049, .8, f * .0165], [s * .062, .92, f * .0165], [s * .054, 1.05, f * .0165]], t => .004 * ends(t, 5) + .0002, 16, 5), B.gold);
+    const Gm = B.joint(B.staff, 0, .96, 0); B.add(stone(.03, .062), B.gem, 0, 0, 0, Gm);
+    // two turns through the eye, then down the shaft and away
+    B.add(pipe([[-.02, .845, .05], [.0, .835, 0], [.03, .83, -.05], [.1, .85, -.03], [.105, .87, .02], [.04, .85, .055], [0, .82, 0], [-.05, .8, -.045], [-.075, .76, -.01], [-.03, .7, .04], ...coil(.53, .68, .0335, 4).reverse(), [.05, .5, .03], [.085, .4, .02], [.07, .28, .035], [.03, .22, .03]], t => .0072 * ends(t, 30) + .0008, 220, 6), th);
+    const C = B.joint(B.staff, -.02, .845, .05); B.add(pipe([[0, 0, 0], [-.01, -.05, .012], [.006, -.11, .008], [-.008, -.17, .012]], t => .0068 * Math.min(1, (1 - t) * 10), 26, 6), th, 0, 0, 0, C); B.add(ball(.0125, 12, 8), B.gem, -.008, -.175, .012, C); for (let i = 0; i < 5; i++) B.add(pipe([[-.008, -.183, .012], [-.008 + (i - 2) * .006, -.205, .012 + (i % 2) * .008], [-.008 + (i - 2) * .008, -.228, .012]], flat(.0022), 6, 4), th, 0, 0, 0, C);
+    return (t, k) => { Gm.rotation.y = t * 1.1 + k * 4; Gm.position.y = .965 + Math.sin(t * 1.9) * .012; dangle(C, Math.sin(t * 1.6) * .12, Math.sin(t * 2.2) * .18 + k * .6); };
+  },
+
+  // Great shears: they snap shut on every cast
+  B => {
+    pole(B, B.wood('#6b4450')); const ed = keen(B), fl = B.metal('#aeb9cb'), halves = [];
+    for (const s of [1, -1]) {
+      const J = B.joint(B.staff, 0, .82, s * .0085), K = into(B, J); halves.push([J, s]);
+      forge(K, 34, t => [s * -.012 + s * .02 * Math.sin(t * 3), lerp(-.03, .46, t)], t => { const w = Math.pow(point(t, .25), .8), a = .011, b = .044 * w + .004 * (1 - t); return s > 0 ? { l: a * (t < .97 ? 1 : 0) * Math.min(1, (1 - t) * 8), r: b, th: .0075 * Math.min(1, (1 - t) * 8) } : { l: b, r: a * (t < .97 ? 1 : 0) * Math.min(1, (1 - t) * 8), th: .0075 * Math.min(1, (1 - t) * 8) }; }, fl, ed);
+      // handle: a shank that swells into a finger loop
+      const v = []; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; v.push([-s * .083 + Math.cos(a) * .046, -.155 + Math.sin(a) * .062, 0]); } K.add(pipe(v, (t, a) => .0128 * (1 + .25 * Math.sin(t * 6.28 + 1)), 60, 9, true), B.gold);
+      K.add(pipe([[s * .006, .012, 0], [-s * .012, -.04, 0], [-s * .046, -.09, 0], [-s * .062, -.108, 0]], taper(.021, .012), 20, 10), B.gold); K.add(pipe([[-s * .03, -.05, .014], [-s * .048, -.035, .016], [-s * .062, -.05, .012], [-s * .054, -.064, .012]], taper(.006, .002), 16, 6), B.gold);
+      for (const f of [-1, 1]) K.add(pipe([[s * .008, .06, f * .0085], [s * .022, .19, f * .009], [s * .02, .33, f * .0065]], t => .0036 * ends(t, 5) + .0002, 20, 5), B.gem);
+    }
+    B.add(new THREE.CylinderGeometry(.027, .027, .042, 24).rotateX(1.571), B.gold, 0, .82, 0); for (const f of [-1, 1]) B.add(stone(.0165, .014), B.gem, 0, .82, f * .022).rotation.x = f * 1.571;
+    B.add(pipe([[0, .7, -.03], [0, .76, -.036], [0, .82, -.026]], flat(.015), 10, 8), B.iron);
+    const th = threadM(B); B.add(pipe([[-.083, .62, .012], [-.05, .58, .035], [.02, .56, .04], [.07, .59, .02], [.083, .64, -.01], [.06, .57, -.04], [-.01, .54, -.04], [-.05, .5, -.01], [-.03, .42, .035], [-.045, .33, .03]], t => .006 * ends(t, 20) + .0006, 80, 6), th);
+    return (t, k) => { const a = .2 + Math.sin(t * 1.3) * .045 - (k > .02 ? .2 * Math.sin(Math.min(1, (1 - k) * 3) * 3.14 / 2) : 0) + (k > .75 ? .3 * (k - .75) * 4 : 0); halves.forEach(([J, s]) => { J.rotation.z = -s * Math.max(.015, a); }); };
+  },
+
+  // Spool: a mile of thread, wound tight
+  B => {
+    const w = B.wood('#d6a06c'), th = threadM(B), pap = matt(B, '#fbf0d8'); pole(B, B.wood('#8a5a4a')); B.add(rod(.66, 1.17, 6, 12, flat(.0165), straight), B.gold);
+    const S = B.joint(B.staff, 0, .94, 0);
+    for (const s of [-1, 1]) { const g = lathe([[0, .118], [.052, .118], [.07, .122], [.108, .134], [.115, .143], [.115, .158], [.108, .166], [.05, .168], [.044, .176], [0, .176]], 40); B.add(g, w, 0, 0, 0, S).rotation.x = s > 0 ? 0 : Math.PI; B.add(new THREE.TorusGeometry(.116, .0048, 7, 48).rotateX(1.571), B.gold, 0, s * .151, 0, S); B.add(new THREE.CircleGeometry(.05, 30).rotateX(-s * 1.571), pap, 0, s * .1695, 0, S); }
+    B.add(rod(-.128, .128, 120, 28, (y, a) => .079 + .011 * Math.cos(y * 12) + .0038 * Math.abs(Math.sin(y * 184 + a * .5))), th, 0, 0, 0, S);
+    B.add(pipe(coil(-.1, .1, t => .095 + .006 * Math.sin(t * 3.14), 2.5), t => .0056 * ends(t, 14) + .0003, 90, 6), B.gem, 0, 0, 0, S); B.add(pipe(coil(.09, -.11, t => .095 + .006 * Math.sin(t * 3.14), 2, 1), t => .0056 * ends(t, 14) + .0003, 80, 6), B.gem, 0, 0, 0, S);
+    B.add(lathe([[.0165, 1.12], [.03, 1.13], [.026, 1.145], [.0165, 1.155], [.019, 1.17], [0, 1.172]], 22), B.gold); B.add(stone(.022, .042), B.gem, 0, 1.205, 0);
+    // a needle left in it, and the loose end
+    const N = new THREE.Group(); N.position.set(.02, .95, .088); N.rotation.set(-.12, 0, -.85); B.staff.add(N); B.add(rod(-.19, .13, 20, 8, y => .0062 * Math.min(1, (y + .19) * 9) + .0003, straight), B.steel, 0, 0, 0, N); B.add(new THREE.TorusGeometry(1, .3, 6, 22).scale(.0085, .022, .012), B.steel, 0, .15, 0, N);
+    B.add(pipe([[.135, 1.05, .088], [.17, 1.02, .08], [.18, .92, .06], [.14, .82, .05], [.1, .78, .02], [.05, .74, -.03], [-.03, .7, -.03], ...coil(.62, .68, .032, 2, 3.6).reverse(), [.05, .56, .03], [.06, .46, .03], [.035, .38, .034]], t => .0056 * ends(t, 30) + .0005, 130, 6), th);
+    let a = 0, was = 0; return (t, k) => { a += Math.min(.1, Math.max(0, t - was)) * (.5 + k * 14); was = t; S.rotation.y = a; };
+  },
+
+  // Pincushion: the tomato, as tradition demands
+  B => {
+    const red = matt(B, '#d8352f', { roughness: .62 }), felt = matt(B, '#3f8a3a', { side: THREE.DoubleSide }), gs = threadM(B, '#2f6e2c'); pole(B, B.wood('#8a5a4a')); const Y = .95;
+    B.add(lathe([[.026, .69], [.04, .7], [.034, .72], [.05, .76], [.086, .802], [.1, .83], [.095, .84], [0, .835]], 34).translate(0, .034, 0), B.gold); B.add(rod(.68, .74, 2, 12, flat(.025), straight), B.gold);
+    const lobe = a => 1 - .085 * Math.pow(Math.abs(Math.cos(a * 4)), 14), g = ball(1, 72, 30), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x), s = .137 * (r > .02 ? lobe(a) : 1); p.setXYZ(i, x * s, y * .112 - .02 * Math.exp(-r * r * 9) * Math.sign(y), z * s); } g.computeVertexNormals(); closeSeam(g, 30, 72); B.add(g, red, 0, Y, 0);
+    for (let i = 0; i < 8; i++) { const a = (i * .7854), v = []; for (let j = 0; j <= 10; j++) { const e = lerp(1.35, -1.3, j / 10); v.push(polar(Math.cos(e) * .1275, a, Y + Math.sin(e) * .1125 - .02 * Math.exp(-(Math.cos(e) ** 2) * 9) * Math.sign(e))); } B.add(pipe(v, flat(.0034), 22, 5), gs); }
+    for (let i = 0; i < 6; i++) { const o = growLeaf(B, felt, 0, Y + .097, 0, i * 1.047 + .2, .16 + (i % 2) * .12, .088 - (i % 2) * .016); o.scale.x = .8; } B.add(ball(.0165, 12, 8), gs, 0, Y + .102, 0);
+    const cols = [B.gem, matt(B, '#ffd23f', { roughness: .25 }), B.gem, matt(B, '#3fa7ff', { roughness: .25 }), matt(B, '#ffffff', { roughness: .25 })];
+    [[.5, .9, .075], [1.5, .62, .095], [2.3, 1.0, .06], [3.2, .55, .085], [4.0, .85, .1], [4.9, .5, .07], [5.7, .75, .09], [.1, .3, .06], [2.7, .2, .075], [4.4, .15, .06], [1.1, .22, .07]].forEach(([a, e, L], i) => { const d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]; pinAt(B, cols[i % 5], [d[0] * .115, Y + d[1] * .095, d[2] * .115], [d[0], d[1] + .1 * Math.sin(i * 3), d[2]], L, i % 3 ? .0115 : .015); });
+    const N = new THREE.Group(); N.position.set(0, Y + .12, 0); N.rotation.set(.12, 0, -.24); B.staff.add(N); B.add(rod(-.1, .13, 14, 8, flat(.0068), straight), B.steel, 0, 0, 0, N); B.add(new THREE.TorusGeometry(1, .28, 6, 26).scale(.0125, .034, .013), B.steel, 0, .16, 0, N); B.add(stone(.0085, .018), B.gem, 0, .16, 0, N);
+    // the little strawberry that keeps needles sharp
+    const C = B.joint(B.staff, .085, .845, .06); B.add(pipe([[0, 0, 0], [.018, -.03, .004], [.012, -.08, 0]], flat(.0035), 12, 5), gs, 0, 0, 0, C); B.add(lathe([[0, -.158], [.013, -.148], [.028, -.12], [.031, -.1], [.022, -.084], [0, -.08]], 20), red, .012, 0, 0, C); for (let i = 0; i < 5; i++) growLeaf(B, felt, .012, -.082, 0, i * 1.257, -.25, .036, C); for (let i = 0; i < 12; i++) { const a = i * 2.4, y = -.095 - (i % 4) * .013; B.add(ball(.0024, 6, 4), cols[1], .012 + Math.cos(a) * (.031 - (i % 4) * .004), y, Math.sin(a) * (.031 - (i % 4) * .004), C); }
+    return (t, k) => dangle(C, Math.sin(t * 1.7) * .14, Math.sin(t * 2.1) * .2 + k * .6);
+  },
+
+  // Crochet hook: with a ball of yarn it refuses to let go of
+  B => {
+    const st = B.metal('#e4eaf4'), y1 = threadM(B), y2 = threadM(B, '#f0c088', .04); pole(B, B.wood('#7a4a58')); socket(B, .66, .034);
+    B.add(pipe([[0, .68, 0], [0, .9, 0], [0, 1.12, 0], [0, 1.2, 0], [.004, 1.27, 0], [.032, 1.31, 0], [.062, 1.292, 0], [.066, 1.252, 0], [.05, 1.232, 0]], t => lerp(.0165, .0125, t) * (t > .9 ? Math.pow((1 - t) * 10, .5) * .8 + .2 : 1), 70, 11), st);
+    const S = B.joint(B.staff, 0, .93, 0); yarnBall(B, S, .128, y1, y2, 26, 3);
+    B.add(ball(.03, 18, 14), B.gem, 0, 1.09, 0); B.add(new THREE.TorusGeometry(.021, .0052, 7, 24).rotateX(1.571), B.gold, 0, 1.128, 0);
+    // the strand it has caught, with a row of loops
+    B.add(pipe([[.1, 1.0, .05], [.15, 1.06, .04], [.13, 1.17, .02], [.08, 1.225, .012], [.048, 1.262, .016], [.03, 1.262, 0], [.045, 1.25, -.018], [.085, 1.2, -.012], [.13, 1.13, -.02], [.165, 1.04, -.01], [.16, .93, .02]], t => .0078 * ends(t, 24) + .0006, 80, 7), y1);
+    const C = B.joint(B.staff, -.09, .85, .05); for (let i = 0; i < 6; i++) { const y = -.018 - i * .031, o = B.add(new THREE.TorusGeometry(1, .34, 6, 20).scale(.0145, .021, .015), i % 2 ? y2 : y1, 0, y, 0, C); o.rotation.y = i % 2 ? 1.2 : .2; } B.add(stone(.0125, .022), B.gem, 0, -.215, 0, C);
+    for (const d of [1, -1]) B.add(pipe(coil(.54, .64, .031, 2, d > 0 ? 0 : 1.6), t => .006 * ends(t, 12) + .0004, 60, 6), d > 0 ? y1 : y2);
+    let a = 0, was = 0; return (t, k) => { a += Math.min(.1, Math.max(0, t - was)) * (.35 + k * 9); was = t; S.rotation.y = a; dangle(C, Math.sin(t * 1.5) * .1, Math.sin(t * 1.9) * .16 + k * .5); };
+  },
+
+  // Puppet master: a rag doll, a control bar and no explanation
+  B => {
+    const w = B.wood('#a8744e'), sack = matt(B, '#d9bd8c', { roughness: .95 }), dress = matt(B, EL.thread.dk, { roughness: .9 }), blk = B.plain('#17131a', { roughness: .2 }), th = threadM(B), silk = B.plain('#fff4ec', { roughness: .6, emissive: '#8a7a70', emissiveIntensity: .4 });
+    shaft(B, B.wood('#5f3f48'), .025, .66, barkR); band(B, .6, .028, 1.5);
+    B.add(pipe([[0, .62, 0], [-.02, .73, 0], [-.09, .83, 0], [-.155, .95, 0], [-.165, 1.09, 0], [-.115, 1.22, 0], [-.03, 1.275, 0], [.04, 1.27, 0], [.062, 1.235, 0]], (t, a) => lerp(.0195, .0085, t) * (1 + .1 * Math.sin(a * 3 + t * 24)) * Math.min(1, (1 - t) * 24 + .1), 80, 10), B.wood('#5f3f48'));
+    B.add(pipe([[-.16, 1.0, 0], [-.115, 1.01, 0], [-.1, 1.05, 0], [-.122, 1.07, 0]], taper(.0085, .002), 20, 7), B.gold);
+    const H = B.joint(B.staff, .058, 1.236, 0); B.add(new THREE.TorusGeometry(.0125, .0035, 6, 18), B.gold, 0, -.01, 0, H);
+    B.add(new RoundedBoxGeometry(.26, .018, .03, 2, .006), w, 0, -.032, 0, H); B.add(new RoundedBoxGeometry(.03, .018, .19, 2, .006), w, 0, -.034, 0, H); B.add(stone(.0125, .012), B.gem, 0, -.02, 0, H);
+    // the doll hangs in its own group: head, body, then arms and legs that swing
+    const D = B.joint(H, 0, -.25, 0); B.add(ball(1, 24, 18).scale(.05, .053, .046), sack, 0, .03, 0, D); B.add(rod(-.118, -.012, 12, 18, (y, a) => lerp(.056, .022, (y + .118) / .106) * (1 + .09 * Math.sin(a * 7) * (1 - (y + .118) / .106)), straight), dress, 0, 0, 0, D);
+    for (const s of [-1, 1]) { B.add(new THREE.CylinderGeometry(.0135, .0135, .006, 18).rotateX(1.571), s > 0 ? blk : B.gem, s * .019, .037, .044, D); B.add(new THREE.TorusGeometry(.0125, .0026, 6, 20), s > 0 ? B.gem : blk, s * .019, .037, .0475, D); }
+    B.add(pipe([[-.022, .008, .043], [-.008, .001, .0465], [.008, .001, .0465], [.022, .009, .043]], flat(.0022), 10, 5), blk, 0, 0, 0, D); for (let i = 0; i < 5; i++) B.add(new THREE.BoxGeometry(.002, .011, .003), blk, -.018 + i * .009, .004 + Math.abs(i - 2) * .0018, .0465, D);
+    for (let i = 0; i < 14; i++) { const a = 1.9 + i / 13 * 5.6, r = .044; B.add(pipe([[Math.cos(a) * .012, .083, Math.sin(a) * .012], [Math.cos(a) * r, .07, Math.sin(a) * r * .95], [Math.cos(a) * r * 1.32, .03, Math.sin(a) * r * 1.25], [Math.cos(a) * r * 1.22, -.012 + (i % 3) * .01, Math.sin(a) * r * 1.2]], t => .0068 * Math.min(1, (1 - t) * 8 + .2), 14, 6), th, 0, 0, 0, D); }
+    B.add(stone(.0135, .016), B.gem, .004, -.055, .04, D).rotation.x = 1.571; B.add(pipe([[-.026, -.02, .02], [0, -.028, .03], [.026, -.02, .02]], flat(.0055), 10, 6), B.gold, 0, 0, 0, D);
+    const limb = (x, y, L, m2) => { const J = B.joint(D, x, y, 0); B.add(pipe([[0, 0, 0], [0, -L * .5, .004], [0, -L, 0]], t => .0125 * (1 + .3 * t) * Math.min(1, (1 - t) * 9 + .2), 14, 9), sack, 0, 0, 0, J); B.add(ball(.0175, 14, 10).scale(1, .8, 1.25), m2, 0, -L, .004, J); B.add(new THREE.TorusGeometry(.0135, .0032, 6, 16).rotateX(1.571), th, 0, -L * .55, .003, J); return J; };
+    const aL = limb(-.026, -.022, .085, sack), aR = limb(.026, -.022, .085, sack), lL = limb(-.022, -.112, .095, blk), lR = limb(.022, -.112, .095, blk); aL.rotation.z = -1.0; aR.rotation.z = 1.0;
+    for (const [x, z, X2, Y2] of [[-.12, 0, -.098, -.31], [.12, 0, .098, -.31], [0, .082, .008, -.17], [0, -.082, -.008, -.17]]) B.add(pipe([[x, -.036, z], [X2, Y2, z * .15]], flat(.0017), 2, 4), silk, 0, 0, 0, H);
+    return (t, k) => { dangle(H, Math.sin(t * 1.4 + 1) * .07, Math.sin(t * 1.9) * .1 + k * .25); const j = Math.sin(t * 3.1); aL.rotation.z = -1.0 - j * .16 - k * .9; aR.rotation.z = 1.0 - j * .16 + k * .9; lL.rotation.set(j * .3 + k * .6, 0, -.1); lR.rotation.set(-j * .3 + k * .6, 0, .1); D.rotation.y = Math.sin(t * .7) * .45; };
+  }
+];
+
+// what each school carries. Anyone not listed has a staff
+const CARRIED = { blade: SWORDS, food: SPOONS, music: FORKS, venom: SERPENTS, thread: NEEDLES };
+
+// Pans, clefs and fiddles have a front. You always see your own from behind, so your copy is turned to face you. Everyone else sees theirs from the front
+const HAS_FRONT = { food: 1, music: 1, thread: 1 };
+function faceOwner(m, school) {
+  if (!HAS_FRONT[school]) return;
+  const g = new THREE.Group(); g.rotation.y = Math.PI;
+  for (const o of [...m.staff.children]) if (o !== m.gem) g.add(o);
+  m.staff.add(g);
+}
 // ============================================================ SYNTH: the building blocks every sound effect is made from
 // Asking for a layer while S.plan is a list only writes it down; the mixer then works through the list a layer at a time, so the game never stalls.
 // Nothing here touches the browser's audio. Each block adds one layer into a pair of plain arrays (S.L, S.R), so a sound can be
@@ -4797,7 +5282,8 @@ class Ent {
   set(r) {
     this.name = r[1]; this.side = r[2]; this.team = sideOf(r); this.bot = !!r[5]; this.k = r[6]; this.d = r[7]; this.a = r[8]; this.dmg = r[9]; this.peer = r[10]; this.local = this.peer === NET.id || (this.bot && isHost());
     if (this.school !== r[3] || !this.build) { this.school = r[3]; this.build = newBuild(this.school); }
-    const key = r[4] + this.team + (r[3] === 'blade' ? 'b' : HELD[r[3]] ? r[3] : ''); if (key !== this.mk) { this.mk = key; if (this.model) this.model.dispose(); this.model = makeWizard(r[4], TEAMS[this.team].col, r[3] === 'blade'); if (HELD[r[3]]) HELD[r[3]](this.model); this.model.root.visible = !this.dead; scene.add(this.model.root); }
+    this.skinCode = r[4];
+    const key = r[4] + this.team + (CARRIED[r[3]] || HELD[r[3]] ? r[3] : ''); if (key !== this.mk) { this.mk = key; if (this.model) this.model.dispose(); this.model = makeWizard(r[4], TEAMS[this.team].col, r[3]); if (this.peer === NET.id && !this.bot) faceOwner(this.model, r[3]); if (HELD[r[3]]) HELD[r[3]](this.model); this.model.root.visible = !this.dead; scene.add(this.model.root); }
   }
   remove() { dropPair(this); this.model && this.model.dispose(); if (this.rig) { this.rig.dispose(); this.rig = null; } }
 }
@@ -4941,7 +5427,7 @@ const KIND = {
   },
   fissure(c, o, dir) {
     const { sp, e } = c, f = v3(dir.x, 0, dir.z).normalize(), p0 = e.pos.clone(), hit = new Set(); let y = p0.y; const n = Math.round(sp.len / 1.1); sfx('wall', p0, 1);
-    zones.push({ c, custom: true, t: 0, i: 0, step(dt) { this.t += dt; while (this.i < n && this.t > this.i * .032) { const k = ++this.i, q = p0.clone().addScaledVector(f, 1.2 + k * 1.1), g = groundAt(q.x, q.z, y + 1.300, .1); if (g < y - 2.500) return false; y = g; q.y = g; fissureFx(sp.el, q, g, k); if (k % 2) { burst(q, 5, { spd: [1, 3], life: [.6, 1.2], s0: .5, s1: 1.4, tile: 2, c: sp.el === 'ice' ? [.6, .8, .95] : [.38, .3, .21], a: .5, add: 0, drag: 2, up: 1 }); debris(q, 3, 5, .13, '#9a8064'); } if (k % 4 === 0) { decal(q, 2, sp.el, 9); shakeAt(q, .3); sfx(sp.el + '_i', q, .7); } inRadius(c, q, sp.w, u => { if (!hit.has(u)) { hit.add(u); ctxHurt(c, u, sp.dmg, { kb: sp.launch ? v3(f.x * 3, sp.launch, f.z * 3) : null, st: sp.st }); } }, 2.200); } return this.i < n; } });
+    zones.push({ c, custom: true, t: 0, i: 0, step(dt) { this.t += dt; while (this.i < n && this.t > this.i * .032) { const k = ++this.i, q = p0.clone().addScaledVector(f, 1.2 + k * 1.1), g = groundAt(q.x, q.z, y + 1.300, .1); if (g < y - 2.500) return false; y = g; q.y = g; fissureFx(sp.el, q, g, k, e); if (k % 2) { burst(q, 5, { spd: [1, 3], life: [.6, 1.2], s0: .5, s1: 1.4, tile: 2, c: sp.el === 'ice' ? [.6, .8, .95] : [.38, .3, .21], a: .5, add: 0, drag: 2, up: 1 }); debris(q, 3, 5, .13, '#9a8064'); } if (k % 4 === 0) { decal(q, 2, sp.el, 9); shakeAt(q, .3); sfx(sp.el + '_i', q, .7); } inRadius(c, q, sp.w, u => { if (!hit.has(u)) { hit.add(u); ctxHurt(c, u, sp.dmg, { kb: sp.launch ? v3(f.x * 3, sp.launch, f.z * 3) : null, st: sp.st }); } }, 2.200); } return this.i < n; } });
   },
   wall(c, o, dir, t) {
     const { sp } = c, yaw = Math.atan2(dir.x, dir.z), w = sp.w * (1 + .12 * (c.rk - 1)), col = Object.assign(boxCol(t.x, t.y - .5, t.z, w, sp.h + .5, 1), { u: T + sp.dur * (1 + .15 * (c.rk - 1)) }); Object.assign(col, { c: Math.cos(yaw), s: Math.sin(yaw) }); W.temp.push(col); sfx('wall', t, 1.3); if (sp.el !== 'earth') sfx(sp.el + '_i', t, 1); shakeAt(t, .4);
@@ -4966,7 +5452,7 @@ const KIND = {
     else if (sp.el === 'gravity') { const s = v3(t.x + 12, t.y + 62, t.z - 14), g = planetMesh(); addLive(g, sp.delay, (k, dt) => { g.position.lerpVectors(s, t, k * k); g.rotation.y += dt * .8; g.scale.setScalar(lerp(3, 5.400, k)); holdLight(g, g.position, el.c, 200, 40); shakeAt(t, dt * 2 * k, 60); for (let i = 0; i < 3; i++) { const a = rnd(6.28); P(g.position.x + Math.cos(a) * 5, g.position.y + rnd(-2, 4), g.position.z + Math.sin(a) * 5, 0, rnd(6, 14), 0, .6, 1.400, .3, i ? 0 : 2, i ? el.l : [.04, .01, .08], .5, { hdr: 1.500, add: i ? 1 : 0 }); } }); }
     else if (sp.el === 'fire') { const s = v3(t.x - 16, t.y + 44, t.z + 9), m = new THREE.Mesh(G.rock[2], new THREE.MeshStandardMaterial({ color: '#2a1410', emissive: '#ff5a14', emissiveMap: TEX.rock.map, emissiveIntensity: 3.5, roughness: 1 })); m.material.own = true; m.scale.setScalar(2.1); const tr = new Trail(el.c, 2.2, 20); addLive(m, sp.delay, (k, dt) => { m.position.lerpVectors(s, t, k); m.rotation.x += dt * 5; m.rotation.z += dt * 3; tr.step(m.position); holdLight(m, m.position, el.c, 220, 34); for (let i = 0; i < 4; i++) P(m.position.x + rnd(-1.500, 1.500), m.position.y + rnd(-1.500, 1.500), m.position.z + rnd(-1.500, 1.500), rnd(-1, 1), rnd(2, 6), rnd(-1, 1), rnd(.4, .9), 2.2, .4, i % 3 ? 3 : 2, i % 3 ? el.l : [.05, .03, .03], i % 3 ? .8 : .5, { hdr: i % 3 ? 2.2 : 1, add: i % 3 ? 1 : 0 }); }, () => tr.end()); }
     else if (sp.el === 'blade') skySword(t, sp);
-    else if (sp.el === 'tickle') skyHand(t, sp);
+    else if (sp.el === 'tickle') skyHand(t, sp, handStyle(c.e));
     else { zones.push({ c, custom: true, t: 0, step(dt) { this.t += dt; if (Math.random() < dt * 40) { const a = rnd(6.28), r = Math.sqrt(Math.random()) * sp.r; P(t.x + Math.cos(a) * r, t.y + .1, t.z + Math.sin(a) * r, 0, rnd(1, 4), 0, .6, .12, .06, 10, [.45, .35, .25], 1, { add: 0, grav: 6, spin: 5 }); } shakeAt(t, dt * 2.200, 30); return this.t < sp.delay; } }); }
   },
   summon(c, o, dir, t) {
@@ -4984,8 +5470,8 @@ function spike(p, h, el, delay, dur, yaw) {
 }
 
 // ============================================================ PROJECTILES
-function shotModel(sp) {
-  if (sp.look) return LOOK[sp.look](sp);
+function shotModel(sp, by) {
+  if (sp.look) return LOOK[sp.look](sp, by);
   const el = EL[sp.el]; let o; const s = sp.big ? 2 : 1; const E = (c, i, x = {}) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: '#1a0c08', emissive: c, emissiveIntensity: i, roughness: .4 }, x)); m.own = true; return m; };
   if (sp.el === 'earth') { o = new THREE.Mesh(G.rock[Math.floor(rnd(4))], shotModel.r || (shotModel.r = pbr('rock', '#b79a78', { emissive: '#ff9a3a', emissiveIntensity: .12 }))); o.scale.setScalar(sp.r * 1.05); }
   else if (sp.el === 'ice') { o = new THREE.Mesh(G.lance, E('#4fb8ff', 1.300, { color: '#cdf0ff', roughness: .1, flatShading: true })); o.scale.setScalar(sp.big ? 1.900 : .62); }
@@ -4994,7 +5480,7 @@ function shotModel(sp) {
   o.castShadow = sp.el === 'earth'; return o;
 }
 function addShot(c, p, v, i) {
-  const { sp, e } = c; const m = shotModel(sp); if (sp.roll) m.userData.roll = sp.roll[(sp.roll.length > 2 ? c.e.combo + (c.e.rollN = (c.e.rollN || 0) + 1) : i) % sp.roll.length]; m.position.copy(p); scene.add(m); const el = EL[sp.el];
+  const { sp, e } = c; const m = shotModel(sp, e); if (sp.roll) m.userData.roll = sp.roll[(sp.roll.length > 2 ? c.e.combo + (c.e.rollN = (c.e.rollN || 0) + 1) : i) % sp.roll.length]; m.position.copy(p); scene.add(m); const el = EL[sp.el];
   shots.push({ c, sp, own: c.own, team: e.team, p, v, m, life: sp.life ? sp.life : sp.boom ? 3 : sp.bounce ? 3.500 : sp.speed > 30 ? 2.200 : 4.500, age: 0, bounce: sp.bounce || 0, back: false, home: sp.home || 0, wait: sp.fan ? .25 : sp.home > 3 ? .12 : 0, hit: new Set(), tr: sp.el === 'earth' || ['hail', 'fly', 'wasp', 'fish', 'bubble', 'eye', 'slash'].includes(sp.look) ? null : new Trail(el.c, sp.big ? .5 : sp.el === 'nature' ? .07 : sp.el === 'storm' ? .12 : .24, sp.fan ? 20 : 12), fx: 0, n: i });
 }
 const _p = v3(), _n = v3();
@@ -5358,13 +5844,13 @@ function botSpells(e, t, dist, d, aim, D, A) {
 }
 
 // what bursts out of the ground along a fissure, by element
-function fissureFx(el, q, g, k) {
+function fissureFx(el, q, g, k, by) {
   const at = (r) => v3(q.x + rnd(-r, r), g, q.z + rnd(-r, r)); if (el === 'earth' || el === 'ice') { spike(at(.5), rnd(1.300, 2.300), el, 0, 1.200, rnd(6.28)); spike(at(.9), rnd(.6, 1.300), el, .02, 1.100, rnd(6.28)); }
   else if (el === 'fire') { const p = at(.4); burst(p, Q ? 12 : 6, { spd: [.5, 2], up: 8, life: [.5, .9], s0: .22, s1: .06, tile: 14, c: EL.fire.l, c2: EL.fire.l2, hdr: 4, grav: 15 }); burst(p, 4, { spd: [.3, 1], up: 3, life: [.5, 1], s0: 1.300, s1: .2, tile: 3, c: EL.fire.l, hdr: 2, rot: 0 }); groundZone(v3(q.x, g, q.z), 1.100, 'fire', 2.500); flash(p, EL.fire.c, 40, .4, 8); }
   else if (el === 'nature') { rootFx(v3(q.x, g + .1, q.z), 1.200); rootFx(v3(q.x, g + .1, q.z), 1.200); if (k % 2) burst(at(.5), 6, { spd: [1, 3], up: 3, life: [.6, 1.200], s0: .16, s1: .05, tile: 8, c: EL.nature.l, c2: [.2, .4, .06], add: .15, grav: 5, spin: 7 }); }
   else if (el === 'blood') { spike(at(.5), rnd(1.100, 2), 'blood', 0, 1.100, rnd(6.28)); spike(at(.9), rnd(.5, 1.100), 'blood', .02, 1, rnd(6.28)); burst(at(.4), 5, { spd: [1, 4], up: 4, life: [.4, .8], s0: .1, s1: .02, tile: 14, c: EL.blood.l, add: .3, hdr: 1.400, grav: 11 }); }
   else if (el === 'blade') { sweep(v3(q.x, g + .9, q.z), v3(0, 0, 1).applyAxisAngle(_c.set(0, 1, 0), rnd(6.28)), 2, Math.PI / 2 + rnd(-.3, .3), k % 2 ? 1 : -1, .3, EL.blade.c, 1.2); burst(v3(q.x, g + .2, q.z), 7, { spd: [3, 9], up: 5, life: [.2, .5], s0: .06, s1: .01, tile: 1, c: EL.blade.l2, c2: [1, .8, .5], hdr: 4, str: .14, grav: 9 }); }
-  else if (el === 'tickle') { if (k % 2) popHand(at(.3), rnd(1.3, 1.700), 1); burst(at(.4), 4, { spd: [1, 3], up: 3, life: [.5, .9], s0: .13, s1: .04, tile: 9, c: EL.tickle.l2, c2: EL.tickle.l, hdr: 2, spin: 4 }); }
+  else if (el === 'tickle') { if (k % 2) popHand(at(.3), rnd(1.3, 1.700), 1, undefined, by ? handStyle(by) : 0); burst(at(.4), 4, { spd: [1, 3], up: 3, life: [.5, .9], s0: .13, s1: .04, tile: 9, c: EL.tickle.l2, c2: EL.tickle.l, hdr: 2, spin: 4 }); }
   else if (el === 'time') { const p = at(.3); clockFace(v3(q.x, g, q.z), 1.300, .7, 2); sands(p, .8, 5, 2); }
   else if (el === 'void') { if (k % 2) makeTentacle('void', at(.6), rnd(2.300, 3.400), 1.500, rnd(9)); else spike(at(.8), rnd(.6, 1.200), 'earth', 0, .9, rnd(6.28)); burst(at(.4), 5, { spd: [.5, 2], up: 2, life: [.6, 1.200], s0: .6, s1: 1.400, tile: 2, c: [.012, .002, .006], a: .8, add: 0 }); }
 }
@@ -5930,7 +6416,7 @@ KIND.mine = (c, o, dir, t) => {
   const Z = { c, custom: true, mine: e.id, t0: T, u: T + sp.dur, gone: false, step() {
     const live = !this.gone && T < this.u; gem.rotation.y = T * 3; gem.position.y = .28 + Math.sin(T * 4) * .05; if (ally && Math.random() < .08) P(p.x + rnd(-.4, .4), p.y + .1, p.z + rnd(-.4, .4), 0, 1, 0, .8, .06, .02, 14, el.l, 1, { hdr: 3 }); if (!live) { L2.dead = true; return false; } if (T - this.t0 < .7) return true;
     let trip = false; for (const u of foes(e.team)) if (Math.hypot(u.pos.x - p.x, u.pos.z - p.z) < 1.900 && Math.abs(u.pos.y - p.y) < 1.8) { trip = true; break; } if (!trip) return true;
-    L2.dead = true; const q = v3(p.x, p.y + .8, p.z); fxImpact(sp.el, q, 2.200, true); sfx(sp.el + '_i', q, 1.5); sfx('boom', q, .7); decal(p, sp.r * .8, sp.el, 10); if (sp.el === 'tickle') popHand(p, 2.6, 1.5); else if (sp.el === 'storm') for (let i = 0; i < 7; i++) { const a = i * .9; lightning(q, v3(p.x + Math.cos(a) * sp.r, p.y + .2, p.z + Math.sin(a) * sp.r), el.c, .16, .35); } else burst(q, 40, { spd: [2, 9], life: [.4, .9], s0: 1.200, s1: .2, tile: 3, c: el.l, c2: el.l2, hdr: 2, drag: 2, up: 6 }); inRadius(c, p, sp.r, u => ctxHurt(c, u, sp.dmg, { st: sp.st, kb: away(u, p, sp.kb || 3, 6) })); return false;
+    L2.dead = true; const q = v3(p.x, p.y + .8, p.z); fxImpact(sp.el, q, 2.200, true); sfx(sp.el + '_i', q, 1.5); sfx('boom', q, .7); decal(p, sp.r * .8, sp.el, 10); if (sp.el === 'tickle') popHand(p, 2.6, 1.5, undefined, handStyle(e)); else if (sp.el === 'storm') for (let i = 0; i < 7; i++) { const a = i * .9; lightning(q, v3(p.x + Math.cos(a) * sp.r, p.y + .2, p.z + Math.sin(a) * sp.r), el.c, .16, .35); } else burst(q, 40, { spd: [2, 9], life: [.4, .9], s0: 1.200, s1: .2, tile: 3, c: el.l, c2: el.l2, hdr: 2, drag: 2, up: 6 }); inRadius(c, p, sp.r, u => ctxHurt(c, u, sp.dmg, { st: sp.st, kb: away(u, p, sp.kb || 3, 6) })); return false;
   } }; const L2 = addLive(g, sp.dur + 1); zones.push(Z);
 };
 
@@ -6738,18 +7224,8 @@ const BOT_USE = {
   swingline: (e, t, s, dist, low) => dist > 15 && !low
 };
 
-// ============================================================ WHAT EACH SCHOOL HOLDS INSTEAD OF A STAFF
+// ============================================================ SCHOOLS WITH EMPTY HANDS
 const HELD = { tickle: m => noStaff(m) };
-// hides the staff somebody picked and puts something else in the same hand. The magic still leaves from the same place
-function holdInstead(m, build) {
-  dropWards(m);
-  m.staff.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints) o.visible = false; });
-  const g = new THREE.Group();
-  build(g, (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; }, m.glow);
-  m.staff.add(g);
-  const ghost = m.ghost;
-  m.ghost = function (on) { ghost.call(this, on); g.visible = !on; };
-}
 
 // ---- sounds, as layers: ['n', seconds, filter, from Hz, to Hz, sharpness, loudness, delay] is noise, ['o', seconds, wave, from Hz, to Hz, 0, loudness, delay] is a note
 const LAYERS = {
@@ -7098,21 +7574,76 @@ const HAND_POSE = {
   fist: [[1.35, 1.4, 1.4, 1.4], 1, 0],
   point: [[0, 1.45, 1.5, 1.5], 1, 0]
 };
-// glove: another material to wear, in which case there is no gold cuff
-function makeHand(side, wear) {
-  const g = new THREE.Group(), inner = new THREE.Group(), glove = wear || gloveM(), fingers = [];
+// six styles, in the order of SKIN.staff.own.tickle. Each gives the pieces of the palm, the two finger joints and the thumb as [shape, metal or cloth].
+// Shapes are made once and shared by every hand of that style. The back of the hand is up, +y
+const at3 = (g, x, y, z) => g.translate(x, y, z);
+const joinG = L => mergeGeometries(L.map(g => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; }));
+const capZ = (r, L, z) => new THREE.CapsuleGeometry(r, L, 4, 10).rotateX(Math.PI / 2).translate(0, 0, z);
+const boneZ = (r, L) => lathe([[0, 0], [r * 1.1, .008], [r * 1.5, L * .09], [r * .95, L * .24], [r * .72, L * .5], [r * .9, L * .76], [r * 1.35, L * .91], [r * .9, L * .985], [0, L]], 12).rotateX(Math.PI / 2);
+const handM = (k, c, o = {}) => lkMat('tkh' + k, () => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .5 }, o)));
+const magicM = () => lkMat('tkhGlow', () => gm(PINK, 2.6));
+const darts = y => joinG([-.14, 0, .14].map(x => at3(capZ(.017, .24, 0), x, y, .06)));
+const HAND_STYLES = [
+  () => {   // magic gloves
+    const g = gloveM();
+    return { palm: [['p', () => new RoundedBoxGeometry(.6, .22, .56, 3, .1), g], ['c', () => new THREE.TorusGeometry(.22, .065, 8, 24).scale(1.1, .72, 1).translate(0, 0, -.31), cuffM()], ['d', () => darts(.108), handM('dk', '#b02a86', { roughness: .4 })], ['b', () => at3(new THREE.SphereGeometry(.04, 14, 8).scale(1, .6, 1), 0, .115, -.17), cuffM()]],
+      near: [['n', () => capZ(.08, .17, .12), g]], far: [['f', () => capZ(.075, .17, .11), g]], thumb: [['t', () => capZ(.09, .27, .17), g]] };
+  },
+  () => {   // white gloves
+    const g = handM('w', '#fdfaf4', { roughness: .55, emissive: '#6a5f78', emissiveIntensity: .25 }), k = handM('wk', '#1c1820', { roughness: .5 });
+    return { palm: [['p', () => joinG([new RoundedBoxGeometry(.62, .25, .58, 4, .12), new THREE.TorusGeometry(.2, .085, 12, 28).scale(1.15, .8, 1).translate(0, 0, -.33), new THREE.TorusGeometry(.17, .06, 10, 28).scale(1.15, .8, 1).translate(0, 0, -.43)]), g], ['d', () => darts(.122), k], ['b', () => at3(new THREE.CylinderGeometry(.045, .045, .03, 18), 0, .13, -.19), cuffM()]],
+      near: [['n', () => capZ(.092, .15, .12), g]], far: [['f', () => at3(new THREE.SphereGeometry(.1, 16, 12).scale(1, .95, 1.5), 0, 0, .12), g]], thumb: [['t', () => joinG([capZ(.095, .2, .13), at3(new THREE.SphereGeometry(.108, 16, 12), 0, 0, .29)]), g]] };
+  },
+  () => {   // skeleton hands
+    const b = handM('b', '#efe3c4', { roughness: .55, emissive: '#5a3a55', emissiveIntensity: .22 }), ir = handM('i', '#4a4652', { metalness: .8, roughness: .4 });
+    return { palm: [
+      ['p', () => { const L = FINGER_X.map((x, i) => { const g = boneZ(.042, .46), a = Math.atan2(x * .55, .46); return g.rotateY(a).translate(x * .45, 0, -.2); }); for (const [x, z] of [[-.1, -.22], [0, -.24], [.1, -.22], [-.05, -.3], [.06, -.3]]) L.push(at3(new THREE.SphereGeometry(.062, 12, 8).scale(1, .75, .85), x, 0, z)); L.push(at3(boneZ(.055, .2), -.055, 0, -.5), at3(boneZ(.055, .2), .065, 0, -.5)); L.push(boneZ(.046, .29).rotateY(.86).translate(.05, -.01, -.25)); return joinG(L); }, b],
+      ['c', () => joinG([new THREE.TorusGeometry(.17, .04, 8, 26).scale(1.1, .8, 1).translate(0, 0, -.4), at3(new THREE.TorusGeometry(.045, .014, 6, 16), .2, -.03, -.4), at3(new THREE.TorusGeometry(.045, .014, 6, 16).rotateY(1.571), .23, -.1, -.4), at3(new THREE.TorusGeometry(.045, .014, 6, 16), .22, -.17, -.4)]), ir],
+      ['g', () => at3(new THREE.SphereGeometry(.07, 16, 12).scale(1.2, .6, 1.2), 0, 0, -.02), magicM()]],
+      near: [['n', () => boneZ(.046, .24), b]], far: [['f', () => joinG([boneZ(.041, .15), at3(new THREE.ConeGeometry(.04, .13, 10).rotateX(Math.PI / 2), 0, 0, .205)]), b]], thumb: [['t', () => joinG([boneZ(.05, .19), at3(boneZ(.042, .1), 0, 0, .19), at3(new THREE.ConeGeometry(.042, .11, 10).rotateX(Math.PI / 2), 0, 0, .335)]), b]] };
+  },
+  () => {   // steel gauntlets
+    const st = handM('s', '#c4ccda', { metalness: .88, roughness: .28, envMapIntensity: 1.4, emissive: '#4a3458', emissiveIntensity: .35 }), lt = handM('sl', '#3a2230', { roughness: .8 }), gd = cuffM();
+    const lame = (w, L, z) => at3(new THREE.CylinderGeometry(w, w * .94, L, 16, 1, false, -1.75, 3.5).rotateX(Math.PI / 2).rotateZ(Math.PI), 0, .004, z);
+    return { palm: [['p', () => new RoundedBoxGeometry(.56, .18, .54, 3, .08), lt],
+      ['a', () => joinG([at3(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, 1.571).scale(.32, .15, .2), 0, .02, .1), at3(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, 1.571).scale(.31, .165, .2), 0, .02, -.06), at3(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, 1.571).scale(.28, .175, .18), 0, .02, -.2), lathe([[.19, 0], [.205, .03], [.235, .14], [.31, .27], [.325, .285], [.3, .28], [.22, .14], [.18, .03]], 30).rotateX(-Math.PI / 2).scale(1.05, .8, 1).translate(0, 0, -.25)]), st],
+      ['t', () => joinG([new THREE.TorusGeometry(.318, .02, 8, 36).scale(1.05, .8, 1).translate(0, 0, -.53), new THREE.TorusGeometry(.2, .024, 8, 30).scale(1.1, .8, 1).translate(0, 0, -.27), ...FINGER_X.map(x => at3(new THREE.ConeGeometry(.042, .11, 10), x, .15, .2)), at3(new THREE.TorusGeometry(.062, .014, 8, 22).rotateX(Math.PI / 2), 0, .185, -.05)]), gd],
+      ['g', () => at3(new THREE.SphereGeometry(.052, 16, 10).scale(1, .7, 1), 0, .185, -.05), magicM()]],
+      near: [['n', () => capZ(.062, .17, .12), lt], ['a', () => joinG([lame(.094, .13, .07), lame(.088, .11, .17)]), st]], far: [['n', () => capZ(.058, .15, .1), lt], ['a', () => joinG([lame(.086, .11, .05), at3(new THREE.SphereGeometry(.082, 14, 10).scale(1, 1, 1.35), 0, .006, .15)]), st]], thumb: [['n', () => capZ(.07, .24, .16), lt], ['a', () => joinG([lame(.1, .13, .09), lame(.094, .11, .2), at3(new THREE.SphereGeometry(.09, 14, 10).scale(1, 1, 1.2), 0, .006, .28)]), st]] };
+  },
+  () => {   // furry paws
+    const f = handM('f', '#b06a38', { roughness: .95, emissive: '#5a2030', emissiveIntensity: .25 }), l = handM('fl', '#e8b98a', { roughness: .95 }), pd = handM('fp', '#ff7fb8', { roughness: .45, emissive: '#a02868', emissiveIntensity: .3 }), cl = handM('fc', '#fff3d6', { roughness: .25 });
+    const tufts = (n, r, z, h, tilt) => { const L = []; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + (i % 2) * .1; L.push(new THREE.ConeGeometry(.05, h, 5).rotateX(-Math.PI / 2 + tilt).rotateZ(-a).translate(Math.sin(a) * r * 1.12, Math.cos(a) * r * .8, z)); } return L; };
+    const claw = z => new THREE.ConeGeometry(.034, .15, 9).rotateX(Math.PI / 2 + .35).translate(0, -.012, z);
+    return { palm: [['p', () => joinG([at3(new THREE.SphereGeometry(1, 26, 18).scale(.35, .185, .36), 0, 0, 0), ...tufts(9, .1, .06, .16, .95).filter((_, i) => i < 3 || i > 6), ...tufts(16, .2, -.36, .24, .42)]), f], ['c', () => joinG(tufts(16, .17, -.42, .2, .3)), l],
+      ['d', () => joinG([at3(new THREE.SphereGeometry(1, 20, 12).scale(.18, .06, .14), 0, -.16, -.06), ...[-.13, 0, .13].map(x => at3(new THREE.SphereGeometry(1, 14, 10).scale(.066, .05, .066), x, -.155, .14))]), pd]],
+      near: [['n', () => at3(new THREE.SphereGeometry(1, 16, 12).scale(.108, .1, .17), 0, 0, .11), f]], far: [['n', () => at3(new THREE.SphereGeometry(1, 16, 12).scale(.108, .1, .14), 0, 0, .06), f], ['d', () => at3(new THREE.SphereGeometry(1, 12, 8).scale(.06, .035, .066), 0, -.085, .07), pd], ['w', () => claw(.215), cl]], thumb: [['n', () => at3(new THREE.SphereGeometry(1, 16, 12).scale(.115, .105, .22), 0, 0, .15), f], ['d', () => at3(new THREE.SphereGeometry(1, 12, 8).scale(.06, .035, .066), 0, -.09, .23), pd], ['w', () => claw(.385), cl]] };
+  },
+  () => {   // clockwork hands
+    const br = handM('r', '#e0a548', { metalness: .85, roughness: .3, envMapIntensity: 1.3, emissive: '#5a2a30', emissiveIntensity: .35 }), st = handM('rs', '#aab4c4', { metalness: .9, roughness: .25, envMapIntensity: 1.3 });
+    const rodZ = (r, L, x, y, z) => at3(new THREE.CylinderGeometry(r, r, L, 10).rotateX(Math.PI / 2), x, y, z), hinge = z => at3(new THREE.CylinderGeometry(.058, .058, .15, 16).rotateZ(Math.PI / 2), 0, 0, z);
+    return { palm: [['p', () => joinG([at3(new RoundedBoxGeometry(.58, .05, .5, 2, .02), 0, -.07, 0), at3(new RoundedBoxGeometry(.6, .1, .09, 2, .03), 0, 0, .23), at3(new RoundedBoxGeometry(.44, .13, .08, 2, .03), 0, 0, -.25), at3(new RoundedBoxGeometry(.06, .1, .5, 2, .02), -.27, 0, 0), at3(new RoundedBoxGeometry(.06, .1, .5, 2, .02), .27, 0, 0), new THREE.TorusGeometry(.2, .05, 10, 28).scale(1.1, .76, 1).translate(0, 0, -.34), new THREE.TorusGeometry(.17, .026, 8, 28).scale(1.1, .76, 1).translate(0, 0, -.43)]), br],
+      ['s', () => joinG([...[-.16, .16].map(x => rodZ(.024, .44, x, .03, 0)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => at3(new THREE.SphereGeometry(.022, 8, 6), Math.sin(i * .785) * .27, Math.cos(i * .785) * .19, -.34))]), st], ['g', () => at3(new THREE.SphereGeometry(.055, 18, 12), 0, .08, .03), magicM()]],
+      cogs: [[0, .085, .03, .15, 14, 1], [.17, .1, -.13, .09, 10, -1.7], [-.17, .1, -.12, .09, 10, -1.7]], cogM: st,
+      near: [['n', () => joinG([hinge(0), rodZ(.03, .2, -.034, 0, .12), rodZ(.03, .2, .034, 0, .12)]), br], ['s', () => rodZ(.018, .24, 0, .06, .12), st]], far: [['n', () => joinG([hinge(0), at3(new THREE.CylinderGeometry(.04, .062, .15, 14).rotateX(Math.PI / 2), 0, 0, .1), at3(new THREE.SphereGeometry(.05, 14, 10), 0, 0, .18)]), br], ['g', () => at3(new THREE.TorusGeometry(.055, .013, 7, 20), 0, 0, .13), magicM()]], thumb: [['n', () => joinG([hinge(0), rodZ(.04, .18, 0, 0, .1), at3(new THREE.SphereGeometry(.062, 14, 10), 0, 0, .2), at3(new THREE.CylinderGeometry(.044, .06, .12, 14).rotateX(Math.PI / 2), 0, 0, .27), at3(new THREE.SphereGeometry(.05, 14, 10), 0, 0, .34)]), br]] };
+  }
+];
+// which style a wizard wears. The menu's own wizard uses the look in the wardrobe
+const handStyle = e => parseSkin(e && e.skinCode ? e.skinCode : save.skin).staff % HAND_STYLES.length;
+
+// wear: one material for the whole hand, as a plain glove without its trimmings
+function makeHand(side, style = 0, wear = null) {
+  const g = new THREE.Group(), inner = new THREE.Group(), fingers = [], S = HAND_STYLES[style](), cogs = [];
   inner.scale.x = side;
   g.add(inner);
-  const add = (geo, mat, parent, x = 0, y = 0, z = 0) => {
-    const o = new THREE.Mesh(geo, mat);
-    o.position.set(x, y, z);
+  const put = (part, parent) => S[part].forEach(([k, geo, mat], i) => {
+    if (wear && i) return;
+    const o = new THREE.Mesh(lkGeo('tkh' + style + part + k, geo), wear || mat);
+    o.castShadow = !i && (part === 'palm' || part === 'near');   // the small parts are not worth a shadow of their own
     parent.add(o);
-    return o;
-  };
-  add(lkGeo('tkPalm', () => new RoundedBoxGeometry(.6, .22, .56, 3, .1)), glove, inner).castShadow = true;
-  if (!wear) add(lkGeo('tkCuff', () => new THREE.TorusGeometry(.22, .065, 8, 24).scale(1.1, .72, 1)), cuffM(), inner, 0, 0, -.31);
-  const near = lkGeo('tkF1', () => new THREE.CapsuleGeometry(.08, .17, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .12));
-  const far = lkGeo('tkF2', () => new THREE.CapsuleGeometry(.075, .17, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .11));
+  });
+  put('palm', inner);
+  for (const [x, y, z, r, n, sp] of S.cogs || []) { const o = new THREE.Mesh(lkGeo('tkhCog' + n, () => plate(cogShape(n, r, r * .8, r * .4), .025, .005).rotateX(-Math.PI / 2)), S.cogM); o.position.set(x, y, z); inner.add(o); cogs.push([o, sp]); }
   for (let i = 0; i < 4; i++) {
     const a = new THREE.Group(), b = new THREE.Group();
     a.position.set(FINGER_X[i], 0, .25);
@@ -7120,19 +7651,20 @@ function makeHand(side, wear) {
     b.position.z = .23;
     a.add(b);
     inner.add(a);
-    add(near, glove, a).castShadow = true;
-    add(far, glove, b);
+    put('near', a);
+    put('far', b);
     fingers.push([a, b]);
   }
   const thumb = new THREE.Group();
   thumb.position.set(.26, -.02, -.06);
   inner.add(thumb);
-  add(lkGeo('tkTh', () => new THREE.CapsuleGeometry(.09, .27, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .17)), glove, thumb);
+  put('thumb', thumb);
   const cur = [0, 0, 0, 0, 0, 0];
   return {
     g, side,
     // name: which pose, wiggle: how busily the fingers work, k: how much of the way to go this frame
     pose(name, wiggle = 0, k = 1) {
+      for (const [o, sp] of cogs) o.rotation.y = T * sp * (1 + wiggle * 2);
       const [curl, th, spread] = HAND_POSE[name];
       for (let i = 0; i < 4; i++) cur[i] = lerp(cur[i], curl[i], k);
       cur[4] = lerp(cur[4], th, k);
@@ -7159,14 +7691,14 @@ function handTurn(out, f, n) {
 }
 const smooth = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
 // a hand on its own in the world, gone after dur. step(k, h) places it each frame
-function looseHand(side, dur, step) {
-  const h = makeHand(side);
+function looseHand(side, dur, step, style = 0) {
+  const h = makeHand(side, style);
   addLive(h.g, dur, (k, dt) => step(k, h, dt));
   return h;
 }
 
-LOOK.grabhand = () => { const h = makeHand(1); h.pose('claw'); h.g.scale.setScalar(1.3); return h.g; };
-LOOK.pokehand = () => { const h = makeHand(1); h.pose('point'); h.g.scale.setScalar(.62); return h.g; };
+LOOK.grabhand = (sp, e) => { const h = makeHand(1, e ? handStyle(e) : 0); h.pose('claw'); h.g.scale.setScalar(1.3); return h.g; };
+LOOK.pokehand = (sp, e) => { const h = makeHand(1, e ? handStyle(e) : 0); h.pose('point'); h.g.scale.setScalar(.62); return h.g; };
 LOOK.feather = () => {
   const geo = lkGeo('tkFe', () => {
     const q = new THREE.PlaneGeometry(.2, .85, 4, 10), p = q.attributes.position;
@@ -7191,8 +7723,8 @@ function noStaff(m) {
 
 // ============================================================ THE PAIR THAT BELONGS TO A WIZARD
 // Each hand rests beside its owner. A move (H.act) takes one over for a while, then lets it drift back
-function newPair() {
-  const H = { L: [makeHand(1), makeHand(-1)], at: [v3(), v3()], q: [new THREE.Quaternion(), new THREE.Quaternion()], act: [null, null], fresh: true, n: 0 };
+function newPair(e) {
+  const style = handStyle(e), H = { style, L: [makeHand(1, style), makeHand(-1, style)], at: [v3(), v3()], q: [new THREE.Quaternion(), new THREE.Quaternion()], act: [null, null], fresh: true, n: 0 };
   H.L.forEach(h => scene.add(h.g));
   return H;
 }
@@ -7270,7 +7802,8 @@ function placePair(H, base, yaw, pitch, dt, o = {}) {
 // every frame, for every wizard in the match
 function stepHands(e, dt) {
   if (e.school !== 'tickle') { dropPair(e); return; }
-  if (!e.hands) e.hands = newPair();
+  if (e.hands && e.hands.style !== handStyle(e)) dropPair(e);
+  if (!e.hands) e.hands = newPair(e);
   const H = e.hands, root = e.model.root, show = !e.dead && (root.visible || !!seeFp(e));
   H.L.forEach(h => { h.g.visible = show; });
   if (e.dead) { H.act = [null, null]; H.fresh = true; }
@@ -7282,6 +7815,7 @@ function stepHands(e, dt) {
 // the menu's wizard has a pair too
 function stepMenuHands(dt) {
   if (!PV.m || onStage() !== 'tickle') { dropPair(PV); return; }
+  if (PV.hands && PV.hands.style !== handStyle()) dropPair(PV);
   if (!PV.hands) PV.hands = newPair();
   PV.hands.L.forEach(h => { h.g.visible = true; });
   placePair(PV.hands, PV.m.root.position, PV.m.root.rotation.y, 0, dt);
@@ -7457,7 +7991,7 @@ BURST_IN.tickle = (c, t, r, delay) => {
     handTurn(h.g.quaternion, v3(0, 1, 0).addScaledVector(f, .25), side.clone().multiplyScalar(-s));
     h.g.scale.setScalar(Math.max(.001, 2.9 * Math.min(1, at * 6) * out));
     h.pose('flat');
-  });
+  }, handStyle(c.e));
 };
 BURST_OUT.tickle = (c, t, r, mid) => {
   wave(mid, 1.4, .5);
@@ -7468,7 +8002,7 @@ BURST_OUT.tickle = (c, t, r, mid) => {
 };
 
 // ---- a hand that bursts out of the floor, wiggles and sinks again. For the trap and Hands Up
-function popHand(p, size, dur, side = Math.random() < .5 ? 1 : -1) {
+function popHand(p, size, dur, side = Math.random() < .5 ? 1 : -1, style = 0) {
   const yaw = rnd(6.28), n = v3(Math.sin(yaw), 0, Math.cos(yaw));
   looseHand(side, dur, (k, h) => {
     const at = k * dur, up = 1 - Math.pow(1 - Math.min(1, at * 7), 3), down = clamp((dur - at) / .25, 0, 1);
@@ -7476,7 +8010,7 @@ function popHand(p, size, dur, side = Math.random() < .5 ? 1 : -1) {
     handTurn(h.g.quaternion, v3(Math.sin(T * 6 + yaw) * .2, 1, Math.cos(T * 6 + yaw) * .2), n);
     h.g.scale.setScalar(size);
     h.pose('claw', 1);
-  });
+  }, style);
 }
 
 // ---- Talk to the Hand: two raised palms that no enemy projectile gets past
@@ -7494,7 +8028,7 @@ KIND.palm = (c, o, dir, t) => {
     handTurn(h.g.quaternion, v3(0, 1, 0).addScaledVector(side, s * .06), f);
     h.g.scale.setScalar(size);
     h.pose('open', .05);
-  });
+  }, handStyle(e));
 };
 
 // ---- the pair whirls round its owner, for Swat Away
@@ -7542,7 +8076,7 @@ KIND.monster = (c, o, dir, t) => {
       handTurn(h.g.quaternion, v3(-Math.cos(a), -.35, -Math.sin(a)), v3(-Math.cos(a) * .4, -1, -Math.sin(a) * .4));
       h.g.scale.setScalar(Math.max(.001, 2.1 * out));
       h.pose('claw', 1);
-    });
+    }, handStyle(e));
     fxImpact('tickle', v3(ring.x, t.y + .3, ring.z), 1.2);
   }
   zones.push({ c, custom: true, u: T + dur, tick: T + rise, step() {
@@ -7557,7 +8091,7 @@ KIND.monster = (c, o, dir, t) => {
 };
 
 // ---- The Big Slap: the hand that comes down for it
-function skyHand(t, sp) {
+function skyHand(t, sp, style) {
   const dur = sp.delay + .9, yaw = rnd(6.28), f = v3(Math.sin(yaw), 0, Math.cos(yaw)), size = 9.5;
   looseHand(1, dur, (k, h) => {
     const s = k * dur, fall = clamp(s / sp.delay, 0, 1), lift = clamp((s - sp.delay - .45) / .45, 0, 1);
@@ -7565,7 +8099,7 @@ function skyHand(t, sp) {
     handTurn(h.g.quaternion, v3(f.x, (1 - fall) * .5, f.z), v3(0, -1, 0));
     h.g.scale.setScalar(size * (1 - lift * .95));
     h.pose('flat');
-  });
+  }, style);
 }
 // ============================================================ THE GASTROMANCER: everything is food, and everybody is eating
 const dough = (k, col, o = {}) => lkMat('fd' + k, () => new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: .7 }, o)));
@@ -7769,15 +8303,6 @@ KIND.pot = (c, o, dir, t) => {
     return false;
   } });
 };
-// ---- a wooden spoon as tall as they are
-HELD.food = m => holdInstead(m, (g, add, glow) => {
-  const wood = dough('spoonW', '#a9713c');
-  add(shapeOf('spoonS', () => curveTube([[0, -.95, 0], [.01, -.3, .01], [-.01, .3, 0], [0, .72, 0]], .028, .034, 22, 9)), wood);
-  add(shapeOf('spoonB', () => new THREE.SphereGeometry(.17, 22, 14).scale(1, 1.35, .42)), wood, 0, .9, 0);
-  add(shapeOf('spoonI', () => new THREE.SphereGeometry(.135, 20, 12).scale(1, 1.32, .3)), dough('spoonD', '#5f3516'), 0, .9, .042);
-  add(shapeOf('spoonG', () => new THREE.SphereGeometry(.055, 14, 10).scale(1, 1.2, .8)), glow, 0, .88, .075);
-  add(shapeOf('spoonR', () => new THREE.TorusGeometry(.036, .012, 6, 18).rotateX(Math.PI / 2)), silver(), 0, .66, 0);
-});
 RINGS.food = { flow: [.06, '#a83210', '#ffc36a', .04, 1], look: 'snack', n: 6, s: 1 };
 LOOK.snack = () => { const i = LOOK.snackN = ((LOOK.snackN || 0) + 1) % 3, g = [burger, doughnut, cake][i](); g.scale.setScalar(.17); return inGroup([0, 2, 0], g); };
 // ============================================================ THE MAESTRO: main spells build a crescendo, everything else spends it. Keeps its own time, whatever the game is playing
@@ -8015,13 +8540,6 @@ METEOR_IN.fortissimo = (c, t, sp) => {
 };
 METEOR_OUT.fortissimo = (c, t, r) => { sfx('organ', t, 2.4); for (let i = 0; i < 4; i++) after(i * .1, () => { shock(t, r * (1 + i * .4), i % 2 ? EL.music.c2 : EL.music.c, .6); soundRing(v3(t.x, t.y + 1 + i, t.z), UPV, r * .7, i % 2 ? EL.music.c2 : EL.music.c, .7); }); for (let i = 0; i < 16; i++) musicBit(v3(t.x + rnd(-r, r) * .7, t.y + rnd(3, 7), t.z + rnd(-r, r) * .7), 3); };
 
-// ---- a tuning fork, humming
-HELD.music = m => holdInstead(m, (g, add, glow) => {
-  add(lkGeo('muFs', () => curveTube([[0, -.95, 0], [.006, -.3, .005], [-.005, .2, 0], [0, .52, 0]], .022, .03, 20, 9)), lacquer());
-  add(lkGeo('muFk', () => curveTube([[-.12, 1.12, 0], [-.12, .78, 0], [-.1, .62, 0], [0, .54, 0], [.1, .62, 0], [.12, .78, 0], [.12, 1.12, 0]], .024, .024, 40, 9)), goldM());
-  add(lkGeo('muFb', () => new THREE.SphereGeometry(.055, 14, 10)), glow, 0, .8, 0);
-  for (const y of [-.2, .1, .4]) add(lkGeo('muFr', () => new THREE.TorusGeometry(.034, .01, 6, 18).rotateX(Math.PI / 2)), goldM(), 0, y, 0);
-});
 RINGS.music = { flow: [.026, '#2ee6ff', '#ff9df0', .05, 0], look: 'note', n: 7, s: .62 };
 // ============================================================ THE VENOMANCER: small doses, all day long, and then Rupture
 const slime = () => lkMat('vnS', () => new THREE.MeshPhysicalMaterial({ color: '#a6e000', emissive: '#5a8a00', emissiveIntensity: 1.1, roughness: .06, clearcoat: 1 })), scaleM = () => lkMat('vnK', () => new THREE.MeshStandardMaterial({ roughness: .35, emissive: '#1c3a00', emissiveIntensity: .5, map: cvTex(128, 128, g => { g.fillStyle = '#3f7a1c'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { g.fillStyle = (x + y) % 3 ? '#5a9a24' : '#7a3f9a'; g.beginPath(); g.ellipse(x * 16 + (y % 2) * 8, y * 16, 7, 9, 0, 0, 7); g.fill(); } }) })), bellyM = () => lkMat('vnB', () => new THREE.MeshStandardMaterial({ color: '#d8c98a', roughness: .5 })), fangM = () => lkMat('vnF', () => new THREE.MeshStandardMaterial({ color: '#fff8e2', roughness: .25 })), eyeM = () => lkMat('vnE', () => gm('#e6a0ff', 6)), glassM = () => lkMat('vnG', () => new THREE.MeshPhysicalMaterial({ color: '#e8d8ff', transparent: true, opacity: .32, roughness: .03, clearcoat: 1, depthWrite: false }));
@@ -8217,15 +8735,6 @@ ZONE_IN.toxicflood = (c, t, r, D) => {
 };
 ZONE_FX.toxicflood = (x, y, z) => fogPuff(x, y, z, 1.5);
 
-// ---- a staff with a live cobra on it
-HELD.venom = m => holdInstead(m, (g, add, glow) => {
-  add(lkGeo('vnSs', () => curveTube([[0, -.95, 0], [.01, -.4, .01], [-.01, .1, 0], [0, .62, 0]], .024, .026, 22, 8)), lkMat('vnSw', () => new THREE.MeshStandardMaterial({ color: '#2c1c34', roughness: .6 })));
-  add(lkGeo('vnSc2', () => { const L = []; for (let i = 0; i <= 26; i++) { const a = i * .62, r = .055; L.push([Math.cos(a) * r, -.35 + i * .042, Math.sin(a) * r]); } L.push([0, .84, .05], [0, .96, .06], [0, 1.02, .13]); return curveTube(L, .022, .036, 120, 8); }), scaleM());
-  add(lkGeo('vnSh', () => new THREE.SphereGeometry(.13, 18, 10).scale(1, 1.25, .28)), scaleM(), 0, .92, .03);
-  add(lkGeo('vnShd', () => new THREE.SphereGeometry(.062, 14, 10).scale(.95, .7, 1.45)), scaleM(), 0, 1.05, .12);
-  for (const s of [-1, 1]) add(lkGeo('vnSe', () => new THREE.SphereGeometry(.014, 8, 6)), glow, s * .038, 1.075, .17);
-  add(lkGeo('vnSo', () => new THREE.SphereGeometry(.05, 14, 10)), glow, 0, .74, .06);
-});
 RINGS.venom = { flow: [.07, '#5a8a00', '#d8ff6a', .05, 1], look: 'flask', n: 5, s: .62 };
 // ============================================================ THE SEAMSTRESS: every needle leaves a thread, and every thread can be pulled
 const steelN = () => lkMat('thN', () => new THREE.MeshStandardMaterial({ color: '#eef2f8', metalness: .95, roughness: .14, emissive: '#5a6478', emissiveIntensity: .35 })), pinM = i => lkMat('thP' + i, () => gm(['#ff4f7a', '#ffd24a', '#4fd0ff', '#a8f06a'][i], .9, { color: ['#ff4f7a', '#ffd24a', '#4fd0ff', '#a8f06a'][i], roughness: .2 })), brassN = () => lkMat('thB', () => new THREE.MeshStandardMaterial({ color: '#e0b04a', metalness: .85, roughness: .25, emissive: '#6a4408', emissiveIntensity: .4 })), clothM = () => lkMat('thC', () => new THREE.MeshStandardMaterial({ color: '#c9a27a', roughness: .95 }));
@@ -8513,13 +9022,6 @@ KIND.grand = (c, o, dir, t, R) => {
   });
 };
 
-// ---- a needle taller than they are, threaded
-HELD.thread = m => holdInstead(m, (g, add, glow) => {
-  const n = add(needleGeo(), steelN(), 0, .02, 0, -Math.PI / 2);
-  n.scale.set(1.5, 1.5, 2.15);
-  add(lkGeo('thHs', () => { const L = [[0, -.92, .02]]; for (let i = 0; i < 16; i++) { const a = i * 1.05; L.push([Math.cos(a) * .045, -.5 + i * .02, Math.sin(a) * .045]); } L.push([.09, -.3, .03], [.16, -.62, .06], [.1, -.9, .05]); return curveTube(L, .008, .008, 90, 5); }), lkMat('thHt2', () => new THREE.MeshStandardMaterial({ color: '#ff5f86', roughness: .7, emissive: '#8a1a38', emissiveIntensity: .5 })));
-  add(lkGeo('thHg', () => new THREE.OctahedronGeometry(.045).scale(1, 1.6, 1)), glow, 0, .84, 0);
-});
 RINGS.thread = { flow: [.028, '#ff4f7a', '#ffd9e0', .006, 1], look: 'sew', n: 8, s: 1 };
 LOOK.sew = () => { const i = LOOK.sewN = ((LOOK.sewN || 0) + 1) % 2, g = i ? LOOK.button() : LOOK.needle(); g.scale.setScalar(i ? .42 : .34); return inGroup([0, 0, 0], g); };
 // ============================================================ MATCH RECORD: who did what with which spell, kept by every machine for the screen at the end
@@ -8615,9 +9117,9 @@ const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'pla
 const DOWN = v3(0, -1, 0), UPV = v3(0, 1, 0);
 
 function fpBuild() {
-  const blade = me.school === 'blade', key = save.skin + me.team + me.school; if (FPV.key === key) return;
+  const key = save.skin + me.team + me.school; if (FPV.key === key) return;
   fpClear(); FPV.key = key;
-  const m = makeWizard(save.skin, TEAMS[me.team].col, blade), rig = new THREE.Group(); if (HELD[me.school]) HELD[me.school](m);
+  const m = makeWizard(save.skin, TEAMS[me.team].col, me.school), rig = new THREE.Group(); faceOwner(m, me.school); if (HELD[me.school]) HELD[me.school](m);
   for (const c of m.root.children) c.visible = false;
   rig.add(m.arms[0].A, m.arms[1].A); m.root.add(rig);
   FPV.m = m;
@@ -8838,7 +9340,7 @@ function signHands(m) {
     const H = m.arms[i].H, old = H.children.find(o => o.isMesh && !m.A.wards.includes(o));
     if (!old) continue;
     for (const o of H.children) if (o.isMesh) o.visible = false;
-    const h = makeHand(i ? -1 : 1, old.material), seal = sealMesh();
+    const h = makeHand(i ? -1 : 1, 0, old.material), seal = sealMesh();
     h.g.scale.setScalar(.19);
     H.add(h.g);
     seal.renderOrder = 22;
@@ -9188,9 +9690,14 @@ function drawLobby() {
 }
 
 // ---- wardrobe
-// some classes carry something of their own, so the choice only shows on the others
-const staffLabel = () => save.school === 'blade' ? 'Sword' : HELD[save.school] ? 'Staff (not used by the ' + SCHOOLS[save.school].name + ')' : 'Staff';
-function drawWard() { const k = parseSkin(save.skin); $('wardOpts').innerHTML = ['fit', ...SKIN_KEYS.filter(q => q !== 'fit')].map(id => `<div class="opt"><b>${id === 'staff' ? staffLabel() : SKIN[id].n}</b><div class="chips">${((save.school === 'blade' && SKIN[id].blade) || SKIN[id].o || SKIN[id].c).map((o, i) => SKIN[id].o ? `<button data-k="${id}" data-i="${i}" class="${(id === 'staff' && save.school === 'blade' && k.staff === WARDS ? 0 : k[id]) === i ? 'on' : ''}">${o}</button>` : `<button data-k="${id}" data-i="${i}" class="sw ${k[id] === i ? 'on' : ''}" style="background:${o}" aria-label="${SKIN[id].n} ${i + 1}"></button>`).join('')}</div></div>`).join(''); }
+function drawWard() {
+  const k = parseSkin(save.skin);
+  $('wardOpts').innerHTML = ['fit', ...SKIN_KEYS.filter(q => q !== 'fit')].map(id => {
+    const own = SKIN[id].own && SKIN[id].own[save.school], S = own || SKIN[id], L = S.o || S.c, now = k[id] % L.length;
+    const chips = L.map((o, i) => S.o ? `<button data-k="${id}" data-i="${i}" class="${now === i ? 'on' : ''}">${o}</button>` : `<button data-k="${id}" data-i="${i}" class="sw ${now === i ? 'on' : ''}" style="background:${o}" aria-label="${S.n} ${i + 1}"></button>`);
+    return `<div class="opt"><b>${S.n}</b><div class="chips">${chips.join('')}</div></div>`;
+  }).join('');
+}
 $('wardOpts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const key = b.dataset.k, i = +b.dataset.i, was = parseSkin(save.skin); if (key === 'fit' && i !== was.fit) { if (!was.fit) save.robe = { hat: was.hat, face: was.face, back: was.back, met: was.met }; save.skin = skinWith(save.skin, Object.assign({ fit: i }, i ? LOOKS[i] : save.robe || {})); } else save.skin = skinWith(save.skin, { [key]: i }); persist(); sfx('ui'); const y = $('wardOpts').scrollTop; drawWard(); $('wardOpts').scrollTop = y; setPreview(true); });
 $('wRand').onclick = () => { save.skin = randSkin(); persist(); sfx('ui'); drawWard(); setPreview(true); };
 
@@ -9639,7 +10146,7 @@ CUTS.tickle = { D: 4.6, hit: 2.95,
     [2.1, () => { sfx('wake', null, .5, 1.8); for (const s of [1, -1]) { const dur = 2.3; looseHand(s, dur, (k, h) => {
       const t = k * dur, up = ease(clamp(t / .5, 0, 1)), clap = Math.pow(clamp((t - .55) / .3, 0, 1), 3), open = ease(clamp((t - 1.05) / .4, 0, 1)), out = clamp((dur - t) / .3, 0, 1), wide = lerp(lerp(3.6, .42, clap), 2.5, open);
       const f = v3(Math.sin(FACE), 0, Math.cos(FACE)), r = v3(-f.z, 0, f.x), q = spot(1.5, Math.PI, lerp(-2.6, 2.5, up)); h.g.position.copy(q).addScaledVector(r, s * wide);
-      handTurn(h.g.quaternion, v3(0, 1, 0).addScaledVector(r, s * .25 * open), r.clone().multiplyScalar(-s).lerp(f, open)); h.g.scale.setScalar(Math.max(.001, 2.9 * out)); h.pose(clap > .5 && open < .3 ? 'flat' : 'open', open * .7); }); } }],
+      handTurn(h.g.quaternion, v3(0, 1, 0).addScaledVector(r, s * .25 * open), r.clone().multiplyScalar(-s).lerp(f, open)); h.g.scale.setScalar(Math.max(.001, 2.9 * out)); h.pose(clap > .5 && open < .3 ? 'flat' : 'open', open * .7); }, handStyle()); } }],
     [2.95, () => { slam('tickle', 5, 1.1); const q = spot(1.3, Math.PI, 3.4); fxImpact('tickle', q, 1.8); burst(q, 50, { spd: [2, 7], life: [1, 1.8], s0: .16, s1: .1, tile: 8, c: EL.tickle.l2, c2: EL.tickle.l, hdr: 1.3, add: .2, grav: 3, drag: 1.5, spin: 5 }); }]],
   flow(t, dt) { often(dt, 34, () => swirl(Math.random() < .5 ? EL.tickle.l : EL.tickle.l2, 1.5, 9, .12)); holdLight(CUT, spot(1.2, .5, 1.2), EL.tickle.c, 12, 7); } };
 const pbrOnce = () => lkMat('pkRock', () => pbr('rock', '#b59a7c'));
@@ -9693,18 +10200,18 @@ function clearView(D) {
 // ---- the wizards on stage: one with a staff, one with a sword and one empty-handed, made once and then only swapped, so changing class costs nothing
 const STAGE = new Map(), CLONES = [];
 const onStage = () => screenNow === 'pick' && SCHOOLS[PICK.look] ? PICK.look : save.school;   // on the class screen, whoever you are pointing at
-const stageKey = k => save.skin + (k === 'blade' ? ' sword' : HELD[k] ? ' ' + k : ' staff');
+const stageKey = k => save.skin + (CARRIED[k] || HELD[k] ? ' ' + k : ' staff');
 function stageWizard(k) {
   const key = stageKey(k); if (STAGE.has(key)) return STAGE.get(key);
   for (const [q, m] of STAGE) if (!q.startsWith(save.skin + ' ') && m !== PV.m) { m.dispose(); STAGE.delete(q); }
-  const m = makeWizard(save.skin, null, k === 'blade'); if (HELD[k]) HELD[k](m); STAGE.set(key, m); return m;
+  const m = makeWizard(save.skin, null, k); if (HELD[k]) HELD[k](m); STAGE.set(key, m); return m;
 }
 // the Chronomancer's other selves
 function takeClone() { let o = CLONES.find(q => !q.busy && q.skin === save.skin); if (!o) { o = makeWizard(save.skin, EL.time.c, false); o.skin = save.skin; o.U.uRim.value.set(EL.time.c).multiplyScalar(2.2); o.gone = o.dispose; o.dispose = () => { scene.remove(o.root); o.busy = false; }; CLONES.push(o); } o.busy = true; return o; }
 function clearStage() { for (const m of STAGE.values()) m.dispose(); STAGE.clear(); for (const o of CLONES.splice(0)) o.gone(); PV.m = null; PV.key = ''; }
 // made ahead of time while you look round the lobby. Returns true while there is more to do
 function readyStage() {
-  for (const k of ['fire', 'blade', ...Object.keys(HELD)]) if (!STAGE.has(stageKey(k))) { const m = stageWizard(k); prime(m.root); return true; }
+  for (const k of ['fire', ...Object.keys(CARRIED), ...Object.keys(HELD)]) if (!STAGE.has(stageKey(k))) { const m = stageWizard(k); prime(m.root); return true; }
   for (const o of CLONES) if (o.skin !== save.skin && !o.busy) { o.gone(); CLONES.splice(CLONES.indexOf(o), 1); return true; }
   if (CLONES.length < 3) { const L = CLONES.length, o = takeClone(); for (const q of CLONES) if (q !== o) q.busy = false; prime(o.root); o.busy = false; return CLONES.length > L; }
   if (!readyStage.p) { readyStage.p = 1; const g = new THREE.Group(); g.add(planetMesh(), LOOK.blob()); for (const r of G.rock) { const o = new THREE.Mesh(r, pbrOnce()); o.castShadow = true; g.add(o); } prime(g); return true; }
@@ -9920,7 +10427,7 @@ function stepStage(dt) {
     const q = e.lob; if (!q.n && T > q.at) { q.n = pick(STAGE_EMOTES); q.t = 0; }
     let emo = null; if (q.n) { const d = EMOTES[q.n].d; q.t += dt; if (q.t > d) { q.n = 0; q.at = T + rnd(8, 22); } else emo = { n: q.n, t: q.t, v: Math.min(1, q.t * 5, (d - q.t) * 5) }; }
     m.update(dt, _a.set(0, 0, 0), s.yaw, 0, true, { emo });
-    if (r[3] === 'tickle') { if (!e.hands) e.hands = newPair(); e.hands.L.forEach(h => { h.g.visible = true; }); placePair(e.hands, m.root.position, s.yaw, 0, dt); e.hands.L.forEach(h => { h.g.position.lerp(_a.set(s.p.x, y + 1.2, s.p.z), .3); h.g.scale.multiplyScalar(.6); }); }   // smaller and closer in than in a fight, so they do not cover the neighbours
+    if (r[3] === 'tickle') { if (e.hands && e.hands.style !== handStyle(e)) dropPair(e); if (!e.hands) e.hands = newPair(e); e.hands.L.forEach(h => { h.g.visible = true; }); placePair(e.hands, m.root.position, s.yaw, 0, dt); e.hands.L.forEach(h => { h.g.position.lerp(_a.set(s.p.x, y + 1.2, s.p.z), .3); h.g.scale.multiplyScalar(.6); }); }   // smaller and closer in than in a fight, so they do not cover the neighbours
     else if (!m.A.bare) { m.tip(_p); const c = m.glowC; P(_p.x, _p.y, _p.z, 0, 0, 0, .05, .3 + m.A.cast * .4, .26, 0, [c.r, c.g, c.b], .3, { hdr: 1.3 }); }
     const mine = r[10] === NET.id, solo = NET.mode === 'solo', ready = mine ? readyFlag : r[12], host = r[10] === (isHost() ? NET.id : (hostPeer() || {}).id);
     tags += `<div data-id="${e.id}" class="${mine ? 'me' : ''}"><b>${esc(r[1])}</b><small>${SCHOOLS[r[3]].name}</small>${solo || r[5] ? '' : host ? '<em>Host</em>' : ready ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`;

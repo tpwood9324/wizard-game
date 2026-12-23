@@ -27,7 +27,8 @@ class Ent {
   set(r) {
     this.name = r[1]; this.side = r[2]; this.team = sideOf(r); this.bot = !!r[5]; this.k = r[6]; this.d = r[7]; this.a = r[8]; this.dmg = r[9]; this.peer = r[10]; this.local = this.peer === NET.id || (this.bot && isHost());
     if (this.school !== r[3] || !this.build) { this.school = r[3]; this.build = newBuild(this.school); }
-    const key = r[4] + this.team + (r[3] === 'blade' ? 'b' : HELD[r[3]] ? r[3] : ''); if (key !== this.mk) { this.mk = key; if (this.model) this.model.dispose(); this.model = makeWizard(r[4], TEAMS[this.team].col, r[3] === 'blade'); if (HELD[r[3]]) HELD[r[3]](this.model); this.model.root.visible = !this.dead; scene.add(this.model.root); }
+    this.skinCode = r[4];
+    const key = r[4] + this.team + (CARRIED[r[3]] || HELD[r[3]] ? r[3] : ''); if (key !== this.mk) { this.mk = key; if (this.model) this.model.dispose(); this.model = makeWizard(r[4], TEAMS[this.team].col, r[3]); if (this.peer === NET.id && !this.bot) faceOwner(this.model, r[3]); if (HELD[r[3]]) HELD[r[3]](this.model); this.model.root.visible = !this.dead; scene.add(this.model.root); }
   }
   remove() { dropPair(this); this.model && this.model.dispose(); if (this.rig) { this.rig.dispose(); this.rig = null; } }
 }
@@ -171,7 +172,7 @@ const KIND = {
   },
   fissure(c, o, dir) {
     const { sp, e } = c, f = v3(dir.x, 0, dir.z).normalize(), p0 = e.pos.clone(), hit = new Set(); let y = p0.y; const n = Math.round(sp.len / 1.1); sfx('wall', p0, 1);
-    zones.push({ c, custom: true, t: 0, i: 0, step(dt) { this.t += dt; while (this.i < n && this.t > this.i * .032) { const k = ++this.i, q = p0.clone().addScaledVector(f, 1.2 + k * 1.1), g = groundAt(q.x, q.z, y + 1.300, .1); if (g < y - 2.500) return false; y = g; q.y = g; fissureFx(sp.el, q, g, k); if (k % 2) { burst(q, 5, { spd: [1, 3], life: [.6, 1.2], s0: .5, s1: 1.4, tile: 2, c: sp.el === 'ice' ? [.6, .8, .95] : [.38, .3, .21], a: .5, add: 0, drag: 2, up: 1 }); debris(q, 3, 5, .13, '#9a8064'); } if (k % 4 === 0) { decal(q, 2, sp.el, 9); shakeAt(q, .3); sfx(sp.el + '_i', q, .7); } inRadius(c, q, sp.w, u => { if (!hit.has(u)) { hit.add(u); ctxHurt(c, u, sp.dmg, { kb: sp.launch ? v3(f.x * 3, sp.launch, f.z * 3) : null, st: sp.st }); } }, 2.200); } return this.i < n; } });
+    zones.push({ c, custom: true, t: 0, i: 0, step(dt) { this.t += dt; while (this.i < n && this.t > this.i * .032) { const k = ++this.i, q = p0.clone().addScaledVector(f, 1.2 + k * 1.1), g = groundAt(q.x, q.z, y + 1.300, .1); if (g < y - 2.500) return false; y = g; q.y = g; fissureFx(sp.el, q, g, k, e); if (k % 2) { burst(q, 5, { spd: [1, 3], life: [.6, 1.2], s0: .5, s1: 1.4, tile: 2, c: sp.el === 'ice' ? [.6, .8, .95] : [.38, .3, .21], a: .5, add: 0, drag: 2, up: 1 }); debris(q, 3, 5, .13, '#9a8064'); } if (k % 4 === 0) { decal(q, 2, sp.el, 9); shakeAt(q, .3); sfx(sp.el + '_i', q, .7); } inRadius(c, q, sp.w, u => { if (!hit.has(u)) { hit.add(u); ctxHurt(c, u, sp.dmg, { kb: sp.launch ? v3(f.x * 3, sp.launch, f.z * 3) : null, st: sp.st }); } }, 2.200); } return this.i < n; } });
   },
   wall(c, o, dir, t) {
     const { sp } = c, yaw = Math.atan2(dir.x, dir.z), w = sp.w * (1 + .12 * (c.rk - 1)), col = Object.assign(boxCol(t.x, t.y - .5, t.z, w, sp.h + .5, 1), { u: T + sp.dur * (1 + .15 * (c.rk - 1)) }); Object.assign(col, { c: Math.cos(yaw), s: Math.sin(yaw) }); W.temp.push(col); sfx('wall', t, 1.3); if (sp.el !== 'earth') sfx(sp.el + '_i', t, 1); shakeAt(t, .4);
@@ -196,7 +197,7 @@ const KIND = {
     else if (sp.el === 'gravity') { const s = v3(t.x + 12, t.y + 62, t.z - 14), g = planetMesh(); addLive(g, sp.delay, (k, dt) => { g.position.lerpVectors(s, t, k * k); g.rotation.y += dt * .8; g.scale.setScalar(lerp(3, 5.400, k)); holdLight(g, g.position, el.c, 200, 40); shakeAt(t, dt * 2 * k, 60); for (let i = 0; i < 3; i++) { const a = rnd(6.28); P(g.position.x + Math.cos(a) * 5, g.position.y + rnd(-2, 4), g.position.z + Math.sin(a) * 5, 0, rnd(6, 14), 0, .6, 1.400, .3, i ? 0 : 2, i ? el.l : [.04, .01, .08], .5, { hdr: 1.500, add: i ? 1 : 0 }); } }); }
     else if (sp.el === 'fire') { const s = v3(t.x - 16, t.y + 44, t.z + 9), m = new THREE.Mesh(G.rock[2], new THREE.MeshStandardMaterial({ color: '#2a1410', emissive: '#ff5a14', emissiveMap: TEX.rock.map, emissiveIntensity: 3.5, roughness: 1 })); m.material.own = true; m.scale.setScalar(2.1); const tr = new Trail(el.c, 2.2, 20); addLive(m, sp.delay, (k, dt) => { m.position.lerpVectors(s, t, k); m.rotation.x += dt * 5; m.rotation.z += dt * 3; tr.step(m.position); holdLight(m, m.position, el.c, 220, 34); for (let i = 0; i < 4; i++) P(m.position.x + rnd(-1.500, 1.500), m.position.y + rnd(-1.500, 1.500), m.position.z + rnd(-1.500, 1.500), rnd(-1, 1), rnd(2, 6), rnd(-1, 1), rnd(.4, .9), 2.2, .4, i % 3 ? 3 : 2, i % 3 ? el.l : [.05, .03, .03], i % 3 ? .8 : .5, { hdr: i % 3 ? 2.2 : 1, add: i % 3 ? 1 : 0 }); }, () => tr.end()); }
     else if (sp.el === 'blade') skySword(t, sp);
-    else if (sp.el === 'tickle') skyHand(t, sp);
+    else if (sp.el === 'tickle') skyHand(t, sp, handStyle(c.e));
     else { zones.push({ c, custom: true, t: 0, step(dt) { this.t += dt; if (Math.random() < dt * 40) { const a = rnd(6.28), r = Math.sqrt(Math.random()) * sp.r; P(t.x + Math.cos(a) * r, t.y + .1, t.z + Math.sin(a) * r, 0, rnd(1, 4), 0, .6, .12, .06, 10, [.45, .35, .25], 1, { add: 0, grav: 6, spin: 5 }); } shakeAt(t, dt * 2.200, 30); return this.t < sp.delay; } }); }
   },
   summon(c, o, dir, t) {
@@ -214,8 +215,8 @@ function spike(p, h, el, delay, dur, yaw) {
 }
 
 // ============================================================ PROJECTILES
-function shotModel(sp) {
-  if (sp.look) return LOOK[sp.look](sp);
+function shotModel(sp, by) {
+  if (sp.look) return LOOK[sp.look](sp, by);
   const el = EL[sp.el]; let o; const s = sp.big ? 2 : 1; const E = (c, i, x = {}) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: '#1a0c08', emissive: c, emissiveIntensity: i, roughness: .4 }, x)); m.own = true; return m; };
   if (sp.el === 'earth') { o = new THREE.Mesh(G.rock[Math.floor(rnd(4))], shotModel.r || (shotModel.r = pbr('rock', '#b79a78', { emissive: '#ff9a3a', emissiveIntensity: .12 }))); o.scale.setScalar(sp.r * 1.05); }
   else if (sp.el === 'ice') { o = new THREE.Mesh(G.lance, E('#4fb8ff', 1.300, { color: '#cdf0ff', roughness: .1, flatShading: true })); o.scale.setScalar(sp.big ? 1.900 : .62); }
@@ -224,7 +225,7 @@ function shotModel(sp) {
   o.castShadow = sp.el === 'earth'; return o;
 }
 function addShot(c, p, v, i) {
-  const { sp, e } = c; const m = shotModel(sp); if (sp.roll) m.userData.roll = sp.roll[(sp.roll.length > 2 ? c.e.combo + (c.e.rollN = (c.e.rollN || 0) + 1) : i) % sp.roll.length]; m.position.copy(p); scene.add(m); const el = EL[sp.el];
+  const { sp, e } = c; const m = shotModel(sp, e); if (sp.roll) m.userData.roll = sp.roll[(sp.roll.length > 2 ? c.e.combo + (c.e.rollN = (c.e.rollN || 0) + 1) : i) % sp.roll.length]; m.position.copy(p); scene.add(m); const el = EL[sp.el];
   shots.push({ c, sp, own: c.own, team: e.team, p, v, m, life: sp.life ? sp.life : sp.boom ? 3 : sp.bounce ? 3.500 : sp.speed > 30 ? 2.200 : 4.500, age: 0, bounce: sp.bounce || 0, back: false, home: sp.home || 0, wait: sp.fan ? .25 : sp.home > 3 ? .12 : 0, hit: new Set(), tr: sp.el === 'earth' || ['hail', 'fly', 'wasp', 'fish', 'bubble', 'eye', 'slash'].includes(sp.look) ? null : new Trail(el.c, sp.big ? .5 : sp.el === 'nature' ? .07 : sp.el === 'storm' ? .12 : .24, sp.fan ? 20 : 12), fx: 0, n: i });
 }
 const _p = v3(), _n = v3();
@@ -588,13 +589,13 @@ function botSpells(e, t, dist, d, aim, D, A) {
 }
 
 // what bursts out of the ground along a fissure, by element
-function fissureFx(el, q, g, k) {
+function fissureFx(el, q, g, k, by) {
   const at = (r) => v3(q.x + rnd(-r, r), g, q.z + rnd(-r, r)); if (el === 'earth' || el === 'ice') { spike(at(.5), rnd(1.300, 2.300), el, 0, 1.200, rnd(6.28)); spike(at(.9), rnd(.6, 1.300), el, .02, 1.100, rnd(6.28)); }
   else if (el === 'fire') { const p = at(.4); burst(p, Q ? 12 : 6, { spd: [.5, 2], up: 8, life: [.5, .9], s0: .22, s1: .06, tile: 14, c: EL.fire.l, c2: EL.fire.l2, hdr: 4, grav: 15 }); burst(p, 4, { spd: [.3, 1], up: 3, life: [.5, 1], s0: 1.300, s1: .2, tile: 3, c: EL.fire.l, hdr: 2, rot: 0 }); groundZone(v3(q.x, g, q.z), 1.100, 'fire', 2.500); flash(p, EL.fire.c, 40, .4, 8); }
   else if (el === 'nature') { rootFx(v3(q.x, g + .1, q.z), 1.200); rootFx(v3(q.x, g + .1, q.z), 1.200); if (k % 2) burst(at(.5), 6, { spd: [1, 3], up: 3, life: [.6, 1.200], s0: .16, s1: .05, tile: 8, c: EL.nature.l, c2: [.2, .4, .06], add: .15, grav: 5, spin: 7 }); }
   else if (el === 'blood') { spike(at(.5), rnd(1.100, 2), 'blood', 0, 1.100, rnd(6.28)); spike(at(.9), rnd(.5, 1.100), 'blood', .02, 1, rnd(6.28)); burst(at(.4), 5, { spd: [1, 4], up: 4, life: [.4, .8], s0: .1, s1: .02, tile: 14, c: EL.blood.l, add: .3, hdr: 1.400, grav: 11 }); }
   else if (el === 'blade') { sweep(v3(q.x, g + .9, q.z), v3(0, 0, 1).applyAxisAngle(_c.set(0, 1, 0), rnd(6.28)), 2, Math.PI / 2 + rnd(-.3, .3), k % 2 ? 1 : -1, .3, EL.blade.c, 1.2); burst(v3(q.x, g + .2, q.z), 7, { spd: [3, 9], up: 5, life: [.2, .5], s0: .06, s1: .01, tile: 1, c: EL.blade.l2, c2: [1, .8, .5], hdr: 4, str: .14, grav: 9 }); }
-  else if (el === 'tickle') { if (k % 2) popHand(at(.3), rnd(1.3, 1.700), 1); burst(at(.4), 4, { spd: [1, 3], up: 3, life: [.5, .9], s0: .13, s1: .04, tile: 9, c: EL.tickle.l2, c2: EL.tickle.l, hdr: 2, spin: 4 }); }
+  else if (el === 'tickle') { if (k % 2) popHand(at(.3), rnd(1.3, 1.700), 1, undefined, by ? handStyle(by) : 0); burst(at(.4), 4, { spd: [1, 3], up: 3, life: [.5, .9], s0: .13, s1: .04, tile: 9, c: EL.tickle.l2, c2: EL.tickle.l, hdr: 2, spin: 4 }); }
   else if (el === 'time') { const p = at(.3); clockFace(v3(q.x, g, q.z), 1.300, .7, 2); sands(p, .8, 5, 2); }
   else if (el === 'void') { if (k % 2) makeTentacle('void', at(.6), rnd(2.300, 3.400), 1.500, rnd(9)); else spike(at(.8), rnd(.6, 1.200), 'earth', 0, .9, rnd(6.28)); burst(at(.4), 5, { spd: [.5, 2], up: 2, life: [.6, 1.200], s0: .6, s1: 1.400, tile: 2, c: [.012, .002, .006], a: .8, add: 0 }); }
 }
