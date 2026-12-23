@@ -273,6 +273,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <label>Music<input type="range" id="sMus" min="0" max="1" step=".02"></label>
   <label>Field of view<input type="range" id="sFov" min="55" max="95" step="1"></label>
   <label>View<select id="sView"><option value="0">Third person</option><option value="1">First person</option></select></label>
+  <label>Crouch<select id="sDuck"><option value="0">Hold the key</option><option value="1">Press to switch</option></select></label>
   <div><span class="lab">Reticle</span><div class="chips" id="retShape"></div></div>
   <div><span class="lab">Reticle colour</span><div class="chips" id="retCol"></div></div>
   <label>Reticle size<input type="range" id="sRet" min=".5" max="2" step=".05"></label>
@@ -288,6 +289,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div class="seg row"><button id="handR" style="flex:1">Right-handed</button><button id="handL" style="flex:1">Left-handed</button></div>
   <div id="keyMsg" class="dim" role="status"></div>
   <div id="keyList"></div>
+  <div class="dim">Emotes: 1 Wave, 2 Bow, 3 Cheer, 4 Laugh, 5 Dance, 6 Come at me, 7 Flex, 8 Facepalm, 9 Meditate</div>
   <div class="row"><button id="keySwap">Swap mouse buttons</button><button id="keyReset">Reset</button><button class="go" id="keyBack" style="flex:1">Done</button></div>
 </div></div>
 <div id="help" class="scr hide"><div class="panel">

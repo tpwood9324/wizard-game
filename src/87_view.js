@@ -1,7 +1,7 @@
 // ============================================================ FIRST PERSON: my own arms and staff, built from the same skin, held in front of the camera
 // The arms are drawn very small and very close, which looks identical on screen but keeps them out of nearby walls.
 const FPV = { m: null, key: '', on: false, k: .3, sx: 0, sy: 0, yaw: 0, pitch: 0, eq: 0 };
-const fpOn = u => save.fp && u === me && !u.dead && screenNow === 'play';
+const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'play';
 const DOWN = v3(0, -1, 0), UPV = v3(0, 1, 0);
 
 function fpBuild() {
@@ -70,4 +70,5 @@ function fpTip(out) { return FPV.m.gem.getWorldPosition(out).sub(camera.position
 const seeFp = e => e === me && FPV.on && FPV.m;
 
 function setView(fp) { save.fp = fp; persist(); CAM.jump = 1; $('sView').value = fp ? '1' : '0'; }
+$('sDuck').onchange = e => { save.duck = e.target.value === '1'; INPUT.duck = false; persist(); };
 $('sView').onchange = e => setView(e.target.value === '1');

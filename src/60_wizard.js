@@ -153,9 +153,10 @@ function makeWizard(code, teamCol, blade) {
       const strafe = clamp(lx / 7, -1, 1), fwd = clamp(lz / 7, -1, 1);
       legs[0].rotation.x = -w * .75 * m * (Math.abs(fwd) * .7 + .3) + A.air * .5; legs[1].rotation.x = w * .75 * m * (Math.abs(fwd) * .7 + .3) - A.air * .35; legs[0].rotation.z = w * .3 * strafe; legs[1].rotation.z = -w * .3 * strafe;
       if (fit) { const c = Math.cos(A.ph); [c, -c].forEach((b, i) => { legs[i].userData.K.rotation.x = (.1 + Math.max(0, b) * .95) * Math.min(1, m) + A.air * (i ? .9 : .35) + A.land * .4; legs[i].rotation.z += (i ? 1 : -1) * .045; }); }
+      const dk = st.duck || 0; if (dk) { body.position.y -= .5 * dk; [0, 1].forEach(i => { const f = fit ? 1 : .35, L = legs[i]; L.rotation.x = L.rotation.x * (1 - dk * .6) - (1.15 + (i ? .12 : -.12)) * dk * f; if (fit) L.userData.K.rotation.x = L.userData.K.rotation.x * (1 - dk * .5) + 2.05 * dk; }); }
       body.rotation.x = damp(body.rotation.x, fwd * .16 * m, 8, dt); body.rotation.z = damp(body.rotation.z, -strafe * .12 * m, 8, dt);
       const k1 = A.cast, th = Math.sin(Math.min(1, (1 - k1) * 2.6) * Math.PI / 2) * k1, big = A.castK !== 'pri' ? 1 : .6;
-      chest.rotation.y = w * .1 * m + th * .4 * big; chest.rotation.x = -pitch * .25 + (A.castK === 'ground' ? th * .3 : -th * .05) + idle * .015; head.rotation.x = -pitch * .5; head.rotation.y = -chest.rotation.y * .8;
+      chest.rotation.y = w * .1 * m + th * .4 * big; chest.rotation.x = -pitch * .25 + (A.castK === 'ground' ? th * .3 : -th * .05) + idle * .015; head.rotation.x = -pitch * .5; head.rotation.y = -chest.rotation.y * .8; chest.rotation.x += .32 * dk; head.rotation.x -= .26 * dk;
       // staff arm: carried upright, thrust along the aim when casting
       const R0 = arms[0], L0 = arms[1]; const up = -1.05 - pitch * .6; const lift = A.castK === 'ground' || A.castK === 'ult' ? -1.3 : 0;
       R0.A.rotation.x = lerp(-.62 + w * .16 * m, up + lift * Math.sin(k1 * Math.PI), Math.min(1, th * 1.6)) - A.air * .25; R0.A.rotation.z = -.2 - A.air * .2; R0.E.rotation.x = lerp(-.85, -.25, Math.min(1, th * 1.5));
@@ -169,6 +170,7 @@ function makeWizard(code, teamCol, blade) {
       }
       if (A.castK === 'parry' && k1 > 0) { const v = Math.min(1, (1 - k1) * 9) * Math.min(1, k1 * 5); R0.A.rotation.x = lerp(R0.A.rotation.x, -1.250 - pitch * .5, v); R0.A.rotation.z = lerp(R0.A.rotation.z, .3, v); R0.E.rotation.x = lerp(R0.E.rotation.x, -.55, v); staff.rotation.x = lerp(staff.rotation.x, 1.750, v); staff.rotation.z = lerp(staff.rotation.z, -.95, v); L0.A.rotation.x = lerp(L0.A.rotation.x, -1.300, v); L0.A.rotation.z = lerp(L0.A.rotation.z, -.25, v); L0.E.rotation.x = lerp(L0.E.rotation.x, -.8, v); }
       if (A.castK === 'punch' && k1 > 0) { const v = punchK(1 - k1); R0.A.rotation.x = -.62 + v * .2; R0.E.rotation.x = -.85; staff.rotation.x = 1.5; chest.rotation.y = -v * .75; head.rotation.y = v * .6; chest.rotation.x += Math.max(0, v) * .12; L0.A.rotation.x = lerp(-.7, -1.500 - pitch * .8, Math.max(0, v)); L0.A.rotation.z = .1 - Math.max(0, v) * .2; L0.E.rotation.x = lerp(-1.700, -.05, Math.max(0, v)); }
+      if (st.emo || A.emo) { A.emo = !!st.emo; body.position.x = body.position.z = body.rotation.y = 0; head.rotation.z = chest.rotation.z = 0; arms.forEach(a => { a.E.rotation.z = 0; }); if (fit) legs.forEach(g => { g.userData.K.rotation.z = 0; }); if (st.emo) emotePose({ body, chest, head, legs, arms, staff, fit }, st.emo); }
       if (spin) { spin[0].rotation.y = T * 2; spin[1].rotation.x = T * 2.600; } if (wings) wings.forEach((g, i) => { g.rotation.y = (i ? -1 : 1) * (.35 + .22 * Math.sin(T * 2.600) + A.air * .4 * Math.sin(T * 12)); });
       glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k1 * 7;
       const S = shield.material.uniforms; S.t.value = T; S.hit.value = Math.max(0, S.hit.value - dt * 4);
