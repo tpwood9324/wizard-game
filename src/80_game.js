@@ -28,7 +28,7 @@ class Ent {
     this.name = r[1]; this.side = r[2]; this.team = sideOf(r); this.bot = !!r[5]; this.k = r[6]; this.d = r[7]; this.a = r[8]; this.dmg = r[9]; this.peer = r[10]; this.local = this.peer === NET.id || (this.bot && isHost());
     if (this.school !== r[3] || !this.build) { this.school = r[3]; this.build = newBuild(this.school); }
     this.skinCode = r[4];
-    const key = r[4] + this.team + (CARRIED[r[3]] || HELD[r[3]] ? r[3] : ''); if (key !== this.mk) { this.mk = key; if (this.model) this.model.dispose(); this.model = makeWizard(r[4], TEAMS[this.team].col, r[3]); if (this.peer === NET.id && !this.bot) faceOwner(this.model, r[3]); if (HELD[r[3]]) HELD[r[3]](this.model); this.model.root.visible = !this.dead; scene.add(this.model.root); }
+    const key = r[4] + this.team + (CARRIED[r[3]] || HELD[r[3]] ? r[3] : ''); if (key !== this.mk) { this.mk = key; if (this.model) this.model.dispose(); this.model = makeWizard(r[4], TEAMS[this.team].col, r[3]); if (this.peer === NET.id && !this.bot) faceOwner(this.model, r[3]); if (HELD[r[3]]) { HELD[r[3]](this.model); trimShadows(this.model.root); } this.model.root.visible = !this.dead; scene.add(this.model.root); }
   }
   remove() { dropPair(this); this.model && this.model.dispose(); if (this.rig) { this.rig.dispose(); this.rig = null; } }
 }

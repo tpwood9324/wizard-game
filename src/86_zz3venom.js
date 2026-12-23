@@ -7,12 +7,13 @@ LOOK.dart = () => { const g = lkGeo('vnD', () => mergeGeometries([new THREE.Cyli
 LOOK.flask = () => { const b = new THREE.Mesh(lkGeo('vnFl', () => lathe([[0, -.3], [.24, -.26], [.3, -.08], [.2, .1], [.08, .2], [.08, .36], [.11, .4]], 22)), glassM()), l = new THREE.Mesh(lkGeo('vnFq', () => lathe([[0, -.27], [.21, -.23], [.26, -.08], [.2, .02], [0, .02]], 20)), slime()), c = new THREE.Mesh(lkGeo('vnFc', () => new THREE.CylinderGeometry(.075, .06, .13, 10)), bellyM()); c.position.y = .43; return inGroup([8, 0, 3], b, l, c); };
 // a snake that really slithers: seven beads on a sine wave
 LOOK.snake = () => {
-  const g = new THREE.Group(), L = [];
-  for (let i = 0; i < 9; i++) { const o = new THREE.Mesh(G.sphL, scaleM()), s = i ? .13 - i * .009 : .16; o.scale.set(s, s * .85, .17); o.castShadow = true; g.add(o); L.push(o); }
+  const g = new THREE.Group(), L = new THREE.InstancedMesh(G.sphL, scaleM(), 9), f = rnd(6.28);
+  L.castShadow = true;
+  L.frustumCulled = false;
+  g.add(L);
   for (const s of [-1, 1]) { const e = new THREE.Mesh(G.sphL, eyeM()); e.scale.setScalar(.03); e.position.set(s * .08, .07, .09); g.add(e); }
-  const f = rnd(6.28);
-  g.onBeforeRender = () => { };
-  L[0].onBeforeRender = () => { for (let i = 1; i < 9; i++) { L[i].position.set(Math.sin(T * 14 - i * .8 + f) * (.05 + i * .022), 0, -i * .16); L[i].updateMatrixWorld(); } };
+  const slither = L.onBeforeRender = () => { for (let i = 0; i < 9; i++) { const s = i ? .13 - i * .009 : .16; L.setMatrixAt(i, _m.compose(_a.set(i ? Math.sin(T * 14 - i * .8 + f) * (.05 + i * .022) : 0, 0, -i * .16), _q.identity(), _s.set(s, s * .85, .17))); } L.instanceMatrix.needsUpdate = true; };
+  slither();
   return g;
 };
 

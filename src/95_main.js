@@ -213,15 +213,15 @@ function prime(o, done) {
 let peekRT = null;
 function peek(o) {
   if (!peekRT) peekRT = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });
-  const hidden = [], was = [], home = o.parent, sh = renderer.shadowMap, auto = sh.autoUpdate, due = sh.needsUpdate, old = renderer.getRenderTarget();
+  const hidden = [], was = [], home = o.parent, sh = renderer.shadowMap, auto = sh.autoUpdate, old = renderer.getRenderTarget();
   if (home !== scene) scene.add(o);
   for (const q of scene.children) if (q !== o && !q.isLight && q.visible) { hidden.push(q); q.visible = false; }
   o.traverse(q => { was.push([q, q.visible, q.frustumCulled]); q.visible = true; q.frustumCulled = false; });
-  sh.autoUpdate = false; sh.needsUpdate = false;
+  sh.autoUpdate = false; sh.needsUpdate = true;   // shadows have code of their own, so it throws one as well. The real shadows are drawn again straight after
   renderer.setRenderTarget(peekRT);
   try { renderer.render(scene, camera); } catch (x) { console.warn('peek', x); }
   renderer.setRenderTarget(old);
-  sh.autoUpdate = auto; sh.needsUpdate = due;
+  sh.autoUpdate = auto; sh.needsUpdate = true;
   for (const [q, v, f] of was) { q.visible = v; q.frustumCulled = f; }
   for (const q of hidden) q.visible = true;
   if (home !== scene) { scene.remove(o); if (home) home.add(o); }
@@ -238,7 +238,8 @@ function peekNext(now) {
 }
 // During the match intro, every spell the players' classes could cast is set up once, out of sight, and taken away again.
 // Building a new effect for the graphics card can take a tenth of a second; better there than in the middle of a duel
-const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese', 'slit', 'manydoors', 'swallow', 'wrongtrain', 'nowhere', 'stroke', 'canvas', 'touchup', 'masterpiece', 'bigdice', 'pickup52', 'roulette', 'cardhouse', 'royalflush', ...FIGHTER_KINDS, 'greatblade', 'spears', 'paperwall', 'paperdragon', 'cranestorm', 'crabpot', 'netfence', 'leviathan', 'deeplure']);
+const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese', 'slit', 'manydoors', 'swallow', 'wrongtrain', 'nowhere', 'stroke', 'canvas', 'touchup', 'masterpiece', 'bigdice', 'pickup52', 'roulette', 'cardhouse', 'royalflush', ...FIGHTER_KINDS, 'greatblade', 'spears', 'paperwall', 'paperdragon', 'cranestorm', 'crabpot', 'netfence', 'leviathan', 'deeplure', 'jackpot', 'moonshot']);
+const rehearsable = q => !REHEARSED.has(q) && (REHEARSE.has(SPELLS[q].kind) || !!flavour(CAST_FX, SPELLS[q]));   // a spell with a flourish of its own shows at least that
 // All of the getting-ready happens behind the lobby and shop menus, a little at a time, so that neither the intro nor the fight ever waits for it.
 // Whatever is left when a match starts in a hurry is finished off at the very start of the countdown
 function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
@@ -253,7 +254,7 @@ function warmUp() {
   do {
     if (peekNext(late && phLeft < 3)) continue;
     if (UNSEEN.length > 5) break;   // let the driver catch up
-    if (!(readyWizards() || readyLines() || (lobby && readyStage()) || readyWorkshop() || readyModels() || rehearse())) break;
+    if (!(readyWizards() || readyLines() || (lobby && readyStage()) || readyWorkshop() || readyModels() || readyBeasts() || rehearse())) break;
   } while (performance.now() - t0 < room);
 }
 // what a spell only shows later on: the ground bursting open, the blast at the end
@@ -263,10 +264,35 @@ function afterShow(sp, p, t) {
   if (sp.kind === 'burst' && BURST_OUT[sp.el]) BURST_OUT[sp.el](c, t, sp.r, mid);
   fxImpact(sp.el, mid, 1, true);
 }
+// what every class has in common: the ring at the end of the staff, arcs, sound rings, thread, words and the mark under a summons
+function sharedShow(o, dir, box) {
+  runeMap();
+  castCircle(o, dir, '#ffffff', 1, .2);
+  sweep(o, dir, 1, 0, 1, .2, '#ffffff');
+  rayMesh(o, o.clone().addScaledVector(dir, 3), .05, 'holy', .2);
+  lightning(o, o.clone().addScaledVector(dir, 3), '#ffffff', .1, .2);
+  soundRing(o, dir, 1, '#ffffff', .2);
+  haWord({ pos: o }, 'HA!', '#ffffff', '#000000');
+  box.add(new THREE.Mesh(ribbonGeo(4), threadMat('#ffffff')));
+  const foot = { model: { root: new THREE.Group() }, team: 0, r: .5 };
+  footMark(foot);
+  box.add(foot.model.root);
+}
+// what a class only shows after its spell has landed, so a rehearsal would miss it
+const SHOW = {
+  rift: () => [new THREE.Mesh(tearGeo(), tearMat(0, false)), Object.assign(new THREE.InstancedMesh(G.rock[1], lkMat('rfBit', () => new THREE.MeshStandardMaterial({ color: '#5a5470', roughness: .8 })), 1), { castShadow: false })],
+  paper: () => [new THREE.InstancedMesh(scrapGeo(), paperMat('cream'), 1)],
+  wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
+};
 function rehearse() {
-  if (!me) return false; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind))); if (!id) return false; REHEARSED.add(id);
-  const sp = SPELLS[id], p = me.pos.clone(), o = v3(p.x, p.y + 1.4, p.z), t = v3(p.x, p.y, p.z - 5), dir = v3(0, 0, -1), e = { id: -1, team: me.team, school: sp.el, pos: p, vel: v3(), yaw: Math.PI, pitch: 0, hp: 100, maxHp: 100, st: {}, cd: {}, buf: [], g: true, dead: false, bot: true, local: false, build: { own: {}, pas: {}, slots: {} }, model: { root: { visible: false }, A: {}, tip: q => q.copy(o), cast() { }, hit() { } } }, lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields, CHARGES], was = lists.map(l => l.length), ns = shots.length, fx = Object.assign({}, FX), box = new THREE.Group();
-  DRY.on = true; try { KIND[sp.kind]({ e, sp, rk: 1, pw: 1, own: false }, o, dir, t, seeded(1)); afterShow(sp, p, t); } catch (x) { console.warn('rehearsal', id, x); }
+  if (!me) return false; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => rehearsable(q) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(rehearsable)); if (!id) return false; REHEARSED.add(id);
+  const sp = SPELLS[id], p = me.pos.clone(), o = v3(p.x, p.y + 1.4, p.z), t = v3(p.x, p.y, p.z - 5), dir = v3(0, 0, -1), e = { id: -1, team: me.team, school: sp.el, pos: p, vel: v3(), yaw: Math.PI, pitch: 0, hp: 100, maxHp: 100, st: {}, cd: {}, buf: [], g: true, dead: false, bot: true, local: false, build: { own: {}, pas: {}, slots: {} }, model: { root: Object.assign(new THREE.Group(), { visible: false }), staff: new THREE.Group(), A: {}, tip: q => q.copy(o), cast() { }, hit() { } } }, lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields, CHARGES], was = lists.map(l => l.length), ns = shots.length, fx = Object.assign({}, FX), box = new THREE.Group();
+  const c = { e, sp, rk: 1, pw: 1, own: false }, fl = flavour(CAST_FX, sp);
+  DRY.on = true;
+  if (fl) try { fl(c, o.clone(), dir.clone(), t.clone()); } catch (x) { console.warn('rehearsal', id, x); }
+  if (REHEARSE.has(sp.kind)) try { KIND[sp.kind](c, o, dir, t, seeded(1)); afterShow(sp, p, t); } catch (x) { console.warn('rehearsal', id, x); }
+  if (!REHEARSED.has('shared')) { REHEARSED.add('shared'); try { sharedShow(o, dir, box); } catch (x) { console.warn('rehearsal', x); } }
+  if (SHOW[sp.el] && !REHEARSED.has('show ' + sp.el)) { REHEARSED.add('show ' + sp.el); for (const q of SHOW[sp.el]()) box.add(q); }
   for (const L of live.slice(was[1])) box.add(L.o); for (const s of shots.slice(ns)) { box.add(s.m); if (s.tr) box.add(s.tr.o); } prime(box, () => box.traverse(m => { if (m.geometry && m.geometry.own) m.geometry.dispose(); if (m.material && m.material.own) m.material.dispose(); }));
   renderer.initTexture(decalTex(sp.el));
   lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;

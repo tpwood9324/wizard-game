@@ -24,7 +24,7 @@ FISSURE_FX.angler = (q, g, k) => {
   const n = k % 2 ? 2 : 1;
   for (let i = 0; i < n; i++) {
     const o = new THREE.Mesh(piranhaGeo(), fishMat('pir', { sway: .35, beat: 26 })), a = rnd(6.283), v = rnd(1, 2.4), h = rnd(5.4, 8), x = q.x + rnd(-1, 1), z = q.z + rnd(-1, 1), D = h * 2 / 15, s = rnd(1.05, 1.5);
-    o.castShadow = true;
+    o.castShadow = i === 0;   // half of them are enough for the shadows of a shoal
     o.scale.setScalar(s);
     addLive(o, D, u => { const t = u * D; o.position.set(x + Math.cos(a) * v * t, g - .3 + h * t - 7.5 * t * t, z + Math.sin(a) * v * t); o.lookAt(_a.set(o.position.x + Math.cos(a) * v, o.position.y + h - 15 * t, o.position.z + Math.sin(a) * v)); }, () => splashUp(v3(x + Math.cos(a) * v * D, g + .1, z + Math.sin(a) * v * D), .4, 3));
   }

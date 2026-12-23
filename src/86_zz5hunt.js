@@ -287,10 +287,16 @@ const hawkGeo = {
 // faces +z with its wings along x. beat(phase, how hard it flaps, how far the wings are folded)
 function makeHawk(spirit) {
   const root = new THREE.Group(), light = hawkM(spirit), dark = spirit ? light : hawkDark(), add = (g, m, p, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = !spirit; p.add(o); return o; };
-  add(hawkGeo.body(), light, root);
-  add(hawkGeo.cap(), dark, root);
-  add(hawkGeo.beak(), hawkGold(), root);
-  for (const s of [-1, 1]) {
+  if (spirit) {   // birds of light come a dozen at a time and are all one colour, so they are drawn in as few pieces as can be
+    add(joined('hkSb', () => [[hawkGeo.body()], [hawkGeo.cap()]]), light, root);
+    add(joined('hkSg', () => [[hawkGeo.beak()], [hawkGeo.foot(), -.05, -.115, -.05], [hawkGeo.foot(), .05, -.115, -.05]]), hawkGold(), root);
+    add(joined('hkSe', () => [-1, 1].map(s => [G.sphL, s * .066, .035, .415, .0165])), hawkEye(), root);
+  } else {
+    add(hawkGeo.body(), light, root);
+    add(hawkGeo.cap(), dark, root);
+    add(hawkGeo.beak(), hawkGold(), root);
+  }
+  for (const s of spirit ? [] : [-1, 1]) {
     add(G.sphL, hawkEye(), root, s * .066, .035, .415).scale.setScalar(.0165);
     add(hawkGeo.foot(), hawkGold(), root, s * .05, -.115, -.05);
   }
@@ -308,8 +314,8 @@ function makeHawk(spirit) {
     W0.add(I);
     root.add(W0);
     add(hawkGeo.inner(), light, I);
-    add(hawkGeo.outer(), light, O);
-    add(hawkGeo.tips(), dark, O);
+    if (spirit) add(joined('hkSw', () => [[hawkGeo.outer()], [hawkGeo.tips()]]), light, O);
+    else { add(hawkGeo.outer(), light, O); add(hawkGeo.tips(), dark, O); }
     return [I, O];
   });
   return { root, tail, beat(ph, k = 1, fold = 0) {

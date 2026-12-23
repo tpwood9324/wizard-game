@@ -397,9 +397,8 @@ KIND.sandbags = (c, o, dir, t) => {
   p.y = groundY(p.x, p.z, e.pos.y + 1);
   W.temp.push(Object.assign(boxCol(p.x, p.y - .5, p.z, w, sp.h + .5, 1), { u: T + dur, c: Math.cos(yaw), s: Math.sin(yaw) }));
   const g = new THREE.Group(), rows = 5, bagH = sp.h / rows, m = lkMat('bmBag', () => pbr('cloth', '#a89670')), geo = lkGeo('bmBagG', () => {
-    const q = new RoundedBoxGeometry(1, 1, 1, 5, .42), a = q.attributes.position;
+    const q = new RoundedBoxGeometry(1, 1, 1, 3, .42), a = q.attributes.position;   // its own rounded normals are kept: worked out again, every little face would show
     for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i); a.setY(i, a.getY(i) * (1 + .22 * (1 - 4 * x * x)) + .05 * Math.sin(x * 9 + z * 5)); }
-    q.computeVertexNormals();
     return q;
   }), wide = .88, R = seeded(41), at = [];
   for (let y = 0; y < rows; y++) { const n = Math.round(w / wide) - (y % 2), z0 = y === rows - 1 ? [0] : [-.24, .24]; for (let i = 0; i < n; i++) for (const z of z0) at.push([(i - (n - 1) / 2) * wide + (R() - .5) * .07, (y + .5) * bagH, z + (R() - .5) * .06, (R() - .5) * .16]); }

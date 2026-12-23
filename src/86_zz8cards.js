@@ -491,6 +491,7 @@ function slotMachine() {
     add(new RoundedBoxGeometry(6.4, .9, 1.2, 3, .2), gold, 0, -3.05, 1); add(new RoundedBoxGeometry(5.8, .5, 1.3, 2, .1), dark, 0, -3.0, 1.05);
     // and the lever
     const lev = new THREE.Group(); lev.position.set(5.75, -.6, 0); g.add(lev); add(new THREE.CylinderGeometry(.75, .75, .7, 28).rotateZ(1.5708), gold, 0, 0, 0, lev); add(new THREE.CylinderGeometry(.17, .2, 4.2, 16), gold, .25, 2.1, 0, lev); add(new THREE.SphereGeometry(.62, 26, 18), ball, .25, 4.4, 0, lev);
+    bake(g);
     g.traverse(o => { o.frustumCulled = false; });
     return { g, drums, lev, lit, sign };
   });
@@ -498,6 +499,7 @@ function slotMachine() {
 // turning a drum so that picture i is in the window
 const reelAt = i => -((i + .5) / NSYM) * 6.2832;
 KIND.jackpot = (c, o, dir, t, R) => {
+  if (DRY.on) { addLive(slotMachine().g.clone(), 1); return; }
   const { sp, e } = c, same = R() < .2, a = Math.floor(R() * NSYM), got = [a, same ? a : Math.floor(R() * NSYM), same ? a : Math.floor(R() * NSYM)], stop = [1.5, 2.2, 3.1], end = 5.2, all = got[0] === got[1] && got[1] === got[2], dur = sp.dur * (1 + .1 * (c.rk - 1));
   sfx('lever', null, 1.1);
   after(.45, () => { sfx('reel', null, 1); });
@@ -505,7 +507,6 @@ KIND.jackpot = (c, o, dir, t, R) => {
   after(2.2, () => { sfx('reel', null, 1, 1.1); });
   if (e !== me) ui.banner('Jackpot', e.name + ' has pulled the lever', 1.6);
   const M = slotMachine(), g = M.g;
-  if (DRY.on) { addLive(g, 1); return; }
   // it hangs in front of whoever is looking, so nobody misses it. Under a roof it comes closer, and smaller to match
   const f = camDirV(v3()).setY(0).normalize(), at = v3(camera.position.x + f.x * 58, camera.position.y + 26, camera.position.z + f.z * 58), k0 = Math.max(.12, ray(camera.position, at, .5) * .92), S = 2.75 * k0;
   at.lerpVectors(camera.position, at, k0);

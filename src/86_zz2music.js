@@ -46,11 +46,14 @@ function speaker(s = 1) {
   const g = new THREE.Group(), cone = lkGeo('muCone', () => lathe([[0, .1], [.1, .12], [.13, .06], [.36, .2], [.42, .22], [.44, .16]], 30).rotateX(Math.PI / 2)), box = new THREE.Mesh(lkGeo('muBox', () => new RoundedBoxGeometry(1.2, 1.5, .9, 2, .05)), ampM());
   box.position.y = .75;
   g.add(box);
-  const cones = [[.48, 1.05], [1.12, .75]].map(([y, r]) => { const o = new THREE.Mesh(cone, lkMat('muCn', () => new THREE.MeshStandardMaterial({ color: '#3a3542', roughness: .5, side: THREE.DoubleSide }))), q = new THREE.Mesh(lkGeo('muCr', () => new THREE.TorusGeometry(.44, .028, 8, 34)), neon(r > 1 ? 0 : 1)); o.position.set(0, y, .32); q.position.set(0, y, .5); o.scale.setScalar(r * .95); q.scale.setScalar(r * .95); g.add(o, q); return o; });
-  for (const [y, k] of [[.12, 1], [.75, 0], [1.38, 1]]) { const o = new THREE.Mesh(lkGeo('muSt', () => new THREE.BoxGeometry(1.06, .035, .02)), neon(k)); o.position.set(0, y, -.455); g.add(o); }
-  g.traverse(o => { o.castShadow = true; });
+  // both cones push out together, so they are one piece, and so is everything lit in the same colour
+  const ring = lkGeo('muCr', () => new THREE.TorusGeometry(.44, .028, 8, 34)), strip = lkGeo('muSt', () => new THREE.BoxGeometry(1.06, .035, .02)), big = 1.05 * .95, small = .75 * .95;
+  const cones = new THREE.Mesh(joined('muCn2', () => [[cone, 0, .48, 0, [big, big, 1]], [cone, 0, 1.12, 0, [small, small, 1]]]), lkMat('muCn', () => new THREE.MeshStandardMaterial({ color: '#3a3542', roughness: .5, side: THREE.DoubleSide })));
+  cones.position.z = .32;
+  box.castShadow = cones.castShadow = true;
+  g.add(cones, new THREE.Mesh(joined('muNa', () => [[ring, 0, .48, .5, big], [strip, 0, .75, -.455]]), neon(0)), new THREE.Mesh(joined('muNb', () => [[ring, 0, 1.12, .5, small], [strip, 0, .12, -.455], [strip, 0, 1.38, -.455]]), neon(1)));
   g.scale.setScalar(s);
-  g.userData.beat = k => cones.forEach(o => { o.scale.z = 1 + k * 1.6; });
+  g.userData.beat = k => { cones.scale.z = 1 + k * 1.6; };
   return g;
 }
 BURST_IN.bassdrop = (c, t, r, D) => {
@@ -223,10 +226,15 @@ KIND.orchestra = c => {
 };
 
 // ---- Fortissimo: the organ under the floor
+// all the pipes of the organ. They come up together, so they are joined into one piece for each colour
+const organ = R => lkGeo('muOrg' + R, () => {
+  const g = new THREE.Group(), pipe = lathe([[.0, 0], [.2, .1], [.42, .5], [.42, 5.2], [.36, 5.26], [.34, 4.8]], 22), mouth = new THREE.BoxGeometry(.4, .16, .1);
+  for (let i = 0; i < 17; i++) { const a = i * 2.4, r = Math.sqrt(i / 17) * R * .72, h = 1.45 - r / R * .85, o = new THREE.Mesh(pipe, goldM()), q = new THREE.Mesh(mouth, neon(i % 2)); o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.scale.set(1.1, h, 1.1); q.position.set(o.position.x + Math.sin(a) * .02, .9 * h, o.position.z + .44); o.rotation.z = Math.cos(a) * -.06; o.rotation.x = Math.sin(a) * .06; o.castShadow = true; g.add(o, q); }
+  bake(g);
+  return g;
+});
 METEOR_IN.fortissimo = (c, t, sp) => {
-  const D = sp.delay, g = new THREE.Group(), pipe = lkGeo('muPi', () => lathe([[.0, 0], [.2, .1], [.42, .5], [.42, 5.2], [.36, 5.26], [.34, 4.8]], 22)), mouth = lkGeo('muPm', () => new THREE.BoxGeometry(.4, .16, .1));
-  for (let i = 0; i < 17; i++) { const a = i * 2.4, r = Math.sqrt(i / 17) * sp.r * .72, h = 1.45 - r / sp.r * .85, o = new THREE.Mesh(pipe, goldM()), q = new THREE.Mesh(mouth, neon(i % 2)); o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.scale.set(1.1, h, 1.1); q.position.set(o.position.x + Math.sin(a) * .02, .9 * h, o.position.z + .44); o.rotation.z = Math.cos(a) * -.06; o.rotation.x = Math.sin(a) * .06; g.add(o, q); }
-  g.traverse(o => { o.castShadow = true; });
+  const D = sp.delay, g = organ(sp.r).clone();
   addLive(g, D + 1.7, k => { const s = k * (D + 1.7), up = s < D ? .12 * (s / D) : 1 - Math.pow(1 - clamp((s - D) * 7, 0, 1), 3), out = clamp((s - D - 1.2) * 2, 0, 1); g.position.set(t.x + (s < D ? rnd(-.05, .05) : 0), t.y - 8.4 * (1 - up) - 8.4 * out * out, t.z); });
   zones.push({ custom: true, u: T + D, step(dt) { shakeAt(t, dt * 2.200, 30); if (Math.random() < dt * 40) { const a = rnd(6.28), r = Math.sqrt(Math.random()) * sp.r; P(t.x + Math.cos(a) * r, t.y + .1, t.z + Math.sin(a) * r, 0, rnd(1, 5), 0, .6, .1, .03, 14, pick(NOTE_COLS), 1, { hdr: 2 }); } return T < this.u; } });
   sfx('note', t, 1, .25);

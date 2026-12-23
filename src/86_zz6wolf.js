@@ -135,7 +135,9 @@ KIND.frenzyclaws = (c, o, dir) => {
 const RUN_N = 8;
 function runFrames() {
   if (runFrames.L) return runFrames.L;
+  FUR.light = true;
   const w = makeWolf({ spirit: true }), L = [];
+  FUR.light = false;
   for (let f = 0; f < RUN_N; f++) {
     w.ph = f / RUN_N * 6.2832;
     w.mouth = .35;
@@ -156,7 +158,7 @@ function runFrames() {
   w.dispose();
   return runFrames.L = L;
 }
-const ghostFur = () => lkMat('wlfG', () => new THREE.MeshStandardMaterial({ color: '#a9c8f2', emissive: '#4f86d6', emissiveIntensity: .8, vertexColors: true, roughness: .8, side: THREE.DoubleSide, transparent: true, opacity: .84 }));
+const ghostFur = () => lkMat('wlfG', () => new THREE.MeshStandardMaterial({ color: '#a9c8f2', emissive: '#4f86d6', emissiveIntensity: .8, vertexColors: true, roughness: .8, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, opacity: .84 }));
 const ghostLit = () => lkMat('wlfL', () => gm('#ffe9b0', 5));
 // one running ghost. run(phase) turns its legs
 function ghostWolf(k = 1) {
@@ -248,13 +250,25 @@ KIND.letitout = c => {
   if (c.own) giveHeal(e, e, 15);
 };
 
+// the two other bodies of a Werewolf. They take a while to build, so it is done before the fight: see warmUp in 95_main.js
+function growBeast(e) { const m = e.model; m.beast = makeBeast(m.kit.staff % COATS.length, TEAMS[e.team].col, SKIN.c1.c[m.kit.c1]); m.beast.root.visible = false; m.root.add(m.beast.root); return m.beast.root; }
+function growGiant(e) { const m = e.model; m.giant = makeWolf({ coat: m.kit.staff % COATS.length, team: TEAMS[e.team].col }); m.giant.root.visible = false; m.root.add(m.giant.root); return m.giant.root; }
+function readyBeasts() {
+  for (const e of ents.values()) {
+    if (e.school !== 'wolf' || !e.model || !e.model.kit) continue;
+    if (!e.model.beast) { prime(growBeast(e)); return true; }
+    if (!e.model.giant) { prime(growGiant(e)); return true; }
+  }
+  if (!runFrames.L && [...ents.values()].some(e => e.school === 'wolf')) { runFrames(); return true; }
+  return false;
+}
 // which body to show: 0 the wizard, 1 the beast, 2 the giant
 function stepWolfForm(e, dt) {
   const m = e.model, A = m.A, form = moonstruck(e) ? 2 : beastly(e) ? 1 : 0, v = e.vel, flat = Math.hypot(v.x, v.z);
   // full rage does not ask
   if (e.local && !form && rageOf(e) >= 100 && MS.ph === 'fight' && !has(e, 'stun') && !has(e, 'freeze') && !has(e, 'float') && !e.beastWait) { delete e.st.rage; castAt(e, SPELLS.beastout, 1, v3(Math.sin(e.yaw), 0, Math.cos(e.yaw)), e.pos.clone()); }
-  if (form === 1 && !m.beast) { m.beast = makeBeast(m.kit.staff % COATS.length, TEAMS[e.team].col, SKIN.c1.c[m.kit.c1]); m.root.add(m.beast.root); }
-  if (form === 2 && !m.giant) { m.giant = makeWolf({ coat: m.kit.staff % COATS.length, team: TEAMS[e.team].col }); m.root.add(m.giant.root); }
+  if (form === 1 && !m.beast) growBeast(e);
+  if (form === 2 && !m.giant) growGiant(e);
   if (m.beast) m.beast.root.visible = form === 1;
   if (m.giant) m.giant.root.visible = form === 2;
   if ((m.formNow || 0) !== form) {
@@ -410,7 +424,8 @@ function stepMoon(dt) {
   const up = MOON.u > T && screenNow === 'play' || MOON.show > T ? 1 : 0;
   MOON.k = damp(MOON.k, up, up ? 1.7 : 2.6, dt);
   if (MOON.k < .004) { MOON.k = 0; if (MOON.o && MOON.o.visible) { MOON.o.visible = MOON.o.userData.night.visible = false; moonlight(0); } return; }
-  if (!MOON.o) { MOON.o = makeMoon(); scene.add(MOON.o, MOON.o.userData.night); }
+  if (!MOON.o) MOON.o = makeMoon();
+  if (MOON.o.parent !== scene) scene.add(MOON.o, MOON.o.userData.night);
   const o = MOON.o, k = MOON.k, R = 300, e = easeOut(k);
   o.visible = o.userData.night.visible = true;
   o.userData.night.material.uniforms.a.value = Math.min(1, k * 1.2);
