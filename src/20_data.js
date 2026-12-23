@@ -98,7 +98,7 @@ const SPELLS = {
   singularity: { name: 'Singularity', el: 'gravity', cat: 'ult', kind: 'blackhole', cd: 40, mana: 45, dmg: 60, tick: 11, r: 10, dur: 3.2, pull: 6.4, price: 900, d: 'A black hole drags enemies in, then collapses on them.' },
   // ---- water
   tidebolt: { name: 'Tide Bolt', el: 'water', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 20.5, speed: 54, r: .32, g: 2, kb: 4.5, d: 'A hard slug of water that shoves whoever it hits.' },
-  tidalwave: { name: 'Tidal Wave', el: 'water', cat: 'off', kind: 'wave', cd: 10, mana: 28, dmg: 44, w: 9, h: 3, speed: 16, len: 26, price: 0, d: 'A rolling wall of water that sweeps enemies along with it.' },
+  tidalwave: { name: 'Tidal Wave', el: 'water', cat: 'off', kind: 'wave', cd: 10, mana: 28, dmg: 44, w: 9, h: 3, speed: 16, len: 26, stops: 1, price: 0, d: 'A rolling wall of water that sweeps enemies along with it. Any part that hits a wall or a shield ends there.' },
   whirlpool: { name: 'Whirlpool', el: 'water', cat: 'off', kind: 'zone', cd: 11, mana: 26, dmg: 19, r: 5, dur: 6, delay: .4, pull: 3.8, price: 350, d: 'Spinning water that drags enemies to its middle and holds them there.' },
   krakenguard: { name: 'Kraken Guard', el: 'water', cat: 'def', kind: 'tentacles', cd: 15, mana: 28, dmg: 18, r: 6.4, dur: 8, n: 5, kb: 9, price: 0, d: 'Five tentacles rise around you. They lash enemies who come near and swat spells out of the air.' },
   tidalshell: { name: 'Tidal Shell', el: 'water', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 58, dur: 6, regen: 7, price: 300, d: 'A skin of living water that absorbs damage and heals you.' },

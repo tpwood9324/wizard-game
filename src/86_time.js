@@ -34,9 +34,11 @@ function remember(e) { const L = e.past || (e.past = []); if (e.dead || MS.ph !=
 const pastOf = e => (e.past || []).find(q => q.g) || null;   // the oldest moment with ground underfoot
 KIND.rewind = (c, o, dir, t) => {
   const { sp, e } = c, L = e.past || [], was = L.length ? L[0].hp : e.hp; let n = 0; for (let i = L.length - 1; i > 0; i -= 2) { const q = L[i], k = n++; P(q.x, q.y + 1, q.z, 0, 0, 0, .35 + k * .03, .5, .05, 0, EL.time.l, .45, { hdr: 1.500 }); }
-  clockFace(v3(e.pos.x, e.pos.y + 1, e.pos.z), 1.3, .7, -3, dir, 1.2); sfx('time_back', e.pos, 1.6); sfx('tock', e.pos, 1.2, .7); const gone = e.pos.clone(); ghostBody(gone, e.yaw, .24); e.pos.copy(t); e.vel.set(0, 0, 0); e.buf.length = 0; e.dash = null; e.leap = null; for (const s of ['burn', 'poison', 'bleed', 'age', 'mark', 'slow', 'root', 'float', 'heavy', 'blind', 'laugh', 'grab', ...NEW_AILS]) delete e.st[s];
-  { const was2 = v3(gone.x, gone.y, gone.z); after(.22, () => { clockBreak(v3(was2.x, was2.y + 1, was2.z), 2, sp.r); decal(was2, sp.r * .8, 'time', 10); inRadius(c, was2, sp.r, u => ctxHurt(c, u, sp.dmg, { kb: away(u, was2, 9, 6) }), 4); }); }
-  if (e === me) { CAM.jump = 1; FX.chroma = 1; } const p = v3(t.x, t.y + 1, t.z); clockFace(p, 1.600, .8, -3, dir, 1.2); sands(t, 1.200, 24, 1); flash(p, TIMEC, 70, .4, 10); e.past = []; if (isHost()) { e.debt = 0; if (was > e.hp) EV.hl([e.id, e.id, Math.min(was - e.hp, sp.heal * c.pw)]); }
+  const near = e === me && fpOn(e);
+  if (!near) clockFace(v3(e.pos.x, e.pos.y + 1, e.pos.z), 1.3, .7, -3, dir, 1.2);
+  sfx('time_back', e.pos, 1.6); sfx('tock', e.pos, 1.2, .7); const gone = e.pos.clone(), back = L.slice(Math.max(0, L.findIndex(q => q.g))).reverse().map(q => v3(q.x, q.y, q.z)); if (!near) ghostBody(gone, e.yaw, .24); e.pos.copy(t); e.vel.set(0, 0, 0); e.buf.length = 0; e.dash = null; e.leap = null; for (const s of ['burn', 'poison', 'bleed', 'age', 'mark', 'slow', 'root', 'float', 'heavy', 'blind', 'laugh', 'grab', ...NEW_AILS]) delete e.st[s];
+  { const was2 = v3(gone.x, gone.y, gone.z); after(.22, () => { clockBreak(v3(was2.x, was2.y + 1, was2.z), 2, sp.r, near); decal(was2, sp.r * .8, 'time', 10); inRadius(c, was2, sp.r, u => ctxHurt(c, u, sp.dmg, { kb: away(u, was2, 9, 6) }), 4); }); }
+  startWarp(e, gone, 'time', { path: [gone, ...back, t.clone()], dur: .55, ghost: false }); const p = v3(t.x, t.y + 1, t.z); clockFace(p, 1.600, .8, -3, dir, near ? .5 : 1.2); sands(t, 1.200, 24, 1); flash(p, TIMEC, near ? 20 : 70, .4, 10); e.past = []; if (isHost()) { e.debt = 0; if (was > e.hp) EV.hl([e.id, e.id, Math.min(was - e.hp, sp.heal * c.pw)]); }
 };
 
 // ---- Borrowed Time: hits land later, and softer
@@ -92,27 +94,30 @@ function stepEcho(m, dt) {
 // ============================================================ TIME THAT HITS BACK: nearly every spell here ends with something breaking
 LOOK.biggear = () => { const g = LOOK.gear(); g.scale.setScalar(1.9); return g; };
 // a clock face flying to pieces. r: how far the blast reaches, if it is one
-function clockBreak(p, s = 1, r = 0) {
+// near: it goes off right round my own eyes, so leave out what would white out the screen
+function clockBreak(p, s = 1, r = 0, near = false) {
   const face = v3().subVectors(camera.position, p).setY(0).normalize();
-  clockFace(p, s * 1.3, .28, 14, face, 1.8);
-  flash(p, TIMEC, 130 * s, .4, 12 + 5 * s);
+  if (!near) clockFace(p, s * 1.3, .28, 14, face, 1.8);
+  flash(p, TIMEC, (near ? 25 : 130) * s, .4, 12 + 5 * s);
   wave(p, .8 * s, .5);
   shakeAt(p, .4 * s, 36);
   sfx('shatter', p, .8 + .4 * s, 1.15 - .12 * s);
   sfx('tock', p, 1.2, .7);
-  if (r) { shock(v3(p.x, p.y - .9, p.z), r, TIMEC, .5); shock(v3(p.x, p.y - .9, p.z), r * .65, BRASS, .4); bubble(p, r, TIMEC, .4); }
+  if (r) { shock(v3(p.x, p.y - .9, p.z), r, TIMEC, .5); shock(v3(p.x, p.y - .9, p.z), r * .65, BRASS, .4); if (!near) bubble(p, r, TIMEC, .4); }
+  if (near) s *= .4;
   burst(p, 26 * s, { spd: [3, 10 * s], life: [.4, .9], s0: .17, s1: .05, tile: 5, c: EL.time.l, c2: [.9, 1, .95], hdr: 2, add: .6, grav: 9, drag: 1.2, spin: 11 });
   burst(p, 12 * s, { spd: [3, 9 * s], life: [.6, 1.1], s0: .12, s1: .07, tile: 10, c: [.95, .62, .2], c2: [1, .85, .5], add: .15, hdr: 1.300, grav: 13, spin: 12 });
   burst(p, 18 * s, { spd: [6, 15 * s], life: [.15, .4], s0: .06, s1: .01, tile: 1, c: EL.time.l2, c2: EL.time.l, hdr: 5, str: .14, drag: 2 });
 }
 // the shape somebody leaves in the air when they step out of the moment
-function ghostBody(p, yaw, dur, end) {
-  const m = shellMat(TIMEC, 1.2, { plain: 1 }), g = new THREE.Group();
+function ghostBody(p, yaw, dur, end, col = TIMEC) {
+  const m = shellMat(col, 1.2, { plain: 1 }), g = new THREE.Group();
   g.add(new THREE.Mesh(lkGeo('gbB', () => lathe([[.46, 0], [.4, .3], [.27, .8], [.3, 1.2], [.15, 1.42], [.1, 1.5]], 26, .2, 7)), m), new THREE.Mesh(lkGeo('gbH', () => lathe([[.06, 1.48], [.16, 1.58], [.16, 1.72], [.34, 1.76], [.15, 1.86], [.05, 2.3], [0, 2.36]], 22)), m));
   g.position.copy(p);
   g.rotation.y = yaw;
   g.renderOrder = 13;
   addLive(g, dur, k => { m.uniforms.a.value = .7 + .6 * k + .3 * Math.sin(T * 50) * k; const s = 1 + .12 * k * k; g.scale.set(s, 1, s); }, end);
+  return { g, m };
 }
 // a clock that stays on somebody and ticks. way: 1 forward, -1 back
 function followClock(u, dur, r, way) {

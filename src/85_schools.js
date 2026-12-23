@@ -55,32 +55,92 @@ function blackSphere(p, r, dur) {
 }
 
 // ---- waves
-const WAVE_V = `uniform float t,H,W;varying vec3 wP;varying vec2 q;varying float cr;
+const WAVE_V = `uniform float t,H,W;varying vec3 wP;varying vec2 q;varying float cr,fz;
  void main(){float u=uv.x*2.-1.,v=uv.y;float e=1.-pow(abs(u),6.);float h=H*(.35+.65*e)*(1.+.07*sin(u*7.+t*3.)+.05*sin(u*15.-t*5.));vec2 z;
   if(v<.5){float k=v/.5;z=vec2(-1.5*h*pow(max(0.,1.-k),1.5),h*(k*k*(3.-2.*k)));}
   else if(v<.7){float a=(v-.5)/.2*2.5;z=vec2(sin(a)*.42*h,h*(.74+.26*cos(a)));}
   else{float k=(v-.7)/.3;vec2 a=vec2(sin(2.5)*.42*h,h*(.74+.26*cos(2.5))),b=vec2(-.12*h,h*.5),c=vec2(.5*h,0.);z=mix(mix(a,b,k),mix(b,c,k),k);}
-  vec3 p=vec3(u*W*.5,z.y+.02,z.x+.35*sin(u*4.+t*2.)-abs(u)*abs(u)*H*.5);q=vec2(u*W*.5,v);cr=v;vec4 m=modelMatrix*vec4(p,1.);wP=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}`;
+  vec3 p=vec3(u*W*.5,z.y+.02,z.x+.35*sin(u*4.+t*2.)-abs(u)*abs(u)*H*.5);q=vec2(u*W*.5,v);cr=v;fz=p.z;vec4 m=modelMatrix*vec4(p,1.);wP=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}`;
 function waveMesh(w, h, dur) {
-  const m = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { nz: NZ, t: { value: 0 }, H: { value: h }, W: { value: w }, sd: { value: W.sunDir }, sc: { value: sun.color.clone().multiplyScalar(sun.intensity) }, sk: { value: new THREE.Color(MAPS[W.map].sky.mid) } }, vertexShader: WAVE_V,
-    fragmentShader: `uniform float t,H;uniform vec3 sd,sc,sk;varying vec3 wP;varying vec2 q;varying float cr;${RNOISE}
-    void main(){vec3 V=normalize(cameraPosition-wP);vec3 n=normalize(cross(dFdx(wP),dFdy(wP)));if(dot(n,V)<0.)n=-n;vec2 s=vec2(q.x*.5,cr*3.-t*1.6);float a=fbm(s,999.),b=fbm(s*2.3+4.,999.);n=normalize(n+vec3(a-.5,(b-.5)*.6,b-a)*.9);
+  const m = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { nz: NZ, t: { value: 0 }, H: { value: h }, W: { value: w }, D: { value: 0 }, cutN: { value: 0 }, cut: { value: new Array(16).fill(1e5) }, sd: { value: W.sunDir }, sc: { value: sun.color.clone().multiplyScalar(sun.intensity) }, sk: { value: new THREE.Color(MAPS[W.map].sky.mid) } }, vertexShader: WAVE_V,
+    fragmentShader: `uniform float t,H,W,D,cutN,cut[16];uniform vec3 sd,sc,sk;varying vec3 wP;varying vec2 q;varying float cr,fz;${RNOISE}
+    void main(){if(cutN>0.){float i=clamp((q.x/W+.5)*cutN,0.,cutN);if(fz+D>max(cut[int(floor(i))],cut[int(ceil(i))]))discard;}vec3 V=normalize(cameraPosition-wP);vec3 n=normalize(cross(dFdx(wP),dFdy(wP)));if(dot(n,V)<0.)n=-n;vec2 s=vec2(q.x*.5,cr*3.-t*1.6);float a=fbm(s,999.),b=fbm(s*2.3+4.,999.);n=normalize(n+vec3(a-.5,(b-.5)*.6,b-a)*.9);
      float f=pow(max(0.,1.-max(dot(n,V),0.)),4.);float lit=max(dot(n,sd),0.);float thin=smoothstep(.25,.62,cr)*(1.-smoothstep(.8,1.,cr));
      vec3 c=mix(vec3(.004,.07,.1),vec3(.02,.34,.36),thin)*(.5+lit*1.6)+vec3(.03,.5,.45)*thin*(.35+pow(max(dot(-V,sd),0.),3.)*2.);c=mix(c,sk*.9+.08,f*.75);
      c+=sc*.35*pow(max(dot(reflect(-sd,n),V),0.),70.);
      float fo=smoothstep(.5,.66,a*.6+b*.4+.42*smoothstep(.42,.6,cr)*(1.-smoothstep(.72,.86,cr))+.4*smoothstep(.93,1.,cr)+.18*smoothstep(.08,.0,cr));c=mix(c,vec3(.82,.95,.96)*(.45+lit*.9),fo);gl_FragColor=vec4(c,mix(.9,1.,max(fo,f)));}` }); m.own = true;
   const g = waveMesh.g || (waveMesh.g = new THREE.PlaneGeometry(1, 1, 56, 34)), o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 6; const L = addLive(o, dur, () => { m.uniforms.t.value = T; }); return { o, m, L };
 }
+// A wave that walls and shields can stop. It is followed in strips about a metre wide, each running along the ground at just over head height, so it still rolls over low steps and off ledges.
+// A strip that meets something solid ends there, and the others go on
+const WAVE_EYE = 2;
+function waveStrips(team, start, f, w, ahead) {
+  const n = Math.min(15, Math.ceil(w)), side = v3(f.z, 0, -f.x), from = v3(start.x, start.y + WAVE_EYE, start.z), S = [];
+  for (let i = 0; i <= n; i++) {
+    const x = (i / n - .5) * w, at = from.clone().addScaledVector(side, x);
+    S.push({ x, at, d: 0, stop: los(from, at) ? 1e5 : -1e5, splashed: false });
+  }
+  const intoDome = (a, b) => domes.some(D => D.team !== team && D.u > T && a.distanceTo(D.p) > D.r && b.distanceTo(D.p) <= D.r);
+  return {
+    n, S,
+    // look ahead of the wave, because it touches people a little before it gets to them
+    grow(d) {
+      for (const s of S) while (s.stop === 1e5 && s.d < d + ahead) {
+        const to = s.at.clone().addScaledVector(f, .5), k = ray(s.at, to, .05);
+        if (k < .999) { s.stop = s.d + .5 * k; break; }
+        if (intoDome(s.at, to)) { s.stop = s.d; break; }
+        const g = groundAt(to.x, to.z, to.y, .1);
+        to.y = Math.max(g + WAVE_EYE, to.y - .5);
+        s.at = to;
+        s.d += .5;
+      }
+    },
+    // a shielded wizard ends the strips that run into them
+    block(along, across) {
+      for (const s of S) if (Math.abs(s.x - across) < 1.2) s.stop = Math.min(s.stop, along - .6);
+    },
+    // someone is covered only if both strips beside them were stopped before reaching them
+    limit(across) {
+      const i = clamp((across / w + .5) * n, 0, n);
+      return Math.max(S[Math.floor(i)].stop, S[Math.ceil(i)].stop);
+    },
+    end() { return Math.max(...S.map(s => s.stop)); }
+  };
+}
 KIND.wave = (c, o, dir) => {
   const { sp, e } = c, f = flatDir(dir), big = sp.cat === 'ult', w = sp.w * (1 + .1 * (c.rk - 1)), p = e.pos.clone().addScaledVector(f, -(big ? 6 : .5)), sx = f.z, sz = -f.x, hit = new Set(), M = waveMesh(w, sp.h, sp.len / sp.speed + .6); M.o.rotation.y = Math.atan2(f.x, f.z); M.o.scale.y = .01; sfx('surf', p, big ? 1.800 : 1.1); shakeAt(p, big ? .9 : .35, 50);
+  const strips = sp.stops ? waveStrips(e.team, p.clone(), f, w, sp.h * .75 + 1.2) : null, shielded = new Set();
+  if (strips) { strips.grow(0); M.m.uniforms.cutN.value = strips.n; }
   const Z = { c, custom: true, d: 0, y: e.pos.y, up: 0,
-    has(u) { const x = u.pos.x - p.x, z = u.pos.z - p.z, a = x * f.x + z * f.z, b = x * sx + z * sz; return a > -sp.h * .7 && a < sp.h * .75 + .6 && Math.abs(b) < w / 2 && u.pos.y < this.y + sp.h * .95 && u.pos.y > this.y - 3.500; },
-    force(u, F) { if (!inTeam(c, u) && this.up > .4 && this.has(u)) { F.x += f.x * sp.speed * .94; F.z += f.z * sp.speed * .94; } },
+    has(u) { const x = u.pos.x - p.x, z = u.pos.z - p.z, a = x * f.x + z * f.z, b = x * sx + z * sz; if (strips && this.d + a > strips.limit(b)) return false; return a > -sp.h * .7 && a < sp.h * .75 + .6 && Math.abs(b) < w / 2 && u.pos.y < this.y + sp.h * .95 && u.pos.y > this.y - 3.500; },
+    force(u, F) { if (!inTeam(c, u) && !shielded.has(u) && this.up > .4 && this.has(u)) { F.x += f.x * sp.speed * .94; F.z += f.z * sp.speed * .94; } },
     step(dt) {
-      this.d += sp.speed * dt; p.addScaledVector(f, sp.speed * dt); const g = groundAt(p.x, p.z, this.y + Math.min(2.600, sp.h * .8), .1); this.y = g > -5 ? damp(this.y, g, 7, dt) : this.y - 7 * dt * (this.off = (this.off || 0) + dt * 3); this.up = Math.min(1, this.d / (big ? 7 : 3)) * clamp((sp.len - this.d) / 5, 0, 1); M.o.position.set(p.x, this.y - .1, p.z); M.o.scale.y = Math.max(.01, this.up);
-      const n = Math.ceil(w * (Q ? .55 : .25) * dt * 60 / 2); for (let i = 0; i < n; i++) { const b = rnd(-.5, .5) * w, x = p.x + sx * b, z = p.z + sz * b, top = this.y + sp.h * this.up; P(x + f.x * sp.h * .35, top - rnd(0, .3) * sp.h, z + f.z * sp.h * .35, f.x * sp.speed * rnd(.8, 1.250), rnd(0, 4), f.z * sp.speed * rnd(.8, 1.250), rnd(.4, .9), rnd(.1, .24), .06, 14, [.6, .88, .9], .75, { add: .25, grav: 13 }); if (i % 2) P(x + f.x * sp.h * .6, this.y + .3, z + f.z * sp.h * .6, f.x * sp.speed * .8, rnd(.5, 2), f.z * sp.speed * .8, rnd(.5, 1), .5, rnd(1.2, 2.200) * (big ? 1.500 : 1), 2, [.6, .82, .85], .34, { add: .1, drag: .8 }); }
+      this.d += sp.speed * dt; p.addScaledVector(f, sp.speed * dt); const g = groundAt(p.x, p.z, this.y + Math.min(2.600, sp.h * .8), .1); this.y = g > -5 ? damp(this.y, g, 7, dt) : this.y - 7 * dt * (this.off = (this.off || 0) + dt * 3); this.up = Math.min(1, this.d / (big ? 7 : 3)) * clamp((sp.len - this.d) / 5, 0, 1); if (strips) this.meet(); M.o.position.set(p.x, this.y - .1, p.z); M.o.scale.y = Math.max(.01, this.up);
+      const n = Math.ceil(w * (Q ? .55 : .25) * dt * 60 / 2); for (let i = 0; i < n; i++) { const b = rnd(-.5, .5) * w; if (strips && this.d + sp.h * .5 > strips.limit(b)) continue; const x = p.x + sx * b, z = p.z + sz * b, top = this.y + sp.h * this.up; P(x + f.x * sp.h * .35, top - rnd(0, .3) * sp.h, z + f.z * sp.h * .35, f.x * sp.speed * rnd(.8, 1.250), rnd(0, 4), f.z * sp.speed * rnd(.8, 1.250), rnd(.4, .9), rnd(.1, .24), .06, 14, [.6, .88, .9], .75, { add: .25, grav: 13 }); if (i % 2) P(x + f.x * sp.h * .6, this.y + .3, z + f.z * sp.h * .6, f.x * sp.speed * .8, rnd(.5, 2), f.z * sp.speed * .8, rnd(.5, 1), .5, rnd(1.2, 2.200) * (big ? 1.500 : 1), 2, [.6, .82, .85], .34, { add: .1, drag: .8 }); }
       if (this.up > .3) { for (const u of foes(e.team)) if (!hit.has(u) && this.has(u)) { hit.add(u); fxImpact('water', v3(u.pos.x, u.pos.y + 1, u.pos.z), 1.500); ctxHurt(c, u, sp.dmg, { kb: v3(f.x * 5, big ? 7 : 4.500, f.z * 5) }); } }
-      if (big) shakeAt(p, dt * 2.200, 40); if (Math.floor(this.d / 3) !== this.dc) { this.dc = Math.floor(this.d / 3); if (g > -5) decal(v3(p.x, g, p.z), Math.min(6, w * .5), 'water', 7); } return this.d < sp.len;
+      if (big) shakeAt(p, dt * 2.200, 40); if (Math.floor(this.d / 3) !== this.dc) { this.dc = Math.floor(this.d / 3); if (g > -5 && !(strips && this.d > strips.limit(0))) decal(v3(p.x, g, p.z), Math.min(6, w * .5), 'water', 7); } return this.d < sp.len && !(strips && this.d > strips.end() + sp.h * 1.6);
+    },
+    // what the wave runs into: walls and domes end the strips that hit them, and so do shields, which take the blow without the push
+    meet() {
+      strips.grow(this.d);
+      if (this.up > .3) for (const u of foes(e.team)) {
+        if (hit.has(u) || !body(u) || !(u.shield > 0 && u.shieldU > T)) continue;
+        const x = u.pos.x - p.x, z = u.pos.z - p.z, a = x * f.x + z * f.z, b = x * sx + z * sz;
+        if (a < -sp.h * .7 || a > sp.h * .75 + 1.6 || Math.abs(b) > w / 2 || u.pos.y > this.y + sp.h * .95 || u.pos.y < this.y - 3.5 || this.d + a > strips.limit(b)) continue;
+        hit.add(u);
+        shielded.add(u);
+        strips.block(this.d + a, b);
+        fxImpact('water', v3(u.pos.x, u.pos.y + 1, u.pos.z), 1.5);
+        ctxHurt(c, u, sp.dmg);
+      }
+      M.m.uniforms.D.value = this.d;
+      strips.S.forEach((s, i) => {
+        M.m.uniforms.cut.value[i] = s.stop;
+        if (s.splashed || s.stop < 0 || this.d + sp.h * .5 < s.stop) return;
+        s.splashed = true;
+        const q = v3(p.x + sx * s.x + f.x * (s.stop - this.d - .2), this.y + sp.h * .5, p.z + sz * s.x + f.z * (s.stop - this.d - .2));
+        burst(q, 10, { spd: [2, 7], up: 3, life: [.4, .9], s0: .3, s1: .9, tile: 2, c: [.6, .85, .88], a: .5, add: .1, drag: 1.5 });
+      });
     } }; zones.push(Z);
 };
 function waterDisc(p, r, dur) { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { nz: NZ, t: { value: 0 }, a: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;float d=length(u);vec3 p=position;p.y-=.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(p+vec3(0.,.03+.05*d,0.),1.);}', fragmentShader: `varying vec2 u;uniform float t,a;${RNOISE}void main(){float d=length(u);if(d>1.)discard;float an=atan(u.y,u.x)+t*2.6-3.2/(d+.25);vec2 q=vec2(cos(an),sin(an))*d;float n=fbm(q*4.+vec2(t*.2),999.),k=fbm(q*9.,999.);float fo=smoothstep(.55,.7,n+.18*smoothstep(.8,1.,d)+.25*smoothstep(.2,.05,d)+.15*(k-.5));vec3 c=mix(vec3(.004,.06,.09),vec3(.03,.36,.38),smoothstep(.1,.95,d)*n*1.5);c=mix(c,vec3(.75,.95,.95),fo*.9);gl_FragColor=vec4(c,a*.93*(1.-smoothstep(.94,1.,d)));}` }); m.own = true; const o = new THREE.Mesh(G.plane, m); o.position.copy(p); o.position.y += .08; o.scale.set(r, 1, r); o.renderOrder = 9; addLive(o, dur, k => { m.uniforms.t.value = T; m.uniforms.a.value = Math.min(1, k * dur * 3) * Math.min(1, (1 - k) * dur * 2); }); }
