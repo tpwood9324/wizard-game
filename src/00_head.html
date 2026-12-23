@@ -74,6 +74,8 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .chips button.on,.sch.on,.seg button.on{border-color:var(--ink);background:rgba(247,234,214,.2)}
 .sw{width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important}
 .sw.on{outline:2px solid var(--ink);outline-offset:2px}
+#wardTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#wardTabs button{background:rgba(38,20,28,.86);min-height:42px;padding:4px 2px;font-size:15px}#wardTabs button.on{border-color:var(--ink);background:#6d4a50}.sets button.on{border-color:var(--ink);background:rgba(247,234,214,.2)}
+.sets{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sets button{min-height:58px;padding:8px 10px;text-align:left;font-size:16px}.sets i{display:flex;gap:4px;margin-bottom:5px}.sets u{width:18px;height:10px;border-radius:3px;box-shadow:0 0 0 1px rgba(247,234,214,.35)}
 .sch{display:grid;justify-items:center;gap:4px;padding:8px 1px;font-size:12.5px;line-height:1.1}
 .sch svg{width:34px;height:34px}
 #schoolInfo{font-size:16px;margin:0}
@@ -302,7 +304,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 </div>
 
 <div id="ward" class="scr hide" style="pointer-events:none"><div class="side" style="pointer-events:auto">
-  <h2>Wardrobe</h2><div class="panel" style="flex:1" id="wardOpts"></div>
+  <h2>Wardrobe</h2><div id="wardTabs"></div><div class="panel" style="flex:1" id="wardOpts"></div>
   <div class="row"><button id="wRand">Surprise me</button><button class="go" id="wDone" style="flex:1">Wear it</button></div>
 </div></div>
 
