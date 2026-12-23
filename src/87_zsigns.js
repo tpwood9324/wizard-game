@@ -35,6 +35,10 @@ const SIGN = {
   lore: [['pinch', [-.4, .7, .5], AWAY, [-.08, .04, .02]], ['pinch', [.3, .7, .6], AWAY, [.08, .02, .06]], ['open', [0, .6, .8], AWAY, [0, .03, .15]]],
   // the bomber lights it, looks at it, and lobs it underarm
   bomb: [['pinch', UPW, INW, [.02, .02, -.02]], ['cup', [-.2, .4, .8], SKYW, [0, -.1, .02]], ['open', [0, .6, .8], SKYW, [0, .06, .16]]],
+  // the riftwalker pulls the air apart, the painter sweeps, the cardsharp deals off the top
+  rift: [['claw', [-.3, .5, .8], INW, [-.1, 0, .06]], ['claw', [.4, .5, .7], INW, [.1, .03, .08]], ['flat', AWAY, INW, [0, .02, .18]]],
+  paint: [['fist', UPW, INW, [-.12, .02, .02]], ['fist', [.5, .6, .5], INW, [.12, .04, .06]], ['open', [0, .4, 1], DOWNW, [0, .02, .15]]],
+  card: [['pinch', [-.4, .4, .8], DOWNW, [-.06, 0, 0]], ['pinch', [.2, .3, 1], DOWNW, [.04, .03, .08]], ['flat', [0, .1, 1], DOWNW, [0, .02, .18]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
 };
 // how a sign starts. The same gesture opens differently for different spells
@@ -86,7 +90,10 @@ const GESTURE_FOR = {
   rewind: 'turn', borrow: 'turn', forward: 'turn', paradox: 'turn', haste: 'turn',
   orbit: 'circle',
   dash: 'go', rocket: 'go', leap: 'jump', lift: 'jump', light: 'jump',
-  blink: 'vanish', mist: 'vanish', birdform: 'vanish', camo: 'guard', vault: 'jump', arrowrain: 'fall', keg: 'press', carpet: 'fall', sandbags: 'raise', smoke: 'drop', detonate: 'press', bigone: 'fall', cheese: 'fall', flock: 'call', moonshot: 'pull'
+  blink: 'vanish', mist: 'vanish', birdform: 'vanish', camo: 'guard', vault: 'jump', arrowrain: 'fall', keg: 'press', carpet: 'fall', sandbags: 'raise', smoke: 'drop', detonate: 'press', bigone: 'fall', cheese: 'fall', flock: 'call', moonshot: 'pull',
+  slit: 'hold', manydoors: 'circle', longarm: 'crack', swapplaces: 'turn', swallow: 'guard', elsewhere: 'vanish', riftdoors: 'spread', wrongtrain: 'shape', nowhere: 'press',
+  canvas: 'raise', touchup: 'press', masterpiece: 'fall', stroke: 'spread',
+  bigdice: 'drop', pickup52: 'spread', roulette: 'turn', cardhouse: 'raise', fold: 'vanish', jackpot: 'pull', royalflush: 'fall'
 };
 const SIGN_GATHER = [
   [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],

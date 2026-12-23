@@ -162,6 +162,7 @@ function stepBomb(s, dt) {
     for (let i = 0; i < n; i++) {
       a.copy(s.p);
       b.copy(a).addScaledVector(s.v, h);
+      if (DOORS.length && doorShot(s, b, h)) a.copy(s.p);   // the Riftwalker's doors
       const f = ray(a, b, rad);
       let nrm = null;
       if (f < 1) {
@@ -302,6 +303,7 @@ EV.blow = d => {
   const b = openBore(p, n, sp.hole * (1 + .08 * (rk - 1)), Math.abs(n.y) > .5 && sp.sink || sp.deep, sp.open + rk - 1);
   blast(c, p, n, { deep: 1 });
   if (!b) return;
+  for (const D of [...DOORS]) if (D.p.distanceTo(p) < b.r + 1) shutDoor(D);   // a door goes with the wall it was in
   const col = MAPS[W.map].rock, big = sp.hole > 3;
   sfx('stonebreak', p, big ? 2 : 1.4);
   for (const s of b.through && b.ax.y === 0 ? [0, b.thick] : [0]) {
@@ -338,7 +340,15 @@ KIND.keg = (c, o, dir) => {
   sfx('keg', p, 1.2);
   zones.push({ c, custom: true, u: T + D, fx: 0, step(dt) {
     let hit = T > this.u;
-    const from = v3(p.x, p.y + rad + .1, p.z), to = v3(p.x + v.x * dt + Math.sign(v.x) * .02, p.y + rad + .1, p.z + v.z * dt), w = ray(from, to, rad * .7);
+    const from = v3(p.x, p.y + rad + .1, p.z), to = v3(p.x + v.x * dt + Math.sign(v.x) * .02, p.y + rad + .1, p.z + v.z * dt), u = v3(v.x, v.y, v.z);
+    if (DOORS.length && doorMove(from, to, u, dt)) {   // it rolls in at one of the Riftwalker's doors and out of the other
+      p.set(from.x, from.y - rad - .1, from.z);
+      v.x = u.x;
+      v.y = u.y;
+      v.z = u.z;
+      turn.rotation.y = Math.atan2(v.x, v.z);
+    }
+    const w = ray(from, to, rad * .7);
     if (w < 1) hit = true;   // a wall
     else { p.x = to.x; p.z = to.z; }
     const g = groundAt(p.x, p.z, p.y + .6, .1);

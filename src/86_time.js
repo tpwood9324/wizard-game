@@ -67,11 +67,13 @@ KIND.stopworld = c => {
 // ---- Paradox. A second you, driven like any computer wizard, with the spells you carry
 KIND.paradox = (c, o, dir) => {
   const { sp, e } = c; runeCircle(e.pos, TIMEC, 2, 1); clockFace(v3(e.pos.x, e.pos.y + 1.1, e.pos.z), 2.200, 1, -2, dir, 1.2); sands(e.pos, 1.500, 40, 1.500);
-  if (!c.own) return; const s = blinkTo(e, v3(-dir.z, 0, dir.x).normalize(), 1.8), S = ['pri', 'rmb', 'q', 'e', 'f', 'r'].map(k => { const id = e.build.slots[k]; return id && SPELLS[id].cat !== 'ult' ? [SPELLS[id].i, e.build.own[id] || 1] : 0; }), d = [e.id, r2(s.x), r2(s.y), r2(s.z), r2(e.yaw), S, Object.keys(PASSIVES).map(k => e.build.pas[k] || 0), c.pw]; if (isHost()) EV.echo(d); else netEmit('echo', d);
+  if (!c.own) return; const s = blinkTo(e, v3(-dir.z, 0, dir.x).normalize(), 1.8), S = ['pri', 'rmb', 'q', 'e', 'f', 'r'].map(k => { const id = e.build.slots[k]; return id && SPELLS[id].cat !== 'ult' ? [SPELLS[id].i, e.build.own[id] || 1] : 0; }), d = [e.id, r2(s.x), r2(s.y), r2(s.z), r2(e.yaw), S, Object.keys(PASSIVES).map(k => e.build.pas[k] || 0), c.pw]; e.echoIs = echoBuild(e, d); if (isHost()) EV.echo(d); else netEmit('echo', d);
 };
+// the spells and passives a double fights with
+function echoBuild(e, d) { const b = newBuild('time'); b.own = {}; ['pri', 'rmb', 'q', 'e', 'f', 'r'].forEach((k, i) => { const a = d[5][i], id = a && SPELL_IDS[a[0]]; b.slots[k] = null; if (id && canLearn(e, id) && SPELLS[id].cat !== 'ult') { b.slots[k] = id; b.own[id] = clamp(Math.floor(a[1]) || 1, 1, 3); } }); Object.keys(PASSIVES).forEach((k, i) => { b.pas[k] = clamp(Math.floor((d[6] || [])[i]) || 0, 0, PASSIVES[k].max); }); if (!b.slots.pri) { b.slots.pri = 'secondhand'; b.own.secondhand = 1; } return b; }
 EV.echo = d => { // host only
   if (!isHost() || MS.ph !== 'fight') return; const e = ents.get(d[0]); if (!e || e.dead || e.school !== 'time' || !Array.isArray(d[5]) || ![d[1], d[2], d[3], d[4]].every(Number.isFinite) || Math.hypot(d[1] - e.pos.x, d[3] - e.pos.z) > 8) return;
-  for (const m of [...minions.values()]) if (m.kind === 'echo' && m.by === e.id) killMinion(m); const sp = SPELLS.paradox, b = newBuild('time'); b.own = {}; ['pri', 'rmb', 'q', 'e', 'f', 'r'].forEach((k, i) => { const a = d[5][i], id = a && SPELL_IDS[a[0]]; b.slots[k] = null; if (id && canLearn(e, id) && SPELLS[id].cat !== 'ult') { b.slots[k] = id; b.own[id] = clamp(Math.floor(a[1]) || 1, 1, 3); } }); Object.keys(PASSIVES).forEach((k, i) => { b.pas[k] = clamp(Math.floor((d[6] || [])[i]) || 0, 0, PASSIVES[k].max); }); if (!b.slots.pri) { b.slots.pri = 'secondhand'; b.own.secondhand = 1; }
+  for (const m of [...minions.values()]) if (m.kind === 'echo' && m.by === e.id) killMinion(m); const sp = SPELLS.paradox, b = echoBuild(e, d);
   const id = H.minId++, m = new Minion(id, 'echo', e.team, v3(d[1], d[2], d[3]), d[4], { hp: sp.hp, by: e.id, u: T + sp.dur, sp }); m.build = b; m.local = true; minions.set(id, m);
 };
 const body = u => !u.minion || u.kind === 'echo';   // wizards and their doubles, as opposed to summoned creatures
@@ -82,7 +84,7 @@ function makeEcho(col, by) {
 // what a double needs in order to be driven and drawn like a wizard
 function asWizard(m) { Object.assign(m, { school: 'time', build: newBuild('time'), jumps: 0, cd: {}, mana: 100, gcd: 0, pitch: 0, g: true, shield: 0, shieldU: 0, dash: null, dodgeT: 0, diff: 2, assist: new Map(), h: 1.900, r: .48, local: false }); m.name = ((row(m.by) || [])[1] || 'Wizard') + "'s double"; }
 function stepEcho(m, dt) {
-  if (isHost()) m.mana = Math.min(100, m.mana + 14 * dt); else follow(m, dt); if (m.shieldU && (T > m.shieldU || m.shield <= 0)) { m.shieldU = 0; m.shield = 0; } remember(m);
+  if (drives(m)) { const o = ents.get(m.by); if (!isHost() && o && o.echoIs) m.build = o.echoIs; m.local = true; m.mana = Math.min(100, m.mana + 14 * dt); } else { m.local = false; follow(m, dt); } if (m.shieldU && (T > m.shieldU || m.shield <= 0)) { m.shieldU = 0; m.shield = 0; } remember(m);
   const w = m.model, sh = m.shieldU > T; w.shield.visible = sh; if (sh) w.shield.material.uniforms.a.value = .8; w.root.position.copy(m.pos); w.root.visible = true; w.update(stopped(m) ? 0 : dt, m.vel, m.yaw, m.pitch || 0, m.g !== false, { freeze: has(m, 'freeze'), slow: has(m, 'slow') }); jiggle(m, dt); markShape(m, dt); w.U.uTA.value = .5 + .12 * Math.sin(T * 9); w.U.uTint.value.set(sideCol(m.team) === ENEMY ? '#ff8f80' : '#7fe8d2');
   if (Math.random() < dt * 30) P(m.pos.x + rnd(-.4, .4), m.pos.y + rnd(.1, 1.900), m.pos.z + rnd(-.4, .4), 0, rnd(.3, 1), 0, .6, .07, .02, 14, Math.random() < .5 ? EL.time.l : EL.time.l2, 1, { hdr: 2.500 });
 }

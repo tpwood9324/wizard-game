@@ -81,11 +81,11 @@ function makeTurret(kind, col) {
 }
 // the closest enemy inside the ring that the gun can actually see
 function turretSees(m) { const o = v3(m.pos.x, m.pos.y + m.model.eye, m.pos.z), A = UNIT[m.kind].area; if (['freeze', 'stun', 'blind'].some(n => has(m, n))) return null; let b = null, bd = 1e9; for (const u of foes(m.team)) { if (!alive(u) || has(u, 'hidden') || has(u, 'encase')) continue; const d = Math.hypot(u.pos.x - m.pos.x, u.pos.z - m.pos.z); if (d < A && d < bd && Math.abs(u.pos.y - m.pos.y) < 7 && los(o, v3(u.pos.x, u.pos.y + chestY(u), u.pos.z))) { bd = d; b = u; } } return b; }
-function turretAI(m) { // host
-  const Y = UNIT[m.kind], u = m.tgt; if (!u || !alive(u) || T < m.at) return; if (Math.abs(angDiff(m.yaw, Math.atan2(u.pos.x - m.pos.x, u.pos.z - m.pos.z))) > .3) return; m.at = T + Y.cd; m.atN++; turretShot(m, u); const S = m.sp, k = S.kb ? away(u, m.pos, S.kb, 2) : null; EV.hit([m.id, u.id, S.i, m.dmg, k ? r2(k.x) : 0, k ? k.y : 0, k ? r2(k.z) : 0, S.st ? S.st[0] : 0, S.st ? S.st[1] : 0, S.st ? S.st[2] : 0, 0]);
+function turretAI(m) { // whoever runs it
+  const Y = UNIT[m.kind], u = m.tgt; if (!u || !alive(u) || T < m.at) return; if (Math.abs(angDiff(m.yaw, Math.atan2(u.pos.x - m.pos.x, u.pos.z - m.pos.z))) > .3) return; m.at = T + Y.cd; m.atN++; turretShot(m, u); const S = m.sp, k = S.kb ? away(u, m.pos, S.kb, 2) : null; minionHit([m.id, u.id, S.i, m.dmg, k ? r2(k.x) : 0, k ? k.y : 0, k ? r2(k.z) : 0, S.st ? S.st[0] : 0, S.st ? S.st[1] : 0, S.st ? S.st[2] : 0, 0]);
 }
 function turretLook(m, dt) { // every machine: turn the head, and draw the shots the host reports
-  if (T - m.born < .9) return; if (T > (m.lookT || 0)) { m.lookT = T + .1; m.tgt = turretSees(m); } const u = m.tgt; if (isHost() && u) m.yaw += clamp(angDiff(m.yaw, Math.atan2(u.pos.x - m.pos.x, u.pos.z - m.pos.z)), -dt * UNIT[m.kind].turn, dt * UNIT[m.kind].turn); if (m.model.fired) { m.model.fired = 0; if (u) turretShot(m, u); }
+  if (T - m.born < .9) return; if (T > (m.lookT || 0)) { m.lookT = T + .1; m.tgt = turretSees(m); } const u = m.tgt; if (u && drives(m)) m.yaw += clamp(angDiff(m.yaw, Math.atan2(u.pos.x - m.pos.x, u.pos.z - m.pos.z)), -dt * UNIT[m.kind].turn, dt * UNIT[m.kind].turn); if (m.model.fired) { m.model.fired = 0; if (u) turretShot(m, u); }
 }
 function turretShot(m, u) {
   const a = m.model.muzzle(v3()), b = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z); m.model.recoil();

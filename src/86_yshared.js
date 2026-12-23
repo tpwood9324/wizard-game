@@ -186,9 +186,9 @@ function haWord(u, text, fill, edge) {
     g.lineJoin = 'round';
     g.lineWidth = 10;
     g.strokeStyle = edge;
-    g.strokeText(text, 128, 34);
+    g.strokeText(text, 128, 34, 236);
     g.fillStyle = fill;
-    g.fillText(text, 128, 34);
+    g.fillText(text, 128, 34, 236);
   }), transparent: true, depthWrite: false })), o = new THREE.Sprite(m), x = u.pos.x, y = u.pos.y + 2.3, z = u.pos.z;
   o.renderOrder = 21;
   addLive(o, 1.1, k => { const s = 2.3 * Math.min(1, k * 8) * Math.min(1, (1 - k) * 4) * (1 + .25 * Math.max(0, 1 - k * 6)); o.position.set(x, y + k * .8, z); o.scale.set(Math.max(.001, s), Math.max(.001, s * .25), 1); });
@@ -290,6 +290,7 @@ function markText(u) {
   return (v ? ' \u2620' + v : '') + (n ? ' \u2716' + n : '') + (f ? ' ' + '\u25CF'.repeat(f) + '\u25CB'.repeat(FULL - f) : '') + (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
 }
 const newLabels = u => ({
+  brush: ['Next colour: ' + (BRUSH_COLS[u.brush || 0]), PAINTS[BRUSH_COLS[u.brush || 0]]], hand: [handText(u), '#ffd86a'], arena: [luckText(), '#ffe27a'],
   stuffed: [`Stuffed ${Math.floor(helpings(u) + .05)} of ${FULL}`, '#ffd06a'], roll: ['Rolling', '#ffd06a'], venom: ['Venom \u00d7' + Math.max(1, Math.floor(venomOf(u))), '#c8f04a'], stitch: ['Stitched \u00d7' + Math.max(1, Math.floor(stitchesOf(u))), '#ff9fb4'],
   dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8']
 });
@@ -363,7 +364,7 @@ KIND.gust = (c, o, dir) => {
 const GUST_FX = {};
 const GROUNDED = new Set(['pot', 'hydra', 'grand', 'puppets', 'shush']);   // cast on the floor where you point
 // the enemy closest to where somebody is aiming, within range and in sight
-function aimedAt(e, o, dir, range, wide = .9) {
+function aimedAt(e, o, dir, range, wide = .9, thru = true) {
   let b = null, bs = wide;
   for (const u of foes(e.team)) {
     if (has(u, 'hidden')) continue;
@@ -372,6 +373,8 @@ function aimedAt(e, o, dir, range, wide = .9) {
     const s = v.normalize().dot(dir) - L * .001 + (L < 4 ? .04 : 0);
     if (s > bs && exposed(o, u, q)) { bs = s; b = u; }
   }
+  // nobody on this side: look through a door
+  if (!b && thru && DOORS.length && !e.minion) { const G = doorOnWay(o, dir, range); if (G) return aimedAt(e, G.o, G.dir, range - G.L, wide, false); }
   return b;
 }
 // solid pieces that several spells put on the floor: rises, stands, sinks. Returns the live effect

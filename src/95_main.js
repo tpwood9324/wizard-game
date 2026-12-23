@@ -74,6 +74,7 @@ const camDir = () => v3(Math.sin(CAM.yaw) * Math.cos(CAM.pitch), Math.sin(CAM.pi
 function aim() {
   const d = camDir(), o = camera.position.clone(), a = o.clone().addScaledVector(d, Math.max(.5, CAM.d - .3)), b = o.clone().addScaledVector(d, 90); let f = ray(a, b, .02), t = a.clone().lerp(b, f), bl = a.distanceTo(t);
   for (const u of foes(me.team)) { if (segUnit(a, b, u, .12) >= 0) { const L = a.distanceTo(u.pos); if (L < bl) { bl = L; t = a.clone().addScaledVector(d, L); } } }
+  if (DOORS.length) t = aimThrough(a, d, bl) || t;
   if (TOUCH.on) { let bs = .985; for (const u of foes(me.team)) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(), s = v.normalize().dot(d); if (s > bs && L < 45 && los(o, q)) { bs = s; const k = L / ((SPELLS[me.build.slots.pri] || {}).speed || 400) * .8; t = q.addScaledVector(_a.set(u.vel.x, 0, u.vel.z), k); } } }
   const e = v3(me.pos.x, me.pos.y + 1.35 - duckBy(me) * .8, me.pos.z), dir = t.clone().sub(e); if (dir.length() < 1.2) dir.copy(d); return { dir: dir.normalize(), t };
 }
@@ -163,7 +164,7 @@ function drawFrame(dt) {
   const u = grade.uniforms; FX.hurt = Math.max(0, FX.hurt - dt * 1.500); FX.chroma = Math.max(0, FX.chroma - dt * 2.500); FX.flashA = Math.max(0, FX.flashA - dt * .7); u.uE.value = FX.exposure; u.uAs.value = innerWidth / innerHeight; u.uHurt.value = FX.hurt; u.uCh.value = FX.chroma; u.uFl.value = FX.flashA; u.uFC.value.copy(FX.flashC); u.uT.value = T % 7; if (Q > 0) { wp.copy(W.sunDir).multiplyScalar(300).add(camera.position).project(camera); const f = camDirV(_n).dot(W.sunDir); u.uSun.value.set(wp.x * .5 + .5, wp.y * .5 + .5, f > 0 ? clamp(f * 1.600, 0, 1) * (1 - FX.dark * .8) : 0); u.uSC.value.copy(sun.color); const d = renderer.getDrawingBufferSize(_v2); u.uPx.value.set(1 / d.x, 1 / d.y); } else { u.uSun.value.z = 0; u.uPx.value.x = 0; } FX.blind = damp(FX.blind || 0, screenNow === 'play' && me && !me.dead && has(me, 'blind') ? 1 : 0, 9, dt); u.uBl.value = FX.blind < .01 ? 0 : FX.blind; u.uBT.value = T; u.uDk.value = FX.dark < .01 ? 0 : FX.dark; const ln = FX.lens; if (ln && ln.u > T) { wp.copy(ln.p).project(camera); const d = camera.position.distanceTo(ln.p); u.uLens.value.set(wp.x * .5 + .5, wp.y * .5 + .5, ln.r / d, wp.z < 1 && d > 1 ? ln.k : 0); } else u.uLens.value.w = 0;
   for (let i = FX.waves.length - 1; i >= 0; i--) { FX.waves[i].t += dt / FX.waves[i].d; if (FX.waves[i].t >= 1) FX.waves.splice(i, 1); } for (let i = 0; i < 3; i++) { const w = FX.waves[i], v = u.uW.value[i]; if (!w) { v.w = 0; continue; } wp.copy(w.p).project(camera); if (wp.z > 1) { v.w = 0; continue; } const d = camera.position.distanceTo(w.p); v.set(wp.x * .5 + .5, wp.y * .5 + .5, w.t * 5 * w.s / Math.max(3, d), (1 - w.t) * Math.min(1.500, w.s)); }
   u.uSun.value.z *= 1 - LOAD.k; const every = INTRO.on ? 6 : CUT.on ? 3 : LOAD.k > .5 ? 3 : LOAD.k > .1 || Q < 3 ? 2 : 1, sh = renderer.shadowMap; sh.autoUpdate = false; if (++LOAD.n % every === 0 || !sun.shadow.map) sh.needsUpdate = true;   // between updates a shadow is a frame or two old, which nobody sees
-  composer.render(dt); keepShaders();
+  drawDoors(dt); composer.render(dt); keepShaders();
 }
 
 // ============================================================ LOOP
@@ -173,7 +174,7 @@ function tick(dt) {
     if (isHost()) { const s = MS.n; hostTick(dt); if (s !== MS.n) enterPhase(); if (screenNow === 'lobby' && T > (tick.l || 0)) { tick.l = T + .5; const j = JSON.stringify(MS.ps); if (j !== tick.j) { tick.j = j; drawLobby(); } } if (MS.ph !== 'shop') for (const e of ents.values()) if (e.bot && !e.dead) botStep(e, dt); }
     if (!introPhase()) INTRO.key = ''; warmUp();
     if (REPLAY.on) stepReplay(dt);
-    stepMe(dt); stepUnits(dt); record(); stepShots(dt); stepZones(dt); stepLines(); stepModes(dt); publish(); if (MS.ph === 'count') { const n = Math.ceil(phLeft); if (n !== tick.c) { tick.c = n; if (n <= 3 && n > 0) { ui.banner(String(n), 'Get ready', .9); sfx('tick'); } } } if (screenNow === 'shop') { setT('shopS', 'Next round in ' + mmss(phLeft)); drawReady(); }
+    stepMe(dt); stepUnits(dt); record(); stepShots(dt); stepZones(dt); for (const f of EACH_FRAME) f(dt); stepLines(); stepModes(dt); publish(); if (MS.ph === 'count') { const n = Math.ceil(phLeft); if (n !== tick.c) { tick.c = n; if (n <= 3 && n > 0) { ui.banner(String(n), 'Get ready', .9); sfx('tick'); } } } if (screenNow === 'shop') { setT('shopS', 'Next round in ' + mmss(phLeft)); drawReady(); }
   } netFlush(dt);
   stepRing(dt);
   stepPick(dt); const act = stepCut(dt);
@@ -237,7 +238,7 @@ function peekNext(now) {
 }
 // During the match intro, every spell the players' classes could cast is set up once, out of sight, and taken away again.
 // Building a new effect for the graphics card can take a tenth of a second; better there than in the middle of a duel
-const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese']);
+const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese', 'slit', 'manydoors', 'swallow', 'wrongtrain', 'nowhere', 'stroke', 'canvas', 'touchup', 'masterpiece', 'bigdice', 'pickup52', 'roulette', 'cardhouse', 'royalflush']);
 // All of the getting-ready happens behind the lobby and shop menus, a little at a time, so that neither the intro nor the fight ever waits for it.
 // Whatever is left when a match starts in a hurry is finished off at the very start of the countdown
 function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }

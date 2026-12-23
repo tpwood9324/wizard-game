@@ -463,7 +463,7 @@ const NEEDLES = [
 const CARRIED = { blade: SWORDS, food: SPOONS, music: FORKS, venom: SERPENTS, thread: NEEDLES };
 
 // Pans, clefs and fiddles have a front. You always see your own from behind, so your copy is turned to face you. Everyone else sees theirs from the front
-const HAS_FRONT = { food: 1, music: 1, thread: 1 };
+const HAS_FRONT = { food: 1, music: 1, thread: 1, rift: 1 };
 function faceOwner(m, school) {
   if (!HAS_FRONT[school]) return;
   const g = new THREE.Group(); g.rotation.y = Math.PI;
