@@ -5,7 +5,7 @@ EL.lore.l2 = colLin(EL.lore.c2);
 EL.lore.ld = colLin(EL.lore.dk);
 
 // floats: never touches the floor, so no footsteps and no dust
-SCHOOLS.lore = { name: 'Librarian', blurb: 'Floats around on an open book and lets loose blue runes do the arguing. Shush drops a dome where nobody can cast anything: not enemies, not friends, not the Librarian.', start: ['looserune', 'slamshut', 'shush'], floats: 1 };
+SCHOOLS.lore = { name: 'Librarian', blurb: 'Sits cross-legged on a floating book and lets loose blue runes do the arguing. Shush drops a dome where nobody can cast anything: not enemies, not friends, not the Librarian.', start: ['looserune', 'slamshut', 'shush'], floats: 1 };
 SKIN.staff.own.lore = { n: 'Book', o: ['Leather tome', 'Black grimoire', 'Star atlas', 'Herbal', 'Picture book', 'White codex'] };
 
 // reach: how far away the spell can be put down

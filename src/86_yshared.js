@@ -291,7 +291,7 @@ function markText(u) {
 }
 const newLabels = u => ({
   stuffed: [`Stuffed ${Math.floor(helpings(u) + .05)} of ${FULL}`, '#ffd06a'], roll: ['Rolling', '#ffd06a'], venom: ['Venom \u00d7' + Math.max(1, Math.floor(venomOf(u))), '#c8f04a'], stitch: ['Stitched \u00d7' + Math.max(1, Math.floor(stitchesOf(u))), '#ff9fb4'],
-  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8']
+  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8']
 });
 
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks
@@ -468,11 +468,14 @@ function playLayers(S, list) {
   }
 }
 const LOUD = { bass: -11, organ: -10, pianofall: -9.5, chord: -12, toll: -11.5, shatter: -12, snip: -12.5, note: -19, tock: -17, groove: -21, hiss: -19, hushed: -17, pageflip: -17, bookslam: -11.5, stamp: -13, shush: -11 };
-for (const [name, list] of Object.entries(LAYERS)) {
-  const long = Math.max(...list.map(q => q[1] + (q[7] || 0))) + .2;
-  const cast = name.endsWith('_c'), hit = name.endsWith('_i');
-  recipe(name, cast ? LIGHT_C : hit ? LIGHT_I : { d: long, lv: LOUD[name] || -15.5, n: name === 'note' ? 1 : 2, st: 1 }, S => { if (hit) blow(S, .7, false); playLayers(S, list); });
-  if (cast) recipe(name.replace('_c', '_C'), HEAVY_C, S => { surge(S, .7); playLayers(S, list); });
-  if (hit) recipe(name.replace('_i', '_I'), HEAVY_I, S => { blow(S, .95, true); playLayers(S, list); });
+function addLayers(all, loud = LOUD) {
+  for (const [name, list] of Object.entries(all)) {
+    const long = Math.max(...list.map(q => q[1] + (q[7] || 0))) + .2;
+    const cast = name.endsWith('_c'), hit = name.endsWith('_i');
+    recipe(name, cast ? LIGHT_C : hit ? LIGHT_I : { d: long, lv: loud[name] || -15.5, n: name === 'note' ? 1 : 2, st: 1 }, S => { if (hit) blow(S, .7, false); playLayers(S, list); });
+    if (cast) recipe(name.replace('_c', '_C'), HEAVY_C, S => { surge(S, .7); playLayers(S, list); });
+    if (hit) recipe(name.replace('_i', '_I'), HEAVY_I, S => { blow(S, .95, true); playLayers(S, list); });
+  }
+  for (const k in SFX) SFX[k].weight = Math.pow(10, SFX[k].lv / 20);
 }
-for (const k in SFX) SFX[k].weight = Math.pow(10, SFX[k].lv / 20);
+addLayers(LAYERS);

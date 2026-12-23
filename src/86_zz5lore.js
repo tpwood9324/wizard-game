@@ -186,14 +186,59 @@ function makeTome(style = 0) {
 const bookOf = code => parseSkin(code).staff % BOOKS.length;
 const lookOf = e => bookOf(e.skinCode || (e.id > 0 && MS && row(e.id) ? row(e.id)[4] : save.skin));
 
-// ---- riding it. The feet never move: the book does the leaning, and the writing drifts round whoever is on it
-const HOVER = .46, UNDERFOOT = 1.32, LOOSE = 9;
+// ---- riding it, always sitting cross-legged. The book floats at SEAT, which puts a seated head where a standing one would be,
+// so spells aimed at the chest or the head still land. HIP is how high the hips are in the model, LAP how far they sit above the book
+const SEAT = .62, LOW = .14, LAP = .24, HIP = .82, UNDERFOOT = 1.32, LOOSE = 9;
+// a robe is made for standing. This gathers it over the knees and spreads the hem on the page
+function seatRobe(body) {
+  for (const o of body.children) {
+    if (!o.isMesh) continue;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = clamp((1.02 - y) / .92, 0, 1);
+      if (!t) continue;
+      const nx = x * (1 + .45 * t), nz = z > 0 ? z * (1 - .4 * t) + .09 * t : z * (1 + .1 * t), knee = Math.exp(-(Math.pow(Math.abs(nx) - .36, 2) + Math.pow(nz - .28, 2)) / .025);
+      p.setXYZ(i, nx, 1.02 - .235 * Math.pow(t, 1.3) + .1 * knee * t, nz);
+    }
+    p.needsUpdate = true;
+    o.geometry.computeVertexNormals();
+    o.geometry.computeBoundingSphere();
+  }
+}
+// a cloak runs down his back, then lies along the page and off the end of it
+function seatCloak(chest) {
+  for (const o of chest.children) {
+    if (!o.isMesh || !o.material.userData.cape) continue;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) { const over = Math.max(0, -.03 - p.getY(i)); p.setY(i, Math.max(-.03, p.getY(i)) - over * .06); p.setZ(i, p.getZ(i) - over * .8); }
+    p.needsUpdate = true;
+    o.geometry.computeVertexNormals();
+  }
+}
+// robed legs have no knees, so they are swapped for a crossed pair: thigh out, shin back in, boot under the other knee
+function crossLegs(m) {
+  const mat = m.legs[0].children.find(o => o.isMesh).material;
+  for (const L of m.legs) L.visible = false;
+  for (const s of [-1, 1]) {
+    const y = s > 0 ? .02 : -.03, g = mergeGeometries([
+      curveTube([[s * .1, HIP, 0], [s * .27, HIP + .02, .17], [s * .39, HIP - .01, .33], [s * .27, HIP - .03 + y, .47], [-s * .05, HIP - .04 + y, .5]], .09, .06, 24, 10),
+      new THREE.SphereGeometry(.085, 14, 10).scale(1.75, .75, .9).translate(-s * .15, HIP - .05 + y, .5)
+    ].map(q => { const n = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; }));
+    const o = new THREE.Mesh(g, mat);
+    o.castShadow = o.receiveShadow = true;
+    m.body.add(o);
+  }
+}
+const _k1 = v3(), _kq = new THREE.Quaternion();
 function rideBook(m, style) {
   dropWards(m);
   m.staff.visible = false;
   m.A.bare = true;
   m.A.wards = makeWards(m.arms, EL.lore.c, []);
-  const book = makeTome(style), crowd = runeCrowd(LOOSE), { body, legs } = m, D = { rx: 0, rz: 0, y: HOVER, fl: 0, gx: 0 };
+  seatCloak(m.arms[0].A.parent);
+  if (!m.kit.fit) { seatRobe(m.body); crossLegs(m); }
+  const book = makeTome(style), crowd = runeCrowd(LOOSE), { body, legs } = m, D = { rx: 0, rz: 0, y: SEAT };
+  D.fl = 0;
   book.scale.setScalar(UNDERFOOT);
   m.root.add(book, crowd);
   m.book = book;
@@ -202,21 +247,28 @@ function rideBook(m, style) {
   m.ghost = function (on) { ghost.call(this, on); for (const w of this.A.wards || []) w.visible = !on; };
   m.update = function (dt, v, yaw, pitch, g, st) {
     update.call(this, dt, v, yaw, pitch, g, st);
-    const A = this.A, c = Math.cos(yaw), s = Math.sin(yaw), lx = v.x * c - v.z * s, lz = v.x * s + v.z * c, V = Math.hypot(lx, lz), dk = st.duck || 0, emo = st.emo ? st.emo.v : 0, pose = emo > 0 && !!(st.emo && st.emo.pose), free = 1 - emo;
+    const A = this.A, c = Math.cos(yaw), s = Math.sin(yaw), lx = v.x * c - v.z * s, lz = v.x * s + v.z * c, V = Math.hypot(lx, lz), dk = st.duck || 0, pose = !!(st.emo && st.emo.pose);
     const bob = st.freeze ? 0 : Math.sin(T * 1.9 + m.root.id) * .045;
-    D.y = damp(D.y, HOVER - dk * .2 + A.air * .05, 9, dt);
-    D.rx = damp(D.rx, clamp(lz * .034, -.24, .34) - A.air * clamp(v.y * .02, -.3, .3), 7, dt);
-    D.rz = damp(D.rz, clamp(-lx * .04, -.34, .34), 7, dt);
-    book.position.set(0, D.y + bob - .17 + (pose ? body.position.y : 0), 0);
+    D.y = damp(D.y, lerp(SEAT, LOW, dk) + A.air * .05, 12, dt);
+    D.rx = damp(D.rx, clamp(lz * .028, -.18, .24) - A.air * clamp(v.y * .02, -.3, .3), 7, dt);
+    D.rz = damp(D.rz, clamp(-lx * .034, -.24, .24), 7, dt);
+    // small hops and bows still show. A scene can lift him, and the book comes too
+    const hop = clamp(body.position.y + .5 * dk, -.03, .3), lift = pose ? body.position.y : 0;
+    book.position.set(0, D.y + bob + lift, 0);
     book.rotation.set(D.rx, pose ? body.rotation.y : 0, D.rz);
-    body.position.y += D.y + bob - .02 - dk * .16;
-    // ankles stay on the page: standing easy, or sitting cross-legged when low
+    body.position.y = D.y + bob + LAP - HIP + (pose ? lift : hop);
+    if (!st.emo) {   // he leans with the book, from the hips, so that he never slides off it
+      body.rotation.x = D.rx * .8;
+      body.rotation.z = D.rz * .8;
+      body.position.x = Math.sin(body.rotation.z) * HIP;
+      body.position.z = -Math.sin(body.rotation.x) * HIP;
+    } else if (!pose) body.position.x = body.position.z = 0;
     legs.forEach((L, i) => {
       const o = i ? 1 : -1, K = L.userData.K;
-      if (pose) return;
-      L.rotation.x = lerp(L.rotation.x, lerp(i ? .13 : -.15, -1.3, dk), free);
-      L.rotation.z = lerp(L.rotation.z, lerp(o * .07, o * .5, dk), free);
-      if (K) { K.rotation.x = lerp(K.rotation.x, lerp(.12, .7, dk), free); K.rotation.z = -o * 1.7 * dk * free; }
+      if (!K) return;
+      L.quaternion.setFromUnitVectors(DOWN, _k1.set(o * .74, .05, .66).normalize());                 // thigh out to the side
+      _kq.setFromUnitVectors(DOWN, _k1.set(-o * .95, i ? -.02 : -.2, .3).normalize());               // shin back across, one over the other
+      K.quaternion.copy(L.quaternion).invert().multiply(_kq);
     });
     D.fl += dt * (5 + V * 2.4);
     book.userData.ruffle(.12 + .1 * Math.sin(D.fl) * (.4 + Math.min(1, V / 7)) + Math.min(.5, V * .045) + A.cast * .5);
@@ -225,11 +277,11 @@ function rideBook(m, style) {
     book.visible = !ball;
     crowd.visible = !ball && !this.ghosted && !st.hidden;
     if (crowd.visible) {
-      S.forEach((q, i) => { const a = q.a + T * q.w * (1 + A.cast * .4), r = q.r + .12 * Math.sin(T * .9 + i * 2) + A.cast * .35, y = D.y + q.h + .16 * Math.sin(T * 1.1 + i * 1.7); crowd.put(i, Math.cos(a) * r - D.rz * 1.2 * q.h, y, Math.sin(a) * r - D.rx * 1.6 * q.h, .1 + .035 * Math.sin(i * 4) + A.cast * .05, Math.sin(T * .8 + i) * .5, q.c, .62 + .3 * Math.sin(T * 2.3 + i * 1.3), A.cast); });
+      S.forEach((q, i) => { const a = q.a + T * q.w * (1 + A.cast * .4), r = q.r + .12 * Math.sin(T * .9 + i * 2) + A.cast * .35, y = D.y - .1 + q.h * .9 + .16 * Math.sin(T * 1.1 + i * 1.7); crowd.put(i, Math.cos(a) * r - D.rz * 1.2 * q.h, y, Math.sin(a) * r - D.rx * 1.6 * q.h, .1 + .035 * Math.sin(i * 4) + A.cast * .05, Math.sin(T * .8 + i) * .5, q.c, .62 + .3 * Math.sin(T * 2.3 + i * 1.3), A.cast); });
       crowd.done();
     }
     // ink that does not quite keep up
-    if (this.root.visible && V > 2.5 && !DRY.on && Math.random() < dt * V * 2.2) { const p = this.root.position; P(p.x + rnd(-.5, .5), p.y + D.y - .1, p.z + rnd(-.4, .4), 0, rnd(-.2, .3), 0, rnd(.4, .8), .07, .015, 14, Math.random() < .5 ? EL.lore.l : EL.lore.l2, .9, { hdr: 2.2 }); }
+    if (this.root.visible && V > 2.5 && !DRY.on && Math.random() < dt * V * 2.2) { const p = this.root.position; P(p.x + rnd(-.5, .5), p.y + D.y, p.z + rnd(-.4, .4), 0, rnd(-.2, .3), 0, rnd(.4, .8), .07, .015, 14, Math.random() < .5 ? EL.lore.l : EL.lore.l2, .9, { hdr: 2.2 }); }
   };
 }
 HELD.lore = m => rideBook(m, m.kit.staff % BOOKS.length);

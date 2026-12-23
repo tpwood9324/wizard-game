@@ -1,7 +1,7 @@
 // ============================================================ FIRST PERSON: my own arms and staff, built from the same skin, held in front of the camera
 // The arms are drawn very small and very close, which looks identical on screen but keeps them out of nearby walls.
 const FPV = { m: null, key: '', on: false, k: .3, sx: 0, sy: 0, yaw: 0, pitch: 0, eq: 0 };
-const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'play';
+const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'play' && !has(u, 'bird');   // a hawk is watched from outside
 const DOWN = v3(0, -1, 0), UPV = v3(0, 1, 0);
 
 function fpBuild() {
@@ -54,6 +54,8 @@ function stepView(dt, on) {
   let sxr = -.38 * wide; if (sw) { const s = THREE.MathUtils.smoothstep(q, .02, .36), v = Math.min(1, q / .06) * (1 - THREE.MathUtils.smoothstep(q, .55, 1)), n = A.combo || 0, z = n ? 1 - s * 2 : s * 2 - 1; hx = lerp(hx, (n === 2 ? -.1 : -.12 + z * .34) * wide, v); hy = lerp(hy, n === 2 ? lerp(-.02, -.42, s) : -.26 - z * (n ? -.06 : .06), v); hz = lerp(hz, n === 2 ? lerp(.55, .74, s) : .72, v); sxr = lerp(sxr, -.2 * wide, v); _d.normalize().lerp(n === 2 ? _pole.set(.05, lerp(1, -.12, s), lerp(-.1, 1, s)) : _pole.set(z * 1.1, .3, .75), v); }
   if (pa) { const v = Math.min(1, q * 9) * Math.min(1, k * 5); hx = lerp(hx, -.3 * wide, v); hy = lerp(hy, -.32, v); hz = lerp(hz, .62, v); _d.normalize().lerp(_pole.set(1, .52, .12), v); }
   if (m.A.bare) hy -= .2;   // an empty hand rests as low as the other one
+  if (me.school === 'hunt') bowView(m, A, wide, bx, by, q, pu);
+  else {
   fpReach(m.arms[0], -1, sxr, -.6, .12, hx, hy, hz); _d.normalize();
   _qa.copy(m.arms[0].A.quaternion).multiply(m.arms[0].E.quaternion); _qb.setFromUnitVectors(UPV, _d); m.staff.quaternion.copy(_qa).invert().multiply(_qb); m.staff.position.set(0, -.02, .03).addScaledVector(_d.applyQuaternion(_qc.copy(_qa).invert()), sword ? .02 : -.42);
   // free hand: low at rest, lifted for anything bigger than the main spell
@@ -61,6 +63,7 @@ function stepView(dt, on) {
   if (pu) { const v = punchK(q), f = Math.max(0, v); fpReach(m.arms[1], 1, lerp(.38, .3, f) * wide, -.5, .1 + f * .34, (.34 - f * .25) * wide, -.42 + f * .2, .52 + v * .5); } else fpReach(m.arms[1], 1, .38 * wide, -.66, .1, (.40 - up * .12) * wide + bx, -.52 + up * .26 + by + rise * .12, .6 + up * .16);
 
   if (!pu && !sw && !pa) stepSign(m, wide, dt); else FPV.sign = null;
+  }
   m.glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k * 5; if (m.moveStaff && m.staff.visible) m.moveStaff(k);
   m.U.uTA.value = src.U.uTA.value; m.U.uTint.value.copy(src.U.uTint.value); m.U.uHit.value = src.U.uHit.value * .4;
   // hold the same size on screen whatever the field of view

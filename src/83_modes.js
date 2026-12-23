@@ -23,7 +23,7 @@ function roundSecs() {
 const FLAGS = [0, 1].map(t => ({ team: t, st: 0, by: 0, p: v3(), t: 0, g: null }));
 const tags = new Map();   // id -> { id, team, p, u, g }
 // whoever holds a flag goes on foot: no dash, no movement spells, and speed boosts do nothing until it is delivered or dropped
-const MOVERS = new Set(['blink', 'dash', 'leap', 'lift', 'pad', 'light', 'haste', 'rocket', 'rewind', 'grapple', 'mist']), flagLocked = (e, sp) => MOVERS.has(sp.kind) && !!carrying(e);
+const MOVERS = new Set(['blink', 'dash', 'leap', 'lift', 'pad', 'light', 'haste', 'rocket', 'rewind', 'grapple', 'mist', 'vault', 'birdform']), flagLocked = (e, sp) => MOVERS.has(sp.kind) && !!carrying(e);
 const carrying = e => isMode('ctf') ? FLAGS.find(f => f.st === 1 && f.by === e.id) : null;
 let tagN = 1;
 
