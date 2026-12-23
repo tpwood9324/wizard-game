@@ -105,18 +105,20 @@ function stepCamera(dt) {
       const k = CAM.jump ? 1 : 1 - Math.exp(-34 * dt); camP.lerp(e, k); camP.x = lerp(camP.x, e.x, .5); camP.z = lerp(camP.z, e.z, .5); camera.position.copy(camP); camera.lookAt(_b.copy(camP).add(d)); if (u.model) u.model.root.visible = CAM.d > .9; if (u === me) fov += clamp(me.vel.length() - 7, 0, 14) * .7; if (por) fov += 12;
     } else if (CAM.killer && !CAM.killer.dead) { const k = CAM.killer; camera.position.lerp(_a.set(camera.position.x, Math.max(camera.position.y, 3.500), camera.position.z), 1 - Math.exp(-dt)); camL.lerp(_b.set(k.pos.x, k.pos.y + 1.3, k.pos.z), 1 - Math.exp(-4 * dt)); camera.lookAt(camL); camP.copy(camera.position); }
     if (drop > 0 && u === me) { const d = camDir(), h = drop; camera.position.addScaledVector(d, -13 * h); camera.position.y += 10 * h; camera.lookAt(_b.set(lerp(camP.x + d.x * 20, me.pos.x, h), lerp(camP.y + d.y * 20, me.pos.y + 1.2, h), lerp(camP.z + d.z * 20, me.pos.z, h))); CAM.jump = 1; } else CAM.jump = 0;
+  } else if (stageOn()) { ox = stageCamera(); fov = STAGE_FOV;
   } else { const p = PV.pos, wd = screenNow === 'ward', pk = screenNow === 'pick', por = asp < .8, vw = pk ? clearView(4.900 * (por ? 1.25 : 1)) : null, a = wd ? .35 : (pk ? vw.a : .62) + Math.sin(T * .13) * (pk ? .06 : .16), D = (wd ? 3.700 : pk ? 4.900 * vw.far : 4.300) * (por ? 1.25 : 1); const tgt = _b.set(p.x, p.y + (pk ? .42 : por ? wd ? .5 : .7 : 1.18), p.z); const to = _c.set(p.x + Math.sin(a) * D, p.y + (wd ? 1.35 : 1.15) + Math.sin(T * .2) * .1, p.z + Math.cos(a) * D); const k = CAM.menu ? 1 - Math.exp(-3 * dt) : 1; CAM.menu = true; camP.lerp(to, k); camera.position.copy(camP); camL.lerp(tgt, k); camera.lookAt(camL); fov = 48; if (!por) ox = screenNow === 'home' ? -.17 : pk ? -.12 : screenNow === 'ward' || screenNow === 'lobby' ? .16 : 0; }
   if (screenNow === 'play') CAM.menu = false;
   FX.kick = damp(FX.kick, 0, 9, dt); FX.shake = Math.max(0, FX.shake - dt * 1.9); if (FX.shake > .001) { const q = FX.shake * FX.shake * (fp ? .01 : .05); camera.rotateX((Math.sin(T * 61) + Math.sin(T * 37)) * q); camera.rotateY((Math.sin(T * 53 + 2) + Math.sin(T * 41)) * q); camera.rotateZ(Math.sin(T * 47) * q * 1.4); } camera.rotateX(FX.kick * (fp ? .004 : .012));
   laughView();
   if (Math.abs(camera.fov - fov) > .01 || camera.aspect !== asp || CAM.ox !== ox) { camera.fov = damp(camera.fov, fov + (fp ? 0 : FX.kick * 1.5), 12, dt); camera.aspect = asp; CAM.ox = damp(CAM.ox || 0, ox, 4, dt); if (Math.abs(CAM.ox - ox) < .001) CAM.ox = ox; if (CAM.ox) camera.setViewOffset(innerWidth, innerHeight, CAM.ox * innerWidth, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
-  camera.updateMatrixWorld(); stepView(dt, fp); if (INTRO.on) placeCards();
+  camera.updateMatrixWorld(); stepView(dt, fp); if (INTRO.on) placeCards(); if (LSTAGE.on) placeTags();
 }
 // the wizard shown on menu screens
 const PV = { m: null, pos: v3(), t: 0, key: '' };
-function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); if (!on) { clearStage(); return; } if (W.pv) PV.pos.copy(W.pv); else PV.pos.set(0, 1.2, W.map === 'spire' ? 2.700 : 4.300); { const g = groundAt(PV.pos.x, PV.pos.z, PV.pos.y + 2); if (g > -5) PV.pos.y = g; } if (PV.map !== W.map) { PV.map = W.map; CAM.menu = false; }   // another arena: the camera starts there, it does not fly across
+function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); if (!on) { clearStage(); return; } if (stageOn()) { if (PV.m) PV.m.root.visible = false; PV.m = null; PV.key = ''; return; }   // the lobby has a stage of its own
+  if (W.pv) PV.pos.copy(W.pv); else PV.pos.set(0, 1.2, W.map === 'spire' ? 2.700 : 4.300); { const g = groundAt(PV.pos.x, PV.pos.z, PV.pos.y + 2); if (g > -5) PV.pos.y = g; } if (PV.map !== W.map) { PV.map = W.map; CAM.menu = false; }   // another arena: the camera starts there, it does not fly across
   const k = onStage(), key = stageKey(k); if (PV.key !== key) { if (PV.m) PV.m.root.visible = false; PV.m = stageWizard(k); scene.add(PV.m.root); PV.key = key; } PV.m.root.position.copy(PV.pos); PV.m.root.visible = true; if (cast) PV.m.cast('off'); }
-function previewFx() { if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
+function previewFx() { if (stageOn() && me) stageFlourish(me); if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
 
 // ============================================================ RENDERER AND FINAL GRADE
 let composer, bloom, grade, dyn = 1;
@@ -175,6 +177,7 @@ function tick(dt) {
   stepPick(dt); const act = stepCut(dt);
   if (PV.m) PV.m.update(dt, _a.set(0, 0, 0), screenNow === 'ward' ? .35 + Math.sin(T * .5) * .9 : FACE, 0, true, act || {});
   stepMenuHands(dt);
+  stepStage(dt);
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); step(dt); }

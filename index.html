@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-EIu4lbp15euUrsgdVITvU6CVuLxN6XW5oKYRuX6dA9w=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-lJftFMzEkDUBOE20akp0E79Dk45avGto1oIrLSwCWmI=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -208,6 +208,8 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #replay{position:fixed;inset:0;z-index:12;cursor:pointer}#replay.hide{display:none}#replay .bar{position:absolute;left:0;right:0;top:0;height:9vh;background:#0d0508}#replay .bar.b{top:auto;bottom:0}
 #rpCard{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) scale(1.35);transition:all .6s cubic-bezier(.3,.9,.3,1);background:rgba(30,10,16,.86);border:1px solid var(--line);border-radius:12px;padding:12px 24px 12px 16px;white-space:nowrap}#rpCard small{display:block;font:700 26px/1.1 "Grenze Gotisch",serif;color:#ffe27a;margin-bottom:6px}#rpCard>div{display:flex;gap:12px;align-items:center}#rpCard b{display:block;font-size:26px;line-height:1.1}#rpWhat{font-size:17px}#rpIc svg{width:52px;height:52px;border-radius:8px;display:block}
 #replay.run #rpCard{left:calc(28px + var(--sal));top:calc(9vh + 18px);transform:none}#rpSkip{position:absolute;right:calc(28px + var(--sar));bottom:calc(9vh + 14px);font-weight:700;text-shadow:0 1px 6px #1a060c}
+#lobTags{position:fixed;inset:0;z-index:9;overflow:hidden;pointer-events:none}#lobTags>div{position:absolute;left:0;top:0;text-align:center;line-height:1.1;white-space:nowrap;padding:3px 7px 4px;border-radius:6px;background:rgba(24,9,15,.72);border:1px solid transparent}#lobTags .me{border-color:#ffe27a}#lobTags b{display:block;font-size:15px}#lobTags small{display:block;font-size:12.5px;color:var(--dim)}#lobTags em{display:block;font-style:normal;font-size:12px;color:var(--dim)}#lobTags em.ok{color:#8fe08a}@media(max-width:1500px){#lobTags b{font-size:13px}#lobTags small{font-size:11px}#lobTags>div{padding:2px 4px 3px}}@media(max-width:1119px){#lobTags>div{padding:1px 3px}#lobTags b{font-size:11.5px}#lobTags small,#lobTags em{font-size:10px}}
+@media(min-width:1120px){#lobby .side{width:410px}#lobby .side>.row:last-child button{flex:1}#lStart{flex:1 0 100%!important}}
 #maps{z-index:31;background:rgba(30,12,18,.94);display:grid;place-items:center}#maps.hide{display:none}#maps .panel{width:min(1320px,100%);height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;overflow:hidden}
 .mhead{justify-content:space-between;flex-wrap:nowrap}#mpFilters{display:flex;flex-wrap:wrap;gap:10px 28px}#mpFilters>div>span{display:block;font-size:15px;color:var(--dim);margin-bottom:4px}#mpFilters small{color:var(--dim);font-weight:500}
 #mpGrid{overflow-y:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start;padding:3px;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(247,234,214,.3) transparent}#mpGrid h3{grid-column:1/-1;font-size:24px}#mpGrid h3:not(:first-child){margin-top:10px}
@@ -304,6 +306,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div class="row"><button id="wRand">Surprise me</button><button class="go" id="wDone" style="flex:1">Wear it</button></div>
 </div></div>
 
+<div id="lobTags" class="hide"></div>
 <div id="lobby" class="scr hide" style="pointer-events:none"><div id="lobLeft" class="panel"><h3>Match settings</h3></div><div class="side" style="pointer-events:auto">
   <div class="row" style="justify-content:space-between"><h2 id="lobT">Match lobby</h2><div id="codeWrap" class="row"><span class="codebox" id="codeShow"></span><button id="bCopy">Copy</button></div></div>
   <div class="panel" style="flex:1;display:grid;gap:14px;align-content:start">
@@ -444,7 +447,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 46';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 47';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -2374,7 +2377,7 @@ Object.assign(MAPS, {
   glacier: { name: 'Glacier Rift', made: 'ctf', big: true, ext: 60, song: ['spire', 2, 1.08], sky: { top: '#123a6a', mid: '#5aa0c8', low: '#d8f0f4', sun: '#fff4e4', sunI: 4.4, dir: [.55, .55, -.4], amb: .95, fog: '#a8cddc', cloud: '#f4fcff', cloudD: '#6a9cbc', stars: 0 }, stone: '#c4d2de', block: '#a8bccc', rock: '#8ca6bc', marble: '#eaf4fa', snow: 1, moss: '#56602c', glow: '#6fe0ff', gem: '#7ad8ff', exp: .95, weather: 'snow', island: false },
   astral: { name: 'Astral Causeway', made: 'ctf', big: true, ext: 60, song: ['gardens', -5, 1.06], sky: { top: '#0a0620', mid: '#3a1c6a', low: '#c05aa0', sun: '#ffe0ff', sunI: 4, dir: [-.5, .66, .38], amb: 1.15, fog: '#4a2c74', cloud: '#c078d8', cloudD: '#241048', stars: 1 }, stone: '#a89cc8', block: '#8c80b4', rock: '#5c5084', marble: '#e4dcf8', metal: '#d8b0e8', snow: 0, moss: '#5a4a8c', glow: '#5af0ff', gem: '#b05aff', exp: 1.2, weather: 'motes', island: false, bare: true },
   skyrail: { name: 'Skyrail Junction', made: 'kc', big: true, ext: 54, song: ['keeps', -4, 1.12], sky: { top: '#33507c', mid: '#a4a0b8', low: '#ffcf98', sun: '#ffdcaa', sunI: 5, dir: [-.6, .5, .3], amb: .95, fog: '#c4ac9c', cloud: '#ffe4c8', cloudD: '#8a7c94', stars: 0 }, stone: '#b8aea4', block: '#a8705a', rock: '#746460', marble: '#e4dccc', metal: '#8c9098', plank: '#a8acac', snow: 0, moss: '#7c8450', glow: '#ffb84a', exp: .9, weather: 'motes', island: false },
-  titanforge: { name: 'Titan Forge', made: 'kc', big: true, ext: 50, song: ['foundry', 3, 1], sky: { top: '#141420', mid: '#4a2c34', low: '#d0683a', sun: '#ffe0c4', sunI: 5, dir: [.4, .74, .42], amb: 1.15, env: .7, fog: '#5c3c38', cloud: '#c8684c', cloudD: '#2c1c24', stars: 0 }, sea: 'lava', stone: '#b4aaa8', block: '#9c8c88', rock: '#7c6a68', marble: '#cfc0b4', metal: '#c8b8a8', snow: 0, moss: '#5a4a3c', glow: '#ff8a2a', exp: 1.28, weather: 'ember', island: false, bare: true },
+  titanforge: { name: 'Titan Forge', stage: -.6, made: 'kc', big: true, ext: 50, song: ['foundry', 3, 1], sky: { top: '#141420', mid: '#4a2c34', low: '#d0683a', sun: '#ffe0c4', sunI: 5, dir: [.4, .74, .42], amb: 1.15, env: .7, fog: '#5c3c38', cloud: '#c8684c', cloudD: '#2c1c24', stars: 0 }, sea: 'lava', stone: '#b4aaa8', block: '#9c8c88', rock: '#7c6a68', marble: '#cfc0b4', metal: '#c8b8a8', snow: 0, moss: '#5a4a3c', glow: '#ff8a2a', exp: 1.28, weather: 'ember', island: false, bare: true },
   mill: { name: 'Ironwood Mill', made: 'kc', big: true, ext: 52, song: ['wilds', 3, 1.12], sky: { top: '#2c6a9c', mid: '#98ccd0', low: '#f8e8b4', sun: '#fff0b8', sunI: 4.8, dir: [.48, .62, .48], amb: .95, fog: '#bcd0ac', cloud: '#ffffff', cloudD: '#8cb0a8', stars: 0 }, stone: '#b4ac90', block: '#9c8c70', rock: '#78725c', marble: '#d8ccac', plank: '#c4c4b4', snow: 0, moss: '#5a9434', glow: '#ffc85a', exp: .88, weather: 'motes', island: false }
 });
 
@@ -9527,6 +9530,130 @@ CUTS.thread = { D: 4.9, hit: 3.1,
     often(dt, 16, () => swirl(Math.random() < .5 ? EL.thread.l : EL.thread.l2, 1.3, 14, .045));
     holdLight(CUT, spot(1.2, .5, 1.3), EL.thread.c, 13, 7);
   } };
+// ============================================================ LOBBY STAGE: everybody in the match on a crescent of floating platforms beside the arena
+// The wizards are the match's own models, so what you see here is what you will fight.
+const LSTAGE = { root: null, g: null, key: '', spots: [], c: v3(), a: 0, D: 12, ox: 0, pan: 0, t: 0, was: new Map(), sun: false, on: false };
+const STAGE_FOV = 40;
+const stageOn = () => screenNow === 'lobby' && !!MS;
+
+// where each platform stands. x: along the row, z: toward the camera, y: up. Sol on the left, Umbra on the right, places counted outward from the middle
+function stageLayout(size, rows) {
+  const L = [];
+  for (const team of [0, 1]) for (let i = 0; i < size; i++) {
+    const m = team ? 1 : -1;
+    let x, z, y;
+    if (rows === 1) {
+      x = .85 + i * 1.5;
+      z = 6.4 - Math.sqrt(6.4 * 6.4 - x * x);
+      y = -z * .16;
+    } else {
+      const back = i % 2;
+      x = (back ? 1.75 : .9) + Math.floor(i / 2) * 1.75;
+      z = x * x * .09 - back * 1.7;
+      y = back * 1.6;
+    }
+    L.push({ team, i, x: x * m, y, z });
+  }
+  return L;
+}
+// the part of the window the menus leave free
+function stageGap() {
+  const side = document.querySelector('#lobby .side').getBoundingClientRect(), left = $('lobLeft').getBoundingClientRect(), W0 = innerWidth, H0 = innerHeight;
+  if (side.width > W0 * .8) return { x: 0, y: 0, w: W0, h: Math.max(80, side.top) };
+  const x = left.width ? left.right : 0;
+  return { x, y: 0, w: Math.max(80, side.left - x), h: H0 };
+}
+// how far back the camera has to be for a layout to fit in the gap
+function stageFit(L, gap) {
+  const e = 2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight;   // world units a pixel covers, one unit away
+  const wide = Math.max(...L.map(s => Math.abs(s.x))) * 2 + 1.7, high = Math.max(...L.map(s => s.y)) - Math.min(...L.map(s => s.y)) + 3.9;
+  return Math.max(wide / (gap.w * e), high / (gap.h * e), 5.5) + Math.max(...L.map(s => s.z)) * .8;
+}
+function buildStage(L) {
+  if (LSTAGE.g) { if (LSTAGE.g.parent) LSTAGE.g.parent.remove(LSTAGE.g); LSTAGE.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isMesh && o.userData.own) o.material.dispose(); }); }
+  const M = MAPS[W.map], g = LSTAGE.g = new THREE.Group(), out = (M.ext || 40) * 1.12, a = LSTAGE.a = Math.atan2(W.sunDir.x, W.sunDir.z) + (M.stage || .55);   // sunlit from the front. An arena can turn it with 'stage' if scenery is in the way
+  LSTAGE.c.set(Math.sin(a) * out, M.big ? 17 : 14, Math.cos(a) * out);
+  const fx = Math.sin(a), fz = Math.cos(a);
+  LSTAGE.spots = L.map((s, n) => {
+    const p = v3(LSTAGE.c.x + fz * s.x + fx * s.z, LSTAGE.c.y + s.y, LSTAGE.c.z - fx * s.x + fz * s.z), o = new THREE.Group();
+    const part = (mat, geo, y) => { const q = new THREE.Mesh(geo, partMat(mat)); q.position.y = y; q.castShadow = q.receiveShadow = true; o.add(q); };
+    part('marble', new THREE.CylinderGeometry(.68, .72, .12, 48), -.06);
+    part('block', new THREE.CylinderGeometry(.66, .6, .26, 48), -.25);
+    part('rock', new THREE.ConeGeometry(.56, .9, 9, 3).rotateX(Math.PI), -.82);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.7, .035, 8, 64).rotateX(Math.PI / 2), glowMat('#ffffff', 1.8)); ring.position.y = -.12; ring.userData.own = true; o.add(ring);
+    o.position.copy(p); o.rotation.y = n * 1.7; g.add(o);
+    // turned part of the way in, so the two teams face each other as well as you
+    return { team: s.team, i: s.i, p, o, ring, yaw: a - Math.atan2(s.x, 11), off: n * 1.3 };
+  });
+  W.root.add(g); LSTAGE.root = W.root;
+}
+// picks the layout that shows the wizards largest and keeps their names (about 96 pixels) from overlapping, and builds it again when the arena, the team size or the window calls for another
+function fitStage() {
+  const gap = stageGap(), size = clamp(MS.cfg.size, 1, 4), one = stageLayout(size, 1), two = stageLayout(size, 2), d1 = stageFit(one, gap), d2 = stageFit(two, gap), apart = 1.5 / d1 / (2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight), rows = size > 2 && (d2 * 1.4 < d1 || apart < 96) ? 2 : 1, key = size + ' ' + rows;
+  if (LSTAGE.root !== W.root || LSTAGE.key !== key) { LSTAGE.key = key; buildStage(rows === 1 ? one : two); }
+  LSTAGE.D = rows === 1 ? d1 : d2;
+  LSTAGE.high = rows === 1 ? .75 : 1.45;
+  LSTAGE.ox = .5 - (gap.x + gap.w / 2) / innerWidth;
+  LSTAGE.pan = (innerHeight / 2 - (gap.y + gap.h / 2)) * 2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight * LSTAGE.D;
+}
+// the shadow map only covers the arena, so while the stage is up it is slid over far enough to take that in too
+function stageSun(on) {
+  LSTAGE.sun = on; const k = on ? .3 : 0;
+  sun.target.position.set(LSTAGE.c.x * k, 0, LSTAGE.c.z * k);
+  sun.position.copy(W.sunDir).multiplyScalar(MAPS[W.map].big ? 112 : 85).add(sun.target.position);
+}
+// the wizard on a platform: you first, then the other players, then the computer's
+function stageRow(s) {
+  const L = MS.ps.filter(r => r[2] === s.team).sort((a, b) => (b[10] === NET.id) - (a[10] === NET.id) || a[5] - b[5] || a[0] - b[0]);
+  return L[s.i] || null;
+}
+const STAGE_EMOTES = [1, 2, 3, 6, 7];
+function stepStage(dt) {
+  const on = stageOn();
+  if (on !== LSTAGE.on) { LSTAGE.on = on; show('lobTags', on); LSTAGE.t = 0; LSTAGE.was.clear(); if (!on) { if (LSTAGE.g) LSTAGE.g.visible = false; stageSun(false); } }
+  if (!on) return;
+  if (T > LSTAGE.t || LSTAGE.root !== W.root) { LSTAGE.t = T + .4; fitStage(); stageSun(true); }
+  LSTAGE.g.visible = true;
+  const free = isMode('ffa') || mixed(), here = new Set(); let tags = '';
+  for (const s of LSTAGE.spots) {
+    const r = stageRow(s), e = r && ents.get(r[0]), y = s.p.y + Math.sin(T * .9 + s.off) * .035;
+    s.o.position.y = y; s.ring.material.emissive.set(mixed() ? '#ffe2b0' : r ? TEAMS[sideOf(r)].col : free ? '#8a7a70' : TEAMS[s.team].col); s.ring.material.emissiveIntensity = e ? 1.8 : .5;
+    s.id = e ? e.id : 0; if (!e || !e.model) continue; here.add(e.id);
+    const m = e.model, look = r[3] + r[4], was = LSTAGE.was.get(e.id);
+    m.root.position.set(s.p.x, y, s.p.z); m.root.visible = true; m.shield.visible = false;
+    // somebody new, or a new class or skin: a flourish in their own colours
+    if (was !== look) { LSTAGE.was.set(e.id, look); if (was) stageFlourish(e); }
+    if (!e.lob) e.lob = { n: 0, t: 0, at: T + rnd(2, 14) };
+    const q = e.lob; if (!q.n && T > q.at) { q.n = pick(STAGE_EMOTES); q.t = 0; }
+    let emo = null; if (q.n) { const d = EMOTES[q.n].d; q.t += dt; if (q.t > d) { q.n = 0; q.at = T + rnd(8, 22); } else emo = { n: q.n, t: q.t, v: Math.min(1, q.t * 5, (d - q.t) * 5) }; }
+    m.update(dt, _a.set(0, 0, 0), s.yaw, 0, true, { emo });
+    if (r[3] === 'tickle') { if (!e.hands) e.hands = newPair(); e.hands.L.forEach(h => { h.g.visible = true; }); placePair(e.hands, m.root.position, s.yaw, 0, dt); e.hands.L.forEach(h => { h.g.position.lerp(_a.set(s.p.x, y + 1.2, s.p.z), .3); h.g.scale.multiplyScalar(.6); }); }   // smaller and closer in than in a fight, so they do not cover the neighbours
+    else if (!m.A.bare) { m.tip(_p); const c = m.glowC; P(_p.x, _p.y, _p.z, 0, 0, 0, .05, .3 + m.A.cast * .4, .26, 0, [c.r, c.g, c.b], .3, { hdr: 1.3 }); }
+    const mine = r[10] === NET.id, solo = NET.mode === 'solo', ready = mine ? readyFlag : r[12], host = r[10] === (isHost() ? NET.id : (hostPeer() || {}).id);
+    tags += `<div data-id="${e.id}" class="${mine ? 'me' : ''}"><b>${esc(r[1])}</b><small>${SCHOOLS[r[3]].name}</small>${solo || r[5] ? '' : host ? '<em>Host</em>' : ready ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`;
+  }
+  for (const id of LSTAGE.was.keys()) if (!here.has(id)) LSTAGE.was.delete(id);
+  fill('lobTags', tags);
+}
+function stageFlourish(e) {
+  const p = e.model.root.position, c = EL[e.school];
+  e.model.cast('ult'); if (e.lob) { e.lob.n = 0; e.lob.at = T + rnd(8, 22); }
+  runeCircle(v3(p.x, p.y + .02, p.z), c.c, .75, 1.2);
+  burst(v3(p.x, p.y + .2, p.z), 20, { spd: [.2, .8], rad: .5, up: 2.6, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: c.l2, c2: c.l, hdr: 2.5 });
+}
+// moves the camera, and says how far the picture is slid sideways to sit between the menus
+function stageCamera() {
+  if (!LSTAGE.g || LSTAGE.root !== W.root) return 0;
+  const a = LSTAGE.a + (calm.matches ? 0 : Math.sin(T * .13) * .05), D = LSTAGE.D, c = LSTAGE.c, y = c.y + LSTAGE.high - LSTAGE.pan;
+  camera.position.set(c.x + Math.sin(a) * D, y + D * .13, c.z + Math.cos(a) * D); camL.set(c.x, y, c.z); camera.lookAt(camL); camP.copy(camera.position);
+  CAM.menu = false; return LSTAGE.ox;
+}
+function placeTags() {
+  for (const d of $('lobTags').children) {
+    const s = LSTAGE.spots.find(q => q.id === +d.dataset.id), q = s && project(s.p.x, s.o.position.y - .2, s.p.z);
+    if (q) d.style.transform = `translate(-50%,0) translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`;
+  }
+}
 // ============================================================ INPUT
 const CAM = { yaw: 0, pitch: 0, jump: 1, dead: 0, killer: null, spec: null, d: 4 };
 const INPUT = { keys: {}, fire: false, jump: false, duck: false, soft: 0, cast: {} };
@@ -9634,18 +9761,20 @@ function stepCamera(dt) {
       const k = CAM.jump ? 1 : 1 - Math.exp(-34 * dt); camP.lerp(e, k); camP.x = lerp(camP.x, e.x, .5); camP.z = lerp(camP.z, e.z, .5); camera.position.copy(camP); camera.lookAt(_b.copy(camP).add(d)); if (u.model) u.model.root.visible = CAM.d > .9; if (u === me) fov += clamp(me.vel.length() - 7, 0, 14) * .7; if (por) fov += 12;
     } else if (CAM.killer && !CAM.killer.dead) { const k = CAM.killer; camera.position.lerp(_a.set(camera.position.x, Math.max(camera.position.y, 3.500), camera.position.z), 1 - Math.exp(-dt)); camL.lerp(_b.set(k.pos.x, k.pos.y + 1.3, k.pos.z), 1 - Math.exp(-4 * dt)); camera.lookAt(camL); camP.copy(camera.position); }
     if (drop > 0 && u === me) { const d = camDir(), h = drop; camera.position.addScaledVector(d, -13 * h); camera.position.y += 10 * h; camera.lookAt(_b.set(lerp(camP.x + d.x * 20, me.pos.x, h), lerp(camP.y + d.y * 20, me.pos.y + 1.2, h), lerp(camP.z + d.z * 20, me.pos.z, h))); CAM.jump = 1; } else CAM.jump = 0;
+  } else if (stageOn()) { ox = stageCamera(); fov = STAGE_FOV;
   } else { const p = PV.pos, wd = screenNow === 'ward', pk = screenNow === 'pick', por = asp < .8, vw = pk ? clearView(4.900 * (por ? 1.25 : 1)) : null, a = wd ? .35 : (pk ? vw.a : .62) + Math.sin(T * .13) * (pk ? .06 : .16), D = (wd ? 3.700 : pk ? 4.900 * vw.far : 4.300) * (por ? 1.25 : 1); const tgt = _b.set(p.x, p.y + (pk ? .42 : por ? wd ? .5 : .7 : 1.18), p.z); const to = _c.set(p.x + Math.sin(a) * D, p.y + (wd ? 1.35 : 1.15) + Math.sin(T * .2) * .1, p.z + Math.cos(a) * D); const k = CAM.menu ? 1 - Math.exp(-3 * dt) : 1; CAM.menu = true; camP.lerp(to, k); camera.position.copy(camP); camL.lerp(tgt, k); camera.lookAt(camL); fov = 48; if (!por) ox = screenNow === 'home' ? -.17 : pk ? -.12 : screenNow === 'ward' || screenNow === 'lobby' ? .16 : 0; }
   if (screenNow === 'play') CAM.menu = false;
   FX.kick = damp(FX.kick, 0, 9, dt); FX.shake = Math.max(0, FX.shake - dt * 1.9); if (FX.shake > .001) { const q = FX.shake * FX.shake * (fp ? .01 : .05); camera.rotateX((Math.sin(T * 61) + Math.sin(T * 37)) * q); camera.rotateY((Math.sin(T * 53 + 2) + Math.sin(T * 41)) * q); camera.rotateZ(Math.sin(T * 47) * q * 1.4); } camera.rotateX(FX.kick * (fp ? .004 : .012));
   laughView();
   if (Math.abs(camera.fov - fov) > .01 || camera.aspect !== asp || CAM.ox !== ox) { camera.fov = damp(camera.fov, fov + (fp ? 0 : FX.kick * 1.5), 12, dt); camera.aspect = asp; CAM.ox = damp(CAM.ox || 0, ox, 4, dt); if (Math.abs(CAM.ox - ox) < .001) CAM.ox = ox; if (CAM.ox) camera.setViewOffset(innerWidth, innerHeight, CAM.ox * innerWidth, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
-  camera.updateMatrixWorld(); stepView(dt, fp); if (INTRO.on) placeCards();
+  camera.updateMatrixWorld(); stepView(dt, fp); if (INTRO.on) placeCards(); if (LSTAGE.on) placeTags();
 }
 // the wizard shown on menu screens
 const PV = { m: null, pos: v3(), t: 0, key: '' };
-function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); if (!on) { clearStage(); return; } if (W.pv) PV.pos.copy(W.pv); else PV.pos.set(0, 1.2, W.map === 'spire' ? 2.700 : 4.300); { const g = groundAt(PV.pos.x, PV.pos.z, PV.pos.y + 2); if (g > -5) PV.pos.y = g; } if (PV.map !== W.map) { PV.map = W.map; CAM.menu = false; }   // another arena: the camera starts there, it does not fly across
+function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); if (!on) { clearStage(); return; } if (stageOn()) { if (PV.m) PV.m.root.visible = false; PV.m = null; PV.key = ''; return; }   // the lobby has a stage of its own
+  if (W.pv) PV.pos.copy(W.pv); else PV.pos.set(0, 1.2, W.map === 'spire' ? 2.700 : 4.300); { const g = groundAt(PV.pos.x, PV.pos.z, PV.pos.y + 2); if (g > -5) PV.pos.y = g; } if (PV.map !== W.map) { PV.map = W.map; CAM.menu = false; }   // another arena: the camera starts there, it does not fly across
   const k = onStage(), key = stageKey(k); if (PV.key !== key) { if (PV.m) PV.m.root.visible = false; PV.m = stageWizard(k); scene.add(PV.m.root); PV.key = key; } PV.m.root.position.copy(PV.pos); PV.m.root.visible = true; if (cast) PV.m.cast('off'); }
-function previewFx() { if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
+function previewFx() { if (stageOn() && me) stageFlourish(me); if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
 
 // ============================================================ RENDERER AND FINAL GRADE
 let composer, bloom, grade, dyn = 1;
@@ -9704,6 +9833,7 @@ function tick(dt) {
   stepPick(dt); const act = stepCut(dt);
   if (PV.m) PV.m.update(dt, _a.set(0, 0, 0), screenNow === 'ward' ? .35 + Math.sin(T * .5) * .9 : FACE, 0, true, act || {});
   stepMenuHands(dt);
+  stepStage(dt);
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); step(dt); }
