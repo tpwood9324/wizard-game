@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-hgcP9/NS9zoVkxlIpbnioV/Q5pYp9pARYa5O3iOoAyE=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-xCZWnGQejxveD7tN0ozcvPFF4LPc6Tmonx2eMIIbce0=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -894,7 +894,7 @@ Object.assign(SPELLS, {
   swallow: { name: 'Swallow', el: 'rift', cat: 'def', kind: 'swallow', cd: 13, mana: 24, r: 1.9, dur: 2.6, most: 8, price: 300, d: 'Hold a door in front of you. It eats every enemy shot that reaches it, then you give them all back at once.' },
   elsewhere: { name: 'Elsewhere', el: 'rift', cat: 'def', kind: 'elsewhere', cd: 17, mana: 24, dur: 1.5, heal: 34, price: 300, d: 'Step out of the world for a moment. Nothing can find you there, and you come back mended.' },
   foldedspace: { name: 'Folded Space', el: 'rift', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 60, dur: 6, back: ['float', .7, 1], price: 300, d: 'Soaks up damage. Whoever strikes it finds that the floor is not where they left it.' },
-  riftdoors: { name: 'Two Doors', el: 'rift', cat: 'util', kind: 'riftdoors', cd: 2.2, mana: 12, range: 48, dur: 45, price: 0, d: 'Put a door on the wall, floor or ceiling you point at. The next one is its other end. People and shots go through, from either side and on either team.' },
+  riftdoors: { name: 'Two Doors', el: 'rift', cat: 'util', kind: 'riftdoors', cd: 2.2, mana: 12, range: 48, dur: 45, price: 0, d: 'Put a door on the wall, floor or ceiling you point at. The next one is its other end. People and attacks go through, from either side and on either team. Summons do not attack through them.' },
   sidestep: { name: 'Sidestep', el: 'rift', cat: 'util', kind: 'blink', cd: 8.5, mana: 18, dist: 12, dmg: 24, r: 3.8, price: 300, d: 'Out here, in there. The edges are sharp for anyone standing too close.' },
   wrongtrain: { name: 'The Wrong Train', el: 'rift', cat: 'ult', kind: 'wrongtrain', cd: 42, mana: 45, dmg: 108, w: 4.4, h: 5, len: 60, speed: 34, delay: .9, price: 900, d: 'Open a door onto a railway, somewhere else, at exactly the wrong moment.' },
   nowhere: { name: 'Nowhere', el: 'rift', cat: 'ult', kind: 'nowhere', cd: 42, mana: 45, dmg: 46, dmg2: 58, r: 7.5, delay: .9, away: 1.7, up: 17, price: 900, d: 'Everyone in the circle stops being here. A little later they come back, a very long way up.' },
@@ -5916,8 +5916,12 @@ function castAt(e, sp, rk, dir, tgt) {
   // Low cover right in front of me: raise the hand over it, so that whoever I can see over the top I can also hit
   if (['bolt', 'beam', 'ray', 'orb', 'breath'].includes(sp.kind) && !(e.dk > .3)) { const far = o.distanceTo(tgt), pad = Math.min(.14, (sp.r || .1) * .35) + .02, k = far > 2 ? ray(o, tgt, pad) : 1, w = RH.c; if (k < 1 && k * far < 3.2 && w && w.y1 > e.pos.y + .5 && w.y1 < e.pos.y + 1.75) { const up = v3(o.x, Math.max(o.y, w.y1 + pad + .12), o.z); for (let i = 0; i < 3; i++) { if (ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) break; up.y += .12; } if (up.y < e.pos.y + 2.15 && ray(c, up, .05) >= 1 && ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) { o.copy(up); if (sp.kind !== 'bolt') dir = tgt.clone().sub(o).normalize(); } } }
   const d = sp.kind === 'bolt' ? tgt.clone().sub(o).normalize() : dir.clone(); if (sp.kind === 'bolt' && sp.g) { const L = o.distanceTo(tgt), t = sp.zero ? sp.zero / sp.speed : Math.min(1.600, L / sp.speed); d.multiplyScalar(sp.speed); d.y += .5 * sp.g * t; d.normalize(); }
-  let t = tgt.clone();
-  if (['zone', 'meteor', 'burst', 'blackhole', 'warp', 'unmake', 'colossus', 'monster'].includes(sp.kind) || GROUNDED.has(sp.kind)) { const R = sp.kind === 'warp' || sp.kind === 'colossus' ? 9 : sp.id === 'healingbloom' ? 18 : sp.reach && sp.kind === 'shush' ? sp.reach : 32, L = Math.hypot(t.x - e.pos.x, t.z - e.pos.z); if (L > R) { t.x = lerp(e.pos.x, t.x, R / L); t.z = lerp(e.pos.z, t.z, R / L); } let g = groundAt(t.x, t.z, t.y + 1.2, .2); if (g < -5) g = groundAt(t.x, t.z, 30, .2); if (g < -5) { t.copy(e.pos); g = e.pos.y; } t.y = g; }
+  let t = tgt.clone(), from = e.pos;
+  // aiming through a door: what lands on a spot lands on the one seen through it. Anything else stops at the door
+  const thru = DOORS.length && !e.minion && t.distanceTo(o) > .2 ? doorOnWay(o, t.clone().sub(o).normalize(), t.distanceTo(o)) : null;
+  if (thru && THROUGH.has(sp.kind) && !sp.self) { t = thru.o.clone().addScaledVector(thru.dir, t.distanceTo(o) - thru.L); from = thru.o; d.copy(thru.dir); }
+  else if (thru) t = thru.at;
+  if (['zone', 'meteor', 'burst', 'blackhole', 'warp', 'unmake', 'colossus', 'monster'].includes(sp.kind) || GROUNDED.has(sp.kind)) { const R = sp.kind === 'warp' || sp.kind === 'colossus' ? 9 : sp.id === 'healingbloom' ? 18 : sp.reach && sp.kind === 'shush' ? sp.reach : 32, L = Math.hypot(t.x - from.x, t.z - from.z); if (L > R) { t.x = lerp(from.x, t.x, R / L); t.z = lerp(from.z, t.z, R / L); } let g = groundAt(t.x, t.z, t.y + 1.2, .2); if (g < -5) g = groundAt(t.x, t.z, 30, .2); if (g < -5) { t.copy(e.pos); g = e.pos.y; } t.y = g; }
   if (sp.kind === 'wall') { const fl = v3(dir.x, 0, dir.z).normalize(), D = clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), 3, 9); t.copy(e.pos).addScaledVector(fl, D); const g = groundAt(t.x, t.z, e.pos.y + 2.5, .2); t.y = g < -5 ? e.pos.y : g; }
   if (sp.kind === 'blink') { const fl = v3(dir.x, Math.max(0, dir.y), dir.z).normalize(); t = blinkTo(e, fl, sp.dist * (1 + .1 * (rk - 1))); }
   if (sp.kind === 'rewind') { const q = pastOf(e); t = q ? v3(q.x, q.y, q.z) : e.pos.clone(); }
@@ -7099,7 +7103,7 @@ KIND.orb = (c, o, dir) => {
   const { sp, e } = c, el = EL[sp.el], p = o.clone(), v = v3(dir.x, clamp(dir.y, -.15, .25), dir.z).normalize().multiplyScalar(sp.speed), g = c.orb = new THREE.Group(), S = new THREE.Mesh(G.sph, shellMat(el.c, 1.800)); S.scale.setScalar(.95); g.add(S); let core;
   if (sp.el === 'ice') { core = LOOK.disc(); core.scale.setScalar(1.700); } else if (sp.el === 'storm') { core = LOOK.ball(); core.scale.setScalar(2.300); } else if (sp.el === 'gravity') { core = LOOK.dense(); core.scale.setScalar(1.700); } else if (ORB_CORE[sp.el]) core = ORB_CORE[sp.el](); else { core = new THREE.Mesh(G.sph, lkMat('orbV', () => new THREE.MeshBasicMaterial({ color: '#020001' }))); core.scale.setScalar(.75); } g.add(core); g.position.copy(p); const L = addLive(g, sp.dur + .2); const gz = groundZone(p, sp.r, sp.el, sp.dur + .2);
   zones.push({ c, custom: true, t0: T, tick: T + .15, force: sp.pull ? (u, F) => pullForce(c, p, sp.r, sp.pull, 5)(u, F) : null, step(dt) {
-    const n = p.clone().addScaledVector(v, dt); if (ray(p, n, .3) < 1) v.multiplyScalar(0); else p.copy(n); const gr = groundAt(p.x, p.z, p.y + .3); if (gr > -5 && p.y < gr + 1.300) p.y = damp(p.y, gr + 1.300, 6, dt); gz.o.position.set(p.x, gr > -5 ? gr + .09 : -50, p.z); g.position.copy(p); S.material.uniforms.t.value = T; spinLook(core, dt); holdLight(this, p, el.c, 45, 13);
+    const n = p.clone().addScaledVector(v, dt); if (DOORS.length && !e.minion) doorMove(p, n, v, dt); if (ray(p, n, .3) < 1) v.multiplyScalar(0); else p.copy(n); const gr = groundAt(p.x, p.z, p.y + .3); if (gr > -5 && p.y < gr + 1.300) p.y = damp(p.y, gr + 1.300, 6, dt); gz.o.position.set(p.x, gr > -5 ? gr + .09 : -50, p.z); g.position.copy(p); S.material.uniforms.t.value = T; spinLook(core, dt); holdLight(this, p, el.c, 45, 13);
     for (let i = 0; i < 3; i++) { const a = rnd(6.28), q = rnd(1, sp.r * .8); if (sp.el === 'void') P(p.x + rnd(-.6, .6), p.y + rnd(-.6, .6), p.z + rnd(-.6, .6), rnd(-1, 1), rnd(-.5, .8), rnd(-1, 1), .9, .7, 1.700, i ? 2 : 11, i ? [.01, .001, .004] : el.l, .8, { add: i ? 0 : 1, hdr: 2 }); else if (sp.el === 'gravity') P(p.x + Math.cos(a) * q, p.y + rnd(-1, 1), p.z + Math.sin(a) * q, -Math.cos(a) * q * 1.800, 0, -Math.sin(a) * q * 1.800, .5, .1, .03, 1, el.l2, 1, { hdr: 3, str: .12 }); else fxTrail(sp.el, p, v, 2.500); }
     if (T > this.tick) { this.tick = T + sp.tick; const F = []; for (const u of foes(e.team)) { const d = u.pos.distanceTo(p); if (d < sp.r + .5) F.push([d, u]); } F.sort((a, b) => a[0] - b[0]); const top = sp.one ? F.slice(0, 1) : F; if (sp.el === 'ice') for (let i = 0; i < 5; i++) { const a = rnd(6.28), s = 24; P(p.x, p.y, p.z, Math.cos(a) * s, rnd(-4, 3), Math.sin(a) * s, sp.r / s, .24, .16, 5, el.l2, 1, { hdr: 1.800, str: .05 }); }
       for (const [, u] of top) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z); if (!los(p, q)) continue; if (sp.el === 'storm') { lightning(p, q, el.c, .2, .22); sfx('storm_c', q, .7); } fxImpact(sp.el, q, .7); ctxHurt(c, u, sp.dmg, { st: sp.st }); } }
@@ -7783,7 +7787,7 @@ KIND.gust = (c, o, dir) => {
 const GUST_FX = {};
 const GROUNDED = new Set(['pot', 'hydra', 'grand', 'puppets', 'shush']);   // cast on the floor where you point
 // the enemy closest to where somebody is aiming, within range and in sight
-function aimedAt(e, o, dir, range, wide = .9) {
+function aimedAt(e, o, dir, range, wide = .9, thru = true) {
   let b = null, bs = wide;
   for (const u of foes(e.team)) {
     if (has(u, 'hidden')) continue;
@@ -7792,6 +7796,8 @@ function aimedAt(e, o, dir, range, wide = .9) {
     const s = v.normalize().dot(dir) - L * .001 + (L < 4 ? .04 : 0);
     if (s > bs && exposed(o, u, q)) { bs = s; b = u; }
   }
+  // nobody on this side: look through a door
+  if (!b && thru && DOORS.length && !e.minion) { const G = doorOnWay(o, dir, range); if (G) return aimedAt(e, G.o, G.dir, range - G.L, wide, false); }
   return b;
 }
 // solid pieces that several spells put on the floor: rises, stands, sinks. Returns the live effect
@@ -11584,7 +11590,7 @@ EV.thru = d => {
 const inTear = (x, y) => (x / DW) ** 2 + (y / DH) ** 2 < 1;
 // a shot that meets a door comes out of the other one
 function doorShot(s, to, dt) {
-  if (T < (s.doorT || 0)) return;
+  if (T < (s.doorT || 0) || s.c.e.minion) return;   // a summon's shots stay on their own side
   for (const D of DOORS) {
     if (Math.abs(D.p.x - s.p.x) > 6 || Math.abs(D.p.z - s.p.z) > 6) continue;
     const M = mateOf(D), a = doorLocal(D, s.p), b = doorLocal(D, to);
@@ -11596,6 +11602,7 @@ function doorShot(s, to, dt) {
     s.v.copy(turned(D, M, s.v));
     s.hit.clear();
     s.doorT = T + .08;
+    if (s.sp.lock) s.prey = latch(s.c.e, s.p, s.v.clone().normalize(), s.sp.lock);   // a seeking shot looks again on this side
     s.life = Math.max(s.life, .7);
     if (s.tr) s.tr.p = null;
     to.copy(s.p).addScaledVector(s.v, dt * (1 - k));
@@ -11948,7 +11955,6 @@ function trainOf() {
 }
 KIND.wrongtrain = (c, o, dir, t) => {
   const { sp, e } = c, f = flatDir(dir), g0 = groundAt(t.x, t.z, t.y + 1.5, .1), y = g0 > -5 ? g0 : e.pos.y, half = sp.len / 2, mid = v3(t.x, y + 2.3, t.z);
-  if (Math.hypot(t.x - e.pos.x, t.z - e.pos.z) > 32) mid.set(e.pos.x + f.x * 20, y + 2.3, e.pos.z + f.z * 20);
   const back = Math.max(3, half * ray(mid, mid.clone().addScaledVector(f, -half), .6) - .6), on = Math.max(3, half * ray(mid, mid.clone().addScaledVector(f, half), .6) - .6), A = mid.clone().addScaledVector(f, -back), B = mid.clone().addScaledVector(f, on), L = back + on;
   A.y = B.y = y;
   const run = (L + 24) / sp.speed, hit = new Set(), side = v3(f.z, 0, -f.x);
@@ -12049,7 +12055,7 @@ Object.assign(BOT_USE, {
   wrongtrain: (e, t, s, dist) => dist < 26,
   nowhere: (e, t, s, dist) => dist < 26
 });
-GROUNDED.add('nowhere');
+GROUNDED.add('nowhere').add('wrongtrain');
 // ============================================================ LOOKING THROUGH A DOOR
 // Each open door shows what is on the other side: a second camera stands behind the far door exactly as you stand in front of this one, and what
 // it sees is painted onto the tear. Every player's own machine does this for itself, and only for doors it can see, so it never costs the host
@@ -12339,7 +12345,7 @@ SHOT_STEP.redbucket = SHOT_STEP.bluebucket = SHOT_STEP.yellowbucket = (s, dt) =>
 // ---- Broad Stroke
 KIND.stroke = (c, o, dir) => {
   const { sp, e } = c, A = e.model.A, side = e.combo = ((e.combo || 0) + 1) % 2, at = v3(e.pos.x, e.pos.y + 1.15, e.pos.z).addScaledVector(dir, .3), reach = sp.range * (1 + .03 * (c.rk - 1));
-  dip(c);
+  if (!c.thru) dip(c);
   A.castK = 'swing';
   A.combo = side;
   A.cast = 1;
@@ -12354,6 +12360,7 @@ KIND.stroke = (c, o, dir) => {
     let any = false;
     for (const u of foes(e.team)) if (inReach(e, u, dir, reach, Math.cos(sp.ang))) { any = true; const q = midOf(u); splash(q, col, 1.1); c2.near = c2.near || new Set(); c2.near.add(u); ctxHurt(c, u, sp.dmg, { kb: away(u, e.pos, sp.kb, 1.2), st: col === 'red' ? ['burn', 1.5, 5] : col === 'blue' ? ['slow', .9, .75] : null }); }
     if (any) { sfx('paint_i', at, 1.2); if (e === me && save.shake) FX.shake = Math.max(FX.shake, .22); }
+    if (c.thru) return;   // the paint finds its own way through the door
     addShot(c2, o.clone().addScaledVector(dir, .4), dir.clone().multiplyScalar(f.speed), 0);
     // whoever the brush itself has hit is not hit again by what comes off it
     if (c2.near) for (const u of c2.near) shots[shots.length - 1].hit.add(u);
@@ -13145,6 +13152,147 @@ Object.assign(BOT_USE, {
 });
 for (const k of ['bigdice', 'roulette', 'royalflush']) { GROUNDED.add(k); PLACED.add(k); }
 for (const k of ['manydoors', 'wrongtrain', 'nowhere', 'masterpiece']) PLACED.add(k);
+// ============================================================ ATTACKS THROUGH THE RIFTWALKER'S DOORS
+// Flying shots go through on their own: see doorShot in 86_zz6rift.js. This is for everything else a wizard does: beams, breath, blasts, blades,
+// things that run along the floor, and spells that land on a spot. Whatever a summon does stays on its own side
+
+// the first door in the way of a straight line. Returns how far it is, where the line meets it, and where it goes on from: { L, at, o, dir }
+function doorOnWay(o, dir, range) {
+  let best = null;
+  for (const D of DOORS) {
+    const M = mateOf(D), z = doorLocal(D, o)[2], dn = dir.dot(D.n);
+    if (!M || z <= 0 || dn > -.02) continue;
+    const L = z / -dn;
+    if (L > range + .3 || (best && L > best.L)) continue;
+    const at = o.clone().addScaledVector(dir, L), [x, y] = doorLocal(D, at);
+    if (!inTear(x, y) || L * ray(o, at) < L - .4) continue;
+    best = { L, at, o: doorAt(M, -x, y, .12), dir: turned(D, M, dir), M };
+  }
+  return best;
+}
+// what the crosshair is on when it is on a door. The answer is the far target, but as if the room beyond carried straight on behind the door,
+// so that a line from anywhere near me to it still ends on the target once the door has turned it
+function aimThrough(a, d, near) {
+  const G = doorOnWay(a, d, near + .5);
+  if (!G) return null;
+  const far = 90 - G.L, b = G.o.clone().addScaledVector(G.dir, far);
+  let L = far * ray(G.o, b, .02);
+  for (const u of foes(me.team)) if (segUnit(G.o, b, u, .12) >= 0) L = Math.min(L, G.o.distanceTo(u.pos));
+  return a.clone().addScaledVector(d, G.L + L);
+}
+// spells that land on a chosen spot, and can be put down on one seen through a door
+const THROUGH = new Set(['zone', 'meteor', 'burst', 'blackhole', 'unmake', 'warp', 'rain', 'kraken', 'cuts', 'monster', 'pot', 'hydra', 'grand', 'puppets', 'shush', 'arrowrain', 'touchup', 'manydoors', 'wrongtrain', 'nowhere', 'bigdice', 'roulette', 'royalflush']);
+
+// something that drifts, carried through a door it touches. p is where it is, to is where it is going, v is how
+function doorMove(p, to, v, dt) {
+  for (const D of DOORS) {
+    const M = mateOf(D), a = doorLocal(D, p), b = doorLocal(D, to);
+    if (!M || a[2] <= 0 || b[2] > .5 || v.dot(D.n) > -.1 || !inTear(b[0], b[1])) continue;
+    p.copy(doorAt(M, -b[0] * .5, b[1] * .5, .6));
+    v.copy(turned(D, M, v));
+    to.copy(p).addScaledVector(v, dt);
+    fxImpact('rift', p.clone(), .8);
+    sfx('riftgo', p, 1);
+    return true;
+  }
+  return false;
+}
+
+// the caster, as if standing on the far side. Everything but the place comes from the real one, so the damage is theirs
+function farSelf(e, G) {
+  const s = e.farSelf || (e.farSelf = Object.assign(Object.create(e), { pos: v3(), vel: v3(), g: true }));
+  if (!s.model || s.modelOf !== e.model) {
+    s.modelOf = e.model;
+    s.tipAt = v3();
+    s.model = Object.create(e.model, { tip: { value: out => out.copy(s.tipAt) }, root: { value: { visible: true, position: s.pos } } });
+  }
+  s.tipAt.copy(G.o);
+  s.pos.set(G.o.x, G.o.y - 1.35, G.o.z);
+  s.vel.set(0, 0, 0);
+  s.yaw = Math.atan2(G.dir.x, G.dir.z);
+  s.pitch = Math.asin(clamp(G.dir.y, -1, 1));
+  return s;
+}
+const farCast = (c, G, sp) => Object.assign({}, c, { e: farSelf(c.e, G), sp, thru: 1 });
+const canThru = c => DOORS.length > 0 && !DRY.on && !c.thru && !c.e.minion;
+
+// ---- beams and rays: one straight line, cut in two
+for (const k of ['beam', 'ray']) {
+  const cast = KIND[k];
+  KIND[k] = (c, o, dir, t, R) => {
+    const G = canThru(c) ? doorOnWay(o, dir, c.sp.range) : null;
+    if (!G) return cast(c, o, dir, t, R);
+    // a beam that already has somebody on this side stops there
+    if (k === 'beam' && aimedAt(c.e, o, dir, G.L, c.sp.lockOn || (c.sp.cat === 'pri' ? .982 : .955), false)) return cast(c, o, dir, t, R);
+    cast(Object.assign({}, c, { sp: Object.assign({}, c.sp, { range: k === 'beam' ? G.L / .8 : G.L }) }), o, dir, t, R);
+    cast(farCast(c, G, Object.assign({}, c.sp, { range: Math.max(1, c.sp.range - G.L) })), G.o, G.dir, t, R);
+  };
+}
+// ---- breath, blasts and blades: wide, so they still do their work on this side, and whatever is left of their reach goes on through
+for (const k of ['breath', 'cone', 'gust', 'swing', 'stroke', 'snip', 'punch']) {
+  const cast = KIND[k];
+  KIND[k] = (c, o, dir, t, R) => {
+    const G = canThru(c) ? doorOnWay(o, dir, c.sp.range) : null;
+    cast(c, o, dir, t, R);
+    if (!G) return;
+    const f = farCast(c, G, Object.assign({}, c.sp, { range: Math.max(1.2, c.sp.range - G.L) }));
+    if (c.sp.el === 'paint') f.col = c.col;
+    cast(f, G.o, G.dir, t, R);
+  };
+}
+// ---- the Tickler's hands belong to one wizard and cannot be in two places, so only the blow goes through
+for (const k of ['swat', 'tickle']) {
+  const cast = KIND[k];
+  KIND[k] = (c, o, dir, t, R) => {
+    const G = canThru(c) ? doorOnWay(o, dir, c.sp.range) : null;
+    cast(c, o, dir, t, R);
+    if (!G) return;
+    const f = farCast(c, G, c.sp), reach = Math.max(1.2, c.sp.range - G.L);
+    after(.15, () => {
+      for (const u of foes(c.e.team)) {
+        const q = midOf(u), v = q.clone().sub(G.o), L = v.length();
+        if (L > reach + .5 || (L > .8 && v.normalize().dot(G.dir) < .6) || !los(G.o, q)) continue;
+        fxImpact('tickle', q, 1);
+        ctxHurt(f, u, c.sp.dmg, { kb: away(u, G.o, 4, 2), st: k === 'tickle' ? ['laugh', c.sp.dur || 1.2, 1] : null });
+      }
+    });
+  };
+}
+// ---- what runs along the floor. A crack goes in and comes out. A wave is far wider than a door, so a part of it is squeezed through
+const floorOf = G => { const q = doorAt(G.M, 0, 0, .8), g = groundAt(q.x, q.z, q.y + .8, .1); return g > -5 ? v3(q.x, g, q.z) : null; };
+const flatOf = G => flatDir(Math.hypot(G.dir.x, G.dir.z) > .3 ? G.dir : G.M.u);
+{
+  const cast = KIND.fissure;
+  KIND.fissure = (c, o, dir, t, R) => {
+    const f = flatDir(dir), a = v3(c.e.pos.x, c.e.pos.y + .9, c.e.pos.z), G = canThru(c) ? doorOnWay(a, f, c.sp.len) : null, p = G && floorOf(G);
+    if (!p) return cast(c, o, dir, t, R);
+    cast(Object.assign({}, c, { sp: Object.assign({}, c.sp, { len: Math.max(1.1, G.L) }) }), o, dir, t, R);
+    after(G.L / 1.1 * .032, () => {
+      const d = flatOf(G), far = farCast(c, G, Object.assign({}, c.sp, { len: Math.max(2.2, c.sp.len - G.L) }));
+      far.e = Object.assign(Object.create(far.e), { pos: p.clone().addScaledVector(d, -1.2) });
+      cast(far, G.o, d, t, R);
+    });
+  };
+}
+{
+  const cast = KIND.wave;
+  KIND.wave = (c, o, dir, t, R) => {
+    cast(c, o, dir, t, R);
+    if (!canThru(c)) return;
+    const f = flatDir(dir), s = v3(f.z, 0, -f.x), used = new Set();
+    for (const x of [0, -.2, .2, -.4, .4]) {
+      const G = doorOnWay(v3(c.e.pos.x + s.x * x * c.sp.w, c.e.pos.y + .9, c.e.pos.z + s.z * x * c.sp.w), f, c.sp.len), p = G && floorOf(G);
+      if (!p || used.has(G.M)) continue;
+      used.add(G.M);
+      after(G.L / c.sp.speed, () => {
+        const d = flatOf(G), far = farCast(c, G, Object.assign({}, c.sp, { w: Math.min(3.4, c.sp.w), h: Math.min(3, c.sp.h), len: Math.max(6, c.sp.len - G.L), cat: 'off' }));
+        far.e = Object.assign(Object.create(far.e), { pos: p.clone() });
+        sfx('riftgo', p, 1.2);
+        cast(far, G.o, d, t, R);
+      });
+    }
+  };
+}
 // ============================================================ MATCH RECORD: who did what with which spell, kept by every machine for the screen at the end
 const STAT = new Map();
 const statOf = id => { let s = STAT.get(id); if (!s) STAT.set(id, s = { sp: {}, taken: 0, run: 0, streak: 0, big: 0, bigSp: -1 }); return s; };
@@ -14849,6 +14997,7 @@ const camDir = () => v3(Math.sin(CAM.yaw) * Math.cos(CAM.pitch), Math.sin(CAM.pi
 function aim() {
   const d = camDir(), o = camera.position.clone(), a = o.clone().addScaledVector(d, Math.max(.5, CAM.d - .3)), b = o.clone().addScaledVector(d, 90); let f = ray(a, b, .02), t = a.clone().lerp(b, f), bl = a.distanceTo(t);
   for (const u of foes(me.team)) { if (segUnit(a, b, u, .12) >= 0) { const L = a.distanceTo(u.pos); if (L < bl) { bl = L; t = a.clone().addScaledVector(d, L); } } }
+  if (DOORS.length) t = aimThrough(a, d, bl) || t;
   if (TOUCH.on) { let bs = .985; for (const u of foes(me.team)) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(), s = v.normalize().dot(d); if (s > bs && L < 45 && los(o, q)) { bs = s; const k = L / ((SPELLS[me.build.slots.pri] || {}).speed || 400) * .8; t = q.addScaledVector(_a.set(u.vel.x, 0, u.vel.z), k); } } }
   const e = v3(me.pos.x, me.pos.y + 1.35 - duckBy(me) * .8, me.pos.z), dir = t.clone().sub(e); if (dir.length() < 1.2) dir.copy(d); return { dir: dir.normalize(), t };
 }

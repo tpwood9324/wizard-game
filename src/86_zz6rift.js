@@ -239,7 +239,7 @@ EV.thru = d => {
 const inTear = (x, y) => (x / DW) ** 2 + (y / DH) ** 2 < 1;
 // a shot that meets a door comes out of the other one
 function doorShot(s, to, dt) {
-  if (T < (s.doorT || 0)) return;
+  if (T < (s.doorT || 0) || s.c.e.minion) return;   // a summon's shots stay on their own side
   for (const D of DOORS) {
     if (Math.abs(D.p.x - s.p.x) > 6 || Math.abs(D.p.z - s.p.z) > 6) continue;
     const M = mateOf(D), a = doorLocal(D, s.p), b = doorLocal(D, to);
@@ -251,6 +251,7 @@ function doorShot(s, to, dt) {
     s.v.copy(turned(D, M, s.v));
     s.hit.clear();
     s.doorT = T + .08;
+    if (s.sp.lock) s.prey = latch(s.c.e, s.p, s.v.clone().normalize(), s.sp.lock);   // a seeking shot looks again on this side
     s.life = Math.max(s.life, .7);
     if (s.tr) s.tr.p = null;
     to.copy(s.p).addScaledVector(s.v, dt * (1 - k));
@@ -603,7 +604,6 @@ function trainOf() {
 }
 KIND.wrongtrain = (c, o, dir, t) => {
   const { sp, e } = c, f = flatDir(dir), g0 = groundAt(t.x, t.z, t.y + 1.5, .1), y = g0 > -5 ? g0 : e.pos.y, half = sp.len / 2, mid = v3(t.x, y + 2.3, t.z);
-  if (Math.hypot(t.x - e.pos.x, t.z - e.pos.z) > 32) mid.set(e.pos.x + f.x * 20, y + 2.3, e.pos.z + f.z * 20);
   const back = Math.max(3, half * ray(mid, mid.clone().addScaledVector(f, -half), .6) - .6), on = Math.max(3, half * ray(mid, mid.clone().addScaledVector(f, half), .6) - .6), A = mid.clone().addScaledVector(f, -back), B = mid.clone().addScaledVector(f, on), L = back + on;
   A.y = B.y = y;
   const run = (L + 24) / sp.speed, hit = new Set(), side = v3(f.z, 0, -f.x);
@@ -704,4 +704,4 @@ Object.assign(BOT_USE, {
   wrongtrain: (e, t, s, dist) => dist < 26,
   nowhere: (e, t, s, dist) => dist < 26
 });
-GROUNDED.add('nowhere');
+GROUNDED.add('nowhere').add('wrongtrain');

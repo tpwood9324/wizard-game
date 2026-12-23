@@ -364,7 +364,7 @@ KIND.gust = (c, o, dir) => {
 const GUST_FX = {};
 const GROUNDED = new Set(['pot', 'hydra', 'grand', 'puppets', 'shush']);   // cast on the floor where you point
 // the enemy closest to where somebody is aiming, within range and in sight
-function aimedAt(e, o, dir, range, wide = .9) {
+function aimedAt(e, o, dir, range, wide = .9, thru = true) {
   let b = null, bs = wide;
   for (const u of foes(e.team)) {
     if (has(u, 'hidden')) continue;
@@ -373,6 +373,8 @@ function aimedAt(e, o, dir, range, wide = .9) {
     const s = v.normalize().dot(dir) - L * .001 + (L < 4 ? .04 : 0);
     if (s > bs && exposed(o, u, q)) { bs = s; b = u; }
   }
+  // nobody on this side: look through a door
+  if (!b && thru && DOORS.length && !e.minion) { const G = doorOnWay(o, dir, range); if (G) return aimedAt(e, G.o, G.dir, range - G.L, wide, false); }
   return b;
 }
 // solid pieces that several spells put on the floor: rises, stands, sinks. Returns the live effect

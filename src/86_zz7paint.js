@@ -194,7 +194,7 @@ SHOT_STEP.redbucket = SHOT_STEP.bluebucket = SHOT_STEP.yellowbucket = (s, dt) =>
 // ---- Broad Stroke
 KIND.stroke = (c, o, dir) => {
   const { sp, e } = c, A = e.model.A, side = e.combo = ((e.combo || 0) + 1) % 2, at = v3(e.pos.x, e.pos.y + 1.15, e.pos.z).addScaledVector(dir, .3), reach = sp.range * (1 + .03 * (c.rk - 1));
-  dip(c);
+  if (!c.thru) dip(c);
   A.castK = 'swing';
   A.combo = side;
   A.cast = 1;
@@ -209,6 +209,7 @@ KIND.stroke = (c, o, dir) => {
     let any = false;
     for (const u of foes(e.team)) if (inReach(e, u, dir, reach, Math.cos(sp.ang))) { any = true; const q = midOf(u); splash(q, col, 1.1); c2.near = c2.near || new Set(); c2.near.add(u); ctxHurt(c, u, sp.dmg, { kb: away(u, e.pos, sp.kb, 1.2), st: col === 'red' ? ['burn', 1.5, 5] : col === 'blue' ? ['slow', .9, .75] : null }); }
     if (any) { sfx('paint_i', at, 1.2); if (e === me && save.shake) FX.shake = Math.max(FX.shake, .22); }
+    if (c.thru) return;   // the paint finds its own way through the door
     addShot(c2, o.clone().addScaledVector(dir, .4), dir.clone().multiplyScalar(f.speed), 0);
     // whoever the brush itself has hit is not hit again by what comes off it
     if (c2.near) for (const u of c2.near) shots[shots.length - 1].hit.add(u);
