@@ -30,7 +30,7 @@ Object.assign(SPELLS, {
   shroud: { name: 'Death Shroud', el: 'necro', cat: 'def', kind: 'hide', cd: 17, mana: 22, dur: 4, price: 300, d: 'Vanish from enemy sight until you cast or it wears off.' },
   soullantern: { name: 'Soul Lantern', el: 'necro', cat: 'def', kind: 'totem', cd: 17, mana: 30, dmg: 11, dps: 1, heal: 12, r: 7.5, dur: 9, price: 350, d: 'A hanging lantern that drinks from enemies nearby and feeds your team.' },
   wraithwalk: { name: 'Wraith Walk', el: 'necro', cat: 'util', kind: 'haste', cd: 13, mana: 16, dur: 3.6, val: 1.6, price: 300, d: 'Run like something with no bones to break.' },
-  bonelord: { name: 'Raise the Bone Lord', el: 'necro', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 38, unit: 'bonelord', n: 1, dur: 24, price: 900, d: 'A towering skeleton with a sword as long as you are.' },
+  bonelord: { name: 'Raise the Bone Lord', el: 'necro', cat: 'ult', kind: 'colossus', cd: 42, mana: 45, dmg: 80, dps: 1, dur: 3.6, range: 70, w: 1, turn: .72, price: 900, d: 'A giant tears out of the ground to its waist and breathes a beam of grave-light. It follows your crosshair, so keep looking at whoever you want gone. Walls stop it.' },
   // ---- earth
   rockshards: { name: 'Rock Shards', el: 'earth', cat: 'pri', kind: 'bolt', cd: .62, mana: 6, dmg: 9.5, speed: 56, r: .24, count: 4, spread: .05, look: 'rshard', price: 200, d: 'Four splinters of stone in a tight cluster.' },
   rollingstone: { name: 'Rolling Stone', el: 'earth', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 35.6, speed: 30, r: .5, g: 15, bounce: 4, kb: 9, look: 'stone', price: 200, d: 'A round boulder that bounces and rolls until it finds somebody.' },
@@ -39,7 +39,7 @@ Object.assign(SPELLS, {
   quicksand: { name: 'Quicksand', el: 'earth', cat: 'off', kind: 'zone', cd: 12, mana: 24, dmg: 14, r: 5.2, dur: 6, delay: .3, pull: 2.2, st: ['heavy', .8, .5], price: 300, d: 'The floor turns to sand. Enemies sink, slow and cannot jump.' },
   rampart: { name: 'Ring of Standing Stones', el: 'earth', cat: 'def', kind: 'cage', cd: 15, mana: 26, h: 2.5, r: 3.4, n: 9, dur: 9, price: 300, d: 'Stones rise in a circle around you. A fort in half a second.' },
   elevator: { name: 'Rising Earth', el: 'earth', cat: 'util', kind: 'lift', cd: 12, mana: 16, h: 5.6, r: 1.7, dur: 14, price: 300, d: 'The ground you stand on becomes the highest ground there is.' },
-  golem: { name: 'Mountain Golem', el: 'earth', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 42, unit: 'golem', n: 1, dur: 26, price: 900, d: 'A hill gets up and takes your side.' },
+  golem: { name: 'Mountain Golem', el: 'earth', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 50, unit: 'golem', n: 1, dur: 28, price: 900, d: 'A hill gets up and takes your side. Its fists shake the ground for metres around, and it hurls boulders at anyone who runs.' },
   // ---- storm
   arclash: { name: 'Arc Lash', el: 'storm', cat: 'pri', kind: 'beam', cd: .5, mana: 6, dmg: 15, range: 16, chain: 1, price: 200, d: 'A whip of lightning that finds its own target and jumps to one more.' },
   balllightning: { name: 'Ball Lightning', el: 'storm', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 27, speed: 30, r: .42, bounce: 5, look: 'ball', price: 200, d: 'A crackling ball that ricochets off walls and floors.' },

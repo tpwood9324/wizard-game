@@ -186,7 +186,7 @@ function towerBeams(m) {
   const L = m.on.filter(alive); m.model.aim(L.map(u => v3(u.pos.x, u.pos.y + chestY(u), u.pos.z))); if (!L.length) return; holdLight(m, v3(m.pos.x, m.pos.y + 5, m.pos.z), EL.holy.c, 90, 16); if (T > (m.fxT || 0)) { m.fxT = T + .2; for (const u of L) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z); burst(q, 5, { spd: [1, 4], life: [.2, .5], s0: .07, s1: .01, tile: 14, c: EL.holy.l2, c2: EL.holy.l, hdr: 4, up: 2 }); } }
 }
 const UNIT = {
-  skel: { make: makeSkeleton, el: 'necro', hp: 62, spd: 6.300, reach: 1.600, cd: 1.1, wind: .24, kb: 2.500, up: 1, ahead: 2.600 },
+  skel: { make: makeSkeleton, el: 'necro', hp: 62, spd: 6.300, reach: 1.600, cd: 1.500, wind: .42, kb: 2.500, up: 1, ahead: 2.600, shoot: 24 },
   treant: { make: makeTreant, el: 'nature', hp: 340, spd: 4.600, reach: 1.600, cd: 1.600, wind: .42, kb: 12, up: 5, ahead: 2.600 },
   tower: { make: makeTower, el: 'holy', hp: 420, cd: .4, ahead: 4, area: 12, fixed: 1, solid: 1.25 },
   turret: { make: c => makeTurret('turret', c), el: 'craft', hp: 105, cd: .5, area: 12, fixed: 1, solid: .85, turn: 4.5 },

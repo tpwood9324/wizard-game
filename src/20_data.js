@@ -56,7 +56,7 @@ const SPELLS = {
   blizzard: { name: 'Blizzard', el: 'ice', cat: 'ult', kind: 'zone', cd: 40, mana: 45, dmg: 27, r: 8, dur: 6, delay: .6, st: ['slow', .8, .5], price: 900, d: 'A killing storm that hides, slows and shreds.' },
   // ---- necromancy
   soulbolt: { name: 'Soul Bolt', el: 'necro', cat: 'pri', kind: 'bolt', cd: .58, mana: 6, dmg: 21.2, speed: 36, r: .34, home: 2.6, leech: .3, d: 'A hungry spirit that bends toward enemies and feeds you.' },
-  raisedead: { name: 'Raise Dead', el: 'necro', cat: 'off', kind: 'summon', cd: 16, mana: 34, dmg: 14, unit: 'skel', n: 2, dur: 18, price: 0, d: 'Two skeletons claw out of the ground and hunt for you.' },
+  raisedead: { name: 'Raise Dead', el: 'necro', cat: 'off', kind: 'summon', cd: 16, mana: 34, dmg: 13, unit: 'skel', n: 2, dur: 20, price: 0, d: 'Two skeleton archers claw out of the ground and shoot at anyone they can see.' },
   drain: { name: 'Life Drain', el: 'necro', cat: 'off', kind: 'beam', cd: 9, mana: 26, dmg: 38.2, range: 24, leech: 1, chain: 0, price: 350, d: 'Rip life from one enemy and keep all of it.' },
   boneshield: { name: 'Bone Shield', el: 'necro', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 65, dur: 6, price: 0, d: 'Circling bones take the hits for you.' },
   shadowstep: { name: 'Shadowstep', el: 'necro', cat: 'util', kind: 'blink', cd: 9, mana: 18, dist: 11, price: 300, d: 'Fall into your own shadow and step out of another.' },
