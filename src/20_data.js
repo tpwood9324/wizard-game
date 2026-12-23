@@ -60,7 +60,7 @@ const SPELLS = {
   blizzard: { name: 'Blizzard', el: 'ice', cat: 'ult', kind: 'zone', cd: 40, mana: 45, dmg: 27, r: 8, dur: 6, delay: .6, st: ['slow', .8, .5], price: 900, d: 'A killing storm that hides, slows and shreds.' },
   // ---- necromancy
   soulbolt: { name: 'Soul Bolt', el: 'necro', cat: 'pri', kind: 'bolt', cd: .58, mana: 6, dmg: 21.2, speed: 36, r: .34, home: 2.6, leech: .3, d: 'A hungry spirit that bends toward enemies and feeds you.' },
-  raisedead: { name: 'Raise Dead', el: 'necro', cat: 'off', kind: 'summon', cd: 16, mana: 34, dmg: 13, unit: 'skel', n: 2, dur: 20, price: 0, d: 'Two skeleton archers claw out of the ground and shoot at anyone they can see.' },
+  raisedead: { name: 'Raise Dead', el: 'necro', cat: 'off', kind: 'summon', cd: 16, mana: 34, dmg: 13, unit: 'skel', n: 2, dur: 20, price: 0, d: 'Two skeleton archers claw out of the ground and shoot at anyone they can see. Every third shot is a spread of three arrows.' },
   drain: { name: 'Life Drain', el: 'necro', cat: 'off', kind: 'beam', cd: 9, mana: 26, dmg: 38.2, range: 24, leech: 1, chain: 0, price: 350, d: 'Rip life from one enemy and keep all of it.' },
   boneshield: { name: 'Bone Shield', el: 'necro', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 65, dur: 6, price: 0, d: 'Circling bones take the hits for you.' },
   shadowstep: { name: 'Shadowstep', el: 'necro', cat: 'util', kind: 'blink', cd: 9, mana: 18, dist: 11, price: 300, d: 'Fall into your own shadow and step out of another.' },
@@ -87,7 +87,7 @@ const SPELLS = {
   healingbloom: { name: 'Healing Bloom', el: 'nature', cat: 'def', kind: 'zone', cd: 15, mana: 30, heal: 20, r: 5, dur: 6, delay: .2, price: 0, d: 'A garden that mends you and your allies.' },
   barkskin: { name: 'Barkskin', el: 'nature', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 55, dur: 6, regen: 8, price: 300, d: 'Living armour that heals you while it holds.' },
   stag: { name: 'Stag Rush', el: 'nature', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 28, spd: 29, time: .38, kb: 10, price: 300, d: 'Charge forward and scatter whoever is in the way.' },
-  treant: { name: 'Wake the Grove', el: 'nature', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 40, unit: 'treant', n: 1, dur: 24, price: 900, d: 'An ancient treant wades into the fight on your side.' },
+  treant: { name: 'Wake the Grove', el: 'nature', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 46, unit: 'treant', hold: 1, n: 1, dur: 24, price: 900, d: 'An elder treant takes root where you aim. It drives its fists into the floor and sends vines racing underground, past any cover, to burst up and hold whoever they reach. Jump or step aside.' },
   // ---- gravity
   graviton: { name: 'Graviton', el: 'gravity', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 24, speed: 50, r: .34, splash: 2.8, kb: -6, d: 'A dense orb that yanks enemies toward where it lands.' },
   stasis: { name: 'Stasis', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 26, dmg: 30, r: 4.1, delay: .4, st: ['float', 2, 1], price: 0, d: 'Lifts everyone in the area off the ground. They can still fight, but they cannot move until it lets go. A teleport breaks free.' },

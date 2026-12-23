@@ -85,7 +85,7 @@ Object.assign(SPELLS, {
   realitytear: { name: 'Reality Tear', el: 'void', cat: 'off', kind: 'ray', cd: 11, mana: 30, dmg: 50.8, range: 46, w: .8, price: 350, d: 'Cut a red line across the world. It goes through everyone on it.' },
   hunger: { name: 'The Hunger', el: 'void', cat: 'def', kind: 'aura', cd: 15, mana: 24, dmg: 16, dps: 1, r: 5, dur: 6, leech: .9, price: 300, d: 'The dark around you feeds on enemies and gives you what it takes.' },
   slither: { name: 'Slither', el: 'void', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 20, spd: 31, time: .36, st: ['blind', 1.2, 1], price: 300, d: 'Pour yourself through the enemy line. Those you touch lose their sight.' },
-  shades: { name: 'Host of the Below', el: 'void', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 12.1, unit: 'shade', n: 4, dur: 20, price: 900, d: 'Four shades climb out of the floor. They are quick, and they are hungry.' },
+  shades: { name: 'Host of the Below', el: 'void', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 16, unit: 'shade', n: 4, dur: 20, price: 900, d: 'Four shades hunt beneath the floor, then burst up under their prey, blinding and clawing. Watch for the dark pools and jump.' },
   // ---- holy
   blessedhammer: { name: 'Blessed Hammer', el: 'holy', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 20, speed: 40, r: .45, boom: .55, pierce: 1, look: 'hammer', price: 200, d: 'Throw a hammer of light. It comes back, and hits both ways.' },
   smite: { name: 'Smite', el: 'holy', cat: 'pri', kind: 'burst', cd: .75, mana: 7, dmg: 24.6, r: 1.7, delay: .22, price: 200, d: 'A small, quick pillar of light. Works over walls.' },
