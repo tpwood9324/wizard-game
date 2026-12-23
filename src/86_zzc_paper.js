@@ -19,6 +19,50 @@ const facingOf = e => v3(Math.sin(e.yaw) * Math.cos(e.pitch || 0), Math.sin(e.pi
 // frees whatever a folded thing was made of. addLive does the rest
 const foldedLive = (o, D, f, end) => addLive(o, D, f, end);
 
+// ---- the next star, crane or plane folds over the free hand while the last one is on its way, so there is always one ready to throw
+// spell: [the net, how big, whether it turns its nose forward once it is folded]
+const IN_HAND = { paperstar: [starNet, .13, false], papercranes: [craneNet, .17, true], paperdarts: [planeNet, .14, true] };
+const _hA = v3(), _hFace = new THREE.Quaternion().setFromEuler(new THREE.Euler(.25, Math.PI, 0)), _hQ = new THREE.Quaternion();
+function nextSheet(e) {
+  const h = e.sheet, print = ['vermilion', 'indigo', 'gold', 'jade', 'plum'][h.n++ % 5];
+  h.t = T;
+  h.mat = paperMat(h.id === 'paperdarts' ? print : '~' + print);
+  h.f.o.material = h.mat;
+  h.f.set(0);
+}
+function stepSheet(e, dt) {
+  const build = e.build && e.build.slots, id = build && IN_HAND[build.pri] ? build.pri : e.threw || (build && build.pri ? '' : 'paperstar');
+  if (!e.model || e.school !== 'paper' || !id) { if (e.sheet) e.sheet.f.o.visible = false; return; }
+  if (!e.sheet || e.sheet.id !== id) {
+    if (e.sheet) { e.sheet.f.o.removeFromParent(); e.sheet.f.g.dispose(); }
+    e.sheet = { id, f: new Folded(IN_HAND[id][0](), paperMat('~vermilion'), 2), n: Math.abs(e.id) % 5, t: T };
+    nextSheet(e);
+  }
+  const h = e.sheet, o = h.f.o, fp = seeFp(e), m = fp ? FPV.m : e.model, A = e.model.A, busy = A.cast > .05 && A.castK !== 'pri';
+  if (o.parent !== m.root) { m.root.add(o); o.castShadow = o.receiveShadow = !fp; }
+  o.visible = !e.dead && !busy && !e.emo && !has(e, 'flat') && !has(e, 'glide') && !has(e, 'hidden');
+  if (!o.visible) return;
+  const [, size, nose] = IN_HAND[id], s = T - h.t, k = clamp((s - .04) / (SPELLS[id].cd * .8), 0, 1);
+  h.f.step(k, dt);
+  const E = m.arms[1].E;
+  E.updateWorldMatrix(true, false);
+  m.root.worldToLocal(_hA.set(0, -.36, 0).applyMatrix4(E.matrixWorld));
+  o.position.set(_hA.x + (fp ? -.05 : .26), _hA.y + (fp ? .24 : .34) + Math.sin(T * 2.2) * .012, _hA.z + (fp ? .1 : .12));
+  o.quaternion.copy(_hFace);
+  if (nose) o.quaternion.slerp(_fold90, ss(k, .7, 1)); else o.quaternion.multiply(_hQ.setFromAxisAngle(_hA.set(0, 0, 1), T * 1.2 * k));
+  o.scale.setScalar(size * (fp ? 1 : 1.35) * Math.min(1, s * 14) + .0001);
+}
+EACH_FRAME.push(dt => { for (const e of ents.values()) stepSheet(e, dt); });
+// what leaves the hand is the one that was folded there. All the shots of one throw share its paper
+function thrown(f, id, by) {
+  const h = by && by.sheet;
+  if (!h || h.id !== id || DRY.on) { if (by) by.threw = id; return false; }
+  if (h.sent !== T) { h.sent = T; h.last = h.mat; nextSheet(by); }
+  f.o.material = h.last;
+  f.set(1);
+  return true;
+}
+
 // ---- Folded Greatblade: folds over the shoulder, then one long cut
 KIND.greatblade = c => {
   const { sp, e } = c, wind = .4, cut = .2, rest = .34, D = wind + cut + rest, f = new Folded(swordNet(), paperMat('~indigo'), 1.4), arm = new THREE.Group(), hold = new THREE.Group(), R = sp.range * (1 + .04 * (c.rk - 1));
@@ -28,6 +72,7 @@ KIND.greatblade = c => {
   arm.scale.setScalar(R / 2.95);
   arm.rotation.order = 'YXZ';
   let done = false, swept = false;
+  const mine = seeFp(e);   // in first person it folds in front of you before it goes back for the cut
   sfx('foldup', e.pos, 1.3, .8);
   foldedLive(arm, D, (k, dt) => {
     const s = k * D, w = clamp(s / wind, 0, 1), q = clamp((s - wind) / cut, 0, 1), out = clamp((s - wind - cut) / rest, 0, 1), up = easeOut(w);
@@ -35,8 +80,8 @@ KIND.greatblade = c => {
     arm.visible = !e.dead;
     arm.position.set(e.pos.x, e.pos.y + 1.15, e.pos.z);
     // up and back over the right shoulder, then right to left, dropping as it goes
-    arm.rotation.y = e.yaw + lerp(lerp(-.3, -1.75, up), 1.6, 1 - Math.pow(1 - q, 2)) + out * .25;
-    arm.rotation.x = lerp(lerp(-1.3, -.72, up), .06, ss(q, 0, .5));
+    arm.rotation.y = e.yaw + lerp(mine ? lerp(-.1, -.5, up) : lerp(-.3, -1.75, up), 1.6, 1 - Math.pow(1 - q, 2)) + out * .25;
+    arm.rotation.x = lerp(mine ? lerp(-.75, -.4, up) : lerp(-1.3, -.72, up), .06, ss(q, 0, .5));
     hold.rotation.z = lerp(-1.1, 0, ss(q, 0, .25));
     hold.position.z = .35;
     arm.scale.setScalar(R / 2.95 * Math.min(1, s * 9) * (1 - out * out));
@@ -72,7 +117,9 @@ KIND.spears = c => {
   sfx('foldup', e.pos, 1.2, 1.25);
   for (let i = 0; i < n; i++) {
     const f = new Folded(spearNet(), paperMat(i % 2 ? 'vermilion' : 'indigo'), 2), g = heldNose(f, .95), at = sp.wind + i * sp.gap, a = (i - (n - 1) / 2) * .42, late = i * .03;
-    const place = out => { const sx = Math.cos(e.yaw), sz = -Math.sin(e.yaw); return out.set(e.pos.x - Math.sin(e.yaw) * .7 + sx * Math.sin(a) * 1.7, e.pos.y + 1.15 + Math.cos(a) * 1.35, e.pos.z - Math.cos(e.yaw) * .7 + sz * Math.sin(a) * 1.7); };
+    const mine = seeFp(e);   // in first person they fan out in front, where you can watch them fold
+    const inView = out => { const d = facingOf(e), P1 = Math.sin(e.pitch || 0), x = Math.sin(a) * 1.7, y = Math.cos(a) * .85 - .1; return out.set(e.pos.x + d.x * 2.1 + Math.cos(e.yaw) * x - P1 * Math.sin(e.yaw) * y, e.pos.y + 1.5 + d.y * 2.1 + Math.cos(e.pitch || 0) * y, e.pos.z + d.z * 2.1 - Math.sin(e.yaw) * x - P1 * Math.cos(e.yaw) * y); };
+    const place = out => { if (mine) return inView(out); const sx = Math.cos(e.yaw), sz = -Math.sin(e.yaw); return out.set(e.pos.x - Math.sin(e.yaw) * .7 + sx * Math.sin(a) * 1.7, e.pos.y + 1.15 + Math.cos(a) * 1.35, e.pos.z - Math.cos(e.yaw) * .7 + sz * Math.sin(a) * 1.7); };
     foldedLive(g, at, (k, dt) => {
       const s = k * at, d = facingOf(e);
       f.step((s - late) / (sp.wind * .8), dt);
@@ -81,7 +128,7 @@ KIND.spears = c => {
       _a.copy(g.position).addScaledVector(d, 9).lerp(_b.set(g.position.x + Math.sin(e.yaw) * .5, g.position.y + 9, g.position.z + Math.cos(e.yaw) * .5), 1 - ss(s, .1, sp.wind * .9));
       g.lookAt(_a);
       g.scale.setScalar(.95 * Math.min(1, s * 8));
-      g.visible = !e.dead && !(seeFp(e) && i === (n - 1) / 2);
+      g.visible = !e.dead;
     });
     after(at, () => {
       if (e.dead || has(e, 'stun') || has(e, 'freeze')) return;
@@ -89,6 +136,7 @@ KIND.spears = c => {
       let near = hit.distanceTo(eyeAt);
       for (const u of foes(e.team)) if (segUnit(eyeAt, hit, u, .3) >= 0) near = Math.min(near, midOf(u).distanceTo(eyeAt));
       const aim = eyeAt.clone().addScaledVector(d, Math.max(5, near));
+      if (near < 3.2) p.copy(eyeAt);   // somebody closer than the fan is still hit
       if (ray(eyeAt, p, .05) < 1) p.copy(eyeAt);
       addShot(c, p, aim.sub(p).normalize().multiplyScalar(sp.speed), i);
       shots[shots.length - 1].m.userData.beat = 0;
@@ -159,12 +207,13 @@ BURST_IN.giftbox = (c, t, r, D) => {
 };
 BURST_OUT.giftbox = (c, t, r) => { sfx('stamp', t, 1.1, 1.2); shock(t, r * 1.1, EL.paper.c, .4); scraps(v3(t.x, t.y + .5, t.z), 8, { spd: 4, print: 'gold' }); };
 
-// ---- Folding Wall: springs open out of a tight bundle
+// ---- Folding Wall: a flat stack of pleats on the floor that unfolds upward. The sheet of pleats lies on its side, so its columns are the height
 KIND.paperwall = (c, o, dir, t) => {
   const { sp, e } = c, f = flatDir(dir), yaw = Math.atan2(f.x, f.z), D = clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), 2.6, 9), p = e.pos.clone().addScaledVector(f, D), w = sp.w * (1 + .12 * (c.rk - 1)), dur = sp.dur * (1 + .15 * (c.rk - 1));
   p.y = groundY(p.x, p.z, e.pos.y + 1);
   if (!DRY.on) W.temp.push(Object.assign(boxCol(p.x, p.y - .5, p.z, w, sp.h + .4, .9), { u: T + dur, c: Math.cos(yaw), s: Math.sin(yaw) }));
-  const cols = 12, rows = 7, th = .92, Z = Pleats.size(th), b = w / (cols * Z.S), a = (sp.h - Z.V * b) / (rows * Z.L), m = new Pleats(cols, rows, paperMat('=' + ['vermilion', 'jade', 'indigo'][Math.abs(e.id) % 3]), 5), g = new THREE.Group(), thick = Z.H * a;
+  const cols = 8, rows = 12, th = .92, Z = Pleats.size(th), b = sp.h / (cols * Z.S), a = (w - Z.V * b) / (rows * Z.L), m = new Pleats(cols, rows, paperMat('=' + ['vermilion', 'jade', 'indigo'][Math.abs(e.id) % 3]), 5), g = new THREE.Group(), thick = Z.H * a;
+  m.o.rotation.z = Math.PI / 2;
   m.o.position.z = -thick / 2;
   g.add(m.o);
   g.position.copy(p);
@@ -173,9 +222,9 @@ KIND.paperwall = (c, o, dir, t) => {
   sfx('wallopen', p, 1.4);
   shakeAt(p, .25);
   foldedLive(g, dur, k => {
-    const s = k * dur, left = dur - s, inn = clamp(s / .5, 0, 1), spring = 1 - Math.pow(1 - inn, 3) + Math.sin(inn * Math.PI * 3) * .1 * (1 - inn), out = 1 - ss(left, 0, .38), x = clamp(spring * (1 - out), 0, 1.04), q = +lerp(1.545, th, x).toFixed(4);
+    const s = k * dur, left = dur - s, inn = clamp(s / .7, 0, 1), spring = ss(inn, .06, .8) + Math.sin(clamp((inn - .7) / .3, 0, 1) * Math.PI) * .04, out = 1 - ss(left, 0, .38), x = clamp(spring * (1 - out), 0, 1.04), q = +lerp(1.545, th, x).toFixed(4);
     if (q !== was) { m.set(q, a, b, inn < 1 || out > 0 ? .8 * (1 - inn) + .1 : 0); was = q; }
-    m.o.position.y = (1 - Math.min(1, inn * 3)) * .4;
+    m.o.position.set(m.h / 2, m.w / 2 + .02, -thick / 2);   // its foot stays on the floor and it opens evenly to both sides
   }, () => scraps(v3(p.x, p.y + .8, p.z), 14, { spd: 4, rad: 4 }));
   for (let i = -2; i <= 2; i++) burst(v3(p.x + Math.cos(yaw) * i * w / 5, p.y + .2, p.z - Math.sin(yaw) * i * w / 5), 4, { spd: [1, 3], life: [.4, .9], s0: .3, s1: 1.1, tile: 2, c: [.7, .64, .54], a: .35, add: 0, drag: 2, up: 1 });
   for (const u of ents.values()) if (u.local && !u.dead) pushOut(u.pos, PR, u.pos.y + .1, u.pos.y + PH);
