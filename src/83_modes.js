@@ -10,7 +10,7 @@ const MODES = {
 const sideOf = r => MS && MS.cfg.mode === 'ffa' ? 2 + (r[13] || 0) : r[2];
 const sideName = t => { if (t < 2) return TEAMS[t].name; const r = MS.ps.find(q => (q[13] || 0) === t - 2); return r ? r[1] : 'A wizard'; };
 const zeros = () => Array(10).fill(0);
-const modeOf = () => MODES[(MS && MS.cfg.mode) || 'tdm'] || MODES.tdm;
+const modeOf = () => isMode('range') ? RANGE_MODE : MODES[(MS && MS.cfg.mode) || 'tdm'] || MODES.tdm;
 const isMode = k => MS && MS.cfg.mode === k;
 const goalN = () => MS.cfg[modeOf().key];
 // how long a round lasts. Kill Confirmed gets longer when the tag goal is above the default, so the goal can be reached before the clock runs out

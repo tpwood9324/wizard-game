@@ -337,6 +337,7 @@ EV.dmg = d => {
   const [uid, bid, si, a, ab, kx, ky, kz, st, sd, sv, hp] = d, u = unit(uid), by = unit(bid), sp = SPELLS[SPELL_IDS[si]]; if (!u) return; const real = isHost() ? a + Math.min(0, u.hp) : Math.min(a, Math.max(0, u.hp)); if (!isHost()) u.hp = hp;
   if (by && !u.minion && sp && sp.cat !== 'ult' && by.kind !== 'echo') { const o = by.minion ? ents.get(by.by) : by; if (o && o.local && o.team !== u.team) chargeUlt(o, real + ab); }
   const p = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), el = EL[(sp || {}).el || 'arcane'];
+  if (isMode('range')) rangeHit(by, a + ab);
   if (!d[12]) { countMarks(u, by, sp, st, bid); fighterHit(u, by, sp, a + ab); }
   else if (sp && TICK_FX[sp.id]) TICK_FX[sp.id](u, a);
   u.model.hit(); u.hurtT = T; if (st && !isHost()) u.st[st] = { u: T + sd * (st === 'blind' && u === me ? 1 - .25 * (me.build.pas.eye || 0) : 1), v: sv, si, by: bid }; if (st === 'laugh' || st === 'grab') caught(u, st); if (st === 'dance' || st === 'roll' || st === 'silence') struck(u, st, by); if (st === 'freeze') { fxImpact('ice', p, 1.3); u.vel.set(0, 0, 0); } if (st === 'float') { if (T - (u.fT || -9) > 1.700) u.fy = u.pos.y; u.fT = T; u.vel.set(0, 0, 0); if (u.dash) u.dash = null; fxImpact('gravity', p, 1); } if (st === 'blind') { burst(v3(u.pos.x, u.pos.y + 1.650, u.pos.z), 10, { spd: [.2, .8], rad: .3, life: [.7, 1.4], s0: .4, s1: .9, tile: 2, c: [.01, .001, .004], a: .9, add: 0 }); if (u === me) sfx('void_i', null, .8); } if (st === 'root') for (let i = 0; i < 4; i++) rootFx(u.pos, .8);
@@ -355,7 +356,7 @@ EV.die = d => {
   u.model.root.visible = false; ui.feed(by, u, d[2]); if (by === me && by && u !== me) { ui.banner('', 'You broke ' + u.name, 1.6, 1); ui.hitmark('kill'); FX.chroma = .5; } if (u === me) { ui.death(by && by !== me ? by : null, d[2], d[7] < -9); sfx('mark_death'); CAM.dead = T; CAM.killer = by; }
   if (isMode('tdm') && MS.pool[u.team] === 0 && MS.ph === 'fight' && !u.respawn) { let n = 0; for (const e of ents.values()) if (e.team === u.team && !e.dead) n++; if (n === 1 && me && me.team === u.team && !me.dead) ui.banner('Last one standing', 'Your team is counting on you', 2.500); }
 };
-EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local) return; e.gold += d[1]; if (e === me) { ui.gold(d[1], d[2]); } };
+EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (e === me) { ui.gold(d[1], d[2]); } };
 EV.spawn = d => {
   const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.mana = 100; e.g = true; e.dash = null; e.leap = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
   if (d[6]) { e.cd = {}; if (MS.rd <= 1) e.ult = 0; } const c = TEAMS[e.team].col, p = v3(d[1], d[2], d[3]); runeCircle(p, c, 1.6, 1.3); burst(v3(p.x, p.y + .2, p.z), 24, { spd: [.1, .5], rad: 1, up: 4, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: colLin(c), hdr: 3 }); if (e === me) { CAM.yaw = e.yaw; CAM.pitch = -.08; CAM.jump = 1; sfx('arcane_c', null, .7); }
@@ -367,7 +368,8 @@ function quietSpot(e) {
   let b = null, bs = -1e9; for (let i = 0; i < 40; i++) { const n = pick(W.main), p = v3(n.x, n.y, n.z); if (W.holes.some(h => Math.hypot(h.x - n.x, h.z - n.z) < h.r + 2) || shaftNear(p, 2)) continue; let d = 60, seen = 0; for (const o of ents.values()) if (o !== e && !o.dead) { const k = o.pos.distanceTo(p); d = Math.min(d, k); if (k < 40 && los(v3(p.x, p.y + 1.4, p.z), eye(o))) seen++; } const s = Math.min(d, 34) - seen * 9 + rnd(4); if (s > bs) { bs = s; b = p; } }
   return b || W.spawns[0][0];
 }
-function spawnEnt(e, reset) { if (isMode('ffa')) { const p = quietSpot(e); bcast('spawn', [e.id, r2(p.x), r2(p.y), r2(p.z), +Math.atan2(-p.x, -p.z).toFixed(2), e.peer !== NET.id && !e.bot ? e.wantHp || BASE_HP : maxHpOf(e.build), reset ? 1 : 0]); return; }
+function spawnEnt(e, reset) { if (e.dummy) { spawnDummy(e); return; }
+  if (isMode('ffa')) { const p = quietSpot(e); bcast('spawn', [e.id, r2(p.x), r2(p.y), r2(p.z), +Math.atan2(-p.x, -p.z).toFixed(2), e.peer !== NET.id && !e.bot ? e.wantHp || BASE_HP : maxHpOf(e.build), reset ? 1 : 0]); return; }
   const L = W.spawns[e.team]; let b = L[0], bd = -1; for (const s of L) { let d = 99; for (const o of ents.values()) if (o !== e && !o.dead) d = Math.min(d, o.pos.distanceTo(s)); d += rnd(1); if (d > bd) { bd = d; b = s; } } bcast('spawn', [e.id, r2(b.x), b.y, r2(b.z), e.team ? 0 : Math.PI, e.peer !== NET.id && !e.bot ? e.wantHp || BASE_HP : maxHpOf(e.build), reset ? 1 : 0]); }
 EV.boom = d => { const e = ents.get(d[0]), sp = SPELLS[SPELL_IDS[d[1]]]; if (!e || !sp) return; const p = v3(d[3], d[4], d[5]), c = { e, sp, rk: d[2], pw: d[6], own: e.local }, r = sp.br || sp.r, dm = sp.burst || sp.dmg; const q = v3(p.x, p.y + .7, p.z); fxImpact(sp.el, q, 2.200, true); shock(p, r * 1.3, EL[sp.el].c, .55); decal(p, r * .8, sp.el, 10); sfx('boom', p, .6); sfx(sp.el + '_i', p, 1.4); shakeAt(p, .6); if (sp.el === 'earth') for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; spike(v3(p.x + Math.cos(a) * r * .75, p.y, p.z + Math.sin(a) * r * .75), rnd(.7, 1.500), 'earth', .02, 1.1, a); } inRadius(c, p, r, u => ctxHurt(c, u, dm, { kb: away(u, p, sp.kb || 6, 4), st: sp.st })); if (BOOM_FX[sp.id]) BOOM_FX[sp.id](c, p); };
 const boomAt = (e, c) => bcast('boom', [e.id, c.sp.i, c.rk, r2(e.pos.x), r2(e.pos.y), r2(e.pos.z), c.pw]);
@@ -521,7 +523,7 @@ function hostNew(solo) {
   MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, rounds: 3, teams: save.teams ? 1 : 0 }, ps: [], n: 0 }; H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
 }
 const bestMap = (mode, size) => { const L = mapsFor(mode), fit = L.filter(m => !!MAPS[m].big === size >= 4); return pick(fit.length ? fit : L); };   // big grounds for full teams
-const mapsFor = k => Object.keys(MAPS).filter(m => k === 'ffa' || (MAPS[m].made || 'tdm') === k);
+const mapsFor = k => Object.keys(MAPS).filter(m => !MAPS[m].hidden && (k === 'ffa' || (MAPS[m].made || 'tdm') === k));
 const myCard = () => [save.name || 'Wizard', save.school, save.skin, -1, me ? maxHpOf(me.build) : BASE_HP, readyFlag && MS ? MS.n + 1 : 0];   // ready is tied to the phase it was pressed in, so a lobby 'ready' never counts in the shop
 let readyFlag = false;
 const cleanSkin = s => String(s || '').slice(0, 24).replace(/[^0-9a-z]/g, '');
@@ -576,6 +578,7 @@ function hostTick(dt) {
       if (e.pos.y < -13) killEnt(e, fellTo(e)); if (e.shieldU > T && e.shieldSp && e.shieldSp.regen) { e.rg = (e.rg || 0) + dt; if (e.rg > .5) { e.rg = 0; EV.hl([e.id, e.id, e.shieldSp.regen * .5 * (e.shieldPw || 1)]); } } }
     hazardTick(E); timeDebts(); newTicks(); for (const u of [...allUnits()]) for (const n of ['burn', 'poison', 'bleed']) { const s = u.st[n]; if (s && s.u > T && alive(u) && T > s.tk) { s.tk = T + .5; const sp = SPELLS[SPELL_IDS[s.si]]; EV.hit([s.by, u.id, s.si, s.v * .5, 0, 0, 0, 0, 0, 0, 0, 1]); } }
     W.packs.forEach((p, i) => { if (!p.up) { if (H.packT[i] && T > H.packT[i]) { H.packT[i] = 0; bcast('pu', [i]); } return; } for (const e of E) if (!e.dead && (p.k === 'surge' || e.hp < e.maxHp - 1) && Math.hypot(e.pos.x - p.p.x, e.pos.z - p.p.z) < 1.35 && Math.abs(e.pos.y - p.p.y) < 1.8) { H.packT[i] = T + PACK_CD[p.k]; bcast('pk', [i, e.id]); if (p.k === 'surge') e.st.surge = { u: T + 12, v: 1 }; else EV.hl([e.id, e.id, 60, 1]); break; } });
+    if (isMode('range')) { rangeTick(E, dt); return; }
     modeTick(E); const left = t => E.filter(e => e.team === t && (!e.dead || e.respawn)).length; const a = left(0), b = left(1); let w = -1; if (!isMode('tdm')) w = modeWinner(); else if (!a && !b) w = pick([0, 1]); else if (!a) w = 1; else if (!b) w = 0; else if (phLeft <= 0) { const sc = t => (MS.pool[t] + left(t)) * 1000 + E.filter(e => e.team === t && !e.dead).reduce((s, e) => s + e.hp, 0); w = sc(0) >= sc(1) ? 0 : 1; }
     if (w >= 0) { MS.win[w]++; MS.last = w; for (const e of E) bcast('gold', [e.id, e.team === w ? 550 : 450, 'round']); setPhase(MS.win[w] >= MS.cfg.rounds ? 'over' : 'rend', 5.5); }
   } else if (MS.ph === 'rend' && phLeft <= 0) { setPhase('shop', 35); }
@@ -583,7 +586,7 @@ function hostTick(dt) {
 function backToLobby() { MS.ph = 'lobby'; MS.n++; MS.win = zeros(); readyFlag = false; for (const r of MS.ps) r[12] = 0; fillBots(); }
 
 // ============================================================ BUYING
-const priceOf = (e, id) => { const r = e.build.own[id]; return r ? (r < 3 ? RANK_PRICE[r] : 0) : SPELLS[id].price; };
+const priceOf = (e, id) => { if (isMode('range')) return 0; const r = e.build.own[id]; return r ? (r < 3 ? RANK_PRICE[r] : 0) : SPELLS[id].price; };
 const canLearn = (e, id) => SPELLS[id].cat !== 'innate' && (SPELLS[id].any || SPELLS[id].el === e.school);
 function freeSlot(e, id) { const S = e.build.slots, K = Object.keys(SLOTS), c = SPELLS[id].cat; return K.find(k => !S[k] && SLOTS[k].home.includes(c)) || (e.bot ? K.find(k => SLOTS[k].home.includes(c)) : K.find(k => !S[k])); }
 // puts a spell in a slot. If it was already in another, the two trade places
@@ -596,7 +599,7 @@ function dropOtherTurrets(e, id) {
 }
 function equip(e, id, slot) { dropOtherTurrets(e, id); const S = e.build.slots; slot = slot || freeSlot(e, id); if (!slot) return; const from = Object.keys(SLOTS).find(k => S[k] === id); if (from && from !== slot) S[from] = S[slot] || null; S[slot] = id; e.cd = {}; }
 function buySpell(e, id) { const p = priceOf(e, id), r = e.build.own[id] || 0; if (r >= 3 || !canLearn(e, id) || e.gold < p) return false; e.gold -= p; e.build.own[id] = r + 1; if (!r) equip(e, id); return true; }
-function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; e.gold -= p; e.build.pas[id] = n + 1; return true; }
+function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = isMode('range') ? 0 : PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; e.gold -= p; e.build.pas[id] = n + 1; return true; }
 function botShop(e) { for (let k = 0; k < 8; k++) { const o = []; for (const id of SPELL_IDS) if (canLearn(e, id) && (SPELLS[id].price || e.build.own[id]) && priceOf(e, id) && priceOf(e, id) <= e.gold) o.push([id, e.build.own[id] ? 1 : SPELLS[id].cat === 'ult' ? 9 : ['lift', 'pad'].includes(SPELLS[id].kind) ? 0 : ['dome', 'hide'].includes(SPELLS[id].kind) || SPELLS[id].cat === 'pri' ? .6 : 3]); for (const id in PASSIVES) if ((e.build.pas[id] || 0) < PASSIVES[id].max && PASSIVES[id].price + 50 * (e.build.pas[id] || 0) <= e.gold) o.push(['*' + id, 1]); if (!o.length) return; if (MS.rd > 0 && e.gold < 900 && !e.build.slots.r && Math.random() < .3) return; let s = o.reduce((a, q) => a + q[1], 0) * Math.random(); const c = o.find(q => (s -= q[1]) <= 0) || o[0]; if (c[0][0] === '*') buyPassive(e, c[0].slice(1)); else buySpell(e, c[0]); } }
 
 // ============================================================ COMPUTER WIZARDS
