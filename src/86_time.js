@@ -198,5 +198,3 @@ IMPACT.time = (p, s) => {
   burst(p, 9 * s, { spd: [5, 13 * s], life: [.12, .32], s0: .05, s1: .01, tile: 1, c: EL.time.l2, c2: EL.time.l, hdr: 5, str: .13, drag: 2 });
   if (s > .55) { const d = v3().subVectors(camera.position, p).normalize(); clockFace(p, .75 * s, .3, 7, d, 1.4); }
 };
-SFX.time_c.push(['o', .13, 'sine', 210, 90, 0, .55], ['n', .05, 'highpass', 4200, 3000, .8, .4]);
-SFX.time_i.push(['o', .2, 'sine', 170, 48, 0, .95], ['n', .16, 'highpass', 2600, 4600, .8, .4]);

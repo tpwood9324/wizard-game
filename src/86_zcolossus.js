@@ -1,9 +1,4 @@
 // ============================================================ RAISE THE BONE LORD: a giant tears out of the ground to its waist and breathes a beam you steer
-Object.assign(SFX, {
-  bone_rise: [['n', 1.7, 'lowpass', 220, 900, .7, 1.5], ['o', 1.6, 'sawtooth', 32, 58, 0, .5], ['n', .25, 'bandpass', 900, 300, 1, .9, .1], ['n', .25, 'bandpass', 1200, 400, 1, .8, .5], ['n', .3, 'bandpass', 800, 300, 1, .9, .9]],
-  bone_roar: [['o', 1.1, 'sawtooth', 92, 48, 0, .55], ['o', 1.1, 'sawtooth', 139, 70, 0, .35], ['n', 1.1, 'bandpass', 500, 1500, 1.2, .9], ['o', .9, 'sine', 300, 1300, 0, .22, .15]],
-  bone_beam: [['n', 3.7, 'bandpass', 1500, 900, .8, 1.1], ['o', 3.7, 'sawtooth', 74, 66, 0, .4], ['o', 3.7, 'sawtooth', 111, 104, 0, .3], ['o', 3.7, 'sine', 440, 392, 0, .14], ['n', .5, 'lowpass', 2500, 200, .7, 1.4]]
-});
 const BL = { a: 3.1, b: 3.3, sh: [2, 5.1, 0], hand: [3.1, .15, 3.1], neck: [0, 5.45, .35], up: 1.15, open: .55 };   // arm lengths, shoulder, planted hand, neck, seconds to rise, seconds of roar before the beam
 function boneParts() {
   if (boneParts.p) return boneParts.p; const M = (L, x) => mergeGeometries(L.map(g => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; })), T2 = (g, x, y, z) => g.translate(x, y, z), body = [], iron = [], skull = [], jaw = [], hand = [];

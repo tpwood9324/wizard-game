@@ -186,7 +186,29 @@ function enterPhase() { if (MS && MS.ph !== 'lobby') show('book', false);
   if (MS.ph === 'rend') { const mine = me && me.team === w; ui.banner(isMode('ffa') && mine ? 'You win the round' : sideName(w) + ' wins the round', mine ? 'Well fought.' : 'Regroup and spend your gold.', 5); sfx(mine ? 'kill' : 'die', null, 1); }
   if (MS.ph === 'over') { const mine = me && me.team === w; show('pause', false); show('board', false); sfx('horn', null, 1, mine ? 1.5 : .75); if (seen || screenNow !== 'play') { clearField(); setScreen(''); REC.final = JSON.parse(JSON.stringify(MS)); drawStats(); } else { REC.tail = T + 1.5; ui.banner(mine ? 'Victory' : 'Defeat', sideName(w) + (isMode('ffa') ? ' wins' : ' win') + ' the match', 1.5); } }
 }
-NET.onData = (id, d) => { if (isHost() || !d.r) return; const h = NET.peers.get(id); if (!h || !h.d.h) return; const j = JSON.stringify(d.r); if (j === NET.rj) return; NET.rj = j; const m = JSON.parse(j); if (!m || !Array.isArray(m.ps) || !m.cfg || !Object.hasOwn(MAPS, m.cfg.map) || !Object.hasOwn(MODES, m.cfg.mode)) return; if (!Array.isArray(m.sc)) m.sc = zeros(); if (!Array.isArray(m.win)) m.win = zeros(); for (const r of m.ps) { r[1] = String(r[1]).slice(0, 14); r[2] = r[2] ? 1 : 0; r[13] = clamp(Math.floor(+r[13]) || 0, 0, 7); if (!Object.hasOwn(SCHOOLS, r[3])) r[3] = 'fire'; r[4] = String(r[4]); for (const i of [6, 7, 8, 9, 14]) r[i] = +r[i] || 0; } MS = m; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase(); };
+// The match record comes from another player's browser and ends up on the page, so it is rebuilt field by field: numbers stay numbers, and everything else has to be a known name
+const PHASES = ['lobby', 'shop', 'count', 'fight', 'rend', 'over'];
+const num = x => typeof x === 'number' && Number.isFinite(x) ? x : 0;
+const numList = (a, n) => Array.from({ length: n }, (_, i) => num(Array.isArray(a) ? a[i] : 0));
+function cleanRow(r) {
+  const school = Object.hasOwn(SCHOOLS, r[3]) ? r[3] : 'fire';
+  return [num(r[0]), String(r[1]).slice(0, 14), r[2] ? 1 : 0, school, cleanSkin(r[4]), r[5] ? 1 : 0, num(r[6]), num(r[7]), num(r[8]), num(r[9]), String(r[10]).slice(0, 80), num(r[11]), r[12] ? 1 : 0, clamp(Math.floor(num(r[13])), 0, 7), num(r[14])];
+}
+function cleanMatch(m) {
+  if (!m || !Array.isArray(m.ps) || !m.cfg || !PHASES.includes(m.ph)) return null;
+  if (!Object.hasOwn(MAPS, m.cfg.map) || !Object.hasOwn(MODES, m.cfg.mode)) return null;
+  const cfg = { mode: m.cfg.mode, map: m.cfg.map };
+  for (const k of ['size', 'diff', 'pool', 'caps', 'tags', 'frags', 'rounds', 'teams']) cfg[k] = num(m.cfg[k]);
+  const o = { ph: m.ph, rd: num(m.rd), win: numList(m.win, 10), pool: numList(m.pool, 2), sc: numList(m.sc, 10), ot: num(m.ot), cfg, ps: m.ps.filter(Array.isArray).slice(0, 16).map(cleanRow), n: num(m.n) };
+  if (m.last !== undefined) o.last = clamp(Math.floor(num(m.last)), 0, 9);
+  return o;
+}
+NET.onData = (id, d) => {
+  if (isHost() || !d.r || id !== NET.hostId) return;
+  const j = JSON.stringify(d.r); if (j === NET.rj) return; NET.rj = j;
+  const m = cleanMatch(JSON.parse(j)); if (!m) return;
+  MS = m; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase();
+};
 function lostHost() { if (!MS || NET.mode === 'solo') return; leave('The host closed the match.'); }
 function leave(msg = '') { endReplay(true); resetRecord(); netStop(); NET.rj = ''; clearField(); for (const e of ents.values()) e.remove(); ents.clear(); me = null; MS = null; mySeen = ''; wishTeam = -1; readyFlag = false; for (const p of plates.values()) p.remove(); plates.clear(); show('over', false); show('pause', false); setScreen('home'); setPreview(); setT('netmsg', msg); }
 
@@ -196,7 +218,7 @@ const begin = () => { if (save.full && !TOUCH.on) goFull(true); save.name = $('n
 const why = m => ({ nohost: 'No match found with that code. Check it with your host.', taken: 'That code is in use. Try again.', timeout: 'The connection timed out. Try again.' }[m] || 'Could not connect (' + m + ').');
 $('bSolo').onclick = () => { begin(); netStop(); hostNew(true); if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); enterPhase(); };
 $('bHost').onclick = async () => { begin(); busy(true); setT('netmsg', 'Opening a match…'); try { for (let i = 0; ; i++) { try { await netStart(true, newCode()); break; } catch (e) { if (e.message !== 'taken' || i > 3) throw e; } } setT('netmsg', ''); hostNew(); MS.cfg.diff = 1; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); fillBots(); enterPhase(); } catch (e) { netStop(); setT('netmsg', why(e.message)); } busy(false); };
-$('bJoin').onclick = async () => { const c = $('code').value.trim().toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 4) { setT('netmsg', 'Enter the four-letter code from your host.'); return; } begin(); busy(true); setT('netmsg', 'Looking for the match…'); try { MS = null; await netStart(false, c); netSet('m', myCard()); const h = hostPeer(); for (let i = 0; i < 80 && !h.d.r; i++) await new Promise(r => setTimeout(r, 100)); NET.rj = ''; NET.onData(h.id, h.d); setT('netmsg', ''); } catch (e) { netStop(); MS = null; setT('netmsg', why(e.message)); } busy(false); };
+$('bJoin').onclick = async () => { const c = $('code').value.trim().toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== CODE_LEN) { setT('netmsg', 'Enter the six-letter code from your host.'); return; } begin(); busy(true); setT('netmsg', 'Looking for the match…'); try { MS = null; await netStart(false, c); netSet('m', myCard()); const h = hostPeer(); for (let i = 0; i < 80 && !h.d.r; i++) await new Promise(r => setTimeout(r, 100)); NET.rj = ''; NET.onData(h.id, h.d); setT('netmsg', ''); } catch (e) { netStop(); MS = null; setT('netmsg', why(e.message)); } busy(false); };
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('bJoin').click(); }); $('nick').value = save.name;
 $('bWard').onclick = () => { audioStart(); wardFrom.s = 'home'; setScreen('ward'); drawWard(); setPreview(); }; $('lWard').onclick = () => { wardFrom.s = 'lobby'; setScreen('ward'); drawWard(); setPreview(); };
 $('wDone').onclick = () => { sfx('ui'); if (MS && isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[4] = save.skin; fillBots(); } setScreen(wardFrom.s); if (wardFrom.s === 'lobby') drawLobby(); setPreview(); };

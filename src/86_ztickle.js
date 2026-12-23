@@ -3,13 +3,6 @@
 const LAUGH_REST = 2.5;   // seconds after a laugh ends before the same wizard can be set off again. Ultimates ignore it
 const PINK = EL.tickle.c;
 
-Object.assign(SFX, {
-  tickle_c: [['o', .16, 'sine', 420, 900, 0, .3], ['o', .12, 'triangle', 840, 1500, 0, .12, .05], ['n', .12, 'bandpass', 1200, 2600, 1.5, .25]],
-  tickle_i: [['n', .07, 'highpass', 1500, 900, .7, .8], ['n', .16, 'lowpass', 1500, 260, .8, .7], ['o', .14, 'sine', 240, 80, 0, .6]],
-  giggle: [0, 1, 2, 3].map(i => ['o', .1, 'triangle', 620 + (i % 2) * 70, 430 + (i % 2) * 50, 0, .26, i * .13]),
-  grabbed: [['o', .2, 'sine', 700, 180, 0, .4], ['n', .1, 'lowpass', 1200, 300, .8, .7, .05]]
-});
-
 // ---- one hand. Fingers point along +z and the palm faces down. side: 1 right, -1 left
 const gloveM = () => lkMat('tkG', () => {
   const m = new THREE.MeshStandardMaterial({ color: '#ff74d4', emissive: '#c4208e', emissiveIntensity: .22, roughness: .38 });

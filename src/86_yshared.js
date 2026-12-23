@@ -425,7 +425,7 @@ const BOT_USE = {
 const HELD = { tickle: m => noStaff(m) };
 // hides the staff somebody picked and puts something else in the same hand. The magic still leaves from the same place
 function holdInstead(m, build) {
-  m.staff.traverse(o => { if (o.isMesh) o.visible = false; });
+  m.staff.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints) o.visible = false; });
   const g = new THREE.Group();
   build(g, (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; }, m.glow);
   m.staff.add(g);
@@ -433,8 +433,8 @@ function holdInstead(m, build) {
   m.ghost = function (on) { ghost.call(this, on); g.visible = !on; };
 }
 
-// ---- sounds
-Object.assign(SFX, {
+// ---- sounds, as layers: ['n', seconds, filter, from Hz, to Hz, sharpness, loudness, delay] is noise, ['o', seconds, wave, from Hz, to Hz, 0, loudness, delay] is a note
+const LAYERS = {
   food_c: [['n', .12, 'lowpass', 900, 300, 1, .6], ['o', .16, 'sine', 300, 520, 0, .3]],
   food_i: [['n', .22, 'lowpass', 1400, 180, 1.4, 1], ['n', .1, 'bandpass', 600, 240, 4, .7, .03], ['o', .2, 'sine', 190, 60, 0, .7]],
   rollup: [['o', .5, 'triangle', 180, 620, 0, .4], ['n', .3, 'lowpass', 700, 160, 1.4, .8], ['o', .3, 'sine', 90, 50, 0, .9, .1]],
@@ -458,4 +458,20 @@ Object.assign(SFX, {
   tock: [['o', .06, 'square', 1700, 1400, 0, .2], ['o', .16, 'sine', 150, 60, 0, .9], ['n', .05, 'highpass', 4000, 3000, .8, .5]],
   toll: [['o', 1.5, 'sine', 196, 195, 0, .6], ['o', 1.3, 'sine', 392, 390, 0, .3], ['o', 1, 'triangle', 588, 584, 0, .16], ['o', .7, 'triangle', 1050, 1040, 0, .1], ['n', .08, 'lowpass', 2500, 400, .8, .8]],
   shatter: [['n', .5, 'highpass', 3000, 5600, .9, .8], ['o', .5, 'sine', 2300, 1500, 0, .16], ['o', .4, 'sine', 3300, 2700, 0, .12, .03], ['o', .4, 'sine', 130, 34, 0, 1.1]]
-});
+};
+const NOISE_OF = { lowpass: 'lp', bandpass: 'bp', highpass: 'hp' }, WAVE_OF = { sine: 'sin', triangle: 'tri', square: 'sqr', sawtooth: 'saw' };
+function playLayers(S, list) {
+  for (const [kind, d, type, f0, f1, q, v, at = 0] of list) {
+    if (kind === 'n') air(S, { at, type: NOISE_OF[type], f: [f0, f1], d, q, v });
+    else tone(S, { at, wave: WAVE_OF[type], f: [f0, f1], d, v, a: .006 });
+  }
+}
+const LOUD = { bass: -11, organ: -10, pianofall: -9.5, chord: -12, toll: -11.5, shatter: -12, snip: -12.5, note: -19, tock: -17, groove: -21, hiss: -19, hushed: -17 };
+for (const [name, list] of Object.entries(LAYERS)) {
+  const long = Math.max(...list.map(q => q[1] + (q[7] || 0))) + .2;
+  const cast = name.endsWith('_c'), hit = name.endsWith('_i');
+  recipe(name, cast ? LIGHT_C : hit ? LIGHT_I : { d: long, lv: LOUD[name] || -15.5, n: name === 'note' ? 1 : 2, st: 1 }, S => { if (hit) blow(S, .7, false); playLayers(S, list); });
+  if (cast) recipe(name.replace('_c', '_C'), HEAVY_C, S => { surge(S, .7); playLayers(S, list); });
+  if (hit) recipe(name.replace('_i', '_I'), HEAVY_I, S => { blow(S, .95, true); playLayers(S, list); });
+}
+for (const k in SFX) SFX[k].weight = Math.pow(10, SFX[k].lv / 20);

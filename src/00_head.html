@@ -2,6 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// Security policy, for the game's own page. build.sh fills in the fingerprints. Inside a Claude page (a frame) Claude's own policy applies instead
+if (self === top) {
+  const m = document.createElement('meta');
+  m.httpEquiv = 'Content-Security-Policy';
+  m.content = [
+    "default-src 'none'",
+    "script-src '@MAP@' '@GAME@' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "style-src 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    "connect-src https://0.peerjs.com wss://0.peerjs.com",
+    "base-uri 'none'",
+    "form-action 'none'"
+  ].join('; ');
+  document.head.append(m);
+}
+</script>
 <title>Leybreak: wizard arena</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%233a1622%22/%3E%3Cpath d=%22M18 3 25 23H7Z%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M18 3 25 23H17Z%22 fill=%22%23d9602a%22/%3E%3Cpath d=%22M8.6 18.5h14.8L25 23H7Z%22 fill=%22%23ffd66e%22/%3E%3Cellipse cx=%2216%22 cy=%2224%22 rx=%2214%22 ry=%224%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M16 9l1.5 3.5L21 14l-3.500 1.500L16 19l-1.500-3.500L11 14l3.500-1.500Z%22 fill=%22%23fff4d8%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Four modes: team deathmatch, capture the flag, kill confirmed and free for all, across thirty arenas with moving platforms, stage hazards and several levels of play. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
@@ -263,7 +281,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div id="homeBox">
     <input type="text" id="nick" class="full" maxlength="14" placeholder="Your wizard's name" aria-label="Your wizard's name" autocomplete="off">
     <button class="go" id="bHost">Host a match for friends</button>
-    <div class="join"><input type="text" id="code" maxlength="5" placeholder="Match code" aria-label="Match code" autocomplete="off"><button id="bJoin">Join</button></div>
+    <div class="join"><input type="text" id="code" maxlength="8" placeholder="Match code" aria-label="Match code" autocomplete="off"><button id="bJoin">Join</button></div>
     <button id="bSolo">Fight computer wizards</button>
     <div class="row"><button id="bWard" style="flex:1">Wardrobe</button><button id="bHelp" style="flex:1">Guide</button><button id="bSet" style="flex:1">Settings</button></div>
     <claude-share hidden class="full"><button style="width:100%">Share this game with friends</button></claude-share>

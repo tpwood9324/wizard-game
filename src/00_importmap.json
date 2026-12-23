@@ -1,0 +1,23 @@
+{
+ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+ },
+ "integrity": {
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js": "sha256-zh+kGN4WoZSVqfcklVgOMBXXdFwpbTzgSFiX+QLd7fs=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js": "sha256-0jTleGGPqBaVXr3AWcBJxXfiA+ZQ4zzyK94/Iywp5mk=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js": "sha256-bJuKU56hbomPZeR2DxSTfvnqlAQ72YQsFB4DAfQZA+g=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js": "sha256-Oyih7ifg65bA6rE3ofRCzPEnqSaQTs7S1R4SXsRK94E=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js": "sha256-O9I6EJevdccALQ/8IabBT0XE3XAduvc3Aw38Yft8ZNk=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js": "sha256-mAsDZ2fEOc8qrdDoabLlGy7ABzanWlrRu2nd2wMlT+g=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js": "sha256-0grq9wd8RZqNlS0hVzjXtE+6AoRAu4YthLYio08MgLs=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js": "sha256-wlt5MOVw6exWFzzTuGbsjS4QAWYw2zk377Q52vHO2/Y=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js": "sha256-TjNG2xlNtWpZbNB06b2zn7XrUgQMMz4NKdxOsTJNOx0=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js": "sha256-Moz32w2l2b6D/+OdVLAdWsH93xCMyYGC3bsFb1yLU38=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js": "sha256-s8YSg0Dqo35ApqLxtzjolMhVI5QX1QlZdZs0orXon5I=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js": "sha256-n0hm+auy2W/YPuxGukvyFlsiFVp6N/9CXA9g66GAB8s=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/GTAOShader.js": "sha256-4fXdibyk7meaSspQw+81E5Jr5x9oYMOOMaYsydcSCzk=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/PoissonDenoiseShader.js": "sha256-PatBmyNSn4/VnicTRYUC+fUdLdOvPhKF3GcfzEUdSfs=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/math/SimplexNoise.js": "sha256-m41UG3ew3cea+qah3olBRSwZG4uQBvBOe4/EIuKyY/c="
+ }
+}
