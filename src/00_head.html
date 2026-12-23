@@ -152,6 +152,16 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .sl b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;text-shadow:0 0 6px #000}
 .sl.full{border-color:#ffe27a;box-shadow:0 0 14px 2px rgba(255,214,110,.75)}
 .sl.ult b{font-size:17px}
+.lock::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 46%,#ff4a3a 46% 54%,transparent 54%),rgba(20,6,10,.45)}
+#flagMe{position:absolute;left:50%;top:calc(96px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 20px 8px 10px;border-radius:10px;background:rgba(30,10,16,.88);border:3px solid var(--fc);box-shadow:0 0 26px var(--fc);animation:flagP 1.1s ease-in-out infinite alternate;white-space:nowrap}
+#flagMe.hide{display:none}#flagMe b{display:block;font-size:24px;line-height:1.1}#flagMe small{font-size:16px;font-weight:700}#flagIc svg{width:46px;height:46px;display:block;border-radius:7px}
+@keyframes flagP{from{box-shadow:0 0 10px var(--fc)}to{box-shadow:0 0 34px var(--fc)}}
+#flagEdge{position:absolute;inset:0;opacity:0;transition:opacity .35s;box-shadow:inset 0 0 0 5px var(--fc),inset 0 0 90px 10px var(--fc)}#flagEdge.on{opacity:.42}
+#board{background:rgba(35,16,22,.97);z-index:2}
+#lobLeft{position:absolute;left:calc(24px + var(--sal));top:calc(20px + var(--sat));width:330px;max-height:calc(100% - 40px);display:none;gap:14px;pointer-events:auto}#lobLeft h3{margin:0}#lobLeft.wide{display:grid}
+#lobLeft #modeRow{grid-template-columns:1fr 1fr}#lobLeft .set{grid-template-columns:1fr}
+#mySp{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}#mySp h3{margin:0 0 8px}#mySp .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 16px}
+.ms{display:grid;grid-template-columns:44px 1fr;gap:1px 10px;align-items:start}.ms svg{width:44px;height:44px;border-radius:7px;grid-row:span 3}.ms b{font-size:17px;line-height:1.15}.ms kbd{font:800 13px/1.2 "Alegreya Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px}.ms small{font-size:14px}.ms p{margin:0;font-size:14.5px;line-height:1.2}#mySp .dim{margin:10px 0 0;font-size:15px}
 .sl.no svg{filter:grayscale(.9) brightness(.55)}
 .sl.rdy{animation:rdy .4s}@keyframes rdy{0%{box-shadow:0 0 0 0 #fff}100%{box-shadow:0 0 0 14px transparent}}
 #ban{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;width:92vw;pointer-events:none}
@@ -169,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #modeRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#modeRow button{min-height:48px;padding:4px 6px;font-size:14.5px;line-height:1.1}#modeRow button:disabled{opacity:1}
 .mk{position:absolute;left:0;top:0;text-align:center;font-weight:800;font-size:14px;line-height:1.1;color:var(--c);text-shadow:0 0 5px #1a060c,0 1px 2px #000;will-change:transform}
 .mk i{display:block;width:16px;height:16px;margin:0 auto 5px;background:var(--c);transform:rotate(45deg);border:2px solid #1a060c}.mk small{display:block;font-size:13px;color:var(--ink)}.mk.edge{opacity:.85}
-#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw)}
+#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(860px,94vw);max-height:92vh}
 #board table,#ovB table{width:100%;border-collapse:collapse;font-size:16px}#board td,#board th,#ovB td,#ovB th{padding:5px 8px;text-align:right}#board td:first-child,#board th:first-child,#ovB td:first-child,#ovB th:first-child{text-align:left}
 #board tr.me,#ovB tr.me{background:rgba(247,234,214,.14)}
 #prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);font-weight:700;text-shadow:0 1px 6px #1a060c;text-align:center}
@@ -231,16 +241,16 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div class="row"><button id="wRand">Surprise me</button><button class="go" id="wDone" style="flex:1">Wear it</button></div>
 </div></div>
 
-<div id="lobby" class="scr hide" style="pointer-events:none"><div class="side" style="pointer-events:auto">
+<div id="lobby" class="scr hide" style="pointer-events:none"><div id="lobLeft" class="panel"><h3>Match settings</h3></div><div class="side" style="pointer-events:auto">
   <div class="row" style="justify-content:space-between"><h2 id="lobT">Match lobby</h2><div id="codeWrap" class="row"><span class="codebox" id="codeShow"></span><button id="bCopy">Copy</button></div></div>
   <div class="panel" style="flex:1;display:grid;gap:14px;align-content:start">
-    <div><div class="chips seg" id="modeRow"></div><p id="modeInfo" class="dim" style="margin:8px 0 0;font-size:15.5px"></p></div>
+    <div id="lobMode"><div class="chips seg" id="modeRow"></div><p id="modeInfo" class="dim" style="margin:8px 0 0;font-size:15.5px"></p></div>
     <div id="schools"></div><p id="schoolInfo"></p>
     <div class="teams"><div class="team s"><h3>Sol</h3><div id="tA"></div></div><div class="team u"><h3>Umbra</h3><div id="tB"></div></div></div>
     <button id="bSwap">Switch team</button>
     <div class="set" id="cfg"></div>
   </div>
-  <div class="row"><button id="lLeave">Leave</button><button id="lWard">Wardrobe</button><button class="go" id="lStart" style="flex:1">Start match</button></div>
+  <div class="row"><button id="lLeave">Leave</button><button id="lWard">Wardrobe</button><button id="lSet">Settings</button><button class="go" id="lStart" style="flex:1">Start match</button></div>
 </div></div>
 
 <div id="hud" class="hide">
@@ -251,6 +261,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div><div class="vb" id="mpb"><i></i></div></div>
   <div id="bar2"></div><div id="prompt"></div>
   <div id="dcard" class="hide" role="status"></div>
+  <div id="flagEdge"></div><div id="flagMe" class="hide" role="status"><span id="flagIc"></span><div><b>You have the flag</b><small id="flagTx"></small></div></div>
   <div id="ban"><h2></h2><p></p></div>
   <div id="board" class="panel hide"></div>
   <button id="gear">Menu</button>
@@ -261,7 +272,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
   <div id="shopBody"><div class="panel" id="cards"></div><div class="panel" id="loadout"></div></div>
 </div>

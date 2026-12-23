@@ -56,7 +56,7 @@ function drawHud(dt) {
   if (me) {
     const k = clamp(me.hp / me.maxHp, 0, 1); $('hpn').innerHTML = `${Math.ceil(Math.max(0, me.hp))} <small>/ ${me.maxHp}${me.shieldU > T && me.shield > 0 ? ' + ' + Math.round(me.shield) : ''}</small>`; const b = $('hpb').children; b[0].style.transform = b[1].style.transform = `scaleX(${k})`; b[2].style.transform = `scaleX(${me.shieldU > T ? clamp(me.shield / me.maxHp, 0, 1) : 0})`; { const bl = SCHOOLS[me.school].blood, m = $('mpb').children[0].style; m.transform = `scaleX(${bl ? has(me, 'frenzy') ? 1 : 1 - k : me.mana / 100})`; m.filter = bl ? 'hue-rotate(165deg) saturate(2)' : ''; }   // for a Bloodmage this bar is how much harder their spells hit
     const L = { burn: ['Burning', '#ff8a4a'], poison: ['Poisoned', '#b6f05a'], slow: ['Slowed', '#8fdcff'], root: ['Rooted', '#c2e86a'], freeze: ['Frozen', '#c8f1ff'], stun: ['Stunned', '#ffe27a'], haste: ['Quick', '#ff9fd8'], surge: ['Ley surge', '#ff8fd0'], float: ['Suspended', '#d3b0ff'], heavy: ['Crushed', '#b98bff'], light: ['Weightless', '#ead6ff'], blind: ['Blinded', '#ff7a86'], hidden: ['Unseen', '#9dffb8'], encase: ['Untouchable', '#c8f1ff'], parry: ['Parrying', '#bfe0ff'], edge: ['Sharpened', '#ffe27a'], bleed: ['Bleeding', '#ff8a96'], frenzy: ['Frenzy', '#ff5a72'], rig: ['War Rig', '#9ff2ff'], age: ['Ageing', '#ffd9a0'], mark: ['Marked', '#ffd9a0'], borrow: ['Borrowed time', '#8ff0d8'] }; const s = Object.keys(L).filter(n => has(me, n)).map(n => `<span style="color:${L[n][1]}">${L[n][0]}</span>`).join(''); if ($('sts').innerHTML !== s) $('sts').innerHTML = s;
-    drawBar();
+    drawBar(); drawFlagMe();
     if (me.dead && (MS.ph === 'fight')) { if (T > ui.banT - .4) { $('ban').style.opacity = 1; ui.banT = T + .4; const h = $('ban').children; h[0].textContent = me.respawn ? Math.max(1, Math.ceil(me.respawn - T)) : 'Out this round'; h[1].textContent = me.respawn ? 'until you return' : 'Your team has no respawns left. Watching ' + ((CAM.spec && CAM.spec.name) || 'the arena'); } }
   }
   // nameplates
@@ -82,22 +82,38 @@ function drawReady() {
   const P = MS.ps.filter(r => !r[5]), on = r => r[10] === NET.id ? readyFlag : !!r[12], n = P.filter(on).length, sig = P.map(r => r[1] + r[2] + r[3] + on(r)).join(); show('rdyBar', P.length > 1); if (sig === readySig) return; readySig = sig;
   $('rdyBar').innerHTML = `<b>${n === P.length ? 'Everyone is ready' : n + ' of ' + P.length + ' ready'}</b>` + P.sort((a, b) => a[2] - b[2]).map(r => `<span class="rc ${on(r) ? 'ok' : ''}" style="border-color:${TEAMS[sideOf(r)].col}">${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : ''}</span><em>${on(r) ? '✓ Ready' : 'Shopping'}</em></span>`).join('');
 }
+function drawFlagMe() {
+  const f = me && !me.dead && MS.ph === 'fight' ? carrying(me) : null; show('flagMe', !!f); $('flagEdge').classList.toggle('on', !!f); if (!f) return;
+  const c = TEAMS[f.team].col, b = W.bases[me.team], own = FLAGS[me.team], d = Math.round(Math.hypot(b.x - me.pos.x, b.z - me.pos.z)); if (drawFlagMe.c !== c) { drawFlagMe.c = c; for (const id of ['flagMe', 'flagEdge']) $(id).style.setProperty('--fc', c); $('flagIc').innerHTML = icon('flag', 'arcane'); }
+  setT('flagTx', own.st === 0 ? `Take it home: ${d} m. No dashes or movement spells` : 'Your own flag has to be home before you can score');
+}
 function drawBar() {
   const S = me.build.slots, sig = me.id + me.school + JSON.stringify(S) + TOUCH.on; if (sig !== barSig) { barSig = sig; $('bar2').innerHTML = Object.keys(SLOTS).filter(k => S[k]).map(k => `<div class="sl" id="sl-${k}">${spellIcon(S[k])}<i></i><kbd>${keyOf(k)}</kbd><b></b></div>`).join('') + `<div class="sl" id="sl-dodge">${icon('dash', 'arcane')}<i></i><kbd>${keyOf('dodge')}</kbd><b></b></div>` + (me.school === 'blade' ? '' : `<div class="sl" id="sl-punch">${spellIcon('punch')}<i></i><kbd>${keyOf('punch')}</kbd><b></b></div>`); if (TOUCH.on) buildTouch(); }
-  const f = (id, left, total, no, txt, ult) => { for (const el of [$('sl-' + id), $('tb-' + id)]) if (el) { const c = left > 0; el.children[1].style.setProperty('--a', c ? (left / total * 360).toFixed(0) + 'deg' : '0deg'); const b = el.lastElementChild; const t = txt !== undefined ? txt : left > .95 ? Math.ceil(left) : ''; if (b.textContent !== String(t)) b.textContent = t; if (el._c && !c && (total > 2 || ult)) { el.classList.remove('rdy'); void el.offsetWidth; el.classList.add('rdy'); } el._c = c; el.classList.toggle('no', !!no); } };
+  const f = (id, left, total, no, txt, ult) => { for (const el of [$('sl-' + id), $('tb-' + id)]) if (el) { const c = left > 0; el.children[1].style.setProperty('--a', c ? (left / total * 360).toFixed(0) + 'deg' : '0deg'); const b = el.lastElementChild; const t = txt !== undefined ? txt : left > .95 ? Math.ceil(left) : ''; if (b.textContent !== String(t)) b.textContent = t; if (el._c && !c && (total > 2 || ult)) { el.classList.remove('rdy'); void el.offsetWidth; el.classList.add('rdy'); } el._c = c; el.classList.toggle('no', !!no); el.classList.toggle('lock', no === 2); } };
   for (const k in S) if (S[k]) {
     const id = S[k], sp = SPELLS[id], ult = sp.cat === 'ult'; let full = false;
-    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, full && me.mana < sp.mana, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, me.mana < sp.mana || flagLocked(me, sp));
+    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, full && me.mana < sp.mana, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, flagLocked(me, sp) ? 2 : me.mana < sp.mana);
     for (const el of [$('sl-' + k), $('tb-' + k)]) if (el) { el.classList.toggle('full', full); el.classList.toggle('ult', ult); }
   }
-  { const n = dashLeft(me), most = dashMax(me); f('dodge', n > 0 ? 0 : me.dodgeT - T - (most - 1) * DODGE_CD, DODGE_CD, carrying(me), most > 1 && n > 0 ? n : undefined); } if (me.school !== 'blade') f('punch', (me.cd.punch || 0) - T, SPELLS.punch.cd);
+  { const n = dashLeft(me), most = dashMax(me); f('dodge', n > 0 ? 0 : me.dodgeT - T - (most - 1) * DODGE_CD, DODGE_CD, carrying(me) ? 2 : 0, most > 1 && n > 0 ? n : undefined); } if (me.school !== 'blade') f('punch', (me.cd.punch || 0) - T, SPELLS.punch.cd);
 }
 function drawBoard() {
   const ffa = isMode('ffa'), plain = ffa || isMode('tdm'), rows = t => MS.ps.filter(r => ffa || r[2] === t).sort((a, b) => (ffa ? (MS.sc[sideOf(b)] || 0) - (MS.sc[sideOf(a)] || 0) : 0) || b[6] - a[6] || b[9] - a[9]).map(r => `<tr class="${me && r[0] === me.id ? 'me' : ''}"><td style="color:${TEAMS[sideOf(r)].col}">${esc(r[1])}${r[5] ? ' <span class="dim">(computer)</span>' : ''}</td><td>${SCHOOLS[r[3]].name}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td>${plain ? '' : `<td>${r[11] || 0}</td>`}</tr>`).join('');
   return `<table><thead><tr><th>Wizard</th><th>School</th><th>Kills</th><th>Falls</th><th>Assists</th><th>Damage</th>${plain ? '' : `<th>${isMode('ctf') ? 'Flags' : 'Tags'}</th>`}</tr></thead><tbody>${rows(0)}${ffa ? '' : '<tr><td colspan="7">&nbsp;</td></tr>' + rows(1)}</tbody></table>`;
 }
 
+// my own spells, under the scores: what each does, on which key, and what I own but have not equipped
+function drawMySpells() {
+  if (!me) return ''; const B = me.build, S = B.slots, on = Object.keys(SLOTS).filter(k => S[k]), off = Object.keys(B.own).filter(id => B.own[id] && SPELLS[id] && !Object.values(S).includes(id)), pas = Object.keys(PASSIVES).filter(id => B.pas[id]);
+  return `<div id="mySp"><h3>Your spells</h3><div class="g">${on.map(k => { const id = S[k], r = B.own[id] || 1; return `<div class="ms">${spellIcon(id)}<b>${SPELLS[id].name}<kbd>${esc(slotKey(k))}</kbd></b><small class="dim">${SPELLS[id].cat === 'ult' ? 'Ultimate, rank ' : 'Rank '}${r} · ${stats(id, r)}</small><p>${SPELLS[id].d}</p></div>`; }).join('')}</div>${pas.length ? `<p class="dim">Passive powers: ${pas.map(id => PASSIVES[id].name + ' ' + B.pas[id]).join(', ')}</p>` : ''}${off.length ? `<p class="dim">Owned but not on a key: ${off.map(id => SPELLS[id].name).join(', ')}</p>` : ''}</div>`;
+}
+
 // ---- lobby
+// wide screens show the match settings in a panel of their own on the left, so nobody has to scroll to find them
+const lobWide = matchMedia('(min-width:1120px) and (min-height:560px)');
+function placeLobby() { const L = $('lobLeft'), P = $('schools').parentNode, w = lobWide.matches; L.classList.toggle('wide', w); if (w) L.append($('lobMode'), $('cfg')); else { P.prepend($('lobMode')); P.append($('cfg')); } }
+lobWide.addEventListener('change', placeLobby); placeLobby();
+$('lSet').onclick = $('shSet').onclick = () => { audioStart(); sfx('ui'); openPause(false); };
 function drawLobby() {
   if (!MS) return; const host = isHost(), solo = NET.mode === 'solo'; setT('lobT', solo ? 'Practice match' : 'Match lobby'); show('codeWrap', !solo); setT('codeShow', NET.code);
   const hostId = host ? NET.id : (hostPeer() || {}).id;

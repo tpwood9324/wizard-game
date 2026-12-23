@@ -162,7 +162,7 @@ if (typeof save.skin !== 'string' || save.skin.length < 10) save.skin = '0010000
 const BOT_NAMES = ['Aldous', 'Morwenna', 'Quillon', 'Bramble', 'Isolde', 'Thessaly', 'Corvin', 'Odalys', 'Fennick', 'Grizelda', 'Percival', 'Wilhelmina', 'Osric', 'Nettle', 'Barnaby', 'Hesper'];
 
 // ---- icons (one glyph per idea, drawn on an element-coloured tile)
-const GLYPH = { duck: 'M6 5l6 6 6-6 2 2-8 8-8-8zM4 18h16v3H4z',
+const GLYPH = { flag: 'M5 2v20h2.500v-8H20l-3.500-4L20 6H7.500V2z', duck: 'M6 5l6 6 6-6 2 2-8 8-8-8zM4 18h16v3H4z',
   flame: 'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9z', wave: 'M3 18C5 9 10 5 21 4c-3 2-4 4-4 6-2-1-4 0-5 2 2 0 3 1 4 3-4-1-7 0-9 5z',
   ground: 'M2 19h20M5 16c0-4 2-4 2-8 2 2 3 5 2 8zM11 16c0-5 1-6 2-11 3 4 3 8 1 11zM16 16c0-3 2-4 2-6 2 2 2 4 1 6z', shield: 'M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5z', dash: 'M3 7h9M2 12h11M3 17h9M13 5l8 7-8 7 2-7z',
   meteor: 'M21 3L12 9M21 9l-6 4M15 3l-6 5M8 21a5 5 0 1 1 0-10 5 5 0 0 1 0 10z', shard: 'M12 1l4 8-4 14-4-14zM5 8l2 4-2 7-2-7zM19 8l2 4-2 7-2-7z', nova: 'M12 1v22M1 12h22M4 4l16 16M20 4L4 20M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M5 12l-2-2M5 12l-2 2M19 12l2-2M19 12l2 2',

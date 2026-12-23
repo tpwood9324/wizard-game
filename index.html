@@ -152,6 +152,16 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .sl b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;text-shadow:0 0 6px #000}
 .sl.full{border-color:#ffe27a;box-shadow:0 0 14px 2px rgba(255,214,110,.75)}
 .sl.ult b{font-size:17px}
+.lock::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 46%,#ff4a3a 46% 54%,transparent 54%),rgba(20,6,10,.45)}
+#flagMe{position:absolute;left:50%;top:calc(96px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 20px 8px 10px;border-radius:10px;background:rgba(30,10,16,.88);border:3px solid var(--fc);box-shadow:0 0 26px var(--fc);animation:flagP 1.1s ease-in-out infinite alternate;white-space:nowrap}
+#flagMe.hide{display:none}#flagMe b{display:block;font-size:24px;line-height:1.1}#flagMe small{font-size:16px;font-weight:700}#flagIc svg{width:46px;height:46px;display:block;border-radius:7px}
+@keyframes flagP{from{box-shadow:0 0 10px var(--fc)}to{box-shadow:0 0 34px var(--fc)}}
+#flagEdge{position:absolute;inset:0;opacity:0;transition:opacity .35s;box-shadow:inset 0 0 0 5px var(--fc),inset 0 0 90px 10px var(--fc)}#flagEdge.on{opacity:.42}
+#board{background:rgba(35,16,22,.97);z-index:2}
+#lobLeft{position:absolute;left:calc(24px + var(--sal));top:calc(20px + var(--sat));width:330px;max-height:calc(100% - 40px);display:none;gap:14px;pointer-events:auto}#lobLeft h3{margin:0}#lobLeft.wide{display:grid}
+#lobLeft #modeRow{grid-template-columns:1fr 1fr}#lobLeft .set{grid-template-columns:1fr}
+#mySp{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}#mySp h3{margin:0 0 8px}#mySp .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 16px}
+.ms{display:grid;grid-template-columns:44px 1fr;gap:1px 10px;align-items:start}.ms svg{width:44px;height:44px;border-radius:7px;grid-row:span 3}.ms b{font-size:17px;line-height:1.15}.ms kbd{font:800 13px/1.2 "Alegreya Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px}.ms small{font-size:14px}.ms p{margin:0;font-size:14.5px;line-height:1.2}#mySp .dim{margin:10px 0 0;font-size:15px}
 .sl.no svg{filter:grayscale(.9) brightness(.55)}
 .sl.rdy{animation:rdy .4s}@keyframes rdy{0%{box-shadow:0 0 0 0 #fff}100%{box-shadow:0 0 0 14px transparent}}
 #ban{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;width:92vw;pointer-events:none}
@@ -169,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #modeRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#modeRow button{min-height:48px;padding:4px 6px;font-size:14.5px;line-height:1.1}#modeRow button:disabled{opacity:1}
 .mk{position:absolute;left:0;top:0;text-align:center;font-weight:800;font-size:14px;line-height:1.1;color:var(--c);text-shadow:0 0 5px #1a060c,0 1px 2px #000;will-change:transform}
 .mk i{display:block;width:16px;height:16px;margin:0 auto 5px;background:var(--c);transform:rotate(45deg);border:2px solid #1a060c}.mk small{display:block;font-size:13px;color:var(--ink)}.mk.edge{opacity:.85}
-#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw)}
+#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(860px,94vw);max-height:92vh}
 #board table,#ovB table{width:100%;border-collapse:collapse;font-size:16px}#board td,#board th,#ovB td,#ovB th{padding:5px 8px;text-align:right}#board td:first-child,#board th:first-child,#ovB td:first-child,#ovB th:first-child{text-align:left}
 #board tr.me,#ovB tr.me{background:rgba(247,234,214,.14)}
 #prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);font-weight:700;text-shadow:0 1px 6px #1a060c;text-align:center}
@@ -231,16 +241,16 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div class="row"><button id="wRand">Surprise me</button><button class="go" id="wDone" style="flex:1">Wear it</button></div>
 </div></div>
 
-<div id="lobby" class="scr hide" style="pointer-events:none"><div class="side" style="pointer-events:auto">
+<div id="lobby" class="scr hide" style="pointer-events:none"><div id="lobLeft" class="panel"><h3>Match settings</h3></div><div class="side" style="pointer-events:auto">
   <div class="row" style="justify-content:space-between"><h2 id="lobT">Match lobby</h2><div id="codeWrap" class="row"><span class="codebox" id="codeShow"></span><button id="bCopy">Copy</button></div></div>
   <div class="panel" style="flex:1;display:grid;gap:14px;align-content:start">
-    <div><div class="chips seg" id="modeRow"></div><p id="modeInfo" class="dim" style="margin:8px 0 0;font-size:15.5px"></p></div>
+    <div id="lobMode"><div class="chips seg" id="modeRow"></div><p id="modeInfo" class="dim" style="margin:8px 0 0;font-size:15.5px"></p></div>
     <div id="schools"></div><p id="schoolInfo"></p>
     <div class="teams"><div class="team s"><h3>Sol</h3><div id="tA"></div></div><div class="team u"><h3>Umbra</h3><div id="tB"></div></div></div>
     <button id="bSwap">Switch team</button>
     <div class="set" id="cfg"></div>
   </div>
-  <div class="row"><button id="lLeave">Leave</button><button id="lWard">Wardrobe</button><button class="go" id="lStart" style="flex:1">Start match</button></div>
+  <div class="row"><button id="lLeave">Leave</button><button id="lWard">Wardrobe</button><button id="lSet">Settings</button><button class="go" id="lStart" style="flex:1">Start match</button></div>
 </div></div>
 
 <div id="hud" class="hide">
@@ -251,6 +261,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div><div class="vb" id="mpb"><i></i></div></div>
   <div id="bar2"></div><div id="prompt"></div>
   <div id="dcard" class="hide" role="status"></div>
+  <div id="flagEdge"></div><div id="flagMe" class="hide" role="status"><span id="flagIc"></span><div><b>You have the flag</b><small id="flagTx"></small></div></div>
   <div id="ban"><h2></h2><p></p></div>
   <div id="board" class="panel hide"></div>
   <button id="gear">Menu</button>
@@ -261,7 +272,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
   <div id="shopBody"><div class="panel" id="cards"></div><div class="panel" id="loadout"></div></div>
 </div>
@@ -331,7 +342,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 25';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 26';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -509,7 +520,7 @@ if (typeof save.skin !== 'string' || save.skin.length < 10) save.skin = '0010000
 const BOT_NAMES = ['Aldous', 'Morwenna', 'Quillon', 'Bramble', 'Isolde', 'Thessaly', 'Corvin', 'Odalys', 'Fennick', 'Grizelda', 'Percival', 'Wilhelmina', 'Osric', 'Nettle', 'Barnaby', 'Hesper'];
 
 // ---- icons (one glyph per idea, drawn on an element-coloured tile)
-const GLYPH = { duck: 'M6 5l6 6 6-6 2 2-8 8-8-8zM4 18h16v3H4z',
+const GLYPH = { flag: 'M5 2v20h2.500v-8H20l-3.500-4L20 6H7.500V2z', duck: 'M6 5l6 6 6-6 2 2-8 8-8-8zM4 18h16v3H4z',
   flame: 'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9z', wave: 'M3 18C5 9 10 5 21 4c-3 2-4 4-4 6-2-1-4 0-5 2 2 0 3 1 4 3-4-1-7 0-9 5z',
   ground: 'M2 19h20M5 16c0-4 2-4 2-8 2 2 3 5 2 8zM11 16c0-5 1-6 2-11 3 4 3 8 1 11zM16 16c0-3 2-4 2-6 2 2 2 4 1 6z', shield: 'M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5z', dash: 'M3 7h9M2 12h11M3 17h9M13 5l8 7-8 7 2-7z',
   meteor: 'M21 3L12 9M21 9l-6 4M15 3l-6 5M8 21a5 5 0 1 1 0-10 5 5 0 0 1 0 10z', shard: 'M12 1l4 8-4 14-4-14zM5 8l2 4-2 7-2-7zM19 8l2 4-2 7-2-7z', nova: 'M12 1v22M1 12h22M4 4l16 16M20 4L4 20M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M5 12l-2-2M5 12l-2 2M19 12l2-2M19 12l2 2',
@@ -3823,7 +3834,7 @@ addEventListener('keydown', e => { if (!capture) return; e.preventDefault(); e.s
 addEventListener('mousedown', e => { if (!capture) return; e.preventDefault(); e.stopImmediatePropagation(); captured('Mouse' + e.button); }, true);
 addEventListener('wheel', e => { if (!capture || !e.deltaY) return; e.stopImmediatePropagation(); captured(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); }, true);
 
-function pressAct(a) { if (INTRO.on) { if (a === 'jump') introSkip(); return; } if (/^Digit/.test(a)) { emote(+a[5]); return; } INPUT.keys[a] = true; if (a === 'jump') INPUT.jump = true; else if (a === 'dodge') INPUT.dodge = true; else if (a === 'duck') INPUT.duck = !INPUT.duck; else if (a === 'view') { setView(!save.fp); sfx('ui'); } else if (a === 'pri') INPUT.fire = true; else if (a === 'board') { $('board').innerHTML = drawBoard(); show('board'); } else if (SLOTS[a] || a === 'punch') INPUT.cast[a] = T; }
+function pressAct(a) { if (INTRO.on) { if (a === 'jump') introSkip(); return; } if (/^Digit/.test(a)) { emote(+a[5]); return; } INPUT.keys[a] = true; if (a === 'jump') INPUT.jump = true; else if (a === 'dodge') INPUT.dodge = true; else if (a === 'duck') INPUT.duck = !INPUT.duck; else if (a === 'view') { setView(!save.fp); sfx('ui'); } else if (a === 'pri') INPUT.fire = true; else if (a === 'board') { $('board').innerHTML = drawBoard() + drawMySpells(); show('board'); } else if (SLOTS[a] || a === 'punch') INPUT.cast[a] = T; }
 function releaseAct(a) { INPUT.keys[a] = false; if (a === 'pri') INPUT.fire = false; if (a === 'board') show('board', false); }
 const ARROWS = { ArrowUp: 'fwd', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right' };   // always move, unless rebound
 const actOf = c => ACT_OF[c] || ARROWS[c] || (/^Digit[1-9]$/.test(c) ? c : undefined);   // the number keys play emotes unless rebound
@@ -3927,7 +3938,7 @@ function drawHud(dt) {
   if (me) {
     const k = clamp(me.hp / me.maxHp, 0, 1); $('hpn').innerHTML = `${Math.ceil(Math.max(0, me.hp))} <small>/ ${me.maxHp}${me.shieldU > T && me.shield > 0 ? ' + ' + Math.round(me.shield) : ''}</small>`; const b = $('hpb').children; b[0].style.transform = b[1].style.transform = `scaleX(${k})`; b[2].style.transform = `scaleX(${me.shieldU > T ? clamp(me.shield / me.maxHp, 0, 1) : 0})`; { const bl = SCHOOLS[me.school].blood, m = $('mpb').children[0].style; m.transform = `scaleX(${bl ? has(me, 'frenzy') ? 1 : 1 - k : me.mana / 100})`; m.filter = bl ? 'hue-rotate(165deg) saturate(2)' : ''; }   // for a Bloodmage this bar is how much harder their spells hit
     const L = { burn: ['Burning', '#ff8a4a'], poison: ['Poisoned', '#b6f05a'], slow: ['Slowed', '#8fdcff'], root: ['Rooted', '#c2e86a'], freeze: ['Frozen', '#c8f1ff'], stun: ['Stunned', '#ffe27a'], haste: ['Quick', '#ff9fd8'], surge: ['Ley surge', '#ff8fd0'], float: ['Suspended', '#d3b0ff'], heavy: ['Crushed', '#b98bff'], light: ['Weightless', '#ead6ff'], blind: ['Blinded', '#ff7a86'], hidden: ['Unseen', '#9dffb8'], encase: ['Untouchable', '#c8f1ff'], parry: ['Parrying', '#bfe0ff'], edge: ['Sharpened', '#ffe27a'], bleed: ['Bleeding', '#ff8a96'], frenzy: ['Frenzy', '#ff5a72'], rig: ['War Rig', '#9ff2ff'], age: ['Ageing', '#ffd9a0'], mark: ['Marked', '#ffd9a0'], borrow: ['Borrowed time', '#8ff0d8'] }; const s = Object.keys(L).filter(n => has(me, n)).map(n => `<span style="color:${L[n][1]}">${L[n][0]}</span>`).join(''); if ($('sts').innerHTML !== s) $('sts').innerHTML = s;
-    drawBar();
+    drawBar(); drawFlagMe();
     if (me.dead && (MS.ph === 'fight')) { if (T > ui.banT - .4) { $('ban').style.opacity = 1; ui.banT = T + .4; const h = $('ban').children; h[0].textContent = me.respawn ? Math.max(1, Math.ceil(me.respawn - T)) : 'Out this round'; h[1].textContent = me.respawn ? 'until you return' : 'Your team has no respawns left. Watching ' + ((CAM.spec && CAM.spec.name) || 'the arena'); } }
   }
   // nameplates
@@ -3953,22 +3964,38 @@ function drawReady() {
   const P = MS.ps.filter(r => !r[5]), on = r => r[10] === NET.id ? readyFlag : !!r[12], n = P.filter(on).length, sig = P.map(r => r[1] + r[2] + r[3] + on(r)).join(); show('rdyBar', P.length > 1); if (sig === readySig) return; readySig = sig;
   $('rdyBar').innerHTML = `<b>${n === P.length ? 'Everyone is ready' : n + ' of ' + P.length + ' ready'}</b>` + P.sort((a, b) => a[2] - b[2]).map(r => `<span class="rc ${on(r) ? 'ok' : ''}" style="border-color:${TEAMS[sideOf(r)].col}">${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : ''}</span><em>${on(r) ? '✓ Ready' : 'Shopping'}</em></span>`).join('');
 }
+function drawFlagMe() {
+  const f = me && !me.dead && MS.ph === 'fight' ? carrying(me) : null; show('flagMe', !!f); $('flagEdge').classList.toggle('on', !!f); if (!f) return;
+  const c = TEAMS[f.team].col, b = W.bases[me.team], own = FLAGS[me.team], d = Math.round(Math.hypot(b.x - me.pos.x, b.z - me.pos.z)); if (drawFlagMe.c !== c) { drawFlagMe.c = c; for (const id of ['flagMe', 'flagEdge']) $(id).style.setProperty('--fc', c); $('flagIc').innerHTML = icon('flag', 'arcane'); }
+  setT('flagTx', own.st === 0 ? `Take it home: ${d} m. No dashes or movement spells` : 'Your own flag has to be home before you can score');
+}
 function drawBar() {
   const S = me.build.slots, sig = me.id + me.school + JSON.stringify(S) + TOUCH.on; if (sig !== barSig) { barSig = sig; $('bar2').innerHTML = Object.keys(SLOTS).filter(k => S[k]).map(k => `<div class="sl" id="sl-${k}">${spellIcon(S[k])}<i></i><kbd>${keyOf(k)}</kbd><b></b></div>`).join('') + `<div class="sl" id="sl-dodge">${icon('dash', 'arcane')}<i></i><kbd>${keyOf('dodge')}</kbd><b></b></div>` + (me.school === 'blade' ? '' : `<div class="sl" id="sl-punch">${spellIcon('punch')}<i></i><kbd>${keyOf('punch')}</kbd><b></b></div>`); if (TOUCH.on) buildTouch(); }
-  const f = (id, left, total, no, txt, ult) => { for (const el of [$('sl-' + id), $('tb-' + id)]) if (el) { const c = left > 0; el.children[1].style.setProperty('--a', c ? (left / total * 360).toFixed(0) + 'deg' : '0deg'); const b = el.lastElementChild; const t = txt !== undefined ? txt : left > .95 ? Math.ceil(left) : ''; if (b.textContent !== String(t)) b.textContent = t; if (el._c && !c && (total > 2 || ult)) { el.classList.remove('rdy'); void el.offsetWidth; el.classList.add('rdy'); } el._c = c; el.classList.toggle('no', !!no); } };
+  const f = (id, left, total, no, txt, ult) => { for (const el of [$('sl-' + id), $('tb-' + id)]) if (el) { const c = left > 0; el.children[1].style.setProperty('--a', c ? (left / total * 360).toFixed(0) + 'deg' : '0deg'); const b = el.lastElementChild; const t = txt !== undefined ? txt : left > .95 ? Math.ceil(left) : ''; if (b.textContent !== String(t)) b.textContent = t; if (el._c && !c && (total > 2 || ult)) { el.classList.remove('rdy'); void el.offsetWidth; el.classList.add('rdy'); } el._c = c; el.classList.toggle('no', !!no); el.classList.toggle('lock', no === 2); } };
   for (const k in S) if (S[k]) {
     const id = S[k], sp = SPELLS[id], ult = sp.cat === 'ult'; let full = false;
-    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, full && me.mana < sp.mana, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, me.mana < sp.mana || flagLocked(me, sp));
+    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, full && me.mana < sp.mana, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, flagLocked(me, sp) ? 2 : me.mana < sp.mana);
     for (const el of [$('sl-' + k), $('tb-' + k)]) if (el) { el.classList.toggle('full', full); el.classList.toggle('ult', ult); }
   }
-  { const n = dashLeft(me), most = dashMax(me); f('dodge', n > 0 ? 0 : me.dodgeT - T - (most - 1) * DODGE_CD, DODGE_CD, carrying(me), most > 1 && n > 0 ? n : undefined); } if (me.school !== 'blade') f('punch', (me.cd.punch || 0) - T, SPELLS.punch.cd);
+  { const n = dashLeft(me), most = dashMax(me); f('dodge', n > 0 ? 0 : me.dodgeT - T - (most - 1) * DODGE_CD, DODGE_CD, carrying(me) ? 2 : 0, most > 1 && n > 0 ? n : undefined); } if (me.school !== 'blade') f('punch', (me.cd.punch || 0) - T, SPELLS.punch.cd);
 }
 function drawBoard() {
   const ffa = isMode('ffa'), plain = ffa || isMode('tdm'), rows = t => MS.ps.filter(r => ffa || r[2] === t).sort((a, b) => (ffa ? (MS.sc[sideOf(b)] || 0) - (MS.sc[sideOf(a)] || 0) : 0) || b[6] - a[6] || b[9] - a[9]).map(r => `<tr class="${me && r[0] === me.id ? 'me' : ''}"><td style="color:${TEAMS[sideOf(r)].col}">${esc(r[1])}${r[5] ? ' <span class="dim">(computer)</span>' : ''}</td><td>${SCHOOLS[r[3]].name}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td>${plain ? '' : `<td>${r[11] || 0}</td>`}</tr>`).join('');
   return `<table><thead><tr><th>Wizard</th><th>School</th><th>Kills</th><th>Falls</th><th>Assists</th><th>Damage</th>${plain ? '' : `<th>${isMode('ctf') ? 'Flags' : 'Tags'}</th>`}</tr></thead><tbody>${rows(0)}${ffa ? '' : '<tr><td colspan="7">&nbsp;</td></tr>' + rows(1)}</tbody></table>`;
 }
 
+// my own spells, under the scores: what each does, on which key, and what I own but have not equipped
+function drawMySpells() {
+  if (!me) return ''; const B = me.build, S = B.slots, on = Object.keys(SLOTS).filter(k => S[k]), off = Object.keys(B.own).filter(id => B.own[id] && SPELLS[id] && !Object.values(S).includes(id)), pas = Object.keys(PASSIVES).filter(id => B.pas[id]);
+  return `<div id="mySp"><h3>Your spells</h3><div class="g">${on.map(k => { const id = S[k], r = B.own[id] || 1; return `<div class="ms">${spellIcon(id)}<b>${SPELLS[id].name}<kbd>${esc(slotKey(k))}</kbd></b><small class="dim">${SPELLS[id].cat === 'ult' ? 'Ultimate, rank ' : 'Rank '}${r} · ${stats(id, r)}</small><p>${SPELLS[id].d}</p></div>`; }).join('')}</div>${pas.length ? `<p class="dim">Passive powers: ${pas.map(id => PASSIVES[id].name + ' ' + B.pas[id]).join(', ')}</p>` : ''}${off.length ? `<p class="dim">Owned but not on a key: ${off.map(id => SPELLS[id].name).join(', ')}</p>` : ''}</div>`;
+}
+
 // ---- lobby
+// wide screens show the match settings in a panel of their own on the left, so nobody has to scroll to find them
+const lobWide = matchMedia('(min-width:1120px) and (min-height:560px)');
+function placeLobby() { const L = $('lobLeft'), P = $('schools').parentNode, w = lobWide.matches; L.classList.toggle('wide', w); if (w) L.append($('lobMode'), $('cfg')); else { P.prepend($('lobMode')); P.append($('cfg')); } }
+lobWide.addEventListener('change', placeLobby); placeLobby();
+$('lSet').onclick = $('shSet').onclick = () => { audioStart(); sfx('ui'); openPause(false); };
 function drawLobby() {
   if (!MS) return; const host = isHost(), solo = NET.mode === 'solo'; setT('lobT', solo ? 'Practice match' : 'Match lobby'); show('codeWrap', !solo); setT('codeShow', NET.code);
   const hostId = host ? NET.id : (hostPeer() || {}).id;
