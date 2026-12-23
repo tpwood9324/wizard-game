@@ -24,7 +24,7 @@ You can also practise alone against bots.
 
 ## Arenas
 
-There are 30 arenas. The lobby lists the ones built for your mode first, and marks the large ones, which suit full teams. Most of the newer arenas have three levels to fight on, moving parts and hazards:
+There are 30 arenas. The host picks one from a screen of pictures, which can be sorted by the mode an arena was built for and by size. The large ones suit full teams, and any arena works in any mode. Most of the newer arenas have three levels to fight on, moving parts and hazards:
 
 - **Moving parts:** lifts, ferries, turning floors, wheels, siege towers and trains carry you along with them.
 - **Hazards:** lava and tides that rise, blades, beams, hammers, vents and things that fall from the sky. Knock somebody into a hazard and the kill is yours.
@@ -33,7 +33,7 @@ There are 30 arenas. The lobby lists the ones built for your mode first, and mar
 
 Everything that moves follows the round clock, so all players see it in the same place.
 
-To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts and hazards. `W.pv` is where the wizard stands on the menu screens: pick a spot with about 6 m of clear ground toward +x, +z. Give a new hazard a `tell(e)`, so it can warn the player it is about to hurt. `side(K, m)` builds one team's half and mirrors it for the other.
+To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts and hazards. `W.pv` is where the wizard stands on the menu screens: pick a spot with about 6 m of clear ground toward +x, +z. Give a new hazard a `tell(e)`, so it can warn the player it is about to hurt. `side(K, m)` builds one team's half and mirrors it for the other. Its picture on the arena screen goes in `MAP_PIC` in `src/91_mappics.js` (400 by 225 WebP). Until it has one, its card shows the colours of its sky.
 
 ## Changing the game
 
