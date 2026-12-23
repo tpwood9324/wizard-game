@@ -3,8 +3,8 @@ const STAT = new Map();
 const statOf = id => { let s = STAT.get(id); if (!s) STAT.set(id, s = { sp: {}, taken: 0, run: 0, streak: 0, big: 0, bigSp: -1 }); return s; };
 const spellStat = (s, i) => s.sp[i] || (s.sp[i] = { dmg: 0, kills: 0, casts: 0 });
 // ============================================================ PLAY OF THE MATCH: the last seconds are always being recorded. The host picks the best play, everyone keeps their own film of it
-const REC = { fr: [], ev: [], t: 0, kills: [], best: 0, want: null, clip: null, tail: 0 }, KEEP = 14, SHOWN = new Set(['cast', 'dodge', 'boom', 'dmg', 'die', 'spawn', 'slam', 'rock', 'arrow', 'parry']);
-function resetRecord() { STAT.clear(); REC.fr.length = REC.ev.length = REC.kills.length = 0; REC.best = REC.tail = 0; REC.want = REC.clip = null; }
+const REC = { fr: [], ev: [], t: 0, kills: [], best: 0, want: null, clip: null, tail: 0, final: null }, KEEP = 14, SHOWN = new Set(['cast', 'dodge', 'boom', 'dmg', 'die', 'spawn', 'slam', 'rock', 'arrow', 'parry']);
+function resetRecord() { STAT.clear(); REC.fr.length = REC.ev.length = REC.kills.length = 0; REC.best = REC.tail = 0; REC.want = REC.clip = REC.final = null; }
 // filming runs on for a moment after the match is won, so the last blow and what followed are on it, even if word of it came late
 const filming = () => MS.ph === 'fight' || (MS.ph === 'over' && T < REC.tail);
 const ownerOf = id => { const m = minions.get(id) || echoes.get(id); return m ? m.by : id; };
@@ -25,7 +25,7 @@ SHAPE.potg = [0, 1, 2, 3]; FROM_HOST.add('potg');
 EV.potg = d => { REC.want = { id: d[0], n: d[1], flag: d[3], first: T - clamp(d[2], 0, 9), last: T }; };
 const keepClip = () => { const w = REC.want; if (!w) return; REC.want = null; const a = w.first - 3.4, b = w.last + 1.5, fr = REC.fr.filter(f => f.t >= a && f.t <= b); if (fr.length > 12) REC.clip = Object.assign(w, { fr, ev: REC.ev.filter(q => q[0] >= a && q[0] <= b) }); };
 function record() {
-  if (REPLAY.on || !MS) return; if (REC.tail && T >= REC.tail) { REC.tail = 0; keepClip(); if (MS.ph === 'over') { clearField(); setScreen(''); startReplay(drawStats); } return; } if (REC.want && !REC.tail && (T > REC.want.last + 1.6 || !filming())) keepClip(); if (!filming() || T < REC.t) return; REC.t = T + .045;
+  if (REPLAY.on || !MS) return; if (REC.tail && T >= REC.tail) { REC.tail = 0; keepClip(); if (MS.ph === 'over' || MS.ph === 'lobby') { if (MS.ph === 'over') REC.final = JSON.parse(JSON.stringify(MS)); clearField(); setScreen(''); startReplay(drawStats); } return; } if (REC.want && !REC.tail && (T > REC.want.last + 1.6 || !filming())) keepClip(); if (!filming() || T < REC.t) return; REC.t = T + .045;
   REC.fr.push({ t: T, e: [...ents.values()].map(e => [e.id, e.pos.x, e.pos.y, e.pos.z, e.yaw, e.pitch, e.g ? 1 : 0, e.low ? 1 : 0, e.dead ? 1 : 0, e.vel.x || 0, e.vel.y || 0, e.vel.z || 0, has(e, 'freeze') ? 1 : 0, has(e, 'rig') ? 1 : 0]), m: [...minions.values()].filter(m => m.kind !== 'echo').map(m => [m.id, m.kind, m.team, m.pos.x, m.pos.y, m.pos.z, m.yaw, isHost() ? m.sp2 : Math.hypot(m.vel.x, m.vel.z), m.atN, m.by]), f: isMode('ctf') ? FLAGS.map(f => [f.st, f.by, f.p.x, f.p.y, f.p.z]) : null });
   while (REC.fr.length && T - REC.fr[0].t > KEEP) REC.fr.shift(); while (REC.ev.length && T - REC.ev[0][0] > KEEP) REC.ev.shift();
 }
@@ -73,11 +73,13 @@ function awards() {
   add('Longest streak', 'sword', 'blade', top(r => (STAT.get(r[0]) || {}).streak || 0, 2), v => v + ' kills without falling'); add('Hardest hit', 'nova', 'storm', top(r => Math.round((STAT.get(r[0]) || {}).big || 0), 10), (v, r) => { const s = SPELLS[SPELL_IDS[STAT.get(r[0]).bigSp]]; return v + (s ? ' with ' + s.name : ' damage'); });
   add('Took the most', 'shield', 'earth', top(r => Math.round((STAT.get(r[0]) || {}).taken || 0), 50), v => v + ' damage taken'); return out;
 }
-function drawStats() {
+// the host may already be back in the lobby, with new teams and cleared scores: then this shows the match as it ended
+function drawStats() { const now = MS; if (MS.ph !== 'over' && REC.final) MS = REC.final; try { fillStats(); } finally { MS = now; } show('oWatch', !!REC.clip && MS.ph === 'over'); }
+function fillStats() {
   const w = MS.last, mine = me && me.team === w, r = me && row(me.id), s = me && STAT.get(me.id); $('ovT').textContent = mine ? 'Victory' : 'Defeat'; const li = s ? Object.entries(s.sp).filter(([, q]) => q.dmg >= 1 || q.kills).sort((a, b) => b[1].dmg - a[1].dmg).slice(0, 6) : [], mx = li.length ? Math.max(1, li[0][1].dmg) : 1, cell = (v, n) => `<div><b>${v}</b><small>${n}</small></div>`;
   $('ovB').innerHTML = `<p class="dim" style="margin:0 0 12px;font-size:18px">${esc(sideName(w))} takes the match ${isMode('ffa') ? 'with ' + MS.win[w] + (MS.win[w] === 1 ? ' round' : ' rounds') + ' won' : MS.win[w] + ' to ' + MS.win[1 - w]}.</p>
   <div class="aw">${awards().map(a => `<div class="a">${icon(a.ic, a.el)}<small>${a.n}</small><b style="color:${TEAMS[sideOf(a.r)].col}">${esc(a.r[1])}</b><span>${a.txt}</span></div>`).join('')}</div>
   <div class="st"><div><h3>Everyone</h3><div style="overflow-x:auto">${drawBoard()}</div></div>${r ? `<div><h3>Your match</h3><div class="nums">${cell(r[6], r[6] === 1 ? 'kill' : 'kills')}${cell(r[7], r[7] === 1 ? 'fall' : 'falls')}${cell(r[8], r[8] === 1 ? 'assist' : 'assists')}${cell(Math.round(r[9]), 'damage')}${cell(Math.round(r[14] || 0), 'healing')}${cell(Math.round(s ? s.taken : 0), 'taken')}${cell(s ? s.streak : 0, 'best streak')}</div>${li.length ? '<h3>Your spells</h3>' + li.map(([i, q]) => `<div class="sb">${spellIcon(SPELL_IDS[i])}<div><span>${SPELLS[SPELL_IDS[i]].name}</span><em>${Math.round(q.dmg)} damage${q.kills ? ' · ' + q.kills + (q.kills > 1 ? ' kills' : ' kill') : ''}</em><i><u style="width:${(q.dmg / mx * 100).toFixed(1)}%"></u></i></div></div>`).join('') : ''}</div>` : ''}</div>`;
-  $('oAgain').disabled = !isHost(); $('oAgain').textContent = isHost() ? 'Back to lobby' : 'Waiting for the host'; show('oWatch', !!REC.clip); show('over'); $('over').querySelector('.panel').scrollTop = 0;
+  show('over'); $('over').querySelector('.panel').scrollTop = 0;
 }
 $('oWatch').onclick = () => { sfx('ui'); show('over', false); startReplay(drawStats); };

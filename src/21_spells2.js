@@ -2,8 +2,8 @@
 // three main spells, five attacks, three defences, two movement spells and two ultimates each
 Object.assign(SPELLS, {
   // ---- fire
-  emberstream: { name: 'Ember Repeater', el: 'fire', cat: 'pri', kind: 'bolt', cd: .2, mana: 2.4, dmg: 8, speed: 74, r: .2, jit: .02, look: 'ember', price: 200, d: 'A rattling stream of small, quick embers.' },
-  dragonbreath: { name: "Dragon's Breath", el: 'fire', cat: 'pri', kind: 'breath', cd: .18, mana: 3, dmg: 6.8, range: 8.5, ang: .3, st: ['burn', 1.5, 4], price: 200, d: 'Hold to pour flame over anything close. Never misses, never reaches far.' },
+  emberstream: { name: 'Ember Repeater', el: 'fire', cat: 'pri', kind: 'bolt', cd: .2, mana: 2.4, dmg: 8, speed: 74, r: .2, jit: .02, look: 'ember', st: ['burn', 1.5, 5], price: 200, d: 'A rattling stream of small, quick embers that keep their target alight.' },
+  dragonbreath: { name: "Dragon's Breath", el: 'fire', cat: 'pri', kind: 'breath', cd: .18, mana: 3, dmg: 7.2, range: 10, ang: .3, st: ['burn', 1.5, 4], price: 200, d: 'Hold to pour flame over anything close. Never misses, never reaches far.' },
   firering: { name: 'Ring of Fire', el: 'fire', cat: 'off', kind: 'ring', cd: 9, mana: 26, dmg: 38, r: 11, st: ['burn', 3, 6], price: 300, d: 'A hoop of flame races outward along the floor. Enemies can jump it.' },
   flamemine: { name: 'Flame Rune', el: 'fire', cat: 'off', kind: 'mine', cd: 6, mana: 18, dmg: 56, r: 4, dur: 30, kb: 9, st: ['burn', 3, 6], price: 300, d: 'Hide a rune on the ground. It erupts under the first enemy to step close. Keep up to three.' },
   magma: { name: 'Magma Fissure', el: 'fire', cat: 'off', kind: 'fissure', cd: 10, mana: 28, dmg: 36, len: 20, w: 1.8, launch: 5, st: ['burn', 4, 6], price: 350, d: 'The floor splits and spits molten rock in a line.' },
@@ -135,7 +135,7 @@ Object.assign(SPELLS, {
 });
 // ---- the Artificer
 Object.assign(SPELLS, {
-  rivetgun: { name: 'Rivet Gun', el: 'craft', cat: 'pri', kind: 'bolt', cd: .2, mana: 2.4, dmg: 8.5, speed: 80, r: .2, jit: .018, look: 'rivet', d: 'Hold to pour out red-hot rivets.' },
+  rivetgun: { name: 'Rivet Gun', el: 'craft', cat: 'pri', kind: 'bolt', cd: .36, mana: 4, dmg: 13.5, speed: 80, r: .22, jit: .012, look: 'rivet', d: 'Hold to drive out red-hot rivets, one steady thump at a time.' },
   slugshot: { name: 'Slug Shot', el: 'craft', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 40, speed: 95, r: .28, kb: 5, look: 'shell', price: 200, d: 'One heavy shell at a time. Fast, straight and hard.' },
   sawblade: { name: 'Bouncing Saw', el: 'craft', cat: 'pri', kind: 'bolt', cd: .75, mana: 7, dmg: 21, speed: 38, r: .4, bounce: 3, pierce: 1, look: 'gear', price: 200, d: 'A loose saw that skips off walls and floors three times.' },
   turret: { name: 'Gun Turret', el: 'craft', cat: 'off', kind: 'turret', unit: 'turret', max: 2, cd: 9, mana: 26, dmg: 8, dur: 22, reach: 12, price: 0, d: 'Set a turret where you aim. It shoots the closest enemy it can see, but only inside its 12 metre ring. You can have two small turrets up.' },
@@ -153,7 +153,7 @@ Object.assign(SPELLS, {
 });
 // ---- the Bloodmage
 Object.assign(SPELLS, {
-  bloodwisps: { name: 'Blood Wisps', el: 'blood', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 7.6, speed: 17, r: .26, count: 2, spread: .28, lock: 17, turn: 7, leech: .2, look: 'wisp', d: 'Two red wisps latch on to someone near your aim within 17 metres and chase them down. Soft hits, but they do not give up easily. Walls and outrunning them work.' },
+  bloodwisps: { name: 'Blood Wisps', el: 'blood', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 7.6, speed: 20.4, r: .26, count: 2, spread: .28, lock: 17, turn: 7, leech: .2, look: 'wisp', d: 'Two red wisps latch on to someone near your aim within 17 metres and chase them down. Soft hits, but they do not give up easily. Walls and outrunning them work.' },
   bloodlance: { name: 'Blood Lance', el: 'blood', cat: 'pri', kind: 'bolt', cd: .52, mana: 6, dmg: 22, speed: 56, r: .28, leech: .12, look: 'lance', price: 200, d: 'A spear drawn from your own veins. Hits give some of it back.' },
   spatter: { name: 'Spatter', el: 'blood', cat: 'pri', kind: 'bolt', cd: .75, mana: 8, dmg: 8, speed: 50, r: .22, count: 5, spread: .06, leech: .12, look: 'lance', price: 200, d: 'Five short darts at once. Savage up close, thin at range.' },
   bloodboil: { name: 'Blood Boil', el: 'blood', cat: 'off', kind: 'burst', cd: 8, mana: 26, dmg: 46, r: 3.9, delay: .6, leech: .15, price: 0, d: 'The ground bubbles for a moment, then so does everyone on it.' },

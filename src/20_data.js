@@ -22,7 +22,7 @@ const EL = {
 for (const k in EL) { EL[k].l = colLin(EL[k].c); EL[k].l2 = colLin(EL[k].c2); EL[k].ld = colLin(EL[k].dk); }
 
 const SCHOOLS = {
-  fire: { name: 'Pyromancer', blurb: 'Splash damage and lingering burns. Punishes groups and anyone hiding behind a corner.', start: ['fireball', 'flamewave', 'cindercloak'] },
+  fire: { name: 'Pyromancer', blurb: 'Splash damage and lingering burns. Fire hits anyone already burning 10% harder. Punishes groups and anyone hiding behind a corner.', start: ['fireball', 'flamewave', 'cindercloak'] },
   ice: { name: 'Cryomancer', blurb: 'Slows, freezes and walls. Decides where the fight happens and who gets to leave it.', start: ['iceshard', 'frostnova', 'icewall'] },
   necro: { name: 'Necromancer', blurb: 'Seeking souls, stolen life and skeletons that do the walking for you.', start: ['soulbolt', 'raisedead', 'boneshield'] },
   earth: { name: 'Geomancer', blurb: 'Heavy arcing boulders, stone walls and the hardest knockback in the arena.', start: ['boulder', 'quake', 'stonewall'] },
@@ -41,8 +41,8 @@ const SCHOOLS = {
 // cat: pri | off | def | util | ult      kind: how the spell behaves in the simulation
 const SPELLS = {
   // ---- fire
-  fireball: { name: 'Fireball', el: 'fire', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 24, speed: 40, r: .32, g: 3, splash: 2.7, st: ['burn', 3, 5], d: 'A bursting ball of flame that sets its target alight.' },
-  flamewave: { name: 'Flame Wave', el: 'fire', cat: 'off', kind: 'cone', cd: 7, mana: 24, dmg: 40.5, range: 10, ang: .62, kb: 9, st: ['burn', 3, 6], price: 0, d: 'A roaring fan of fire that throws enemies back.' },
+  fireball: { name: 'Fireball', el: 'fire', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 24, speed: 47, r: .34, g: 3, splash: 2.8, st: ['burn', 3, 6], d: 'A bursting ball of flame that sets its target alight.' },
+  flamewave: { name: 'Flame Wave', el: 'fire', cat: 'off', kind: 'cone', cd: 7, mana: 24, dmg: 44, range: 11, ang: .62, kb: 9, st: ['burn', 3, 8], price: 0, d: 'A roaring fan of fire that throws enemies back.' },
   scorched: { name: 'Scorched Earth', el: 'fire', cat: 'off', kind: 'zone', cd: 11, mana: 28, dmg: 20, r: 4.2, dur: 6, delay: .4, st: ['burn', 1.5, 5], price: 350, d: 'The ground you point at burns for six seconds.' },
   cindercloak: { name: 'Cinder Cloak', el: 'fire', cat: 'def', kind: 'shield', cd: 12, mana: 20, amt: 55, dur: 5, burst: 30, br: 4.6, price: 0, d: 'A shell of embers absorbs damage, then bursts outward when it ends.' },
   phoenix: { name: 'Phoenix Dash', el: 'fire', cat: 'util', kind: 'dash', cd: 8, mana: 18, dmg: 32, spd: 30, time: .34, price: 300, d: 'Streak forward in flames, burning everyone you pass through.' },
@@ -101,7 +101,7 @@ const SPELLS = {
   riptide: { name: 'Riptide', el: 'water', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 24, spd: 30, time: .38, kb: 9, price: 300, d: 'Ride a surge of water straight through the enemy.' },
   tsunami: { name: 'Tsunami', el: 'water', cat: 'ult', kind: 'wave', cd: 40, mana: 45, dmg: 95, w: 24, h: 7, speed: 19, len: 52, price: 900, d: 'A wave as tall as the galleries crosses the arena and takes everyone with it.' },
   // ---- black magic
-  blackbolt: { name: 'Black Bolt', el: 'void', cat: 'pri', kind: 'bolt', cd: .56, mana: 6, dmg: 22, speed: 50, r: .3, home: .9, d: 'A splinter of the dark that leans toward its victim.' },
+  blackbolt: { name: 'Black Bolt', el: 'void', cat: 'pri', kind: 'bolt', cd: .56, mana: 6, dmg: 23.5, speed: 52, r: .32, home: 1.1, d: 'A splinter of the dark that leans toward its victim.' },
   blindingdark: { name: 'Blinding Dark', el: 'void', cat: 'off', kind: 'cone', cd: 10, mana: 24, dmg: 26, range: 12, ang: .6, kb: 2, st: ['blind', 2.6, 1], price: 0, d: 'Breathe out the dark. Enemies caught in it are blinded.' },
   maw: { name: 'Hungering Maw', el: 'void', cat: 'off', kind: 'burst', cd: 11, mana: 28, dmg: 46, r: 3.5, delay: .75, st: ['root', 1.5, 1], price: 350, d: 'A mouth opens in the floor and holds on to what it bites.' },
   veil: { name: 'Veil of the Watcher', el: 'void', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 55, dur: 5.5, blind: 1.3, price: 0, d: 'Absorbs damage. Anyone who strikes it is briefly blinded.' },

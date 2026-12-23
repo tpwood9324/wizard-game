@@ -168,6 +168,8 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #over .panel{width:min(1180px,100%)!important}.aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:16px}.aw .a{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 10px;border:1px solid var(--line);border-radius:9px;padding:9px;background:rgba(20,9,14,.5);align-content:center}.aw svg{width:46px;height:46px;border-radius:8px;grid-row:span 3}.aw small{font-size:13.5px;color:var(--dim)}.aw b{font-size:18px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}.aw span{font-size:14px;line-height:1.15}
 .st{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px}.st h3{margin:0 0 8px}@media(max-width:900px){.st{grid-template-columns:minmax(0,1fr)}}.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.nums div{text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 2px}.nums b{display:block;font-size:22px;line-height:1.1}.nums small{font-size:13px;color:var(--dim)}
 .sb{display:grid;grid-template-columns:36px 1fr;gap:10px;margin-bottom:7px;align-items:center}.sb svg{width:36px;height:36px;border-radius:6px;display:block}.sb div{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:15px;line-height:1.2}.sb em{font-style:normal;color:var(--dim);font-size:14px}.sb i{flex:0 0 100%;height:6px;border-radius:3px;background:rgba(247,234,214,.14);margin-top:3px;overflow:hidden}.sb u{display:block;height:100%;background:#ff8a4a}
+select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-size:15px;color:var(--dim)}.dd{text-align:left;min-height:44px;padding:4px 34px 4px 12px;position:relative;font-weight:600;background:rgba(20,6,10,.7)}.dd::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-70%) rotate(45deg)}.dd:disabled{opacity:1}.dd:disabled::after{display:none}
+#ddList{position:fixed;z-index:40;overflow-y:auto;background:#241017;border:1px solid var(--line);border-radius:9px;padding:5px;display:grid;gap:3px;align-content:start;box-shadow:0 10px 34px rgba(0,0,0,.6)}#ddList.hide{display:none}#ddList button{text-align:left;min-height:40px;padding:4px 10px;background:none;border-color:transparent;font-size:16px}#ddList button:hover{background:rgba(247,234,214,.14)}#ddList .on{background:rgba(255,138,74,.28)}
 #mySp{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}#mySp h3{margin:0 0 8px}#mySp .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 16px}
 .ms{display:grid;grid-template-columns:44px 1fr;gap:1px 10px;align-items:start}.ms svg{width:44px;height:44px;border-radius:7px;grid-row:span 3}.ms b{font-size:17px;line-height:1.15}.ms kbd{font:800 13px/1.2 "Alegreya Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px}.ms small{font-size:14px}.ms p{margin:0;font-size:14.5px;line-height:1.2}#mySp .dim{margin:10px 0 0;font-size:15px}
 .sl.no svg{filter:grayscale(.9) brightness(.55)}
@@ -325,6 +327,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <button class="go" id="hBack">Got it</button>
 </div></div>
 <div id="replay" class="hide"><div class="bar"></div><div class="bar b"></div><div id="rpCard"><small>Play of the match</small><div><span id="rpIc"></span><div><b id="rpName"></b><span id="rpWhat"></span></div></div></div><div id="rpSkip">Click or press Space to skip</div></div>
+<div id="ddList" class="hide"></div>
 <div id="over" class="scr hide"><div class="panel"><h2 id="ovT"></h2><div id="ovB"></div><div class="row"><button id="oLeave">Leave</button><button id="oWatch">Watch the play again</button><button class="go" id="oAgain" style="flex:1">Back to lobby</button></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -352,7 +355,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 30';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 31';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -390,7 +393,7 @@ const EL = {
 for (const k in EL) { EL[k].l = colLin(EL[k].c); EL[k].l2 = colLin(EL[k].c2); EL[k].ld = colLin(EL[k].dk); }
 
 const SCHOOLS = {
-  fire: { name: 'Pyromancer', blurb: 'Splash damage and lingering burns. Punishes groups and anyone hiding behind a corner.', start: ['fireball', 'flamewave', 'cindercloak'] },
+  fire: { name: 'Pyromancer', blurb: 'Splash damage and lingering burns. Fire hits anyone already burning 10% harder. Punishes groups and anyone hiding behind a corner.', start: ['fireball', 'flamewave', 'cindercloak'] },
   ice: { name: 'Cryomancer', blurb: 'Slows, freezes and walls. Decides where the fight happens and who gets to leave it.', start: ['iceshard', 'frostnova', 'icewall'] },
   necro: { name: 'Necromancer', blurb: 'Seeking souls, stolen life and skeletons that do the walking for you.', start: ['soulbolt', 'raisedead', 'boneshield'] },
   earth: { name: 'Geomancer', blurb: 'Heavy arcing boulders, stone walls and the hardest knockback in the arena.', start: ['boulder', 'quake', 'stonewall'] },
@@ -409,8 +412,8 @@ const SCHOOLS = {
 // cat: pri | off | def | util | ult      kind: how the spell behaves in the simulation
 const SPELLS = {
   // ---- fire
-  fireball: { name: 'Fireball', el: 'fire', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 24, speed: 40, r: .32, g: 3, splash: 2.7, st: ['burn', 3, 5], d: 'A bursting ball of flame that sets its target alight.' },
-  flamewave: { name: 'Flame Wave', el: 'fire', cat: 'off', kind: 'cone', cd: 7, mana: 24, dmg: 40.5, range: 10, ang: .62, kb: 9, st: ['burn', 3, 6], price: 0, d: 'A roaring fan of fire that throws enemies back.' },
+  fireball: { name: 'Fireball', el: 'fire', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 24, speed: 47, r: .34, g: 3, splash: 2.8, st: ['burn', 3, 6], d: 'A bursting ball of flame that sets its target alight.' },
+  flamewave: { name: 'Flame Wave', el: 'fire', cat: 'off', kind: 'cone', cd: 7, mana: 24, dmg: 44, range: 11, ang: .62, kb: 9, st: ['burn', 3, 8], price: 0, d: 'A roaring fan of fire that throws enemies back.' },
   scorched: { name: 'Scorched Earth', el: 'fire', cat: 'off', kind: 'zone', cd: 11, mana: 28, dmg: 20, r: 4.2, dur: 6, delay: .4, st: ['burn', 1.5, 5], price: 350, d: 'The ground you point at burns for six seconds.' },
   cindercloak: { name: 'Cinder Cloak', el: 'fire', cat: 'def', kind: 'shield', cd: 12, mana: 20, amt: 55, dur: 5, burst: 30, br: 4.6, price: 0, d: 'A shell of embers absorbs damage, then bursts outward when it ends.' },
   phoenix: { name: 'Phoenix Dash', el: 'fire', cat: 'util', kind: 'dash', cd: 8, mana: 18, dmg: 32, spd: 30, time: .34, price: 300, d: 'Streak forward in flames, burning everyone you pass through.' },
@@ -469,7 +472,7 @@ const SPELLS = {
   riptide: { name: 'Riptide', el: 'water', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 24, spd: 30, time: .38, kb: 9, price: 300, d: 'Ride a surge of water straight through the enemy.' },
   tsunami: { name: 'Tsunami', el: 'water', cat: 'ult', kind: 'wave', cd: 40, mana: 45, dmg: 95, w: 24, h: 7, speed: 19, len: 52, price: 900, d: 'A wave as tall as the galleries crosses the arena and takes everyone with it.' },
   // ---- black magic
-  blackbolt: { name: 'Black Bolt', el: 'void', cat: 'pri', kind: 'bolt', cd: .56, mana: 6, dmg: 22, speed: 50, r: .3, home: .9, d: 'A splinter of the dark that leans toward its victim.' },
+  blackbolt: { name: 'Black Bolt', el: 'void', cat: 'pri', kind: 'bolt', cd: .56, mana: 6, dmg: 23.5, speed: 52, r: .32, home: 1.1, d: 'A splinter of the dark that leans toward its victim.' },
   blindingdark: { name: 'Blinding Dark', el: 'void', cat: 'off', kind: 'cone', cd: 10, mana: 24, dmg: 26, range: 12, ang: .6, kb: 2, st: ['blind', 2.6, 1], price: 0, d: 'Breathe out the dark. Enemies caught in it are blinded.' },
   maw: { name: 'Hungering Maw', el: 'void', cat: 'off', kind: 'burst', cd: 11, mana: 28, dmg: 46, r: 3.5, delay: .75, st: ['root', 1.5, 1], price: 350, d: 'A mouth opens in the floor and holds on to what it bites.' },
   veil: { name: 'Veil of the Watcher', el: 'void', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 55, dur: 5.5, blind: 1.3, price: 0, d: 'Absorbs damage. Anyone who strikes it is briefly blinded.' },
@@ -558,8 +561,8 @@ const spellIcon = id => icon(ICON[id] || 'fall', (SPELLS[id] || {}).el, (SPELLS[
 // three main spells, five attacks, three defences, two movement spells and two ultimates each
 Object.assign(SPELLS, {
   // ---- fire
-  emberstream: { name: 'Ember Repeater', el: 'fire', cat: 'pri', kind: 'bolt', cd: .2, mana: 2.4, dmg: 8, speed: 74, r: .2, jit: .02, look: 'ember', price: 200, d: 'A rattling stream of small, quick embers.' },
-  dragonbreath: { name: "Dragon's Breath", el: 'fire', cat: 'pri', kind: 'breath', cd: .18, mana: 3, dmg: 6.8, range: 8.5, ang: .3, st: ['burn', 1.5, 4], price: 200, d: 'Hold to pour flame over anything close. Never misses, never reaches far.' },
+  emberstream: { name: 'Ember Repeater', el: 'fire', cat: 'pri', kind: 'bolt', cd: .2, mana: 2.4, dmg: 8, speed: 74, r: .2, jit: .02, look: 'ember', st: ['burn', 1.5, 5], price: 200, d: 'A rattling stream of small, quick embers that keep their target alight.' },
+  dragonbreath: { name: "Dragon's Breath", el: 'fire', cat: 'pri', kind: 'breath', cd: .18, mana: 3, dmg: 7.2, range: 10, ang: .3, st: ['burn', 1.5, 4], price: 200, d: 'Hold to pour flame over anything close. Never misses, never reaches far.' },
   firering: { name: 'Ring of Fire', el: 'fire', cat: 'off', kind: 'ring', cd: 9, mana: 26, dmg: 38, r: 11, st: ['burn', 3, 6], price: 300, d: 'A hoop of flame races outward along the floor. Enemies can jump it.' },
   flamemine: { name: 'Flame Rune', el: 'fire', cat: 'off', kind: 'mine', cd: 6, mana: 18, dmg: 56, r: 4, dur: 30, kb: 9, st: ['burn', 3, 6], price: 300, d: 'Hide a rune on the ground. It erupts under the first enemy to step close. Keep up to three.' },
   magma: { name: 'Magma Fissure', el: 'fire', cat: 'off', kind: 'fissure', cd: 10, mana: 28, dmg: 36, len: 20, w: 1.8, launch: 5, st: ['burn', 4, 6], price: 350, d: 'The floor splits and spits molten rock in a line.' },
@@ -691,7 +694,7 @@ Object.assign(SPELLS, {
 });
 // ---- the Artificer
 Object.assign(SPELLS, {
-  rivetgun: { name: 'Rivet Gun', el: 'craft', cat: 'pri', kind: 'bolt', cd: .2, mana: 2.4, dmg: 8.5, speed: 80, r: .2, jit: .018, look: 'rivet', d: 'Hold to pour out red-hot rivets.' },
+  rivetgun: { name: 'Rivet Gun', el: 'craft', cat: 'pri', kind: 'bolt', cd: .36, mana: 4, dmg: 13.5, speed: 80, r: .22, jit: .012, look: 'rivet', d: 'Hold to drive out red-hot rivets, one steady thump at a time.' },
   slugshot: { name: 'Slug Shot', el: 'craft', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 40, speed: 95, r: .28, kb: 5, look: 'shell', price: 200, d: 'One heavy shell at a time. Fast, straight and hard.' },
   sawblade: { name: 'Bouncing Saw', el: 'craft', cat: 'pri', kind: 'bolt', cd: .75, mana: 7, dmg: 21, speed: 38, r: .4, bounce: 3, pierce: 1, look: 'gear', price: 200, d: 'A loose saw that skips off walls and floors three times.' },
   turret: { name: 'Gun Turret', el: 'craft', cat: 'off', kind: 'turret', unit: 'turret', max: 2, cd: 9, mana: 26, dmg: 8, dur: 22, reach: 12, price: 0, d: 'Set a turret where you aim. It shoots the closest enemy it can see, but only inside its 12 metre ring. You can have two small turrets up.' },
@@ -709,7 +712,7 @@ Object.assign(SPELLS, {
 });
 // ---- the Bloodmage
 Object.assign(SPELLS, {
-  bloodwisps: { name: 'Blood Wisps', el: 'blood', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 7.6, speed: 17, r: .26, count: 2, spread: .28, lock: 17, turn: 7, leech: .2, look: 'wisp', d: 'Two red wisps latch on to someone near your aim within 17 metres and chase them down. Soft hits, but they do not give up easily. Walls and outrunning them work.' },
+  bloodwisps: { name: 'Blood Wisps', el: 'blood', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 7.6, speed: 20.4, r: .26, count: 2, spread: .28, lock: 17, turn: 7, leech: .2, look: 'wisp', d: 'Two red wisps latch on to someone near your aim within 17 metres and chase them down. Soft hits, but they do not give up easily. Walls and outrunning them work.' },
   bloodlance: { name: 'Blood Lance', el: 'blood', cat: 'pri', kind: 'bolt', cd: .52, mana: 6, dmg: 22, speed: 56, r: .28, leech: .12, look: 'lance', price: 200, d: 'A spear drawn from your own veins. Hits give some of it back.' },
   spatter: { name: 'Spatter', el: 'blood', cat: 'pri', kind: 'bolt', cd: .75, mana: 8, dmg: 8, speed: 50, r: .22, count: 5, spread: .06, leech: .12, look: 'lance', price: 200, d: 'Five short darts at once. Savage up close, thin at range.' },
   bloodboil: { name: 'Blood Boil', el: 'blood', cat: 'off', kind: 'burst', cd: 8, mana: 26, dmg: 46, r: 3.9, delay: .6, leech: .15, price: 0, d: 'The ground bubbles for a moment, then so does everyone on it.' },
@@ -2471,6 +2474,7 @@ EV.hl = d => { const u = unit(d[1]); if (!u || !alive(u) || !body(u) || !(d[2] >
 EV.heal = d => { const u = unit(d[0]); if (!u) return; if (!isHost()) u.hp = Math.min(u.maxHp, u.hp + d[1]); const p = v3(u.pos.x, u.pos.y + 1, u.pos.z); burst(p, 4, { spd: [.2, .7], rad: .5, up: 1.6, life: [.6, 1], s0: .13, s1: .05, tile: 13, c: [.4, 1, .5], hdr: 1.7, rot: 0 }); if (me && (u === me || d[2] === me.id)) ui.num(u, '+' + d[1], '#8dffab'); };
 EV.hit = d => { // host only
   let [bid, uid, si, amt, kx, ky, kz, st, sd, sv, leech] = d; const u = unit(uid), by = unit(bid), sp = SPELLS[SPELL_IDS[si]]; if (!u || !alive(u) || MS.ph !== 'fight' || !(amt >= 0) || !sp || (by && by.team === u.team) || has(u, 'encase') || (body(u) && has(u, 'safe'))) return; if (d[11] !== 2 && (inField(u.pos) || (by && REACH.includes(sp.kind) && inField(by.pos)))) return; if (by && !d[11] && hostParry(u, by, sp, bid)) return; let a = Math.min(amt, 400), ab = 0; if (stopped(u) && sp.id !== 'stopworld') a *= .45;
+  if (sp.el === 'fire' && !d[11] && has(u, 'burn')) a *= 1.1;   // Pyromancers: burning things burn better
   if (body(u) && u.shield > 0 && u.shieldU > T) { ab = Math.min(u.shield, a); u.shield -= ab; if (u.shieldSp && u.shieldSp.reflect && by && !d[11]) { const b = [uid, bid, u.shieldSp.i, +(a * u.shieldSp.reflect).toFixed(1), 0, 0, 0, 0, 0, 0, 0, 1]; setTimeout(() => EV.hit(b), 60); } }
   if (ab > 0 && u.shieldSp && (u.shieldSp.blind || u.shieldSp.back) && by && !by.minion && !d[11] && T - (by.vb || -9) > 2.500) { by.vb = T; const b = [uid, bid, u.shieldSp.i, 5, 0, 0, 0, ...(u.shieldSp.back || ['blind', u.shieldSp.blind, 1]), 0, 1]; setTimeout(() => EV.hit(b), 60); }
   if (has(u, 'borrow') && d[11] !== 2 && a > ab) { u.debt = (u.debt || 0) + (a - ab) * .75; u.debt0 = u.debt; ab = a; }   // Borrowed Time
@@ -3841,8 +3845,8 @@ const STAT = new Map();
 const statOf = id => { let s = STAT.get(id); if (!s) STAT.set(id, s = { sp: {}, taken: 0, run: 0, streak: 0, big: 0, bigSp: -1 }); return s; };
 const spellStat = (s, i) => s.sp[i] || (s.sp[i] = { dmg: 0, kills: 0, casts: 0 });
 // ============================================================ PLAY OF THE MATCH: the last seconds are always being recorded. The host picks the best play, everyone keeps their own film of it
-const REC = { fr: [], ev: [], t: 0, kills: [], best: 0, want: null, clip: null, tail: 0 }, KEEP = 14, SHOWN = new Set(['cast', 'dodge', 'boom', 'dmg', 'die', 'spawn', 'slam', 'rock', 'arrow', 'parry']);
-function resetRecord() { STAT.clear(); REC.fr.length = REC.ev.length = REC.kills.length = 0; REC.best = REC.tail = 0; REC.want = REC.clip = null; }
+const REC = { fr: [], ev: [], t: 0, kills: [], best: 0, want: null, clip: null, tail: 0, final: null }, KEEP = 14, SHOWN = new Set(['cast', 'dodge', 'boom', 'dmg', 'die', 'spawn', 'slam', 'rock', 'arrow', 'parry']);
+function resetRecord() { STAT.clear(); REC.fr.length = REC.ev.length = REC.kills.length = 0; REC.best = REC.tail = 0; REC.want = REC.clip = REC.final = null; }
 // filming runs on for a moment after the match is won, so the last blow and what followed are on it, even if word of it came late
 const filming = () => MS.ph === 'fight' || (MS.ph === 'over' && T < REC.tail);
 const ownerOf = id => { const m = minions.get(id) || echoes.get(id); return m ? m.by : id; };
@@ -3863,7 +3867,7 @@ SHAPE.potg = [0, 1, 2, 3]; FROM_HOST.add('potg');
 EV.potg = d => { REC.want = { id: d[0], n: d[1], flag: d[3], first: T - clamp(d[2], 0, 9), last: T }; };
 const keepClip = () => { const w = REC.want; if (!w) return; REC.want = null; const a = w.first - 3.4, b = w.last + 1.5, fr = REC.fr.filter(f => f.t >= a && f.t <= b); if (fr.length > 12) REC.clip = Object.assign(w, { fr, ev: REC.ev.filter(q => q[0] >= a && q[0] <= b) }); };
 function record() {
-  if (REPLAY.on || !MS) return; if (REC.tail && T >= REC.tail) { REC.tail = 0; keepClip(); if (MS.ph === 'over') { clearField(); setScreen(''); startReplay(drawStats); } return; } if (REC.want && !REC.tail && (T > REC.want.last + 1.6 || !filming())) keepClip(); if (!filming() || T < REC.t) return; REC.t = T + .045;
+  if (REPLAY.on || !MS) return; if (REC.tail && T >= REC.tail) { REC.tail = 0; keepClip(); if (MS.ph === 'over' || MS.ph === 'lobby') { if (MS.ph === 'over') REC.final = JSON.parse(JSON.stringify(MS)); clearField(); setScreen(''); startReplay(drawStats); } return; } if (REC.want && !REC.tail && (T > REC.want.last + 1.6 || !filming())) keepClip(); if (!filming() || T < REC.t) return; REC.t = T + .045;
   REC.fr.push({ t: T, e: [...ents.values()].map(e => [e.id, e.pos.x, e.pos.y, e.pos.z, e.yaw, e.pitch, e.g ? 1 : 0, e.low ? 1 : 0, e.dead ? 1 : 0, e.vel.x || 0, e.vel.y || 0, e.vel.z || 0, has(e, 'freeze') ? 1 : 0, has(e, 'rig') ? 1 : 0]), m: [...minions.values()].filter(m => m.kind !== 'echo').map(m => [m.id, m.kind, m.team, m.pos.x, m.pos.y, m.pos.z, m.yaw, isHost() ? m.sp2 : Math.hypot(m.vel.x, m.vel.z), m.atN, m.by]), f: isMode('ctf') ? FLAGS.map(f => [f.st, f.by, f.p.x, f.p.y, f.p.z]) : null });
   while (REC.fr.length && T - REC.fr[0].t > KEEP) REC.fr.shift(); while (REC.ev.length && T - REC.ev[0][0] > KEEP) REC.ev.shift();
 }
@@ -3911,12 +3915,14 @@ function awards() {
   add('Longest streak', 'sword', 'blade', top(r => (STAT.get(r[0]) || {}).streak || 0, 2), v => v + ' kills without falling'); add('Hardest hit', 'nova', 'storm', top(r => Math.round((STAT.get(r[0]) || {}).big || 0), 10), (v, r) => { const s = SPELLS[SPELL_IDS[STAT.get(r[0]).bigSp]]; return v + (s ? ' with ' + s.name : ' damage'); });
   add('Took the most', 'shield', 'earth', top(r => Math.round((STAT.get(r[0]) || {}).taken || 0), 50), v => v + ' damage taken'); return out;
 }
-function drawStats() {
+// the host may already be back in the lobby, with new teams and cleared scores: then this shows the match as it ended
+function drawStats() { const now = MS; if (MS.ph !== 'over' && REC.final) MS = REC.final; try { fillStats(); } finally { MS = now; } show('oWatch', !!REC.clip && MS.ph === 'over'); }
+function fillStats() {
   const w = MS.last, mine = me && me.team === w, r = me && row(me.id), s = me && STAT.get(me.id); $('ovT').textContent = mine ? 'Victory' : 'Defeat'; const li = s ? Object.entries(s.sp).filter(([, q]) => q.dmg >= 1 || q.kills).sort((a, b) => b[1].dmg - a[1].dmg).slice(0, 6) : [], mx = li.length ? Math.max(1, li[0][1].dmg) : 1, cell = (v, n) => `<div><b>${v}</b><small>${n}</small></div>`;
   $('ovB').innerHTML = `<p class="dim" style="margin:0 0 12px;font-size:18px">${esc(sideName(w))} takes the match ${isMode('ffa') ? 'with ' + MS.win[w] + (MS.win[w] === 1 ? ' round' : ' rounds') + ' won' : MS.win[w] + ' to ' + MS.win[1 - w]}.</p>
   <div class="aw">${awards().map(a => `<div class="a">${icon(a.ic, a.el)}<small>${a.n}</small><b style="color:${TEAMS[sideOf(a.r)].col}">${esc(a.r[1])}</b><span>${a.txt}</span></div>`).join('')}</div>
   <div class="st"><div><h3>Everyone</h3><div style="overflow-x:auto">${drawBoard()}</div></div>${r ? `<div><h3>Your match</h3><div class="nums">${cell(r[6], r[6] === 1 ? 'kill' : 'kills')}${cell(r[7], r[7] === 1 ? 'fall' : 'falls')}${cell(r[8], r[8] === 1 ? 'assist' : 'assists')}${cell(Math.round(r[9]), 'damage')}${cell(Math.round(r[14] || 0), 'healing')}${cell(Math.round(s ? s.taken : 0), 'taken')}${cell(s ? s.streak : 0, 'best streak')}</div>${li.length ? '<h3>Your spells</h3>' + li.map(([i, q]) => `<div class="sb">${spellIcon(SPELL_IDS[i])}<div><span>${SPELLS[SPELL_IDS[i]].name}</span><em>${Math.round(q.dmg)} damage${q.kills ? ' · ' + q.kills + (q.kills > 1 ? ' kills' : ' kill') : ''}</em><i><u style="width:${(q.dmg / mx * 100).toFixed(1)}%"></u></i></div></div>`).join('') : ''}</div>` : ''}</div>`;
-  $('oAgain').disabled = !isHost(); $('oAgain').textContent = isHost() ? 'Back to lobby' : 'Waiting for the host'; show('oWatch', !!REC.clip); show('over'); $('over').querySelector('.panel').scrollTop = 0;
+  show('over'); $('over').querySelector('.panel').scrollTop = 0;
 }
 $('oWatch').onclick = () => { sfx('ui'); show('over', false); startReplay(drawStats); };
 // ============================================================ FIRST PERSON: my own arms and staff, built from the same skin, held in front of the camera
@@ -4083,7 +4089,7 @@ applyReticle();
 const show = (id, on = true) => $(id).classList.toggle('hide', !on);
 const SCREENS = ['home', 'ward', 'lobby', 'shop'];
 let screenNow = '';
-function setScreen(s) { screenNow = s; if (s !== 'play') show('loose', false); for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = performance.now(); document.exitPointerLock(); } showPointer(); }
+function setScreen(s) { screenNow = s; closeDD(); if (s !== 'play') show('loose', false); for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = performance.now(); document.exitPointerLock(); } showPointer(); }
 const wardFrom = { s: 'home' };
 let wishTeam = -1, ownMap = false;   // ownMap: the host picked this arena by hand, so changing team size leaves it alone
 const plates = new Map(), nums = [];
@@ -4210,19 +4216,30 @@ $('bookTabs').addEventListener('click', e => { const b = e.target.closest('butto
 $('bookPick').onclick = () => { const b = $('schools').querySelector(`[data-s=${BOOK.k}]`); if (b) b.click(); drawBook(); };
 addEventListener('keydown', e => { if (e.code === 'Escape' && !$('book').classList.contains('hide')) show('book', false); });
 $('lSet').onclick = $('shSet').onclick = () => { audioStart(); sfx('ui'); openPause(false); };
+// only touches the page when something really changed, so a click or an open menu is never pulled out from under anyone
+function fill(id, h) { if (fill[id] === h) return; fill[id] = h; $(id).innerHTML = h; }
+// the lobby's own drop-down menus. They sit outside the panels, so nothing else on the page can close them
+const DD = { sel: '' };
+function closeDD() { DD.sel = ''; show('ddList', false); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.dd'), o = e.target.closest('#ddList button'); if (o && DD.sel) { const s = $(DD.sel); closeDD(); if (s && !s.disabled) { s.value = o.dataset.v; s.dispatchEvent(new Event('change', { bubbles: true })); sfx('ui'); } return; }
+  if (!b || DD.sel === b.dataset.dd) return closeDD(); const s = $(b.dataset.dd); DD.sel = b.dataset.dd; const L = $('ddList'), r = b.getBoundingClientRect(); L.innerHTML = [...s.options].map(q => `<button data-v="${q.value}" class="${q.selected ? 'on' : ''}">${q.textContent}</button>`).join(''); L.style.left = r.left + 'px'; L.style.width = r.width + 'px'; L.style.top = L.style.bottom = 'auto';
+  const under = innerHeight - r.bottom - 12, over = r.top - 12; if (under > 260 || under > over) { L.style.top = r.bottom + 4 + 'px'; L.style.maxHeight = under + 'px'; } else { L.style.bottom = innerHeight - r.top + 4 + 'px'; L.style.maxHeight = over + 'px'; } show('ddList'); const on = L.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+});
+addEventListener('keydown', e => { if (e.code === 'Escape' && DD.sel) { closeDD(); e.stopImmediatePropagation(); } }, true); addEventListener('resize', closeDD);
 function drawLobby() {
   if (!MS) return; const host = isHost(), solo = NET.mode === 'solo'; setT('lobT', solo ? 'Practice match' : 'Match lobby'); show('codeWrap', !solo); setT('codeShow', NET.code);
   const hostId = host ? NET.id : (hostPeer() || {}).id;
-  $('schools').innerHTML = Object.keys(SCHOOLS).map(k => `<button class="sch ${save.school === k ? 'on' : ''}" data-s="${k}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`).join('');
+  fill('schools', Object.keys(SCHOOLS).map(k => `<button class="sch ${save.school === k ? 'on' : ''}" data-s="${k}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`).join(''));
   $('schoolInfo').textContent = SCHOOLS[save.school].blurb + ' Starts with ' + SCHOOLS[save.school].start.map(s => SPELLS[s].name).join(', ') + '.';
   [0, 1].forEach(t => { $(t ? 'tB' : 'tA').innerHTML = MS.ps.filter(r => r[2] === t).map(r => `<div class="pl">${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : r[5] ? ' <span class="dim">bot</span>' : ''}</span>${solo || r[5] ? '' : r[10] === hostId ? '<em>Host</em>' : (r[10] === NET.id ? readyFlag : r[12]) ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`).join('') || '<div class="dim">Waiting for a wizard</div>'; });
   { const ffa = isMode('ffa') || mixed(), h = document.querySelectorAll('.team h3'); h[0].textContent = ffa ? 'Wizards' : 'Sol'; h[1].textContent = ffa ? '\u00a0' : 'Umbra'; show('bSwap', !ffa); document.querySelector('.teams').classList.toggle('solo', ffa); }
-  const C = MS.cfg, sel = (id, n, o, v) => `<label>${n}<select id="c-${id}" ${host ? '' : 'disabled'}>${o.map(([a, b]) => `<option value="${a}" ${String(a) === String(v) ? 'selected' : ''}>${b}</option>`).join('')}</select></label>`;
+  const C = MS.cfg, sel = (id, n, o, v) => `<div class="fld"><span>${n}</span><select id="c-${id}" hidden ${host ? '' : 'disabled'}>${o.map(([a, b]) => `<option value="${a}" ${String(a) === String(v) ? 'selected' : ''}>${b}</option>`).join('')}</select><button class="dd" data-dd="c-${id}" ${host ? '' : 'disabled'}>${(o.find(q => String(q[0]) === String(v)) || o[0])[1]}</button></div>`;
   const M = modeOf(), here = mapsFor(C.mode), other = Object.keys(MAPS).filter(k => !here.includes(k)); $('modeRow').innerHTML = Object.keys(MODES).map(k => `<button data-m="${k}" class="${C.mode === k ? 'on' : ''}" ${host ? '' : 'disabled'}>${MODES[k].name}</button>`).join(''); $('modeInfo').textContent = M.d;
-  $('cfg').innerHTML = sel('map', 'Arena', [...here, ...other].map(k => [k, MAPS[k].name + (MAPS[k].big ? ', large' : '') + (here.includes(k) ? '' : ' (' + ({ tdm: 'deathmatch', ctf: 'flag', kc: 'tags' })[MAPS[k].made || 'tdm'] + ')')]), C.map) + sel('size', isMode('ffa') ? 'Players' : 'Team size', [1, 2, 3, 4].map(n => [n, isMode('ffa') ? n * 2 + ' wizards' : n + ' v ' + n]), C.size) + sel('diff', 'Computer wizards', [...DIFF.map((d, i) => [i, d.n]), ...(solo ? [] : [[-1, 'None']])], C.diff) + sel(M.key, M.goal, M.opts.map(n => [n, n]), C[M.key]) + (isMode('ffa') ? '' : sel('teams', 'Teams', [[0, 'Pick your own'], [1, 'Random each match']], C.teams ? 1 : 0)) + sel('rounds', 'Rounds to win', [1, 2, 3, 4].map(n => [n, n]), C.rounds);
+  fill('cfg', sel('map', 'Arena', [...here, ...other].map(k => [k, MAPS[k].name + (MAPS[k].big ? ', large' : '') + (here.includes(k) ? '' : ' (' + ({ tdm: 'deathmatch', ctf: 'flag', kc: 'tags' })[MAPS[k].made || 'tdm'] + ')')]), C.map) + sel('size', isMode('ffa') ? 'Players' : 'Team size', [1, 2, 3, 4].map(n => [n, isMode('ffa') ? n * 2 + ' wizards' : n + ' v ' + n]), C.size) + sel('diff', 'Computer wizards', [...DIFF.map((d, i) => [i, d.n]), ...(solo ? [] : [[-1, 'None']])], C.diff) + sel(M.key, M.goal, M.opts.map(n => [n, n]), C[M.key]) + (isMode('ffa') ? '' : sel('teams', 'Teams', [[0, 'Pick your own'], [1, 'Random each match']], C.teams ? 1 : 0)) + sel('rounds', 'Rounds to win', [1, 2, 3, 4].map(n => [n, n]), C.rounds));
   const st = $('lStart'), ok = mixed() ? MS.ps.length > 1 : teamCount(0) && teamCount(1); const wait = notReady();
-  st.disabled = host && (!ok || wait.length > 0); st.classList.toggle('go', host || !readyFlag);
-  st.textContent = host ? (!ok ? isMode('ffa') || mixed() ? 'You need more wizards' : 'Both teams need a wizard' : wait.length > 1 ? `Waiting for ${wait.length} players to ready up` : wait.length ? `Waiting for ${wait[0][1]} to ready up` : 'Start match') : readyFlag ? 'Ready. Waiting for the host' : 'Ready up';
+  const still = !host && MS.ph === 'over'; st.disabled = still || (host && (!ok || wait.length > 0)); st.classList.toggle('go', host || !readyFlag);
+  st.textContent = still ? 'The host is still looking at the scores' : host ? (!ok ? isMode('ffa') || mixed() ? 'You need more wizards' : 'Both teams need a wizard' : wait.length > 1 ? `Waiting for ${wait.length} players to ready up` : wait.length ? `Waiting for ${wait[0][1]} to ready up` : 'Start match') : readyFlag ? 'Ready. Waiting for the host' : 'Ready up';
 }
 
 // ---- wardrobe
@@ -4244,14 +4261,17 @@ $('cards').addEventListener('click', e => { const b = e.target.closest('button')
 $('bReady').onclick = () => { readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
 // ---- phase changes, on every machine
+// back from the end-of-match screens. Everybody goes when they are ready, whatever the host does
+function goLobby() { REC.tail = 0; endReplay(true); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('over', false); setScreen('lobby'); drawLobby(); setPreview(); }
+const lingering = () => REPLAY.on || REC.tail > 0 || !$('over').classList.contains('hide');
 function enterPhase() { if (MS && MS.ph !== 'lobby') show('book', false);
-  const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; endReplay(true); if (MS.ph === 'lobby' || (MS.ph === 'shop' && MS.rd === 0)) resetRecord();
-  if (MS.ph === 'lobby') { readyFlag = false; clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('over', false); setScreen('lobby'); drawLobby(); setPreview(); }
+  const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; if (MS.ph !== 'lobby') endReplay(true); if (MS.ph === 'shop' && MS.rd === 0) { resetRecord(); show('over', false); }
+  if (MS.ph === 'lobby') { readyFlag = false; if (!(lingering() && REC.final)) goLobby(); else show('oWatch', false); }
   if (MS.ph === 'shop') { if (MS.rd === 0 && me && !isHost()) { me.build = newBuild(me.school); me.gold = 0; } readyFlag = false; setPreview(); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('pause', false); setScreen('shop'); drawShop(); $('cards').scrollTop = 0; }
   if (MS.ph === 'count') { letGo(); clearField(); setupModes(); setPreview(); barSig = ''; setScreen('play'); tryLock(); $('feed').textContent = ''; if (MS.rd === 1) { if (!isHost()) phLeft = INTRO.len + INTRO.tail; } else { ui.banner('Round ' + MS.rd, modeOf().how(goalN()), 2.800); sfx('horn', null, .8); } }
   if (MS.ph === 'fight') { if (isMode('ctf') && !FLAGS[0].g) setupModes(); if (screenNow !== 'play') { setScreen('play'); setPreview(); } ui.banner('Fight', '', 1.2); sfx('horn', null, 1, 1.5); }
   if (MS.ph === 'rend') { const mine = me && me.team === w; ui.banner(isMode('ffa') && mine ? 'You win the round' : sideName(w) + ' wins the round', mine ? 'Well fought.' : 'Regroup and spend your gold.', 5); sfx(mine ? 'kill' : 'die', null, 1); }
-  if (MS.ph === 'over') { const mine = me && me.team === w; show('pause', false); show('board', false); sfx('horn', null, 1, mine ? 1.5 : .75); if (seen || screenNow !== 'play') { clearField(); setScreen(''); drawStats(); } else { REC.tail = T + 1.5; ui.banner(mine ? 'Victory' : 'Defeat', sideName(w) + (isMode('ffa') ? ' wins' : ' win') + ' the match', 1.5); } }
+  if (MS.ph === 'over') { const mine = me && me.team === w; show('pause', false); show('board', false); sfx('horn', null, 1, mine ? 1.5 : .75); if (seen || screenNow !== 'play') { clearField(); setScreen(''); REC.final = JSON.parse(JSON.stringify(MS)); drawStats(); } else { REC.tail = T + 1.5; ui.banner(mine ? 'Victory' : 'Defeat', sideName(w) + (isMode('ffa') ? ' wins' : ' win') + ' the match', 1.5); } }
 }
 NET.onData = (id, d) => { if (isHost() || !d.r) return; const h = NET.peers.get(id); if (!h || !h.d.h) return; const j = JSON.stringify(d.r); if (j === NET.rj) return; NET.rj = j; const m = JSON.parse(j); if (!m || !Array.isArray(m.ps) || !m.cfg || !Object.hasOwn(MAPS, m.cfg.map) || !Object.hasOwn(MODES, m.cfg.mode)) return; if (!Array.isArray(m.sc)) m.sc = zeros(); if (!Array.isArray(m.win)) m.win = zeros(); for (const r of m.ps) { r[1] = String(r[1]).slice(0, 14); r[2] = r[2] ? 1 : 0; r[13] = clamp(Math.floor(+r[13]) || 0, 0, 7); if (!Object.hasOwn(SCHOOLS, r[3])) r[3] = 'fire'; r[4] = String(r[4]); for (const i of [6, 7, 8, 9, 14]) r[i] = +r[i] || 0; } MS = m; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase(); };
 function lostHost() { if (!MS || NET.mode === 'solo') return; leave('The host closed the match.'); }
@@ -4272,7 +4292,7 @@ $('schools').addEventListener('click', e => { const b = e.target.closest('button
 $('bSwap').onclick = () => { const r = MS.ps.find(q => q[10] === NET.id); if (!r) return; const t = 1 - r[2]; if (teamCount(t, false) >= MS.cfg.size) return; wishTeam = t; if (isHost()) { r[2] = t; fillBots(); drawLobby(); } sfx('ui'); };
 $('cfg').addEventListener('change', e => { if (!isHost()) return; const k = e.target.id.slice(2), v = e.target.value; MS.cfg[k] = k === 'map' ? v : +v; if (k === 'teams') { save.teams = !!+v; persist(); } if (k === 'map') { ownMap = true; buildMap(v); } if (k === 'size' && !ownMap && !!MAPS[MS.cfg.map].big !== +v >= 4) { MS.cfg.map = bestMap(MS.cfg.mode, +v); buildMap(MS.cfg.map); } fillBots(); drawLobby(); setPreview(); });
 $('modeRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !isHost() || b.dataset.m === MS.cfg.mode) return; MS.cfg.mode = save.mode = b.dataset.m; persist(); sfx('ui'); ownMap = false; if (!mapsFor(MS.cfg.mode).includes(MS.cfg.map)) { MS.cfg.map = bestMap(MS.cfg.mode, MS.cfg.size); buildMap(MS.cfg.map); } fillBots(); drawLobby(); setPreview(); });
-$('lStart').onclick = () => { audioStart(); if (!isHost()) { readyFlag = !readyFlag; sfx('ui'); drawLobby(); return; } hostStart(); enterPhase(); }; $('lLeave').onclick = () => leave(); $('oLeave').onclick = () => leave(); $('oAgain').onclick = () => { if (isHost()) { backToLobby(); enterPhase(); } };
+$('lStart').onclick = () => { audioStart(); if (!isHost()) { readyFlag = !readyFlag; sfx('ui'); drawLobby(); return; } hostStart(); enterPhase(); }; $('lLeave').onclick = () => leave(); $('oLeave').onclick = () => leave(); $('oAgain').onclick = () => { show('over', false); if (isHost() && MS.ph === 'over') { backToLobby(); enterPhase(); } else goLobby(); };
 $('bCopy').onclick = () => { try { navigator.clipboard.writeText(NET.code).then(() => { $('bCopy').textContent = 'Copied'; setTimeout(() => $('bCopy').textContent = 'Copy', 1200); }, () => { }); } catch (e) { } };
 function openPause(inGame = true) { $('sSens').value = save.sens; $('sVol').value = save.vol; $('sMus').value = save.mus; $('sFov').value = save.fov; $('sQ').value = save.q; $('sView').value = save.fp ? '1' : '0'; $('sDuck').value = save.duck ? '1' : '0'; drawReticles(); $('sInv').checked = save.inv; $('sFull').checked = document.fullscreenElement ? true : save.full && !inGame; $('sShake').checked = save.shake; show('pLeave', inGame); $('pBack').textContent = inGame ? 'Resume' : 'Done'; show('pause'); }
 $('pBack').onclick = () => { if (document.activeElement) document.activeElement.blur(); show('pause', false); audioStart(); if (screenNow === 'play') tryLock(); }; $('pLeave').onclick = () => leave(); $('gear').onclick = () => { INPUT.keys = {}; openPause(); };
