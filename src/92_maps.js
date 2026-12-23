@@ -14,7 +14,7 @@ const mapTags = k => `${MAP_MODES[mapMode(k)]} · ${MAP_SIZES[mapSize(k)]}`;
 const mapButton = (k, host) => `<div class="fld mapfld"><span>Arena</span><button id="bMap" ${host ? '' : 'disabled'}>${mapPic(k)}<span class="mtxt"><b>${MAPS[k].name}</b><small>${mapTags(k)}</small></span>${host ? '<em>Change</em>' : ''}</button></div>`;
 
 function mapsShown(mode, size) {
-  return Object.keys(MAPS).filter(k => (mode === 'all' || mapMode(k) === mode) && (size === 'all' || mapSize(k) === size));
+  return Object.keys(MAPS).filter(k => !MAPS[k].hidden && (mode === 'all' || mapMode(k) === mode) && (size === 'all' || mapSize(k) === size));
 }
 function drawMaps() {
   const chip = (group, key, name, n) => `<button data-${group}="${key}" class="${MAPSEL[group] === key ? 'on' : ''}" aria-pressed="${MAPSEL[group] === key}">${name} <small>${n}</small></button>`;

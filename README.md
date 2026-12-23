@@ -15,6 +15,12 @@ The host's browser runs the match, so the host needs to keep the page open. Each
 
 You can also practise alone against bots.
 
+## Shooting range
+
+**Shooting range** on the title screen is a place to try things out alone. Nothing there goes over the network. Some dummies stand still and some move, and they come back two seconds after they break. Press **B** (or **Class and spells** on screen) to change class, put any spell on any key and raise its rank, all for free. The top of the screen shows your damage a second.
+
+The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there to add one. The rules are in `src/92_zrange.js`.
+
 ## Wardrobe
 
 The wardrobe has whole looks to put on in one press, and pages for building your own: 13 outfits, 24 kinds of headwear, 18 faces, 9 hairstyles, 14 backs, 8 kinds of shoulders and 20 patterns. A pattern can glow, be dyed in your other colour, or be stitched in metal.
