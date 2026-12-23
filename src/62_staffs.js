@@ -122,6 +122,63 @@ function shaft(B, mat, r, top, rf = smoothR, bend = woodBend) {
   foot(B, r, bend); grip(B, -.13, .13, r, bend); grip(B, .32, .5, r, bend);
 }
 
+// a horned skull centred at height HY, looking along +z. Hands back the jaw, which swings on its own hinge
+function skullHead(B, parent, HY, b) {
+  const dark = B.plain('#1a1210', { roughness: 1 }), add = (g, m, x, y, z, p) => B.add(g, m, x, y, z, p || parent);
+  // the head: a sphere with more of its points at the front, pushed into shape
+  const g = new THREE.SphereGeometry(1, 52, 38), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const q = p.getY(i), r0 = Math.sqrt(Math.max(0, 1 - q * q)); let a = Math.atan2(p.getX(i), p.getZ(i)); a -= .4 * Math.sin(a);
+    let x = Math.sin(a) * r0 * .078, y = q * .088, z = Math.cos(a) * r0 * .096;
+    if (z > 0) z *= .92; else { y += z * -.12; z *= 1.05; }
+    if (y < -.03) x *= 1 - Math.min(1, (-.03 - y) / .055) * .28;
+    const front = THREE.MathUtils.smoothstep(z, .0, .05), side = Math.abs(x);
+    x += Math.sign(x) * .012 * Math.exp(-(((side - .055) / .02) ** 2 + ((y + .03) / .013) ** 2)) * front;   // cheekbones
+    z += .01 * Math.exp(-(((side - .032) / .024) ** 2 + ((y - .026) / .009) ** 2)) * front;   // brow
+    const e = Math.hypot((side - .033) / .024, (y - .001) / .021); if (e < 1) z -= .036 * Math.pow(1 - e * e, .6) * front;   // eyes
+    const n = Math.hypot(x / (.013 * (1 + (-.02 - y) * 14)), (y + .036) / .017); if (n < 1) z -= .022 * Math.sqrt(1 - n * n) * front;   // nose
+    if (z > .03 && y < -.055) z += .008 * Math.min(1, (-.055 - y) / .012);
+    p.setXYZ(i, x, Math.max(y, -.076), z);
+  }
+  g.computeVertexNormals(); add(g, b, 0, HY, 0);
+  [-1, 1].forEach(s => { add(new THREE.SphereGeometry(.018, 12, 8).scale(1, 1, .4), dark, s * .032, HY - .001, .054); add(new THREE.SphereGeometry(.0105, 12, 8), B.glow, s * .032, HY - .001, .062); });
+  add(new THREE.SphereGeometry(.0105, 10, 8).scale(1, 1.25, .5), dark, 0, HY - .037, .071);
+  const tooth = (P, i, n, y, r, z, h) => { const a = (i - (n - 1) / 2) * .27, o = add(new THREE.CylinderGeometry(.0052, .0042, h, 6), b, Math.sin(a) * r, y, z + Math.cos(a) * r * 1.1, P); o.rotation.y = a; };
+  for (let i = 0; i < 8; i++) tooth(null, i, 8, HY - .081, .042, .032, .017);
+  const J = B.joint(parent, 0, HY - .045, .0);
+  add(pipe([[-.05, .012, .0], [-.05, -.026, .004], [-.041, -.05, .03], [-.021, -.058, .068], [0, -.06, .075], [.021, -.058, .068], [.041, -.05, .03], [.05, -.026, .004], [.05, .012, .0]], t => .0115 - .003 * Math.abs(t * 2 - 1), 40, 8), b, 0, 0, 0, J);
+  for (let i = 0; i < 7; i++) tooth(J, i, 7, -.047, .036, .03, .016);
+  // ridged horns with a collar at each root
+  for (const s of [-1, 1]) {
+    add(pipe([[s * .05, HY + .045, -.012], [s * .1, HY + .068, -.024], [s * .158, HY + .1, -.026], [s * .188, HY + .17, -.012], [s * .172, HY + .25, .018], [s * .135, HY + .305, .046]], t => .0225 * Math.pow(1 - t, .75) * (1 + .1 * Math.sin(t * 74) * (1 - t)) + .0004, 64, 10), b);
+    const o = add(new THREE.TorusGeometry(.0225, .005, 8, 20), B.gold, s * .092, HY + .065, -.022); o.rotation.y = Math.PI / 2; o.rotation.z = s * .4;
+  }
+  add(stone(.017, .024), B.gem, 0, HY + .05, .068).rotation.x = -.5;
+  add(new THREE.TorusGeometry(.0185, .0035, 6, 18), B.gold, 0, HY + .05, .069).rotation.x = -.5;
+  return J;
+}
+// a creased leaf that stands on its own stem end, and a way to plant one facing outward
+const leafGeo = L => { const q = new THREE.PlaneGeometry(1, 1, 2, 5), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) + .5, x = p.getX(i), h = Math.sin(Math.pow(t, .75) * Math.PI) * .46; p.setXYZ(i, x * h * L, t * L, Math.abs(x) * h * L * .55 - t * t * L * .3); } q.computeVertexNormals(); return q; };
+function growLeaf(B, m, x, y, z, out, lift, L, p) {
+  const o = B.add(leafGeo(L), m, x, y, z, p);
+  o.quaternion.setFromUnitVectors(v3(0, 1, 0), v3(Math.cos(out), lift, Math.sin(out)).normalize()); o.rotateY(out * 2.3);
+  return o;
+}
+// the outline of a cog with n teeth and a round hole
+function cogShape(n, r1, r0, hole) {
+  const q = new THREE.Shape(), h = new THREE.Path();
+  for (let i = 0; i < n * 4; i++) { const a = i / (n * 4) * 6.2832, d = i % 4 < 2 ? r1 : r0; i ? q.lineTo(Math.cos(a) * d, Math.sin(a) * d) : q.moveTo(d, 0); }
+  h.absarc(0, 0, hole, 0, 6.2832, true); q.holes.push(h); return q;
+}
+// one jagged spark from a to b, each [x, y], in a group of its own so it can be switched on and off. arch bows it upward
+function sparkBolt(B, a, b, rand, wild, arch = 0) {
+  const v = [], J = B.joint(B.staff);
+  for (let j = 0; j <= 7; j++) { const t = j / 7, w = j && j < 7 ? wild : 0; v.push(v3(lerp(a[0], b[0], t) + (rand() - .5) * w, lerp(a[1], b[1], t) + (rand() - .5) * w + Math.sin(t * 3.14) * arch, (rand() - .5) * w)); }
+  for (let j = 0; j < 7; j++) { const d = v[j + 1].clone().sub(v[j]), o = B.add(new THREE.CylinderGeometry(.0024, .0024, d.length(), 4), B.glow, 0, 0, 0, J); o.position.copy(v[j]).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(v3(0, 1, 0), d.normalize()); }
+  return J;
+}
+const sparkOn = (t, i, chance) => Math.abs(Math.sin((Math.floor(t * 13) + i * 7) * 12.9898) * 43758.5453) % 1 < chance;
+
 // lets a hanging part point down however the staff is tilted, then adds its own swing
 const _dq = new THREE.Quaternion(), _du = v3(), _dUp = v3(0, 1, 0), _de = new THREE.Euler();
 function dangle(J, sx, sz) {
@@ -200,7 +257,7 @@ const STAFFS = [
 
   // Skull: horned, set on its own backbone. The jaw drops when it casts
   B => {
-    const b = B.plain('#e4d8bc', { roughness: .55 }), dark = B.plain('#1a1210', { roughness: 1 });
+    const b = B.plain('#e4d8bc', { roughness: .55 });
     shaft(B, B.wood('#5e4a44'), .025, .58, barkR);
     band(B, .56, .027, 1.5);
     B.add(rod(.57, .89, 8, 10, () => .0125, y => [0, (.592 - y) * .093]), b);
@@ -209,36 +266,7 @@ const STAFFS = [
       B.add(lathe([[0, -.017], [.019, -.017], [.023, -.011], [.016, 0], [.023, .011], [.019, .017], [0, .017]], 14), b, 0, y, -.004 * i, null).scale.set(s, 1, s);
       for (const a of [-2.6, -.54, -1.571]) B.add(pipe([polar(.012 * s, a, y), polar(.032 * s, a, y - .004), polar(.047 * s, a, y - .016)], taper(.007, .001), 6, 5), b, 0, 0, -.004 * i);
     }
-    // the head: a sphere with more of its points at the front, pushed into shape
-    const g = new THREE.SphereGeometry(1, 52, 38), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const q = p.getY(i), r0 = Math.sqrt(Math.max(0, 1 - q * q)); let a = Math.atan2(p.getX(i), p.getZ(i)); a -= .4 * Math.sin(a);
-      let x = Math.sin(a) * r0 * .078, y = q * .088, z = Math.cos(a) * r0 * .096;
-      if (z > 0) z *= .92; else { y += z * -.12; z *= 1.05; }
-      if (y < -.03) x *= 1 - Math.min(1, (-.03 - y) / .055) * .28;
-      const front = THREE.MathUtils.smoothstep(z, .0, .05), side = Math.abs(x);
-      x += Math.sign(x) * .012 * Math.exp(-(((side - .055) / .02) ** 2 + ((y + .03) / .013) ** 2)) * front;   // cheekbones
-      z += .01 * Math.exp(-(((side - .032) / .024) ** 2 + ((y - .026) / .009) ** 2)) * front;   // brow
-      const e = Math.hypot((side - .033) / .024, (y - .001) / .021); if (e < 1) z -= .036 * Math.pow(1 - e * e, .6) * front;   // eyes
-      const n = Math.hypot(x / (.013 * (1 + (-.02 - y) * 14)), (y + .036) / .017); if (n < 1) z -= .022 * Math.sqrt(1 - n * n) * front;   // nose
-      if (z > .03 && y < -.055) z += .008 * Math.min(1, (-.055 - y) / .012);
-      p.setXYZ(i, x, Math.max(y, -.076), z);
-    }
-    g.computeVertexNormals(); const HY = .955; B.add(g, b, 0, HY, 0);
-    [-1, 1].forEach(s => { B.add(new THREE.SphereGeometry(.018, 12, 8).scale(1, 1, .4), dark, s * .032, HY - .001, .054); B.add(new THREE.SphereGeometry(.0105, 12, 8), B.glow, s * .032, HY - .001, .062); });
-    B.add(new THREE.SphereGeometry(.0105, 10, 8).scale(1, 1.25, .5), dark, 0, HY - .037, .071);
-    const tooth = (P, i, n, y, r, z, h) => { const a = (i - (n - 1) / 2) * .27, o = B.add(new THREE.CylinderGeometry(.0052, .0042, h, 6), b, Math.sin(a) * r, y, z + Math.cos(a) * r * 1.1, P); o.rotation.y = a; };
-    for (let i = 0; i < 8; i++) tooth(null, i, 8, HY - .081, .042, .032, .017);
-    const J = B.joint(B.staff, 0, HY - .045, .0);
-    B.add(pipe([[-.05, .012, .0], [-.05, -.026, .004], [-.041, -.05, .03], [-.021, -.058, .068], [0, -.06, .075], [.021, -.058, .068], [.041, -.05, .03], [.05, -.026, .004], [.05, .012, .0]], t => .0115 - .003 * Math.abs(t * 2 - 1), 40, 8), b, 0, 0, 0, J);
-    for (let i = 0; i < 7; i++) tooth(J, i, 7, -.047, .036, .03, .016);
-    // ridged horns with a collar at each root
-    for (const s of [-1, 1]) {
-      B.add(pipe([[s * .05, HY + .045, -.012], [s * .1, HY + .068, -.024], [s * .158, HY + .1, -.026], [s * .188, HY + .17, -.012], [s * .172, HY + .25, .018], [s * .135, HY + .305, .046]], t => .0225 * Math.pow(1 - t, .75) * (1 + .1 * Math.sin(t * 74) * (1 - t)) + .0004, 64, 10), b);
-      const o = B.add(new THREE.TorusGeometry(.0225, .005, 8, 20), B.gold, s * .092, HY + .065, -.022); o.rotation.y = Math.PI / 2; o.rotation.z = s * .4;
-    }
-    B.add(stone(.017, .024), B.gem, 0, HY + .05, .068).rotation.x = -.5;
-    B.add(new THREE.TorusGeometry(.0185, .0035, 6, 18), B.gold, 0, HY + .05, .069).rotation.x = -.5;
+    const J = skullHead(B, B.staff, .955, b);
     return (t, k) => { J.rotation.x = .06 + Math.max(0, Math.sin(t * .9)) * .04 + k * .5; };
   },
 
@@ -250,9 +278,7 @@ const STAFFS = [
       B.add(pipe(v, (t, a) => .0165 * Math.min(1, t * 14 + .25) * (1 + .12 * Math.sin(a * 2 + t * 60) + .2 * Math.pow(Math.max(0, Math.sin(t * 40 + s * 2)), 14)), 84, 8), w);
     }
     grip(B, -.13, .13, .0305, none); grip(B, .32, .5, .0305, none);
-    const up = v3(0, 1, 0), at = v3(), dir = v3();
-    const leafGeo = L => { const q = new THREE.PlaneGeometry(1, 1, 2, 5), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) + .5, x = p.getX(i), h = Math.sin(Math.pow(t, .75) * Math.PI) * .46; p.setXYZ(i, x * h * L, t * L, Math.abs(x) * h * L * .55 - t * t * L * .3); } q.computeVertexNormals(); return q; };
-    const grow = (x, y, z, out, lift, L, m) => { at.set(x, y, z); dir.set(Math.cos(out), lift, Math.sin(out)).normalize(); const o = B.add(leafGeo(L), m, x, y, z); o.quaternion.setFromUnitVectors(up, dir); o.rotateY(out * 2.3); };
+    const grow = (x, y, z, out, lift, L, m) => growLeaf(B, m, x, y, z, out, lift, L);
     const prof = [[.66, .014], [.74, .05], [.83, .092], [.93, .11], [1.03, .1], [1.12, .066], [1.2, .034], [1.27, .03]];
     for (let i = 0; i < 5; i++) {
       const a0 = i * 1.2566 + .3, top = 1 + (i % 3) * .035, v = prof.map(([y, r], j) => polar(r * (j === 7 ? 1 + (i % 2) * .7 : 1), a0 + j * .2, .66 + (y - .66) * top));
@@ -346,7 +372,7 @@ const STAFFS = [
     B.add(lathe([[.025, .57], [.036, .58], [.032, .6], [.028, .63], [.04, .67], [.047, .7], [.036, .73], [.02, .75], [0, .752]], 28), B.gold);
     for (const s of [-1, 1]) {
       B.add(pipe([[0, .735, 0], [s * .075, .755, 0], [s * .142, .83, 0], [s * .148, .97, 0]], taper(.0125, .009), 26, 8), B.gold);
-      const n = 14, q = new THREE.Shape(); for (let i = 0; i < n * 4; i++) { const a = i / (n * 4) * 6.2832, d = i % 4 < 2 ? .033 : .026; i ? q.lineTo(Math.cos(a) * d, Math.sin(a) * d) : q.moveTo(d, 0); } const h = new THREE.Path(); h.absarc(0, 0, .013, 0, 6.2832, true); q.holes.push(h);
+      const q = cogShape(14, .033, .026, .013);
       const J = B.joint(B.staff, s * .163, .97, 0); J.rotation.y = Math.PI / 2; const W = B.joint(J); W.name = 'cog' + s; B.add(plate(q, .006, .0015), B.gold, 0, 0, 0, W); for (let i = 0; i < 3; i++) B.add(new THREE.BoxGeometry(.05, .005, .006), B.gold, 0, 0, 0, W).rotation.z = i * 1.047;
       B.add(new THREE.SphereGeometry(.0105, 12, 8), B.gold, s * .172, .97, 0);
     }
@@ -399,12 +425,10 @@ const STAFFS = [
     // eight ready-made bolts, two or three lit at a time
     const rand = seeded(77), bolts = [];
     for (let i = 0; i < 8; i++) {
-      const [a, b] = [[[-.05, 1.212], [.05, 1.212]], [[-.058, 1.196], [-.012, 1.008]], [[.058, 1.196], [.012, 1.008]], [[-.098, 1.05], [-.035, .99]]][i % 4], v = [];
-      for (let j = 0; j <= 7; j++) { const t = j / 7, w = j && j < 7 ? .028 : 0; v.push([lerp(a[0], b[0], t) + (rand() - .5) * w, lerp(a[1], b[1], t) + (rand() - .5) * w + (i % 4 ? 0 : Math.sin(t * 3.14) * .02), (rand() - .5) * w]); }
-      const J = B.joint(B.staff); for (let j = 0; j < 7; j++) { const p = v3(...v[j]), d = v3(...v[j + 1]).sub(p), o = B.add(new THREE.CylinderGeometry(.0024, .0024, d.length(), 4), B.glow, 0, 0, 0, J); o.position.copy(p).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(v3(0, 1, 0), d.normalize()); }
-      bolts.push(J);
+      const [a, b] = [[[-.05, 1.212], [.05, 1.212]], [[-.058, 1.196], [-.012, 1.008]], [[.058, 1.196], [.012, 1.008]], [[-.098, 1.05], [-.035, .99]]][i % 4];
+      bolts.push(sparkBolt(B, a, b, rand, .028, i % 4 ? 0 : .02));
     }
-    return (t, k) => { const n = Math.floor(t * 13); bolts.forEach((J, i) => { J.visible = Math.abs(Math.sin((n + i * 7) * 12.9898) * 43758.5453) % 1 < .24 + k * .6; }); E.rotation.set(t * .7, t * 1.3, 0); };
+    return (t, k) => { bolts.forEach((J, i) => { J.visible = sparkOn(t, i, .24 + k * .6); }); E.rotation.set(t * .7, t * 1.3, 0); };
   },
 
   // Soul lantern: a wrought-iron cage on a hooked arm, with a ghost light burning inside
@@ -437,8 +461,8 @@ const STAFFS = [
   },
 ];
 
-// builds staff n into the hand and hands back the function that moves it. X is the wizard's own set of materials
-function makeStaff(n, X, staff, U, own) {
+// builds number n from a list (STAFFS or SWORDS) into the hand and hands back the function that moves it. X is the wizard's own set of materials
+function makeHeld(LIST, n, X, staff, U, own) {
   const uGem = { value: 1.9 }, gem = staffGem(X.C('glow'), U, uGem); own.push(gem);
   const B = {
     staff, gem, plain: X.plain, gold: X.gold, leather: X.leather, glow: X.glow,
@@ -446,9 +470,10 @@ function makeStaff(n, X, staff, U, own) {
     add: (g, m, x = 0, y = 0, z = 0, p) => X.mesh(g, m, p || staff, x, y, z),
     joint: (p, x = 0, y = 0, z = 0) => { const o = new THREE.Group(); o.position.set(x, y, z); p.add(o); return o; }
   };
-  let steel, iron;   // made only for the staffs that use them
+  let steel, iron, ice; const uIce = { value: .7 };   // made only for the pieces that use them. ice is the gem at a lower glow, for anything large
   Object.defineProperty(B, 'steel', { get: () => steel = steel || X.plain('#dfe7f0', { metalness: .9, roughness: .22, envMapIntensity: 1.4 }) });
   Object.defineProperty(B, 'iron', { get: () => iron = iron || X.plain('#4a4852', { metalness: .8, roughness: .42, envMapIntensity: 1.4 }) });
-  const move = STAFFS[n](B);
-  return k => { uGem.value = 1.9 + Math.sin(T * 3) * .15 + k * 1.8; move(T, k); };
+  Object.defineProperty(B, 'ice', { get: () => { if (!ice) own.push(ice = staffGem(X.C('glow'), U, uIce)); return ice; } });
+  const move = LIST[n](B);
+  return k => { uGem.value = 1.9 + Math.sin(T * 3) * .15 + k * 1.8; uIce.value = uGem.value * .36; if (move) move(T, k); };
 }

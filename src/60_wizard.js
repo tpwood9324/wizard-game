@@ -45,17 +45,6 @@ const curveTube = (pts, r0, r1, seg = 28, rs = 8) => { const c = new THREE.Catmu
 
 // how far the fist is out: a short wind-up, a snap forward, then back
 const punchK = q => q < .1 ? -q * 3 : q < .28 ? lerp(-.3, 1, Math.sin((q - .1) / .18 * Math.PI / 2)) : 1 - THREE.MathUtils.smoothstep(q, .42, 1);
-// the Spellblade's sword, held where the staff would be. The staff choice in the wardrobe picks the guard
-function makeSword(n, mesh, M, staff, gem) {
-  const edge = new THREE.Shape(); edge.moveTo(-.048, 0); edge.lineTo(-.043, .82); edge.lineTo(0, 1.02); edge.lineTo(.043, .82); edge.lineTo(.048, 0); const bg = new THREE.ExtrudeGeometry(edge, { depth: .006, bevelEnabled: true, bevelSize: .014, bevelThickness: .012, bevelSegments: 1 }).translate(0, .17, -.003);
-  const steel = M.steel, grip = M.leather;
-  mesh(bg, steel, staff); mesh(new THREE.BoxGeometry(.016, .66, .034), M.glow, staff, 0, .56, 0);
-  mesh(new THREE.CylinderGeometry(.02, .023, .25, 10), grip, staff, 0, 0, 0); for (let i = 0; i < 4; i++) mesh(new THREE.TorusGeometry(.023, .005, 5, 12).rotateX(Math.PI / 2), M.gold, staff, 0, -.08 + i * .055, 0);
-  if (n % 3 === 0) mesh(curveTube([[-.2, .2, 0], [-.12, .14, 0], [0, .135, 0], [.12, .14, 0], [.2, .2, 0]], .022, .009, 24, 8), M.gold, staff);
-  if (n % 3 === 1) { mesh(new RoundedBoxGeometry(.34, .038, .05, 2, .012), M.gold, staff, 0, .145, 0);[-1, 1].forEach(s => mesh(new THREE.OctahedronGeometry(.034), M.gold, staff, s * .18, .145, 0)); }
-  if (n % 3 === 2) [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) { const f = mesh(new THREE.ConeGeometry(.026, .2 - i * .04, 5).scale(1, 1, .5), M.gold, staff, s * (.09 + i * .012), .16 - i * .02, 0); f.rotation.z = -s * (1.1 + i * .28); } });
-  mesh(new THREE.OctahedronGeometry(.036), M.glow, staff, 0, .15, .03); mesh(new THREE.SphereGeometry(.033, 12, 8), M.gold, staff, 0, -.15, 0);
-}
 function makeWizard(code, teamCol, blade) {
   const k = parseSkin(code), C = (key) => SKIN[key].c[k[key]];
   const U = { uSw: { value: v3() }, wt: WIND, uRim: { value: new THREE.Color(teamCol || '#ffffff').multiplyScalar(teamCol ? 1 : .3) }, uHit: { value: 0 }, uTint: { value: new THREE.Color('#fff') }, uTA: { value: 0 } };
@@ -119,9 +108,7 @@ function makeWizard(code, teamCol, blade) {
   if (k.back === 3) { const m = new THREE.MeshBasicMaterial({ color: glowC.clone().multiplyScalar(1.1), transparent: true, opacity: .42, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }); mats.push(m); wings = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * .08, .32, fit ? -.17 : -.27); chest.add(g); for (let i = 0; i < 6; i++) { const L = .95 - i * .09, f = new THREE.PlaneGeometry(.12, L, 1, 6), p = f.attributes.position; for (let q = 0; q < p.count; q++) { const t = p.getY(q) / L + .5; p.setX(q, p.getX(q) * (1 - Math.pow(t, 3)) * (.5 + t)); p.setY(q, t * L); p.setZ(q, -t * t * .12); } const o = new THREE.Mesh(f, m); o.rotation.z = -s * (.55 + i * .3); g.add(o); } return g; }); }
   // staff, held in the right hand (x < 0 because the wizard faces +z)
   const staff = new THREE.Group(); arms[0].H.add(staff); staff.position.set(0, -.02, .03); const gem = new THREE.Group(); gem.position.y = TIP_Y; staff.add(gem);   // gem marks where spells leave from
-  let moveStaff = null;
-  if (blade) makeSword(k.staff, mesh, { gold, leather, glow, steel: plain('#e8eef8', { metalness: .85, roughness: .2, emissive: '#54688c', emissiveIntensity: .55 }) }, staff, gem);
-  else moveStaff = makeStaff(k.staff, X, staff, U, mats);
+  const moveStaff = makeHeld(blade ? SWORDS : STAFFS, k.staff, X, staff, U, mats);
   bake(root);
   // status and shield shells
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
