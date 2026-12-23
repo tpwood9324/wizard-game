@@ -316,7 +316,6 @@ EV.hit = d => { // host only
   if (stopped(u) && !d[11]) { u.held = (u.held || 0) + a; u.heldBy = [bid, si]; if (!u.minion && by) { const o = by.minion ? by.by : by.id; u.lastHit = { by: o, si, t: T }; u.assist.set(o, T); } bcast('held', [uid, Math.round(a)]); return; }   // Stop the World: it all lands at once when time starts again
   if (by && LUCK.pay && LUCK.pay.team === by.team && LUCK.pay.u > T) a *= 1.25;   // payday
   if (sp.el === 'fire' && !d[11] && has(u, 'burn')) a *= 1.1;   // Pyromancers: burning things burn better
-  if (sp.el === 'fire' && body(u) && u.school === 'paper') a *= 1.12;   // Origamists: paper burns
   if (body(u) && u.shield > 0 && u.shieldU > T) { ab = Math.min(u.shield, a); u.shield -= ab; if (u.shieldSp && u.shieldSp.reflect && by && !d[11]) { const b = [uid, bid, u.shieldSp.i, +(a * u.shieldSp.reflect).toFixed(1), 0, 0, 0, 0, 0, 0, 0, 1]; setTimeout(() => EV.hit(b), 60); } }
   if (ab > 0 && u.shieldSp && (u.shieldSp.blind || u.shieldSp.back) && by && !by.minion && !d[11] && T - (by.vb || -9) > 2.500) { by.vb = T; const b = [uid, bid, u.shieldSp.i, 5, 0, 0, 0, ...(u.shieldSp.back || ['blind', u.shieldSp.blind, 1]), 0, 1]; setTimeout(() => EV.hit(b), 60); }
   if (has(u, 'borrow') && d[11] !== 2 && a > ab) { u.debt = (u.debt || 0) + (a - ab) * .6; u.debt0 = u.debt; ab = a; }   // Borrowed Time

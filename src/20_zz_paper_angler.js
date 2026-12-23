@@ -12,7 +12,7 @@ for (const k of ['paper', 'angler']) {
 }
 
 Object.assign(SCHOOLS, {
-  paper: { name: 'Origamist', blurb: 'Every spell starts as a flat sheet and folds itself into what is needed: stars, swords, walls, a tiger, a dragon. Turn flat and face them, and there is hardly anything to hit. Paper burns, so fire hurts a little more.', start: ['paperstar', 'papertiger', 'foldingwall'], spd: 1.04 },
+  paper: { name: 'Origamist', blurb: 'Every spell starts as a flat sheet and folds itself into what is needed: stars, swords, walls, a tiger, a dragon. Turn flat and face them, and there is hardly anything to hit.', start: ['paperstar', 'papertiger', 'foldingwall'], spd: 1.04 },
   angler: { name: 'Angler', blurb: 'Hooks people and decides where they go next. Set the Hook, look somewhere unpleasant, and pull. The same rod reels the Angler up to any ledge. Something enormous lives under the floor, and it knows the sound of the line.', start: ['hooksinker', 'sethook', 'reelin'], hp: 10 }
 });
 SKIN.staff.own.paper = { n: 'Folded charm', o: ['Paper crane', 'Pinwheel', 'War fan', 'Paper parasol', 'Paper lantern', 'Little dragon'] };
