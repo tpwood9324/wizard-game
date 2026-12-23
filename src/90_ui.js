@@ -87,10 +87,10 @@ function drawBar() {
   const f = (id, left, total, no, txt, ult) => { for (const el of [$('sl-' + id), $('tb-' + id)]) if (el) { const c = left > 0; el.children[1].style.setProperty('--a', c ? (left / total * 360).toFixed(0) + 'deg' : '0deg'); const b = el.lastElementChild; const t = txt !== undefined ? txt : left > .95 ? Math.ceil(left) : ''; if (b.textContent !== String(t)) b.textContent = t; if (el._c && !c && (total > 2 || ult)) { el.classList.remove('rdy'); void el.offsetWidth; el.classList.add('rdy'); } el._c = c; el.classList.toggle('no', !!no); } };
   for (const k in S) if (S[k]) {
     const id = S[k], sp = SPELLS[id], ult = sp.cat === 'ult'; let full = false;
-    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, full && me.mana < sp.mana, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, me.mana < sp.mana);
+    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, full && me.mana < sp.mana, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, me.mana < sp.mana || flagLocked(me, sp));
     for (const el of [$('sl-' + k), $('tb-' + k)]) if (el) { el.classList.toggle('full', full); el.classList.toggle('ult', ult); }
   }
-  { const n = dashLeft(me), most = dashMax(me); f('dodge', n > 0 ? 0 : me.dodgeT - T - (most - 1) * DODGE_CD, DODGE_CD, false, most > 1 && n > 0 ? n : undefined); } if (me.school !== 'blade') f('punch', (me.cd.punch || 0) - T, SPELLS.punch.cd);
+  { const n = dashLeft(me), most = dashMax(me); f('dodge', n > 0 ? 0 : me.dodgeT - T - (most - 1) * DODGE_CD, DODGE_CD, carrying(me), most > 1 && n > 0 ? n : undefined); } if (me.school !== 'blade') f('punch', (me.cd.punch || 0) - T, SPELLS.punch.cd);
 }
 function drawBoard() {
   const ffa = isMode('ffa'), plain = ffa || isMode('tdm'), rows = t => MS.ps.filter(r => ffa || r[2] === t).sort((a, b) => (ffa ? (MS.sc[sideOf(b)] || 0) - (MS.sc[sideOf(a)] || 0) : 0) || b[6] - a[6] || b[9] - a[9]).map(r => `<tr class="${me && r[0] === me.id ? 'me' : ''}"><td style="color:${TEAMS[sideOf(r)].col}">${esc(r[1])}${r[5] ? ' <span class="dim">(computer)</span>' : ''}</td><td>${SCHOOLS[r[3]].name}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td>${plain ? '' : `<td>${r[11] || 0}</td>`}</tr>`).join('');

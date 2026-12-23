@@ -2,7 +2,7 @@
 // goal: what the third lobby setting counts. secs: length of a round. resp: seconds until you return
 const MODES = {
   tdm: { name: 'Team Deathmatch', key: 'pool', goal: 'Team respawns', opts: [3, 5, 10, 15, 20, 30], def: 10, secs: 210, resp: 4.5, how: n => n + ' respawns a side. Break them first.', d: 'Each team shares one pool of respawns. Empty theirs before they empty yours.' },
-  ctf: { name: 'Capture the Flag', key: 'caps', goal: 'Captures to win a round', opts: [1, 2, 3, 4, 5], def: 3, secs: 300, resp: 5.5, how: n => 'Bring their flag to yours. First to ' + n + '.', d: 'Take the enemy flag and carry it back to your own. Your flag has to be at home to score. Respawns are unlimited.' },
+  ctf: { name: 'Capture the Flag', key: 'caps', goal: 'Captures to win a round', opts: [1, 2, 3, 4, 5], def: 3, secs: 300, resp: 5.5, how: n => 'Bring their flag to yours. First to ' + n + '.', d: 'Take the enemy flag and carry it back to your own, on foot: no dashes or movement spells while you hold it. Your flag has to be at home to score. Respawns are unlimited.' },
   kc: { name: 'Kill Confirmed', key: 'tags', goal: 'Tags to win a round', opts: [5, 10, 15, 20, 30], def: 15, secs: 240, resp: 3.5, how: n => 'Collect what they drop. First to ' + n + ' tags.', d: 'Fallen wizards leave a soul tag behind. Pick up enemy tags to score, and your own team’s to deny them.' },
   ffa: { name: 'Free For All', key: 'frags', goal: 'Kills to win a round', opts: [5, 10, 15, 20, 25, 30], def: 10, secs: 300, resp: 3, how: n => 'Every wizard for themselves. First to ' + n + ' kills.', d: 'No teams. Everyone is an enemy, and the first to the kill goal takes the round. Respawns are unlimited.' }
 };
@@ -16,6 +16,8 @@ const goalN = () => MS.cfg[modeOf().key];
 // flags: st 0 at home, 1 carried, 2 on the ground. FLAGS[0] belongs to Sol, FLAGS[1] to Umbra
 const FLAGS = [0, 1].map(t => ({ team: t, st: 0, by: 0, p: v3(), t: 0, g: null }));
 const tags = new Map();   // id -> { id, team, p, u, g }
+// whoever holds a flag goes on foot: no dash, no movement spells, and speed boosts do nothing until it is delivered or dropped
+const MOVERS = new Set(['blink', 'dash', 'leap', 'lift', 'pad', 'light', 'haste', 'rocket', 'rewind', 'grapple', 'mist']), flagLocked = (e, sp) => MOVERS.has(sp.kind) && !!carrying(e);
 const carrying = e => isMode('ctf') ? FLAGS.find(f => f.st === 1 && f.by === e.id) : null;
 let tagN = 1;
 
@@ -36,7 +38,7 @@ function setupModes() { clearModes(); if (isMode('ctf')) for (const f of FLAGS) 
 const FLAG_TXT = { take: 'took the', drop: 'dropped the', ret: 'returned the', cap: 'captured the' };
 EV.flag = d => { // [flag team, what, player id, x, y, z]
   const f = FLAGS[d[0] ? 1 : 0], e = ents.get(d[2]), what = d[1]; if (!isMode('ctf')) return; const p = v3(d[3], d[4], d[5]), col = TEAMS[f.team].col, nm = TEAMS[f.team].name + ' flag', mine = me && me.team === f.team;
-  if (what === 'take') { f.st = 1; f.by = d[2]; shock(p, 3, col, .5); burst(v3(p.x, p.y + 1, p.z), 26, { spd: [1, 5], life: [.4, .9], s0: .14, s1: .02, tile: 14, c: colLin(col), hdr: 3, drag: 2 }); sfx(mine ? 'no' : 'kill', null, mine ? 1.500 : 1, mine ? .7 : 1.200); if (e === me) ui.banner('You have the flag', 'Get it home. Teleporting drops it.', 2.200); else ui.banner(mine ? 'Your flag is taken' : 'Your team has the flag', e ? e.name + (mine ? ' has it' : ' is carrying it') : '', 2.200); }
+  if (what === 'take') { f.st = 1; f.by = d[2]; shock(p, 3, col, .5); burst(v3(p.x, p.y + 1, p.z), 26, { spd: [1, 5], life: [.4, .9], s0: .14, s1: .02, tile: 14, c: colLin(col), hdr: 3, drag: 2 }); sfx(mine ? 'no' : 'kill', null, mine ? 1.500 : 1, mine ? .7 : 1.200); if (e === me) ui.banner('You have the flag', 'Get it home on foot. Dashes and movement spells are off.', 2.200); else ui.banner(mine ? 'Your flag is taken' : 'Your team has the flag', e ? e.name + (mine ? ' has it' : ' is carrying it') : '', 2.200); }
   if (what === 'drop') { f.st = 2; f.by = 0; f.p.copy(p); f.t = T; shock(p, 2.400, col, .4); sfx('land', p, 2, .7); ui.banner('', 'The ' + nm + ' is on the ground', 1.800); }
   if (what === 'ret') { f.st = 0; f.by = 0; f.p.copy(W.bases[f.team]); lightPillar(p, 1, .6); lightPillar(f.p, 1.200, .7); sfx('heal', null, 1.200); ui.banner('', e ? e.name + ' returned the ' + nm : 'The ' + nm + ' went home', 1.900); }
   if (what === 'cap') { f.st = 0; f.by = 0; f.p.copy(W.bases[f.team]); const b = W.bases[1 - f.team]; if (e) { const c = TEAMS[e.team].col; for (let i = 0; i < 4; i++) shock(b, 4 + i * 3, c, .5 + i * .15); bubble(v3(b.x, b.y + 1, b.z), 6, c, .6); burst(v3(b.x, b.y + 1, b.z), 90, { spd: [3, 12], up: 7, life: [.8, 1.900], s0: .16, s1: .04, tile: 14, c: colLin(c), c2: [1, 1, .9], hdr: 3, grav: 9, drag: 1 }); flash(v3(b.x, b.y + 3, b.z), c, 220, .9, 26); shakeAt(b, .5, 40); } const good = me && e && me.team === e.team; sfx('horn', null, 1, good ? 1.500 : .8); ui.banner(good ? 'Flag captured' : 'They scored', e ? e.name + ' brought it home' : '', 2.600); }

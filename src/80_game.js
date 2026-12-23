@@ -63,8 +63,9 @@ function chargeUlt(e, amt) {
 }
 function tryCast(e, slot, dir, tgt) {
   const id = slot === 'punch' ? (e.school === 'blade' ? null : 'punch') : slot === 'pri' && has(e, 'rig') ? 'rigcannon' : e.build.slots[slot]; if (!id || e.dead || MS.ph !== 'fight' || e.gcd > T) return 0; if (has(e, 'freeze') || has(e, 'stun')) return 0; if (has(e, 'float') && ['dash', 'leap', 'rocket'].includes(SPELLS[id].kind)) return 0;   // lifted wizards can fight and teleport free, just not move
-  const sp = SPELLS[id], rk = e.build.own[id] || 1, cost = SCHOOLS[e.school].blood ? bloodCost(e, sp) : 0; if ((e.cd[slot] || 0) > T) return 0; const ult = sp.cat === 'ult'; if (ult && !ultReady(e, id)) return -2; if (cost ? e.hp <= cost + 1 || (e.bot && sp.cat !== 'pri' && cost > e.hp * .25) : e.mana < sp.mana && !SCHOOLS[e.school].blood) return -1;
-  if (ult) e.ult = 0; else { const cdr = quick(e, rk); e.cd[slot] = T + sp.cd * cdr; e.cd[slot + 'L'] = sp.cd * cdr; if (sp.cat === 'pri' || id === 'rigcannon') for (const k in SLOTS) if (k !== slot && e.build.slots[k] && SPELLS[e.build.slots[k]].cat === 'pri') { e.cd[k] = Math.max(e.cd[k] || 0, e.cd[slot]); e.cd[k + 'L'] = sp.cd * cdr; } }   // main spells share one trigger: firing any of them holds back the rest if (!SCHOOLS[e.school].blood) e.mana -= sp.mana; e.gcd = T + (sp.cat === 'pri' || slot === 'punch' ? .08 : .25);
+  const sp = SPELLS[id], rk = e.build.own[id] || 1, cost = SCHOOLS[e.school].blood ? bloodCost(e, sp) : 0; if ((e.cd[slot] || 0) > T) return 0; if (flagLocked(e, sp)) return -3; const ult = sp.cat === 'ult'; if (ult && !ultReady(e, id)) return -2; if (cost ? e.hp <= cost + 1 || (e.bot && sp.cat !== 'pri' && cost > e.hp * .25) : e.mana < sp.mana && !SCHOOLS[e.school].blood) return -1;
+  if (ult) e.ult = 0; else { const cdr = quick(e, rk); e.cd[slot] = T + sp.cd * cdr; e.cd[slot + 'L'] = sp.cd * cdr; if (sp.cat === 'pri' || id === 'rigcannon') for (const k in SLOTS) if (k !== slot && e.build.slots[k] && SPELLS[e.build.slots[k]].cat === 'pri') { e.cd[k] = Math.max(e.cd[k] || 0, e.cd[slot]); e.cd[k + 'L'] = sp.cd * cdr; } }   // main spells share one trigger: firing any of them holds back the rest
+  if (!SCHOOLS[e.school].blood) e.mana -= sp.mana; e.gcd = T + (sp.cat === 'pri' || slot === 'punch' ? .08 : .25);
   castAt(e, sp, rk, dir, tgt); payBlood(e, cost); return 1;
 }
 function castAt(e, sp, rk, dir, tgt) {
@@ -343,7 +344,7 @@ function minionAI(m, dt) {
 function stepMove(e, mx, mz, jump, dt) {
   if (stopped(e)) { e.vel.set(0, 0, 0); e.dash = null; return; }   // Stop the World: not even falling
   ride(e);
-  const fl = has(e, 'float'), froze = has(e, 'freeze') || has(e, 'stun') || fl || MS.ph === 'count', root = has(e, 'root'); let s = SPEED * (SCHOOLS[e.school].spd || 1) * (1 + .06 * (e.build.pas.swi || 0)); if (has(e, 'slow')) s *= e.st.slow.v; if (carrying(e)) s *= .9; if (has(e, 'heavy')) s *= e.st.heavy.v; if (has(e, 'light')) s *= e.st.light.v; if (has(e, 'haste')) s *= e.st.haste.v; if (inField(e.pos)) s *= .5; if (e.rig) s *= .9; if (froze || root) mx = mz = 0;
+  const fl = has(e, 'float'), froze = has(e, 'freeze') || has(e, 'stun') || fl || MS.ph === 'count', root = has(e, 'root'); let s = SPEED * (SCHOOLS[e.school].spd || 1) * (1 + .06 * (e.build.pas.swi || 0)); if (has(e, 'slow')) s *= e.st.slow.v; if (carrying(e)) s *= .9; if (has(e, 'heavy')) s *= e.st.heavy.v; if (has(e, 'light') && !carrying(e)) s *= e.st.light.v; if (has(e, 'haste') && !carrying(e)) s *= e.st.haste.v; if (inField(e.pos)) s *= .5; if (e.rig) s *= .9; if (froze || root) mx = mz = 0;
   if (canDuck(e)) s *= .5;
   if (e.dash) {
     if (T > e.dash.u) { e.vel.multiplyScalar(.32); e.dash = null; } else { e.vel.copy(e.dash.v); const c = e.dash.c; if (c && c.sp.dmg) inRadius(c, e.pos, 1.300, u => { if (!e.dash.hit.has(u)) { e.dash.hit.add(u); ctxHurt(c, u, c.sp.dmg, { st: c.sp.st, kb: v3(e.vel.x, 0, e.vel.z).normalize().multiplyScalar(c.sp.kb || 4).setY(3.500) }); } }, 2); }
@@ -363,7 +364,7 @@ function stepMove(e, mx, mz, jump, dt) {
 }
 // dodgeT is when every dash is back. One comes back every DODGE_CD seconds, and most wizards hold just one
 const dashMax = e => SCHOOLS[e.school].dashes || 1, dashLeft = e => dashMax(e) - Math.max(0, Math.ceil((e.dodgeT - T) / DODGE_CD - 1e-6));
-function dodge(e, mx, mz) { if (e.dead || e.dash || dashLeft(e) < 1 || has(e, 'float') || has(e, 'freeze') || has(e, 'stun') || has(e, 'root') || MS.ph !== 'fight') return; e.dodgeT = Math.max(T, e.dodgeT) + DODGE_CD; let L = Math.hypot(mx, mz); if (!L) { mx = Math.sin(e.yaw); mz = Math.cos(e.yaw); L = 1; } e.dash = { u: T + .17, v: v3(mx / L * 21, 1, mz / L * 21) }; bcast('dodge', [e.id]); }
+function dodge(e, mx, mz) { if (e.dead || carrying(e) || e.dash || dashLeft(e) < 1 || has(e, 'float') || has(e, 'freeze') || has(e, 'stun') || has(e, 'root') || MS.ph !== 'fight') return; e.dodgeT = Math.max(T, e.dodgeT) + DODGE_CD; let L = Math.hypot(mx, mz); if (!L) { mx = Math.sin(e.yaw); mz = Math.cos(e.yaw); L = 1; } e.dash = { u: T + .17, v: v3(mx / L * 21, 1, mz / L * 21) }; bcast('dodge', [e.id]); }
 EV.dodge = d => { const e = ents.get(d[0]); if (!e) return; e.dashFx = { u: T + .2, el: 'arcane', team: 1 }; sfx('dodge', e.pos, .8); };
 
 // ============================================================ PER-FRAME UPDATE of every unit
