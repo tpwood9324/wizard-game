@@ -32,17 +32,17 @@ const SCHOOLS = {
   water: { name: 'Tidecaller', blurb: 'Rolling waves that carry enemies off ledges, and tentacles that guard whatever ground you choose.', start: ['tidebolt', 'tidalwave', 'krakenguard'] },
   void: { name: 'Voidbound', blurb: 'Borrows the power of the Watcher Below. Blinds enemies, corrupts the stone and tears the arena into a new shape.', start: ['blackbolt', 'blindingdark', 'veil'] },
   holy: { name: 'Lightbringer', blurb: 'Shields and heals the whole team, calls judgement from the sky, and raises a tower of light that burns anyone who comes near it.', start: ['sunspear', 'judgement', 'aegis'] },
-  blade: { name: 'Spellblade', blurb: 'A sword in a room full of staffs. Cuts up close, throws slashes at range, parries spells back at whoever cast them, and holds three dashes instead of one. Tougher and faster than the rest.', start: ['bladecombo', 'moonslash', 'parry'], hp: 25, spd: 1.08, dashes: 3 },
+  blade: { name: 'Spellblade', blurb: 'A sword in a room full of staffs. Cuts up close, throws slashes at range, parries spells back at whoever cast them, and holds three dashes instead of one. Tougher and faster than the rest.', start: ['bladecombo', 'moonslash', 'parry'], hp: 15, spd: 1.06, dashes: 3 },
   time: { name: 'Chronomancer', blurb: 'Stops spells in mid-air, steps back three seconds when it goes wrong, and calls a second self to fight alongside.', start: ['secondhand', 'hourglass', 'frozenhour'] },
   craft: { name: 'Artificer', blurb: 'Holds ground with turrets that only shoot inside their ring, so where you put them is everything. Traps, a grapple, and a war rig to climb into.', start: ['rivetgun', 'turret', 'barricade'] },
-  blood: { name: 'Bloodmage', blurb: 'Uses no mana. Every spell costs health, most of them take it back from whoever they hit, and all of them hit harder the closer you are to death.', start: ['bloodlance', 'bloodboil', 'bloodward'], hp: 10, blood: .3 }
+  blood: { name: 'Bloodmage', blurb: 'Uses no mana. Every spell costs health, most of them take it back from whoever they hit, and all of them hit harder the closer you are to death.', start: ['bloodwisps', 'bloodboil', 'bloodward'], hp: 20, blood: .3 }
 };
 
 // cat: pri | off | def | util | ult      kind: how the spell behaves in the simulation
 const SPELLS = {
   // ---- fire
   fireball: { name: 'Fireball', el: 'fire', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 24, speed: 40, r: .32, g: 3, splash: 2.7, st: ['burn', 3, 5], d: 'A bursting ball of flame that sets its target alight.' },
-  flamewave: { name: 'Flame Wave', el: 'fire', cat: 'off', kind: 'cone', cd: 7, mana: 24, dmg: 44, range: 10, ang: .62, kb: 9, st: ['burn', 3, 6], price: 0, d: 'A roaring fan of fire that throws enemies back.' },
+  flamewave: { name: 'Flame Wave', el: 'fire', cat: 'off', kind: 'cone', cd: 7, mana: 24, dmg: 40.5, range: 10, ang: .62, kb: 9, st: ['burn', 3, 6], price: 0, d: 'A roaring fan of fire that throws enemies back.' },
   scorched: { name: 'Scorched Earth', el: 'fire', cat: 'off', kind: 'zone', cd: 11, mana: 28, dmg: 20, r: 4.2, dur: 6, delay: .4, st: ['burn', 1.5, 5], price: 350, d: 'The ground you point at burns for six seconds.' },
   cindercloak: { name: 'Cinder Cloak', el: 'fire', cat: 'def', kind: 'shield', cd: 12, mana: 20, amt: 55, dur: 5, burst: 30, br: 4.6, price: 0, d: 'A shell of embers absorbs damage, then bursts outward when it ends.' },
   phoenix: { name: 'Phoenix Dash', el: 'fire', cat: 'util', kind: 'dash', cd: 8, mana: 18, dmg: 32, spd: 30, time: .34, price: 300, d: 'Streak forward in flames, burning everyone you pass through.' },
@@ -50,32 +50,32 @@ const SPELLS = {
   // ---- ice
   iceshard: { name: 'Ice Shard', el: 'ice', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 21, speed: 58, r: .28, st: ['slow', 1.3, .7], d: 'A fast splinter of ice that slows whoever it hits.' },
   frostnova: { name: 'Frost Nova', el: 'ice', cat: 'off', kind: 'nova', cd: 10, mana: 28, dmg: 32, r: 6.6, st: ['freeze', 1.4], price: 0, d: 'Everything around you freezes solid.' },
-  lance: { name: 'Glacial Lance', el: 'ice', cat: 'off', kind: 'bolt', cd: 8, mana: 26, dmg: 64, speed: 80, r: .5, pierce: 1, big: 1, st: ['slow', 2.5, .5], price: 350, d: 'A long spear of ice that passes clean through wizards.' },
+  lance: { name: 'Glacial Lance', el: 'ice', cat: 'off', kind: 'bolt', cd: 8, mana: 26, dmg: 57.6, speed: 80, r: .5, pierce: 1, big: 1, st: ['slow', 2.5, .5], price: 350, d: 'A long spear of ice that passes clean through wizards.' },
   icewall: { name: 'Ice Wall', el: 'ice', cat: 'def', kind: 'wall', cd: 12, mana: 22, w: 7.5, h: 3.4, dur: 7, price: 0, d: 'Raise a wall of ice that blocks movement and spells.' },
   glide: { name: 'Frost Glide', el: 'ice', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 18, spd: 27, time: .4, st: ['slow', 2, .5], price: 300, d: 'Slide forward on a ribbon of ice, slowing anyone in your path.' },
   blizzard: { name: 'Blizzard', el: 'ice', cat: 'ult', kind: 'zone', cd: 40, mana: 45, dmg: 27, r: 8, dur: 6, delay: .6, st: ['slow', .8, .5], price: 900, d: 'A killing storm that hides, slows and shreds.' },
   // ---- necromancy
-  soulbolt: { name: 'Soul Bolt', el: 'necro', cat: 'pri', kind: 'bolt', cd: .58, mana: 6, dmg: 20, speed: 36, r: .34, home: 2.6, leech: .3, d: 'A hungry spirit that bends toward enemies and feeds you.' },
+  soulbolt: { name: 'Soul Bolt', el: 'necro', cat: 'pri', kind: 'bolt', cd: .58, mana: 6, dmg: 21.2, speed: 36, r: .34, home: 2.6, leech: .3, d: 'A hungry spirit that bends toward enemies and feeds you.' },
   raisedead: { name: 'Raise Dead', el: 'necro', cat: 'off', kind: 'summon', cd: 16, mana: 34, dmg: 14, unit: 'skel', n: 2, dur: 18, price: 0, d: 'Two skeletons claw out of the ground and hunt for you.' },
-  drain: { name: 'Life Drain', el: 'necro', cat: 'off', kind: 'beam', cd: 9, mana: 26, dmg: 46, range: 24, leech: 1, chain: 0, price: 350, d: 'Rip life from one enemy and keep all of it.' },
+  drain: { name: 'Life Drain', el: 'necro', cat: 'off', kind: 'beam', cd: 9, mana: 26, dmg: 38.2, range: 24, leech: 1, chain: 0, price: 350, d: 'Rip life from one enemy and keep all of it.' },
   boneshield: { name: 'Bone Shield', el: 'necro', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 65, dur: 6, price: 0, d: 'Circling bones take the hits for you.' },
   shadowstep: { name: 'Shadowstep', el: 'necro', cat: 'util', kind: 'blink', cd: 9, mana: 18, dist: 11, price: 300, d: 'Fall into your own shadow and step out of another.' },
-  choir: { name: "Reaper's Choir", el: 'necro', cat: 'ult', kind: 'bolt', cd: 38, mana: 45, dmg: 25, speed: 24, r: .5, home: 8, leech: .3, count: 9, fan: 1, price: 900, d: 'Nine screaming skulls that choose their own victims.' },
+  choir: { name: "Reaper's Choir", el: 'necro', cat: 'ult', kind: 'bolt', cd: 38, mana: 45, dmg: 15, speed: 24, r: .5, home: 8, leech: .3, count: 9, fan: 1, price: 900, d: 'Nine screaming skulls that choose their own victims.' },
   // ---- earth
-  boulder: { name: 'Boulder', el: 'earth', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 33, speed: 33, r: .42, g: 11, splash: 2.3, kb: 7, d: 'A heavy stone on a high arc. Lob it over cover.' },
+  boulder: { name: 'Boulder', el: 'earth', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 35, speed: 33, r: .42, g: 11, splash: 2.3, kb: 7, d: 'A heavy stone on a high arc. Lob it over cover.' },
   quake: { name: 'Fissure', el: 'earth', cat: 'off', kind: 'fissure', cd: 9, mana: 26, dmg: 48, len: 18, w: 1.7, launch: 9, price: 0, d: 'Spikes tear along the ground and throw enemies upward.' },
-  landslide: { name: 'Landslide', el: 'earth', cat: 'off', kind: 'bolt', cd: 10, mana: 30, dmg: 24, speed: 30, r: .5, g: 9, splash: 2.4, kb: 9, count: 4, spread: .13, price: 350, d: 'Four boulders at once. Good for clearing a ledge.' },
+  landslide: { name: 'Landslide', el: 'earth', cat: 'off', kind: 'bolt', cd: 10, mana: 30, dmg: 21.1, speed: 30, r: .5, g: 9, splash: 2.4, kb: 9, count: 4, spread: .13, price: 350, d: 'Four boulders at once. Good for clearing a ledge.' },
   stonewall: { name: 'Stone Wall', el: 'earth', cat: 'def', kind: 'wall', cd: 13, mana: 22, w: 7.5, h: 3.2, dur: 10, price: 0, d: 'A rampart of living rock, exactly where you need it.' },
   stoneskin: { name: 'Stoneskin', el: 'earth', cat: 'def', kind: 'shield', cd: 15, mana: 24, amt: 95, dur: 6, price: 300, d: 'The thickest shield there is.' },
   leap: { name: 'Titan Leap', el: 'earth', cat: 'util', kind: 'leap', cd: 10, mana: 20, dmg: 38, r: 4.5, kb: 9, price: 300, d: 'Launch skyward and slam where you land.' },
   worldbreaker: { name: 'Worldbreaker', el: 'earth', cat: 'ult', kind: 'meteor', cd: 38, mana: 45, dmg: 98, r: 8.2, delay: .95, kb: 6, launch: 11, st: ['stun', 1.2], price: 900, d: 'The arena floor erupts and stuns everyone on it.' },
   // ---- storm
-  spark: { name: 'Spark', el: 'storm', cat: 'pri', kind: 'bolt', cd: .34, mana: 4, dmg: 14.5, speed: 90, r: .26, d: 'A rapid crackle of lightning darts.' },
-  chainlightning: { name: 'Chain Lightning', el: 'storm', cat: 'off', kind: 'beam', cd: 8, mana: 26, dmg: 42, range: 28, chain: 3, price: 0, d: 'Lightning that leaps between nearby enemies.' },
+  spark: { name: 'Spark', el: 'storm', cat: 'pri', kind: 'bolt', cd: .34, mana: 4, dmg: 15.5, speed: 90, r: .26, d: 'A rapid crackle of lightning darts.' },
+  chainlightning: { name: 'Chain Lightning', el: 'storm', cat: 'off', kind: 'beam', cd: 8, mana: 26, dmg: 36.1, range: 28, chain: 3, price: 0, d: 'Lightning that leaps between nearby enemies.' },
   gale: { name: 'Gale Force', el: 'storm', cat: 'off', kind: 'cone', cd: 9, mana: 20, dmg: 20, range: 12, ang: .7, kb: 21, price: 350, d: 'A wall of wind. Best used near an edge.' },
   staticfield: { name: 'Static Field', el: 'storm', cat: 'def', kind: 'shield', cd: 12, mana: 20, amt: 50, dur: 5, reflect: .5, price: 0, d: 'Absorbs damage and shocks whoever dealt it for half as much.' },
   thunderstep: { name: 'Thunderstep', el: 'storm', cat: 'util', kind: 'blink', cd: 9, mana: 20, dist: 13, dmg: 30, r: 4.2, price: 300, d: 'Arrive as a thunderclap.' },
-  tempest: { name: 'Tempest', el: 'storm', cat: 'ult', kind: 'zone', cd: 38, mana: 45, dmg: 28, r: 9, dur: 6, delay: .6, strikes: .3, price: 900, d: 'A thunderhead that strikes at anyone beneath it.' },
+  tempest: { name: 'Tempest', el: 'storm', cat: 'ult', kind: 'zone', cd: 38, mana: 45, dmg: 22.4, r: 9, dur: 6, delay: .6, strikes: .3, price: 900, d: 'A thunderhead that strikes at anyone beneath it.' },
   // ---- nature
   thornvolley: { name: 'Thorn Volley', el: 'nature', cat: 'pri', kind: 'bolt', cd: .56, mana: 6, dmg: 9, speed: 62, r: .26, count: 3, spread: .03, d: 'Three thorns in a tight spread.' },
   entangle: { name: 'Entangle', el: 'nature', cat: 'off', kind: 'bolt', cd: 10, mana: 24, dmg: 28, speed: 34, r: .4, g: 4, splash: 3, st: ['root', 1.9], price: 0, d: 'A seed that bursts into roots and holds enemies in place.' },
@@ -91,9 +91,9 @@ const SPELLS = {
   repulse: { name: 'Repulse', el: 'gravity', cat: 'def', kind: 'repulse', cd: 11, mana: 22, dmg: 14, r: 7, kb: 17, price: 0, d: 'Hurls enemies away and sends their projectiles back at them.' },
   orbit: { name: 'Orbit Shell', el: 'gravity', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 72, dur: 6, price: 300, d: 'A shell of circling mass that soaks up damage.' },
   weightless: { name: 'Weightless', el: 'gravity', cat: 'util', kind: 'light', cd: 12, mana: 16, dur: 5, val: 1.2, price: 300, d: 'You barely fall. Huge jumps, a third jump and extra speed.' },
-  singularity: { name: 'Singularity', el: 'gravity', cat: 'ult', kind: 'blackhole', cd: 40, mana: 45, dmg: 72, tick: 14, r: 10, dur: 3.2, pull: 6.4, price: 900, d: 'A black hole drags enemies in, then collapses on them.' },
+  singularity: { name: 'Singularity', el: 'gravity', cat: 'ult', kind: 'blackhole', cd: 40, mana: 45, dmg: 60, tick: 11, r: 10, dur: 3.2, pull: 6.4, price: 900, d: 'A black hole drags enemies in, then collapses on them.' },
   // ---- water
-  tidebolt: { name: 'Tide Bolt', el: 'water', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 21, speed: 54, r: .32, g: 2, kb: 4.5, d: 'A hard slug of water that shoves whoever it hits.' },
+  tidebolt: { name: 'Tide Bolt', el: 'water', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 20.5, speed: 54, r: .32, g: 2, kb: 4.5, d: 'A hard slug of water that shoves whoever it hits.' },
   tidalwave: { name: 'Tidal Wave', el: 'water', cat: 'off', kind: 'wave', cd: 10, mana: 28, dmg: 44, w: 9, h: 3, speed: 16, len: 26, price: 0, d: 'A rolling wall of water that sweeps enemies along with it.' },
   whirlpool: { name: 'Whirlpool', el: 'water', cat: 'off', kind: 'zone', cd: 11, mana: 26, dmg: 19, r: 5, dur: 6, delay: .4, pull: 3.8, price: 350, d: 'Spinning water that drags enemies to its middle and holds them there.' },
   krakenguard: { name: 'Kraken Guard', el: 'water', cat: 'def', kind: 'tentacles', cd: 15, mana: 28, dmg: 18, r: 6.4, dur: 8, n: 5, kb: 9, price: 0, d: 'Five tentacles rise around you. They lash enemies who come near and swat spells out of the air.' },

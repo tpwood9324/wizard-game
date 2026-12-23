@@ -1,6 +1,9 @@
 // ============================================================ THE BLOODMAGE: every spell is paid for in health, and hits harder the less of it is left
 const bloodM = () => lkMat('blM', () => new THREE.MeshPhysicalMaterial({ color: '#b00a24', emissive: '#7a0418', emissiveIntensity: .9, roughness: .08, clearcoat: 1, envMapIntensity: 1.800 }));
 LOOK.lance = () => { const o = new THREE.Mesh(lkGeo('bdG', () => { const g = new THREE.SphereGeometry(1, 14, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), k = z < 0 ? Math.pow(1 + z, .7) : 1; p.setX(i, p.getX(i) * k); p.setY(i, p.getY(i) * k); } g.scale(.1, .1, .5); g.computeVertexNormals(); return g; }), bloodM()); return o; };
+LOOK.wisp = () => { const o = new THREE.Mesh(G.sphL, lkMat('wiC', () => gm('#ff5a72', 6))), h = new THREE.Mesh(G.sphL, lkMat('wiS', () => shellMat('#ff1f45', 1.700, { plain: 1 }))); o.scale.set(.075, .075, .13); h.scale.set(.2, .2, .34); return inGroup([0, 0, 6], o, h); };
+// who a chasing shot latches on to: whoever is closest to the aim, in range and in sight
+function latch(e, o, dir, range) { let b = null, bs = .86; for (const u of foes(e.team)) { if (has(u, 'hidden')) continue; const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(); if (L > range) continue; const s = v.normalize().dot(dir) - L * .002; if (s > bs && exposed(o, u, q)) { bs = s; b = u; } } return b; }
 LOOK.blob = () => { const o = new THREE.Mesh(G.sphL, bloodM()), h = new THREE.Mesh(G.sphL, lkMat('blS', () => shellMat('#ff2a4a', 1.600, { plain: 1 }))); o.scale.setScalar(.2); h.scale.setScalar(.36); return inGroup([3, 5, 0], o, h); };
 // what a spell costs its caster, in health
 const bloodCost = (e, sp) => has(e, 'frenzy') || !sp.mana ? 0 : Math.max(1, Math.round(sp.mana * SCHOOLS.blood.blood * (1 - .12 * (e.build.pas.cla || 0))));
