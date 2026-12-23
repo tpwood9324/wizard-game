@@ -169,9 +169,11 @@ const KIND = {
   blink(c, o, dir, t) {
     delete c.e.st.float; delete c.e.st.laugh; delete c.e.st.grab; delete c.e.st.dance; delete c.e.st.roll;   // a teleport breaks gravity's hold, and anyone else's
     const { sp, e } = c, el = EL[sp.el], a = v3(e.pos.x, e.pos.y + 1, e.pos.z), b = v3(t.x, t.y + 1, t.z); for (const q of [a, b]) { burst(q, 26, { spd: [1, 4], life: [.3, .7], s0: .3, s1: .04, tile: sp.el === 'necro' ? 11 : 9, c: el.l, c2: el.l2, hdr: 2, drag: 3, rad: .5 }); flash(q, el.c, 60, .35, 10); bubble(q, 1.6, el.c, .3); if (sp.el === 'necro') burst(q, 12, { spd: [.3, 1.8], life: [.7, 1.4], s0: .6, s1: 1.500, tile: 2, c: [.01, .03, .02], a: .75, add: 0, drag: 2 }); }
-    if (sp.el === 'storm') lightning(a, b, el.c, .3, .35); else { const n = 14; for (let i = 0; i < n; i++) { const q = a.clone().lerp(b, i / n); P(q.x, q.y, q.z, 0, .4, 0, .4 + i / n * .2, .4, .05, 0, el.l, .5, { hdr: 1.500 }); } }
+    if (sp.el === 'storm') lightning(a, b, el.c, .3, .35);
     if (sp.leave) leaveBehind(c, e.pos.clone());
-    e.pos.copy(t); e.vel.multiplyScalar(.3); e.buf.length = 0; e.dash = null; if (e === me) { CAM.jump = 1; FX.chroma = 1; }
+    const from = e.pos.clone();
+    e.pos.copy(t); e.vel.multiplyScalar(.3); e.buf.length = 0; e.dash = null;
+    startWarp(e, from, sp.el, { ghost: sp.id !== 'skip' });   // Skip leaves a ghost of its own
     if (sp.dmg) { fxImpact(sp.el, b, 1.6, true); sfx(sp.el + '_i', b, 1.5); decal(t, 2.600, sp.el, 8); inRadius(c, t, sp.r, u => ctxHurt(c, u, sp.dmg, { kb: away(u, t, sp.kb || 8, 4), st: sp.st })); }
   },
   beam(c, o, dir, t) {
@@ -358,7 +360,7 @@ EV.die = d => {
 };
 EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (e === me) { ui.gold(d[1], d[2]); } };
 EV.spawn = d => {
-  const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.g = true; e.dash = null; e.leap = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
+  const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.g = true; e.dash = null; e.leap = null; e.warp = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
   if (d[6]) { e.cd = {}; if (MS.rd <= 1) e.ult = 0; } const c = TEAMS[e.team].col, p = v3(d[1], d[2], d[3]); runeCircle(p, c, 1.6, 1.3); burst(v3(p.x, p.y + .2, p.z), 24, { spd: [.1, .5], rad: 1, up: 4, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: colLin(c), hdr: 3 }); if (e === me) { CAM.yaw = e.yaw; CAM.pitch = -.08; CAM.jump = 1; sfx('arcane_c', null, .7); }
 };
 // Free For All: come back somewhere quiet. Only ground that can be walked to from a team spawn counts
@@ -483,10 +485,10 @@ function stepUnits(dt) {
   for (const e of ents.values()) {
     if (e.dead) { e.model.root.visible = false; stepHands(e, dt); if (e.rig) stepRig(e, dt, e.vel); continue; } const hv = e.vel; if (!e.local) follow(e, dt); else e.low = canDuck(e) && !stopped(e) && MS.ph === 'fight'; e.dk = damp(e.dk || 0, e.low ? 1 : 0, 16, dt); if (e.dk < .002) e.dk = 0;
     if (e.shieldU && (T > e.shieldU || e.shield <= 0)) { e.shieldU = 0; e.shield = 0; if (e.shieldCtx) { boomAt(e, e.shieldCtx); e.shieldCtx = null; } else { bubble(v3(e.pos.x, e.pos.y + 1, e.pos.z), 1.6, '#ffffff', .25); sfx('shield_break', e.pos, .9); } }
-    e.sy = damp(e.sy || 0, 0, 14, dt); const m = e.model; const iv = introSpot(e); if (iv) m.root.position.copy(iv.p); else m.root.position.set(e.pos.x, e.pos.y + e.sy, e.pos.z); if (e !== me) m.root.visible = !(has(e, 'hidden') && me && me.team !== e.team);   // decided afresh every frame, so a body the camera hid for a moment always comes back
+    e.sy = damp(e.sy || 0, 0, 14, dt); const m = e.model; const iv = introSpot(e); if (iv) m.root.position.copy(iv.p); else { m.root.position.copy(bodyAt(e)); m.root.position.y += e.sy; } if (e !== me) m.root.visible = !(has(e, 'hidden') && me && me.team !== e.team);   // decided afresh every frame, so a body the camera hid for a moment always comes back
     m.root.position.y += stepRig(e, dt, hv); if (MS.ph === 'count' && e.st.safe) e.st.safe.u = T + SAFE;   // the five seconds start when the round does
     const sh = e.shieldU > T && !e.rig && !moonstruck(e), sf = !sh && has(e, 'safe') && MS.ph === 'fight'; m.shield.visible = !!(sh || sf); if (sf) { const q = m.shield.material.uniforms, left = e.st.safe.u - T; q.c.value.set('#ffffff'); q.a.value = (e === me ? .17 : .75) * (left < 1.5 ? .55 + .45 * Math.sin(T * 16) : 1); } if (sh) { m.shield.material.uniforms.a.value = (e === me ? .5 : 1) * (.35 + .65 * clamp(e.shield / (e.shieldMax || 1), 0, 1)); if (e.shieldSp && e.shieldSp.id === 'boneshield' && Math.random() < dt * 40) { const a = T * 5 + pick([0, 2.1, 4.2]); P(e.pos.x + Math.cos(a) * 1.1, e.pos.y + 1 + Math.sin(T * 3 + a) * .4, e.pos.z + Math.sin(a) * 1.1, -Math.sin(a) * 4, 0, Math.cos(a) * 4, .3, .2, .18, 12, [.8, .75, .6], 1, { add: 0, spin: 8 }); } }
-    remember(e); m.update(stopped(e) ? 0 : dt, hv, iv ? iv.yaw : e.yaw + (has(e, 'spin') ? T * 19 % 6.283 : 0), iv ? 0 : e.pitch, iv ? true : e.g, { freeze: has(e, 'freeze'), slow: has(e, 'slow'), poison: has(e, 'poison'), hidden: has(e, 'hidden'), duck: e.dk, emo: stepEmote(e, dt) }); jiggle(e, dt); markShape(e, dt); stepHands(e, dt); stepHawk(e, dt); stepFighter(e, dt); statusFx(e, dt);
+    remember(e); m.update(stopped(e) ? 0 : dt, hv, iv ? iv.yaw : e.yaw + (has(e, 'spin') ? T * 19 % 6.283 : 0), iv ? 0 : e.pitch, iv ? true : e.g, { freeze: has(e, 'freeze'), slow: has(e, 'slow'), poison: has(e, 'poison'), hidden: has(e, 'hidden'), duck: e.dk, emo: stepEmote(e, dt) }); warpTint(e); jiggle(e, dt); markShape(e, dt); stepHands(e, dt); stepHawk(e, dt); stepFighter(e, dt); statusFx(e, dt);
     const p = e.pos; if (e.dashFx && e.dashFx.u > T) { const el = e.dashFx.el, c = e.dashFx.team ? colLin(TEAMS[e.team].col) : EL[el].l; for (let i = 0; i < 3; i++) { P(p.x + rnd(-.3, .3), p.y + rnd(.2, 1.7), p.z + rnd(-.3, .3), hv.x * .15, .3, hv.z * .15, rnd(.25, .5), .6, .08, 0, c, .4, { hdr: 1.500 }); if (!e.dashFx.team) fxTrail(el, _p.set(p.x, p.y + rnd(.2, 1.6), p.z), hv, 2); } if (!e.dashFx.team && T > (e.dfT || 0)) { e.dfT = T + .06; decal(p, 1, el, 6); } }
     if (m.root.visible) { m.tip(_p); const q = m.glowC; if (!m.A.bare && !has(e, 'bird')) P(_p.x, _p.y, _p.z, 0, 0, 0, .05, (.34 + m.A.cast * .5) * (seeFp(e) ? .55 : e.school === 'hunt' ? .4 : 1), .3, 0, [q.r, q.g, q.b], .3, { hdr: 1.300 }); const st = Math.floor(m.A.ph / Math.PI); if (st !== e.stp) { e.stp = st; if (e.g && Math.hypot(hv.x, hv.z) > 4 && !has(e, 'hidden') && !SCHOOLS[e.school].floats) { const sn = MAPS[W.map].snow; burst(_n.set(p.x, p.y + .08, p.z), sn ? 5 : 3, { spd: [.3, 1.100], flat: .4, up: .5, life: [.4, .8], s0: .14, s1: .5, tile: 2, c: sn ? [.75, .84, .95] : [.5, .4, .32], a: .26, add: 0, drag: 2 }); if (e === me) sfx('step'); } } }
     const hz = (n, r) => has(e, n) && Math.random() < dt * r; const q = () => [p.x + rnd(-.35, .35), p.y + rnd(.2, 1.7), p.z + rnd(-.35, .35)];
@@ -565,7 +567,7 @@ function shuffleTeams() {
 }
 function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], 500, 'start']); }
 // for spells that keep something of their own: what to do every frame, and when the field is swept clean
-const EACH_FRAME = [], ON_CLEAR = [], SHOT_STEP = {};
+const EACH_FRAME = [stepWarps], ON_CLEAR = [], SHOT_STEP = {};
 // how the arena itself behaves at the moment. The Cardsharp's machine changes it
 const FEEL = { grav: 1, grip: 1, speed: 1, hands: 1 };
 function clearField() { MOON.u = 0; for (const f of ON_CLEAR) f(); for (const m of [...minions.values()]) { dropModel(m); minions.delete(m.id); } zones.length = 0; domes.length = 0; guards.length = 0; curtains.length = 0; W.temp.length = 0; W.holes = W.holes.filter(h => h.u > 1e8); W.bores = []; CHARGES.length = 0; W.cor.length = 0; fields.length = 0; echoes.clear(); clearModes(); FX.darkU = 0; FX.lens = null; for (const s of shots.splice(0)) { scene.remove(s.m); s.tr && s.tr.end(); } for (const L of live) L.dead = true; }

@@ -136,7 +136,7 @@ function makeRig(col) {
 KIND.rig = c => { const { sp, e } = c; e.st.rig = { u: T + sp.dur, v: 1 }; e.shieldU = T + sp.dur; e.shieldSp = sp; e.shield = e.shieldMax = Math.round(sp.amt * c.pw); e.shieldCtx = null; if (e.rig) e.rig.dispose(); e.rig = makeRig(sideCol(e.team)); scene.add(e.rig.root); const p = e.pos; shock(p, 4, EL.craft.c, .5); debris(p, 16, 6, .15, '#8a7a68'); fxImpact('craft', v3(p.x, p.y + 1, p.z), 2, true); shakeAt(p, .5); sfx('build', p, 1.8, .6); };
 function stepRig(e, dt, hv) {
   if (!e.rig) return 0; if (e.dead || !has(e, 'rig') || !(e.shield > 0)) { const p = v3(e.pos.x, e.pos.y + 1, e.pos.z); if (!e.dead) { fxImpact('craft', p, 2.200, true); debris(e.pos, 18, 7, .18, '#7d8794'); sfx('boom', p, .7); } e.rig.dispose(); e.rig = null; delete e.st.rig; return 0; }
-  const r = e.rig.root; r.position.set(e.pos.x, e.pos.y + (e.sy || 0), e.pos.z); r.rotation.y = e.yaw; r.visible = !(e === me && FPV.on); e.rig.sign.visible = e !== me; e.rig.update(dt, Math.hypot(hv.x, hv.z), e.pitch || 0); return 1.62;
+  const r = e.rig.root; r.position.copy(bodyAt(e)); r.position.y += e.sy || 0; r.rotation.y = e.yaw; r.visible = !(e === me && FPV.on); e.rig.sign.visible = e !== me; e.rig.update(dt, Math.hypot(hv.x, hv.z), e.pitch || 0); return 1.62;
 }
 // the machines are put together and handed to the graphics card during the match intro, one a frame, so the first turret of a fight does not stutter
 function readyWorkshop() { if (!MS.ps.some(r => r[3] === 'craft')) return false; const k = ['turret', 'burner', 'bastion', 'rig'].find(q => !PROTO[q]); if (!k) return false; (k === 'rig' ? makeRig(FRIEND) : makeTurret(k, FRIEND)).dispose(); prime(PROTO[k].root); return true; }

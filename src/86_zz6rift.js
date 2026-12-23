@@ -287,6 +287,7 @@ EV.banish = d => {
   // moved by somebody else's rift: the flag stays where they were
   if (!u.minion && isHost() && carrying(u)) dropFlag(u, u.pos.clone());
   if (u.minion ? !drives(u) : !u.local) return;
+  const from = u.pos.clone();
   u.pos.copy(p);
   u.vel.set(0, 0, 0);
   u.dash = null;
@@ -295,7 +296,7 @@ EV.banish = d => {
   u.gT = -9;
   u.doorT = T + .3;
   if (u.ai) u.ai.path = null;
-  if (u === me) { CAM.jump = 1; FX.chroma = 1; }
+  if (u === me) startWarp(u, from, 'rift', { ghost: false });
 };
 // how far up somebody can be taken before they meet the roof
 const headroom = (p, h) => Math.max(0, h * ray(v3(p.x, p.y + PH, p.z), v3(p.x, p.y + PH + h, p.z), .3) - .2);
@@ -440,7 +441,7 @@ KIND.swapplaces = (c, o, dir) => {
   e.pos.y += .05;
   e.vel.set(0, 0, 0);
   e.g = false;
-  if (e === me) { CAM.yaw += Math.PI; CAM.jump = 1; FX.chroma = 1; }
+  startWarp(e, a, 'rift', { ghost: false, turn: Math.PI });   // you turn to face them on the way
   ctxHurt(c, u, sp.dmg);
 };
 
