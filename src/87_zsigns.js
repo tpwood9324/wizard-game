@@ -30,6 +30,8 @@ const SIGN = {
   music: [['pinch', UPW, AWAY, [0, .1, .02]], ['pinch', [-.5, .3, .8], DOWNW, [-.08, -.06, .06]], ['open', [.2, .9, .3], INW, [.06, .08, .1]]],
   venom: [['cup', [0, .9, .4], AWAY, [0, .06, 0]], ['cup', [-.4, .5, .7], DOWNW, [-.04, .08, .02]], ['bless', [0, -.2, 1], DOWNW, [0, 0, .18]]],
   thread: [['pinch', [-.6, .2, .7], DOWNW, [-.08, -.02, .06]], ['pinch', [.2, .8, .4], INW, [.1, .06, .02]], ['fist', [-.2, .8, .3], BACK, [.06, 0, -.04]]],
+  // the librarian writes a line in the air and sends it on its way
+  lore: [['pinch', [-.4, .7, .5], AWAY, [-.08, .04, .02]], ['pinch', [.3, .7, .6], AWAY, [.08, .02, .06]], ['open', [0, .6, .8], AWAY, [0, .03, .15]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
 };
 // how a sign starts. The same gesture opens differently for different spells
@@ -43,6 +45,7 @@ const SIGN_OPEN = [
 ];
 // what the hands do for each sort of spell. a, b and z are the finger shapes of the class, so the same gesture looks different from one to the next
 const GESTURE = {
+  hush: () => [['point', UPW, BACK, [-.2, -.02, -.06]], ['point', UPW, BACK, [-.24, .05, -.1]], ['flat', [0, .3, 1], DOWNW, [0, -.12, .12]]],   // a finger to the lips, then hands down
   hold: (a, b, z) => [[z, UPW, AWAY, [0, .04, .14]]],
   raise: (a, b, z) => [['flat', AWAY, SKYW, [0, -.14, .04]], [z, UPW, AWAY, [0, .12, .06]]],
   fall: (a, b, z) => [[z, UPW, AWAY, [0, .16, .02]], ['fist', AWAY, DOWNW, [0, -.12, .1]]],
@@ -74,6 +77,7 @@ const GESTURE_FOR = {
   nova: 'spread', repulse: 'spread', ring: 'spread', orchestra: 'spread', avatar: 'spread',
   orb: 'shape',
   exsang: 'pull', yank: 'pull', sew: 'pull', grapple: 'pull', swingline: 'pull', feast: 'pull', transfuse: 'pull', tickle: 'pull',
+  shush: 'hush', overdue: 'burst', bookcase: 'raise', everyword: 'raise',
   shield: 'guard', encase: 'guard', hush: 'guard', shed: 'guard', hide: 'guard',
   heal: 'mend', cleanse: 'mend', aura: 'mend', hymn: 'mend', seams: 'mend', repair: 'mend',
   rewind: 'turn', borrow: 'turn', forward: 'turn', paradox: 'turn', haste: 'turn',
@@ -108,7 +112,7 @@ function makeSigns() {
       if (!seen.has(key)) { seen.add(key); break; }
     }
     // main spells take turns between the hands. Aimed attacks and movement use one hand, everything else both
-    const both = sp.cat === 'ult' || sp.cat === 'def' || ['raise', 'press', 'spread', 'shape', 'mend', 'call', 'circle', 'burst'].includes(name);
+    const both = name !== 'hush' && (sp.cat === 'ult' || sp.cat === 'def' || ['raise', 'press', 'spread', 'shape', 'mend', 'call', 'circle', 'burst'].includes(name));
     SPELL_SIGN.set(sp.i, { L, both: both && sp.cat !== 'pri', steady: STEADY.has(name) || isRapid(sp) });
   }
 }

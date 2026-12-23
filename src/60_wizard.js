@@ -122,7 +122,7 @@ function makeWizard(code, teamCol, school) {
   const wards = k.staff === WARDS && !CARRIED[school] ? makeWards(arms, glowC, mats) : null;
   if (wards) { A.bare = true; A.wards = wards; }
   return {
-    root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
+    kit: k, body, legs, root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
     // in first person my own body is not drawn, but it still casts its shadow
     ghost(on) { if (this.ghosted === on) return; this.ghosted = on; for (const q of [...mats, glow]) { q.colorWrite = !on; q.depthWrite = !on && !q.transparent; } },
     tip(out) { if (this.ghosted && FPV.on) return fpTip(out); if (A.bare) return staff.getWorldPosition(out); return gem.getWorldPosition(out); },

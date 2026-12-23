@@ -287,11 +287,11 @@ function statusFx(u, dt) {
 function markText(u) {
   if (!me) return '';
   const v = Math.floor(venomOf(u)), n = Math.floor(stitchesOf(u) + .05), f = Math.floor(helpings(u) + .05);
-  return (v ? ' \u2620' + v : '') + (n ? ' \u2716' + n : '') + (f ? ' ' + '\u25CF'.repeat(f) + '\u25CB'.repeat(FULL - f) : '') + (has(u, 'silence') ? ' (silenced)' : '');
+  return (v ? ' \u2620' + v : '') + (n ? ' \u2716' + n : '') + (f ? ' ' + '\u25CF'.repeat(f) + '\u25CB'.repeat(FULL - f) : '') + (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
 }
 const newLabels = u => ({
   stuffed: [`Stuffed ${Math.floor(helpings(u) + .05)} of ${FULL}`, '#ffd06a'], roll: ['Rolling', '#ffd06a'], venom: ['Venom \u00d7' + Math.max(1, Math.floor(venomOf(u))), '#c8f04a'], stitch: ['Stitched \u00d7' + Math.max(1, Math.floor(stitchesOf(u))), '#ff9fb4'],
-  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8']
+  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8']
 });
 
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks
@@ -361,7 +361,7 @@ KIND.gust = (c, o, dir) => {
   }
 };
 const GUST_FX = {};
-const GROUNDED = new Set(['pot', 'hydra', 'grand', 'puppets']);   // cast on the floor where you point
+const GROUNDED = new Set(['pot', 'hydra', 'grand', 'puppets', 'shush']);   // cast on the floor where you point
 // the enemy closest to where somebody is aiming, within range and in sight
 function aimedAt(e, o, dir, range, wide = .9) {
   let b = null, bs = wide;
@@ -406,6 +406,10 @@ const BOT_USE = {
   amps: (e, t, s, dist, low) => dist > 5 && (low || (e.lastHit && T - e.lastHit.t < .6)),
   pot: (e, t, s, dist) => dist < 26,
   hush: (e, t, s, dist, low) => dist < s.r || (low && shots.some(q => q.team !== e.team && q.p.distanceTo(e.pos) < 9)),
+  shush: (e, t, s, dist, low) => dist > s.r + 1.5 && dist < s.reach && (low || [...foes(e.team)].filter(u => body(u) && u.pos.distanceTo(t.pos) < s.r).length > 1 || (e.lastHit && T - e.lastHit.t < .6 && Math.random() < .3)),
+  overdue: (e, t, s, dist) => dist < s.range,
+  bookcase: (e, t, s, dist, low) => low && dist > 7,
+  everyword: (e, t, s, dist) => dist < 26,
   hymn: e => [...ents.values()].some(u => u.team === e.team && !u.dead && u.hp < u.maxHp * .65 && u.pos.distanceTo(e.pos) < 10),
   seams: e => [...ents.values()].some(u => u.team === e.team && !u.dead && u.hp < u.maxHp * .65 && u.pos.distanceTo(e.pos) < 11),
   orchestra: (e, t, s, dist) => dist < s.r * .75,
@@ -439,6 +443,12 @@ const LAYERS = {
   pianofall: [['o', 1, 'triangle', 92, 90, 0, .4], ['o', 1, 'triangle', 117, 115, 0, .34], ['o', 1, 'triangle', 139, 136, 0, .3], ['o', .9, 'triangle', 311, 300, 0, .2], ['o', .8, 'triangle', 466, 450, 0, .16], ['n', .5, 'lowpass', 2200, 90, .7, 1.4]],
   groove: [['o', .1, 'square', 262, 262, 0, .1], ['o', .1, 'square', 330, 330, 0, .1, .1], ['o', .14, 'square', 392, 392, 0, .1, .2]],
   hushed: [['n', .3, 'lowpass', 1200, 120, 1, .4], ['o', .3, 'sine', 500, 120, 0, .25]],
+  lore_c: [['n', .1, 'bandpass', 3200, 5600, 1.6, .3], ['o', .26, 'sine', 740, 1110, 0, .2], ['o', .3, 'triangle', 1480, 1470, 0, .07, .03]],
+  lore_i: [['o', .4, 'sine', 988, 980, 0, .24], ['o', .5, 'sine', 1480, 1470, 0, .12, .02], ['n', .09, 'highpass', 2600, 4200, .9, .5], ['o', .18, 'sine', 170, 60, 0, .6]],
+  pageflip: [['n', .2, 'bandpass', 1400, 4200, 1.1, .8], ['n', .12, 'highpass', 3000, 5200, .8, .5, .1], ['n', .08, 'bandpass', 2200, 1200, 1.4, .5, .2]],
+  bookslam: [['n', .16, 'lowpass', 1500, 140, .9, 1.6], ['o', .34, 'sine', 130, 38, 0, 1.4], ['n', .05, 'highpass', 2400, 1800, .8, .7], ['n', .5, 'bandpass', 900, 400, .8, .25, .08]],
+  stamp: [['n', .05, 'lowpass', 2400, 500, 1, 1.1], ['o', .14, 'sine', 210, 70, 0, 1], ['n', .06, 'bandpass', 1600, 1200, 2, .5, .09]],
+  shush: [['n', .12, 'bandpass', 2300, 3600, 1.4, .7], ['n', 1.15, 'highpass', 3000, 3900, 1.1, 1, .08], ['n', 1.1, 'bandpass', 4600, 5400, 1.2, .9, .08]],
   venom_c: [['n', .16, 'bandpass', 1500, 500, 3, .5], ['o', .14, 'sine', 420, 200, 0, .25]],
   venom_i: [['n', .5, 'highpass', 3600, 1800, 1.2, .35], ['n', .2, 'lowpass', 1100, 200, 1.6, .8], ['o', .2, 'sine', 260, 70, 0, .5]],
   hiss: [['n', .7, 'highpass', 5200, 3400, 1.6, .5]],
@@ -457,7 +467,7 @@ function playLayers(S, list) {
     else tone(S, { at, wave: WAVE_OF[type], f: [f0, f1], d, v, a: .006 });
   }
 }
-const LOUD = { bass: -11, organ: -10, pianofall: -9.5, chord: -12, toll: -11.5, shatter: -12, snip: -12.5, note: -19, tock: -17, groove: -21, hiss: -19, hushed: -17 };
+const LOUD = { bass: -11, organ: -10, pianofall: -9.5, chord: -12, toll: -11.5, shatter: -12, snip: -12.5, note: -19, tock: -17, groove: -21, hiss: -19, hushed: -17, pageflip: -17, bookslam: -11.5, stamp: -13, shush: -11 };
 for (const [name, list] of Object.entries(LAYERS)) {
   const long = Math.max(...list.map(q => q[1] + (q[7] || 0))) + .2;
   const cast = name.endsWith('_c'), hit = name.endsWith('_i');
