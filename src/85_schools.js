@@ -192,7 +192,7 @@ function makeTower(col) {
 }
 // who the tower can see right now. Every machine works this out for its own drawing; only the host deals the damage
 function towerSees(m) { const o = v3(m.pos.x, m.pos.y + m.model.eye, m.pos.z), R = []; if (['freeze', 'stun', 'blind'].some(n => has(m, n))) return R; for (const u of foes(m.team)) if (alive(u) && Math.hypot(u.pos.x - m.pos.x, u.pos.z - m.pos.z) < UNIT.tower.area && Math.abs(u.pos.y - m.pos.y) < 9 && los(o, v3(u.pos.x, u.pos.y + chestY(u), u.pos.z))) R.push(u); return R; }
-function towerAI(m) { if (T < m.at) return; m.at = T + UNIT.tower.cd; for (const u of towerSees(m)) EV.hit([m.id, u.id, m.sp.i, m.dmg, 0, 0, 0, 0, 0, 0, 0]); }
+function towerAI(m) { if (T < m.at) return; m.at = T + UNIT.tower.cd; for (const u of towerSees(m)) minionHit([m.id, u.id, m.sp.i, m.dmg, 0, 0, 0, 0, 0, 0, 0]); }
 function towerBeams(m) {
   if (T - m.born < .9 || MS.ph !== 'fight') { m.model.aim([]); return; } if (T > (m.lookT || 0)) { m.lookT = T + .1; const was = m.on || []; m.on = towerSees(m); for (const u of m.on) if (!was.includes(u)) sfx('holy_c', u.pos, .9, 1.5); }
   const L = m.on.filter(alive); m.model.aim(L.map(u => v3(u.pos.x, u.pos.y + chestY(u), u.pos.z))); if (!L.length) return; holdLight(m, v3(m.pos.x, m.pos.y + 5, m.pos.z), EL.holy.c, 90, 16); if (T > (m.fxT || 0)) { m.fxT = T + .2; for (const u of L) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z); burst(q, 5, { spd: [1, 4], life: [.2, .5], s0: .07, s1: .01, tile: 14, c: EL.holy.l2, c2: EL.holy.l, hdr: 4, up: 2 }); } }

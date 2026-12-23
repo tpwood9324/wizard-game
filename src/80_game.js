@@ -60,15 +60,18 @@ function tameHit(d) {
 // Guests speak only for their own wizard. The host speaks for everyone, computer wizards included.
 // The one exception is a parry: the caster's machine flies the returned spell, so it reports hits in the Spellblade's name
 const OWN = new Set(['cast', 'boom', 'dodge', 'echo', 'pay', 'hit', 'hl', 'sewask']);
+// what a summon does is told by whoever runs it: see WHO RUNS A SUMMON
+const BY_KEEPER = new Set(['arrow', 'rock', 'slam', 'rise', 'vine']);
 function mayAct(t, d, from) {
   if (!isHost() && from === NET.hostId) return true;
+  if (BY_KEEPER.has(t) || OWN.has(t)) { const m = unit(d[0]); if (m && m.minion) { const o = ents.get(m.by); return !!o && o.peer === from; } }
   const e = ents.get(d[0]);
   if (!e) return false;
   if (t === 'parry') return e.school === 'blade';
   if (!OWN.has(t) || e.peer === from) return true;
   return t === 'hit' && e.school === 'blade' && T - (e.turned || -9) < 4;
 }
-NET.onEvent = (t, d, from) => { if (!Array.isArray(d) || !Object.hasOwn(EV, t) || !MS || !sound(t, d) || !mayAct(t, d, from)) return; if (FROM_HOST.has(t)) { const h = hostPeer(); if (isHost() || !h || h.id !== from) return; } if (t === 'hit' || t === 'hl' || t === 'fell') { if (!isHost()) return; } logEvent(t, d); EV[t](d, from); };
+NET.onEvent = (t, d, from) => { if (!Array.isArray(d) || !Object.hasOwn(EV, t) || !MS || !sound(t, d) || !mayAct(t, d, from)) return; if (FROM_HOST.has(t) && !BY_KEEPER.has(t)) { const h = hostPeer(); if (isHost() || !h || h.id !== from) return; } if (t === 'hit' || t === 'hl' || t === 'fell') { if (!isHost()) return; } logEvent(t, d); EV[t](d, from); };
 const r2 = x => Math.round(x * 100) / 100;
 
 // ============================================================ CASTING
@@ -107,6 +110,7 @@ function blinkTo(e, d, dist) { const a = v3(e.pos.x, e.pos.y + 1, e.pos.z), b = 
 
 EV.cast = d => {
   const e = unit(d[0]), sp = SPELLS[SPELL_IDS[d[1]]]; if (!e || !sp || !body(e) || !e.model.cast) return; const rk = d[2], o = v3(d[3], d[4], d[5]), dir = v3(d[6], d[7], d[8]), t = v3(d[9], d[10], d[11]), R = seeded(d[12]), pw = d[13], own = e.local, el = EL[sp.el];
+  if (sp.unit) (e.sumPw = e.sumPw || {})[sp.unit] = pw;   // how strong this one is, for the machine that will run it
   const ult = sp.cat === 'ult', ctx = { e, sp, rk, pw, own }; delete e.st.hidden; if (sp.kind !== 'birdform') delete e.st.bird; if (attacks(sp)) delete e.st.safe; e.model.cast(ult ? 'ult' : ['zone', 'fissure', 'wall', 'summon', 'nova', 'meteor', 'burst', 'wave', 'tentacles', 'warp', 'repulse'].includes(sp.kind) ? 'ground' : sp.cat === 'pri' ? 'pri' : 'off'); if (sp.look === 'slash') { e.model.A.castK = 'swing'; e.model.A.combo = e.combo = ((e.combo || 0) + 1) % 2; } e.lastCast = T; if (e.rig && sp.id === 'rigcannon') e.rig.fire();
   const tip = e.model.root.visible ? e.model.tip(v3()) : o; const fp = seeFp(e); const steel = ['swing', 'punch', 'parry'].includes(sp.kind) || sp.look === 'slash'; if (sp.cd >= .3 && !steel) fxMuzzle(sp.el, tip, dir, (sp.cat === 'pri' ? 1 : 2) * (fp ? .45 : 1)); if (sp.cat !== 'pri' && !steel && runeTex.t && !(fp && e.model.A.wards)) castCircle(fp ? tip.clone().addScaledVector(dir, 1.2) : tip, dir, el.c, ult ? 1.350 : .72, ult ? .8 : .5); if (!steel || sp.look) { sfx(sp.el + '_c', o, sp.cd < .3 ? .5 : sp.cat === 'pri' ? .9 : 1.3); if (ult) sfx('ult', o, 1); }
   if (e === me) castSign(sp);
@@ -330,7 +334,7 @@ EV.dmg = d => {
   else if (sp && TICK_FX[sp.id]) TICK_FX[sp.id](u, a);
   u.model.hit(); u.hurtT = T; if (st && !isHost()) u.st[st] = { u: T + sd * (st === 'blind' && u === me ? 1 - .25 * (me.build.pas.eye || 0) : 1), v: sv, si, by: bid }; if (st === 'laugh' || st === 'grab') caught(u, st); if (st === 'dance' || st === 'roll' || st === 'silence') struck(u, st, by); if (st === 'freeze') { fxImpact('ice', p, 1.3); u.vel.set(0, 0, 0); } if (st === 'float') { if (T - (u.fT || -9) > 1.700) u.fy = u.pos.y; u.fT = T; u.vel.set(0, 0, 0); if (u.dash) u.dash = null; fxImpact('gravity', p, 1); } if (st === 'blind') { burst(v3(u.pos.x, u.pos.y + 1.650, u.pos.z), 10, { spd: [.2, .8], rad: .3, life: [.7, 1.4], s0: .4, s1: .9, tile: 2, c: [.01, .001, .004], a: .9, add: 0 }); if (u === me) sfx('void_i', null, .8); } if (st === 'root') for (let i = 0; i < 4; i++) rootFx(u.pos, .8);
   if (ab > 0 && body(u)) { u.model.shield.material.uniforms.hit.value = 1; if (!isHost()) u.shield = Math.max(0, u.shield - ab); burst(p, 6, { spd: [2, 5], life: [.2, .4], s0: .1, s1: .02, tile: 9, c: el.l2, hdr: 2 }); }
-  if (kx || ky || kz) { if (u.local && body(u) && !has(u, 'freeze')) { if (u.dash) u.dash = null; const kf = shoveK(u); u.vel.x += kx * kf; u.vel.z += kz * kf; u.vel.y = Math.max(u.vel.y, ky); if (ky > 2) u.g = false; u.kbT = T + .35; } else if (u.minion && isHost()) { u.kv.set(kx, 0, kz).multiplyScalar(u.kind === 'skel' ? .8 : .15); } }
+  if (kx || ky || kz) { if (u.local && body(u) && !has(u, 'freeze')) { if (u.dash) u.dash = null; const kf = shoveK(u); u.vel.x += kx * kf; u.vel.z += kz * kf; u.vel.y = Math.max(u.vel.y, ky); if (ky > 2) u.g = false; u.kbT = T + .35; } else if (u.minion && drives(u)) { u.kv.set(kx, 0, kz).multiplyScalar(u.kind === 'skel' ? .8 : .15); } }
   if (me && by && u !== me && (by === me || by.by === me.id)) { if (a > 0) ui.num(u, a, a >= 40 ? '#ffb13d' : '#fff', a >= 40); if (ab > 0) ui.num(u, ab, '#a9d8ff'); if (a + ab > 0) ui.hitmark(d[12] || by !== me ? 'tick' : ab > a ? 'shield' : a >= 40 ? 'big' : 'hit'); }
   if (u === me && a + ab > 0) { FX.hurt = Math.min(1, FX.hurt + (a + ab * .3) / 45); if (save.shake) FX.shake = Math.min(1, FX.shake + (a + ab) / 90); sfx('hurt', null, clamp(a / 40, .3, 1)); ringEars(a / 60); if (by && by !== me) ui.dir(by.pos); if (!by && hazName(si)) ui.hazHit(hazName(si), a + ab); }
 };
@@ -363,7 +367,40 @@ const boomAt = (e, c) => bcast('boom', [e.id, c.sp.i, c.rk, r2(e.pos.x), r2(e.po
 EV.pk = d => { const p = W.packs[d[0]], e = ents.get(d[1]); if (!p) return; p.up = false; p.ready = T + PACK_CD[p.k]; if (!e) return; if (p.k === 'surge') { e.st.surge = { u: T + 12, v: 1 }; const q = v3(p.p.x, p.p.y + 1, p.p.z); fxImpact('arcane', q, 2.500, true); sfx('ult', q, 1); ui.banner(e === me ? 'Ley surge' : '', e === me ? 'Your spells hit half again as hard' : e.name + ' took the ley surge', 2); } else { healFx(e); } };
 EV.pu = d => { const p = W.packs[d[0]]; if (p) { p.up = true; flash(v3(p.p.x, p.p.y + 1, p.p.z), p.k === 'hp' ? '#ff5a50' : '#ff8fd0', 30, .5); if (p.k === 'surge') ui.banner('', 'The ley surge is back in the middle', 2); } };
 
-// ============================================================ SUMMONED CREATURES (host drives them)
+// ============================================================ SUMMONED CREATURES
+// ---- WHO RUNS A SUMMON
+// The player who called it up does: their machine moves it, picks its targets and says what it hits, so a big army costs the host nothing.
+// The host still keeps its health and how long it lasts, and tells everybody where it is. Computer wizards' summons run on the host.
+// If a player's machine goes quiet for QUIET seconds (a hidden tab, a lost connection), the host runs theirs until it is back
+const QUIET = 1.5;
+function drives(m) {
+  const e = ents.get(m.by);
+  if (!isHost()) return !!e && e === me;
+  return !e || e.local || T - Math.max(m.born, m.heard || 0) > QUIET;
+}
+// a hit by a summon I run: the host works out what it does
+const minionHit = d => { if (isHost()) EV.hit(d); else netEmit('hit', d); };
+const summonSpell = kind => { for (const id of SPELL_IDS) if (SPELLS[id].unit === kind) return SPELLS[id]; return kind === 'echo' ? SPELLS.paradox : null; };
+// what the player's own machine has to know about something the host has just announced
+function summonStats(kind, by) { const e = ents.get(by), sp = summonSpell(kind); return sp ? { sp, dmg: (sp.dmg || 0) * ((e && e.sumPw && e.sumPw[kind]) || 1) } : {}; }
+const packMinion = m => [m.id, Math.round(m.pos.x * 50), Math.round(m.pos.y * 50), Math.round(m.pos.z * 50), Math.round(m.yaw * 100), m.atN, Math.round((m.pitch || 0) * 100)];
+// host: where a player says their own summons are
+function heardMinions(from, L) {
+  for (const a of L) {
+    const m = minions.get(a[0]), o = m && ents.get(m.by);
+    if (!o || o.peer !== from) continue;
+    if (T - Math.max(m.born, m.heard || 0) > QUIET) m.buf.length = 0;
+    m.heard = T;
+    minionSnap(m, a[1], a[2], a[3], a[4], a[6]);
+    if (a[5] !== m.atN) { m.atN = a[5]; m.model.attack && m.model.attack(); }
+  }
+}
+function minionSnap(m, x, y, z, yaw, pitch = 0) {
+  const l = m.buf[m.buf.length - 1], q = { t: T, x: x / 50, y: y / 50, z: z / 50, yaw: yaw / 100, p: pitch / 100, g: 1 };
+  if (l) { const dt = Math.max(.02, T - l.t); q.vx = (q.x - l.x) / dt; q.vz = (q.z - l.z) / dt; }
+  m.buf.push(q);
+  if (m.buf.length > 10) m.buf.shift();
+}
 // Everything a wizard builds or calls up is painted for whoever is looking: green if it is on your side, red if it is not
 const FRIEND = '#3ddc62', ENEMY = '#ff3226', sideCol = team => !me ? TEAMS[team].col : me.team === team ? FRIEND : ENEMY;
 function footMark(m) { if (m.model.foot) return; m.model.foot = 1; const col = sideCol(m.team), o = new THREE.Mesh(lkGeo('ftG', () => new THREE.RingGeometry(.8, 1, 40).rotateX(-Math.PI / 2)), lkMat('ft' + col, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(1.500), transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }))); o.renderOrder = 10; o.scale.setScalar((m.r + .3) / (m.model.root.scale.x || 1)); o.position.y = .07; m.model.root.add(o); }
@@ -377,12 +414,12 @@ function dropModel(m) { m.model.dispose(); if (reusable(m.kind) && keepModel(m.k
 class Minion {
   constructor(id, kind, team, p, yaw, o = {}) { this.id = id; this.minion = true; this.kind = kind; this.team = team; this.pos = p.clone(); this.yaw = yaw; this.vel = v3(); this.kv = v3(); this.st = {}; this.hp = o.hp || 60; this.maxHp = this.hp; this.by = o.by; this.dmg = o.dmg; this.u = o.u; this.sp = o.sp; this.dead = false; this.model = takeModel(kind, sideCol(team), o.by); this.home = p.clone(); if (UNIT[kind].area) this.ring = guardRing(p, UNIT[kind].area, sideCol(team), o.u ? o.u - T : 30); this.h = this.model.h; this.r = this.model.r; if (kind !== 'echo') footMark(this); scene.add(this.model.root); this.model.root.position.copy(p); this.born = T; this.at = 0; this.atN = 0; this.buf = []; this.sp2 = 0; if (kind === 'echo') asWizard(this); }
 }
-function killMinion(m) { m.dead = true; goneMinion(m); minions.delete(m.id); }
+function killMinion(m) { if (!isHost()) return; m.dead = true; goneMinion(m); minions.delete(m.id); }
 function goneMinion(m) { const p = v3(m.pos.x, m.pos.y + m.h * .5, m.pos.z); if (m.ring) m.ring.dead = true; if (m.kind === 'echo') { echoBlast(m); m.dead = true; echoes.set(m.id, m); clockFace(p, 1.500, .7, 3, v3(Math.sin(m.yaw), 0, Math.cos(m.yaw)), 1.2); sands(m.pos, 1, 40, 1.500); } if (m.kind === 'tower') lightPillar(m.pos, 2.400, .9); fxImpact(UNIT[m.kind].el, p, m.kind === 'skel' || m.kind === 'echo' ? 1.2 : 2.500); if (m.kind === 'skel') burst(p, 12, { spd: [2, 5], up: 2, life: [.6, 1.1], s0: .13, s1: .1, tile: 12, c: [.75, .7, .55], add: 0, grav: 13, spin: 9 }); sfx('necro_i', p, .7); dropModel(m); }
 const padNear = p => W.pads.find(d => Math.abs(d.p.y - p.y) < 1 && Math.hypot(d.p.x - p.x, d.p.z - p.z) < 2.500);
 EV.padup = d => { if (isHost()) return; const p = v3(d[0], d[1], d[2]); sfx('jump', p, 1.500, .7); shock(p, 2, PAD_C, .35); };   // guests hear and see it too
 function minionAI(m, dt) {
-  if (T > m.u) return killMinion(m); if (m.kind === 'echo') { if (m.pos.y < -14) return killMinion(m); botStep(m, dt); return; } if (T - m.born < .9) return; if (UNIT[m.kind].fixed) { const o = floorCarry(m.pos); if (o) m.yaw += o.da; return UNIT[m.kind].turn ? turretAI(m) : m.kind === 'treant' ? treantAI(m, dt) : towerAI(m); } let t = null, bd = 1e9; const Y = UNIT[m.kind]; for (const u of foes(m.team)) { if (Y.area && (Math.hypot(u.pos.x - m.home.x, u.pos.z - m.home.z) > Y.area || Math.abs(u.pos.y - m.home.y) > 5)) continue; const d = u.pos.distanceTo(m.pos) + (Y.shoot && !(m.seen && m.seen.has(u)) ? 26 : 0); if (d < bd) { bd = d; t = u; } }
+  if (m.kind === 'echo') { m.local = true; botStep(m, dt); return; } if (T - m.born < .9) return; if (UNIT[m.kind].fixed) { const o = floorCarry(m.pos); if (o) m.yaw += o.da; return UNIT[m.kind].turn ? turretAI(m) : m.kind === 'treant' ? treantAI(m, dt) : towerAI(m); } let t = null, bd = 1e9; const Y = UNIT[m.kind]; for (const u of foes(m.team)) { if (Y.area && (Math.hypot(u.pos.x - m.home.x, u.pos.z - m.home.z) > Y.area || Math.abs(u.pos.y - m.home.y) > 5)) continue; const d = u.pos.distanceTo(m.pos) + (Y.shoot && !(m.seen && m.seen.has(u)) ? 26 : 0); if (d < bd) { bd = d; t = u; } }
   if (Y.shoot) { if (T > (m.seenT || 0)) { m.seenT = T + .2; m.seen = new Set(); const a = v3(m.pos.x, m.pos.y + 1.35, m.pos.z); for (const u of foes(m.team)) if (!has(u, 'hidden') && u.pos.distanceTo(m.pos) < Y.shoot && los(a, v3(u.pos.x, u.pos.y + chestY(u), u.pos.z))) m.seen.add(u); } }
   if (!t && Y.area && Math.hypot(m.home.x - m.pos.x, m.home.z - m.pos.z) > 1.500) { t = { pos: m.home }; bd = 99; } const stop = has(m, 'freeze') || has(m, 'stun') || has(m, 'root') || has(m, 'float') || has(m, 'laugh') || has(m, 'blind'); m.sp2 = 0; let mx = 0, mz = 0;
   if (m.lift && !stop) { const n = m.lift; if (m.g && T > n.t + .15) { m.lift = null; m.rp = 0; } else { const up = m.pos.y > n.y + .3, gx = up ? n.x : n.px, gz = up ? n.z : n.pz, dx = gx - m.pos.x, dz = gz - m.pos.z, L = Math.hypot(dx, dz), v = Math.min(Math.max(Y.spd, 6), L * 8); if (L > .05) { mx = dx / L * v; mz = dz / L * v; } } }   // thrown up by a pad: straight up first, then across
@@ -392,12 +429,12 @@ function minionAI(m, dt) {
     const reach = m.r + Y.reach; if (Y.shoot && m.seen.has(t)) {   // archers stand and shoot, and give ground when somebody gets close
       const dx = t.pos.x - m.pos.x, dz = t.pos.z - m.pos.z; m.yaw += angDiff(m.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 9); if (bd < 5.5) { const L = Math.hypot(dx, dz) || 1, x = -dx / L, z = -dz / L; if (groundAt(m.pos.x + x, m.pos.z + z, m.pos.y + 1) > m.pos.y - 1) { mx = x * 3; mz = z * 3; m.sp2 = 3; } }
       if (T > m.at) { m.at = T + Y.cd + rnd(.3); m.atN++; m.model.attack(); const q = t; after(Y.wind, () => { if (m.dead || !alive(q) || MS.ph !== 'fight' || has(m, 'stun') || has(m, 'freeze')) return; const D = q.pos.distanceTo(m.pos), V = q.vel || _n.set(0, 0, 0), k = D / 46 * rnd(.35, 1), s = .02 + D * .0012; const ax = m.pos.x + Math.sin(m.yaw) * .5, az = m.pos.z + Math.cos(m.yaw) * .5, tx = q.pos.x + (V.x || 0) * k + rnd(-s, s) * D - ax, ty = q.pos.y + chestY(q) + rnd(-s, s) * D * .6, tz = q.pos.z + (V.z || 0) * k + rnd(-s, s) * D - az; for (const a of m.atN % 3 ? [0] : [-.09, 0, .09]) bcast('arrow', [m.id, r2(ax), r2(m.pos.y + 1.35), r2(az), r2(ax + tx * Math.cos(a) + tz * Math.sin(a)), r2(ty), r2(az + tz * Math.cos(a) - tx * Math.sin(a))]); }); } }
-    else if (bd < reach) { m.yaw += angDiff(m.yaw, Math.atan2(t.pos.x - m.pos.x, t.pos.z - m.pos.z)) * Math.min(1, dt * 8); if (T > m.at) { m.at = T + Y.cd; m.atN++; m.model.attack(); const q = t; after(Y.wind, () => { if (m.dead || MS.ph !== 'fight') return; const strike = u => { const k = away(u, m.pos, Y.kb, Y.up); EV.hit([m.id, u.id, m.sp.i, m.dmg, r2(k.x), r2(k.y), r2(k.z), 0, 0, 0, 0]); }; if (Y.slam) { bcast('slam', [m.id]); for (const u of foes(m.team)) if (Math.hypot(u.pos.x - m.pos.x, u.pos.z - m.pos.z) < Y.slam + (u.r || .4) && Math.abs(u.pos.y - m.pos.y) < 2.6) strike(u); } else if (alive(q) && q.pos.distanceTo(m.pos) < reach + 1) strike(q); }); } }
+    else if (bd < reach) { m.yaw += angDiff(m.yaw, Math.atan2(t.pos.x - m.pos.x, t.pos.z - m.pos.z)) * Math.min(1, dt * 8); if (T > m.at) { m.at = T + Y.cd; m.atN++; m.model.attack(); const q = t; after(Y.wind, () => { if (m.dead || MS.ph !== 'fight') return; const strike = u => { const k = away(u, m.pos, Y.kb, Y.up); minionHit([m.id, u.id, m.sp.i, m.dmg, r2(k.x), r2(k.y), r2(k.z), 0, 0, 0, 0]); }; if (Y.slam) { bcast('slam', [m.id]); for (const u of foes(m.team)) if (Math.hypot(u.pos.x - m.pos.x, u.pos.z - m.pos.z) < Y.slam + (u.r || .4) && Math.abs(u.pos.y - m.pos.y) < 2.6) strike(u); } else if (alive(q) && q.pos.distanceTo(m.pos) < reach + 1) strike(q); }); } }
     else if (Y.hurl && bd < Y.hurl && bd > 6 && T > (m.hurlT || 0) && los(v3(m.pos.x, m.pos.y + 3.6, m.pos.z), v3(t.pos.x, t.pos.y + 1.2, t.pos.z))) { m.hurlT = T + 2.3; m.atN++; m.model.attack(); m.yaw = Math.atan2(t.pos.x - m.pos.x, t.pos.z - m.pos.z); const fly = .35 + bd / 26, V = t.vel || _n.set(0, 0, 0), x = t.pos.x + (V.x || 0) * fly * .75, z = t.pos.z + (V.z || 0) * fly * .75, g = groundAt(x, z, t.pos.y + 1.5), y = g > -5 ? g : t.pos.y; bcast('rock', [m.id, r2(m.pos.x), r2(m.pos.y + 4.4), r2(m.pos.z), r2(x), r2(y), r2(z), r2(fly)]); }
-    else { if (T > (m.rp || 0)) { m.rp = T + .8 + rnd(.3); m.path = bd > 3.500 ? path(m.pos, t.pos, true) : null; m.pi = 1; } let gx = t.pos.x, gz = t.pos.z; if (m.path && m.path.length > 1) { let n = m.path[Math.min(m.pi, m.path.length - 1)]; if (Math.hypot(n.x - m.pos.x, n.z - m.pos.z) < .9 && m.pi < m.path.length - 1) n = m.path[++m.pi]; gx = n.x; gz = n.z; if (n.y > m.pos.y + 1.800 && m.g) { const d = padNear(m.pos); if (d) { gx = d.p.x; gz = d.p.z; if (Math.hypot(gx - m.pos.x, gz - m.pos.z) < .6) { launch(m, d); bcast('padup', [r2(gx), r2(d.p.y), r2(gz)]); m.lift = { x: n.x, y: n.y, z: n.z, px: gx, pz: gz, t: T }; } } } else if (n.y > m.pos.y + STEP && m.g) m.vel.y = 8.500; } const dx = gx - m.pos.x, dz = gz - m.pos.z, L = Math.hypot(dx, dz) || 1, s = (m.dive ? Y.dive : Y.spd) * (has(m, 'slow') ? m.st.slow.v : 1); mx = dx / L * s; mz = dz / L * s; m.sp2 = s; m.yaw += angDiff(m.yaw, Math.atan2(mx, mz)) * Math.min(1, dt * 8); }
+    else { if (T > (m.rp || 0)) { m.rp = T + .8 + rnd(.3); m.path = bd > 3.500 ? path(m.pos, t.pos, true) : null; m.pi = 1; } let gx = t.pos.x, gz = t.pos.z; if (m.path && m.path.length > 1) { let n = m.path[Math.min(m.pi, m.path.length - 1)]; if (Math.hypot(n.x - m.pos.x, n.z - m.pos.z) < .9 && m.pi < m.path.length - 1) n = m.path[++m.pi]; gx = n.x; gz = n.z; if (n.y > m.pos.y + 1.800 && m.g) { const d = padNear(m.pos); if (d) { gx = d.p.x; gz = d.p.z; if (Math.hypot(gx - m.pos.x, gz - m.pos.z) < .6) { launch(m, d); if (isHost()) bcast('padup', [r2(gx), r2(d.p.y), r2(gz)]); m.lift = { x: n.x, y: n.y, z: n.z, px: gx, pz: gz, t: T }; } } } else if (n.y > m.pos.y + STEP && m.g) m.vel.y = 8.500; } const dx = gx - m.pos.x, dz = gz - m.pos.z, L = Math.hypot(dx, dz) || 1, s = (m.dive ? Y.dive : Y.spd) * (has(m, 'slow') ? m.st.slow.v : 1); mx = dx / L * s; mz = dz / L * s; m.sp2 = s; m.yaw += angDiff(m.yaw, Math.atan2(mx, mz)) * Math.min(1, dt * 8); }
   }
   if (m.g) floorCarry(m.pos);
-  if (m.kind === 'skel') { _n.set(0, 0, 0); for (const z of zones) if (z.force) z.force(m, _n); mx += _n.x; mz += _n.z; } m.kv.multiplyScalar(Math.exp(-4 * dt)); m.vel.y -= GRAV * dt; m.pos.x += (mx + m.kv.x) * dt; m.pos.z += (mz + m.kv.z) * dt; pushOut(m.pos, Math.min(m.r, .6), m.pos.y + STEP, m.pos.y + 1.6); const g = groundAt(m.pos.x, m.pos.z, m.pos.y + STEP); m.pos.y += m.vel.y * dt; m.g = false; if (m.pos.y <= g) { m.pos.y = g; m.vel.y = 0; m.g = true; } if (m.pos.y < -14) killMinion(m);
+  if (m.kind === 'skel') { _n.set(0, 0, 0); for (const z of zones) if (z.force) z.force(m, _n); mx += _n.x; mz += _n.z; } m.kv.multiplyScalar(Math.exp(-4 * dt)); m.vel.y -= GRAV * dt; m.pos.x += (mx + m.kv.x) * dt; m.pos.z += (mz + m.kv.z) * dt; pushOut(m.pos, Math.min(m.r, .6), m.pos.y + STEP, m.pos.y + 1.6); const g = groundAt(m.pos.x, m.pos.z, m.pos.y + STEP); m.pos.y += m.vel.y * dt; m.g = false; if (m.pos.y <= g) { m.pos.y = g; m.vel.y = 0; m.g = true; }
 }
 
 // ============================================================ MOVEMENT for the wizards this machine controls
@@ -446,7 +483,7 @@ function stepUnits(dt) {
     if (hz('surge', 40)) { const a = rnd(6.28); P(p.x + Math.cos(a) * .7, p.y + .1, p.z + Math.sin(a) * .7, -Math.sin(a) * 2, rnd(1.500, 3.500), Math.cos(a) * 2, .7, .1, .02, 14, EL.arcane.l, 1, { hdr: 3.500 }); }
   }
   for (const m of minions.values()) {
-    if (isHost()) { if (MS.ph === 'fight') minionAI(m, dt); if (!minions.has(m.id)) continue; } else if (m.kind !== 'echo') follow(m, dt); statusFx(m, dt); if (m.kind === 'echo') { stepEcho(m, dt); continue; } const k = clamp((T - m.born) / .9, 0, 1); m.model.root.position.set(m.pos.x, m.pos.y - (1 - k) * m.h, m.pos.z); m.model.root.rotation.y = m.yaw; if (m.kind === 'tower') towerBeams(m); if (m.kind === 'shade') m.h = m.model.tall; if (UNIT[m.kind].turn) turretLook(m, dt); if (m.ring && UNIT[m.kind].fixed) m.ring.o.position.set(m.pos.x, m.pos.y + .1, m.pos.z); m.model.update(dt, isHost() ? m.sp2 : Math.hypot(m.vel.x, m.vel.z)); if (k < 1 && Math.random() < dt * 40) P(m.pos.x + rnd(-.6, .6), m.pos.y + .1, m.pos.z + rnd(-.6, .6), 0, rnd(1, 3), 0, .6, .3, .7, 2, [.3, .26, .2], .5, { add: 0 });
+    const mine = drives(m); if (isHost() && MS.ph === 'fight' && (T > m.u || m.pos.y < -14)) { killMinion(m); continue; } if (mine) { if (MS.ph === 'fight') minionAI(m, dt); if (!minions.has(m.id)) continue; } else if (m.kind !== 'echo') follow(m, dt); statusFx(m, dt); if (m.kind === 'echo') { stepEcho(m, dt); continue; } const k = clamp((T - m.born) / .9, 0, 1); m.model.root.position.set(m.pos.x, m.pos.y - (1 - k) * m.h, m.pos.z); m.model.root.rotation.y = m.yaw; if (m.kind === 'tower') towerBeams(m); if (m.kind === 'shade') m.h = m.model.tall; if (UNIT[m.kind].turn) turretLook(m, dt); if (m.ring && UNIT[m.kind].fixed) m.ring.o.position.set(m.pos.x, m.pos.y + .1, m.pos.z); m.model.update(dt, mine ? m.sp2 : Math.hypot(m.vel.x, m.vel.z)); if (k < 1 && Math.random() < dt * 40) P(m.pos.x + rnd(-.6, .6), m.pos.y + .1, m.pos.z + rnd(-.6, .6), 0, rnd(1, 3), 0, .6, .3, .7, 2, [.3, .26, .2], .5, { add: 0 });
   }
 }
 // smooth another player's motion between network updates
@@ -460,14 +497,14 @@ const packEnt = e => [e.id, Math.round(e.pos.x * 50), Math.round(e.pos.y * 50), 
 function pushSnap(e, a) { if (!a.every(Number.isFinite)) return; const s = { t: T, x: a[1] / 50, y: a[2] / 50, z: a[3] / 50, yaw: a[4] / 100, p: a[5] / 100, g: a[6] & 1, low: !!(a[6] & 2), vx: a[7] / 10, vy: a[8] / 10, vz: a[9] / 10 }; if (e.home) { if (T > e.home.u) e.home = null; else if (s.y < e.home.y - 6 || (!e.home.ok && Math.hypot(s.x - e.home.x, s.z - e.home.z) > 7)) return; else e.home.ok = 1; }   // just respawned: news from before it, still on its way, would drag them back to where they died
   const l = e.buf[e.buf.length - 1]; if (l && T - l.t < .012) e.buf.pop(); e.buf.push(s); if (e.buf.length > 14) e.buf.shift(); }
 function publish() {
-  if (NET.mode === 'solo' || !MS) return; if (!isHost()) { if (me) netSet('s', { e: [packEnt(me)] }); return; }
+  if (NET.mode === 'solo' || !MS) return; if (!isHost()) { if (me) { const n = []; for (const m of minions.values()) if (n.length < 12 && drives(m)) n.push(packMinion(m)); netSet('s', n.length ? { e: [packEnt(me)], n } : { e: [packEnt(me)] }); } return; }
   const E = [], hp = []; for (const e of ents.values()) { if (e.local && !e.dead) E.push(packEnt(e)); hp.push([e.id, Math.round(e.hp), Math.round(e.shield), e.maxHp, e.dead ? 1 : 0]); } let k = 0; W.packs.forEach((p, i) => { if (p.up) k |= 1 << i; });
   const S = { l: r2(phLeft), e: E, h: hp, k, m: [...minions.values()].slice(0, 12).map(m => [m.id, UNIT_IDS.indexOf(m.kind), m.team, Math.round(m.pos.x * 50), Math.round(m.pos.y * 50), Math.round(m.pos.z * 50), Math.round(m.yaw * 100), Math.round(m.hp / m.maxHp * 100), m.atN, m.by]) }; packModes(S); const c = []; W.packs.forEach((p, i) => { if (!p.up && H.packT[i] > T) c.push(i, Math.ceil(H.packT[i] - T)); }); if (c.length) S.c = c; netSet('s', S);
 }
 NET.onState = (from, s) => {
-  if (!MS) return; const hp = hostPeer(), fh = !isHost() && hp && hp.id === from; if (Array.isArray(s.e)) for (const a of s.e) { const e = ents.get(a[0]); if (e && !e.local && (fh || e.peer === from)) pushSnap(e, a); } if (!fh) return;
+  if (!MS) return; const hp = hostPeer(), fh = !isHost() && hp && hp.id === from; if (Array.isArray(s.e)) for (const a of s.e) { const e = ents.get(a[0]); if (e && !e.local && (fh || e.peer === from)) pushSnap(e, a); } if (isHost() && Array.isArray(s.n)) heardMinions(from, s.n); if (!fh) return;
   if (Number.isFinite(s.l)) phLeft = s.l; readModes(s); for (const [id, h, sh, mx, dead] of (Array.isArray(s.h) ? s.h.filter(Array.isArray) : [])) { const e = ents.get(id); if (!e || ![h, sh, mx].every(Number.isFinite)) continue; e.hp = h; e.maxHp = mx; if (e.shieldU > T) e.shield = sh; if (dead && !e.dead) { e.dead = true; e.model.root.visible = false; } else if (!dead && e.dead && MS.ph === 'fight' && T - (e.fixT || 0) > 1 && !e.local) { e.dead = false; e.model.root.visible = true; } }
-  if (Number.isFinite(s.k)) W.packs.forEach((p, i) => { p.up = !!(s.k >> i & 1); }); if (Array.isArray(s.c)) for (let i = 0; i < s.c.length; i += 2) { const p = W.packs[s.c[i]], t = T + s.c[i + 1]; if (p && Math.abs((p.ready || 0) - t) > 1.3) p.ready = t; } const seen = new Set(); for (const a of Array.isArray(s.m) ? s.m : []) { if (!Array.isArray(a) || !a.slice(0, 10).every(Number.isFinite) || a.length < 10) continue; seen.add(a[0]); let m = minions.get(a[0]); if (!m) minions.set(a[0], m = new Minion(a[0], UNIT_IDS[a[1]] || 'skel', clamp(Math.floor(+a[2]) || 0, 0, 9), v3(a[3] / 50, a[4] / 50, a[5] / 50), a[6] / 100, { hp: 100, by: a[9] })); const l = m.buf[m.buf.length - 1], q = { t: T, x: a[3] / 50, y: a[4] / 50, z: a[5] / 50, yaw: a[6] / 100, g: 1 }; if (l) { const dt = Math.max(.02, T - l.t); q.vx = (q.x - l.x) / dt; q.vz = (q.z - l.z) / dt; } m.buf.push(q); if (m.buf.length > 10) m.buf.shift(); m.hp = a[7]; m.maxHp = 100; if (a[8] !== m.atN) { m.atN = a[8]; m.model.attack(); } } for (const [id, m] of minions) if (!seen.has(id)) { goneMinion(m); minions.delete(id); }
+  if (Number.isFinite(s.k)) W.packs.forEach((p, i) => { p.up = !!(s.k >> i & 1); }); if (Array.isArray(s.c)) for (let i = 0; i < s.c.length; i += 2) { const p = W.packs[s.c[i]], t = T + s.c[i + 1]; if (p && Math.abs((p.ready || 0) - t) > 1.3) p.ready = t; } const seen = new Set(); for (const a of Array.isArray(s.m) ? s.m : []) { if (!Array.isArray(a) || !a.slice(0, 10).every(Number.isFinite) || a.length < 10) continue; seen.add(a[0]); let m = minions.get(a[0]); if (!m) minions.set(a[0], m = new Minion(a[0], UNIT_IDS[a[1]] || 'skel', clamp(Math.floor(+a[2]) || 0, 0, 9), v3(a[3] / 50, a[4] / 50, a[5] / 50), a[6] / 100, Object.assign({ hp: 100, by: a[9] }, summonStats(UNIT_IDS[a[1]], a[9])))); m.hp = a[7]; m.maxHp = 100; if (drives(m)) continue; minionSnap(m, a[3], a[4], a[5], a[6]); if (a[8] !== m.atN) { m.atN = a[8]; m.model.attack(); } } for (const [id, m] of minions) if (!seen.has(id)) { goneMinion(m); minions.delete(id); }
 };
 
 // ============================================================ HOST: match flow

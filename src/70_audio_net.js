@@ -26,6 +26,8 @@ function guestData(d) {
   if (d.s && Array.isArray(d.s.e) && Array.isArray(d.s.e[0])) {
     const a = d.s.e[0].slice(0, 10);
     if (a.length === 10 && a.every(n => Number.isFinite(n) && Math.abs(n) < 1e6)) o.s = { e: [a] };
+    // and where the summons they run are
+    if (o.s && Array.isArray(d.s.n)) o.s.n = d.s.n.slice(0, 12).filter(q => Array.isArray(q) && q.length === 7 && q.every(n => Number.isFinite(n) && Math.abs(n) < 1e6));
   }
   if (Array.isArray(d.e)) o.e = d.e.slice(0, LIMIT.events).filter(goodEvent).map(e => e.slice(0, 3));
   return o;

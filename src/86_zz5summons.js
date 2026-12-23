@@ -211,9 +211,9 @@ EV.vine = d => {
   pose(0);
   addLive(loops, total + 1.3, k => pose(k * (total + 1.3)), () => loops.dispose());
   const strike = (u, share, st) => {
-    if (struck.has(u) || !isHost() || REPLAY.on || MS.ph !== 'fight' || !sp) return;
+    if (struck.has(u) || !drives(m) || REPLAY.on || MS.ph !== 'fight' || !sp) return;
     struck.add(u);
-    EV.hit([id, u.id, sp.i, +(dmg * share).toFixed(1), 0, st ? 0 : 4, 0, st ? st[0] : 0, st ? st[1] : 0, st ? st[2] : 0, 0]);
+    minionHit([id, u.id, sp.i, +(dmg * share).toFixed(1), 0, st ? 0 : 4, 0, st ? st[0] : 0, st ? st[1] : 0, st ? st[2] : 0, 0]);
   };
   const end = v3(b.x, y, b.z);
   groundZone(end, VINE.claw, 'nature', total + .15);
@@ -541,7 +541,7 @@ function makeShade(col) {
     dispose() { takeAway(root); }
   };
 }
-// it bursts out from under somebody. The host decides who is bitten
+// it bursts out from under somebody. Whoever runs it decides who is bitten
 SHAPE.rise = [0];
 FROM_HOST.add('rise');
 EV.rise = d => {
@@ -558,12 +558,12 @@ EV.rise = d => {
     debris(p, 6, 6, .17, '#3a2a30');
     shakeAt(p, .35, 16);
     sfx('void_i', p, 1.1);
-    if (!isHost() || REPLAY.on || MS.ph !== 'fight' || m.dead) return;
+    if (!drives(m) || REPLAY.on || MS.ph !== 'fight' || m.dead) return;
     for (const u of foes(m.team)) {
       if (Math.hypot(u.pos.x - p.x, u.pos.z - p.z) > Y.bite + (u.r || PR) * .5 || u.pos.y - p.y > 1.6 || u.pos.y - p.y < -1.5) continue;
       const dark = T > (u.darkT || 0) && Y.dark;   // four of them must not be able to keep one player blind
       if (dark) u.darkT = T + 4;
-      EV.hit([m.id, u.id, m.sp.i, +(m.dmg * Y.burst).toFixed(1), 0, 4, 0, dark ? 'blind' : 0, dark || 0, dark ? 1 : 0, 0]);
+      minionHit([m.id, u.id, m.sp.i, +(m.dmg * Y.burst).toFixed(1), 0, 4, 0, dark ? 'blind' : 0, dark || 0, dark ? 1 : 0, 0]);
     }
   });
 };
