@@ -184,7 +184,7 @@ function stepHazards(dt) { for (const h of W.haz) h.step(dt); for (const f of W.
 function hazardTick(E) {
   for (const h of W.haz) for (const e of E) {
     if (e.dead || has(e, 'safe') || has(e, 'encase') || (h.last.get(e.id) || -9) > T - h.every) continue; const q = h.hit(e); if (!q) continue; h.last.set(e.id, T);
-    const ab = e.shield > 0 && e.shieldU > T ? Math.min(e.shield, q[0]) : 0, a = q[0] - ab; e.shield -= ab; e.hp -= a;
+    const ab = e.shield > 0 && e.shieldU > T ? Math.min(e.shield, q[0]) : 0, a = q[0] - ab; e.shield -= ab; e.hp -= a; if (e.hp < .5) e.hp = 0;
     bcast('dmg', [e.id, 0, -1, Math.round(a), Math.round(ab), r2(q[1]), r2(q[2]), r2(q[3]), 0, 0, 0, Math.max(0, Math.round(e.hp)), 1]);
     if (e.hp <= 0) killEnt(e, { by: e.lastHit && T - e.lastHit.t < 7 ? e.lastHit.by : 0, si: h.code, t: T });   // knocked into it: whoever hit you last gets the kill
   }

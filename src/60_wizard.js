@@ -140,7 +140,7 @@ function makeWizard(code, teamCol, blade) {
     root, gem, U, shield, iceB, glowC, A, arms, staff, glow, spin, ghosted: false,
     // in first person my own body is not drawn, but it still casts its shadow
     ghost(on) { if (this.ghosted === on) return; this.ghosted = on; for (const q of [...mats, glow]) { q.colorWrite = !on; q.depthWrite = !on && !q.transparent; } },
-    tip(out) { if (this.ghosted && FPV.on) return fpTip(out); return gem.getWorldPosition(out).add(tmp.set(0, .1, 0)); },
+    tip(out) { if (this.ghosted && FPV.on) return fpTip(out); if (A.bare) return staff.getWorldPosition(out); return gem.getWorldPosition(out).add(tmp.set(0, .1, 0)); },
     cast(kind) { A.cast = 1; A.castK = kind; },
     hit(a = 1) { A.hit = a; },
     // v: world velocity, yaw: facing, pitch: aim, g: grounded, st: flags
@@ -162,6 +162,7 @@ function makeWizard(code, teamCol, blade) {
       R0.A.rotation.x = lerp(-.62 + w * .16 * m, up + lift * Math.sin(k1 * Math.PI), Math.min(1, th * 1.6)) - A.air * .25; R0.A.rotation.z = -.2 - A.air * .2; R0.E.rotation.x = lerp(-.85, -.25, Math.min(1, th * 1.5));
       staff.rotation.x = lerp(1.5 - w * .1 * m, 1.95, Math.min(1, th * 1.5)); staff.rotation.z = .1;
       const two = A.castK === 'pri' ? .35 : 1; L0.A.rotation.x = lerp(.12 - w * .5 * m, -1.45 - pitch * .7 + lift * .6 * Math.sin(k1 * Math.PI), Math.min(1, th * 1.7) * two) - A.air * .3; L0.A.rotation.z = .16 + A.air * .5 + idle * .02; L0.E.rotation.x = lerp(-.35 - m * .3, -.2, th);
+      if (A.bare) { const rest = 1 - Math.min(1, th * 1.6); R0.A.rotation.x += rest * (.74 + w * .34 * m); R0.E.rotation.x += rest * .5; }   // nothing to carry: the arm hangs and swings like the other one
       if (blade) { staff.rotation.x = 1.150 - w * .08 * m; staff.rotation.z = -.12; }
       if (A.castK === 'swing' && k1 > 0) { // two cuts across, then one straight down
         const q = 1 - k1, s = THREE.MathUtils.smoothstep(q, .02, .36), v = Math.min(1, q / .06) * (1 - THREE.MathUtils.smoothstep(q, .55, 1)), n = A.combo || 0, z = n === 2 ? .1 : (n ? 1 - s * 2 : s * 2 - 1);

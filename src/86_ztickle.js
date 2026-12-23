@@ -114,6 +114,12 @@ LOOK.feather = () => {
 };
 RINGS.tickle = { flow: [.035, '#ff3fc0', '#fff0a0', .03, 0], look: 'feather', n: 9, s: .55 };
 
+// the Tickler's own hands are empty: no staff to get in the way of the big ones
+function noStaff(m) {
+  m.staff.visible = false;
+  m.A.bare = true;
+}
+
 // ============================================================ THE PAIR THAT BELONGS TO A WIZARD
 // Each hand rests beside its owner. A move (H.act) takes one over for a while, then lets it drift back
 function newPair() {
