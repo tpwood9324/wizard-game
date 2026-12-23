@@ -19,10 +19,11 @@ function markSlots() {
   const m = $('ldMsg'); if (!m) return;
   m.textContent = id ? (DRAG.on ? 'Drop ' : 'Now pick a slot for ') + SPELLS[id].name + (DRAG.on ? ' on any key.' : '.') : T < DRAG.t ? DRAG.msg : TOUCH.on ? 'Drag a spell’s picture onto a slot, or tap one and then the other.' : 'Drag any spell you own onto any key.';
 }
+const turretNote = id => isSmallTurret(id) ? ' You can only equip one small turret at a time.' : '';
 function say(msg) { DRAG.msg = msg; DRAG.t = T + 5; markSlots(); }
 function dropSpell(k) {
   const id = DRAG.id, from = DRAG.from; letGo(); if (!id || !k || k === from) return;
-  equip(me, id, k); sfx('buy'); DRAG.msg = `${SPELLS[id].name} is on ${slotKey(k)}.`; DRAG.t = T + 5; drawShop();
+  equip(me, id, k); sfx('buy'); DRAG.msg = `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id); DRAG.t = T + 5; drawShop();
 }
 function letGo() { DRAG.id = DRAG.from = null; DRAG.on = false; DRAG.hold = null; if (DRAG.ghost) DRAG.ghost.remove(); DRAG.ghost = null; for (const el of document.querySelectorAll('.slot.over')) el.classList.remove('over'); markSlots(); }
 function pick1(id, from) { if (DRAG.id === id) { letGo(); return; } DRAG.id = id; DRAG.from = from; sfx('ui'); markSlots(); }

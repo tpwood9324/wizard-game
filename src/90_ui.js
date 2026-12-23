@@ -170,7 +170,7 @@ function drawShop() {
   $('cards').innerHTML = h; $('cards').scrollTop = y;
   drawLoadout();
 }
-$('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !me) return; let ok = true; if (b.dataset.buy) { const id = b.dataset.buy, had = me.build.own[id]; ok = buySpell(me, id); if (ok && !had) { const k = Object.keys(me.build.slots).find(q => me.build.slots[q] === id); say(k ? `${SPELLS[id].name} is on ${slotKey(k)}.` : `${SPELLS[id].name} learned. Drag it onto a key to use it.`); } } else if (b.dataset.pas) ok = buyPassive(me, b.dataset.pas); else return; sfx(ok ? 'buy' : 'no'); drawShop(); });
+$('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !me) return; let ok = true; if (b.dataset.buy) { const id = b.dataset.buy, had = me.build.own[id]; ok = buySpell(me, id); if (ok && !had) { const k = Object.keys(me.build.slots).find(q => me.build.slots[q] === id); say(k ? `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id) : `${SPELLS[id].name} learned. Drag it onto a key to use it.`); } } else if (b.dataset.pas) ok = buyPassive(me, b.dataset.pas); else return; sfx(ok ? 'buy' : 'no'); drawShop(); });
 $('bReady').onclick = () => { readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
 // ---- phase changes, on every machine
