@@ -11,7 +11,7 @@ A 3D multiplayer wizard arena game that runs in the browser. Pick a school of ma
 3. Everyone picks a school and presses **Ready up**. The lobby shows every wizard on a platform of their own, with their name, class and skin.
 4. The host picks the mode and arena, then starts the match once everyone is ready.
 
-The host's browser runs the match, so the host needs to keep the page open. Everyone needs the same version of the game. If a friend can't join, have them reload the page first.
+The host's browser runs the match, so the host needs to keep the page open. Each player's own browser draws their view and runs whatever they summon. Everyone needs the same version of the game. If a friend can't join, have them reload the page first.
 
 You can also practise alone against bots.
 
