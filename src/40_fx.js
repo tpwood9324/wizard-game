@@ -49,7 +49,7 @@ function initParticles() {
   PT.F = 22; PT.d = new Float32Array(N * PT.F); PT.n = 0; g.instanceCount = 0;
 }
 // fields: 0-2 pos 3-5 vel 6 age 7 life 8 size0 9 size1 10 tile 11 rot 12 spin 13 drag 14 grav 15 add 16 stretch 17-19 rgb 20 alpha 21 fade-in
-function P(x, y, z, vx, vy, vz, life, s0, s1, tile, c, a, o) {
+function P(x, y, z, vx, vy, vz, life, s0, s1, tile, c, a, o) { if (DRY.on) return;
   if (PT.n >= PT.max) { if (Math.random() < .5) return; PT.n = PT.max - 1; }
   const d = PT.d, i = PT.n++ * PT.F; o = o || P0;
   d[i] = x; d[i + 1] = y; d[i + 2] = z; d[i + 3] = vx; d[i + 4] = vy; d[i + 5] = vz; d[i + 6] = 0; d[i + 7] = life; d[i + 8] = s0; d[i + 9] = s1; d[i + 10] = tile;
@@ -75,7 +75,7 @@ function stepParticles(dt) {
   for (const [a, s] of [[PT.aP, 4], [PT.aV, 4], [PT.aC, 4], [PT.aD, 2]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * s); a.needsUpdate = true; }
 }
 // burst of n particles from pos
-function burst(pos, n, o) {
+function burst(pos, n, o) { if (DRY.on) return;
   if (Q === 0) n = Math.ceil(n * .5);
   const { spd = [1, 4], dir, spread = 1, life = [.3, .8], s0 = .2, s1 = 0, tile = 0, c, c2, a = 1, rad = 0, up = 0 } = o;
   for (let i = 0; i < n; i++) {
@@ -90,11 +90,11 @@ function burst(pos, n, o) {
 // ---- lights
 const LIGHTS = [];
 function initLights() { for (let i = 0; i < QUAL[Q].lights; i++) { const l = new THREE.PointLight(0xffffff, 0, 16, 1.8); l.position.y = -50; scene.add(l); LIGHTS.push({ l, t: 0, d: 1, i: 0, own: null }); } }
-function flash(pos, col, int = 60, dur = .4, dist = 16) {
+function flash(pos, col, int = 60, dur = .4, dist = 16) { if (DRY.on) return;
   let b = null; for (const L of LIGHTS) if (!L.own && (!b || L.l.intensity < b.l.intensity)) b = L;
   if (!b || b.l.intensity > int * 1.5) return; b.l.position.copy(pos); b.l.color.set(col); b.l.distance = dist; b.i = int; b.t = b.d = dur; b.l.intensity = int;
 }
-function holdLight(own, pos, col, int, dist = 12) {
+function holdLight(own, pos, col, int, dist = 12) { if (DRY.on) return;
   let b = LIGHTS.find(L => L.own === own); if (!b) { b = LIGHTS.find(L => !L.own && L.t <= 0); if (!b) return; if (LIGHTS.filter(L => L.own).length >= LIGHTS.length - 2) return; }
   b.own = own; b.l.position.copy(pos); b.l.color.set(col); b.l.distance = dist; b.l.intensity = int; b.t = 0; b.keep = T;
 }
@@ -174,6 +174,8 @@ function decalTex(k) {
     if (k === 'water') { blot('#0c2f38', 46, 78, 30); }
     if (k === 'holy') { blot('#ffe9b0', 34, 74, 26); cracks('#fff6d8', 12, 4); }
     if (k === 'void') { blot('#050104', 70, 78, 32); cracks('#8a0f22', 11, 4); }
+    if (k === 'craft') { blot('#120d0a', 34, 58, 26); cracks('#050403', 9, 3); }
+    if (k === 'blood') { blot('#3a0410', 30, 66, 24); cracks('#8a0a20', 13, 4); }
     if (k === 'time') { blot('#123330', 26, 60, 26); g.strokeStyle = g.fillStyle = '#ffe2b0'; for (const r of [100, 84]) { g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); } for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * .5236); g.fillRect(-2, -100, 4, i % 3 ? 10 : 20); g.restore(); } g.lineWidth = 5; g.beginPath(); g.moveTo(-30, -52); g.lineTo(0, 0); g.lineTo(50, -20); g.stroke(); }
     if (k === 'blade') { blot('#1a1e28', 14, 50, 20); g.strokeStyle = '#eef4ff'; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = R() * 6.283, x = (R() - .5) * 90, y = (R() - .5) * 90, L = 40 + R() * 50; g.lineWidth = 1 + R() * 3; g.beginPath(); g.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); } }
     if (k === 'arcane') { blot('#2a0f24', 30, 60, 26); }
@@ -181,10 +183,10 @@ function decalTex(k) {
 }
 const glowTex = () => DEC.glow || (DEC.glow = cvTex(256, 256, g => { const R = seeded(31); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.translate(128, 128); g.lineCap = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 7; g.strokeStyle = '#fff'; for (let i = 0; i < 13; i++) { let a = i / 13 * 6.283 + R() * .3, x = Math.cos(a) * 8, y = Math.sin(a) * 8; for (let k = 0; k < 8; k++) { g.globalAlpha = 1 - k / 9; g.lineWidth = 3.500 * (1 - k / 8) + .5; g.beginPath(); g.moveTo(x, y); a += (R() - .5) * 1.100; x += Math.cos(a) * 12; y += Math.sin(a) * 12; g.lineTo(x, y); g.stroke(); } } g.globalAlpha = .5; const q = g.createRadialGradient(0, 0, 0, 0, 0, 60); q.addColorStop(0, '#fff'); q.addColorStop(1, 'transparent'); g.shadowBlur = 0; g.fillStyle = q; g.fillRect(-60, -60, 120, 120); }));
 function initDecals() { for (let i = 0; i < 48; i++) { const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, roughness: .8 }); const o = new THREE.Mesh(G.plane, m); o.visible = false; o.renderOrder = 2; o.receiveShadow = true; scene.add(o); DEC.list.push({ o, t: 0 }); } }
-function decal(pos, r, k, dur = 14) {
+function decal(pos, r, k, dur = 14) { if (DRY.on) return;
   const g = groundAt(pos.x, pos.z, pos.y + .8, .1); if (g < pos.y - 1.6) return;
   const D = DEC.list[DEC.i = (DEC.i + 1) % DEC.list.length]; D.o.visible = true; if (D.o.material.map !== decalTex(k)) { D.o.material.map = decalTex(k); D.o.material.needsUpdate = true; }
-  D.o.material.roughness = k === 'ice' ? .15 : k === 'water' ? .05 : .85; const hot = { fire: '#ff5a14', holy: '#ffc24a', storm: '#6f8cff', gravity: '#8a3cff', void: '#c00a20', necro: '#1fae50' }[k]; D.hot = hot ? 1 : 0; D.o.material.emissiveMap = hot ? glowTex() : null; if (!!D.wasHot !== !!hot) D.o.material.needsUpdate = true; D.wasHot = !!hot; if (hot) D.o.material.emissive.set(hot); else D.o.material.emissive.set(0); D.o.position.set(pos.x, g + .02 + DEC.i * .0006, pos.z); D.ro = W.rotors.length ? rotorUnder(D.o.position) : null; D.o.rotation.y = rnd(6.28); D.o.scale.setScalar(r); D.t = D.d = dur;
+  D.o.material.roughness = k === 'ice' ? .15 : k === 'water' ? .05 : .85; const hot = { blood: '#c80a28', fire: '#ff5a14', holy: '#ffc24a', storm: '#6f8cff', gravity: '#8a3cff', void: '#c00a20', necro: '#1fae50' }[k]; D.hot = hot ? 1 : 0; D.o.material.emissiveMap = hot ? glowTex() : null; if (!!D.wasHot !== !!hot) D.o.material.needsUpdate = true; D.wasHot = !!hot; if (hot) D.o.material.emissive.set(hot); else D.o.material.emissive.set(0); D.o.position.set(pos.x, g + .02 + DEC.i * .0006, pos.z); D.ro = W.rotors.length ? rotorUnder(D.o.position) : null; D.o.rotation.y = rnd(6.28); D.o.scale.setScalar(r); D.t = D.d = dur;
 }
 function stepDecals(dt) { for (const D of DEC.list) if (D.t > 0) { D.t -= dt; if (D.ro) { spinPoint(D.o.position, D.ro.da); D.o.rotation.y += D.ro.da; } D.o.material.opacity = clamp(D.t / 3, 0, 1); if (D.hot) { D.hot = Math.max(0, D.hot - dt / 2.800); D.o.material.emissiveIntensity = 5 * D.hot * D.hot; } if (D.t <= 0) D.o.visible = false; } }
 
@@ -194,7 +196,7 @@ function initDebris() {
   DEB.m = new THREE.InstancedMesh(G.rock[1], pbr('rock', '#ffffff'), DEB.n); DEB.m.castShadow = true; DEB.m.receiveShadow = true; DEB.m.frustumCulled = false; scene.add(DEB.m);
   DEB.a = []; const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < DEB.n; i++) { DEB.a.push({ p: v3(), v: v3(), r: new THREE.Euler(), s: 0, t: 0 }); DEB.m.setMatrixAt(i, z); DEB.m.setColorAt(i, new THREE.Color(1, 1, 1)); }
 }
-function debris(pos, n, spd, size, col) { if (Q === 0) n >>= 1; const c = new THREE.Color(col); for (let k = 0; k < n; k++) { const i = DEB.i = (DEB.i + 1) % DEB.n, d = DEB.a[i]; const a = rnd(6.28), s = rnd(.3, 1) * spd; d.p.set(pos.x + rnd(-.3, .3), pos.y + .2, pos.z + rnd(-.3, .3)); d.v.set(Math.cos(a) * s, rnd(.6, 1.5) * spd, Math.sin(a) * s); d.s = size * rnd(.4, 1.2); d.t = rnd(1.4, 2.600); d.g = groundAt(pos.x, pos.z, pos.y + 1, .1); DEB.m.setColorAt(i, c); } DEB.m.instanceColor.needsUpdate = true; }
+function debris(pos, n, spd, size, col) { if (DRY.on) return; if (Q === 0) n >>= 1; const c = new THREE.Color(col); for (let k = 0; k < n; k++) { const i = DEB.i = (DEB.i + 1) % DEB.n, d = DEB.a[i]; const a = rnd(6.28), s = rnd(.3, 1) * spd; d.p.set(pos.x + rnd(-.3, .3), pos.y + .2, pos.z + rnd(-.3, .3)); d.v.set(Math.cos(a) * s, rnd(.6, 1.5) * spd, Math.sin(a) * s); d.s = size * rnd(.4, 1.2); d.t = rnd(1.4, 2.600); d.g = groundAt(pos.x, pos.z, pos.y + 1, .1); DEB.m.setColorAt(i, c); } DEB.m.instanceColor.needsUpdate = true; }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = v3();
 function stepDebris(dt) {
   let ch = false; DEB.a.forEach((d, i) => { if (d.t <= 0) return; ch = true; d.t -= dt; d.v.y -= 20 * dt; d.p.addScaledVector(d.v, dt); if (d.p.y < d.g + d.s * .6 && d.v.y < 0 && d.g > -5) { d.p.y = d.g + d.s * .6; d.v.y *= -.35; d.v.x *= .6; d.v.z *= .6; } d.r.x += d.v.z * dt * 3; d.r.z -= d.v.x * dt * 3; const s = d.t <= 0 ? 0 : d.s * Math.min(1, d.t * 3); DEB.m.setMatrixAt(i, _m.compose(d.p, _q.setFromEuler(d.r), _s.setScalar(s))); });
@@ -215,8 +217,8 @@ class Trail {
   step(pos) { if (!this.p) this.p = Array.from({ length: this.n }, () => pos.clone()); const l = this.p.pop(); l.copy(pos); this.p.unshift(l); layRibbon(this.g, this.p, this.n, t => this.w * (1 - t * .8)); }
   end() { const o = this.o, m = this.m; scene.remove(o); addLive(o, .25, k => { m.uniforms.a.value = 1 - k; }); }
 }
-function shakeAt(pos, amt, r = 26) { if (!save.shake) return; const d = camera.position.distanceTo(pos); FX.shake = Math.min(1.1, FX.shake + amt * clamp(1 - d / r, 0, 1)); }
-function wave(pos, str = 1, dur = .5) { FX.waves.push({ p: pos.clone(), s: str, t: 0, d: dur }); if (FX.waves.length > 3) FX.waves.shift(); }
+function shakeAt(pos, amt, r = 26) { if (DRY.on) return; if (!save.shake) return; const d = camera.position.distanceTo(pos); FX.shake = Math.min(1.1, FX.shake + amt * clamp(1 - d / r, 0, 1)); }
+function wave(pos, str = 1, dur = .5) { if (DRY.on) return; FX.waves.push({ p: pos.clone(), s: str, t: 0, d: dur }); if (FX.waves.length > 3) FX.waves.shift(); }
 
 // ---- per-element vocabulary
 function fxTrail(el, p, v, big = 1) {
@@ -232,6 +234,8 @@ function fxTrail(el, p, v, big = 1) {
   else if (el === 'water') { P(x, y, z, v.x * .1 + rnd(-.7, .7), rnd(-.4, .8), v.z * .1 + rnd(-.7, .7), rnd(.3, .6), .16 * big, .05, 14, [.12, .62, .66], .75, { add: .25, grav: 7 }); if (Math.random() < .45) P(x, y, z, rnd(-.3, .3), .2, rnd(-.3, .3), .5, .16 * big, .42 * big, 2, [.6, .9, .92], .22, { add: .2 }); }
   else if (el === 'holy') { P(x, y, z, rnd(-.6, .6), rnd(-.4, .8), rnd(-.6, .6), rnd(.3, .6), .08 * big, .02, 14, e.l2, 1, { hdr: 3 }); if (Math.random() < .5) P(x, y, z, 0, 0, 0, .25, .3 * big, .06, 9, e.l, .8, { hdr: 2, spin: 2 }); }
   else if (el === 'void') { P(x, y, z, rnd(-.3, .3), rnd(0, .6), rnd(-.3, .3), rnd(.4, .8), .3 * big, .7 * big, 2, [.012, .002, .006], .8, { add: 0 }); if (Math.random() < .6) P(x, y, z, rnd(-.5, .5), rnd(-.2, .7), rnd(-.5, .5), rnd(.3, .6), .2 * big, .04, 11, e.l, .9, { hdr: 2.2, spin: 2 }); }
+  else if (el === 'craft') { if (Math.random() < .5) P(x, y, z, rnd(-1, 1), rnd(-.5, 1), rnd(-1, 1), rnd(.12, .3), .035 * big, .01, 1, e.l, 1, { hdr: 4, str: .15, grav: 6 }); if (Math.random() < .2) P(x, y, z, 0, .3, 0, .5, .12 * big, .3 * big, 2, [.12, .11, .1], .35, { add: 0 }); }
+  else if (el === 'blood') { P(x, y, z, rnd(-.4, .4), rnd(-.4, .4), rnd(-.4, .4), rnd(.25, .5), .1 * big, .02, 14, Math.random() < .8 ? e.l : e.l2, .95, { add: .3, hdr: 1.400, grav: 4 }); }
   else if (el === 'time') { P(x, y, z, rnd(-.3, .3), rnd(-.8, .1), rnd(-.3, .3), rnd(.3, .7), .06 * big, .02, 14, Math.random() < .6 ? e.l2 : e.l, 1, { hdr: 2.300, grav: 1.500 }); }
   else if (el === 'blade') { P(x, y, z, rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), rnd(.12, .3), .04 * big, .01, 1, e.l2, 1, { hdr: 3, str: .2 }); if (Math.random() < .3) P(x, y, z, 0, 0, 0, .2, .18 * big, .02, 9, e.l, .7, { hdr: 2 }); }
   else { P(x, y, z, rnd(-.5, .5), rnd(-.5, .5), rnd(-.5, .5), .4, .16 * big, .02, 9, e.l, .9, { hdr: 2 }); }
@@ -248,6 +252,8 @@ function fxImpact(el, p, s = 1, big = false) {
   if (el === 'water') { burst(p, 26 * s, { spd: [2, 7 * s], life: [.4, .9], s0: .16 * s, s1: .05, tile: 14, c: [.12, .6, .66], c2: [.55, .92, .95], a: .8, add: .25, grav: 13, up: 2.500 }); burst(p, 9 * s, { spd: [.6, 3 * s], life: [.5, 1.1], s0: .4 * s, s1: 1.4 * s, tile: 2, c: [.55, .85, .88], a: .3, add: .2, drag: 2.500, up: .6 }); }
   if (el === 'holy') { burst(p, 22 * s, { spd: [2, 7 * s], life: [.4, 1], s0: .12 * s, s1: .02, tile: 14, c: e.l, c2: e.l2, hdr: 3, drag: 2.500, up: 2 }); burst(p, 5 * s, { spd: [.4, 2], life: [.3, .6], s0: .5 * s, s1: .1, tile: 9, c: e.l2, hdr: 2.500, spin: 2 }); burst(p, 14 * s, { spd: [5, 13 * s], life: [.2, .45], s0: .05, s1: .01, tile: 1, c: e.l2, c2: e.l, hdr: 4.500, str: .14, drag: 3 }); }
   if (el === 'void') { burst(p, 14 * s, { spd: [.6, 3.500 * s], life: [.7, 1.500], s0: .5 * s, s1: 1.600 * s, tile: 2, c: [.012, .002, .006], a: .85, add: 0, drag: 2.200 }); burst(p, 12 * s, { spd: [1, 5 * s], life: [.4, .9], s0: .5 * s, s1: .05, tile: 11, c: e.l, hdr: 2, drag: 3, spin: 2 }); burst(p, 10 * s, { spd: [3, 8 * s], life: [.3, .6], s0: .05, s1: .01, tile: 1, c: e.l, hdr: 4, str: .15, drag: 2 }); }
+  if (el === 'craft') { burst(p, 20 * s, { spd: [3, 11 * s], life: [.2, .55], s0: .05, s1: .01, tile: 1, c: e.l, c2: [1, .9, .6], hdr: 5, str: .13, drag: 2, grav: 10 }); burst(p, 4 * s, { spd: [.4, 2], life: [.5, 1], s0: .35 * s, s1: 1 * s, tile: 2, c: [.12, .1, .09], a: .5, add: 0, drag: 2, up: .8 }); if (big) burst(p, 12 * s, { spd: [1, 6 * s], life: [.25, .5], s0: .8 * s, s1: .1, tile: 3, c: EL.fire.l, c2: EL.fire.l2, hdr: 2, drag: 3, spin: 1 }); }
+  if (el === 'blood') { burst(p, 20 * s, { spd: [1.500, 7 * s], life: [.35, .8], s0: .1 * s, s1: .02, tile: 14, c: e.l, c2: e.l2, hdr: 1.500, add: .3, drag: 1.500, grav: 11 }); burst(p, 5 * s, { spd: [.3, 1.800], life: [.4, .8], s0: .4 * s, s1: 1.100 * s, tile: 2, c: [.3, .01, .04], a: .4, add: .15, drag: 2 }); }
   if (el === 'time') { burst(p, 22 * s, { spd: [1.500, 6 * s], life: [.4, .9], s0: .075, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 2.500, drag: 3, grav: 3 }); burst(p, 3 * s, { spd: [.1, .5], life: [.25, .4], s0: .3 * s, s1: 1.100 * s, tile: 0, c: e.l, a: .5, hdr: 1.400 }); }
   if (el === 'blade') { burst(p, 20 * s, { spd: [5, 15 * s], life: [.15, .4], s0: .055, s1: .01, tile: 1, c: e.l2, c2: [1, .8, .45], hdr: 5, str: .15, drag: 3, grav: 7 }); burst(p, 1, { spd: [0, .3], life: [.12, .2], s0: .6 * s, s1: .1, tile: 9, c: e.l, hdr: 1.500, spin: 3 }); }
   if (el === 'arcane') { burst(p, 16 * s, { spd: [2, 6 * s], life: [.3, .8], s0: .2 * s, s1: .02, tile: 9, c: e.l, c2: e.l2, hdr: 2.500, drag: 3, spin: 4 }); }

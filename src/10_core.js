@@ -22,7 +22,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 19';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 20';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -35,3 +35,4 @@ const QUAL = [
   { pr: 1.25, shadow: 1024, bloom: true, msaa: 2, parts: 2200, lights: 3, grass: 1200, ao: false },
   { pr: 1.5, shadow: 2048, bloom: true, msaa: 4, parts: 4500, lights: 5, grass: 3000, ao: false },
   { pr: 2, shadow: 4096, bloom: true, msaa: 4, parts: 7000, lights: 7, grass: 5000, ao: true }];
+const DRY = { on: false };   // true while a spell is only being rehearsed: no sparks, sounds, lights or marks

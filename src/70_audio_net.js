@@ -35,13 +35,16 @@ const SFX = {
   parry: [['o', .6, 'triangle', 2350, 2300, 0, .32], ['o', .75, 'sine', 3530, 3480, 0, .22], ['o', .4, 'triangle', 1180, 1150, 0, .24], ['n', .08, 'highpass', 4500, 4500, .6, .6]], punch: [['n', .13, 'bandpass', 500, 1500, 1.2, .3]], punch_i: [['n', .08, 'lowpass', 1500, 300, .8, .9], ['o', .13, 'sine', 170, 55, 0, .9], ['n', .04, 'highpass', 2500, 2500, .6, .25]],
   time_c: [['o', .12, 'square', 2100, 1700, 0, .1], ['o', .12, 'square', 1500, 1300, 0, .1, .09], ['o', .5, 'triangle', 880, 1320, 0, .2]], time_i: [['o', .5, 'triangle', 1320, 1310, 0, .22], ['o', .07, 'square', 2600, 1800, 0, .16], ['n', .12, 'highpass', 3000, 6000, .6, .16]],
   time_stop: [['o', .9, 'sine', 620, 60, 0, .6], ['o', .09, 'square', 1900, 1500, 0, .2], ['o', .09, 'square', 1500, 1200, 0, .16, .25], ['o', .09, 'square', 1200, 900, 0, .12, .6], ['n', .8, 'lowpass', 3000, 120, .8, .35]], time_go: [['o', .5, 'sine', 80, 700, 0, .5], ['n', .4, 'bandpass', 300, 4000, 1, .3], ['o', .6, 'triangle', 1320, 1320, 0, .2, .3]], time_back: [['o', .55, 'triangle', 300, 1500, 0, .3], ['n', .5, 'bandpass', 500, 5000, 2, .35], ['o', .08, 'square', 2200, 2200, 0, .14, .45]],
+  craft_c: [['o', .1, 'square', 320, 180, 0, .16], ['n', .1, 'bandpass', 1800, 900, 1.5, .5], ['o', .16, 'triangle', 1400, 900, 0, .14]], craft_i: [['n', .12, 'highpass', 2200, 1200, .7, .5], ['o', .25, 'triangle', 880, 700, 0, .2], ['o', .15, 'sine', 160, 60, 0, .6]],
+  gun: [['n', .07, 'lowpass', 3600, 700, .8, .7], ['o', .08, 'square', 260, 90, 0, .25]], cannon: [['n', .3, 'lowpass', 1800, 160, .7, 1], ['o', .35, 'sine', 140, 38, 0, 1], ['n', .06, 'highpass', 2500, 2500, .6, .3]], build: [['o', .09, 'square', 900, 700, 0, .16], ['o', .09, 'square', 1200, 950, 0, .16, .09], ['n', .16, 'bandpass', 2400, 1200, 2, .5, .16], ['o', .2, 'sine', 130, 70, 0, .7, .16]],
+  blood_c: [['o', .22, 'sine', 220, 90, 0, .5], ['n', .2, 'bandpass', 700, 260, 2.2, .5], ['o', .3, 'triangle', 330, 196, 0, .12]], blood_i: [['n', .2, 'lowpass', 900, 200, 1.2, .8], ['o', .22, 'sine', 150, 55, 0, .7]],
   mark_death: [['o', .9, 'sine', 190, 38, 0, .9], ['n', .5, 'lowpass', 900, 90, .7, .8], ['o', .7, 'sawtooth', 220, 104, 0, .13, .05], ['o', .8, 'triangle', 311, 147, 0, .3, .12], ['o', 1.1, 'triangle', 196, 98, 0, .3, .34]],
   kill: [['o', .16, 'triangle', 660, 660, 0, .25], ['o', .35, 'triangle', 990, 990, 0, .25, .09]], hurt: [['n', .16, 'lowpass', 900, 200, .7, .6], ['o', .13, 'sine', 170, 75, 0, .5]],
   heal: [['o', .4, 'sine', 523, 523, 0, .16], ['o', .4, 'sine', 659, 659, 0, .16, .08], ['o', .6, 'sine', 784, 784, 0, .16, .16]], buy: [['o', .1, 'triangle', 880, 880, 0, .2], ['o', .25, 'triangle', 1318, 1318, 0, .2, .07]], no: [['o', .15, 'square', 180, 140, 0, .09]], jump: [['n', .13, 'bandpass', 500, 950, 1, .22]], dodge: [['n', .22, 'bandpass', 600, 2100, 1.2, .35]], land: [['n', .1, 'lowpass', 420, 120, .7, .4]], die: [['o', .9, 'sawtooth', 240, 42, 0, .28], ['n', .9, 'bandpass', 1300, 180, 1.5, .7]],
   horn: [['o', 1.300, 'sawtooth', 146.800, 146.800, 0, .15], ['o', 1.300, 'sawtooth', 220, 220, 0, .13, .04], ['o', 1.200, 'sawtooth', 293.700, 293.700, 0, .1, .1]], tick: [['o', .08, 'square', 740, 740, 0, .08]], ui: [['o', .05, 'triangle', 620, 700, 0, .09]], wall: [['n', .8, 'lowpass', 900, 140, .8, .9], ['o', .6, 'sine', 70, 40, 0, .7]]
 };
 let sfxN = 0;
-function sfx(name, pos, g = 1, pitch = 1) {
+function sfx(name, pos, g = 1, pitch = 1) { if (DRY.on) return;
   const mark = name.startsWith('mark_');
   const c = AU.ctx, L = SFX[name]; if (!c || c.state !== 'running' || !L || (sfxN > 40 && !mark)) return; let pan = 0;
   if (pos) { const d = camera.position.distanceTo(pos); g *= 1 / (1 + d * d * .006); if (g < .03) return; _a.copy(pos).applyMatrix4(camera.matrixWorldInverse); pan = clamp(_a.x / (Math.abs(_a.z) + 4), -.8, .8); }
@@ -61,7 +64,7 @@ function netSet(k, v) { NET.out[k] = v; }
 function peerData(id, d) {
   let p = NET.peers.get(id); if (!p) { p = { id, d: {}, seq: -1, at: 0 }; NET.peers.set(id, p); } Object.assign(p.d, d); p.at = performance.now(); NET.onData && NET.onData(id, d);
   if (Array.isArray(d.e)) for (const e of d.e) if (Array.isArray(e) && e[0] > p.seq) { if (p.seq >= 0 || e[0] <= 2 || NET.joined) { try { NET.onEvent && NET.onEvent(e[1], e[2], id); } catch (x) { console.warn('event', x); } } p.seq = e[0]; }
-  if (d.s && NET.onState) NET.onState(id, d.s);
+  if (d.s && NET.onState) try { NET.onState(id, d.s); } catch (x) { console.warn('state', x); }
 }
 function dropPeer(id) { if (NET.peers.delete(id) && NET.onLeave) NET.onLeave(id); }
 function netFlush(dt) {

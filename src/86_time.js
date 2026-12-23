@@ -34,7 +34,7 @@ function remember(e) { const L = e.past || (e.past = []); if (e.dead || MS.ph !=
 const pastOf = e => (e.past || []).find(q => q.g) || null;   // the oldest moment with ground underfoot
 KIND.rewind = (c, o, dir, t) => {
   const { sp, e } = c, L = e.past || [], was = L.length ? L[0].hp : e.hp; let n = 0; for (let i = L.length - 1; i > 0; i -= 2) { const q = L[i], k = n++; P(q.x, q.y + 1, q.z, 0, 0, 0, .35 + k * .03, .5, .05, 0, EL.time.l, .45, { hdr: 1.500 }); }
-  clockFace(v3(e.pos.x, e.pos.y + 1, e.pos.z), 1.3, .7, -3, dir, 1.2); sfx('time_back', e.pos, 1.3); e.pos.copy(t); e.vel.set(0, 0, 0); e.buf.length = 0; e.dash = null; e.leap = null; for (const s of ['burn', 'poison', 'age', 'mark', 'slow', 'root', 'float', 'heavy', 'blind']) delete e.st[s];
+  clockFace(v3(e.pos.x, e.pos.y + 1, e.pos.z), 1.3, .7, -3, dir, 1.2); sfx('time_back', e.pos, 1.3); e.pos.copy(t); e.vel.set(0, 0, 0); e.buf.length = 0; e.dash = null; e.leap = null; for (const s of ['burn', 'poison', 'bleed', 'age', 'mark', 'slow', 'root', 'float', 'heavy', 'blind']) delete e.st[s];
   if (e === me) { CAM.jump = 1; FX.chroma = 1; } const p = v3(t.x, t.y + 1, t.z); clockFace(p, 1.600, .8, -3, dir, 1.2); sands(t, 1.200, 24, 1); flash(p, TIMEC, 70, .4, 10); e.past = []; if (isHost()) { e.debt = 0; if (was > e.hp) EV.hl([e.id, e.id, Math.min(was - e.hp, sp.heal * c.pw)]); }
 };
 
@@ -73,12 +73,12 @@ EV.echo = d => { // host only
 const body = u => !u.minion || u.kind === 'echo';   // wizards and their doubles, as opposed to summoned creatures
 const echoes = new Map();   // doubles that are gone, so a spell of theirs still in the air is credited properly
 function makeEcho(col, by) {
-  const r = row(by), m = makeWizard(r ? r[4] : '0', col, false); m.U.uRim.value.set(TIMEC).multiplyScalar(2.200); return m;
+  const r = row(by), m = makeWizard(r ? r[4] : '0', col, false); m.U.uRim.value.set(col).multiplyScalar(2.200); return m;
 }
 // what a double needs in order to be driven and drawn like a wizard
 function asWizard(m) { Object.assign(m, { school: 'time', build: newBuild('time'), jumps: 0, cd: {}, mana: 100, gcd: 0, pitch: 0, g: true, shield: 0, shieldU: 0, dash: null, dodgeT: 0, diff: 2, assist: new Map(), h: 1.900, r: .48, local: false }); m.name = ((row(m.by) || [])[1] || 'Wizard') + "'s double"; }
 function stepEcho(m, dt) {
   if (isHost()) m.mana = Math.min(100, m.mana + 14 * dt); else follow(m, dt); if (m.shieldU && (T > m.shieldU || m.shield <= 0)) { m.shieldU = 0; m.shield = 0; } remember(m);
-  const w = m.model, sh = m.shieldU > T; w.shield.visible = sh; if (sh) w.shield.material.uniforms.a.value = .8; w.root.position.copy(m.pos); w.root.visible = true; w.update(stopped(m) ? 0 : dt, m.vel, m.yaw, m.pitch || 0, m.g !== false, { freeze: has(m, 'freeze'), slow: has(m, 'slow') }); w.U.uTA.value = .5 + .12 * Math.sin(T * 9); w.U.uTint.value.set('#7fe8d2');
+  const w = m.model, sh = m.shieldU > T; w.shield.visible = sh; if (sh) w.shield.material.uniforms.a.value = .8; w.root.position.copy(m.pos); w.root.visible = true; w.update(stopped(m) ? 0 : dt, m.vel, m.yaw, m.pitch || 0, m.g !== false, { freeze: has(m, 'freeze'), slow: has(m, 'slow') }); w.U.uTA.value = .5 + .12 * Math.sin(T * 9); w.U.uTint.value.set(sideCol(m.team) === ENEMY ? '#ff8f80' : '#7fe8d2');
   if (Math.random() < dt * 30) P(m.pos.x + rnd(-.4, .4), m.pos.y + rnd(.1, 1.900), m.pos.z + rnd(-.4, .4), 0, rnd(.3, 1), 0, .6, .07, .02, 14, Math.random() < .5 ? EL.time.l : EL.time.l2, 1, { hdr: 2.500 });
 }
