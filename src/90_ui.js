@@ -26,15 +26,15 @@ const ui = {
   dir(p) { const el = document.createElement('div'); $('dirs').append(el); const o = { el, p: p.clone(), t: T }; this.dirs.push(o); requestAnimationFrame(() => requestAnimationFrame(() => el.style.opacity = 0)); setTimeout(() => { el.remove(); this.dirs.splice(this.dirs.indexOf(o), 1); }, 900); }, dirs: [],
   // who killed whom, and with what. Lines about you stay longer and stand out
   feed(by, u, si) {
-    const d = document.createElement('div'), nm = e => `<span style="color:${TEAMS[e.team].col}">${esc(e.name)}</span>`, mine = u === me || by === me, how = si >= 0 ? SPELLS[SPELL_IDS[si]].name : by && by !== u ? 'knocked off the edge' : 'fell';
+    const d = document.createElement('div'), nm = e => `<span style="color:${TEAMS[e.team].col}">${esc(e.name)}</span>`, mine = u === me || by === me, how = si >= 0 ? SPELLS[SPELL_IDS[si]].name : hazName(si) ? hazName(si) : by && by !== u ? 'knocked off the edge' : 'fell';
     d.className = 'kf' + (mine ? ' mine' : '') + (u === me ? ' bad' : ''); d.innerHTML = (by && by !== u ? nm(by) : '') + (si >= 0 ? spellIcon(SPELL_IDS[si]) : icon('fall', 'arcane')) + `<small>${esc(how)}</small>` + nm(u);
     $('feed').append(d); setTimeout(() => d.remove(), mine ? 9000 : 6500); while ($('feed').children.length > 6) $('feed').firstChild.remove();
   },
   // the card you see when you fall
   death(by, si) {
     const sp = si >= 0 ? SPELLS[SPELL_IDS[si]] : null, c = $('dcard'); c.innerHTML = by
-      ? `${sp ? spellIcon(SPELL_IDS[si]) : icon('fall', 'arcane')}<div><small>Killed by</small><b style="color:${TEAMS[by.team].col}">${esc(by.name)}</b><span>${sp ? 'with ' + esc(sp.name) : 'who knocked you off the edge'}</span><small>${SCHOOLS[by.school].name}${by.dead ? '' : ' · ' + Math.max(1, Math.ceil(by.hp)) + ' health left'}</small></div>`
-      : `${icon('fall', 'arcane')}<div><b>You fell</b><span>${sp ? esc(sp.name) : 'into the open sky'}</span></div>`; show('dcard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+      ? `${sp ? spellIcon(SPELL_IDS[si]) : icon('fall', 'arcane')}<div><small>Killed by</small><b style="color:${TEAMS[by.team].col}">${esc(by.name)}</b><span>${sp ? 'with ' + esc(sp.name) : hazName(si) ? 'and the arena: ' + hazName(si).toLowerCase() : 'who knocked you off the edge'}</span><small>${SCHOOLS[by.school].name}${by.dead ? '' : ' · ' + Math.max(1, Math.ceil(by.hp)) + ' health left'}</small></div>`
+      : `${icon('fall', 'arcane')}<div><b>${hazName(si) || 'You fell'}</b><span>${sp ? esc(sp.name) : hazName(si) ? 'The arena got you' : 'into the open sky'}</span></div>`; show('dcard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
   },
   gold(n, why) { if (why !== 'start' && MS.ph !== 'shop') { const el = $('prompt'); el.textContent = '+' + n + ' gold' + ({ kill: ' for the takedown', assist: ' for the assist', round: ' for the round', cap: ' for the capture', team: ' for your team’s capture', ret: ' for the return', tag: ' for the tag', deny: ' for the denial' }[why] || ''); el.style.color = '#ffc857'; clearTimeout(this.gt); this.gt = setTimeout(() => { el.textContent = ''; }, 1800); } if (screenNow === 'shop') drawShop(); }
 };

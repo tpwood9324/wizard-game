@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Leybreak: wizard arena</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%233a1622%22/%3E%3Cpath d=%22M18 3 25 23H7Z%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M18 3 25 23H17Z%22 fill=%22%23d9602a%22/%3E%3Cpath d=%22M8.6 18.5h14.8L25 23H7Z%22 fill=%22%23ffd66e%22/%3E%3Cellipse cx=%2216%22 cy=%2224%22 rx=%2214%22 ry=%224%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M16 9l1.5 3.5L21 14l-3.500 1.500L16 19l-1.500-3.500L11 14l3.500-1.500Z%22 fill=%22%23fff4d8%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Four modes: team deathmatch, capture the flag, kill confirmed and free for all, across nine arenas. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
+<meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Four modes: team deathmatch, capture the flag, kill confirmed and free for all, across thirty arenas with moving platforms, stage hazards and several levels of play. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
@@ -322,6 +322,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <p><b>Free For All.</b> No teams: everyone is an enemy. The first to the kill goal takes the round.</p>
   <dl id="helpKeys"></dl>
   <p>Red flasks heal you. The bright shard in the middle of the arena makes your spells hit half again as hard for twelve seconds. Knock people off the edge: the fall counts as your kill.</p>
+  <p><b>The arena fights too.</b> Many arenas have lifts, ferries and turning floors that carry you, and hazards such as rising lava, swinging blades and falling rocks. A glowing circle on the floor means move. Jump over low beams, crouch under high ones. Knock someone into a hazard and the kill is yours.</p>
   <p><b>Ultimates</b> charge as you damage enemy wizards. The charge stays with you when you fall and between rounds, and casting spends all of it. Damage from an ultimate does not charge the next one.</p>
   <p>Between rounds, spend gold on new spells, stronger ranks and passive powers. Losing a round still pays well.</p>
   <button class="go" id="hBack">Got it</button>
