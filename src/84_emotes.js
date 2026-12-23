@@ -14,7 +14,7 @@ Object.assign(SFX, {
   emo_no: [['n', .07, 'lowpass', 1800, 700, .6, .7, .22], ['o', .55, 'sawtooth', 240, 120, 0, .13, .4]],
   emo_om: [['o', 2.4, 'sine', 130, 131, 0, .3], ['o', 2.4, 'sine', 196, 195, 0, .16]]
 });
-const canEmote = e => !e.dead && !e.rig && e.g && !e.dash && !e.low && Math.hypot(e.vel.x, e.vel.z) < 1.5 && !has(e, 'float') && !has(e, 'freeze') && !has(e, 'stun');
+const canEmote = e => !e.dead && !has(e, 'laugh') && !has(e, 'grab') && !e.rig && e.g && !e.dash && !e.low && Math.hypot(e.vel.x, e.vel.z) < 1.5 && !has(e, 'float') && !has(e, 'freeze') && !has(e, 'stun');
 function emote(n) { if (!me || !EMOTES[n] || T < (me.emoT || 0) || INPUT.fire || !canEmote(me)) return; me.emoT = T + .5; bcast('emo', [me.id, n]); }
 SHAPE.emo = [0, 1];
 EV.emo = (d, from) => { const e = ents.get(d[0]), E = EMOTES[d[1]]; if (!e || !E || e.dead || (from !== NET.id && e.peer !== from)) return; e.emo = { n: d[1], t: 0, s: 0 }; e.model.A.cast = 0; };
@@ -24,6 +24,7 @@ function stepEmote(e, dt) {
     else { e.emoN = m.n; e.emoS = m.t; if (m.t >= m.s) { m.s = E.every ? m.s + E.every : 1e9; sfx(E.s, e.pos, .8); } if (m.n === 9 && Math.random() < dt * 14) { const a = rnd(6.28), c = e.model.glowC; P(e.pos.x + Math.cos(a) * .7, e.pos.y + .1, e.pos.z + Math.sin(a) * .7, 0, rnd(.4, .9), 0, rnd(1, 1.8), .07, .01, 14, [c.r, c.g, c.b], .9, { hdr: 2 }); } }
   }
   e.emoV = damp(e.emoV || 0, e.emo ? 1 : 0, 11, dt); if (e.emoV < .004) e.emoV = 0;
+  if (e.jig > .01) return { n: 4, t: T - (e.laughT || 0), v: e.jig };   // tickled: the same belly laugh, whether they like it or not
   return e.emoV ? { n: e.emoN, t: e.emoS, v: e.emoV } : null;
 }
 // arms[0] is the staff hand, on the wizard's right. v fades the pose in and out over whatever the body was doing
