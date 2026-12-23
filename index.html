@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-t0oQOCOcn088ASGcYmBmvRrRkKJKI/1YFueYmdXfDUM=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-YR7PDaf7nLw+52AtKD8QW6eBoFfUsx0WfnZ8N7kW5Vg=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -454,7 +454,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 66';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 67';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -3556,6 +3556,17 @@ function bake(root) {
     }
   }
 }
+// several shapes as one, made once and kept. L gives them as [shape, x, y, z, how much bigger], bigger being a number or [x, y, z]
+const joined = (key, L) => lkGeo(key, () => mergeGeometries(L().map(([g, x = 0, y = 0, z = 0, s = 1]) => {
+  const q = g.index ? g.toNonIndexed() : g.clone();
+  for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k);
+  return q.scale(...(Array.isArray(s) ? s : [s, s, s])).translate(x, y, z);
+})));
+// buttons, gems and buckles are too small for anyone to miss their shadow, and each one costs another draw.
+// Also for what a class puts in a wizard's hands afterwards
+function trimShadows(root) {
+  root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.castShadow) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < .12) o.castShadow = false; });
+}
 // team-coloured rim light and hit flash, added to every character material
 function charMat(m, U) {
   m.onBeforeCompile = s => {
@@ -3682,8 +3693,7 @@ function makeWizard(code, teamCol, school) {
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
   const iceB = new THREE.Mesh(G.rock[0], new THREE.MeshPhysicalMaterial({ color: '#bfe9ff', roughness: .08, transparent: true, opacity: .55, clearcoat: 1, flatShading: true, emissive: '#1b5f8a', emissiveIntensity: .6 })); iceB.position.y = .95; iceB.scale.set(.85, 1.35, .85); iceB.visible = false; root.add(iceB);
 
-  // buttons, gems and buckles are too small for anyone to miss their shadow, and each one costs another draw
-  root.traverse(o => { if (!o.isMesh || !o.castShadow) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < .12) o.castShadow = false; });
+  trimShadows(root);
   const A = { ph: 0, cast: 0, castK: 0, air: 0, lean: v3(), sw: v3(), mv: 0, hit: 0, land: 0 };
   const wards = k.staff === WARDS && !CARRIED[school] ? makeWards(arms, glowC, mats) : null;
   if (wards) { A.bare = true; A.wards = wards; }
@@ -5682,13 +5692,14 @@ CARRIED.drake = SPEARS;
 // ============================================================ WOLVES
 // Fur is made of thousands of small tufts laid along each part of the body. Every coat shares the same shapes: only the colour changes
 // c: middle, r: half-sizes, n: how many tufts, len: how long, flow: which way they lie, tone: how light the part is, turn: tilt about x
+const FUR = { light: false };   // light: fewer, broader tufts, for the ghosts that run past by the pack
 function furred(parts, seed) {
   const R = seeded(seed), pos = [], nor = [], col = [], n = v3(), f = v3(), p = v3(), side = v3(), tip = v3(), m = new THREE.Matrix4(), put = (q, w, c) => { pos.push(q.x, q.y, q.z); nor.push(w.x, w.y, w.z); col.push(c, c, c); };
   for (const o of parts) {
     const [cx, cy, cz] = o.c, [rx, ry, rz] = o.r, tone = o.tone ?? .8;
     m.makeRotationX(o.turn || 0);
     const shade = y => clamp(tone * (.78 - y * .34), .16, 1.1);   // darker along the back, lighter underneath
-    const s = new THREE.SphereGeometry(1, 16, 12).toNonIndexed(), a = s.attributes.position;
+    const s = (FUR.light ? new THREE.SphereGeometry(1, 10, 7) : new THREE.SphereGeometry(1, 16, 12)).toNonIndexed(), a = s.attributes.position;
     for (let i = 0; i < a.count; i++) {
       n.set(a.getX(i), a.getY(i), a.getZ(i));
       p.set(n.x * rx, n.y * ry, n.z * rz).applyMatrix4(m);
@@ -5696,14 +5707,14 @@ function furred(parts, seed) {
       p.x += cx; p.y += cy; p.z += cz;
       put(p, w, shade(n.y) * .85);
     }
-    for (let i = 0; i < Math.round((o.n || 0) * 2.6); i++) {   // many short tufts look like fur, a few long ones look like a hedgehog
+    for (let i = 0; i < Math.round((o.n || 0) * (FUR.light ? .9 : 2.6)); i++) {   // many short tufts look like fur, a few long ones look like a hedgehog
       const h = R() * 2 - 1, t = R() * 6.283, q = Math.sqrt(1 - h * h);
       n.set(Math.cos(t) * q, h, Math.sin(t) * q);
       p.set(n.x * rx, n.y * ry, n.z * rz).applyMatrix4(m);
       p.x += cx; p.y += cy; p.z += cz;
       n.set(n.x / rx, n.y / ry, n.z / rz).normalize().transformDirection(m);
       f.set(...(o.flow || [0, -.4, -1])).normalize();
-      const L = o.len * (.42 + R() * .5), w = L * .27, lie = (o.lie ?? .55) * .55 + .42;
+      const L = o.len * (.42 + R() * .5), w = L * (FUR.light ? .44 : .27), lie = (o.lie ?? .55) * .55 + .42;
       f.addScaledVector(n, -f.dot(n)).normalize();
       tip.copy(n).multiplyScalar(1 - lie).addScaledVector(f, lie).normalize();
       side.crossVectors(n, f).normalize();
@@ -5718,7 +5729,7 @@ function furred(parts, seed) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
   return g;
 }
-const furGeo = (k, seed, parts) => lkGeo('wf' + k, () => furred(parts, seed));
+const furGeo = (k, seed, parts) => lkGeo('wf' + k + (FUR.light ? '~' : ''), () => furred(parts, seed));
 const tooth = (L, r = .012) => new THREE.ConeGeometry(r, L, 6);
 // claws: how many, how far apart, how long. They curve down and forward
 const clawRow = (n, gap, L, r, y, z) => fuse([...Array(n)].map((_, i) => { const x = (i - (n - 1) / 2) * gap; return curveTube([[x, y, z], [x * 1.1, y - L * .1, z + L * .6], [x * 1.15, y - L * .55, z + L]], r, r * .12, 10, 6); }));
@@ -5777,7 +5788,7 @@ function wolfTail(S, parent, k = 1) {
   part(furGeo('T3', 13, [{ c: [0, 0, -.09], r: [.065, .065, .16], n: 110, len: .17, flow: [0, 0, -1], tone: .55, lie: .75 }]), S.fur, c);
   return [a, b, c];
 }
-const pawGeo = () => lkGeo('wfPw', () => furred([{ c: [0, 0, .035], r: [.078, .05, .115], n: 60, len: .05, flow: [0, 0, 1], tone: .9, lie: .7 }, ...[-.05, -.017, .017, .05].map(x => ({ c: [x, -.01, .125], r: [.02, .028, .04], tone: .95 }))], 21));
+const pawGeo = () => lkGeo('wfPw' + (FUR.light ? '~' : ''), () => furred([{ c: [0, 0, .035], r: [.078, .05, .115], n: 60, len: .05, flow: [0, 0, 1], tone: .9, lie: .7 }, ...[-.05, -.017, .017, .05].map(x => ({ c: [x, -.01, .125], r: [.02, .028, .04], tone: .95 }))], 21));
 const pawClaws = () => lkGeo('wfPc', () => clawRow(4, .034, .065, .011, -.012, .15));
 
 // ---- on four legs, facing +z. A shoulder is about a metre off the floor at a scale of 1
@@ -6913,7 +6924,7 @@ const CHARMS = [
   B => {
     cane(B, '#5a2a24');
     const J = B.joint(B.staff, 0, .72, 0), L = [], n = 11, red = paperMat('vermilion'), rib = B.plain('#2a1a16', { roughness: .4 });
-    for (let i = 0; i < n; i++) { const S = B.joint(J, 0, 0, 0), g = new THREE.BufferGeometry(), w = .036; g.setAttribute('position', new THREE.Float32BufferAttribute([0, .1, 0, w, .4, .012, 0, .42, 0, 0, .1, 0, 0, .42, 0, -w, .4, .012], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([.5 + i * .1, .1, .6 + i * .1, .9, .5 + i * .1, .9, .5 + i * .1, .1, .5 + i * .1, .9, .4 + i * .1, .9], 2)); g.setAttribute('cr', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0], 2)); g.computeVertexNormals(); const o = new THREE.Mesh(g, red); o.castShadow = true; S.add(o); B.add(new RoundedBoxGeometry(.009, .4, .006, 1, .002), rib, 0, .2, -.006, S); L.push(S); }
+    for (let i = 0; i < n; i++) { const S = B.joint(J, 0, 0, 0), g = new THREE.BufferGeometry(), w = .036; g.setAttribute('position', new THREE.Float32BufferAttribute([0, .1, 0, w, .4, .012, 0, .42, 0, 0, .1, 0, 0, .42, 0, -w, .4, .012], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([.5 + i * .1, .1, .6 + i * .1, .9, .5 + i * .1, .9, .5 + i * .1, .1, .5 + i * .1, .9, .4 + i * .1, .9], 2)); g.setAttribute('cr', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0], 2)); g.computeVertexNormals(); const o = new THREE.Mesh(g, red); o.castShadow = true; S.add(o); B.add(new RoundedBoxGeometry(.009, .4, .006, 1, .002), rib, 0, .2, -.006, S).castShadow = false; L.push(S); }   // the paper casts the shadow of the whole fan
     B.add(ball(.026), B.gem, 0, .72, .02);
     return (t, k) => { const w = (.8 + Math.sin(t * 1.3) * .06 + k * .55); L.forEach((S, i) => { S.rotation.z = -(i / (n - 1) - .5) * 2 * w; }); J.rotation.y = Math.sin(t * .8) * .2; };
   },
@@ -7667,7 +7678,9 @@ const AU = { ctx: null, voices: [], loops: [], recent: {}, deaf: 0 };
 const MAX_VOICES = 44;
 
 // ---- getting ready. Takes are worked out a layer at a time in the gaps between frames, most needed first
-const BAKE = { job: null, order: null, left: true };
+const BAKE = { job: null, order: null, left: true, now: new Set(), soon: new Set() };   // now: asked for in a fight and not made yet. soon: heard of while the spells were being rehearsed
+const SOUND_OF = {};   // which class a sound belongs to: filled in by addLayers
+const inFight = () => screenNow === 'play' && MS && MS.ph === 'fight';
 const nameSeed = s => { let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h, 31) + s.charCodeAt(i) | 0; return h; };
 function bakeStart(name, take) {
   const o = SFX[name], S = newSound(o.d, o.st, nameSeed(name) + take * 101);
@@ -7683,23 +7696,29 @@ function bakeNext() {
   const has = (k, n) => ((SFX[k].takes || []).length >= n);
   if (!BAKE.order) BAKE.order = Object.keys(SFX).filter(k => !/_[cCiI]$/.test(k)).sort((a, b) => /^(ui|tick|mark_|horn|buy)/.test(b) - /^(ui|tick|mark_|horn|buy)/.test(a));
   const near = new Set([save.school]); if (MS) for (const r of MS.ps) near.add(r[3]);
-  const mine = Object.keys(SFX).filter(k => near.has(k.replace(/_[cCiI]$/, '')) && /_[cCiI]$/.test(k));
+  const whose = k => SOUND_OF[k] || (/_[cCiI]$/.test(k) ? k.replace(/_[cCiI]$/, '') : '');
+  const mine = Object.keys(SFX).filter(k => near.has(whose(k))).sort((a, b) => (whose(b) === save.school) - (whose(a) === save.school));
+  for (const k of BAKE.now) { BAKE.now.delete(k); if (!has(k, 1)) return bakeStart(k, 0); }
+  // in a fight only what this match can use is made. The rest waits for a menu, because one layer of a long sound can take longer than a frame
+  if (inFight()) { for (const list of [mine, BAKE.soon]) for (const k of list) if (SFX[k] && !has(k, 1)) return bakeStart(k, 0); return null; }
   // one take of everything that could be needed soon, then the extra takes, then the schools nobody has picked
   const rest = Object.keys(SFX).filter(k => /_[cCiI]$/.test(k));
-  for (const list of [mine, BAKE.order]) for (const k of list) if (!has(k, 1)) return bakeStart(k, 0);
+  for (const list of [mine, BAKE.soon, BAKE.order]) for (const k of list) if (SFX[k] && !has(k, 1)) return bakeStart(k, 0);
   for (const list of [mine, BAKE.order, rest]) for (const k of list) if (!has(k, SFX[k].n)) return bakeStart(k, (SFX[k].takes || []).length);
   return null;
 }
 function bakeTick() {
   if (!BAKE.left) return;
-  const fighting = screenNow === 'play' && MS && MS.ph === 'fight', end = performance.now() + (fighting ? 1.5 : 6);
+  const fighting = inFight(), end = performance.now() + (!fighting ? 6 : BAKE.now.size ? 3 : 1.5);
   do {
     if (!BAKE.job) BAKE.job = bakeNext();
-    if (!BAKE.job) { BAKE.left = false; return; }
+    if (!BAKE.job) { if (!fighting) BAKE.left = false; return; }
     if (bakeStep(BAKE.job)) BAKE.job = null;
   } while (performance.now() < end);
 }
-// a sound asked for before its turn is finished off on the spot
+// A sound asked for before its turn is finished off on the spot, except in a fight: there that would freeze the picture,
+// so it goes to the front of the queue and is heard from the next time on
+const soundReady = name => { if (SFX[name].takes || !inFight()) return true; BAKE.now.add(name); return false; };
 function takeOf(name) {
   const o = SFX[name];
   if (!o.takes) { const job = BAKE.job && BAKE.job.name === name ? BAKE.job : bakeStart(name, 0); while (!bakeStep(job)); if (BAKE.job === job) BAKE.job = null; }
@@ -7758,9 +7777,9 @@ function hear(pos, far) {
 
 // play a sound. pos: where it happens, or nothing for a sound in your own ears. g: how big, pitch: how high
 function sfx(name, pos, g = 1, pitch = 1) {
-  if (DRY.on) return; const c = AU.ctx; if (!c || c.state !== 'running') return;
-  if (g >= 1.1 && SFX[name.slice(0, -1) + name.slice(-1).toUpperCase()] && /_[ci]$/.test(name)) { name = name.slice(0, -1) + name.slice(-1).toUpperCase(); g /= 1.3; }   // asked for loudly: the big version
-  const o = SFX[name]; if (!o) return; const mark = name.startsWith('mark_'), t = c.currentTime;
+  if (DRY.on) { BAKE.soon.add(name); return; } const c = AU.ctx; if (!c || c.state !== 'running') return;
+  if (g >= 1.1 && SFX[name.slice(0, -1) + name.slice(-1).toUpperCase()] && /_[ci]$/.test(name) && soundReady(name.slice(0, -1) + name.slice(-1).toUpperCase())) { name = name.slice(0, -1) + name.slice(-1).toUpperCase(); g /= 1.3; }   // asked for loudly: the big version
+  const o = SFX[name]; if (!o || !soundReady(name)) return; const mark = name.startsWith('mark_'), t = c.currentTime;
   const h = pos ? hear(pos, o.far) : { d: 0, g: 1, pan: 0, cut: 20000 }; g *= h.g; if (g < .03) return;
   // ten thorns landing together are one thick sound, not ten thin ones on top of each other
   const r = AU.recent[name] || (AU.recent[name] = { t: -9, n: 0 }); if (t - r.t > .05) { r.t = t; r.n = 0; } if (++r.n > 3) return; g *= Math.pow(.7, r.n - 1);
@@ -7796,7 +7815,7 @@ function ringEars(k) {
 
 // ---- ground that burns, freezes or bubbles for as long as the spell lies there. L is the thing being drawn, so the sound moves and ends with it
 function sfxLoop(name, L, size) {
-  const c = AU.ctx, o = SFX[name]; if (DRY.on || !c || c.state !== 'running' || !o || AU.loops.length >= 7) return;
+  const c = AU.ctx, o = SFX[name]; if (DRY.on) { BAKE.soon.add(name); return; } if (!c || c.state !== 'running' || !o || AU.loops.length >= 7 || !soundReady(name)) return;
   const s = c.createBufferSource(), f = c.createBiquadFilter(), out = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
   s.buffer = takeOf(name); s.loop = true; s.playbackRate.value = rnd(.95, 1.05); f.type = 'lowpass'; f.Q.value = .4; out.gain.value = 0;
   s.connect(f).connect(out).connect(p).connect(AU.bed); s.start(c.currentTime, Math.random() * 2);
@@ -8009,7 +8028,7 @@ class Ent {
     this.name = r[1]; this.side = r[2]; this.team = sideOf(r); this.bot = !!r[5]; this.k = r[6]; this.d = r[7]; this.a = r[8]; this.dmg = r[9]; this.peer = r[10]; this.local = this.peer === NET.id || (this.bot && isHost());
     if (this.school !== r[3] || !this.build) { this.school = r[3]; this.build = newBuild(this.school); }
     this.skinCode = r[4];
-    const key = r[4] + this.team + (CARRIED[r[3]] || HELD[r[3]] ? r[3] : ''); if (key !== this.mk) { this.mk = key; if (this.model) this.model.dispose(); this.model = makeWizard(r[4], TEAMS[this.team].col, r[3]); if (this.peer === NET.id && !this.bot) faceOwner(this.model, r[3]); if (HELD[r[3]]) HELD[r[3]](this.model); this.model.root.visible = !this.dead; scene.add(this.model.root); }
+    const key = r[4] + this.team + (CARRIED[r[3]] || HELD[r[3]] ? r[3] : ''); if (key !== this.mk) { this.mk = key; if (this.model) this.model.dispose(); this.model = makeWizard(r[4], TEAMS[this.team].col, r[3]); if (this.peer === NET.id && !this.bot) faceOwner(this.model, r[3]); if (HELD[r[3]]) { HELD[r[3]](this.model); trimShadows(this.model.root); } this.model.root.visible = !this.dead; scene.add(this.model.root); }
   }
   remove() { dropPair(this); this.model && this.model.dispose(); if (this.rig) { this.rig.dispose(); this.rig = null; } }
 }
@@ -10245,7 +10264,11 @@ function playLayers(S, list) {
 }
 const LOUD = { bass: -11, organ: -10, pianofall: -9.5, chord: -12, toll: -11.5, shatter: -12, snip: -12.5, note: -19, tock: -17, groove: -21, hiss: -19, hushed: -17, pageflip: -17, bookslam: -11.5, stamp: -13, shush: -11 };
 function addLayers(all, loud = LOUD) {
+  let whose = '';
   for (const [name, list] of Object.entries(all)) {
+    if (name.endsWith('_c')) whose = name.slice(0, -2);   // everything after a class's own cast sound is that class's, up to the next one
+    SOUND_OF[name] = whose;
+    if (/_[ci]$/.test(name)) SOUND_OF[name.slice(0, -1) + name.slice(-1).toUpperCase()] = whose;
     const long = Math.max(...list.map(q => q[1] + (q[7] || 0))) + .2;
     const cast = name.endsWith('_c'), hit = name.endsWith('_i');
     recipe(name, cast ? LIGHT_C : hit ? LIGHT_I : { d: long, lv: loud[name] || -15.5, n: name === 'note' ? 1 : 2, st: 1 }, S => { if (hit) blow(S, .7, false); playLayers(S, list); });
@@ -11339,11 +11362,14 @@ function speaker(s = 1) {
   const g = new THREE.Group(), cone = lkGeo('muCone', () => lathe([[0, .1], [.1, .12], [.13, .06], [.36, .2], [.42, .22], [.44, .16]], 30).rotateX(Math.PI / 2)), box = new THREE.Mesh(lkGeo('muBox', () => new RoundedBoxGeometry(1.2, 1.5, .9, 2, .05)), ampM());
   box.position.y = .75;
   g.add(box);
-  const cones = [[.48, 1.05], [1.12, .75]].map(([y, r]) => { const o = new THREE.Mesh(cone, lkMat('muCn', () => new THREE.MeshStandardMaterial({ color: '#3a3542', roughness: .5, side: THREE.DoubleSide }))), q = new THREE.Mesh(lkGeo('muCr', () => new THREE.TorusGeometry(.44, .028, 8, 34)), neon(r > 1 ? 0 : 1)); o.position.set(0, y, .32); q.position.set(0, y, .5); o.scale.setScalar(r * .95); q.scale.setScalar(r * .95); g.add(o, q); return o; });
-  for (const [y, k] of [[.12, 1], [.75, 0], [1.38, 1]]) { const o = new THREE.Mesh(lkGeo('muSt', () => new THREE.BoxGeometry(1.06, .035, .02)), neon(k)); o.position.set(0, y, -.455); g.add(o); }
-  g.traverse(o => { o.castShadow = true; });
+  // both cones push out together, so they are one piece, and so is everything lit in the same colour
+  const ring = lkGeo('muCr', () => new THREE.TorusGeometry(.44, .028, 8, 34)), strip = lkGeo('muSt', () => new THREE.BoxGeometry(1.06, .035, .02)), big = 1.05 * .95, small = .75 * .95;
+  const cones = new THREE.Mesh(joined('muCn2', () => [[cone, 0, .48, 0, [big, big, 1]], [cone, 0, 1.12, 0, [small, small, 1]]]), lkMat('muCn', () => new THREE.MeshStandardMaterial({ color: '#3a3542', roughness: .5, side: THREE.DoubleSide })));
+  cones.position.z = .32;
+  box.castShadow = cones.castShadow = true;
+  g.add(cones, new THREE.Mesh(joined('muNa', () => [[ring, 0, .48, .5, big], [strip, 0, .75, -.455]]), neon(0)), new THREE.Mesh(joined('muNb', () => [[ring, 0, 1.12, .5, small], [strip, 0, .12, -.455], [strip, 0, 1.38, -.455]]), neon(1)));
   g.scale.setScalar(s);
-  g.userData.beat = k => cones.forEach(o => { o.scale.z = 1 + k * 1.6; });
+  g.userData.beat = k => { cones.scale.z = 1 + k * 1.6; };
   return g;
 }
 BURST_IN.bassdrop = (c, t, r, D) => {
@@ -11516,10 +11542,15 @@ KIND.orchestra = c => {
 };
 
 // ---- Fortissimo: the organ under the floor
+// all the pipes of the organ. They come up together, so they are joined into one piece for each colour
+const organ = R => lkGeo('muOrg' + R, () => {
+  const g = new THREE.Group(), pipe = lathe([[.0, 0], [.2, .1], [.42, .5], [.42, 5.2], [.36, 5.26], [.34, 4.8]], 22), mouth = new THREE.BoxGeometry(.4, .16, .1);
+  for (let i = 0; i < 17; i++) { const a = i * 2.4, r = Math.sqrt(i / 17) * R * .72, h = 1.45 - r / R * .85, o = new THREE.Mesh(pipe, goldM()), q = new THREE.Mesh(mouth, neon(i % 2)); o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.scale.set(1.1, h, 1.1); q.position.set(o.position.x + Math.sin(a) * .02, .9 * h, o.position.z + .44); o.rotation.z = Math.cos(a) * -.06; o.rotation.x = Math.sin(a) * .06; o.castShadow = true; g.add(o, q); }
+  bake(g);
+  return g;
+});
 METEOR_IN.fortissimo = (c, t, sp) => {
-  const D = sp.delay, g = new THREE.Group(), pipe = lkGeo('muPi', () => lathe([[.0, 0], [.2, .1], [.42, .5], [.42, 5.2], [.36, 5.26], [.34, 4.8]], 22)), mouth = lkGeo('muPm', () => new THREE.BoxGeometry(.4, .16, .1));
-  for (let i = 0; i < 17; i++) { const a = i * 2.4, r = Math.sqrt(i / 17) * sp.r * .72, h = 1.45 - r / sp.r * .85, o = new THREE.Mesh(pipe, goldM()), q = new THREE.Mesh(mouth, neon(i % 2)); o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.scale.set(1.1, h, 1.1); q.position.set(o.position.x + Math.sin(a) * .02, .9 * h, o.position.z + .44); o.rotation.z = Math.cos(a) * -.06; o.rotation.x = Math.sin(a) * .06; g.add(o, q); }
-  g.traverse(o => { o.castShadow = true; });
+  const D = sp.delay, g = organ(sp.r).clone();
   addLive(g, D + 1.7, k => { const s = k * (D + 1.7), up = s < D ? .12 * (s / D) : 1 - Math.pow(1 - clamp((s - D) * 7, 0, 1), 3), out = clamp((s - D - 1.2) * 2, 0, 1); g.position.set(t.x + (s < D ? rnd(-.05, .05) : 0), t.y - 8.4 * (1 - up) - 8.4 * out * out, t.z); });
   zones.push({ custom: true, u: T + D, step(dt) { shakeAt(t, dt * 2.200, 30); if (Math.random() < dt * 40) { const a = rnd(6.28), r = Math.sqrt(Math.random()) * sp.r; P(t.x + Math.cos(a) * r, t.y + .1, t.z + Math.sin(a) * r, 0, rnd(1, 5), 0, .6, .1, .03, 14, pick(NOTE_COLS), 1, { hdr: 2 }); } return T < this.u; } });
   sfx('note', t, 1, .25);
@@ -11536,12 +11567,13 @@ LOOK.dart = () => { const g = lkGeo('vnD', () => mergeGeometries([new THREE.Cyli
 LOOK.flask = () => { const b = new THREE.Mesh(lkGeo('vnFl', () => lathe([[0, -.3], [.24, -.26], [.3, -.08], [.2, .1], [.08, .2], [.08, .36], [.11, .4]], 22)), glassM()), l = new THREE.Mesh(lkGeo('vnFq', () => lathe([[0, -.27], [.21, -.23], [.26, -.08], [.2, .02], [0, .02]], 20)), slime()), c = new THREE.Mesh(lkGeo('vnFc', () => new THREE.CylinderGeometry(.075, .06, .13, 10)), bellyM()); c.position.y = .43; return inGroup([8, 0, 3], b, l, c); };
 // a snake that really slithers: seven beads on a sine wave
 LOOK.snake = () => {
-  const g = new THREE.Group(), L = [];
-  for (let i = 0; i < 9; i++) { const o = new THREE.Mesh(G.sphL, scaleM()), s = i ? .13 - i * .009 : .16; o.scale.set(s, s * .85, .17); o.castShadow = true; g.add(o); L.push(o); }
+  const g = new THREE.Group(), L = new THREE.InstancedMesh(G.sphL, scaleM(), 9), f = rnd(6.28);
+  L.castShadow = true;
+  L.frustumCulled = false;
+  g.add(L);
   for (const s of [-1, 1]) { const e = new THREE.Mesh(G.sphL, eyeM()); e.scale.setScalar(.03); e.position.set(s * .08, .07, .09); g.add(e); }
-  const f = rnd(6.28);
-  g.onBeforeRender = () => { };
-  L[0].onBeforeRender = () => { for (let i = 1; i < 9; i++) { L[i].position.set(Math.sin(T * 14 - i * .8 + f) * (.05 + i * .022), 0, -i * .16); L[i].updateMatrixWorld(); } };
+  const slither = L.onBeforeRender = () => { for (let i = 0; i < 9; i++) { const s = i ? .13 - i * .009 : .16; L.setMatrixAt(i, _m.compose(_a.set(i ? Math.sin(T * 14 - i * .8 + f) * (.05 + i * .022) : 0, 0, -i * .16), _q.identity(), _s.set(s, s * .85, .17))); } L.instanceMatrix.needsUpdate = true; };
+  slither();
   return g;
 };
 
@@ -12344,10 +12376,16 @@ const hawkGeo = {
 // faces +z with its wings along x. beat(phase, how hard it flaps, how far the wings are folded)
 function makeHawk(spirit) {
   const root = new THREE.Group(), light = hawkM(spirit), dark = spirit ? light : hawkDark(), add = (g, m, p, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = !spirit; p.add(o); return o; };
-  add(hawkGeo.body(), light, root);
-  add(hawkGeo.cap(), dark, root);
-  add(hawkGeo.beak(), hawkGold(), root);
-  for (const s of [-1, 1]) {
+  if (spirit) {   // birds of light come a dozen at a time and are all one colour, so they are drawn in as few pieces as can be
+    add(joined('hkSb', () => [[hawkGeo.body()], [hawkGeo.cap()]]), light, root);
+    add(joined('hkSg', () => [[hawkGeo.beak()], [hawkGeo.foot(), -.05, -.115, -.05], [hawkGeo.foot(), .05, -.115, -.05]]), hawkGold(), root);
+    add(joined('hkSe', () => [-1, 1].map(s => [G.sphL, s * .066, .035, .415, .0165])), hawkEye(), root);
+  } else {
+    add(hawkGeo.body(), light, root);
+    add(hawkGeo.cap(), dark, root);
+    add(hawkGeo.beak(), hawkGold(), root);
+  }
+  for (const s of spirit ? [] : [-1, 1]) {
     add(G.sphL, hawkEye(), root, s * .066, .035, .415).scale.setScalar(.0165);
     add(hawkGeo.foot(), hawkGold(), root, s * .05, -.115, -.05);
   }
@@ -12365,8 +12403,8 @@ function makeHawk(spirit) {
     W0.add(I);
     root.add(W0);
     add(hawkGeo.inner(), light, I);
-    add(hawkGeo.outer(), light, O);
-    add(hawkGeo.tips(), dark, O);
+    if (spirit) add(joined('hkSw', () => [[hawkGeo.outer()], [hawkGeo.tips()]]), light, O);
+    else { add(hawkGeo.outer(), light, O); add(hawkGeo.tips(), dark, O); }
     return [I, O];
   });
   return { root, tail, beat(ph, k = 1, fold = 0) {
@@ -14230,9 +14268,8 @@ KIND.sandbags = (c, o, dir, t) => {
   p.y = groundY(p.x, p.z, e.pos.y + 1);
   W.temp.push(Object.assign(boxCol(p.x, p.y - .5, p.z, w, sp.h + .5, 1), { u: T + dur, c: Math.cos(yaw), s: Math.sin(yaw) }));
   const g = new THREE.Group(), rows = 5, bagH = sp.h / rows, m = lkMat('bmBag', () => pbr('cloth', '#a89670')), geo = lkGeo('bmBagG', () => {
-    const q = new RoundedBoxGeometry(1, 1, 1, 5, .42), a = q.attributes.position;
+    const q = new RoundedBoxGeometry(1, 1, 1, 3, .42), a = q.attributes.position;   // its own rounded normals are kept: worked out again, every little face would show
     for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i); a.setY(i, a.getY(i) * (1 + .22 * (1 - 4 * x * x)) + .05 * Math.sin(x * 9 + z * 5)); }
-    q.computeVertexNormals();
     return q;
   }), wide = .88, R = seeded(41), at = [];
   for (let y = 0; y < rows; y++) { const n = Math.round(w / wide) - (y % 2), z0 = y === rows - 1 ? [0] : [-.24, .24]; for (let i = 0; i < n; i++) for (const z of z0) at.push([(i - (n - 1) / 2) * wide + (R() - .5) * .07, (y + .5) * bagH, z + (R() - .5) * .06, (R() - .5) * .16]); }
@@ -15416,6 +15453,7 @@ function greatDoor() {
     for (const z of [-.62, .62]) { add(new RoundedBoxGeometry(1.95, .22, .16, 2, .02), iron, 0, 0, z); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) add(new THREE.SphereGeometry(.045, 10, 7), iron, (i - 3) * .29, s * .11, z); }
     for (const s of [-1, 1]) add(new RoundedBoxGeometry(.13, .24, 2.1, 2, .02), iron, s * .98, 0, 0);
     for (const s of [-1, 1]) { add(new THREE.TorusGeometry(.16, .035, 8, 26).rotateX(Math.PI / 2), iron, .55, s * .15, 0); add(new THREE.ExtrudeGeometry(riftTear(.09, .2), { depth: .02, bevelEnabled: false }).rotateX(Math.PI / 2), lit, -.1, s * .1 + (s > 0 ? .02 : 0), 0); }
+    bake(g);
     return g;
   });
 }
@@ -15562,8 +15600,11 @@ function trainOf() {
       for (const s of [-1, 1]) for (const z of [-2.3, -1.2, 1.2, 2.3]) wheel(k, s * 1.1, z, .48);
       cars.push(k);
     }
+    for (const q of rods) q.userData.keep = true;   // these go round with the wheels
     const g = new THREE.Group();
     cars.forEach((k, i) => { k.position.z = [-4.6, -12.2, -19.4][i]; g.add(k); });
+    bake(g);   // 290 pieces become about 70
+    g.traverse(q => { q.frustumCulled = false; });
     return { g, cars, planes, L: 23 };
   });
 }
@@ -15584,11 +15625,11 @@ KIND.wrongtrain = (c, o, dir, t) => {
   after(sp.delay * .6, () => tear(v3(B.x, y + 2.4, B.z), f.clone().negate(), 2.9, 3, sp.delay * .4 + run, 1, { inn: .35, out: .3 }));
   sfx('riftopen', A, 2, .6);
   after(.25, () => sfx('whistle', A, 2.2));
-  if (DRY.on) { addLive(trainOf().g, 1); return; }
+  renderer.localClippingEnabled = true;   // it is cut off at both ends, and that takes code of its own
+  if (DRY.on) { addLive(trainOf().g.clone(), 1); return; }   // a copy, because the real one may be on its way across the arena
   after(sp.delay, () => { sfx('traingo', mid, 2.6); shakeAt(mid, .5, 60); });
   const TR = trainOf(), g = TR.g.parent && TR.busy > T ? TR.g.clone() : TR.g;
   TR.busy = T + sp.delay + run;
-  renderer.localClippingEnabled = true;
   TR.planes[0].setFromNormalAndCoplanarPoint(f, v3(A.x, 0, A.z).addScaledVector(f, .05));
   TR.planes[1].setFromNormalAndCoplanarPoint(f.clone().negate(), v3(B.x, 0, B.z).addScaledVector(f, -.05));
   g.rotation.y = Math.atan2(f.x, f.z);
@@ -15900,7 +15941,9 @@ KIND.frenzyclaws = (c, o, dir) => {
 const RUN_N = 8;
 function runFrames() {
   if (runFrames.L) return runFrames.L;
+  FUR.light = true;
   const w = makeWolf({ spirit: true }), L = [];
+  FUR.light = false;
   for (let f = 0; f < RUN_N; f++) {
     w.ph = f / RUN_N * 6.2832;
     w.mouth = .35;
@@ -15921,7 +15964,7 @@ function runFrames() {
   w.dispose();
   return runFrames.L = L;
 }
-const ghostFur = () => lkMat('wlfG', () => new THREE.MeshStandardMaterial({ color: '#a9c8f2', emissive: '#4f86d6', emissiveIntensity: .8, vertexColors: true, roughness: .8, side: THREE.DoubleSide, transparent: true, opacity: .84 }));
+const ghostFur = () => lkMat('wlfG', () => new THREE.MeshStandardMaterial({ color: '#a9c8f2', emissive: '#4f86d6', emissiveIntensity: .8, vertexColors: true, roughness: .8, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, opacity: .84 }));
 const ghostLit = () => lkMat('wlfL', () => gm('#ffe9b0', 5));
 // one running ghost. run(phase) turns its legs
 function ghostWolf(k = 1) {
@@ -16013,13 +16056,25 @@ KIND.letitout = c => {
   if (c.own) giveHeal(e, e, 15);
 };
 
+// the two other bodies of a Werewolf. They take a while to build, so it is done before the fight: see warmUp in 95_main.js
+function growBeast(e) { const m = e.model; m.beast = makeBeast(m.kit.staff % COATS.length, TEAMS[e.team].col, SKIN.c1.c[m.kit.c1]); m.beast.root.visible = false; m.root.add(m.beast.root); return m.beast.root; }
+function growGiant(e) { const m = e.model; m.giant = makeWolf({ coat: m.kit.staff % COATS.length, team: TEAMS[e.team].col }); m.giant.root.visible = false; m.root.add(m.giant.root); return m.giant.root; }
+function readyBeasts() {
+  for (const e of ents.values()) {
+    if (e.school !== 'wolf' || !e.model || !e.model.kit) continue;
+    if (!e.model.beast) { prime(growBeast(e)); return true; }
+    if (!e.model.giant) { prime(growGiant(e)); return true; }
+  }
+  if (!runFrames.L && [...ents.values()].some(e => e.school === 'wolf')) { runFrames(); return true; }
+  return false;
+}
 // which body to show: 0 the wizard, 1 the beast, 2 the giant
 function stepWolfForm(e, dt) {
   const m = e.model, A = m.A, form = moonstruck(e) ? 2 : beastly(e) ? 1 : 0, v = e.vel, flat = Math.hypot(v.x, v.z);
   // full rage does not ask
   if (e.local && !form && rageOf(e) >= 100 && MS.ph === 'fight' && !has(e, 'stun') && !has(e, 'freeze') && !has(e, 'float') && !e.beastWait) { delete e.st.rage; castAt(e, SPELLS.beastout, 1, v3(Math.sin(e.yaw), 0, Math.cos(e.yaw)), e.pos.clone()); }
-  if (form === 1 && !m.beast) { m.beast = makeBeast(m.kit.staff % COATS.length, TEAMS[e.team].col, SKIN.c1.c[m.kit.c1]); m.root.add(m.beast.root); }
-  if (form === 2 && !m.giant) { m.giant = makeWolf({ coat: m.kit.staff % COATS.length, team: TEAMS[e.team].col }); m.root.add(m.giant.root); }
+  if (form === 1 && !m.beast) growBeast(e);
+  if (form === 2 && !m.giant) growGiant(e);
   if (m.beast) m.beast.root.visible = form === 1;
   if (m.giant) m.giant.root.visible = form === 2;
   if ((m.formNow || 0) !== form) {
@@ -16175,7 +16230,8 @@ function stepMoon(dt) {
   const up = MOON.u > T && screenNow === 'play' || MOON.show > T ? 1 : 0;
   MOON.k = damp(MOON.k, up, up ? 1.7 : 2.6, dt);
   if (MOON.k < .004) { MOON.k = 0; if (MOON.o && MOON.o.visible) { MOON.o.visible = MOON.o.userData.night.visible = false; moonlight(0); } return; }
-  if (!MOON.o) { MOON.o = makeMoon(); scene.add(MOON.o, MOON.o.userData.night); }
+  if (!MOON.o) MOON.o = makeMoon();
+  if (MOON.o.parent !== scene) scene.add(MOON.o, MOON.o.userData.night);
   const o = MOON.o, k = MOON.k, R = 300, e = easeOut(k);
   o.visible = o.userData.night.visible = true;
   o.userData.night.material.uniforms.a.value = Math.min(1, k * 1.2);
@@ -17160,6 +17216,7 @@ function slotMachine() {
     add(new RoundedBoxGeometry(6.4, .9, 1.2, 3, .2), gold, 0, -3.05, 1); add(new RoundedBoxGeometry(5.8, .5, 1.3, 2, .1), dark, 0, -3.0, 1.05);
     // and the lever
     const lev = new THREE.Group(); lev.position.set(5.75, -.6, 0); g.add(lev); add(new THREE.CylinderGeometry(.75, .75, .7, 28).rotateZ(1.5708), gold, 0, 0, 0, lev); add(new THREE.CylinderGeometry(.17, .2, 4.2, 16), gold, .25, 2.1, 0, lev); add(new THREE.SphereGeometry(.62, 26, 18), ball, .25, 4.4, 0, lev);
+    bake(g);
     g.traverse(o => { o.frustumCulled = false; });
     return { g, drums, lev, lit, sign };
   });
@@ -17167,6 +17224,7 @@ function slotMachine() {
 // turning a drum so that picture i is in the window
 const reelAt = i => -((i + .5) / NSYM) * 6.2832;
 KIND.jackpot = (c, o, dir, t, R) => {
+  if (DRY.on) { addLive(slotMachine().g.clone(), 1); return; }
   const { sp, e } = c, same = R() < .2, a = Math.floor(R() * NSYM), got = [a, same ? a : Math.floor(R() * NSYM), same ? a : Math.floor(R() * NSYM)], stop = [1.5, 2.2, 3.1], end = 5.2, all = got[0] === got[1] && got[1] === got[2], dur = sp.dur * (1 + .1 * (c.rk - 1));
   sfx('lever', null, 1.1);
   after(.45, () => { sfx('reel', null, 1); });
@@ -17174,7 +17232,6 @@ KIND.jackpot = (c, o, dir, t, R) => {
   after(2.2, () => { sfx('reel', null, 1, 1.1); });
   if (e !== me) ui.banner('Jackpot', e.name + ' has pulled the lever', 1.6);
   const M = slotMachine(), g = M.g;
-  if (DRY.on) { addLive(g, 1); return; }
   // it hangs in front of whoever is looking, so nobody misses it. Under a roof it comes closer, and smaller to match
   const f = camDirV(v3()).setY(0).normalize(), at = v3(camera.position.x + f.x * 58, camera.position.y + 26, camera.position.z + f.z * 58), k0 = Math.max(.12, ray(camera.position, at, .5) * .92), S = 2.75 * k0;
   at.lerpVectors(camera.position, at, k0);
@@ -18385,7 +18442,7 @@ FISSURE_FX.angler = (q, g, k) => {
   const n = k % 2 ? 2 : 1;
   for (let i = 0; i < n; i++) {
     const o = new THREE.Mesh(piranhaGeo(), fishMat('pir', { sway: .35, beat: 26 })), a = rnd(6.283), v = rnd(1, 2.4), h = rnd(5.4, 8), x = q.x + rnd(-1, 1), z = q.z + rnd(-1, 1), D = h * 2 / 15, s = rnd(1.05, 1.5);
-    o.castShadow = true;
+    o.castShadow = i === 0;   // half of them are enough for the shadows of a shoal
     o.scale.setScalar(s);
     addLive(o, D, u => { const t = u * D; o.position.set(x + Math.cos(a) * v * t, g - .3 + h * t - 7.5 * t * t, z + Math.sin(a) * v * t); o.lookAt(_a.set(o.position.x + Math.cos(a) * v, o.position.y + h - 15 * t, o.position.z + Math.sin(a) * v)); }, () => splashUp(v3(x + Math.cos(a) * v * D, g + .1, z + Math.sin(a) * v * D), .4, 3));
   }
@@ -21308,15 +21365,15 @@ function prime(o, done) {
 let peekRT = null;
 function peek(o) {
   if (!peekRT) peekRT = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });
-  const hidden = [], was = [], home = o.parent, sh = renderer.shadowMap, auto = sh.autoUpdate, due = sh.needsUpdate, old = renderer.getRenderTarget();
+  const hidden = [], was = [], home = o.parent, sh = renderer.shadowMap, auto = sh.autoUpdate, old = renderer.getRenderTarget();
   if (home !== scene) scene.add(o);
   for (const q of scene.children) if (q !== o && !q.isLight && q.visible) { hidden.push(q); q.visible = false; }
   o.traverse(q => { was.push([q, q.visible, q.frustumCulled]); q.visible = true; q.frustumCulled = false; });
-  sh.autoUpdate = false; sh.needsUpdate = false;
+  sh.autoUpdate = false; sh.needsUpdate = true;   // shadows have code of their own, so it throws one as well. The real shadows are drawn again straight after
   renderer.setRenderTarget(peekRT);
   try { renderer.render(scene, camera); } catch (x) { console.warn('peek', x); }
   renderer.setRenderTarget(old);
-  sh.autoUpdate = auto; sh.needsUpdate = due;
+  sh.autoUpdate = auto; sh.needsUpdate = true;
   for (const [q, v, f] of was) { q.visible = v; q.frustumCulled = f; }
   for (const q of hidden) q.visible = true;
   if (home !== scene) { scene.remove(o); if (home) home.add(o); }
@@ -21333,7 +21390,8 @@ function peekNext(now) {
 }
 // During the match intro, every spell the players' classes could cast is set up once, out of sight, and taken away again.
 // Building a new effect for the graphics card can take a tenth of a second; better there than in the middle of a duel
-const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese', 'slit', 'manydoors', 'swallow', 'wrongtrain', 'nowhere', 'stroke', 'canvas', 'touchup', 'masterpiece', 'bigdice', 'pickup52', 'roulette', 'cardhouse', 'royalflush', ...FIGHTER_KINDS, 'greatblade', 'spears', 'paperwall', 'paperdragon', 'cranestorm', 'crabpot', 'netfence', 'leviathan', 'deeplure']);
+const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese', 'slit', 'manydoors', 'swallow', 'wrongtrain', 'nowhere', 'stroke', 'canvas', 'touchup', 'masterpiece', 'bigdice', 'pickup52', 'roulette', 'cardhouse', 'royalflush', ...FIGHTER_KINDS, 'greatblade', 'spears', 'paperwall', 'paperdragon', 'cranestorm', 'crabpot', 'netfence', 'leviathan', 'deeplure', 'jackpot', 'moonshot']);
+const rehearsable = q => !REHEARSED.has(q) && (REHEARSE.has(SPELLS[q].kind) || !!flavour(CAST_FX, SPELLS[q]));   // a spell with a flourish of its own shows at least that
 // All of the getting-ready happens behind the lobby and shop menus, a little at a time, so that neither the intro nor the fight ever waits for it.
 // Whatever is left when a match starts in a hurry is finished off at the very start of the countdown
 function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
@@ -21348,7 +21406,7 @@ function warmUp() {
   do {
     if (peekNext(late && phLeft < 3)) continue;
     if (UNSEEN.length > 5) break;   // let the driver catch up
-    if (!(readyWizards() || readyLines() || (lobby && readyStage()) || readyWorkshop() || readyModels() || rehearse())) break;
+    if (!(readyWizards() || readyLines() || (lobby && readyStage()) || readyWorkshop() || readyModels() || readyBeasts() || rehearse())) break;
   } while (performance.now() - t0 < room);
 }
 // what a spell only shows later on: the ground bursting open, the blast at the end
@@ -21358,10 +21416,37 @@ function afterShow(sp, p, t) {
   if (sp.kind === 'burst' && BURST_OUT[sp.el]) BURST_OUT[sp.el](c, t, sp.r, mid);
   fxImpact(sp.el, mid, 1, true);
 }
+// what every class has in common: the ring at the end of the staff, arcs, sound rings, thread, words and the mark under a summons
+function sharedShow(o, dir, box) {
+  runeMap();
+  castCircle(o, dir, '#ffffff', 1, .2);
+  sweep(o, dir, 1, 0, 1, .2, '#ffffff');
+  rayMesh(o, o.clone().addScaledVector(dir, 3), .05, 'holy', .2);
+  lightning(o, o.clone().addScaledVector(dir, 3), '#ffffff', .1, .2);
+  soundRing(o, dir, 1, '#ffffff', .2);
+  haWord({ pos: o }, 'HA!', '#ffffff', '#000000');
+  box.add(new THREE.Mesh(ribbonGeo(4), threadMat('#ffffff')));
+  const foot = { model: { root: new THREE.Group() }, team: 0, r: .5 };
+  footMark(foot);
+  box.add(foot.model.root);
+}
+// what a class only shows after its spell has landed, so a rehearsal would miss it
+const SHOW = {
+  rift: () => [new THREE.Mesh(tearGeo(), tearMat(0, false)), Object.assign(new THREE.InstancedMesh(G.rock[1], lkMat('rfBit', () => new THREE.MeshStandardMaterial({ color: '#5a5470', roughness: .8 })), 1), { castShadow: false })],
+  paper: () => [new THREE.InstancedMesh(scrapGeo(), paperMat('cream'), 1)],
+  paint: () => [new THREE.Mesh(pudGeo(), pudMat('red', 3))],
+  angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true })],
+  wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
+};
 function rehearse() {
-  if (!me) return false; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind))); if (!id) return false; REHEARSED.add(id);
-  const sp = SPELLS[id], p = me.pos.clone(), o = v3(p.x, p.y + 1.4, p.z), t = v3(p.x, p.y, p.z - 5), dir = v3(0, 0, -1), e = { id: -1, team: me.team, school: sp.el, pos: p, vel: v3(), yaw: Math.PI, pitch: 0, hp: 100, maxHp: 100, st: {}, cd: {}, buf: [], g: true, dead: false, bot: true, local: false, build: { own: {}, pas: {}, slots: {} }, model: { root: { visible: false }, A: {}, tip: q => q.copy(o), cast() { }, hit() { } } }, lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields, CHARGES], was = lists.map(l => l.length), ns = shots.length, fx = Object.assign({}, FX), box = new THREE.Group();
-  DRY.on = true; try { KIND[sp.kind]({ e, sp, rk: 1, pw: 1, own: false }, o, dir, t, seeded(1)); afterShow(sp, p, t); } catch (x) { console.warn('rehearsal', id, x); }
+  if (!me) return false; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => rehearsable(q) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(rehearsable)); if (!id) return false; REHEARSED.add(id);
+  const sp = SPELLS[id], p = me.pos.clone(), o = v3(p.x, p.y + 1.4, p.z), t = v3(p.x, p.y, p.z - 5), dir = v3(0, 0, -1), e = { id: -1, team: me.team, school: sp.el, pos: p, vel: v3(), yaw: Math.PI, pitch: 0, hp: 100, maxHp: 100, st: {}, cd: {}, buf: [], g: true, dead: false, bot: true, local: false, build: { own: {}, pas: {}, slots: {} }, model: { root: Object.assign(new THREE.Group(), { visible: false }), staff: new THREE.Group(), A: {}, tip: q => q.copy(o), cast() { }, hit() { } } }, lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields, CHARGES], was = lists.map(l => l.length), ns = shots.length, fx = Object.assign({}, FX), box = new THREE.Group();
+  const c = { e, sp, rk: 1, pw: 1, own: false }, fl = flavour(CAST_FX, sp);
+  DRY.on = true;
+  if (fl) try { fl(c, o.clone(), dir.clone(), t.clone()); } catch (x) { console.warn('rehearsal', id, x); }
+  if (REHEARSE.has(sp.kind)) try { KIND[sp.kind](c, o, dir, t, seeded(1)); afterShow(sp, p, t); } catch (x) { console.warn('rehearsal', id, x); }
+  if (!REHEARSED.has('shared')) { REHEARSED.add('shared'); try { sharedShow(o, dir, box); } catch (x) { console.warn('rehearsal', x); } }
+  if (SHOW[sp.el] && !REHEARSED.has('show ' + sp.el)) { REHEARSED.add('show ' + sp.el); for (const q of SHOW[sp.el]()) box.add(q); }
   for (const L of live.slice(was[1])) box.add(L.o); for (const s of shots.slice(ns)) { box.add(s.m); if (s.tr) box.add(s.tr.o); } prime(box, () => box.traverse(m => { if (m.geometry && m.geometry.own) m.geometry.dispose(); if (m.material && m.material.own) m.material.dispose(); }));
   renderer.initTexture(decalTex(sp.el));
   lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;

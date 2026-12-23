@@ -282,6 +282,8 @@ function sharedShow(o, dir, box) {
 const SHOW = {
   rift: () => [new THREE.Mesh(tearGeo(), tearMat(0, false)), Object.assign(new THREE.InstancedMesh(G.rock[1], lkMat('rfBit', () => new THREE.MeshStandardMaterial({ color: '#5a5470', roughness: .8 })), 1), { castShadow: false })],
   paper: () => [new THREE.InstancedMesh(scrapGeo(), paperMat('cream'), 1)],
+  paint: () => [new THREE.Mesh(pudGeo(), pudMat('red', 3))],
+  angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true })],
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
 };
 function rehearse() {
