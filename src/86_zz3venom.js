@@ -25,7 +25,7 @@ IMPACT.venom = (p, s) => {
 };
 DECALS.venom = (g, blot, cracks, R) => { blot('#2a3a06', 40, 70, 28); g.fillStyle = '#b4f000'; for (let i = 0; i < 26; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * 88, q = 2 + R() * 11; g.globalAlpha = .5 + R() * .5; g.beginPath(); g.ellipse(Math.cos(a) * d, Math.sin(a) * d, q, q * .8, R() * 3, 0, 7); g.fill(); } g.globalAlpha = 1; };
 SPRAY.venom = (tip, q, s) => { P(tip.x + rnd(-.05, .05), tip.y + rnd(-.05, .05), tip.z, q.x * s, q.y * s, q.z * s, rnd(.32, .48), rnd(.1, .18), .1, 14, Math.random() < .7 ? EL.venom.l : [.5, .75, .05], .9, { add: .35, hdr: 1.400, grav: 5, str: .04 }); if (Math.random() < .4) P(tip.x, tip.y, tip.z, q.x * s * .8, q.y * s * .8, q.z * s * .8, .6, .2, 1.100, 2, FOG, .35, { add: .2, drag: 1 }); };
-const fogPuff = (x, y, z, k = 1) => { P(x, y + rnd(.1, 1.500), z, rnd(-.4, .4), rnd(.1, .5), rnd(-.4, .4), rnd(1.200, 2.200), .8 * k, 2 * k, 2, Math.random() < .72 ? FOG : FOG2, .34, { add: .12, fin: .3 }); if (Math.random() < .5) P(x, y + .1, z, 0, rnd(.6, 1.500), 0, .9, .06, .28, 6, EL.venom.l, .8, { hdr: 1.400 }); };
+const fogPuff = (x, y, z, k = 1, thick = .34) => { P(x, y + rnd(.1, 1.500), z, rnd(-.4, .4), rnd(.1, .5), rnd(-.4, .4), rnd(1.200, 2.200), .8 * k, 2 * k, 2, Math.random() < .72 ? FOG : FOG2, thick, { add: .12, fin: .3 }); if (Math.random() < .5) P(x, y + .1, z, 0, rnd(.6, 1.500), 0, .9, .06, .28, 6, EL.venom.l, .8, { hdr: 1.400 }); };
 ZONE_FX.venom = (x, y, z) => fogPuff(x, y, z);
 ZONE_IN.venom = (c, t, r, D) => { liquidDisc(t, r, D, '#26380a', '#c4ff1a', { bubbles: 1 }); };
 SHOT_END.toxicflask = (s, nrm) => { sfx('shatter', s.p, .9, 1.4); if (s.c.sp.pool) leaveBehind(s.c, s.p.clone().addScaledVector(nrm || _n.set(0, 1, 0), .3)); burst(s.p, 14, { spd: [2, 7], life: [.4, .8], s0: .09, s1: .04, tile: 5, c: [.9, .85, 1], hdr: 1.200, add: .3, grav: 13, spin: 9 }); };
@@ -236,6 +236,11 @@ ZONE_IN.toxicflood = (c, t, r, D) => {
   shakeAt(t, .9, 60);
   for (let i = 0; i < 5; i++) { const a = i * 1.257, p = v3(t.x + Math.cos(a) * r * .6, t.y, t.z + Math.sin(a) * r * .6); after(.7 + i * .9, () => { fxImpact('venom', v3(p.x, groundY(p.x, p.z, p.y) + .4, p.z), 2.4, false); sfx('venom_i', p, 1.1, .7); burst(p, 34, { spd: [1, 4], up: 11, life: [.7, 1.300], s0: .24, s1: .06, tile: 14, c: EL.venom.l, c2: [.6, .2, .8], hdr: 1.300, add: .35, grav: 16 }); }); }
 };
-ZONE_FX.toxicflood = (x, y, z) => fogPuff(x, y, z, 1.5);
+// the area is so big that a puff for every spark would lie dozens deep on the screen, where nobody can see more than the front few.
+// So there are fewer of them, and each is thicker
+ZONE_FX.toxicflood = (x, y, z) => {
+  if (Math.random() < .3) fogPuff(x, y, z, 1.5, .9);
+  else if (Math.random() < .4) P(x, y + .1, z, 0, rnd(.6, 1.5), 0, .9, .06, .28, 6, EL.venom.l, .8, { hdr: 1.4 });
+};
 
 RINGS.venom = { flow: [.07, '#5a8a00', '#d8ff6a', .05, 1], look: 'flask', n: 5, s: .62 };
