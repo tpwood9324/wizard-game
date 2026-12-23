@@ -36,7 +36,7 @@ const SCHOOLS = {
   blade: { name: 'Spellblade', blurb: 'A sword in a room full of staffs. Cuts up close, throws slashes at range, parries spells back at whoever cast them, and holds three dashes instead of one. Tougher and faster than the rest.', start: ['bladecombo', 'moonslash', 'parry'], hp: 15, spd: 1.06, dashes: 3 },
   time: { name: 'Chronomancer', blurb: 'Stops spells in mid-air, steps back three seconds when it goes wrong, and calls a second self to fight alongside.', start: ['secondhand', 'hourglass', 'frozenhour'] },
   craft: { name: 'Artificer', blurb: 'Holds ground with turrets that only shoot inside their ring, so where you put them is everything. Traps, a grapple, and a war rig to climb into.', start: ['rivetgun', 'turret', 'barricade'] },
-  blood: { name: 'Bloodmage', blurb: 'Uses no mana. Every spell costs health, most of them take it back from whoever they hit, and all of them hit harder the closer you are to death.', start: ['bloodwisps', 'bloodboil', 'bloodward'], hp: 20, blood: .3 },
+  blood: { name: 'Bloodmage', blurb: 'Every spell costs health, most of them take it back from whoever they hit, and all of them hit harder the closer you are to death.', start: ['bloodwisps', 'bloodboil', 'bloodward'], hp: 20, blood: .3 },
   tickle: { name: 'Tickler', blurb: 'Two big magic hands that swat, grab and tickle. Anyone laughing jiggles on the spot and cannot walk, jump or dash. Fights up close, so it is tougher and quicker than most.', start: ['swat', 'tickleattack', 'grab'], hp: 25, spd: 1.08 }
 };
 
@@ -131,11 +131,12 @@ const PASSIVES = {
   vit: { name: 'Vitality', d: '+20 maximum health', price: 250, max: 4, ic: 'heart' },
   pow: { name: 'Spellpower', d: '+7% damage and healing', price: 300, max: 4, ic: 'star' },
   swi: { name: 'Swiftness', d: '+6% movement speed', price: 200, max: 3, ic: 'boot' },
-  cla: { name: 'Clarity', d: '+20% mana regeneration', price: 200, max: 3, ic: 'drop' },
+  cla: { name: 'Clarity', d: 'Spells cost 12% less health', price: 200, max: 3, ic: 'drop', only: 'blood' },
   cdr: { name: 'Quick Casting', d: 'Spells recharge and ultimates charge 7% faster', price: 300, max: 3, ic: 'clock' },
   vam: { name: 'Siphon', d: 'Heal for 6% of damage dealt', price: 300, max: 3, ic: 'fang' },
   eye: { name: 'Clear Sight', d: 'Blindness wears off 25% sooner', price: 200, max: 3, ic: 'eye' }
 };
+const passivesFor = school => Object.keys(PASSIVES).filter(id => !PASSIVES[id].only || PASSIVES[id].only === school);
 const DODGE_CD = 1.5;   // seconds between dashes
 const RANK_PRICE = [0, 250, 450];
 // six slots, and any spell can go in any of them. home: the kind a new spell tries first, before any other empty slot

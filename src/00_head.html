@@ -184,7 +184,6 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .vb i,.vb u{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:0 50%}
 .vb u{background:#fff;opacity:.75;transition:transform .5s .15s}
 #hpb i{background:linear-gradient(#ff7a62,#d43a35)}#hpb em{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.75) 0 6px,rgba(190,235,255,.55) 6px 12px);transform-origin:0 50%;transform:scaleX(0)}
-#mpb{height:11px}#mpb i{background:linear-gradient(#7fd8e8,#2f93b8)}
 #hpn{font-weight:800;font-size:30px;line-height:1;text-shadow:0 2px 6px rgba(20,5,10,.8)}
 #hpn small{font-size:16px;color:var(--dim)}
 #sts{display:flex;gap:5px;min-height:24px;flex-wrap:wrap;margin-bottom:4px}
@@ -269,7 +268,7 @@ select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-s
 .tb{position:absolute;border-radius:50%;overflow:hidden;border:2px solid rgba(247,234,214,.45);background:rgba(35,16,22,.55);display:grid;place-items:center;font-weight:800;font-size:15px;pointer-events:auto}
 body.touch #bar2{display:none}
 body.touch #vit{bottom:auto;top:calc(64px + var(--sat));width:min(210px,40vw)}
-body.touch #hpn{font-size:22px}body.touch .vb{height:14px}body.touch #mpb{height:8px}
+body.touch #hpn{font-size:22px}body.touch .vb{height:14px}
 body.touch #prompt{bottom:auto;top:60%}
 #hzw{position:absolute;left:50%;top:64%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;padding:7px 15px 7px 10px;border-radius:10px;background:rgba(34,8,10,.9);border:2px solid #ffc21a;font-size:18px;white-space:nowrap;pointer-events:none}#hzw.hide{display:none}#hzw svg{width:24px;height:24px;flex:none}#hzw b{color:#ffd76a}#hzw.hit{border-color:#ff5a50;background:rgba(74,10,14,.94)}
 @media(max-width:700px),(max-height:480px){#hzw{top:52%;font-size:15px;padding:5px 11px 5px 8px}}
@@ -337,7 +336,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <svg id="mark" viewBox="-28 -28 56 56" aria-hidden="true" fill="none" stroke-linecap="round"><g><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="#1a060c" stroke-opacity=".8" stroke-width="6.5"/><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="currentColor" stroke-width="3.4"/></g></svg><svg id="cross" viewBox="-17 -17 34 34" aria-hidden="true"></svg>
   <div id="top"><div class="t s"><span id="pA">0</span><small id="wA"></small></div><div class="m"><span id="clk">0:00</span><small id="rnd"></small></div><div class="t u"><span id="pB">0</span><small id="wB"></small></div></div>
   <div id="feed"></div>
-  <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div><div class="vb" id="mpb"><i></i></div></div>
+  <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
   <div id="bar2"></div><div id="prompt"></div><div id="hzw" class="hide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 23 21.5H1Z" fill="#ffc21a"/><path d="M12 9v6M12 17.4v1.6" stroke="#1a060c" stroke-width="2.4"/></svg><b id="hzA"></b><span id="hzB"></span></div>
   <div id="dcard" class="hide" role="status"></div>
   <div id="flagEdge"></div><div id="flagMe" class="hide" role="status"><span id="flagIc"></span><div><b>You have the flag</b><small id="flagTx"></small></div></div>
