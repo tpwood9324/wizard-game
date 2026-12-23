@@ -273,6 +273,7 @@ function sharedShow(o, dir, box) {
   lightning(o, o.clone().addScaledVector(dir, 3), '#ffffff', .1, .2);
   soundRing(o, dir, 1, '#ffffff', .2);
   haWord({ pos: o }, 'HA!', '#ffffff', '#000000');
+  guardRing(o, 1, '#ffffff', .2);
   box.add(new THREE.Mesh(ribbonGeo(4), threadMat('#ffffff')));
   const foot = { model: { root: new THREE.Group() }, team: 0, r: .5 };
   footMark(foot);

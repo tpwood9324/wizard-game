@@ -504,6 +504,9 @@ function makeShade(col) {
   // strips of itself that trail behind
   const tails = Array.from({ length: 5 }, (_, i) => { const t = joint(body, (i - 2) * .17, 1.3 - Math.abs(i - 2) * .16, -.36); part(curveTube([[0, 0, 0], [(i - 2) * .05, -.35, -.22], [(i - 2) * .12, -.72, -.36], [(i - 2) * .2, -1.05, -.72]], .085, .006, 20, 5).scale(1, 1, 1), robe, t); return t; });
   bake(root);
+  // four of these come at once. The robe and arms cast the shadow; embers and trailing strips would add a draw each and nobody would see it
+  root.traverse(o => { if (o.isMesh && (o.material === ember || tails.includes(o.parent))) o.castShadow = false; });
+  trimShadows(root);
   const pool = new THREE.Mesh(G.plane, shadePool());
   pool.position.y = .09;
   pool.renderOrder = 9;

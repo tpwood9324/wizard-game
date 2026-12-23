@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-vBTAK+m+hgPuqRwNFSt7kVUlwotLrqjYCxGqgQqIBqE=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-Tyk0vswk7WsIWMwHKRrnc2214fZVAy056Wfedw+kzlM=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -13630,6 +13630,9 @@ function makeShade(col) {
   // strips of itself that trail behind
   const tails = Array.from({ length: 5 }, (_, i) => { const t = joint(body, (i - 2) * .17, 1.3 - Math.abs(i - 2) * .16, -.36); part(curveTube([[0, 0, 0], [(i - 2) * .05, -.35, -.22], [(i - 2) * .12, -.72, -.36], [(i - 2) * .2, -1.05, -.72]], .085, .006, 20, 5).scale(1, 1, 1), robe, t); return t; });
   bake(root);
+  // four of these come at once. The robe and arms cast the shadow; embers and trailing strips would add a draw each and nobody would see it
+  root.traverse(o => { if (o.isMesh && (o.material === ember || tails.includes(o.parent))) o.castShadow = false; });
+  trimShadows(root);
   const pool = new THREE.Mesh(G.plane, shadePool());
   pool.position.y = .09;
   pool.renderOrder = 9;
@@ -21430,6 +21433,7 @@ function sharedShow(o, dir, box) {
   lightning(o, o.clone().addScaledVector(dir, 3), '#ffffff', .1, .2);
   soundRing(o, dir, 1, '#ffffff', .2);
   haWord({ pos: o }, 'HA!', '#ffffff', '#000000');
+  guardRing(o, 1, '#ffffff', .2);
   box.add(new THREE.Mesh(ribbonGeo(4), threadMat('#ffffff')));
   const foot = { model: { root: new THREE.Group() }, team: 0, r: .5 };
   footMark(foot);
