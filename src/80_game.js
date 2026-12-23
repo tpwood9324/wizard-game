@@ -569,6 +569,7 @@ const EACH_FRAME = [], ON_CLEAR = [], SHOT_STEP = {};
 // how the arena itself behaves at the moment. The Cardsharp's machine changes it
 const FEEL = { grav: 1, grip: 1, speed: 1, hands: 1 };
 function clearField() { MOON.u = 0; for (const f of ON_CLEAR) f(); for (const m of [...minions.values()]) { dropModel(m); minions.delete(m.id); } zones.length = 0; domes.length = 0; guards.length = 0; curtains.length = 0; W.temp.length = 0; W.holes = W.holes.filter(h => h.u > 1e8); W.bores = []; CHARGES.length = 0; W.cor.length = 0; fields.length = 0; echoes.clear(); clearModes(); FX.darkU = 0; FX.lens = null; for (const s of shots.splice(0)) { scene.remove(s.m); s.tr && s.tr.end(); } for (const L of live) L.dead = true; }
+const REGEN = { wait: 3, rate: 5 };   // seconds without damage, then health per second (the host runs this, and sends health to everyone)
 function hostTick(dt) {
   phLeft -= dt; hostPeers(); if (H.stats && T > (H.statT || 0)) { H.stats = 0; H.statT = T + 1; pushRoster(); } const E = [...ents.values()];
   if (MS.ph === 'shop') { const mine = row(me ? me.id : -1); if (mine && !!mine[12] !== readyFlag) { mine[12] = readyFlag ? 1 : 0; pushRoster(); } if (!H.botShop) { H.botShop = 1; for (const e of E) if (e.bot) botShop(e); } const hu = E.filter(e => !e.bot); if (phLeft > 2 && hu.every(e => e === me ? readyFlag : e.ready)) phLeft = 1.2; if (phLeft <= 0) { H.botShop = 0; MS.rd++; MS.pool = [MS.cfg.pool, MS.cfg.pool]; MS.sc = zeros(); MS.ot = 0; setPhase('count', MS.rd === 1 ? INTRO.len + INTRO.tail : INTRO.tail); H.packT = W.packs.map(() => 0); W.packs.forEach((p, i) => { p.up = p.k !== 'surge'; H.packT[i] = p.up ? 0 : T + 20; p.ready = H.packT[i]; }); for (const e of E) spawnEnt(e, true); } }
@@ -576,6 +577,7 @@ function hostTick(dt) {
   else if (MS.ph === 'fight') {
     for (const e of E) { if (e.dead) { if (e.respawn && T > e.respawn) spawnEnt(e); continue; }
       if (!(e.hp > 0)) { killEnt(e, e.lastHit); continue; }   // nobody walks around on 0 health, whatever interrupted the blow that did it
+      if (e.hp > 0 && e.hp < e.maxHp && T - (e.hurtT ?? -9) > REGEN.wait) e.hp = Math.min(e.maxHp, e.hp + REGEN.rate * dt);
       if (e.pos.y < -13) killEnt(e, fellTo(e)); if (e.shieldU > T && e.shieldSp && e.shieldSp.regen) { e.rg = (e.rg || 0) + dt; if (e.rg > .5) { e.rg = 0; EV.hl([e.id, e.id, e.shieldSp.regen * .5 * (e.shieldPw || 1)]); } } }
     hazardTick(E); timeDebts(); newTicks(); for (const u of [...allUnits()]) for (const n of ['burn', 'poison', 'bleed']) { const s = u.st[n]; if (s && s.u > T && alive(u) && T > s.tk) { s.tk = T + .5; const sp = SPELLS[SPELL_IDS[s.si]]; EV.hit([s.by, u.id, s.si, s.v * .5, 0, 0, 0, 0, 0, 0, 0, 1]); } }
     W.packs.forEach((p, i) => { if (!p.up) { if (H.packT[i] && T > H.packT[i]) { H.packT[i] = 0; bcast('pu', [i]); } return; } for (const e of E) if (!e.dead && (p.k === 'surge' || e.hp < e.maxHp - 1) && Math.hypot(e.pos.x - p.p.x, e.pos.z - p.p.z) < 1.35 && Math.abs(e.pos.y - p.p.y) < 1.8) { H.packT[i] = T + PACK_CD[p.k]; bcast('pk', [i, e.id]); if (p.k === 'surge') e.st.surge = { u: T + 12, v: 1 }; else EV.hl([e.id, e.id, 60, 1]); break; } });

@@ -8,8 +8,8 @@ LOOK.blob = () => { const o = new THREE.Mesh(G.sphL, bloodM()), h = new THREE.Me
 // what a spell costs a Bloodmage, in health. This is the only thing a spell's `mana` number is still used for
 const bloodCost = (e, sp) => has(e, 'frenzy') || !sp.mana ? 0 : Math.max(1, Math.round(sp.mana * SCHOOLS.blood.blood * (1 - .12 * (e.build.pas.cla || 0))));
 const bloodPower = e => SCHOOLS[e.school].blood ? (1 + .3 * (1 - clamp(e.hp / e.maxHp, 0, 1))) * (has(e, 'frenzy') ? 1.2 : 1) : 1;
-function payBlood(e, n) { if (!(n > 0)) return; e.hp = Math.max(1, e.hp - n); if (!isHost()) netEmit('pay', [e.id, n]); if (e.model) for (let i = 0; i < Math.min(8, 2 + n / 2); i++) P(e.pos.x + rnd(-.3, .3), e.pos.y + rnd(.8, 1.500), e.pos.z + rnd(-.3, .3), rnd(-.6, .6), rnd(.5, 2), rnd(-.6, .6), .6, .07, .02, 14, EL.blood.l, 1, { add: .3, hdr: 1.500, grav: 5 }); }
-EV.pay = d => { if (!isHost()) return; const u = ents.get(d[0]); if (u && !u.dead && SCHOOLS[u.school].blood && d[1] > 0) u.hp = Math.max(1, u.hp - Math.min(40, d[1])); };
+function payBlood(e, n) { if (!(n > 0)) return; e.hp = Math.max(1, e.hp - n); e.hurtT = T; if (!isHost()) netEmit('pay', [e.id, n]); if (e.model) for (let i = 0; i < Math.min(8, 2 + n / 2); i++) P(e.pos.x + rnd(-.3, .3), e.pos.y + rnd(.8, 1.500), e.pos.z + rnd(-.3, .3), rnd(-.6, .6), rnd(.5, 2), rnd(-.6, .6), .6, .07, .02, 14, EL.blood.l, 1, { add: .3, hdr: 1.500, grav: 5 }); }
+EV.pay = d => { if (!isHost()) return; const u = ents.get(d[0]); if (u && !u.dead && SCHOOLS[u.school].blood && d[1] > 0) { u.hp = Math.max(1, u.hp - Math.min(40, d[1])); u.hurtT = T; } };
 const rope = (a, b, w = .07, d = .35) => rayMesh(a, b, w, 'blood', d), heart = u => v3(u.pos.x, u.pos.y + chestY(u), u.pos.z);
 
 // ---- Last Drop: takes from everyone close at once
