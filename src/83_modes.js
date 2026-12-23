@@ -98,7 +98,7 @@ function stepModes(dt) {
   for (const t of tags.values()) { const q = t.g.userData.q; q.rotation.y = T * 2.400; q.position.y = 1 + Math.sin(T * 3 + t.id) * .1; t.g.visible = t.u - T > 5 || !isHost() || Math.sin(T * 14) > -.3; if (Math.random() < dt * 6) P(t.p.x + rnd(-.4, .4), t.p.y + .2, t.p.z + rnd(-.4, .4), 0, rnd(.5, 1.300), 0, 1, .07, .02, 14, colLin(TEAMS[t.team].col), 1, { hdr: 2.500 }); }
   if (me && !me.dead && me.local) for (const d of W.pads) if (me.g && Math.hypot(me.pos.x - d.p.x, me.pos.z - d.p.z) < 1.150 && Math.abs(me.pos.y - d.p.y) < .5) launch(me, d);
 }
-function launch(e, d) { e.vel.y = d.up; e.g = false; e.gT = -9; e.jumps = 0; sfx('jump', e.pos, 1.500, .7); burst(d.p, 16, { spd: [1, 3], up: 7, life: [.4, .8], s0: .5, s1: 1.200, tile: 2, c: [.95, .7, .5], a: .4, add: .2, drag: 1 }); shock(d.p, 2, EL.fire.c, .35); }
+function launch(e, d) { e.vel.y = d.up; e.g = false; e.gT = -9; e.jumps = 0; sfx('jump', e.pos, 1.500, .7); burst(d.p, 16, { spd: [1, 3], up: 7, life: [.4, .8], s0: .5, s1: 1.200, tile: 2, c: PAD_L, a: .4, add: .2, drag: 1 }); shock(d.p, 2, PAD_C, .35); }
 
 // ---- computer wizards play the objective. Returns { p, push } or null; push means keep moving instead of circling a target
 function botGoal(e, A) {

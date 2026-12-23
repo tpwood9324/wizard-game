@@ -21,7 +21,7 @@ const rotorUnder = p => { for (const o of W.rotors) { const d = Math.hypot(p.x -
 const spinPoint = (p, a, cx = 0, cz = 0) => { const c = Math.cos(a), n = Math.sin(a), x = p.x - cx, z = p.z - cz; p.x = cx + x * c + z * n; p.z = cz + z * c - x * n; };
 
 ARENAS.orrery = K => {
-  const { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror, put, boxUV } = K, M = MAPS.orrery; W.fallR = 37; W.pv = v3(0, 0, 27); W.low = -6; W.drop = 8;
+  const { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror, put, boxUV } = K, M = MAPS.orrery; W.fallR = 37; W.pv = v3(0, 1.6, 29); W.low = -6; W.drop = 8;
   // the still ground: an outer rim, and a dark bed under the rings
   const rim = new THREE.RingGeometry(23.75, 37, 120, 5).rotateX(-Math.PI / 2); boxUV(rim); put('stone', rim, 0, 0, 0); W.cols.push(Object.assign(cylCol(0, -3, 0, 37, 3, 23.75), { floor: true })); put('rock', new THREE.CylinderGeometry(37, 35, 3, 96, 1, true), 0, -1.5, 0); const bed = new THREE.RingGeometry(8, 24.2, 96, 2).rotateX(-Math.PI / 2); boxUV(bed); put('rock', bed, 0, -.95, 0);
   // the pit

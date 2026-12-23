@@ -11,7 +11,7 @@ Object.assign(MAPS, {
 
 // ---- two quays across a strait, with ferries, high gantries and a tide that swallows the lower docks
 ARENAS.tidegate = K => {
-  W.fallR = 66; W.pv = v3(0, 0, 25); W.seaY = -3.6; W.drop = 10;
+  W.fallR = 66; W.pv = v3(3, 1.6, 38); W.seaY = -3.6; W.drop = 10;
   const isle = side(K, 1); isle.isle(0, 0, 11, 14); K.cyl(0, 0, 0, 6.2, 4, 'block'); K.cyl(0, 3.7, 0, 6.4, .22, 'marble', { ghost: 1 }); K.cyl(0, 4, 0, 2.5, 5, 'marble'); K.cyl(0, 9, 0, 4.2, .4, 'marble'); K.cyl(0, 12.4, 0, 1.3, 2.2, 'glow'); K.put('metal', new THREE.ConeGeometry(2.6, 2.4, 24), 0, 15.8, 0); K.pack(0, 9.4, 0, 'surge'); for (let i = 0; i < 4; i++) K.box(Math.sin(i * 1.571 + .785) * 2, 9.4, Math.cos(i * 1.571 + .785) * 2, .3, 5.2, .3, 0, 'metal');
   spinning([['glow', new THREE.BoxGeometry(.5, .5, 5).translate(0, 0, 2.6)]], 0, 13.5, 0, g => { g.rotation.y = W.clk * .8; });
   halves(K, S => {
@@ -76,7 +76,7 @@ ARENAS.glacier = K => {
 
 // ---- a road of broken stone through the night sky, where some of the stones do not stay
 ARENAS.astral = K => {
-  const M = MAPS.astral; W.fallR = 66; W.pv = v3(-2.5, 0, 34); W.drop = 9; const plate = (S, x, z, r, y) => { S.cyl(x, y - 1.2, z, r, 1.2, 'stone', { seg: 48 }); if (!y) W.cols[W.cols.length - 1].floor = true; S.cyl(x, y - .34, z, r + .14, .2, 'glow', { ghost: 1, seg: 48 }); rootRock(K, S.m * x, y + 1.8, S.m * z, r * .96, r * 1.3); };
+  const M = MAPS.astral; W.fallR = 66; W.pv = v3(-4, 0, 34); W.drop = 9; const plate = (S, x, z, r, y) => { S.cyl(x, y - 1.2, z, r, 1.2, 'stone', { seg: 48 }); if (!y) W.cols[W.cols.length - 1].floor = true; S.cyl(x, y - .34, z, r + .14, .2, 'glow', { ghost: 1, seg: 48 }); rootRock(K, S.m * x, y + 1.8, S.m * z, r * .96, r * 1.3); };
   rotor(K, 0, 4.6, 13, .16, .8, [0, 1, 2, 3].map(i => [i * Math.PI / 2 + .4, i % 2 ? 11 : 8.4, 3.6, i % 2 ? 2.7 : 1.25, 1.1, i % 2 ? 'block' : 'marble']), Object.assign({}, M, { stone: '#8fc0e0' })); K.cyl(0, -6, 0, 3.4, 6, 'marble', { r1: 1.4 }); for (let i = 0; i < 4; i++) K.box(Math.sin(i * 1.5708) * 4, -.4, Math.cos(i * 1.5708) * 4, 2.6, .4, 2.6, i * 1.5708, 'metal'); K.pack(0, 0, 0, 'surge'); well(0, 0, 0, 11, 3.4);
   sweeper(K, 0, 0, 0, 4.8, 12.6, 2, -.55, { col: '#5af0ff' }); K.cyl(0, 8.6, 0, 6, .4, 'marble'); K.put('glow', new THREE.TorusGeometry(6.05, .12, 8, 64).rotateX(Math.PI / 2), 0, 8.8, 0); W.anim.push(['armillary', 0, 18, 0]);
   halves(K, S => {
@@ -94,15 +94,15 @@ ARENAS.astral = K => {
 
 // ---- a railway hub in the hills: two lines, two trains, and nobody slows down
 ARENAS.skyrail = K => {
-  W.fallR = 64; W.pv = v3(0, 0, 32); W.drop = 9; slab(K, 0, 0, 92, 92); underside(K, 0, 0, 90, 90, 28); K.box(0, 0, 0, 34, 1.2, 6, 0, 'marble'); for (const s of [-1, 1]) K.stairs(s * 19.1, 0, 0, -s * Math.PI / 2, 5, 3); K.cyl(0, 1.2, 0, 1.6, .4, 'metal'); K.pack(0, 1.6, 0, 'surge');
+  W.fallR = 64; W.pv = v3(.6, 0, 29.6); W.drop = 9; slab(K, 0, 0, 92, 92); underside(K, 0, 0, 90, 90, 28); K.box(0, 0, 0, 34, 1.2, 6, 0, 'marble'); for (const s of [-1, 1]) K.stairs(s * 19.1, 0, 0, -s * Math.PI / 2, 5, 3); K.cyl(0, 1.2, 0, 1.6, .4, 'metal'); K.pack(0, 1.6, 0, 'surge');
   halves(K, S => {
     // the line. A train crosses every 15 seconds, each line its own way; its roof can be ridden, if you can get there
     const z0 = 6.6, P = 15, V = 25, at = t => { const p = cycleOf(t, P, S.t * 7.5)[1]; return -96 + p * V; }, away = x => x > 96; for (const o of [-1.1, 1.1]) S.put('metal', new THREE.BoxGeometry(170, .1, .16), 0, .05, z0 + o); for (let i = -26; i <= 26; i++) S.put('plank', new THREE.BoxGeometry(.5, .06, 3.2), i * 1.75, .02, z0); for (const s of [-1, 1]) { S.box(s * 66, -.9, z0, 40, .8, 4, 0, 'plank'); for (let i = 0; i < 5; i++) S.put('plank', new THREE.BoxGeometry(.6, 26, 3.4), s * (50 + i * 8), -13.6, z0); }
     const car = (x, eng) => [['block', x, .5, 0, 8.6, 2.2, 3], ['metal', x, .3, 0, 9, .4, 3.2, 0, 1], ['metal', x, 2.7, 0, 9, .3, 3.3], ['glow', x, 1.6, 0, 7.4, .5, 3.06, 0, 1], ...(eng ? [['metal', x + 5.2, .3, 0, 1.8, 1.7, 2.6], ['glow', x + 6.14, 1, 0, .12, .5, .9, 0, 1]] : [])]; const wheels = []; for (const x of [-13.4, -9.4, -4, 0, 5.4, 9.4]) for (const s of [-1, 1]) wheels.push(['metal', new THREE.CylinderGeometry(.5, .5, .2, 16).rotateX(Math.PI / 2).translate(x, .5, s * 1.3)]);
     mover(K, [...car(-9.6), ...car(0), ...car(9.6, true)], t => { const x = at(t); return [S.m * x, away(x) ? -60 : 0, S.m * z0, S.flip]; }, wheels);
-    runner('Runaway train', t => { const x = at(t); return away(x) ? null : { x: S.m * x, y: 0, z: S.m * z0, yaw: S.flip, vx: S.m * V, vz: 0 }; }, [15.8, 1.6, 1.55], 90, new THREE.Group()); let horn = -1; const lamp = [glowMat('#ff2a1a', 0), glowMat('#ff2a1a', 0)];
+    runner('Runaway train', t => { const x = at(t); return away(x) ? null : { x: S.m * x, y: 0, z: S.m * z0, yaw: S.flip, vx: S.m * V, vz: 0 }; }, [15.8, 1.6, 1.55], 90, new THREE.Group(), null, 2.4); let horn = -1; tapeLine(-46, S.m * (z0 - 2), 46, S.m * (z0 - 2), 0); tapeLine(-46, S.m * (z0 + 2), 46, S.m * (z0 + 2), 0); const track = warnMark('#ff3a2a', 92, 3.4), lamp = [glowMat('#ff2a1a', 0), glowMat('#ff2a1a', 0)];
     for (const x of [-20, 0, 20]) { S.put('metal', new THREE.CylinderGeometry(.09, .12, 3, 8), x + 2.6, 1.5, z0 + 2.7); for (const i of [0, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.24, 14, 10), lamp[i]); o.position.set(S.m * (x + 2.6 + (i ? .35 : -.35)), 3, S.m * (z0 + 2.7)); W.root.add(o); } }
-    W.vis.push(() => { const [c, p] = cycleOf(W.clk, P, S.t * 7.5), on = p > .6 && p < 5.6; lamp.forEach((m, i) => { m.emissiveIntensity = on && Math.sin(T * 12 + i * Math.PI) > 0 ? 6 : .1; }); if (on && horn !== c) { horn = c; if (p < 1.2) sfx('horn', v3(S.m * -30, 2, S.m * z0), 2.2, .8); } });
+    W.vis.push(() => { const [c, p] = cycleOf(W.clk, P, S.t * 7.5 + 1.2), on = p < 7.5; track.set(on ? 1 : 0, 0, .02, S.m * z0); lamp.forEach((m, i) => { m.emissiveIntensity = on && Math.sin(T * 12 + i * Math.PI) > 0 ? 6 : .1; }); if (on && horn !== c) { horn = c; if (p < .8) sfx('horn', v3(S.m * -30, 2, S.m * z0), 2.2, .8); } });
     // the station: a hall, a concourse over the tracks, and a roof
     S.plat(0, 0, 18.6, 30, 4.8, 9, 'block'); S.box(0, 0, 14.2, 8, 4.4, .3, 0, 'glow', { ghost: 1 }); for (const s of [-1, 1]) { S.stairs(s * 23.4, 0, 20, -s * Math.PI / 2, 4.6, 12); S.deck(s * 11, 4.8, 7.2, 4.2, 14.4, 'plank'); S.rail(s * 13, 4.8, 9, .3, 9, 'metal'); S.rail(s * 9, 4.8, 5, .3, 7, 'metal'); for (const z of [2]) S.box(s * 11, 1.2, z, .7, 3.2, .7, 0, 'metal'); S.col(s * 13.4, 4.8, 21.6, 3.8); S.col(s * 13.4, 4.8, 15.6, 3.8); S.vent(s * 6.6, 4.8, 20.8, 17); S.low(s * 7, 14.8, 4, .8, 0, 4.8); } S.deck(0, 9.6, 17, 28, 5, 'plank'); S.low(0, 15.2, 6, .8, 0, 9.6, 'plank'); S.pack(0, 4.8, 21); S.pack(9.4, 9.6, 17); S.lift(-16.8, 16.4, .35, 9.6, 3, 3.6, 15, 3, 'metal');
     if (S.m > 0) S.deck(0, 4.8, 0, 26, 3.6, 'plank');
@@ -116,8 +116,9 @@ ARENAS.skyrail = K => {
 
 // ---- the forge that made the first arenas: hammers, belts, open lava and a crane overhead
 ARENAS.titanforge = K => {
-  W.fallR = 58; W.pv = v3(0, 0, 27); W.seaY = -18; W.drop = 9; K.box(0, -3, 0, 84, 3, 22, 0, 'stone'); W.cols[W.cols.length - 1].floor = true; underside(K, 0, 0, 82, 84, 28);
-  for (const x of [-11, 0, 11]) crusher(K, x, 0, 4.6, 4.6, 7, 6.6, x * .2 + 3); K.pack(0, 9.2, 0, 'surge'); K.box(0, 8.8, 0, 9, .4, 5, 0, 'marble');
+  W.fallR = 58; W.pv = v3(.4, 0, 26.6); W.seaY = -18; W.drop = 9; K.box(0, -3, 0, 84, 3, 22, 0, 'stone'); W.cols[W.cols.length - 1].floor = true; underside(K, 0, 0, 82, 84, 28);
+  for (const x of [-11, 0, 11]) crusher(K, x, 0, 4.6, 4.6, x ? 7 : 5.6, 6.6, x * .2 + 3, 0, !!x); for (const s of [-1, 1]) K.box(s * 2.75, 0, 0, .5, 8.8, .5, 0, 'metal');   // the middle hammer stops short of the deck above it
+  K.pack(0, 9.2, 0, 'surge'); K.box(0, 8.8, 0, 9, .4, 5, 0, 'marble');
   halves(K, S => {
     slab(K, 0, S.m * 28, 84, 28); tide(K, 'lava', { x: 0, z: S.m * 12.5, w: 84, d: 3.2, lo: -.9, hi: -.9, per: 1000, show: true, say: ' ' }); for (const x of [-40.6, 40.6]) S.box(x, -3, 12.5, 2.8, 3.02, 3.2, 0, 'stone'); for (const x of [0, 17, -17, 33, -33]) { S.box(x, -.4, 12.5, 5, .45, 3.8, 0, 'metal'); }
     // the anvil belt runs under the hammers

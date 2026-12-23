@@ -9,7 +9,7 @@ Object.assign(MAPS, {
 
 // ---- a volcano's crown: a crater that fills with lava, a mound in the middle, and a ring of stone high over both
 ARENAS.caldera = K => {
-  W.fallR = 46; W.pv = v3(0, 4, 29); W.seaY = -17; W.drop = 9; ringLand(K, 4, -3, 24, 46); K.cyl(0, -3, 0, 24.5, 3, 'rock'); W.cols[W.cols.length - 1].floor = true;
+  W.fallR = 46; W.pv = v3(.4, 4, 28.7); W.seaY = -17; W.drop = 9; ringLand(K, 4, -3, 24, 46); K.cyl(0, -3, 0, 24.5, 3, 'rock'); W.cols[W.cols.length - 1].floor = true;
   for (let i = 0; i < 10; i++) K.cyl(0, i * .4, 0, 11.3 - i * .66, .4, i % 2 ? 'stone' : 'rock', { seg: 48 }); K.cyl(0, 4, 0, 1.7, .4, 'marble'); K.pack(0, 4.4, 0, 'surge');
   ringDeck(K, 8, 12.4, 16.6); for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4; K.column(Math.sin(a) * 14.5, 0, Math.cos(a) * 14.5, 7.1, false); if (i % 2) K.box(Math.sin(a) * 13, 8, Math.cos(a) * 13, 3.4, 1.1, .5, a, 'block'); else K.box(Math.sin(a) * 16, 8, Math.cos(a) * 16, 3.4, 1.1, .5, a, 'block'); }
   for (let i = 0; i < 4; i++) { const a = (i + .5) * Math.PI / 2; K.stairs(Math.sin(a) * 17, 0, Math.cos(a) * 17, a, 4.6, 10); }
@@ -60,7 +60,7 @@ ARENAS.pyramid = K => {
   for (const b of [-1, 1]) { K.box(0, 3.6, b * 7.75, 26.3, .4, 10.5, 0, 'marble'); K.box(b * 10.25, 3.6, 0, 5.5, .4, 5, 0, 'marble'); K.box(0, 4, b * 5.5, 17, 4, 6, 0, 'block'); K.box(0, 7.7, b * 5.5, 17.3, .22, 6.3, 0, 'marble', { ghost: 1 }); K.box(b * 8, 4, 0, 1, 4, 5, 0, 'block'); } K.box(0, 3.6, 0, 7.4, .4, 5, 0, 'marble'); K.box(0, 4, 0, 7.4, 4, 5, 0, 'block');
   K.cyl(0, 8, 0, 1.6, .4, 'metal'); K.pack(0, 8.4, 0, 'surge'); for (const a of [-1, 1]) for (const b of [-1, 1]) K.column(a * 6.6, 8, b * 6.6, 3.6, false); K.box(0, 12.1, 0, 15.4, .6, 15.4, 0, 'marble'); K.put('metal', K.boxUV(new THREE.ConeGeometry(9.6, 6, 4, 1).rotateY(Math.PI / 4).toNonIndexed()), 0, 15.7, 0); W.anim.push(['armillary', 0, 25, 0]);
   for (const o of [0, Math.PI]) boulder(K, 1.65, t => { const a = o + t * .4; return { x: Math.sin(a) * 23.6, y: 0, z: Math.cos(a) * 23.6, yaw: a + Math.PI / 2, vx: Math.cos(a) * 9.4, vz: -Math.sin(a) * 9.4 }; });
-  for (const r of [21.7, 25.5]) K.put('metal', new THREE.TorusGeometry(r, .07, 5, 120).rotateX(Math.PI / 2), 0, .02, 0);
+  for (const r of [21.7, 25.5]) tapeRing(0, 0, r, 0); for (const r of [21.7, 25.5]) K.put('metal', new THREE.TorusGeometry(r, .07, 5, 120).rotateX(Math.PI / 2), 0, .02, 0);
   const obelisk = (S, x, z, h) => { S.box(x, 0, z, 2.6, .6, 2.6, 0, 'marble'); S.box(x, .6, z, 1.6, h, 1.6); S.box(x, h * .5, z, 1.66, .3, 1.66, 0, 'glow', { ghost: 1 }); S.put('metal', new THREE.ConeGeometry(1.15, 1.6, 4, 1).rotateY(Math.PI / 4), x, h + 1.4, z); };
   halves(K, S => {
     S.stairs(0, 0, 20, Math.PI, 7, 10); S.stairs(13.1, 4, 0, -Math.PI / 2, 3.6, 9, .51); S.lift(5.6, 0, .45, 8, 3.7, 4.8, 14, 0, 'metal'); for (const s of [-1, 1]) { S.low(s * 8.5, 11.8, 3.6, 1, 0, 4); S.fire(s * 4.4, 4, 12.2); S.fire(s * 4.5, 0, 20.4, 1.1); } S.pack(11, 4, 9.5); S.pack(-7.4, 8, 5.4);
@@ -93,7 +93,7 @@ ARENAS.armada = K => {
     S.plat(24, 0, 0, 12, 4, 18, wood); S.stairs(11, 0, 5.4, Math.PI / 2, 4, 10); S.stairs(11, 0, -5.4, Math.PI / 2, 4, 10); S.vent(32.8, 0, 0, 15.6); S.low(19.4, 0, 1, 5, 0, 4, wood); S.wall(25, 4, 1.2, 4.6, 0, 4, 2.2, wood); S.pack(27.6, 4, -4); mast(S.m * 9, 0, 19, 13); nest(9, 0); S.vent(9, 0, 4.7, 21.6); S.pack(9, 9, 1.8 * S.m); S.low(5.5, 5.8, 3.6, 1.2, .3, 0, wood); S.wall(-5, 6, 1.2, 3.6, .2, 0, 2.4, wood); S.fire(13.5, 0, 8);
     ship(S.m * 30, 64, 20); S.home(35.2, 0, { w: 22, d: 6, mat: wood, lip: 'marble', wall: 5 });
     for (const s of [-1, 1]) { S.vent(s * 34.8, 0, 30, 15.6); S.plat(s * 26, 0, 30, 12, 4, 13, wood); S.stairs(s * 13, 0, 26, s * Math.PI / 2, 4, 10); S.low(s * 24, 24.4, 6, .8, 0, 4, wood); S.fire(s * 30.8, 4, 35.4); mast(S.m * s * 15.6, S.m * 32, 20, 14); }
-    nest(15.6, 32); S.vent(15.6, 0, 27.6, 21.6); S.pack(15.6, 9, 33.6); S.pack(-28, 4, 31); S.pack(29, 4, 31); S.wall(20.6, 31.5, .8, 3.6, 0, 4, 2.2, wood);
+    nest(15.6, 32); S.vent(11.6, 0, 29.9, 21.6); S.pack(15.6, 9, 33.6); S.pack(-28, 4, 31); S.pack(29, 4, 31); S.wall(20.6, 31.5, .8, 3.6, 0, 4, 2.2, wood);
     // boarding planks at two heights, and rafts that swing between the hulls
     S.deck(16, 0, 14.5, 4.4, 12, wood); S.deck(-16, 0, 14.5, 4.4, 12, wood); S.rail(18, 0, 14.5, .3, 6, wood); S.rail(-18, 0, 14.5, .3, 6, wood); S.deck(27, 4, 16.2, 4, 15, wood); S.rail(28.8, 4, 14, .3, 7, wood); S.ferry([0, 0, 11.2], [0, 0, 17.8], 5, 4, 10, 0, wood); S.ferry([-27, 0, 11.4], [-27, 4, 21.2], 4.4, 4, 13, 4, wood); S.gust(16, 0, 14.5, 5, 4, 11, 4.6, 0, 10, 3.4, 0); S.gust(-16, 0, 14.5, 5, 4, 11, -4.6, 0, 10, 3.4, 5);
     for (const [x, w] of [[7, 11], [-7, 11], [21.6, 6], [-21.6, 6]]) S.box(x, 0, 20.4, w, 1, .4, 0, wood); for (const [x, w] of [[8, 9], [-8, 9]]) S.box(x, 0, 8.7, w, 1, .4, 0, wood);

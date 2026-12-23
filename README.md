@@ -27,11 +27,13 @@ You can also practise alone against bots.
 There are 30 arenas. The lobby lists the ones built for your mode first, and marks the large ones, which suit full teams. Most of the newer arenas have three levels to fight on, moving parts and hazards:
 
 - **Moving parts:** lifts, ferries, turning floors, wheels, siege towers and trains carry you along with them.
-- **Hazards:** lava and tides that rise, blades, beams, hammers, vents and things that fall from the sky. The floor glows before anything comes up or down. Knock somebody into a hazard and the kill is yours.
+- **Hazards:** lava and tides that rise, blades, beams, hammers, vents and things that fall from the sky. Knock somebody into a hazard and the kill is yours.
+- **Warnings:** black and yellow tape marks ground that is always dangerous. A shape on the floor fills before something hits it, and what it covers is what gets hit. If you are in danger, the screen says from what and what to do. The death card names whatever killed you.
+- **Jump pads:** always green, and their arrows point to where they can take you.
 
 Everything that moves follows the round clock, so all players see it in the same place.
 
-To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts and hazards. `side(K, m)` builds one team's half and mirrors it for the other.
+To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts and hazards. `W.pv` is where the wizard stands on the menu screens: pick a spot with about 6 m of clear ground toward +x, +z. Give a new hazard a `tell(e)`, so it can warn the player it is about to hurt. `side(K, m)` builds one team's half and mirrors it for the other.
 
 ## Changing the game
 

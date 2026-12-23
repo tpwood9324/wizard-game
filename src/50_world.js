@@ -1,5 +1,5 @@
 // ============================================================ ARENAS
-const W = { movers: [], haz: [], flow: [], vis: [], mats: {}, rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], cor: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
+const W = { movers: [], haz: [], flow: [], vis: [], mats: {}, rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], cor: [], tape: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
 const STEP = .55, PH = 1.8, PR = .45;
 
 // ---- colliders. t 0 = turned box, 1 = cylinder, 2 = ring
@@ -63,7 +63,7 @@ const MAPS = {
 function buildMap(id) {
   if (W.lastMap === id) return; W.lastMap = W.map = id; const M = MAPS[id];
   if (W.root) { scene.remove(W.root); W.root.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); if (o.material && o.material.dispose && !o.material.keep) o.material.dispose(); }); }
-  W.root = new THREE.Group(); scene.add(W.root); W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.movers = []; W.haz = []; W.flow = []; W.vis = []; W.mats = {}; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
+  W.root = new THREE.Group(); scene.add(W.root); W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.tape = []; W.movers = []; W.haz = []; W.flow = []; W.vis = []; W.mats = {}; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
   WEATHER.uSnow.value = M.snow; WEATHER.uMossC.value.set(M.moss); WEATHER.uWet.value = M.snow ? .5 : 1;
   WEATHER.uAS.value = (M.ext || 40) * 2;
   const geo = { hedge: [], stone: [], block: [], rock: [], marble: [], metal: [], wood: [], plank: [], glow: [], gem: [], cloth: [] };
@@ -156,7 +156,7 @@ function buildMap(id) {
 
   const mats = { stone: weathered(pbr('flag', M.stone)), block: weathered(pbr('block', M.block)), rock: weathered(pbr('rock', M.rock), .9), marble: weathered(pbr('marble', M.marble), .55), metal: pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), plank: weathered(plankMat(M), .35), glow: glowMat(M.glow || '#ffb04a'), gem: gemMat(M.gem || '#7ad0ff'), cloth: pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), wood: pbr('wood', '#fff'), hedge: pbr('cloth', '#22401a') };
   for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(o); geo[k].length = 0; }
-  indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); W.rot = moving; markHazards();   // the graph covers the floor; what turns on it is walked around
+  indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); layTape(); aimPads(); W.rot = moving; markHazards();   // the graph covers the floor; what turns on it is walked around
 }
 
 // soft shading where walls, columns and steps meet the floor, painted once per arena from above
@@ -232,7 +232,7 @@ function stepWorld(dt) {
   for (const p of W.packs) { p.in.visible = p.up; p.in.rotation.y = T * 1.4; p.in.position.y = .45 + Math.sin(T * 2 + p.p.x) * .1; if (p.up && Math.random() < dt * 5) { const c = p.k === 'hp' ? [1, .16, .16] : EL.arcane.l; P(p.p.x + rnd(-.5, .5), p.p.y + .1, p.p.z + rnd(-.5, .5), 0, rnd(.5, 1.2), 0, 1.1, .06, .01, 14, c, .9, { hdr: 2.500 }); } }
   const fr = Q ? 26 : 12; for (const f of W.flames) if (Math.random() < dt * fr) { const s = f.s; P(f.p.x + rnd(-.25, .25) * s, f.p.y + .1, f.p.z + rnd(-.25, .25) * s, rnd(-.2, .2), rnd(1.2, 2.200), rnd(-.2, .2), rnd(.45, .85), .5 * s, .1, 3, MAPS[W.map].snow ? [.25, .65, 1] : EL.fire.l, .75, { hdr: 1.900, rot: rnd(-.3, .3), spin: rnd(-1, 1), fin: .15 }); if (Math.random() < .12) P(f.p.x, f.p.y + .5, f.p.z, rnd(-.5, .5), rnd(1.500, 3), rnd(-.5, .5), rnd(1, 2), .035, .01, 14, EL.fire.l2, 1, { hdr: 4 }); }
   if (Q > 0 && Math.random() < dt * 5) { const a = rnd(6.28), r = rnd(4, 32), q = MAPS[W.map].big ? camera.position : _n.set(0, 0, 0), x = q.x + Math.cos(a) * r, z = q.z + Math.sin(a) * r, g = groundAt(x, z, 3); if (g > -5) P(x, g + .7, z, rnd(.2, .7), .02, rnd(-.2, .3), rnd(6, 9), rnd(2, 3), rnd(4, 6), 2, MAPS[W.map].snow ? [.55, .7, .85] : [.9, .62, .46], .07, { add: .3, fin: .4, spin: rnd(-.1, .1) }); } // low drifting haze
-  const we = MAPS[W.map].weather, cp = camera.position; for (const d of W.pads) if (Math.random() < dt * 16) P(d.p.x + rnd(-.5, .5), d.p.y + .2, d.p.z + rnd(-.5, .5), 0, rnd(3, 7), 0, rnd(.5, .9), .4, 1.100, 2, [.9, .6, .4], .22, { add: .3 });
+  const we = MAPS[W.map].weather, cp = camera.position; for (const d of W.pads) if (Math.random() < dt * 16) P(d.p.x + rnd(-.6, .6), d.p.y + .2, d.p.z + rnd(-.6, .6), 0, rnd(4, 8), 0, rnd(.4, .7), .08, .05, 15, PAD_L, .8, { str: .05, add: .6, hdr: 1.6 });
   if (we === 'rain') { for (let i = 0; i < (Q ? 4 : 2); i++) P(cp.x + rnd(-12, 12), cp.y + rnd(3, 9), cp.z + rnd(-12, 12), 1.500, -24, .6, .5, .035, .035, 15, [.6, .78, .8], .5, { str: .045, add: .3 }); if (Math.random() < dt * 40) { const x = cp.x + rnd(-10, 10), z = cp.z + rnd(-10, 10), g = groundAt(x, z, cp.y + 1); if (g > -5) P(x, g + .04, z, 0, .3, 0, .25, .05, .22, 6, [.7, .85, .85], .4, { add: .5 }); } }
   else if (we === 'ember') { if (Math.random() < dt * 45) P(cp.x + rnd(-14, 14), cp.y + rnd(-5, 3), cp.z + rnd(-14, 14), rnd(-.4, .8), rnd(.6, 2), rnd(-.4, .4), rnd(2, 4), .035, .015, 14, EL.fire.l, 1, { hdr: 4, fin: .2 }); }
   else if (we === 'petals') { if (Math.random() < dt * 26) P(cp.x + rnd(-13, 13), cp.y + rnd(1, 7), cp.z + rnd(-13, 13), rnd(.3, 1.400), rnd(-.9, -.4), rnd(-.4, .4), 6, .085, .085, 8, [.95, .55, .68], .9, { add: 0, spin: rnd(-3, 3), fin: .1 }); }

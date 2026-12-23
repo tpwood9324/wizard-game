@@ -12,7 +12,16 @@ const slab = (K, x, z, w, d) => { K.box(x, -3, z, w, 3, d, 0, 'stone'); W.cols[W
 const underside = (K, x, z, w, d, h) => { const g = new THREE.CylinderGeometry(1, .2, h, 56, 12, true), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), r = Math.hypot(p.getX(i), p.getZ(i)), t = .5 - p.getY(i) / h, sq = lerp(1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), 1, Math.min(1, t * 1.600)), k = r * sq * (1 + (t > .02 ? .1 * Math.sin(a * 6 + t * 9) + .08 * Math.sin(a * 13 - t * 14) : 0)); p.setX(i, Math.cos(a) * k * w / 2); p.setZ(i, Math.sin(a) * k * d / 2); if (t > .1) p.setY(i, p.getY(i) - 3 * Math.abs(Math.sin(a * 5))); u.setXY(i, u.getX(i) * 22, u.getY(i) * 4); } g.computeVertexNormals(); K.put('rock', g, x, -2.900 - h / 2, z); };
 // a permanent pit, and a vent that throws anyone upward
 const fixedPit = (x, z, r) => { W.pits.push({ x, z, r }); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .92, 3.300, 40, 3, true), Object.assign(weathered(pbr('rock', '#8a5a48'), .2), { side: THREE.BackSide })); o.position.set(x, -1.660, z); W.root.add(o); const t = new THREE.Mesh(new THREE.TorusGeometry(r + .12, .16, 8, 48).rotateX(Math.PI / 2), pbr('metal', '#b0733a')); t.position.set(x, .05, z); t.receiveShadow = true; W.root.add(t); };
-const vent = (x, y, z, up) => { W.pads.push({ p: v3(x, y, z), up }); const a = new THREE.Mesh(new THREE.CylinderGeometry(1.050, 1.200, .16, 24), pbr('metal', '#a5703c')), b = new THREE.Mesh(new THREE.CircleGeometry(.85, 24).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#180a06', emissive: '#ff8a3a', emissiveIntensity: 2.400 })); a.position.set(x, y + .06, z); b.position.set(x, y + .15, z); a.receiveShadow = true; W.root.add(a, b); };
+// Jump pads are always this green, and no hazard is. The arrows on one point to where it can take you
+const PAD_C = '#2fffb0', PAD_L = [.18, 1, .6];
+let padTex = null;
+const vent = (x, y, z, up) => {
+  if (!padTex) padTex = cvTex(128, 128, g => { g.fillStyle = '#06251c'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#ffffff'; g.lineWidth = 15; g.lineJoin = 'miter'; for (const q of [54, 92]) { g.beginPath(); g.moveTo(34, q); g.lineTo(64, q - 30); g.lineTo(94, q); g.stroke(); } });
+  const a = new THREE.Mesh(new THREE.CylinderGeometry(1.050, 1.200, .16, 24), pbr('metal', '#8fa39c')), b = new THREE.Mesh(new THREE.CircleGeometry(.85, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: padTex, color: new THREE.Color(PAD_C).multiplyScalar(1.7) })), c = new THREE.Mesh(new THREE.TorusGeometry(.95, .07, 8, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(PAD_C).multiplyScalar(1.7) }));
+  a.position.set(x, y + .06, z); b.position.set(x, y + .15, z); c.position.set(x, y + .15, z); a.receiveShadow = true; W.root.add(a, b, c); W.pads.push({ p: v3(x, y, z), up, face: b });
+};
+// turns each pad's arrows toward the nearest ground it can reach
+function aimPads() { for (const d of W.pads) { let b = null, bd = 1e9; for (const n of W.nodes) { const q = Math.hypot(n.x - d.p.x, n.z - d.p.z); if (q > .8 && q < bd && n.y > d.p.y + 1.8 && n.y < d.p.y + d.up * d.up / 46 - .4) { bd = q; b = n; } } if (b) d.face.rotation.y = Math.atan2(b.x - d.p.x, b.z - d.p.z) + Math.PI; } }
 // a tall falling sheet of water or lava for scenery
 function fallSheet(x, y, z, w, h, yaw, lava) { const m = new THREE.ShaderMaterial({ transparent: !lava, depthWrite: !!lava, side: THREE.DoubleSide, uniforms: { nz: NZ, t: WIND, A: { value: new V3(w * .25, h * .1, lava ? .35 : 1.300) } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform float t;uniform vec3 A;${RNOISE}void main(){vec2 q=u*A.xy+vec2(0.,t*A.z);float n=fbm(q*vec2(2.4,.7),999.),k=fbm(q*vec2(6.,1.3)+3.,999.);float e=smoothstep(0.,.12,u.x)*smoothstep(1.,.88,u.x);${lava ? 'if(n*.6+k*.4+e<.72)discard;vec3 c=mix(vec3(.12,.02,.01),vec3(2.,.45,.05),smoothstep(.35,.62,n*.6+k*.4));gl_FragColor=vec4(c,1.);' : 'float f=smoothstep(.42,.66,n*.6+k*.4);gl_FragColor=vec4(mix(vec3(.1,.3,.36),vec3(.82,.94,.97),f),(.35+.5*f)*e*smoothstep(0.,.35,u.y));'}}` }); const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y - h / 2, z); o.rotation.y = yaw; o.renderOrder = 3; W.root.add(o); }
 
@@ -84,7 +93,7 @@ ARENAS.foundry = K => {
 
 // ---- Kill Confirmed: terraces, hedges and blossom under a rising moon
 ARENAS.gardens = K => {
-  const { box, cyl, column, stairs, pack, brazier, banner, trim, mirror } = K; W.fallR = 38; W.pv = v3(0, 0, 9.500); slab(K, 0, 0, 54, 54); underside(K, 0, 0, 53, 53, 24);
+  const { box, cyl, column, stairs, pack, brazier, banner, trim, mirror } = K; W.fallR = 38; W.pv = v3(-.7, 0, 8.8); slab(K, 0, 0, 54, 54); underside(K, 0, 0, 53, 53, 24);
   cyl(0, 0, 0, 5.200, .45, 'marble'); cyl(0, .45, 0, 1.700, .5, 'marble'); pack(0, .95, 0, 'surge'); W.anim.push(['pool', 0, .47, 0, 5]);
   const hedges = [], trees = []; const hedge = (x, z, w, d, h) => { box(x, 0, z, w, h, d, 0, 'hedge'); hedges.push([x, z, w, d, h]); }; const tree = (x, z, s) => { trees.push([x, 0, z, s]); W.cols.push(cylCol(x, 0, z, .42 * s, 3.200 * s)); };
   mirror(m => {

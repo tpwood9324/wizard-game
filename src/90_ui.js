@@ -31,11 +31,13 @@ const ui = {
     $('feed').append(d); setTimeout(() => d.remove(), mine ? 9000 : 6500); while ($('feed').children.length > 6) $('feed').firstChild.remove();
   },
   // the card you see when you fall
-  death(by, si) {
-    const sp = si >= 0 ? SPELLS[SPELL_IDS[si]] : null, c = $('dcard'); c.innerHTML = by
-      ? `${sp ? spellIcon(SPELL_IDS[si]) : icon('fall', 'arcane')}<div><small>Killed by</small><b style="color:${TEAMS[by.team].col}">${esc(by.name)}</b><span>${sp ? 'with ' + esc(sp.name) : hazName(si) ? 'and the arena: ' + hazName(si).toLowerCase() : 'who knocked you off the edge'}</span><small>${SCHOOLS[by.school].name}${by.dead ? '' : ' · ' + Math.max(1, Math.ceil(by.hp)) + ' health left'}</small></div>`
-      : `${icon('fall', 'arcane')}<div><b>${hazName(si) || 'You fell'}</b><span>${sp ? esc(sp.name) : hazName(si) ? 'The arena got you' : 'into the open sky'}</span></div>`; show('dcard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+  death(by, si, fell) {
+    const hz = hazName(si), sea = { lava: 'into the lava below', water: 'into the sea' }[MAPS[W.map].sea] || 'into the open sky', tip = hz ? `<small>${HAZ_TIP[hz]}</small>` : '', sp = si >= 0 ? SPELLS[SPELL_IDS[si]] : null, c = $('dcard'); c.innerHTML = by
+      ? `${sp ? spellIcon(SPELL_IDS[si]) : icon('fall', 'arcane')}<div><small>Killed by</small><b style="color:${TEAMS[by.team].col}">${esc(by.name)}</b><span>${sp ? 'with ' + esc(sp.name) : hz ? (fell ? 'and you were knocked off by: ' : 'and the arena: ') + hz.toLowerCase() : 'who knocked you off the edge'}</span><small>${SCHOOLS[by.school].name}${by.dead ? '' : ' · ' + Math.max(1, Math.ceil(by.hp)) + ' health left'}</small>${tip}</div>`
+      : `${icon('fall', 'arcane')}<div><small>${hz ? 'Killed by the arena' : 'No one pushed you'}</small><b>${hz || 'You fell'}</b><span>${sp ? esc(sp.name) : hz ? fell ? 'You fell ' + sea : 'It finished you off' : sea}</span>${tip}</div>`; show('dcard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
   },
+  // the arena hurt you: say what it was, and for how much
+  hazHit(name, n) { this.hz = { name, n: T < (this.hz || {}).u && this.hz.name === name ? this.hz.n + n : n, u: T + 1.6 }; },
   gold(n, why) { if (why !== 'start' && MS.ph !== 'shop') { const el = $('prompt'); el.textContent = '+' + n + ' gold' + ({ kill: ' for the takedown', assist: ' for the assist', round: ' for the round', cap: ' for the capture', team: ' for your team’s capture', ret: ' for the return', tag: ' for the tag', deny: ' for the denial' }[why] || ''); el.style.color = '#ffc857'; clearTimeout(this.gt); this.gt = setTimeout(() => { el.textContent = ''; }, 1800); } if (screenNow === 'shop') drawShop(); }
 };
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -50,8 +52,14 @@ function drawScore() {
   const mine = me ? me.team : 2, top = MS.ps.filter(r => sideOf(r) !== mine).sort((a, b) => (MS.sc[sideOf(b)] || 0) - (MS.sc[sideOf(a)] || 0))[0];
   box(0, MS.sc[mine] || 0, `You · of ${goalN()} · ${rounds(mine)}`, TEAMS[mine].col); if (top) box(1, MS.sc[sideOf(top)] || 0, `${top[1]} · ${rounds(sideOf(top))}`, TEAMS[sideOf(top)].col);
 }
+// one line under the middle of the screen: what is about to hurt you and what to do about it, or what just did
+let hzWas = '', hzT = 0, hzKeep = null, hzU = 0;
+function drawHazard() {
+  const el = $('hzw'), on = me && !me.dead && MS.ph === 'fight', now = on ? hazTell(me) : null, h = on && ui.hz && T < ui.hz.u ? ui.hz : null; if (now) { hzKeep = now; hzU = T + .3; } const t = now || (on && T < hzU ? hzKeep : null); el.classList.toggle('hide', !t && !h); el.classList.toggle('hit', !!h);
+  if (t || h) { setT('hzA', t ? t[0] : h.name); setT('hzB', (t ? t[1] : '') + (h && t && t[0] !== h.name ? ' · ' + h.name : '') + (h ? (t ? ' ' : '') + '-' + h.n : '')); } const n = t ? t[0] : ''; if (n && n !== hzWas && T > hzT) { sfx('danger'); hzT = T + 1.2; } hzWas = n;
+}
 function drawHud(dt) {
-  if (!MS) return; drawScore(); setT('clk', mmss(phLeft)); setT('rnd', MS.ot ? 'Overtime' : 'Round ' + Math.max(1, MS.rd)); drawMarks(); drawPacks();
+  if (!MS) return; drawScore(); drawHazard(); setT('clk', mmss(phLeft)); setT('rnd', MS.ot ? 'Overtime' : 'Round ' + Math.max(1, MS.rd)); drawMarks(); drawPacks();
   if (me && !me.dead || MS.ph !== 'fight') show('dcard', false); if (T > ui.banT) $('ban').style.opacity = Math.max(0, +$('ban').style.opacity - dt * 4); $('hurt').style.opacity = Math.max(FX.hurt, me && !me.dead && me.hp < me.maxHp * .3 ? .35 + .15 * Math.sin(T * 6) : 0);
   if (me) {
     const k = clamp(me.hp / me.maxHp, 0, 1); $('hpn').innerHTML = `${Math.ceil(Math.max(0, me.hp))} <small>/ ${me.maxHp}${me.shieldU > T && me.shield > 0 ? ' + ' + Math.round(me.shield) : ''}</small>`; const b = $('hpb').children; b[0].style.transform = b[1].style.transform = `scaleX(${k})`; b[2].style.transform = `scaleX(${me.shieldU > T ? clamp(me.shield / me.maxHp, 0, 1) : 0})`; { const bl = SCHOOLS[me.school].blood, m = $('mpb').children[0].style; m.transform = `scaleX(${bl ? has(me, 'frenzy') ? 1 : 1 - k : me.mana / 100})`; m.filter = bl ? 'hue-rotate(165deg) saturate(2)' : ''; }   // for a Bloodmage this bar is how much harder their spells hit
@@ -207,7 +215,7 @@ NET.onData = (id, d) => {
   if (isHost() || !d.r || id !== NET.hostId) return;
   const j = JSON.stringify(d.r); if (j === NET.rj) return; NET.rj = j;
   const m = cleanMatch(JSON.parse(j)); if (!m) return;
-  MS = m; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase();
+  MS = m; if (W.map !== MS.cfg.map) { buildMap(MS.cfg.map); setPreview(); } syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase();
 };
 function lostHost() { if (!MS || NET.mode === 'solo') return; leave('The host closed the match.'); }
 function leave(msg = '') { endReplay(true); resetRecord(); netStop(); NET.rj = ''; clearField(); for (const e of ents.values()) e.remove(); ents.clear(); me = null; MS = null; mySeen = ''; wishTeam = -1; readyFlag = false; for (const p of plates.values()) p.remove(); plates.clear(); show('over', false); show('pause', false); setScreen('home'); setPreview(); setT('netmsg', msg); }
