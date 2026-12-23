@@ -108,6 +108,49 @@ KIND.shed = c => {
 };
 
 // ---- Hydra: three heads, each with its own ideas
+// a neck in one piece, laid along a row of points every frame: scales over the back, broad plates down the throat, spines behind
+const NECK = { rings: 40, sides: 14, spines: 13 };
+function hydraNeck() {
+  const { rings, sides, spines } = NECK, n = (rings + 1) * (sides + 1), g = new THREE.BufferGeometry(), uv = [], col = [], back = [], throat = [], group = new THREE.Group();
+  g.own = true;
+  for (let i = 0; i <= rings; i++) for (let j = 0; j <= sides; j++) {
+    const plate = i % 2 ? 1 : .55;
+    uv.push(j / sides * 3, i / rings * 5);
+    col.push(plate, plate, plate);
+    if (i < rings && j < sides) { const a = i * (sides + 1) + j, b = a + sides + 1; (j < 2 || j >= sides - 2 ? throat : back).push(a, a + 1, b, b, a + 1, b + 1); }
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex([...back, ...throat]);
+  g.addGroup(0, back.length, 0);
+  g.addGroup(back.length, throat.length, 1);
+  const skin = new THREE.Mesh(g, [lkMat('vnNk', () => { const m = scaleM().clone(); m.map = scaleM().map.clone(); m.map.wrapS = m.map.wrapT = THREE.RepeatWrapping; m.map.needsUpdate = true; return m; }), lkMat('vnNt', () => { const m = bellyM().clone(); m.vertexColors = true; return m; })]), fins = new THREE.InstancedMesh(lkGeo('vnSp', () => new THREE.ConeGeometry(.13, .62, 5).scale(.45, 1, 1).translate(0, .28, 0)), lkMat('vnSpM', () => new THREE.MeshStandardMaterial({ color: '#8a4ab0', roughness: .4, emissive: '#3a1450', emissiveIntensity: .7 })), spines);
+  for (const o of [skin, fins]) { o.castShadow = true; o.frustumCulled = false; group.add(o); }
+  const curve = new THREE.CatmullRomCurve3(), c = v3(), t = v3(), x = v3(), z = v3(), nr = v3(), P2 = g.attributes.position, N2 = g.attributes.normal;
+  return { o: group, lay(points, up) {
+    curve.points = points;
+    const end = points[points.length - 1], yaw = Math.atan2(end.x - points[0].x, end.z - points[0].z);
+    for (let i = 0; i <= rings; i++) {
+      const k = i / rings, r = (.66 - .3 * k + .1 * Math.exp(-k * 9)) * up * (i % 2 ? 1.035 : 1);
+      curve.getPoint(k, c);
+      curve.getPoint(Math.min(1, k + .02), t);
+      curve.getPoint(Math.max(0, k - .02), nr);
+      t.sub(nr).normalize();
+      x.set(Math.cos(yaw), 0, -Math.sin(yaw)).addScaledVector(t, -(t.x * Math.cos(yaw) - t.z * Math.sin(yaw))).normalize();
+      z.crossVectors(x, t);   // towards the throat
+      for (let j = 0; j <= sides; j++) {
+        const a = j / sides * 6.283, m = i * (sides + 1) + j;
+        nr.copy(z).multiplyScalar(Math.cos(a)).addScaledVector(x, Math.sin(a));
+        N2.setXYZ(m, nr.x, nr.y, nr.z);
+        P2.setXYZ(m, c.x + nr.x * r, c.y + nr.y * r, c.z + nr.z * r);
+      }
+      if (i % 3 === 1 && (i - 1) / 3 < spines) { const f = (i - 1) / 3, s = (1.15 - k * .5) * up; nr.copy(z).negate().addScaledVector(t, -.45).normalize(); fins.setMatrixAt(f, _m.compose(_a.copy(c).addScaledVector(z, -r * .9), _q.setFromUnitVectors(UPV, nr), _s.setScalar(s))); }
+    }
+    P2.needsUpdate = N2.needsUpdate = fins.instanceMatrix.needsUpdate = true;
+  }, drop() { fins.dispose(); } };
+}
 function hydraHead() {
   const g = new THREE.Group(), jaw = new THREE.Group(), top = new THREE.Mesh(lkGeo('vnHt', () => { const q = new THREE.SphereGeometry(1, 22, 14), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), y = p.getY(i); p.setXYZ(i, p.getX(i) * (.62 - z * .2), y < 0 ? y * .12 : y * .5, z * 1.15 + .35); } q.computeVertexNormals(); return q; }), scaleM()), low = new THREE.Mesh(lkGeo('vnHl', () => { const q = new THREE.SphereGeometry(1, 20, 12), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), y = p.getY(i); p.setXYZ(i, p.getX(i) * (.55 - z * .18), y > 0 ? y * .06 : y * .22, z * 1 + .45); } q.computeVertexNormals(); return q; }), bellyM());
   jaw.position.set(0, -.06, -.3);
@@ -138,8 +181,9 @@ KIND.hydra = (c, o, dir, t) => {
   debris(t, 18, 8, .28, '#5a5a4a');
   for (let i = 0; i < 3; i++) {
     const h = hydraHead(), neck = [], g = new THREE.Group(), tall = [4.2, 5.4, 4.5][i], off = (i - 1) * 1.7;
-    for (let k = 0; k < 13; k++) { const q = new THREE.Mesh(G.sph, scaleM()); q.castShadow = true; g.add(q); neck.push(q); }
-    g.add(h);
+    const body = hydraNeck();
+    for (let k = 0; k < 13; k++) neck.push(v3());
+    g.add(body.o, h);
     const Z = { h, neck, at: v3(t.x, t.y, t.z), yaw: Math.atan2(f.x, f.z), n: T + 1 + i * .3, open: 0, u: null, seen: 0 };
     H.push(Z);
     addLive(g, D, (k, dt) => {
@@ -148,7 +192,8 @@ KIND.hydra = (c, o, dir, t) => {
       Z.yaw += angDiff(Z.yaw, want) * Math.min(1, dt * 7);
       const fx = Math.sin(Z.yaw), fz = Math.cos(Z.yaw);
       Z.at.set(t.x + side.x * (off + sway * .5) + fx * (.9 + lunge * 1.4), t.y + tall * up + Math.sin(T * 2.7 + i) * .2 - lunge * .6 - 1.2 * (1 - up), t.z + side.z * (off + sway * .5) + fz * (.9 + lunge * 1.4));
-      neck.forEach((q, j) => { const a = j / 12, b = 1 - a, mx = t.x + side.x * off * 1.3 - fx * 1.3, mz = t.z + side.z * off * 1.3 - fz * 1.3, my = t.y + tall * .8 * up; q.position.set(b * b * (t.x + side.x * off * .3) + 2 * a * b * mx + a * a * Z.at.x, b * b * (t.y - .6) + 2 * a * b * my + a * a * Z.at.y, b * b * (t.z + side.z * off * .3) + 2 * a * b * mz + a * a * Z.at.z); q.scale.setScalar((.62 - a * .24) * Math.max(.05, up)); });
+      neck.forEach((q, j) => { const a = j / 12, b = 1 - a, mx = t.x + side.x * off * 1.3 - fx * 1.3, mz = t.z + side.z * off * 1.3 - fz * 1.3, my = t.y + tall * .8 * up; q.set(b * b * (t.x + side.x * off * .3) + 2 * a * b * mx + a * a * Z.at.x, b * b * (t.y - .6) + 2 * a * b * my + a * a * Z.at.y, b * b * (t.z + side.z * off * .3) + 2 * a * b * mz + a * a * Z.at.z); });
+      body.lay(neck, Math.max(.05, up));
       Z.open = Math.max(0, Z.open - dt * 2.6);
       h.position.copy(Z.at);
       h.rotation.set(0, 0, 0);
@@ -157,7 +202,7 @@ KIND.hydra = (c, o, dir, t) => {
       h.scale.setScalar(Math.max(.01, .92 * up));
       h.userData.jaw.rotation.x = .12 + Z.open * .75;
       if (Math.random() < dt * 8) P(Z.at.x + fx, Z.at.y - .3, Z.at.z + fz, 0, -.5, 0, .8, .1, .04, 14, EL.venom.l, 1, { hdr: 1.500, grav: 8, add: .4 });
-    });
+    }, () => body.drop());
   }
   const spit = Object.assign({}, sp, { kind: 'bolt', speed: 40, r: .38, g: 0, splash: 0, look: 'glob', home: 1.6, count: 1 });
   zones.push({ c, custom: true, u: T + D - .5, step() {
