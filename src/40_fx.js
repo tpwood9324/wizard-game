@@ -1,5 +1,5 @@
 // ============================================================ EFFECTS
-const FX = { shake: 0, kick: 0, waves: [], hurt: 0, chroma: 0, flashA: 0, flashC: new THREE.Color() };
+const FX = { dim: 1, shake: 0, kick: 0, waves: [], hurt: 0, chroma: 0, flashA: 0, flashC: new THREE.Color() };
 let scene, camera, renderer;
 
 // ---- particles: one instanced draw call, premultiplied so smoke and light share it
@@ -90,11 +90,11 @@ function burst(pos, n, o) { if (DRY.on) return;
 // ---- lights
 const LIGHTS = [];
 function initLights() { for (let i = 0; i < QUAL[Q].lights; i++) { const l = new THREE.PointLight(0xffffff, 0, 16, 1.8); l.position.y = -50; scene.add(l); LIGHTS.push({ l, t: 0, d: 1, i: 0, own: null }); } }
-function flash(pos, col, int = 60, dur = .4, dist = 16) { if (DRY.on) return;
+function flash(pos, col, int = 60, dur = .4, dist = 16) { if (DRY.on) return; int *= FX.dim;   // dim: the class select camera is close, so flashes there are softer
   let b = null; for (const L of LIGHTS) if (!L.own && (!b || L.l.intensity < b.l.intensity)) b = L;
   if (!b || b.l.intensity > int * 1.5) return; b.l.position.copy(pos); b.l.color.set(col); b.l.distance = dist; b.i = int; b.t = b.d = dur; b.l.intensity = int;
 }
-function holdLight(own, pos, col, int, dist = 12) { if (DRY.on) return;
+function holdLight(own, pos, col, int, dist = 12) { if (DRY.on) return; int *= FX.dim;
   let b = LIGHTS.find(L => L.own === own); if (!b) { b = LIGHTS.find(L => !L.own && L.t <= 0); if (!b) return; if (LIGHTS.filter(L => L.own).length >= LIGHTS.length - 2) return; }
   b.own = own; b.l.position.copy(pos); b.l.color.set(col); b.l.distance = dist; b.l.intensity = int; b.t = 0; b.keep = T;
 }

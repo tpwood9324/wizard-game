@@ -1,6 +1,6 @@
 // ============================================================ INTERFACE
 const show = (id, on = true) => $(id).classList.toggle('hide', !on);
-const SCREENS = ['home', 'ward', 'lobby', 'shop'];
+const SCREENS = ['home', 'ward', 'lobby', 'pick', 'shop'];
 let screenNow = '';
 function setScreen(s) { screenNow = s; closeDD(); if (s !== 'play') show('loose', false); for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = performance.now(); document.exitPointerLock(); } showPointer(); }
 const wardFrom = { s: 'home' };
@@ -126,7 +126,7 @@ function drawBook() {
 }
 $('bBook').onclick = () => { sfx('ui'); BOOK.k = save.school; drawBook(); show('book'); }; $('bookBack').onclick = () => { sfx('ui'); show('book', false); };
 $('bookTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BOOK.k = b.dataset.s; sfx('ui'); drawBook(); });
-$('bookPick').onclick = () => { const b = $('schools').querySelector(`[data-s=${BOOK.k}]`); if (b) b.click(); drawBook(); };
+$('bookPick').onclick = () => { if (screenNow === 'pick') show('book', false); chooseClass(BOOK.k); drawBook(); };
 addEventListener('keydown', e => { if (e.code === 'Escape' && !$('book').classList.contains('hide')) show('book', false); });
 $('lSet').onclick = $('shSet').onclick = () => { audioStart(); sfx('ui'); openPause(false); };
 // only touches the page when something really changed, so a click or an open menu is never pulled out from under anyone
@@ -143,7 +143,7 @@ addEventListener('keydown', e => { if (e.code === 'Escape' && DD.sel) { closeDD(
 function drawLobby() {
   if (!MS) return; const host = isHost(), solo = NET.mode === 'solo'; setT('lobT', solo ? 'Practice match' : 'Match lobby'); show('codeWrap', !solo); setT('codeShow', NET.code);
   const hostId = host ? NET.id : (hostPeer() || {}).id;
-  fill('schools', Object.keys(SCHOOLS).map(k => `<button class="sch ${save.school === k ? 'on' : ''}" data-s="${k}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`).join(''));
+  { const k = save.school; fill('schools', `<button class="mine" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><span><b>${SCHOOLS[k].name}</b><small>Choose your class</small></span></button>`); }
   $('schoolInfo').textContent = SCHOOLS[save.school].blurb + ' Starts with ' + SCHOOLS[save.school].start.map(s => SPELLS[s].name).join(', ') + '.';
   [0, 1].forEach(t => { $(t ? 'tB' : 'tA').innerHTML = MS.ps.filter(r => r[2] === t).map(r => `<div class="pl">${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : r[5] ? ' <span class="dim">bot</span>' : ''}</span>${solo || r[5] ? '' : r[10] === hostId ? '<em>Host</em>' : (r[10] === NET.id ? readyFlag : r[12]) ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`).join('') || '<div class="dim">Waiting for a wizard</div>'; });
   { const ffa = isMode('ffa') || mixed(), h = document.querySelectorAll('.team h3'); h[0].textContent = ffa ? 'Wizards' : 'Sol'; h[1].textContent = ffa ? '\u00a0' : 'Umbra'; show('bSwap', !ffa); document.querySelector('.teams').classList.toggle('solo', ffa); }
@@ -201,7 +201,6 @@ $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('bJoin').c
 $('bWard').onclick = () => { audioStart(); wardFrom.s = 'home'; setScreen('ward'); drawWard(); setPreview(); }; $('lWard').onclick = () => { wardFrom.s = 'lobby'; setScreen('ward'); drawWard(); setPreview(); };
 $('wDone').onclick = () => { sfx('ui'); if (MS && isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[4] = save.skin; fillBots(); } setScreen(wardFrom.s); if (wardFrom.s === 'lobby') drawLobby(); setPreview(); };
 $('bHelp').onclick = () => { $('helpKeys').innerHTML = [['Move', TOUCH.on ? 'Drag the thumb stick' : ['fwd', 'left', 'back', 'right'].map(keyOf).join(' ')], ['Jump', (TOUCH.on ? 'The arrow button' : keyOf('jump')) + ', and again in the air to double jump'], ['Dodge', (TOUCH.on ? 'The pink button' : keyOf('dodge')) + ', a quick dash every ' + DODGE_CD + ' seconds. Spellblades hold three at once'], ['Punch', TOUCH.on ? 'The fist button' : keyOf('punch') + ', a quick left hook. Spellblades use their sword instead'], ['First spell', TOUCH.on ? 'Hold the large button' : 'Hold ' + keyOf('pri')], ['Other spells', TOUCH.on ? 'The buttons around it' : ['rmb', 'q', 'e', 'f', 'r'].map(keyOf).join(', ') + '. In the shop, drag any spell onto any of them'], ['First or third person', TOUCH.on ? 'Menu, then View' : keyOf('view')], ...(TOUCH.on ? [] : [['Scores', 'Hold ' + keyOf('board')], ['Menu', 'Esc']])].map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join(''); show('help'); }; $('hBack').onclick = () => show('help', false); $('bSet').onclick = () => openPause(false);
-$('schools').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; save.school = b.dataset.s; persist(); sfx(save.school + '_c', null, .7); if (isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[3] = save.school; fillBots(); } drawLobby(); previewFx(); });
 $('bSwap').onclick = () => { const r = MS.ps.find(q => q[10] === NET.id); if (!r) return; const t = 1 - r[2]; if (teamCount(t, false) >= MS.cfg.size) return; wishTeam = t; wishN++; if (isHost()) { r[2] = t; fillBots(); drawLobby(); } sfx('ui'); };
 $('cfg').addEventListener('change', e => { if (!isHost()) return; const k = e.target.id.slice(2), v = e.target.value; const wasSize = MS.cfg.size; MS.cfg[k] = k === 'map' ? v : +v; if (k === 'size') { MS.cfg.size = clamp(+v || 1, minSize(), 4); if (MS.cfg.size < wasSize) evenTeams(1); } if (k === 'teams') { save.teams = !!+v; persist(); } if (k === 'map') { ownMap = true; buildMap(v); } if (k === 'size' && !ownMap && !!MAPS[MS.cfg.map].big !== +v >= 4) { MS.cfg.map = bestMap(MS.cfg.mode, +v); buildMap(MS.cfg.map); } fillBots(); drawLobby(); setPreview(); });
 $('modeRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !isHost() || b.dataset.m === MS.cfg.mode) return; MS.cfg.mode = save.mode = b.dataset.m; persist(); sfx('ui'); ownMap = false; if (!mapsFor(MS.cfg.mode).includes(MS.cfg.map)) { MS.cfg.map = bestMap(MS.cfg.mode, MS.cfg.size); buildMap(MS.cfg.map); } fillBots(); drawLobby(); setPreview(); });

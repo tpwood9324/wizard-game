@@ -13,6 +13,12 @@ const zeros = () => Array(10).fill(0);
 const modeOf = () => MODES[(MS && MS.cfg.mode) || 'tdm'] || MODES.tdm;
 const isMode = k => MS && MS.cfg.mode === k;
 const goalN = () => MS.cfg[modeOf().key];
+// how long a round lasts. Kill Confirmed gets longer when the tag goal is above the default, so the goal can be reached before the clock runs out
+function roundSecs() {
+  const m = modeOf();
+  if (isMode('kc') && goalN() > m.def) return m.secs * goalN() / m.def;
+  return m.secs;
+}
 // flags: st 0 at home, 1 carried, 2 on the ground. FLAGS[0] belongs to Sol, FLAGS[1] to Umbra
 const FLAGS = [0, 1].map(t => ({ team: t, st: 0, by: 0, p: v3(), t: 0, g: null }));
 const tags = new Map();   // id -> { id, team, p, u, g }

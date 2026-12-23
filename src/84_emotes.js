@@ -29,6 +29,7 @@ function stepEmote(e, dt) {
 }
 // arms[0] is the staff hand, on the wizard's right. v fades the pose in and out over whatever the body was doing
 function emotePose(M, m) {
+  if (m.pose) return m.pose(M, m);   // the class select scenes bring poses of their own
   const { body, chest, head, legs, arms, staff, fit } = M, { n, t, v } = m, R = arms[0], L = arms[1], s = Math.sin, to = (o, k, x) => { o[k] = lerp(o[k], x, v); };
   const arm = (A, x, z, e, ez = 0) => { to(A.A.rotation, 'x', x); to(A.A.rotation, 'z', z); to(A.E.rotation, 'x', e); A.E.rotation.z = ez * v; };
   if (n === 1) { arm(L, -.25, 2.5 + s(t * 10) * .1, 0, .15 + s(t * 10) * .45); to(head.rotation, 'z', .14); to(chest.rotation, 'z', -.06); }
