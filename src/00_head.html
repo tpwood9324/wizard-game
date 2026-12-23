@@ -254,7 +254,7 @@ select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-s
 #help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}#help dt{font-weight:800}#help dd{margin:0}
 #help p{margin:0}
 #rgOpen{position:absolute;left:calc(104px + var(--sal));top:calc(12px + var(--sat));pointer-events:auto;padding:6px 14px;z-index:6}
-#rgBar{display:grid;gap:8px}#rgClasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;max-height:166px;overflow:auto}#rgClasses .sch{min-width:0;padding:5px 1px;font-size:11.5px}
+#rgBar{display:grid;gap:8px}#rgClasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));grid-auto-rows:max-content;gap:6px;max-height:210px;overflow:auto}#rgClasses .sch{min-width:0;padding:5px 1px;font-size:11.5px}
 @media(max-width:900px),(max-height:620px){#rgClasses{display:flex;max-height:none}#rgClasses .sch{flex:0 0 78px}#rgOpen{left:calc(12px + var(--sal));top:calc(54px + var(--sat))}}
 @media(max-height:480px){#rgBar{grid-template-columns:minmax(0,1fr) auto;align-items:center}#shop:has(#rgBar:not(.hide)) :is(#gold,#shopS){display:none}}
 #gear{position:absolute;left:calc(12px + var(--sal));top:calc(12px + var(--sat));pointer-events:auto;padding:6px 14px;z-index:6}
@@ -352,7 +352,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="shop" class="scr hide">
   <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
-  <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgUlt" style="width:22px;height:22px"> Ultimate always ready</label><button id="rgReset">Reset spells</button></div></div>
+  <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button></div></div>
   <div id="shopBody"><div class="panel" id="cards"></div><div class="panel" id="loadout"></div></div>
 </div>
 

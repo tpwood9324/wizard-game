@@ -405,8 +405,8 @@ armour('tidalshell', g => [.45, 1, 1.5].map((y, k) => {
 armour('veil', g => [0, 1, 2, 3, 4].map(() => {
   const h = new THREE.Group();
   one(h, lkGeo('gshEye', () => new THREE.SphereGeometry(.15, 18, 12)), lkMat('shEye', () => new THREE.MeshStandardMaterial({ color: '#e8d4c8', roughness: .15, emissive: '#5a0410', emissiveIntensity: .35 })));
-  one(h, lkGeo('gshIri', () => new THREE.CircleGeometry(.1, 18).translate(0, 0, .15)), lkMat('shIri', () => gm('#ff2a48', 4))).castShadow = false;
-  one(h, lkGeo('gshPup', () => new THREE.CircleGeometry(.03, 10).scale(.6, 2, 1).translate(0, 0, .156)), lkMat('shPup', () => new THREE.MeshBasicMaterial({ color: '#000000' }))).castShadow = false;
+  one(h, lkGeo('gshIri', () => new THREE.SphereGeometry(.153, 20, 6, 0, 6.2832, 0, .62).rotateX(Math.PI / 2)), lkMat('shIri', () => gm('#ff2a48', 4))).castShadow = false;
+  one(h, lkGeo('gshPup', () => new THREE.SphereGeometry(.156, 14, 4, 0, 6.2832, 0, .27).rotateX(Math.PI / 2)), lkMat('shPup', () => new THREE.MeshBasicMaterial({ color: '#000000' }))).castShadow = false;
   g.add(h);
   return h;
 }), (L, s, inn) => L.forEach((h, i) => { const a = s * .9 + i * 1.2566, r = lerp(2, .92, inn), shut = Math.sin(s * 2.1 + i * 1.9) > .96 ? .12 : 1; h.position.set(Math.sin(a) * r, 1.05 + .45 * Math.sin(i * 2.4 + s * .8), Math.cos(a) * r); h.rotation.y = a + .5 * Math.sin(s * 1.7 + i); h.scale.set(1, shut, 1); }));
