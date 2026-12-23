@@ -5,9 +5,9 @@ const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'pla
 const DOWN = v3(0, -1, 0), UPV = v3(0, 1, 0);
 
 function fpBuild() {
-  const blade = me.school === 'blade', key = save.skin + me.team + blade; if (FPV.key === key) return;
+  const blade = me.school === 'blade', key = save.skin + me.team + me.school; if (FPV.key === key) return;
   fpClear(); FPV.key = key;
-  const m = makeWizard(save.skin, TEAMS[me.team].col, blade), rig = new THREE.Group();
+  const m = makeWizard(save.skin, TEAMS[me.team].col, blade), rig = new THREE.Group(); if (me.school === 'tickle') noStaff(m);
   for (const c of m.root.children) c.visible = false;
   rig.add(m.arms[0].A, m.arms[1].A); m.root.add(rig);
   m.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
@@ -51,6 +51,7 @@ function stepView(dt, on) {
   _d.set(.10 + th * .06, 1, .42 + th * .55 - rise * .35); if (sword) _d.set(.34, 1, .5 + rise * .2); if (pu) _d.set(.10, 1, .42);
   let sxr = -.38 * wide; if (sw) { const s = THREE.MathUtils.smoothstep(q, .02, .36), v = Math.min(1, q / .06) * (1 - THREE.MathUtils.smoothstep(q, .55, 1)), n = A.combo || 0, z = n ? 1 - s * 2 : s * 2 - 1; hx = lerp(hx, (n === 2 ? -.1 : -.12 + z * .34) * wide, v); hy = lerp(hy, n === 2 ? lerp(-.02, -.42, s) : -.26 - z * (n ? -.06 : .06), v); hz = lerp(hz, n === 2 ? lerp(.55, .74, s) : .72, v); sxr = lerp(sxr, -.2 * wide, v); _d.normalize().lerp(n === 2 ? _pole.set(.05, lerp(1, -.12, s), lerp(-.1, 1, s)) : _pole.set(z * 1.1, .3, .75), v); }
   if (pa) { const v = Math.min(1, q * 9) * Math.min(1, k * 5); hx = lerp(hx, -.3 * wide, v); hy = lerp(hy, -.32, v); hz = lerp(hz, .62, v); _d.normalize().lerp(_pole.set(1, .52, .12), v); }
+  if (m.A.bare) hy -= .2;   // an empty hand rests as low as the other one
   fpReach(m.arms[0], -1, sxr, -.6, .12, hx, hy, hz); _d.normalize();
   _qa.copy(m.arms[0].A.quaternion).multiply(m.arms[0].E.quaternion); _qb.setFromUnitVectors(UPV, _d); m.staff.quaternion.copy(_qa).invert().multiply(_qb); m.staff.position.set(0, -.02, .03).addScaledVector(_d.applyQuaternion(_qc.copy(_qa).invert()), sword ? .02 : -.42);
   // free hand: low at rest, lifted for anything bigger than the main spell
@@ -66,7 +67,7 @@ function stepView(dt, on) {
 const FP_TURN = new THREE.Quaternion().setFromAxisAngle(UPV, Math.PI);
 
 // where the staff gem appears to be, at true distance, so sparks and beams leave from it
-function fpTip(out) { return FPV.m.gem.getWorldPosition(out).sub(camera.position).multiplyScalar(1 / FPV.k).add(camera.position); }
+function fpTip(out) { return (FPV.m.A.bare ? FPV.m.staff : FPV.m.gem).getWorldPosition(out).sub(camera.position).multiplyScalar(1 / FPV.k).add(camera.position); }
 const seeFp = e => e === me && FPV.on && FPV.m;
 
 function setView(fp) { save.fp = fp; persist(); CAM.jump = 1; $('sView').value = fp ? '1' : '0'; }

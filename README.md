@@ -22,6 +22,17 @@ You can also practise alone against bots.
 - **Kill Confirmed:** collect the soul tags fallen wizards leave behind.
 - **Free For All:** no teams. First to the kill goal wins the round.
 
+## Arenas
+
+There are 30 arenas. The lobby lists the ones built for your mode first, and marks the large ones, which suit full teams. Most of the newer arenas have three levels to fight on, moving parts and hazards:
+
+- **Moving parts:** lifts, ferries, turning floors, wheels, siege towers and trains carry you along with them.
+- **Hazards:** lava and tides that rise, blades, beams, hammers, vents and things that fall from the sky. The floor glows before anything comes up or down. Knock somebody into a hazard and the kill is yours.
+
+Everything that moves follows the round clock, so all players see it in the same place.
+
+To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts and hazards. `side(K, m)` builds one team's half and mirrors it for the other.
+
 ## Changing the game
 
 `index.html` is the whole game, and it is generated. Edit the files in `src/`, then run:

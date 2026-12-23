@@ -28,7 +28,7 @@ function mawTeeth(p, r, delay) {
 
 // ---- Repulse
 KIND.repulse = c => {
-  const { sp, e } = c, p = e.pos.clone(), q = v3(p.x, p.y + 1, p.z), r = sp.r, el = EL[sp.el]; sfx(sp.el + '_i', p, 1.5); if (sp.el === 'blade') for (const k of [0, 2.1, 4.2]) sweep(q, v3(Math.sin(k), 0, Math.cos(k)), r * .95, .05, 1, .4, el.c, 1.3); bubble(q, r, el.c, .4); shock(p, r * 1.1, el.c, .5); shock(p, r * .7, el.c2, .35); wave(q, 1.400, .55); flash(q, el.c, 140, .5, 18); shakeAt(p, .5); debris(p, 12, 7, .16, '#8a7a94');
+  const { sp, e } = c, p = e.pos.clone(), q = v3(p.x, p.y + 1, p.z), r = sp.r, el = EL[sp.el]; sfx(sp.el + '_i', p, 1.5); if (sp.el === 'tickle') twirl(e, r); if (sp.el === 'blade') for (const k of [0, 2.1, 4.2]) sweep(q, v3(Math.sin(k), 0, Math.cos(k)), r * .95, .05, 1, .4, el.c, 1.3); bubble(q, r, el.c, .4); shock(p, r * 1.1, el.c, .5); shock(p, r * .7, el.c2, .35); wave(q, 1.400, .55); flash(q, el.c, 140, .5, 18); shakeAt(p, .5); debris(p, 12, 7, .16, '#8a7a94');
   burst(q, 60, { spd: [10, 24], flat: .4, life: [.25, .55], s0: .06, s1: .01, tile: 1, c: el.l2, c2: el.l, hdr: 4, str: .12, drag: 2 });
   for (const s of shots) if (s.team !== e.team && s.p.distanceTo(q) < r) { const from = s.c.e, v = v3(from.pos.x, from.pos.y + 1.1, from.pos.z).sub(s.p).normalize(); s.v.copy(v).multiplyScalar(s.sp.speed * 1.1); s.team = e.team; s.c = Object.assign({}, s.c, { e, own: c.own }); s.own = c.own; s.home = 0; s.life = 2; s.hit.clear(); s.blocked = false; }
   inRadius(c, p, r, u => ctxHurt(c, u, sp.dmg, { kb: away(u, p, sp.kb, 6) }), 4);

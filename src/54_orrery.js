@@ -2,26 +2,23 @@
 MAPS.orrery = { name: 'The Orrery', made: 'tdm', big: true, ext: 42, sky: { top: '#141a4a', mid: '#4a4a9a', low: '#f0a890', sun: '#ffd0b0', sunI: 4.2, dir: [-.45, .55, .5], amb: .95, fog: '#8a7aa8', cloud: '#ffd2c8', cloudD: '#5a4f8c', stars: 0 }, stone: '#a9a6bd', block: '#9794b0', rock: '#6f6a86', marble: '#e8e2ea', snow: 0, moss: '#7a7f8c', exp: 1.25, weather: 'motes' };
 
 // one turning floor. w: radians a second. items: [angle, radius, width along the ring, height, depth, material]
-function rotor(K, y, ri, r, w, thick, items, M) {
+function rotor(K, y, ri, r, w, thick, items, M, cx = 0, cz = 0) {
   const geo = {}, g = new THREE.Group(), add = (mat, q, x = 0, yy = 0, z = 0, yaw = 0) => { q = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); if (yaw) q.rotateY(yaw); q.translate(x, yy, z); (geo[mat] || (geo[mat] = [])).push(q); };
   const face = up => K.boxUV(new THREE.RingGeometry(ri, r, 96, 4).rotateX(up ? -Math.PI / 2 : Math.PI / 2)); add('flag', face(true)); add('block', face(false), 0, -thick);
-  add('block', K.boxUV(new THREE.CylinderGeometry(r, r, thick, 96, 1, true)), 0, -thick / 2); const inn = new THREE.CylinderGeometry(ri, ri, thick, 96, 1, true).toNonIndexed(); inn.scale(-1, 1, 1); { const p = inn.attributes.position, n = inn.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, -p.getX(i) / ri, 0, -p.getZ(i) / ri); } add('block', K.boxUV(inn), 0, -thick / 2);
+  add('block', K.boxUV(new THREE.CylinderGeometry(r, r, thick, 96, 1, true)), 0, -thick / 2); if (ri) { const inn = new THREE.CylinderGeometry(ri, ri, thick, 96, 1, true).toNonIndexed(); inn.scale(-1, 1, 1); { const p = inn.attributes.position, n = inn.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, -p.getX(i) / ri, 0, -p.getZ(i) / ri); } add('block', K.boxUV(inn), 0, -thick / 2); }
   // brass rails and hour marks let into the floor, so the turning reads from any distance
   for (const q of [ri + .22, r - .22, (ri + r) / 2]) add('metal', new THREE.TorusGeometry(q, .07, 5, 120).rotateX(Math.PI / 2), 0, -.03); const n = Math.round((ri + r) / 2 * 2.6 / 6) * 6; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, big = i % 6 === 0, L = big ? r - ri - .5 : .9; const R = big ? (ri + r) / 2 : r - .7; add('metal', new THREE.BoxGeometry(big ? .14 : .08, .06, L), Math.sin(a) * R, -.005, Math.cos(a) * R, a); }
-  const cols = []; for (const [a, R, ww, h, d, mat] of items) { const x = Math.sin(a) * R, z = Math.cos(a) * R; add(mat || 'marble', K.boxUV(new RoundedBoxGeometry(ww, h, d, 2, .08)), x, h / 2, z, a); add('metal', new THREE.BoxGeometry(ww + .12, .1, d + .12), x, h - .28, z, a); cols.push({ c: boxCol(x, y, z, ww, h, d, a), x, z, a }); }
+  const cols = []; for (const [a, R, ww, h, d, mat] of items) { const x = Math.sin(a) * R, z = Math.cos(a) * R; add(mat || 'marble', K.boxUV(new RoundedBoxGeometry(ww, h, d, 2, .08)), x, h / 2, z, a); add('metal', new THREE.BoxGeometry(ww + .12, .1, d + .12), x, h - .28, z, a); cols.push({ c: boxCol(cx + x, y, cz + z, ww, h, d, a), x, z, a }); }
   const mats = { flag: pbr('flag', M.stone), block: pbr('block', M.block), marble: pbr('marble', M.marble), metal: pbr('metal', '#d9a75a', { envMapIntensity: 1.500 }) };
-  for (const k in geo) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; g.add(o); } g.position.y = y; W.root.add(g);
-  W.cols.push(cylCol(0, y - thick, 0, r, thick, ri)); W.rotors.push({ y, ri, r, w, g, cols, da: 0 }); W.rot.push(...cols.map(q => q.c));
+  for (const k in geo) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; g.add(o); } g.position.set(cx, y, cz); W.root.add(g);
+  W.cols.push(cylCol(cx, y - thick, cz, r, thick, ri)); W.rotors.push({ cx, cz, y, ri, r, w, g, cols, da: 0 }); W.rot.push(...cols.map(q => q.c));
 }
-// the turning follows the round clock, which every player shares, so everyone sees the same walls in the same place
-function stepRotors(dt) {
-  if (!W.rotors.length) return; const was = W.clk; W.clk += dt; if (MS && MS.ph === 'fight') { const d = 1000 - phLeft - W.clk; W.clk += Math.abs(d) > .6 ? d : d * Math.min(1, dt * 2); } const s = W.clk - was, step = Math.abs(s) > .3 ? 0 : s;
-  for (const o of W.rotors) { const a = o.w * W.clk, c = Math.cos(a), n = Math.sin(a); o.da = o.w * step; o.g.rotation.y = a; for (const q of o.cols) { q.c.x = q.x * c + q.z * n; q.c.z = q.z * c - q.x * n; q.c.c = Math.cos(q.a + a); q.c.s = Math.sin(q.a + a); } }
+// turns every ring by the round clock. step: how far the clock moved, or 0 when it jumped
+function turnRotors(step) {
+  for (const o of W.rotors) { const a = o.w * W.clk, c = Math.cos(a), n = Math.sin(a); o.da = o.w * step; o.g.rotation.y = a; for (const q of o.cols) { q.c.x = o.cx + q.x * c + q.z * n; q.c.z = o.cz + q.z * c - q.x * n; q.c.c = Math.cos(q.a + a); q.c.s = Math.sin(q.a + a); } }
 }
-const rotorUnder = p => { for (const o of W.rotors) { const d = Math.hypot(p.x, p.z); if (d < o.r + .1 && d > o.ri - .1 && p.y > o.y - .2 && p.y < o.y + 3.6) return o; } return null; };
-const spinPoint = (p, a) => { const c = Math.cos(a), n = Math.sin(a), x = p.x, z = p.z; p.x = x * c + z * n; p.z = z * c - x * n; };
-// carries whoever stands on a ring, and lets them keep that speed when they jump off it
-function ride(e) { const o = W.rotors.length && e.g ? rotorUnder(e.pos) : null; if (o) { spinPoint(e.pos, o.da); e.ridden = o; } else if (e.ridden) { if (!e.g) { e.vel.x += e.pos.z * e.ridden.w; e.vel.z -= e.pos.x * e.ridden.w; } e.ridden = null; } }
+const rotorUnder = p => { for (const o of W.rotors) { const d = Math.hypot(p.x - o.cx, p.z - o.cz); if (d < o.r + .1 && d > o.ri - .1 && p.y > o.y - .2 && p.y < o.y + 3.6) return o; } return null; };
+const spinPoint = (p, a, cx = 0, cz = 0) => { const c = Math.cos(a), n = Math.sin(a), x = p.x - cx, z = p.z - cz; p.x = cx + x * c + z * n; p.z = cz + z * c - x * n; };
 
 ARENAS.orrery = K => {
   const { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror, put, boxUV } = K, M = MAPS.orrery; W.fallR = 37; W.pv = v3(0, 0, 27); W.low = -6; W.drop = 8;

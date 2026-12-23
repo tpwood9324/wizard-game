@@ -1,5 +1,5 @@
 // ============================================================ EFFECTS
-const FX = { shake: 0, kick: 0, waves: [], hurt: 0, chroma: 0, flashA: 0, flashC: new THREE.Color() };
+const FX = { dim: 1, shake: 0, kick: 0, waves: [], hurt: 0, chroma: 0, flashA: 0, flashC: new THREE.Color() };
 let scene, camera, renderer;
 
 // ---- particles: one instanced draw call, premultiplied so smoke and light share it
@@ -94,11 +94,11 @@ function burst(pos, n, o) { if (DRY.on) return;
 // ---- lights
 const LIGHTS = [];
 function initLights() { for (let i = 0; i < QUAL[Q].lights; i++) { const l = new THREE.PointLight(0xffffff, 0, 16, 1.8); l.position.y = -50; scene.add(l); LIGHTS.push({ l, t: 0, d: 1, i: 0, own: null }); } }
-function flash(pos, col, int = 60, dur = .4, dist = 16) { if (DRY.on) return;
+function flash(pos, col, int = 60, dur = .4, dist = 16) { if (DRY.on) return; int *= FX.dim;   // dim: the class select camera is close, so flashes there are softer
   let b = null; for (const L of LIGHTS) if (!L.own && (!b || L.l.intensity < b.l.intensity)) b = L;
   if (!b || b.l.intensity > int * 1.5) return; b.l.position.copy(pos); b.l.color.set(col); b.l.distance = dist; b.i = int; b.t = b.d = dur; b.l.intensity = int;
 }
-function holdLight(own, pos, col, int, dist = 12) { if (DRY.on) return;
+function holdLight(own, pos, col, int, dist = 12) { if (DRY.on) return; int *= FX.dim;
   let b = LIGHTS.find(L => L.own === own); if (!b) { b = LIGHTS.find(L => !L.own && L.t <= 0); if (!b) return; if (LIGHTS.filter(L => L.own).length >= LIGHTS.length - 2) return; }
   b.own = own; b.l.position.copy(pos); b.l.color.set(col); b.l.distance = dist; b.l.intensity = int; b.t = 0; b.keep = T;
 }
@@ -183,6 +183,7 @@ function decalTex(k) {
     if (k === 'time') { blot('#123330', 26, 60, 26); g.strokeStyle = g.fillStyle = '#ffe2b0'; for (const r of [100, 84]) { g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); } for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * .5236); g.fillRect(-2, -100, 4, i % 3 ? 10 : 20); g.restore(); } g.lineWidth = 5; g.beginPath(); g.moveTo(-30, -52); g.lineTo(0, 0); g.lineTo(50, -20); g.stroke(); }
     if (k === 'blade') { blot('#1a1e28', 14, 50, 20); g.strokeStyle = '#eef4ff'; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = R() * 6.283, x = (R() - .5) * 90, y = (R() - .5) * 90, L = 40 + R() * 50; g.lineWidth = 1 + R() * 3; g.beginPath(); g.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); } }
     if (k === 'arcane') { blot('#2a0f24', 30, 60, 26); }
+    if (k === 'tickle') { blot('#4a0c3a', 24, 60, 24); g.fillStyle = '#ff9ae4'; g.strokeStyle = '#ff9ae4'; g.lineCap = 'round'; g.beginPath(); g.ellipse(0, 24, 34, 32, 0, 0, 7); g.fill(); g.lineWidth = 17; [[-26, 4, -38, -50], [-9, -4, -13, -68], [9, -4, 13, -66], [26, 6, 36, -46], [28, 34, 62, 8]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }); }
   });
 }
 const glowTex = () => DEC.glow || (DEC.glow = cvTex(256, 256, g => { const R = seeded(31); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.translate(128, 128); g.lineCap = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 7; g.strokeStyle = '#fff'; for (let i = 0; i < 13; i++) { let a = i / 13 * 6.283 + R() * .3, x = Math.cos(a) * 8, y = Math.sin(a) * 8; for (let k = 0; k < 8; k++) { g.globalAlpha = 1 - k / 9; g.lineWidth = 3.500 * (1 - k / 8) + .5; g.beginPath(); g.moveTo(x, y); a += (R() - .5) * 1.100; x += Math.cos(a) * 12; y += Math.sin(a) * 12; g.lineTo(x, y); g.stroke(); } } g.globalAlpha = .5; const q = g.createRadialGradient(0, 0, 0, 0, 0, 60); q.addColorStop(0, '#fff'); q.addColorStop(1, 'transparent'); g.shadowBlur = 0; g.fillStyle = q; g.fillRect(-60, -60, 120, 120); }));
@@ -190,9 +191,9 @@ function initDecals() { for (let i = 0; i < 48; i++) { const m = new THREE.MeshS
 function decal(pos, r, k, dur = 14) { if (DRY.on) return;
   const g = groundAt(pos.x, pos.z, pos.y + .8, .1); if (g < pos.y - 1.6) return;
   const D = DEC.list[DEC.i = (DEC.i + 1) % DEC.list.length]; D.o.visible = true; if (D.o.material.map !== decalTex(k)) { D.o.material.map = decalTex(k); D.o.material.needsUpdate = true; }
-  D.o.material.roughness = k === 'ice' ? .15 : k === 'water' ? .05 : .85; const hot = { blood: '#c80a28', fire: '#ff5a14', holy: '#ffc24a', storm: '#6f8cff', gravity: '#8a3cff', void: '#c00a20', necro: '#1fae50' }[k]; D.hot = hot ? 1 : 0; D.o.material.emissiveMap = hot ? glowTex() : null; if (!!D.wasHot !== !!hot) D.o.material.needsUpdate = true; D.wasHot = !!hot; if (hot) D.o.material.emissive.set(hot); else D.o.material.emissive.set(0); D.o.position.set(pos.x, g + .02 + DEC.i * .0006, pos.z); D.ro = W.rotors.length ? rotorUnder(D.o.position) : null; D.o.rotation.y = rnd(6.28); D.o.scale.setScalar(r); D.t = D.d = dur;
+  D.o.material.roughness = k === 'ice' ? .15 : k === 'water' ? .05 : .85; const hot = { blood: '#c80a28', fire: '#ff5a14', holy: '#ffc24a', storm: '#6f8cff', gravity: '#8a3cff', void: '#c00a20', necro: '#1fae50', tickle: '#e0309c' }[k]; D.hot = hot ? 1 : 0; D.o.material.emissiveMap = hot ? glowTex() : null; if (!!D.wasHot !== !!hot) D.o.material.needsUpdate = true; D.wasHot = !!hot; if (hot) D.o.material.emissive.set(hot); else D.o.material.emissive.set(0); D.o.position.set(pos.x, g + .02 + DEC.i * .0006, pos.z); D.ro = W.rotors.length ? rotorUnder(D.o.position) : null; D.o.rotation.y = rnd(6.28); D.o.scale.setScalar(r); D.t = D.d = dur;
 }
-function stepDecals(dt) { for (const D of DEC.list) if (D.t > 0) { D.t -= dt; if (D.ro) { spinPoint(D.o.position, D.ro.da); D.o.rotation.y += D.ro.da; } D.o.material.opacity = clamp(D.t / 3, 0, 1); if (D.hot) { D.hot = Math.max(0, D.hot - dt / 2.800); D.o.material.emissiveIntensity = 5 * D.hot * D.hot; } if (D.t <= 0) D.o.visible = false; } }
+function stepDecals(dt) { for (const D of DEC.list) if (D.t > 0) { D.t -= dt; if (D.ro) { spinPoint(D.o.position, D.ro.da, D.ro.cx, D.ro.cz); D.o.rotation.y += D.ro.da; } D.o.material.opacity = clamp(D.t / 3, 0, 1); if (D.hot) { D.hot = Math.max(0, D.hot - dt / 2.800); D.o.material.emissiveIntensity = 5 * D.hot * D.hot; } if (D.t <= 0) D.o.visible = false; } }
 
 // ---- tumbling debris
 const DEB = { n: 160, i: 0 };
@@ -242,6 +243,7 @@ function fxTrail(el, p, v, big = 1) {
   else if (el === 'blood') { P(x, y, z, rnd(-.4, .4), rnd(-.4, .4), rnd(-.4, .4), rnd(.25, .5), .1 * big, .02, 14, Math.random() < .8 ? e.l : e.l2, .95, { add: .3, hdr: 1.400, grav: 4 }); }
   else if (el === 'time') { P(x, y, z, rnd(-.3, .3), rnd(-.8, .1), rnd(-.3, .3), rnd(.3, .7), .06 * big, .02, 14, Math.random() < .6 ? e.l2 : e.l, 1, { hdr: 2.300, grav: 1.500 }); }
   else if (el === 'blade') { P(x, y, z, rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), rnd(.12, .3), .04 * big, .01, 1, e.l2, 1, { hdr: 3, str: .2 }); if (Math.random() < .3) P(x, y, z, 0, 0, 0, .2, .18 * big, .02, 9, e.l, .7, { hdr: 2 }); }
+  else if (el === 'tickle') { P(x, y, z, rnd(-.6, .6), rnd(-.3, .7), rnd(-.6, .6), rnd(.3, .7), .1 * big, .03, Math.random() < .5 ? 9 : 14, Math.random() < .6 ? e.l : e.l2, .95, { hdr: 2, spin: 4 }); }
   else { P(x, y, z, rnd(-.5, .5), rnd(-.5, .5), rnd(-.5, .5), .4, .16 * big, .02, 9, e.l, .9, { hdr: 2 }); }
 }
 function fxImpact(el, p, s = 1, big = false) {
@@ -260,6 +262,7 @@ function fxImpact(el, p, s = 1, big = false) {
   if (el === 'blood') { burst(p, 20 * s, { spd: [1.500, 7 * s], life: [.35, .8], s0: .1 * s, s1: .02, tile: 14, c: e.l, c2: e.l2, hdr: 1.500, add: .3, drag: 1.500, grav: 11 }); burst(p, 5 * s, { spd: [.3, 1.800], life: [.4, .8], s0: .4 * s, s1: 1.100 * s, tile: 2, c: [.3, .01, .04], a: .4, add: .15, drag: 2 }); }
   if (el === 'time') { burst(p, 22 * s, { spd: [1.500, 6 * s], life: [.4, .9], s0: .075, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 2.500, drag: 3, grav: 3 }); burst(p, 3 * s, { spd: [.1, .5], life: [.25, .4], s0: .3 * s, s1: 1.100 * s, tile: 0, c: e.l, a: .5, hdr: 1.400 }); }
   if (el === 'blade') { burst(p, 20 * s, { spd: [5, 15 * s], life: [.15, .4], s0: .055, s1: .01, tile: 1, c: e.l2, c2: [1, .8, .45], hdr: 5, str: .15, drag: 3, grav: 7 }); burst(p, 1, { spd: [0, .3], life: [.12, .2], s0: .6 * s, s1: .1, tile: 9, c: e.l, hdr: 1.500, spin: 3 }); }
+  if (el === 'tickle') { burst(p, 12 * s, { spd: [2, 6 * s], life: [.3, .7], s0: .2 * s, s1: .03, tile: 9, c: e.l2, c2: e.l, hdr: 2.2, drag: 3, spin: 5 }); burst(p, 7 * s, { spd: [1, 3.500 * s], life: [.7, 1.4], s0: .13 * s, s1: .08, tile: 8, c: e.l2, c2: e.l, hdr: 1.200, add: .2, drag: 1.500, grav: 1.500, up: 1.200, spin: 5 }); }
   if (el === 'arcane') { burst(p, 16 * s, { spd: [2, 6 * s], life: [.3, .8], s0: .2 * s, s1: .02, tile: 9, c: e.l, c2: e.l2, hdr: 2.500, drag: 3, spin: 4 }); }
   if (big) { bubble(p, 3.2 * s, e.c, .35); shock(p, 4.500 * s, e.c, .55); wave(p, .5 * s, .45); shakeAt(p, .5 * s, 30); }
 }
