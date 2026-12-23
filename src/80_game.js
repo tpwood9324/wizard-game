@@ -281,7 +281,11 @@ EV.hit = d => { // host only
   if (has(u, 'mark') && si !== u.st.mark.si) u.st.mark.sum = (u.st.mark.sum || 0) + real; if (!u.minion && by) { const o = by.minion ? by.by : by.id; u.lastHit = { by: o, si, t: T }; u.assist.set(o, T); const R = row(o); if (R) { R[9] += Math.round(real); H.stats = 1; } if (leech && body(by) && alive(by)) EV.hl([bid, bid, real * leech]); }
   if (st === 'blind' && !u.minion) sd = r2(sd * (1 - .25 * (u.build.pas.eye || 0)));   // Clear Sight
   st = tickleRule(u, by, sp, st, sd);
-  if (st && (body(u) || st !== 'root')) { u.st[st] = { u: T + sd, v: sv, by: bid, si, tk: T + .5 }; }
+  if (st && (body(u) || st !== 'root')) {
+    let tk = T + .5;
+    if (st === 'burn' && has(u, 'burn') && u.st.burn.tk) tk = u.st.burn.tk;   // a fresh burn keeps the old tick timer, so rapid hits cannot hold the burn off
+    u.st[st] = { u: T + sd, v: sv, by: bid, si, tk };
+  }
   bcast('dmg', [uid, bid, si, Math.round(a - ab), Math.round(ab), kx, ky, kz, st, sd, sv, Math.max(0, Math.round(u.hp)), d[11] ? 1 : 0]);
   if (u.hp <= 0) { if (u.minion) killMinion(u); else killEnt(u, u.lastHit); }
 };
