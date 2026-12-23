@@ -47,8 +47,27 @@ function bcast(t, d) { if (REPLAY.on) return; netEmit(t, d); logEvent(t, d); EV[
 const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SHAPE = { cast: span(0, 13), hit: [...span(0, 6), ...span(8, 10)], hl: span(0, 2), heal: span(0, 2), gold: [0, 1], boom: span(0, 6), pk: [0, 1], pu: [0], padup: span(0, 2), dodge: [0], tag: span(0, 4), tagx: span(0, 2), parry: [0, 1], pay: [0, 1], dmg: [...span(0, 7), ...span(9, 11)], die: span(0, 8), spawn: span(0, 6), flag: [0, 2, 3, 4, 5], fell: [0], echo: [0, 1, 2, 3, 4, 7] };
 const FROM_HOST = new Set(['heal', 'gold', 'pk', 'pu', 'padup', 'tag', 'tagx', 'dmg', 'die', 'spawn', 'flag', 'say']);
-function sound(t, d) { const S = SHAPE[t]; if (S) for (const i of S) if (typeof d[i] !== 'number' || !(Math.abs(d[i]) < 2e4)) return false; if (t === 'cast' || t === 'boom') { d[2] = clamp(d[2], 1, 3); const k = t === 'cast' ? 13 : 6; d[k] = clamp(d[k], .2, 12); if (t === 'cast' && Math.hypot(d[6], d[7], d[8]) > 1.5) return false; } return true; }
-NET.onEvent = (t, d, from) => { if (!Array.isArray(d) || !Object.hasOwn(EV, t) || !MS || !sound(t, d)) return; if (FROM_HOST.has(t)) { const h = hostPeer(); if (isHost() || !h || h.id !== from) return; } if (t === 'hit' || t === 'hl' || t === 'fell') { if (!isHost()) return; } logEvent(t, d); EV[t](d, from); };
+const STATES = new Set(['age', 'bleed', 'blind', 'burn', 'float', 'freeze', 'grab', 'heavy', 'laugh', 'mark', 'poison', 'root', 'slow', 'stun']);   // what a spell can do to somebody
+function sound(t, d) { const S = SHAPE[t]; if (S) for (const i of S) if (typeof d[i] !== 'number' || !(Math.abs(d[i]) < 2e4)) return false; if (t === 'hit' && d[7] && !STATES.has(d[7])) return false; if (t === 'dmg' && d[8] && !STATES.has(d[8])) return false; if (t === 'hit') tameHit(d); if (t === 'cast' || t === 'boom') { d[2] = clamp(d[2], 1, 3); const k = t === 'cast' ? 13 : 6; d[k] = clamp(d[k], .2, 12); if (t === 'cast' && Math.hypot(d[6], d[7], d[8]) > 1.5) return false; } return true; }
+// a hit reported by a guest stays within what spells can really do
+function tameHit(d) {
+  for (const i of [4, 5, 6]) d[i] = clamp(d[i], -80, 80);
+  d[8] = clamp(d[8], 0, 8);
+  d[9] = clamp(d[9], 0, 12);
+  d[10] = clamp(d[10], 0, 2);
+}
+// Guests speak only for their own wizard. The host speaks for everyone, computer wizards included.
+// The one exception is a parry: the caster's machine flies the returned spell, so it reports hits in the Spellblade's name
+const OWN = new Set(['cast', 'boom', 'dodge', 'echo', 'pay', 'hit', 'hl']);
+function mayAct(t, d, from) {
+  if (!isHost() && from === NET.hostId) return true;
+  const e = ents.get(d[0]);
+  if (!e) return false;
+  if (t === 'parry') return e.school === 'blade';
+  if (!OWN.has(t) || e.peer === from) return true;
+  return t === 'hit' && e.school === 'blade' && T - (e.turned || -9) < 4;
+}
+NET.onEvent = (t, d, from) => { if (!Array.isArray(d) || !Object.hasOwn(EV, t) || !MS || !sound(t, d) || !mayAct(t, d, from)) return; if (FROM_HOST.has(t)) { const h = hostPeer(); if (isHost() || !h || h.id !== from) return; } if (t === 'hit' || t === 'hl' || t === 'fell') { if (!isHost()) return; } logEvent(t, d); EV[t](d, from); };
 const r2 = x => Math.round(x * 100) / 100;
 
 // ============================================================ CASTING
@@ -439,7 +458,8 @@ const bestMap = (mode, size) => { const L = mapsFor(mode), fit = L.filter(m => !
 const mapsFor = k => Object.keys(MAPS).filter(m => k === 'ffa' || (MAPS[m].made || 'tdm') === k);
 const myCard = () => [save.name || 'Wizard', save.school, save.skin, -1, me ? maxHpOf(me.build) : BASE_HP, readyFlag && MS ? MS.n + 1 : 0];   // ready is tied to the phase it was pressed in, so a lobby 'ready' never counts in the shop
 let readyFlag = false;
-const cleanCard = m => [String(m[0] || 'Wizard').slice(0, 14), Object.hasOwn(SCHOOLS, m[1]) ? m[1] : 'fire', String(m[2] || '').slice(0, 12).replace(/[^0-9a-z]/g, ''), m[3], clamp(+m[4] || BASE_HP, BASE_HP, BASE_HP + 105), m[5]];
+const cleanSkin = s => String(s || '').slice(0, 12).replace(/[^0-9a-z]/g, '');
+const cleanCard = m => [String(m[0] || 'Wizard').slice(0, 14), Object.hasOwn(SCHOOLS, m[1]) ? m[1] : 'fire', cleanSkin(m[2]), m[3], clamp(+m[4] || BASE_HP, BASE_HP, BASE_HP + 105), m[5]];
 const teamCount = (t, bots = true) => MS.ps.filter(r => r[2] === t && (bots || !r[5])).length;
 function addPlayer(peer, card) { card = cleanCard(card); const a = teamCount(0, false), b = teamCount(1, false), t = card[3] === 0 || card[3] === 1 ? card[3] : a <= b ? 0 : 1; const bi = MS.ps.findIndex(r => r[5] && r[2] === t); if (bi >= 0 && teamCount(t) >= MS.cfg.size) MS.ps.splice(bi, 1); const r = [H.next++, card[0], t, card[1], card[2], 0, 0, 0, 0, 0, peer, 0]; MS.ps.push(r); return r; }
 // a class for a computer wizard: never one a real player has, on either team, and no doubles on its own team while there are others left

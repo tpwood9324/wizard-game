@@ -47,7 +47,7 @@ function parryShot(s, u) {
   if (!parries(u, s.c.e.pos) && !parries(u, s.p)) return false; const from = s.c.e, v = v3(from.pos.x, from.pos.y + 1.1, from.pos.z).sub(s.p).normalize(); s.v.copy(v).multiplyScalar(Math.max(30, s.sp.speed * 1.25)); s.team = u.team; s.c = Object.assign({}, s.c, { e: u, own: s.own, pw: s.c.pw * 1.2 }); s.home = 0; s.prey = null; s.wait = 0; s.back = false; s.age = 0; s.bounce = 0; s.life = 2.2; s.hit.clear(); if (s.own) bcast('parry', [u.id, from.id]); return true;   // the caster's machine decides, so a parried spell always comes back whatever the connection
 }
 // blows, blasts and beams are stopped by the host, and anyone who struck from close by is thrown off balance
-EV.parry = d => { const u = ents.get(d[0]); if (!u) return; if (T > (u.parryFx || 0)) { u.parryFx = T + .15; parried(u); } };
+EV.parry = d => { const u = ents.get(d[0]); if (!u) return; u.turned = T; if (T > (u.parryFx || 0)) { u.parryFx = T + .15; parried(u); } };
 function hostParry(u, by, sp, bid) {
   if (sp.cat === 'ult' || !parries(u, by.pos)) return false; bcast('parry', [u.id, bid]);
   if (!by.minion && by.pos.distanceTo(u.pos) < 4.5 && T > (by.stagT || 0)) { by.stagT = T + 1; EV.hit([u.id, bid, SPELLS.parry.i, 8, 0, 0, 0, 'stun', .7, 1, 0, 1]); } return true;

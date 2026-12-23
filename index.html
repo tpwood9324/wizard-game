@@ -2,6 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// Security policy, for the game's own page. build.sh fills in the fingerprints. Inside a Claude page (a frame) Claude's own policy applies instead
+if (self === top) {
+  const m = document.createElement('meta');
+  m.httpEquiv = 'Content-Security-Policy';
+  m.content = [
+    "default-src 'none'",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-p4wwg5jcRQytWg7VXjE7Qja52FQZnzsi8IMtSrHg8Uw=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "style-src 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    "connect-src https://0.peerjs.com wss://0.peerjs.com",
+    "base-uri 'none'",
+    "form-action 'none'"
+  ].join('; ');
+  document.head.append(m);
+}
+</script>
 <title>Leybreak: wizard arena</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%233a1622%22/%3E%3Cpath d=%22M18 3 25 23H7Z%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M18 3 25 23H17Z%22 fill=%22%23d9602a%22/%3E%3Cpath d=%22M8.6 18.5h14.8L25 23H7Z%22 fill=%22%23ffd66e%22/%3E%3Cellipse cx=%2216%22 cy=%2224%22 rx=%2214%22 ry=%224%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M16 9l1.5 3.5L21 14l-3.500 1.500L16 19l-1.500-3.500L11 14l3.500-1.500Z%22 fill=%22%23fff4d8%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Four modes: team deathmatch, capture the flag, kill confirmed and free for all, across thirty arenas with moving platforms, stage hazards and several levels of play. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
@@ -263,7 +281,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div id="homeBox">
     <input type="text" id="nick" class="full" maxlength="14" placeholder="Your wizard's name" aria-label="Your wizard's name" autocomplete="off">
     <button class="go" id="bHost">Host a match for friends</button>
-    <div class="join"><input type="text" id="code" maxlength="5" placeholder="Match code" aria-label="Match code" autocomplete="off"><button id="bJoin">Join</button></div>
+    <div class="join"><input type="text" id="code" maxlength="8" placeholder="Match code" aria-label="Match code" autocomplete="off"><button id="bJoin">Join</button></div>
     <button id="bSolo">Fight computer wizards</button>
     <div class="row"><button id="bWard" style="flex:1">Wardrobe</button><button id="bHelp" style="flex:1">Guide</button><button id="bSet" style="flex:1">Settings</button></div>
     <claude-share hidden class="full"><button style="width:100%">Share this game with friends</button></claude-share>
@@ -361,7 +379,31 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="replay" class="hide"><div class="bar"></div><div class="bar b"></div><div id="rpCard"><small>Play of the match</small><div><span id="rpIc"></span><div><b id="rpName"></b><span id="rpWhat"></span></div></div></div><div id="rpSkip">Click or press Space to skip</div></div>
 <div id="ddList" class="hide"></div>
 <div id="over" class="scr hide"><div class="panel"><h2 id="ovT"></h2><div id="ovB"></div><div class="row"><button id="oLeave">Leave</button><button id="oWatch">Watch the play again</button><button class="go" id="oAgain" style="flex:1">Back to lobby</button></div></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">
+{
+ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+ },
+ "integrity": {
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js": "sha256-zh+kGN4WoZSVqfcklVgOMBXXdFwpbTzgSFiX+QLd7fs=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js": "sha256-0jTleGGPqBaVXr3AWcBJxXfiA+ZQ4zzyK94/Iywp5mk=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js": "sha256-bJuKU56hbomPZeR2DxSTfvnqlAQ72YQsFB4DAfQZA+g=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js": "sha256-Oyih7ifg65bA6rE3ofRCzPEnqSaQTs7S1R4SXsRK94E=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js": "sha256-O9I6EJevdccALQ/8IabBT0XE3XAduvc3Aw38Yft8ZNk=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js": "sha256-mAsDZ2fEOc8qrdDoabLlGy7ABzanWlrRu2nd2wMlT+g=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js": "sha256-0grq9wd8RZqNlS0hVzjXtE+6AoRAu4YthLYio08MgLs=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js": "sha256-wlt5MOVw6exWFzzTuGbsjS4QAWYw2zk377Q52vHO2/Y=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js": "sha256-TjNG2xlNtWpZbNB06b2zn7XrUgQMMz4NKdxOsTJNOx0=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js": "sha256-Moz32w2l2b6D/+OdVLAdWsH93xCMyYGC3bsFb1yLU38=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js": "sha256-s8YSg0Dqo35ApqLxtzjolMhVI5QX1QlZdZs0orXon5I=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js": "sha256-n0hm+auy2W/YPuxGukvyFlsiFVp6N/9CXA9g66GAB8s=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/GTAOShader.js": "sha256-4fXdibyk7meaSspQw+81E5Jr5x9oYMOOMaYsydcSCzk=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/PoissonDenoiseShader.js": "sha256-PatBmyNSn4/VnicTRYUC+fUdLdOvPhKF3GcfzEUdSfs=",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/math/SimplexNoise.js": "sha256-m41UG3ew3cea+qah3olBRSwZG4uQBvBOe4/EIuKyY/c="
+ }
+}
+</script>
 <script type="module">
 // ============================================================ CORE
 import * as THREE from 'three';
@@ -387,7 +429,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 39';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 40';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -2864,13 +2906,47 @@ function sfx(name, pos, g = 1, pitch = 1) { if (DRY.on) return;
 //   h  1 when hosting          m  my lobby card (name, school, skin, team wish, max health bonus)
 //   r  the match record (host) s  fast state, about 25 times a second      e  recent events, numbered
 // Three carriers move those fields: the Claude page's live room, a direct browser-to-browser link, or nothing (solo).
-const NET = { mode: 'solo', id: 'me', host: true, peers: new Map(), out: {}, seq: 0, ev: [], q: [], onEvent: null, onLeave: null, t: 0, room: null, code: '' };
+const NET = { mode: 'solo', id: 'me', host: true, peers: new Map(), out: {}, seq: 0, ev: [], q: [], onEvent: null, onLeave: null, t: 0, room: null, code: '', hostId: null };
 const EVMAX = 1700;
 function netEmit(type, data) { if (NET.mode === 'solo') return; NET.ev.push([++NET.seq, type, data, performance.now(), 0]); }
 function netSet(k, v) { NET.out[k] = v; }
+
+// ---- What other players' browsers send is never trusted as it arrives. Only the host may publish the match, and there is only ever one host:
+// the one whose code was entered. From everyone else just their lobby card, their own position and their events are kept
+const LIMIT = { conns: 12, events: 200, eventSize: 1500, card: 400, rate: 250, burst: 1500, messages: 3000 };
+function fromHost(id, d) {
+  if (NET.host) return false;
+  if (!NET.hostId && d.h) NET.hostId = id;   // the live room has no fixed address for the host, so the first one seen is kept
+  return NET.hostId === id;
+}
+function goodEvent(e) {
+  if (!Array.isArray(e) || !Number.isSafeInteger(e[0]) || typeof e[1] !== 'string' || !Array.isArray(e[2])) return false;
+  return JSON.stringify(e[2]).length <= LIMIT.eventSize;
+}
+function guestData(d) {
+  const o = {};
+  if (Array.isArray(d.m) && JSON.stringify(d.m).length <= LIMIT.card) o.m = d.m;
+  if (d.s && Array.isArray(d.s.e) && Array.isArray(d.s.e[0])) {
+    const a = d.s.e[0].slice(0, 10);
+    if (a.length === 10 && a.every(n => Number.isFinite(n) && Math.abs(n) < 1e6)) o.s = { e: [a] };
+  }
+  if (Array.isArray(d.e)) o.e = d.e.slice(0, LIMIT.events).filter(goodEvent).map(e => e.slice(0, 3));
+  return o;
+}
+// each player has an allowance of events that refills all the time, so nobody can bury the match in them
+function allowance(p) {
+  const now = performance.now();
+  if (p.left === undefined) { p.left = LIMIT.burst; p.leftAt = now; }
+  p.left = Math.min(LIMIT.burst, p.left + (now - p.leftAt) / 1000 * LIMIT.rate);
+  p.leftAt = now;
+  if (p.left < 1) return false;
+  p.left--;
+  return true;
+}
 function peerData(id, d) {
+  if (!d || typeof d !== 'object') return; if (!fromHost(id, d)) d = guestData(d);
   let p = NET.peers.get(id); if (!p) { p = { id, d: {}, seq: -1, at: 0 }; NET.peers.set(id, p); } Object.assign(p.d, d); p.at = performance.now(); NET.onData && NET.onData(id, d);
-  if (Array.isArray(d.e)) for (const e of d.e) if (Array.isArray(e) && e[0] > p.seq) { if (p.seq >= 0 || e[0] <= 2 || NET.joined) { try { NET.onEvent && NET.onEvent(e[1], e[2], id); } catch (x) { console.warn('event', x); } } p.seq = e[0]; }
+  if (Array.isArray(d.e)) for (const e of d.e) if (Array.isArray(e) && e[0] > p.seq && (NET.hostId === id || allowance(p))) { if (p.seq >= 0 || e[0] <= 2 || NET.joined) { try { NET.onEvent && NET.onEvent(e[1], e[2], id); } catch (x) { console.warn('event', x); } } p.seq = e[0]; }
   if (d.s && NET.onState) try { NET.onState(id, d.s); } catch (x) { console.warn('state', x); }
 }
 function dropPeer(id) { if (NET.peers.delete(id) && NET.onLeave) NET.onLeave(id); }
@@ -2882,9 +2958,10 @@ function netFlush(dt) {
   } else { const m = {}; let any = false; for (const k in NET.out) { const j = JSON.stringify(NET.out[k]); if (k === 's' || NET.last[k] !== j) { m[k] = NET.out[k]; NET.last[k] = j; any = true; } } if (NET.ev.length) { m.e = NET.ev.map(v => v.slice(0, 3)); NET.ev = []; any = true; } if (any) p2pSend(NET.id, m); }
 }
 async function claudeRoom() { if (NET.lobby !== undefined) return NET.lobby; if (!window.claude || !window.claude.use) return NET.lobby = null; return NET.lobby = await Promise.race([window.claude.use('room'), new Promise(r => setTimeout(() => r(null), 15000))]).catch(() => null); }
-const newCode = () => Array.from({ length: 4 }, () => pick('ABCDEFGHJKMNPQRSTUVWXYZ')).join('');
+const CODE_LEN = 6;   // long enough that strangers cannot find a match by trying codes
+const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(CODE_LEN)), n => 'ABCDEFGHJKMNPQRSTUVWXYZ'[n % 23]).join('');
 async function netStart(host, code) {
-  netStop(); Object.assign(NET, { host, code, peers: new Map(), out: {}, ev: [], seq: 0, last: {}, joined: false }); const lob = await claudeRoom();
+  netStop(); Object.assign(NET, { host, code, peers: new Map(), out: {}, ev: [], seq: 0, last: {}, joined: false, hostId: null }); const lob = await claudeRoom();
   if (lob) {
     const room = await lob.join('ley-' + code.toLowerCase()); NET.room = room; const me = () => room.peers().find(p => p.sameTab); for (let i = 0; i < 60 && !me(); i++) await new Promise(r => setTimeout(r, 100)); if (!me()) throw new Error('No connection'); NET.id = me().peer; NET.mode = 'room';
     if (host && room.peers().some(p => !p.sameTab && p.presence.h)) { netStop(); throw new Error('taken'); }
@@ -2894,18 +2971,32 @@ async function netStart(host, code) {
   if (!host) { for (let i = 0; i < 80; i++) { if (hostPeer()) break; await new Promise(r => setTimeout(r, 100)); } if (!hostPeer()) { netStop(); throw new Error('nohost'); } }
   NET.joined = true;
 }
-const hostPeer = () => { for (const p of NET.peers.values()) if (p.d.h) return p; return null; };
-function netStop() { try { NET.unsub && NET.unsub(); NET.room && NET.room.leave && NET.room.leave(); NET.peer && NET.peer.destroy(); } catch (e) { } Object.assign(NET, { mode: 'solo', id: 'me', host: true, room: null, peer: null, unsub: null, conns: null, peers: new Map(), out: {}, ev: [] }); }
+const hostPeer = () => { const p = NET.hostId && NET.peers.get(NET.hostId); return p && p.d.h ? p : null; };
+function netStop() { try { NET.unsub && NET.unsub(); NET.room && NET.room.leave && NET.room.leave(); NET.peer && NET.peer.destroy(); } catch (e) { } Object.assign(NET, { mode: 'solo', id: 'me', host: true, room: null, peer: null, unsub: null, conns: null, peers: new Map(), out: {}, ev: [], hostId: null }); }
 // direct link through PeerJS: guests connect to the host, the host passes everything on
 const P2P_PREFIX = 'leybreak-arena-v3-';
-function loadPeer() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = ok; s.onerror = () => no(new Error('The connection library did not load')); document.head.append(s); }); }
+function loadPeer() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.integrity = 'sha256-rV2IcNHjiZFPnLqNNb4xPEMnxp7goiHkgum/diETb+U='; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('The connection library did not load')); document.head.append(s); }); }
+// host: whom to let in, and what to pass on. A guest is always known by the address of their own link, whatever they claim to be
+function welcome(c) { return !!NET.conns && c.serialization === 'json' && !NET.conns.has(c.peer) && c.peer !== NET.id && NET.conns.size < LIMIT.conns; }
+function hostGot(c, d) {
+  if (!NET.conns || NET.conns.get(c.peer) !== c) return;
+  const clean = guestData(d);
+  peerData(c.peer, clean);
+  for (const [id, o] of NET.conns) if (id !== c.peer && o.open) o.send([c.peer, clean]);
+}
+function flooding(c) {
+  const now = performance.now();
+  if (!c.since || now - c.since > 1000) { c.since = now; c.got = 0; }
+  c.got++;
+  return NET.host && c.got > LIMIT.messages;
+}
 async function p2pStart(host, code) {
   await loadPeer(); const opt = window.LEYBREAK_PEER || {}; NET.conns = new Map(); NET.mode = 'p2p';
   const peer = NET.peer = host ? new Peer(P2P_PREFIX + code, opt) : new Peer(opt);
-  await new Promise((ok, no) => { peer.on('open', ok); peer.on('error', e => no(new Error(e.type === 'unavailable-id' ? 'taken' : e.type))); setTimeout(() => no(new Error('timeout')), 12000); }); NET.id = peer.id; if (host) netSet('h', 1);
+  await new Promise((ok, no) => { peer.on('open', ok); peer.on('error', e => no(new Error(e.type === 'unavailable-id' ? 'taken' : e.type))); setTimeout(() => no(new Error('timeout')), 12000); }); NET.id = peer.id; if (host) netSet('h', 1); else NET.hostId = P2P_PREFIX + code;
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
-  const wire = c => { const open = () => { NET.conns.set(c.peer, c); if (host) { c.send([NET.id, NET.out]); for (const p of NET.peers.values()) if (p.id !== c.peer) c.send([p.id, Object.assign({}, p.d, { e: undefined })]); } else c.send([NET.id, NET.out]); }; c.open ? open() : c.on('open', open); c.on('data', m => { if (!Array.isArray(m) || typeof m[1] !== 'object') return; if (m[2] === 'gone') return dropPeer(m[0]); const from = host ? c.peer : m[0]; peerData(from, m[1]); if (host) for (const [id, o] of NET.conns) if (id !== c.peer && o.open) o.send([from, m[1]]); }); const bye = () => { if (!NET.conns || !NET.conns.delete(c.peer)) return; if (host) { dropPeer(c.peer); for (const o of NET.conns.values()) o.send([c.peer, {}, 'gone']); } else dropPeer(c.peer); }; c.on('close', bye); c.on('error', bye); c.on('iceStateChanged', s => { if (s === 'failed' || s === 'closed') bye(); }); };
-  if (host) peer.on('connection', wire); else { const c = peer.connect(P2P_PREFIX + code, { reliable: true, serialization: 'json' }); wire(c); await new Promise((ok, no) => { c.on('open', ok); peer.on('error', e => no(new Error(e.type === 'peer-unavailable' ? 'nohost' : e.type))); setTimeout(() => no(new Error('timeout')), 15000); }); }
+  const wire = c => { const open = () => { NET.conns.set(c.peer, c); if (host) { c.send([NET.id, NET.out]); for (const p of NET.peers.values()) if (p.id !== c.peer) c.send([p.id, Object.assign({}, p.d, { e: undefined })]); } else c.send([NET.id, NET.out]); }; c.open ? open() : c.on('open', open); c.on('data', m => { if (flooding(c)) { c.close(); return; } if (!Array.isArray(m) || !m[1] || typeof m[1] !== 'object') return; if (host) { hostGot(c, m[1]); return; } if (m[2] === 'gone') return dropPeer(m[0]); peerData(m[0], m[1]); }); const bye = () => { if (!NET.conns || !NET.conns.delete(c.peer)) return; if (host) { dropPeer(c.peer); for (const o of NET.conns.values()) o.send([c.peer, {}, 'gone']); } else dropPeer(c.peer); }; c.on('close', bye); c.on('error', bye); c.on('iceStateChanged', s => { if (s === 'failed' || s === 'closed') bye(); }); };
+  if (host) peer.on('connection', c => { if (welcome(c)) wire(c); else c.close(); }); else { const c = peer.connect(P2P_PREFIX + code, { reliable: true, serialization: 'json' }); wire(c); await new Promise((ok, no) => { c.on('open', ok); peer.on('error', e => no(new Error(e.type === 'peer-unavailable' ? 'nohost' : e.type))); setTimeout(() => no(new Error('timeout')), 15000); }); }
 }
 function p2pSend(from, m) { if (NET.conns) for (const c of NET.conns.values()) if (c.open) { if (c.dataChannel && c.dataChannel.bufferedAmount > 200000 && !m.e && !m.r) continue; c.send([from, m]); } }
 // ============================================================ MUSIC: original pieces, played live by a small synthesiser
@@ -3025,8 +3116,27 @@ function bcast(t, d) { if (REPLAY.on) return; netEmit(t, d); logEvent(t, d); EV[
 const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SHAPE = { cast: span(0, 13), hit: [...span(0, 6), ...span(8, 10)], hl: span(0, 2), heal: span(0, 2), gold: [0, 1], boom: span(0, 6), pk: [0, 1], pu: [0], padup: span(0, 2), dodge: [0], tag: span(0, 4), tagx: span(0, 2), parry: [0, 1], pay: [0, 1], dmg: [...span(0, 7), ...span(9, 11)], die: span(0, 8), spawn: span(0, 6), flag: [0, 2, 3, 4, 5], fell: [0], echo: [0, 1, 2, 3, 4, 7] };
 const FROM_HOST = new Set(['heal', 'gold', 'pk', 'pu', 'padup', 'tag', 'tagx', 'dmg', 'die', 'spawn', 'flag', 'say']);
-function sound(t, d) { const S = SHAPE[t]; if (S) for (const i of S) if (typeof d[i] !== 'number' || !(Math.abs(d[i]) < 2e4)) return false; if (t === 'cast' || t === 'boom') { d[2] = clamp(d[2], 1, 3); const k = t === 'cast' ? 13 : 6; d[k] = clamp(d[k], .2, 12); if (t === 'cast' && Math.hypot(d[6], d[7], d[8]) > 1.5) return false; } return true; }
-NET.onEvent = (t, d, from) => { if (!Array.isArray(d) || !Object.hasOwn(EV, t) || !MS || !sound(t, d)) return; if (FROM_HOST.has(t)) { const h = hostPeer(); if (isHost() || !h || h.id !== from) return; } if (t === 'hit' || t === 'hl' || t === 'fell') { if (!isHost()) return; } logEvent(t, d); EV[t](d, from); };
+const STATES = new Set(['age', 'bleed', 'blind', 'burn', 'float', 'freeze', 'grab', 'heavy', 'laugh', 'mark', 'poison', 'root', 'slow', 'stun']);   // what a spell can do to somebody
+function sound(t, d) { const S = SHAPE[t]; if (S) for (const i of S) if (typeof d[i] !== 'number' || !(Math.abs(d[i]) < 2e4)) return false; if (t === 'hit' && d[7] && !STATES.has(d[7])) return false; if (t === 'dmg' && d[8] && !STATES.has(d[8])) return false; if (t === 'hit') tameHit(d); if (t === 'cast' || t === 'boom') { d[2] = clamp(d[2], 1, 3); const k = t === 'cast' ? 13 : 6; d[k] = clamp(d[k], .2, 12); if (t === 'cast' && Math.hypot(d[6], d[7], d[8]) > 1.5) return false; } return true; }
+// a hit reported by a guest stays within what spells can really do
+function tameHit(d) {
+  for (const i of [4, 5, 6]) d[i] = clamp(d[i], -80, 80);
+  d[8] = clamp(d[8], 0, 8);
+  d[9] = clamp(d[9], 0, 12);
+  d[10] = clamp(d[10], 0, 2);
+}
+// Guests speak only for their own wizard. The host speaks for everyone, computer wizards included.
+// The one exception is a parry: the caster's machine flies the returned spell, so it reports hits in the Spellblade's name
+const OWN = new Set(['cast', 'boom', 'dodge', 'echo', 'pay', 'hit', 'hl']);
+function mayAct(t, d, from) {
+  if (!isHost() && from === NET.hostId) return true;
+  const e = ents.get(d[0]);
+  if (!e) return false;
+  if (t === 'parry') return e.school === 'blade';
+  if (!OWN.has(t) || e.peer === from) return true;
+  return t === 'hit' && e.school === 'blade' && T - (e.turned || -9) < 4;
+}
+NET.onEvent = (t, d, from) => { if (!Array.isArray(d) || !Object.hasOwn(EV, t) || !MS || !sound(t, d) || !mayAct(t, d, from)) return; if (FROM_HOST.has(t)) { const h = hostPeer(); if (isHost() || !h || h.id !== from) return; } if (t === 'hit' || t === 'hl' || t === 'fell') { if (!isHost()) return; } logEvent(t, d); EV[t](d, from); };
 const r2 = x => Math.round(x * 100) / 100;
 
 // ============================================================ CASTING
@@ -3417,7 +3527,8 @@ const bestMap = (mode, size) => { const L = mapsFor(mode), fit = L.filter(m => !
 const mapsFor = k => Object.keys(MAPS).filter(m => k === 'ffa' || (MAPS[m].made || 'tdm') === k);
 const myCard = () => [save.name || 'Wizard', save.school, save.skin, -1, me ? maxHpOf(me.build) : BASE_HP, readyFlag && MS ? MS.n + 1 : 0];   // ready is tied to the phase it was pressed in, so a lobby 'ready' never counts in the shop
 let readyFlag = false;
-const cleanCard = m => [String(m[0] || 'Wizard').slice(0, 14), Object.hasOwn(SCHOOLS, m[1]) ? m[1] : 'fire', String(m[2] || '').slice(0, 12).replace(/[^0-9a-z]/g, ''), m[3], clamp(+m[4] || BASE_HP, BASE_HP, BASE_HP + 105), m[5]];
+const cleanSkin = s => String(s || '').slice(0, 12).replace(/[^0-9a-z]/g, '');
+const cleanCard = m => [String(m[0] || 'Wizard').slice(0, 14), Object.hasOwn(SCHOOLS, m[1]) ? m[1] : 'fire', cleanSkin(m[2]), m[3], clamp(+m[4] || BASE_HP, BASE_HP, BASE_HP + 105), m[5]];
 const teamCount = (t, bots = true) => MS.ps.filter(r => r[2] === t && (bots || !r[5])).length;
 function addPlayer(peer, card) { card = cleanCard(card); const a = teamCount(0, false), b = teamCount(1, false), t = card[3] === 0 || card[3] === 1 ? card[3] : a <= b ? 0 : 1; const bi = MS.ps.findIndex(r => r[5] && r[2] === t); if (bi >= 0 && teamCount(t) >= MS.cfg.size) MS.ps.splice(bi, 1); const r = [H.next++, card[0], t, card[1], card[2], 0, 0, 0, 0, 0, peer, 0]; MS.ps.push(r); return r; }
 // a class for a computer wizard: never one a real player has, on either team, and no doubles on its own team while there are others left
@@ -4272,7 +4383,7 @@ function parryShot(s, u) {
   if (!parries(u, s.c.e.pos) && !parries(u, s.p)) return false; const from = s.c.e, v = v3(from.pos.x, from.pos.y + 1.1, from.pos.z).sub(s.p).normalize(); s.v.copy(v).multiplyScalar(Math.max(30, s.sp.speed * 1.25)); s.team = u.team; s.c = Object.assign({}, s.c, { e: u, own: s.own, pw: s.c.pw * 1.2 }); s.home = 0; s.prey = null; s.wait = 0; s.back = false; s.age = 0; s.bounce = 0; s.life = 2.2; s.hit.clear(); if (s.own) bcast('parry', [u.id, from.id]); return true;   // the caster's machine decides, so a parried spell always comes back whatever the connection
 }
 // blows, blasts and beams are stopped by the host, and anyone who struck from close by is thrown off balance
-EV.parry = d => { const u = ents.get(d[0]); if (!u) return; if (T > (u.parryFx || 0)) { u.parryFx = T + .15; parried(u); } };
+EV.parry = d => { const u = ents.get(d[0]); if (!u) return; u.turned = T; if (T > (u.parryFx || 0)) { u.parryFx = T + .15; parried(u); } };
 function hostParry(u, by, sp, bid) {
   if (sp.cat === 'ult' || !parries(u, by.pos)) return false; bcast('parry', [u.id, bid]);
   if (!by.minion && by.pos.distanceTo(u.pos) < 4.5 && T > (by.stagT || 0)) { by.stagT = T + 1; EV.hit([u.id, bid, SPELLS.parry.i, 8, 0, 0, 0, 'stun', .7, 1, 0, 1]); } return true;
@@ -5589,7 +5700,29 @@ function enterPhase() { if (MS && MS.ph !== 'lobby') show('book', false);
   if (MS.ph === 'rend') { const mine = me && me.team === w; ui.banner(isMode('ffa') && mine ? 'You win the round' : sideName(w) + ' wins the round', mine ? 'Well fought.' : 'Regroup and spend your gold.', 5); sfx(mine ? 'kill' : 'die', null, 1); }
   if (MS.ph === 'over') { const mine = me && me.team === w; show('pause', false); show('board', false); sfx('horn', null, 1, mine ? 1.5 : .75); if (seen || screenNow !== 'play') { clearField(); setScreen(''); REC.final = JSON.parse(JSON.stringify(MS)); drawStats(); } else { REC.tail = T + 1.5; ui.banner(mine ? 'Victory' : 'Defeat', sideName(w) + (isMode('ffa') ? ' wins' : ' win') + ' the match', 1.5); } }
 }
-NET.onData = (id, d) => { if (isHost() || !d.r) return; const h = NET.peers.get(id); if (!h || !h.d.h) return; const j = JSON.stringify(d.r); if (j === NET.rj) return; NET.rj = j; const m = JSON.parse(j); if (!m || !Array.isArray(m.ps) || !m.cfg || !Object.hasOwn(MAPS, m.cfg.map) || !Object.hasOwn(MODES, m.cfg.mode)) return; if (!Array.isArray(m.sc)) m.sc = zeros(); if (!Array.isArray(m.win)) m.win = zeros(); for (const r of m.ps) { r[1] = String(r[1]).slice(0, 14); r[2] = r[2] ? 1 : 0; r[13] = clamp(Math.floor(+r[13]) || 0, 0, 7); if (!Object.hasOwn(SCHOOLS, r[3])) r[3] = 'fire'; r[4] = String(r[4]); for (const i of [6, 7, 8, 9, 14]) r[i] = +r[i] || 0; } MS = m; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase(); };
+// The match record comes from another player's browser and ends up on the page, so it is rebuilt field by field: numbers stay numbers, and everything else has to be a known name
+const PHASES = ['lobby', 'shop', 'count', 'fight', 'rend', 'over'];
+const num = x => typeof x === 'number' && Number.isFinite(x) ? x : 0;
+const numList = (a, n) => Array.from({ length: n }, (_, i) => num(Array.isArray(a) ? a[i] : 0));
+function cleanRow(r) {
+  const school = Object.hasOwn(SCHOOLS, r[3]) ? r[3] : 'fire';
+  return [num(r[0]), String(r[1]).slice(0, 14), r[2] ? 1 : 0, school, cleanSkin(r[4]), r[5] ? 1 : 0, num(r[6]), num(r[7]), num(r[8]), num(r[9]), String(r[10]).slice(0, 80), num(r[11]), r[12] ? 1 : 0, clamp(Math.floor(num(r[13])), 0, 7), num(r[14])];
+}
+function cleanMatch(m) {
+  if (!m || !Array.isArray(m.ps) || !m.cfg || !PHASES.includes(m.ph)) return null;
+  if (!Object.hasOwn(MAPS, m.cfg.map) || !Object.hasOwn(MODES, m.cfg.mode)) return null;
+  const cfg = { mode: m.cfg.mode, map: m.cfg.map };
+  for (const k of ['size', 'diff', 'pool', 'caps', 'tags', 'frags', 'rounds', 'teams']) cfg[k] = num(m.cfg[k]);
+  const o = { ph: m.ph, rd: num(m.rd), win: numList(m.win, 10), pool: numList(m.pool, 2), sc: numList(m.sc, 10), ot: num(m.ot), cfg, ps: m.ps.filter(Array.isArray).slice(0, 16).map(cleanRow), n: num(m.n) };
+  if (m.last !== undefined) o.last = clamp(Math.floor(num(m.last)), 0, 9);
+  return o;
+}
+NET.onData = (id, d) => {
+  if (isHost() || !d.r || id !== NET.hostId) return;
+  const j = JSON.stringify(d.r); if (j === NET.rj) return; NET.rj = j;
+  const m = cleanMatch(JSON.parse(j)); if (!m) return;
+  MS = m; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase();
+};
 function lostHost() { if (!MS || NET.mode === 'solo') return; leave('The host closed the match.'); }
 function leave(msg = '') { endReplay(true); resetRecord(); netStop(); NET.rj = ''; clearField(); for (const e of ents.values()) e.remove(); ents.clear(); me = null; MS = null; mySeen = ''; wishTeam = -1; readyFlag = false; for (const p of plates.values()) p.remove(); plates.clear(); show('over', false); show('pause', false); setScreen('home'); setPreview(); setT('netmsg', msg); }
 
@@ -5599,7 +5732,7 @@ const begin = () => { if (save.full && !TOUCH.on) goFull(true); save.name = $('n
 const why = m => ({ nohost: 'No match found with that code. Check it with your host.', taken: 'That code is in use. Try again.', timeout: 'The connection timed out. Try again.' }[m] || 'Could not connect (' + m + ').');
 $('bSolo').onclick = () => { begin(); netStop(); hostNew(true); if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); enterPhase(); };
 $('bHost').onclick = async () => { begin(); busy(true); setT('netmsg', 'Opening a match…'); try { for (let i = 0; ; i++) { try { await netStart(true, newCode()); break; } catch (e) { if (e.message !== 'taken' || i > 3) throw e; } } setT('netmsg', ''); hostNew(); MS.cfg.diff = 1; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); fillBots(); enterPhase(); } catch (e) { netStop(); setT('netmsg', why(e.message)); } busy(false); };
-$('bJoin').onclick = async () => { const c = $('code').value.trim().toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 4) { setT('netmsg', 'Enter the four-letter code from your host.'); return; } begin(); busy(true); setT('netmsg', 'Looking for the match…'); try { MS = null; await netStart(false, c); netSet('m', myCard()); const h = hostPeer(); for (let i = 0; i < 80 && !h.d.r; i++) await new Promise(r => setTimeout(r, 100)); NET.rj = ''; NET.onData(h.id, h.d); setT('netmsg', ''); } catch (e) { netStop(); MS = null; setT('netmsg', why(e.message)); } busy(false); };
+$('bJoin').onclick = async () => { const c = $('code').value.trim().toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== CODE_LEN) { setT('netmsg', 'Enter the six-letter code from your host.'); return; } begin(); busy(true); setT('netmsg', 'Looking for the match…'); try { MS = null; await netStart(false, c); netSet('m', myCard()); const h = hostPeer(); for (let i = 0; i < 80 && !h.d.r; i++) await new Promise(r => setTimeout(r, 100)); NET.rj = ''; NET.onData(h.id, h.d); setT('netmsg', ''); } catch (e) { netStop(); MS = null; setT('netmsg', why(e.message)); } busy(false); };
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('bJoin').click(); }); $('nick').value = save.name;
 $('bWard').onclick = () => { audioStart(); wardFrom.s = 'home'; setScreen('ward'); drawWard(); setPreview(); }; $('lWard').onclick = () => { wardFrom.s = 'lobby'; setScreen('ward'); drawWard(); setPreview(); };
 $('wDone').onclick = () => { sfx('ui'); if (MS && isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[4] = save.skin; fillBots(); } setScreen(wardFrom.s); if (wardFrom.s === 'lobby') drawLobby(); setPreview(); };
