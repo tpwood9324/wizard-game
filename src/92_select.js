@@ -253,18 +253,18 @@ function clearView(D) {
 // ---- the wizards on stage: one with a staff, one with a sword and one empty-handed, made once and then only swapped, so changing class costs nothing
 const STAGE = new Map(), CLONES = [];
 const onStage = () => screenNow === 'pick' && SCHOOLS[PICK.look] ? PICK.look : save.school;   // on the class screen, whoever you are pointing at
-const stageKey = k => save.skin + (k === 'blade' ? ' sword' : k === 'tickle' ? ' bare' : ' staff');
+const stageKey = k => save.skin + (k === 'blade' ? ' sword' : HELD[k] ? ' ' + k : ' staff');
 function stageWizard(k) {
   const key = stageKey(k); if (STAGE.has(key)) return STAGE.get(key);
   for (const [q, m] of STAGE) if (!q.startsWith(save.skin + ' ') && m !== PV.m) { m.dispose(); STAGE.delete(q); }
-  const m = makeWizard(save.skin, null, k === 'blade'); if (k === 'tickle') noStaff(m); STAGE.set(key, m); return m;
+  const m = makeWizard(save.skin, null, k === 'blade'); if (HELD[k]) HELD[k](m); STAGE.set(key, m); return m;
 }
 // the Chronomancer's other selves
 function takeClone() { let o = CLONES.find(q => !q.busy && q.skin === save.skin); if (!o) { o = makeWizard(save.skin, EL.time.c, false); o.skin = save.skin; o.U.uRim.value.set(EL.time.c).multiplyScalar(2.2); o.gone = o.dispose; o.dispose = () => { scene.remove(o.root); o.busy = false; }; CLONES.push(o); } o.busy = true; return o; }
 function clearStage() { for (const m of STAGE.values()) m.dispose(); STAGE.clear(); for (const o of CLONES.splice(0)) o.gone(); PV.m = null; PV.key = ''; }
 // made ahead of time while you look round the lobby. Returns true while there is more to do
 function readyStage() {
-  for (const k of ['fire', 'blade', 'tickle']) if (!STAGE.has(stageKey(k))) { const m = stageWizard(k); prime(m.root); return true; }
+  for (const k of ['fire', 'blade', ...Object.keys(HELD)]) if (!STAGE.has(stageKey(k))) { const m = stageWizard(k); prime(m.root); return true; }
   for (const o of CLONES) if (o.skin !== save.skin && !o.busy) { o.gone(); CLONES.splice(CLONES.indexOf(o), 1); return true; }
   if (CLONES.length < 3) { const L = CLONES.length, o = takeClone(); for (const q of CLONES) if (q !== o) q.busy = false; prime(o.root); o.busy = false; return CLONES.length > L; }
   if (!readyStage.p) { readyStage.p = 1; const g = new THREE.Group(); g.add(planetMesh(), LOOK.blob()); for (const r of G.rock) { const o = new THREE.Mesh(r, pbrOnce()); o.castShadow = true; g.add(o); } prime(g); return true; }

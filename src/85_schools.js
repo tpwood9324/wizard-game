@@ -8,13 +8,14 @@ const flatDir = d => { const f = v3(d.x, 0, d.z); return f.lengthSq() < 1e-6 ? f
 KIND.burst = (c, o, dir, t) => {
   if (c.sp.self) t = c.e.pos.clone(); const { sp } = c, el = EL[sp.el], r = sp.r * (1 + .08 * (c.rk - 1)), mid = v3(t.x, t.y + 1.3, t.z); groundZone(t, r, sp.el, sp.delay + .2); let teeth = null, shell = null;
   if (sp.id === 'fallingmoon') BURST_IN.moon(c, t, r, sp.delay);
+  else if (BURST_IN[sp.id]) BURST_IN[sp.id](c, t, r, sp.delay, mid);
   else if (sp.el === 'holy') { runeCircle(t, el.c, r, sp.delay + .3); }
   else if (sp.el === 'void') { teeth = mawTeeth(t, r, sp.delay); decal(t, r, 'void', 9); }
   else if (BURST_IN[sp.el]) BURST_IN[sp.el](c, t, r, sp.delay, mid);
   else { shell = new THREE.Mesh(G.sph, shellMat(el.c, 1.8)); shell.position.copy(mid); shell.renderOrder = 12; addLive(shell, sp.delay + sp.st[1], k => { const s = k * (sp.delay + sp.st[1]), a = clamp(s / sp.delay, 0, 1); shell.scale.setScalar(r * a * a); shell.material.uniforms.t.value = T; shell.material.uniforms.a.value = Math.min(.55, (1 - k) * 2) * (s > sp.delay ? .6 : 1); }); }
   zones.push({ c, custom: true, end: T + sp.delay, step() {
     if (T < this.end) { if (Math.random() < .7) { const a = rnd(6.28), q = Math.sqrt(Math.random()) * r; P(t.x + Math.cos(a) * q, t.y + .1, t.z + Math.sin(a) * q, 0, rnd(1.500, 4), 0, .6, .12, .03, sp.el === 'void' ? 14 : 10, sp.el === 'void' ? el.l : [.4, .34, .5], 1, { hdr: sp.el === 'void' ? 3 : 1, add: sp.el === 'void' ? 1 : 0, spin: 4 }); } return true; }
-    const sz = sp.cat === 'pri' ? .9 : sp.self ? 1.8 : sp.el === 'holy' ? 1.2 : 2; fxImpact(sp.el, mid, sz, sp.cat !== 'pri'); sfx(sp.el + '_i', mid, sp.cat === 'pri' ? .8 : 1.5); if (BURST_OUT[sp.el]) BURST_OUT[sp.el](c, t, r, mid); if (sp.id === 'fallingmoon') { decal(t, r, 'earth', 12); debris(t, 16, 8, .26, '#8a8298'); shakeAt(t, .8); sfx('boom', t, 1.200); } else if (sp.el === 'gravity') for (let i = 0; i < 26; i++) { const a = rnd(6.28), q = Math.sqrt(Math.random()) * r; P(t.x + Math.cos(a) * q, t.y + .1, t.z + Math.sin(a) * q, 0, rnd(1, 2.400), 0, sp.st[1] + .2, rnd(.08, .2), .06, 10, [.42, .36, .4], 1, { add: 0, drag: 1.600, spin: 1.500 }); }
+    const sz = sp.cat === 'pri' ? .9 : sp.self ? 1.8 : sp.el === 'holy' ? 1.2 : 2; fxImpact(sp.el, mid, sz, sp.cat !== 'pri'); sfx(sp.el + '_i', mid, sp.cat === 'pri' ? .8 : 1.5); if (BURST_OUT[sp.id] || BURST_OUT[sp.el]) (BURST_OUT[sp.id] || BURST_OUT[sp.el])(c, t, r, mid); if (sp.id === 'fallingmoon') { decal(t, r, 'earth', 12); debris(t, 16, 8, .26, '#8a8298'); shakeAt(t, .8); sfx('boom', t, 1.200); } else if (sp.el === 'gravity') for (let i = 0; i < 26; i++) { const a = rnd(6.28), q = Math.sqrt(Math.random()) * r; P(t.x + Math.cos(a) * q, t.y + .1, t.z + Math.sin(a) * q, 0, rnd(1, 2.400), 0, sp.st[1] + .2, rnd(.08, .2), .06, 10, [.42, .36, .4], 1, { add: 0, drag: 1.600, spin: 1.500 }); }
     if (sp.el === 'holy') { lightPillar(t, r, .75); decal(t, r, 'holy', 8); shakeAt(t, .5); }
     inRadius(c, t, r, u => ctxHurt(c, u, sp.dmg, { st: sp.st, kb: sp.launch ? v3(0, sp.launch, 0) : sp.kb ? away(u, t, sp.kb, 5) : null }), 4); return false;
   } });

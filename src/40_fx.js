@@ -182,6 +182,7 @@ function decalTex(k) {
     if (k === 'blood') { blot('#3a0410', 30, 66, 24); cracks('#8a0a20', 13, 4); }
     if (k === 'time') { blot('#123330', 26, 60, 26); g.strokeStyle = g.fillStyle = '#ffe2b0'; for (const r of [100, 84]) { g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); } for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * .5236); g.fillRect(-2, -100, 4, i % 3 ? 10 : 20); g.restore(); } g.lineWidth = 5; g.beginPath(); g.moveTo(-30, -52); g.lineTo(0, 0); g.lineTo(50, -20); g.stroke(); }
     if (k === 'blade') { blot('#1a1e28', 14, 50, 20); g.strokeStyle = '#eef4ff'; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = R() * 6.283, x = (R() - .5) * 90, y = (R() - .5) * 90, L = 40 + R() * 50; g.lineWidth = 1 + R() * 3; g.beginPath(); g.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); } }
+    if (DECALS[k]) DECALS[k](g, blot, cracks, R);
     if (k === 'arcane') { blot('#2a0f24', 30, 60, 26); }
     if (k === 'tickle') { blot('#4a0c3a', 24, 60, 24); g.fillStyle = '#ff9ae4'; g.strokeStyle = '#ff9ae4'; g.lineCap = 'round'; g.beginPath(); g.ellipse(0, 24, 34, 32, 0, 0, 7); g.fill(); g.lineWidth = 17; [[-26, 4, -38, -50], [-9, -4, -13, -68], [9, -4, 13, -66], [26, 6, 36, -46], [28, 34, 62, 8]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }); }
   });
@@ -191,7 +192,7 @@ function initDecals() { for (let i = 0; i < 48; i++) { const m = new THREE.MeshS
 function decal(pos, r, k, dur = 14) { if (DRY.on) return;
   const g = groundAt(pos.x, pos.z, pos.y + .8, .1); if (g < pos.y - 1.6) return;
   const D = DEC.list[DEC.i = (DEC.i + 1) % DEC.list.length]; D.o.visible = true; if (D.o.material.map !== decalTex(k)) { D.o.material.map = decalTex(k); D.o.material.needsUpdate = true; }
-  D.o.material.roughness = k === 'ice' ? .15 : k === 'water' ? .05 : .85; const hot = { blood: '#c80a28', fire: '#ff5a14', holy: '#ffc24a', storm: '#6f8cff', gravity: '#8a3cff', void: '#c00a20', necro: '#1fae50', tickle: '#e0309c' }[k]; D.hot = hot ? 1 : 0; D.o.material.emissiveMap = hot ? glowTex() : null; if (!!D.wasHot !== !!hot) D.o.material.needsUpdate = true; D.wasHot = !!hot; if (hot) D.o.material.emissive.set(hot); else D.o.material.emissive.set(0); D.o.position.set(pos.x, g + .02 + DEC.i * .0006, pos.z); D.ro = W.rotors.length ? rotorUnder(D.o.position) : null; D.o.rotation.y = rnd(6.28); D.o.scale.setScalar(r); D.t = D.d = dur;
+  D.o.material.roughness = k === 'ice' ? .15 : k === 'water' ? .05 : .85; const hot = { blood: '#c80a28', fire: '#ff5a14', holy: '#ffc24a', storm: '#6f8cff', gravity: '#8a3cff', void: '#c00a20', necro: '#1fae50', tickle: '#e0309c', music: '#22b8e0', venom: '#8ac000' }[k]; D.hot = hot ? 1 : 0; D.o.material.emissiveMap = hot ? glowTex() : null; if (!!D.wasHot !== !!hot) D.o.material.needsUpdate = true; D.wasHot = !!hot; if (hot) D.o.material.emissive.set(hot); else D.o.material.emissive.set(0); D.o.position.set(pos.x, g + .02 + DEC.i * .0006, pos.z); D.ro = W.rotors.length ? rotorUnder(D.o.position) : null; D.o.rotation.y = rnd(6.28); D.o.scale.setScalar(r); D.t = D.d = dur;
 }
 function stepDecals(dt) { for (const D of DEC.list) if (D.t > 0) { D.t -= dt; if (D.ro) { spinPoint(D.o.position, D.ro.da, D.ro.cx, D.ro.cz); D.o.rotation.y += D.ro.da; } D.o.material.opacity = clamp(D.t / 3, 0, 1); if (D.hot) { D.hot = Math.max(0, D.hot - dt / 2.800); D.o.material.emissiveIntensity = 5 * D.hot * D.hot; } if (D.t <= 0) D.o.visible = false; } }
 
@@ -244,6 +245,7 @@ function fxTrail(el, p, v, big = 1) {
   else if (el === 'time') { P(x, y, z, rnd(-.3, .3), rnd(-.8, .1), rnd(-.3, .3), rnd(.3, .7), .06 * big, .02, 14, Math.random() < .6 ? e.l2 : e.l, 1, { hdr: 2.300, grav: 1.500 }); }
   else if (el === 'blade') { P(x, y, z, rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), rnd(.12, .3), .04 * big, .01, 1, e.l2, 1, { hdr: 3, str: .2 }); if (Math.random() < .3) P(x, y, z, 0, 0, 0, .2, .18 * big, .02, 9, e.l, .7, { hdr: 2 }); }
   else if (el === 'tickle') { P(x, y, z, rnd(-.6, .6), rnd(-.3, .7), rnd(-.6, .6), rnd(.3, .7), .1 * big, .03, Math.random() < .5 ? 9 : 14, Math.random() < .6 ? e.l : e.l2, .95, { hdr: 2, spin: 4 }); }
+  else if (TRAIL[el]) TRAIL[el](x, y, z, v, big);
   else { P(x, y, z, rnd(-.5, .5), rnd(-.5, .5), rnd(-.5, .5), .4, .16 * big, .02, 9, e.l, .9, { hdr: 2 }); }
 }
 function fxImpact(el, p, s = 1, big = false) {
@@ -264,6 +266,7 @@ function fxImpact(el, p, s = 1, big = false) {
   if (el === 'blade') { burst(p, 20 * s, { spd: [5, 15 * s], life: [.15, .4], s0: .055, s1: .01, tile: 1, c: e.l2, c2: [1, .8, .45], hdr: 5, str: .15, drag: 3, grav: 7 }); burst(p, 1, { spd: [0, .3], life: [.12, .2], s0: .6 * s, s1: .1, tile: 9, c: e.l, hdr: 1.500, spin: 3 }); }
   if (el === 'tickle') { burst(p, 12 * s, { spd: [2, 6 * s], life: [.3, .7], s0: .2 * s, s1: .03, tile: 9, c: e.l2, c2: e.l, hdr: 2.2, drag: 3, spin: 5 }); burst(p, 7 * s, { spd: [1, 3.500 * s], life: [.7, 1.4], s0: .13 * s, s1: .08, tile: 8, c: e.l2, c2: e.l, hdr: 1.200, add: .2, drag: 1.500, grav: 1.500, up: 1.200, spin: 5 }); }
   if (el === 'arcane') { burst(p, 16 * s, { spd: [2, 6 * s], life: [.3, .8], s0: .2 * s, s1: .02, tile: 9, c: e.l, c2: e.l2, hdr: 2.500, drag: 3, spin: 4 }); }
+  if (IMPACT[el]) IMPACT[el](p, s);
   if (big) { bubble(p, 3.2 * s, e.c, .35); shock(p, 4.500 * s, e.c, .55); wave(p, .5 * s, .45); shakeAt(p, .5 * s, 30); }
 }
 function fxMuzzle(el, p, dir, s = 1) { const e = EL[el]; flash(p, e.c, 26 * s, .16, 8); burst(p, 1, { spd: [0, 0], life: [.1, .13], s0: .3 * s, s1: .8 * s, tile: 9, c: e.l2, hdr: 2.500 }); burst(p, 6 * s, { spd: [3, 8], dir, spread: .5, life: [.12, .3], s0: .05, s1: .01, tile: 1, c: e.l2, c2: e.l, hdr: 3.500, str: .15 }); }

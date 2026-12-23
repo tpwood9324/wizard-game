@@ -7,7 +7,7 @@ const DOWN = v3(0, -1, 0), UPV = v3(0, 1, 0);
 function fpBuild() {
   const blade = me.school === 'blade', key = save.skin + me.team + me.school; if (FPV.key === key) return;
   fpClear(); FPV.key = key;
-  const m = makeWizard(save.skin, TEAMS[me.team].col, blade), rig = new THREE.Group(); if (me.school === 'tickle') noStaff(m);
+  const m = makeWizard(save.skin, TEAMS[me.team].col, blade), rig = new THREE.Group(); if (HELD[me.school]) HELD[me.school](m);
   for (const c of m.root.children) c.visible = false;
   rig.add(m.arms[0].A, m.arms[1].A); m.root.add(rig);
   m.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
