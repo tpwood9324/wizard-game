@@ -98,8 +98,8 @@ function drawBar() {
   { const n = dashLeft(me), most = dashMax(me); f('dodge', n > 0 ? 0 : me.dodgeT - T - (most - 1) * DODGE_CD, DODGE_CD, carrying(me) ? 2 : 0, most > 1 && n > 0 ? n : undefined); } if (me.school !== 'blade') f('punch', (me.cd.punch || 0) - T, SPELLS.punch.cd);
 }
 function drawBoard() {
-  const ffa = isMode('ffa'), plain = ffa || isMode('tdm'), rows = t => MS.ps.filter(r => ffa || r[2] === t).sort((a, b) => (ffa ? (MS.sc[sideOf(b)] || 0) - (MS.sc[sideOf(a)] || 0) : 0) || b[6] - a[6] || b[9] - a[9]).map(r => `<tr class="${me && r[0] === me.id ? 'me' : ''}"><td style="color:${TEAMS[sideOf(r)].col}">${esc(r[1])}${r[5] ? ' <span class="dim">(computer)</span>' : ''}</td><td>${SCHOOLS[r[3]].name}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td>${plain ? '' : `<td>${r[11] || 0}</td>`}</tr>`).join('');
-  return `<table><thead><tr><th>Wizard</th><th>School</th><th>Kills</th><th>Falls</th><th>Assists</th><th>Damage</th>${plain ? '' : `<th>${isMode('ctf') ? 'Flags' : 'Tags'}</th>`}</tr></thead><tbody>${rows(0)}${ffa ? '' : '<tr><td colspan="7">&nbsp;</td></tr>' + rows(1)}</tbody></table>`;
+  const ffa = isMode('ffa'), plain = ffa || isMode('tdm'), rows = t => MS.ps.filter(r => ffa || r[2] === t).sort((a, b) => (ffa ? (MS.sc[sideOf(b)] || 0) - (MS.sc[sideOf(a)] || 0) : 0) || b[6] - a[6] || b[9] - a[9]).map(r => `<tr class="${me && r[0] === me.id ? 'me' : ''}"><td style="color:${TEAMS[sideOf(r)].col}">${esc(r[1])}${r[5] ? ' <span class="dim">(computer)</span>' : ''}</td><td>${SCHOOLS[r[3]].name}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${Math.round(r[9])}</td><td>${Math.round(r[14] || 0)}</td>${plain ? '' : `<td>${r[11] || 0}</td>`}</tr>`).join('');
+  return `<table><thead><tr><th>Wizard</th><th>School</th><th>Kills</th><th>Falls</th><th>Assists</th><th>Damage</th><th>Healing</th>${plain ? '' : `<th>${isMode('ctf') ? 'Flags' : 'Tags'}</th>`}</tr></thead><tbody>${rows(0)}${ffa ? '' : '<tr><td colspan="8">&nbsp;</td></tr>' + rows(1)}</tbody></table>`;
 }
 
 // my own spells, under the scores: what each does, on which key, and what I own but have not equipped
@@ -113,6 +113,21 @@ function drawMySpells() {
 const lobWide = matchMedia('(min-width:1120px) and (min-height:560px)');
 function placeLobby() { const L = $('lobLeft'), P = $('schools').parentNode, w = lobWide.matches; L.classList.toggle('wide', w); if (w) L.append($('lobMode'), $('cfg')); else { P.prepend($('lobMode')); P.append($('cfg')); } }
 lobWide.addEventListener('change', placeLobby); placeLobby();
+// every spell a class can use, to read before choosing. Looking at a class here does not pick it
+const BOOK = { k: 'fire' }, startsWith = k => SCHOOLS[k].start || [];
+function drawBook() {
+  const k = BOOK.k, C = SCHOOLS[k], who = { school: k, build: { pas: {} }, st: {} }, start = startsWith(k), hp = BASE_HP + (C.hp || 0), traits = [hp + ' health', C.spd ? (C.spd > 1 ? '+' : '') + Math.round((C.spd - 1) * 100) + '% speed' : 'Normal speed', (C.dashes || 1) + (C.dashes > 1 ? ' dashes' : ' dash')]; if (C.jumps) traits.push(C.jumps + 2 + ' jumps'); if (C.blood) traits.push('Spells cost health, not mana');
+  $('bookTabs').innerHTML = Object.keys(SCHOOLS).map(q => `<button class="sch ${q === k ? 'on' : ''}" data-s="${q}">${icon(SCH_ICON[q], q)}${SCHOOLS[q].name}</button>`).join('');
+  const ids = SPELL_IDS.filter(id => SPELLS[id].cat !== 'innate' && SPELLS[id].el === k && !SPELLS[id].any), any = SPELL_IDS.filter(id => SPELLS[id].cat !== 'innate' && SPELLS[id].any);
+  const card = id => `<div class="card">${spellIcon(id)}<b>${SPELLS[id].name}</b><small>${start.includes(id) ? 'You start with this' : (SPELLS[id].price || 0) + ' gold'}</small><p>${SPELLS[id].d}</p><small style="grid-column:1/-1">${stats(id, 1, who)}</small></div>`;
+  let h = `<p class="lead">${C.blurb}</p><p class="lead dim">${traits.join(' · ')}</p>`; for (const [c, n] of [['pri', 'Main spells'], ['off', 'Attacks'], ['def', 'Defences'], ['util', 'Movement'], ['ult', 'Ultimates']]) { const L = ids.filter(i => SPELLS[i].cat === c); if (L.length) h += `<h3>${n}</h3>` + L.map(card).join(''); }
+  if (any.length) h += '<h3>Open to every class</h3>' + any.map(card).join(''); h += '<h3>Passive powers, for every class</h3>' + Object.keys(PASSIVES).map(id => { const q = PASSIVES[id]; return `<div class="card">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${q.price} gold, up to ${q.max}</small><p>${id === 'cla' && C.blood ? 'Spells cost 12% less health' : q.d}</p></div>`; }).join('');
+  $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; $('bookPick').textContent = save.school === k ? 'Playing ' + C.name : 'Play ' + C.name; $('bookPick').disabled = save.school === k || (MS && MS.ph !== 'lobby');
+}
+$('bBook').onclick = () => { sfx('ui'); BOOK.k = save.school; drawBook(); show('book'); }; $('bookBack').onclick = () => { sfx('ui'); show('book', false); };
+$('bookTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BOOK.k = b.dataset.s; sfx('ui'); drawBook(); });
+$('bookPick').onclick = () => { const b = $('schools').querySelector(`[data-s=${BOOK.k}]`); if (b) b.click(); drawBook(); };
+addEventListener('keydown', e => { if (e.code === 'Escape' && !$('book').classList.contains('hide')) show('book', false); });
 $('lSet').onclick = $('shSet').onclick = () => { audioStart(); sfx('ui'); openPause(false); };
 function drawLobby() {
   if (!MS) return; const host = isHost(), solo = NET.mode === 'solo'; setT('lobT', solo ? 'Practice match' : 'Match lobby'); show('codeWrap', !solo); setT('codeShow', NET.code);
@@ -135,7 +150,7 @@ $('wardOpts').addEventListener('click', e => { const b = e.target.closest('butto
 $('wRand').onclick = () => { save.skin = randSkin(); persist(); sfx('ui'); drawWard(); setPreview(true); };
 
 // ---- shop
-function stats(id, rk) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (me.build.pas.pow || 0)), o = []; if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(me, rk)) + ' damage dealt' : (s.cd * quick(me, rk)).toFixed(1) + ' s recharge', SCHOOLS[me.school].blood ? bloodCost(me, s) + ' health' : s.mana + ' mana'); return o.join(' · '); }
+function stats(id, rk, who = me) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), o = []; if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(who, rk)) + ' damage dealt' : (s.cd * quick(who, rk)).toFixed(1) + ' s recharge', SCHOOLS[who.school].blood ? bloodCost(who, s) + ' health' : s.mana + ' mana'); return o.join(' · '); }
 function drawShop() {
   if (!me || !MS) return; const y = $('cards').scrollTop, B = me.build; setT('gold', me.gold + ' gold'); setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds'); $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
   const L = SPELL_IDS.filter(id => canLearn(me, id)); let h = '';
@@ -148,7 +163,7 @@ $('cards').addEventListener('click', e => { const b = e.target.closest('button')
 $('bReady').onclick = () => { readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
 // ---- phase changes, on every machine
-function enterPhase() {
+function enterPhase() { if (MS && MS.ph !== 'lobby') show('book', false);
   const key = MS.ph + MS.n; if (key === mySeen) return; const prev = mySeen; mySeen = key; const w = MS.last;
   if (MS.ph === 'lobby') { readyFlag = false; clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('over', false); setScreen('lobby'); drawLobby(); setPreview(); }
   if (MS.ph === 'shop') { if (MS.rd === 0 && me && !isHost()) { me.build = newBuild(me.school); me.gold = 0; } readyFlag = false; setPreview(); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('pause', false); setScreen('shop'); drawShop(); $('cards').scrollTop = 0; }
@@ -157,7 +172,7 @@ function enterPhase() {
   if (MS.ph === 'rend') { const mine = me && me.team === w; ui.banner(isMode('ffa') && mine ? 'You win the round' : sideName(w) + ' wins the round', mine ? 'Well fought.' : 'Regroup and spend your gold.', 5); sfx(mine ? 'kill' : 'die', null, 1); }
   if (MS.ph === 'over') { const mine = me && me.team === w; clearField(); setScreen(''); $('ovT').textContent = mine ? 'Victory' : 'Defeat'; $('ovB').innerHTML = `<p style="margin:0 0 10px">${esc(sideName(w))} takes the match ${isMode('ffa') ? 'with ' + MS.win[w] + (MS.win[w] === 1 ? ' round' : ' rounds') + ' won' : MS.win[w] + ' to ' + MS.win[1 - w]}.</p><div style="overflow-x:auto">${drawBoard()}</div>`; $('oAgain').disabled = !isHost(); $('oAgain').textContent = isHost() ? 'Back to lobby' : 'Waiting for the host'; $('over').querySelector('.panel').style.width = 'min(760px,100%)'; show('over'); sfx('horn', null, 1, mine ? 1.5 : .75); }
 }
-NET.onData = (id, d) => { if (isHost() || !d.r) return; const h = NET.peers.get(id); if (!h || !h.d.h) return; const j = JSON.stringify(d.r); if (j === NET.rj) return; NET.rj = j; const m = JSON.parse(j); if (!m || !Array.isArray(m.ps) || !m.cfg || !Object.hasOwn(MAPS, m.cfg.map) || !Object.hasOwn(MODES, m.cfg.mode)) return; if (!Array.isArray(m.sc)) m.sc = zeros(); if (!Array.isArray(m.win)) m.win = zeros(); for (const r of m.ps) { r[1] = String(r[1]).slice(0, 14); r[2] = r[2] ? 1 : 0; r[13] = clamp(Math.floor(+r[13]) || 0, 0, 7); if (!Object.hasOwn(SCHOOLS, r[3])) r[3] = 'fire'; r[4] = String(r[4]); for (const i of [6, 7, 8, 9]) r[i] = +r[i] || 0; } MS = m; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase(); };
+NET.onData = (id, d) => { if (isHost() || !d.r) return; const h = NET.peers.get(id); if (!h || !h.d.h) return; const j = JSON.stringify(d.r); if (j === NET.rj) return; NET.rj = j; const m = JSON.parse(j); if (!m || !Array.isArray(m.ps) || !m.cfg || !Object.hasOwn(MAPS, m.cfg.map) || !Object.hasOwn(MODES, m.cfg.mode)) return; if (!Array.isArray(m.sc)) m.sc = zeros(); if (!Array.isArray(m.win)) m.win = zeros(); for (const r of m.ps) { r[1] = String(r[1]).slice(0, 14); r[2] = r[2] ? 1 : 0; r[13] = clamp(Math.floor(+r[13]) || 0, 0, 7); if (!Object.hasOwn(SCHOOLS, r[3])) r[3] = 'fire'; r[4] = String(r[4]); for (const i of [6, 7, 8, 9, 14]) r[i] = +r[i] || 0; } MS = m; if (W.map !== MS.cfg.map) buildMap(MS.cfg.map); syncRoster(); enterPhase(); if (screenNow === 'lobby') drawLobby(); if (screenNow === 'ward' && MS.ph !== 'lobby') enterPhase(); };
 function lostHost() { if (!MS || NET.mode === 'solo') return; leave('The host closed the match.'); }
 function leave(msg = '') { netStop(); NET.rj = ''; clearField(); for (const e of ents.values()) e.remove(); ents.clear(); me = null; MS = null; mySeen = ''; wishTeam = -1; readyFlag = false; for (const p of plates.values()) p.remove(); plates.clear(); show('over', false); show('pause', false); setScreen('home'); setPreview(); setT('netmsg', msg); }
 

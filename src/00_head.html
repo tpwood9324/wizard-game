@@ -160,6 +160,8 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #board{background:rgba(35,16,22,.97);z-index:2}
 #lobLeft{position:absolute;left:calc(24px + var(--sal));top:calc(20px + var(--sat));width:330px;max-height:calc(100% - 40px);display:none;gap:14px;pointer-events:auto}#lobLeft h3{margin:0}#lobLeft.wide{display:grid}
 #lobLeft #modeRow{grid-template-columns:1fr 1fr}#lobLeft .set{grid-template-columns:1fr}
+#book{z-index:31;background:rgba(30,12,18,.94);display:grid;place-items:center}#book.hide{display:none}#book .panel{width:min(1180px,100%);height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;overflow:hidden}
+#bookTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}#bookTabs .sch{flex:1 0 70px;min-width:0;font-size:11.5px}#bookBody{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-content:start;touch-action:pan-y}#bookBody h3{grid-column:1/-1;font-size:26px;margin:6px 0 0}#bookBody .lead{grid-column:1/-1;margin:0;font-size:17px}
 #mySp{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}#mySp h3{margin:0 0 8px}#mySp .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 16px}
 .ms{display:grid;grid-template-columns:44px 1fr;gap:1px 10px;align-items:start}.ms svg{width:44px;height:44px;border-radius:7px;grid-row:span 3}.ms b{font-size:17px;line-height:1.15}.ms kbd{font:800 13px/1.2 "Alegreya Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px}.ms small{font-size:14px}.ms p{margin:0;font-size:14.5px;line-height:1.2}#mySp .dim{margin:10px 0 0;font-size:15px}
 .sl.no svg{filter:grayscale(.9) brightness(.55)}
@@ -245,7 +247,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div class="row" style="justify-content:space-between"><h2 id="lobT">Match lobby</h2><div id="codeWrap" class="row"><span class="codebox" id="codeShow"></span><button id="bCopy">Copy</button></div></div>
   <div class="panel" style="flex:1;display:grid;gap:14px;align-content:start">
     <div id="lobMode"><div class="chips seg" id="modeRow"></div><p id="modeInfo" class="dim" style="margin:8px 0 0;font-size:15.5px"></p></div>
-    <div id="schools"></div><p id="schoolInfo"></p>
+    <div id="schools"></div><p id="schoolInfo"></p><button id="bBook">See every class’s spells and powers</button>
     <div class="teams"><div class="team s"><h3>Sol</h3><div id="tA"></div></div><div class="team u"><h3>Umbra</h3><div id="tB"></div></div></div>
     <button id="bSwap">Switch team</button>
     <div class="set" id="cfg"></div>
@@ -303,6 +305,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div class="dim">Emotes: 1 Wave, 2 Bow, 3 Cheer, 4 Laugh, 5 Dance, 6 Come at me, 7 Flex, 8 Facepalm, 9 Meditate</div>
   <div class="row"><button id="keySwap">Swap mouse buttons</button><button id="keyReset">Reset</button><button class="go" id="keyBack" style="flex:1">Done</button></div>
 </div></div>
+<div id="book" class="scr hide"><div class="panel"><div id="bookTabs"></div><div id="bookBody"></div><div class="row"><button id="bookBack">Back</button><button class="go" id="bookPick" style="flex:1"></button></div></div></div>
 <div id="help" class="scr hide"><div class="panel">
   <h2>How to play</h2>
   <p><b>Team Deathmatch.</b> Each team shares one pool of respawns. When it is empty, the fallen stay down, and the last team standing takes the round.</p>

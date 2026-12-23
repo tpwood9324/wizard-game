@@ -47,7 +47,7 @@ Object.assign(SPELLS, {
   stormorb: { name: 'Storm Orb', el: 'storm', cat: 'off', kind: 'orb', cd: 11, mana: 28, dmg: 11, r: 7, speed: 10, dur: 3.6, tick: .3, one: 1, price: 350, d: 'A floating charge that zaps the nearest enemy again and again.' },
   shockmine: { name: 'Shock Mine', el: 'storm', cat: 'off', kind: 'mine', cd: 7, mana: 18, dmg: 38, r: 3.6, dur: 30, st: ['stun', .9, 1], price: 300, d: 'A buried charge that stuns whoever finds it. Keep up to three.' },
   windwall: { name: 'Wind Wall', el: 'storm', cat: 'def', kind: 'curtain', cd: 12, mana: 20, w: 11, h: 4.2, dur: 6, push: 9, price: 300, d: 'A roaring gust that swallows projectiles and shoves enemies back.' },
-  stormeye: { name: 'Eye of the Storm', el: 'storm', cat: 'def', kind: 'aura', cd: 15, mana: 24, dmg: 9, dps: 1, r: 5.5, dur: 5, shove: 5.5, price: 300, d: 'A private hurricane that keeps everyone at arm’s length.' },
+  stormeye: { name: 'Eye of the Storm', el: 'storm', cat: 'def', kind: 'aura', cd: 15, mana: 24, dmg: 13, dps: 1, r: 5.5, dur: 6, shove: 9.5, blast: 10, swirl: 1, price: 300, d: 'A private hurricane. It throws enemies out, holds them out, and whips their projectiles aside. Beams, ground spells and ultimates get through.' },
   updraft: { name: 'Updraft', el: 'storm', cat: 'util', kind: 'rocket', cd: 10, mana: 16, up: 17, fwd: 4, float: 3.5, price: 300, d: 'Ride a column of air straight up, then drift down slowly.' },
   stormking: { name: 'Crown of Storms', el: 'storm', cat: 'ult', kind: 'aura', cd: 42, mana: 45, dmg: 28.8, dps: 1, r: 9, dur: 8, zap: 1, haste: 1.35, price: 900, d: 'For eight seconds you are the storm. Move fast and let the lightning do the aiming.' },
   // ---- nature
@@ -78,7 +78,7 @@ Object.assign(SPELLS, {
   surf: { name: 'Surf', el: 'water', cat: 'util', kind: 'haste', cd: 12, mana: 18, dur: 3.2, val: 1.75, wake: 22, price: 300, d: 'Ride your own small wave. Enemies in the way get bowled over.' },
   kraken: { name: 'Release the Kraken', el: 'water', cat: 'ult', kind: 'kraken', cd: 42, mana: 48, dmg: 36.1, r: 9.5, dur: 6.5, n: 7, price: 900, d: 'Seven colossal arms burst through the floor and flatten whatever they find.' },
   // ---- black magic
-  gaze: { name: 'Searing Gaze', el: 'void', cat: 'pri', kind: 'beam', cd: .3, mana: 4, dmg: 8, range: 24, price: 200, d: 'Look at someone until they stop. It does not need careful aim.' },
+  gaze: { name: 'Searing Gaze', el: 'void', cat: 'pri', kind: 'beam', cd: .3, mana: 4, dmg: 8, range: 16, lockOn: .992, ramp: 5, price: 200, d: 'Hold your gaze on someone. It starts at half strength and burns hotter the longer you keep them in sight.' },
   crawlingeye: { name: 'Crawling Eye', el: 'void', cat: 'pri', kind: 'bolt', cd: .7, mana: 7, dmg: 19.9, speed: 28, r: .36, g: 10, bounce: 5, home: 2.6, look: 'eye', price: 200, d: 'An eyeball that hops along the floor looking for you know who.' },
   tendrils: { name: 'Grasping Tendrils', el: 'void', cat: 'off', kind: 'fissure', cd: 10, mana: 26, dmg: 38, len: 19, w: 1.8, launch: 5, st: ['blind', 1.1, 1], price: 300, d: 'Black tentacles erupt in a line and slap the sight out of people.' },
   darkstar: { name: 'Dark Star', el: 'void', cat: 'off', kind: 'orb', cd: 13, mana: 30, dmg: 9, r: 5.5, speed: 7.5, dur: 4, tick: .4, st: ['blind', .7, 1], price: 350, d: 'A drifting absence. Anyone near it cannot see.' },

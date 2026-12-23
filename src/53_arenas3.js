@@ -7,7 +7,7 @@ Object.assign(MAPS, {
 
 // ---- Team Deathmatch: a desert city around a stepped temple, with ramparts down both sides and rooftops between
 ARENAS.citadel = K => {
-  const { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror } = K; W.fallR = 74; W.pv = v3(0, 0, 38);
+  const { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror } = K; W.fallR = 74; W.pv = v3(0, 0, 34);
   slab(K, 0, 0, 100, 104); underside(K, 0, 0, 98, 102, 32);
   for (const [r, y] of [[11.5, 0], [10.4, .4], [9.3, .8]]) cyl(0, y, 0, r, .4, 'marble'); cyl(0, 1.2, 0, 2.2, .4, 'marble'); pack(0, 1.6, 0, 'surge');
   for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; column(Math.cos(a) * 6.6, 1.2, Math.sin(a) * 6.6, 6, false); } box(0, 7.7, 0, 12, .7, 12, 0, 'marble'); box(0, 8.4, 0, 8.5, .7, 8.5, 0, 'block'); box(0, 9.1, 0, 5, .7, 5, 0, 'marble');
