@@ -139,4 +139,4 @@ function stepRig(e, dt, hv) {
   const r = e.rig.root; r.position.set(e.pos.x, e.pos.y + (e.sy || 0), e.pos.z); r.rotation.y = e.yaw; r.visible = !(e === me && FPV.on); e.rig.sign.visible = e !== me; e.rig.update(dt, Math.hypot(hv.x, hv.z), e.pitch || 0); return 1.62;
 }
 // the machines are put together and handed to the graphics card during the match intro, one a frame, so the first turret of a fight does not stutter
-function readyWorkshop() { if (MS.ph !== 'count' || !MS.ps.some(r => r[3] === 'craft')) return; const k = ['turret', 'burner', 'bastion', 'rig'].find(q => !PROTO[q]); if (!k) return; (k === 'rig' ? makeRig(FRIEND) : makeTurret(k, FRIEND)).dispose(); prime(PROTO[k].root); }
+function readyWorkshop() { if (!MS.ps.some(r => r[3] === 'craft')) return false; const k = ['turret', 'burner', 'bastion', 'rig'].find(q => !PROTO[q]); if (!k) return false; (k === 'rig' ? makeRig(FRIEND) : makeTurret(k, FRIEND)).dispose(); prime(PROTO[k].root); return true; }

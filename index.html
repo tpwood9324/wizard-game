@@ -161,7 +161,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #lobLeft{position:absolute;left:calc(24px + var(--sal));top:calc(20px + var(--sat));width:330px;max-height:calc(100% - 40px);display:none;gap:14px;pointer-events:auto}#lobLeft h3{margin:0}#lobLeft.wide{display:grid}
 #lobLeft #modeRow{grid-template-columns:1fr 1fr}#lobLeft .set{grid-template-columns:1fr}
 #book{z-index:31;background:rgba(30,12,18,.94);display:grid;place-items:center}#book.hide{display:none}#book .panel{width:min(1180px,100%);height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;overflow:hidden}
-#bookTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}#bookTabs .sch{flex:1 0 70px;min-width:0;font-size:11.5px}#bookBody{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-content:start;touch-action:pan-y}#bookBody h3{grid-column:1/-1;font-size:26px;margin:6px 0 0}#bookBody .lead{grid-column:1/-1;margin:0;font-size:17px}
+#bookTabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#bookTabs .sch{min-width:0;padding:5px 1px;font-size:13px}#bookTabs .sch svg{width:34px;height:34px}@media(max-width:620px){#bookTabs{grid-template-columns:repeat(5,minmax(0,1fr))}#bookTabs .sch{font-size:11px}}#bookBody{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-content:start;touch-action:pan-y}#bookBody h3{grid-column:1/-1;font-size:26px;margin:6px 0 0}#bookBody .lead{grid-column:1/-1;margin:0;font-size:17px}
 #replay{position:fixed;inset:0;z-index:12;cursor:pointer}#replay.hide{display:none}#replay .bar{position:absolute;left:0;right:0;top:0;height:9vh;background:#0d0508}#replay .bar.b{top:auto;bottom:0}
 #rpCard{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) scale(1.35);transition:all .6s cubic-bezier(.3,.9,.3,1);background:rgba(30,10,16,.86);border:1px solid var(--line);border-radius:12px;padding:12px 24px 12px 16px;white-space:nowrap}#rpCard small{display:block;font:700 26px/1.1 "Grenze Gotisch",serif;color:#ffe27a;margin-bottom:6px}#rpCard>div{display:flex;gap:12px;align-items:center}#rpCard b{display:block;font-size:26px;line-height:1.1}#rpWhat{font-size:17px}#rpIc svg{width:52px;height:52px;border-radius:8px;display:block}
 #replay.run #rpCard{left:calc(28px + var(--sal));top:calc(9vh + 18px);transform:none}#rpSkip{position:absolute;right:calc(28px + var(--sar));bottom:calc(9vh + 14px);font-weight:700;text-shadow:0 1px 6px #1a060c}
@@ -355,7 +355,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 32';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 34';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -936,7 +936,11 @@ function initParticles() {
   PT.F = 22; PT.d = new Float32Array(N * PT.F); PT.n = 0; g.instanceCount = 0;
 }
 // fields: 0-2 pos 3-5 vel 6 age 7 life 8 size0 9 size1 10 tile 11 rot 12 spin 13 drag 14 grav 15 add 16 stretch 17-19 rgb 20 alpha 21 fade-in
-function P(x, y, z, vx, vy, vz, life, s0, s1, tile, c, a, o) { if (DRY.on) return;
+// how far behind the graphics card is, from 0 to 1. It rises within a few frames of trouble and eases off slowly.
+// While it is up, the things nobody misses in a big fight are done less often: shadows, light shafts, some of the sparks
+const LOAD = { k: 0, n: 0, avg: .016 };
+function feelLoad(raw) { if (raw > .5 || document.hidden) return; LOAD.avg += (Math.min(raw, .12) - LOAD.avg) * .2; const want = clamp((LOAD.avg - 1 / 52) / (1 / 30 - 1 / 52), 0, 1); LOAD.k = want > LOAD.k ? Math.min(want, LOAD.k + .12) : Math.max(want, LOAD.k - raw * .22); }
+function P(x, y, z, vx, vy, vz, life, s0, s1, tile, c, a, o) { if (DRY.on || (LOAD.k > .3 && Math.random() < LOAD.k * .55)) return;
   if (PT.n >= PT.max) { if (Math.random() < .5) return; PT.n = PT.max - 1; }
   const d = PT.d, i = PT.n++ * PT.F; o = o || P0;
   d[i] = x; d[i + 1] = y; d[i + 2] = z; d[i + 3] = vx; d[i + 4] = vy; d[i + 5] = vz; d[i + 6] = 0; d[i + 7] = life; d[i + 8] = s0; d[i + 9] = s1; d[i + 10] = tile;
@@ -2506,7 +2510,7 @@ EV.die = d => {
 };
 EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local) return; e.gold += d[1]; if (e === me) { ui.gold(d[1], d[2]); } };
 EV.spawn = d => {
-  const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.mana = 100; e.g = true; e.dash = null; e.leap = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
+  const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.mana = 100; e.g = true; e.dash = null; e.leap = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
   if (d[6]) { e.cd = {}; if (MS.rd <= 1) e.ult = 0; } const c = TEAMS[e.team].col, p = v3(d[1], d[2], d[3]); runeCircle(p, c, 1.6, 1.3); burst(v3(p.x, p.y + .2, p.z), 24, { spd: [.1, .5], rad: 1, up: 4, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: colLin(c), hdr: 3 }); if (e === me) { CAM.yaw = e.yaw; CAM.pitch = -.08; CAM.jump = 1; sfx('arcane_c', null, .7); }
 };
 // Free For All: come back somewhere quiet. Only ground that can be walked to from a team spawn counts
@@ -2527,9 +2531,14 @@ EV.pu = d => { const p = W.packs[d[0]]; if (p) { p.up = true; flash(v3(p.p.x, p.
 const FRIEND = '#3ddc62', ENEMY = '#ff3226', sideCol = team => !me ? TEAMS[team].col : me.team === team ? FRIEND : ENEMY;
 function footMark(m) { const col = sideCol(m.team), o = new THREE.Mesh(lkGeo('ftG', () => new THREE.RingGeometry(.8, 1, 40).rotateX(-Math.PI / 2)), lkMat('ft' + col, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(1.500), transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }))); o.renderOrder = 10; o.scale.setScalar((m.r + .3) / (m.model.root.scale.x || 1)); o.position.y = .07; m.model.root.add(o); }
 // frees a summon's own shapes. The ones everything shares, and the machines' (kept as patterns), stay
-function dropModel(m) { m.model.dispose(); if (UNIT[m.kind].turn || m.kind === 'echo') return; const keep = new Set([...Object.values(LK), ...G.rock, ...Object.values(G)]); m.model.root.traverse(o => { if (o.isMesh && !keep.has(o.geometry)) o.geometry.dispose(); }); }
+// summoned creatures take tens of milliseconds to build, so a few of each are made before the fight, and the fallen are kept to be used again
+const SPARE = new Map(), spareKey = (kind, col) => kind + col, reusable = kind => kind !== 'echo' && !UNIT[kind].turn;
+const takeModel = (kind, col, by) => { const L = reusable(kind) && SPARE.get(spareKey(kind, col)); return L && L.length ? L.pop() : Object.assign(UNIT[kind].make(col, by), { col }); };
+function keepModel(kind, M) { const k = spareKey(kind, M.col), L = SPARE.get(k) || (SPARE.set(k, []), SPARE.get(k)); if (L.length > 3) return false; M.root.visible = true; L.push(M); return true; }
+function readyModels() { const S = new Set(MS.ps.map(r => r[3])); if (S.has('void') && !readyModels.v) { readyModels.v = 1; const g = new THREE.Group(); for (const m of [voidRock(), pitRock()]) { const o = new THREE.Mesh(G.rock[0], m); o.castShadow = o.receiveShadow = true; g.add(o); } prime(g); return true; } for (const id of SPELL_IDS) { const s = SPELLS[id]; if (s.kind !== 'summon' || !S.has(s.el) || !reusable(s.unit)) continue; for (const c of [FRIEND, ENEMY]) { const k = spareKey(s.unit, c), n = s.n > 1 ? 2 : 1; if ((SPARE.get(k) || []).length >= n) continue; const M = Object.assign(UNIT[s.unit].make(c), { col: c }); keepModel(s.unit, M); prime(M.root); return true; } } return false; }
+function dropModel(m) { m.model.dispose(); if (reusable(m.kind) && keepModel(m.kind, m.model)) return; if (UNIT[m.kind].turn || m.kind === 'echo') return; const keep = new Set([...Object.values(LK), ...G.rock, ...Object.values(G)]); m.model.root.traverse(o => { if (o.isMesh && !keep.has(o.geometry)) o.geometry.dispose(); }); }
 class Minion {
-  constructor(id, kind, team, p, yaw, o = {}) { this.id = id; this.minion = true; this.kind = kind; this.team = team; this.pos = p.clone(); this.yaw = yaw; this.vel = v3(); this.kv = v3(); this.st = {}; this.hp = o.hp || 60; this.maxHp = this.hp; this.by = o.by; this.dmg = o.dmg; this.u = o.u; this.sp = o.sp; this.dead = false; this.model = UNIT[kind].make(sideCol(team), o.by); this.home = p.clone(); if (UNIT[kind].area) this.ring = guardRing(p, UNIT[kind].area, sideCol(team), o.u ? o.u - T : 30); this.h = this.model.h; this.r = this.model.r; if (kind !== 'echo') footMark(this); scene.add(this.model.root); this.model.root.position.copy(p); this.born = T; this.at = 0; this.atN = 0; this.buf = []; this.sp2 = 0; if (kind === 'echo') asWizard(this); }
+  constructor(id, kind, team, p, yaw, o = {}) { this.id = id; this.minion = true; this.kind = kind; this.team = team; this.pos = p.clone(); this.yaw = yaw; this.vel = v3(); this.kv = v3(); this.st = {}; this.hp = o.hp || 60; this.maxHp = this.hp; this.by = o.by; this.dmg = o.dmg; this.u = o.u; this.sp = o.sp; this.dead = false; this.model = takeModel(kind, sideCol(team), o.by); this.home = p.clone(); if (UNIT[kind].area) this.ring = guardRing(p, UNIT[kind].area, sideCol(team), o.u ? o.u - T : 30); this.h = this.model.h; this.r = this.model.r; if (kind !== 'echo') footMark(this); scene.add(this.model.root); this.model.root.position.copy(p); this.born = T; this.at = 0; this.atN = 0; this.buf = []; this.sp2 = 0; if (kind === 'echo') asWizard(this); }
 }
 function killMinion(m) { m.dead = true; goneMinion(m); minions.delete(m.id); }
 function goneMinion(m) { const p = v3(m.pos.x, m.pos.y + m.h * .5, m.pos.z); if (m.ring) m.ring.dead = true; if (m.kind === 'echo') { m.dead = true; echoes.set(m.id, m); clockFace(p, 1.500, .7, 3, v3(Math.sin(m.yaw), 0, Math.cos(m.yaw)), 1.2); sands(m.pos, 1, 40, 1.500); } if (m.kind === 'tower') lightPillar(m.pos, 2.400, .9); fxImpact(UNIT[m.kind].el, p, m.kind === 'skel' || m.kind === 'echo' ? 1.2 : 2.500); if (m.kind === 'skel') burst(p, 12, { spd: [2, 5], up: 2, life: [.6, 1.1], s0: .13, s1: .1, tile: 12, c: [.75, .7, .55], add: 0, grav: 13, spin: 9 }); sfx('necro_i', p, .7); dropModel(m); }
@@ -2607,7 +2616,8 @@ function follow(e, dt) {
 
 // ============================================================ STATE EXCHANGE
 const packEnt = e => [e.id, Math.round(e.pos.x * 50), Math.round(e.pos.y * 50), Math.round(e.pos.z * 50), Math.round(e.yaw * 100), Math.round(e.pitch * 100), (e.g ? 1 : 0) | (e.low ? 2 : 0), Math.round(e.vel.x * 10), Math.round(e.vel.y * 10), Math.round(e.vel.z * 10)];
-function pushSnap(e, a) { if (!a.every(Number.isFinite)) return; const s = { t: T, x: a[1] / 50, y: a[2] / 50, z: a[3] / 50, yaw: a[4] / 100, p: a[5] / 100, g: a[6] & 1, low: !!(a[6] & 2), vx: a[7] / 10, vy: a[8] / 10, vz: a[9] / 10 }; const l = e.buf[e.buf.length - 1]; if (l && T - l.t < .012) e.buf.pop(); e.buf.push(s); if (e.buf.length > 14) e.buf.shift(); }
+function pushSnap(e, a) { if (!a.every(Number.isFinite)) return; const s = { t: T, x: a[1] / 50, y: a[2] / 50, z: a[3] / 50, yaw: a[4] / 100, p: a[5] / 100, g: a[6] & 1, low: !!(a[6] & 2), vx: a[7] / 10, vy: a[8] / 10, vz: a[9] / 10 }; if (e.home) { if (T > e.home.u) e.home = null; else if (s.y < e.home.y - 6 || (!e.home.ok && Math.hypot(s.x - e.home.x, s.z - e.home.z) > 7)) return; else e.home.ok = 1; }   // just respawned: news from before it, still on its way, would drag them back to where they died
+  const l = e.buf[e.buf.length - 1]; if (l && T - l.t < .012) e.buf.pop(); e.buf.push(s); if (e.buf.length > 14) e.buf.shift(); }
 function publish() {
   if (NET.mode === 'solo' || !MS) return; if (!isHost()) { if (me) netSet('s', { e: [packEnt(me)] }); return; }
   const E = [], hp = []; for (const e of ents.values()) { if (e.local && !e.dead) E.push(packEnt(e)); hp.push([e.id, Math.round(e.hp), Math.round(e.shield), e.maxHp, e.dead ? 1 : 0]); } let k = 0; W.packs.forEach((p, i) => { if (p.up) k |= 1 << i; });
@@ -3119,10 +3129,11 @@ KIND.tentacles = c => {
 
 // ---- the Watcher Below: corrupted stone, spires and pits
 const clearSpot = (x, z, r) => { for (const c of W.cols) if (!c.floor && c.y1 > .05 && c.y0 < 5 && inside(c, x, z, r)) return false; return Math.abs(groundAt(x, z, .4, 0)) < .05; };
+const voidRock = () => pillar.m || (pillar.m = weathered(pbr('rock', '#4a3338'), .3)), pitRock = () => pit.m || (pit.m = Object.assign(weathered(pbr('rock', '#5a3a40'), .2), { side: THREE.BackSide }));
 function pillar(x, z, y, h, r, t0, until, el = 'void') {
   zones.push({ custom: true, step() {
     if (T < t0) return true; const g = new THREE.CylinderGeometry(r * .88, r * 1.080, h + 1, 7, 4), p = g.attributes.position, R = seeded(Math.round(x * 91 + z * 37)); const ph = R() * 9; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = p.getY(i) < h / 2 ? 1 + .13 * Math.sin(a * 3 + p.getY(i) * 1.7 + ph) : 1; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 2, u.getY(i) * h * .35); g.own = true;
-    const o = new THREE.Mesh(g, el === 'ice' ? (KIND.iceM || (KIND.iceM = new THREE.MeshPhysicalMaterial({ color: '#5cb4e4', roughness: .07, transparent: true, opacity: .84, clearcoat: 1, flatShading: true, emissive: '#1877b8', emissiveIntensity: .6 }))) : el === 'earth' ? (pillar.e || (pillar.e = weathered(pbr('rock', '#c0a27e'), .6))) : pillar.m || (pillar.m = weathered(pbr('rock', '#4a3338'), .3))); o.castShadow = o.receiveShadow = true; o.rotation.y = ph; const c = Object.assign(cylCol(x, y - 1, z, r, h + 1), { u: until }); W.temp.push(c); const D = until - T; addLive(o, D, k => { const s = k * D; o.position.set(x, y + (h - 1) / 2 - (1 - (1 - Math.pow(1 - clamp(s * 3.300, 0, 1), 3))) * (h + 1) - clamp((s - D + .5) * 2, 0, 1) * (h + 1), z); });
+    const o = new THREE.Mesh(g, el === 'ice' ? (KIND.iceM || (KIND.iceM = new THREE.MeshPhysicalMaterial({ color: '#5cb4e4', roughness: .07, transparent: true, opacity: .84, clearcoat: 1, flatShading: true, emissive: '#1877b8', emissiveIntensity: .6 }))) : el === 'earth' ? (pillar.e || (pillar.e = weathered(pbr('rock', '#c0a27e'), .6))) : voidRock()); o.castShadow = o.receiveShadow = true; o.rotation.y = ph; const c = Object.assign(cylCol(x, y - 1, z, r, h + 1), { u: until }); W.temp.push(c); const D = until - T; addLive(o, D, k => { const s = k * D; o.position.set(x, y + (h - 1) / 2 - (1 - (1 - Math.pow(1 - clamp(s * 3.300, 0, 1), 3))) * (h + 1) - clamp((s - D + .5) * 2, 0, 1) * (h + 1), z); });
     for (const e of [...ents.values()]) if (e.local && !e.dead && inside(c, e.pos.x, e.pos.z, .2) && e.pos.y < c.y1 && e.pos.y > y - 1) { e.pos.y = c.y1 + .05; e.vel.y = Math.max(e.vel.y, 3); }
     const q = v3(x, y + .3, z); fxImpact(el, q, 1.500); debris(q, 8, 6, .2, el === 'void' ? '#3a2a2e' : el === 'ice' ? '#a8dcf4' : '#9a8064'); shakeAt(q, .35); sfx('wall', q, .8, .7); return false;
   } });
@@ -3142,7 +3153,7 @@ KIND.unmake = (c, o, dir, t, R) => {
 function pit(x, z, r, t0, end) {
   const p = v3(x, 0, z); W.holes.push({ x, z, r, t0, in: .55, u: end }); const h = W.holes[W.holes.length - 1]; groundZone(p, r, 'void', t0 - T + .2); runeCircle(p, EL.void.c, r, t0 - T + .2);
   zones.push({ custom: true, step() {
-    if (T < t0) { shakeAt(p, .02, 20); return true; } if (!W.holes.includes(h)) return false; const D = end - T, g = new THREE.Group(); const wall = new THREE.Mesh(pit.g || (pit.g = new THREE.CylinderGeometry(1, .93, 3.300, 40, 3, true)), pit.m || (pit.m = Object.assign(weathered(pbr('rock', '#5a3a40'), .2), { side: THREE.BackSide }))); wall.position.y = -1.660; g.add(wall); g.position.copy(p); const fang = []; for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283, q = new THREE.Group(), s = new THREE.Mesh(G.shard, pillar.m || mawTeeth.m || (mawTeeth.m = new THREE.MeshStandardMaterial({ color: '#3a2226' }))); s.scale.set(.5, .9 + (i % 4) * .28, .5); s.rotation.z = .55; s.position.y = -.25; q.position.set(Math.cos(a) * 1.040, 0, Math.sin(a) * 1.040); q.rotation.y = -a; s.castShadow = true; q.add(s); g.add(q); fang.push(q); }
+    if (T < t0) { shakeAt(p, .02, 20); return true; } if (!W.holes.includes(h)) return false; const D = end - T, g = new THREE.Group(); const wall = new THREE.Mesh(pit.g || (pit.g = new THREE.CylinderGeometry(1, .93, 3.300, 40, 3, true)), pitRock()); wall.position.y = -1.660; g.add(wall); g.position.copy(p); const fang = []; for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283, q = new THREE.Group(), s = new THREE.Mesh(G.shard, voidRock()); s.scale.set(.5, .9 + (i % 4) * .28, .5); s.rotation.z = .55; s.position.y = -.25; q.position.set(Math.cos(a) * 1.040, 0, Math.sin(a) * 1.040); q.rotation.y = -a; s.castShadow = true; q.add(s); g.add(q); fang.push(q); }
     addLive(g, D, () => { const k = Math.max(.001, openK(h)); wall.scale.set(r * k, 1, r * k); fang.forEach((q, i) => { const a = i / 15 * 6.283; q.position.set(Math.cos(a) * r * k * 1.060, 0, Math.sin(a) * r * k * 1.060); q.scale.setScalar(Math.max(.001, Math.min(1, k * 1.200))); }); });
     for (let i = 0; i < 2; i++) { const a = x + i * 3.300; makeTentacle('void', v3(x + Math.cos(a) * r * .8, -2.200, z + Math.sin(a) * r * .8), 6, D, a * 3); } fxImpact('void', v3(x, .4, z), 2.200, true); debris(p, 16, 7, .28, '#4a3438'); shakeAt(p, .6); sfx('boom', p, .8, .8); return false;
   } });
@@ -3813,7 +3824,7 @@ function stepRig(e, dt, hv) {
   const r = e.rig.root; r.position.set(e.pos.x, e.pos.y + (e.sy || 0), e.pos.z); r.rotation.y = e.yaw; r.visible = !(e === me && FPV.on); e.rig.sign.visible = e !== me; e.rig.update(dt, Math.hypot(hv.x, hv.z), e.pitch || 0); return 1.62;
 }
 // the machines are put together and handed to the graphics card during the match intro, one a frame, so the first turret of a fight does not stutter
-function readyWorkshop() { if (MS.ph !== 'count' || !MS.ps.some(r => r[3] === 'craft')) return; const k = ['turret', 'burner', 'bastion', 'rig'].find(q => !PROTO[q]); if (!k) return; (k === 'rig' ? makeRig(FRIEND) : makeTurret(k, FRIEND)).dispose(); prime(PROTO[k].root); }
+function readyWorkshop() { if (!MS.ps.some(r => r[3] === 'craft')) return false; const k = ['turret', 'burner', 'bastion', 'rig'].find(q => !PROTO[q]); if (!k) return false; (k === 'rig' ? makeRig(FRIEND) : makeTurret(k, FRIEND)).dispose(); prime(PROTO[k].root); return true; }
 // ============================================================ THE MENU: a ring of the chosen class's own magic, turning around your wizard
 const RING = { g: null, key: '', el: '', list: [], n: 0, t: 0 };
 // a hoop of liquid or light. wob: how much it ripples, op: 1 for liquid, 0 for pure light
@@ -4498,14 +4509,14 @@ function buildComposer() {
 }
 function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * dyn; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
 addEventListener('resize', resize);
-function setQuality(q) { if (q === Q) return; Q = q; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
+function setQuality(q) { if (q === Q) return; Q = q; REHEARSED.clear(); SPARE.clear(); readyModels.v = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
 const perf = { t: 0, n: 0, bad: 0, slow: 0 };
 // Changing resolution costs a hitch, so in a match it only ever goes down, in one well-judged step. It comes back up between fights
 function autoScale(dt) {
   if (save.q !== 'auto' || document.hidden) return; perf.t += dt; perf.n++; if (perf.t < 2) return;
-  const f = perf.n / perf.t, busy = screenNow === 'play' && MS && MS.ph === 'fight'; perf.t = perf.n = 0;
-  if (f < 45) { perf.bad = 0; if (++perf.slow < 2) return; perf.slow = 0; if (dyn > .55) { dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92)); resize(); } else if (f < 28 && Q > 0 && !busy) setQuality(Q - 1); return; }
-  perf.slow = 0; if (f > 57 && dyn < 1 && !busy && screenNow === 'play') { if (++perf.bad > 2) { perf.bad = 0; dyn = Math.min(1, dyn * 1.06); resize(); } }
+  const f = perf.n / perf.t, menu = ['home', 'lobby', 'ward', 'shop'].includes(screenNow), busy = !menu; perf.t = perf.n = 0;
+  if (f < 45) { perf.bad = 0; if (++perf.slow < 2 && f > 34) return; perf.slow = 0; if (dyn > .55) { dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92)); resize(); } else if (f < 28 && Q > 0 && !busy) setQuality(Q - 1); return; }
+  perf.slow = 0; if (f > 57 && dyn < 1 && menu) { if (++perf.bad > 2) { perf.bad = 0; dyn = Math.min(1, dyn * 1.06); resize(); } }
 }
 // Three.js throws a shader away when the last effect using it ends, then rebuilds it on the next cast. Holding one extra claim on each keeps it
 const kept = new WeakSet();
@@ -4514,6 +4525,7 @@ const _v2 = new THREE.Vector2(), camDirV = v => v.set(0, 0, -1).transformDirecti
 function drawFrame(dt) {
   const u = grade.uniforms; FX.hurt = Math.max(0, FX.hurt - dt * 1.500); FX.chroma = Math.max(0, FX.chroma - dt * 2.500); FX.flashA = Math.max(0, FX.flashA - dt * .7); u.uE.value = FX.exposure; u.uAs.value = innerWidth / innerHeight; u.uHurt.value = FX.hurt; u.uCh.value = FX.chroma; u.uFl.value = FX.flashA; u.uFC.value.copy(FX.flashC); u.uT.value = T % 7; if (Q > 0) { wp.copy(W.sunDir).multiplyScalar(300).add(camera.position).project(camera); const f = camDirV(_n).dot(W.sunDir); u.uSun.value.set(wp.x * .5 + .5, wp.y * .5 + .5, f > 0 ? clamp(f * 1.600, 0, 1) * (1 - FX.dark * .8) : 0); u.uSC.value.copy(sun.color); const d = renderer.getDrawingBufferSize(_v2); u.uPx.value.set(1 / d.x, 1 / d.y); } else { u.uSun.value.z = 0; u.uPx.value.x = 0; } FX.blind = damp(FX.blind || 0, screenNow === 'play' && me && !me.dead && has(me, 'blind') ? 1 : 0, 9, dt); u.uBl.value = FX.blind < .01 ? 0 : FX.blind; u.uBT.value = T; u.uDk.value = FX.dark < .01 ? 0 : FX.dark; const ln = FX.lens; if (ln && ln.u > T) { wp.copy(ln.p).project(camera); const d = camera.position.distanceTo(ln.p); u.uLens.value.set(wp.x * .5 + .5, wp.y * .5 + .5, ln.r / d, wp.z < 1 && d > 1 ? ln.k : 0); } else u.uLens.value.w = 0;
   for (let i = FX.waves.length - 1; i >= 0; i--) { FX.waves[i].t += dt / FX.waves[i].d; if (FX.waves[i].t >= 1) FX.waves.splice(i, 1); } for (let i = 0; i < 3; i++) { const w = FX.waves[i], v = u.uW.value[i]; if (!w) { v.w = 0; continue; } wp.copy(w.p).project(camera); if (wp.z > 1) { v.w = 0; continue; } const d = camera.position.distanceTo(w.p); v.set(wp.x * .5 + .5, wp.y * .5 + .5, w.t * 5 * w.s / Math.max(3, d), (1 - w.t) * Math.min(1.500, w.s)); }
+  u.uSun.value.z *= 1 - LOAD.k; const every = INTRO.on ? 6 : LOAD.k > .5 ? 3 : LOAD.k > .1 || Q < 3 ? 2 : 1, sh = renderer.shadowMap; sh.autoUpdate = false; if (++LOAD.n % every === 0 || !sun.shadow.map) sh.needsUpdate = true;   // between updates a shadow is a frame or two old, which nobody sees
   composer.render(dt); keepShaders();
 }
 
@@ -4522,7 +4534,7 @@ function tick(dt) {
   T += dt; if (MS) {
     if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; netSet('m', c); }
     if (isHost()) { const s = MS.n; hostTick(dt); if (s !== MS.n) enterPhase(); if (screenNow === 'lobby' && T > (tick.l || 0)) { tick.l = T + .5; const j = JSON.stringify(MS.ps); if (j !== tick.j) { tick.j = j; drawLobby(); } } if (MS.ph !== 'shop') for (const e of ents.values()) if (e.bot && !e.dead) botStep(e, dt); }
-    if (!introPhase()) INTRO.key = ''; readyWorkshop(); rehearse();
+    if (!introPhase()) INTRO.key = ''; warmUp();
     if (REPLAY.on) stepReplay(dt);
     stepMe(dt); stepUnits(dt); record(); stepShots(dt); stepZones(dt); stepModes(dt); publish(); if (MS.ph === 'count') { const n = Math.ceil(phLeft); if (n !== tick.c) { tick.c = n; if (n <= 3 && n > 0) { ui.banner(String(n), 'Get ready', .9); sfx('tick'); } } } if (screenNow === 'shop') { setT('shopS', 'Next round in ' + mmss(phLeft)); drawReady(); }
   } netFlush(dt);
@@ -4530,7 +4542,7 @@ function tick(dt) {
   if (PV.m) PV.m.update(dt, _a.set(0, 0, 0), screenNow === 'ward' ? .35 + Math.sin(T * .5) * .9 : .25, 0, true, {});
 }
 let lastT = 0, netLast = performance.now();
-function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); step(dt); }
+function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); step(dt); }
 function step(dt) { dt *= REPLAY.rate; tick(dt); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFrame(dt); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
@@ -4550,15 +4562,22 @@ async function boot() {
 function prime(o) { const t = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget1); try { renderer.compile(o, camera, o === scene ? null : scene); } finally { renderer.setRenderTarget(t); } keepShaders(); }
 // During the match intro, every spell the players' classes could cast is set up once, out of sight, and taken away again.
 // Building a new effect for the graphics card can take a tenth of a second; better there than in the middle of a duel
-const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus']);
+const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar']);
+// All of the getting-ready happens behind the lobby and shop menus, a little at a time, so that neither the intro nor the fight ever waits for it.
+// Whatever is left when a match starts in a hurry is finished off at the very start of the countdown
+function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
+function warmUp() {
+  if (!me || document.hidden) return; const shop = MS.ph === 'shop', lobby = MS.ph === 'lobby' && screenNow === 'lobby', late = MS.ph === 'count' && MS.n !== warmUp.n; if (!shop && !lobby && !late) return; if (lobby && T < (warmUp.t || 0)) return;
+  const t0 = performance.now(), room = late ? 1500 : shop ? 14 : 5; do { if (!(readyWizards() || readyWorkshop() || readyModels() || rehearse())) { warmUp.n = MS.n; break; } } while (performance.now() - t0 < room); if (late) warmUp.n = MS.n; if (lobby) warmUp.t = T + .12;
+}
 function rehearse() {
-  if (MS.ph !== 'count' || !me) return; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind) && (S.has(SPELLS[q].el) || SPELLS[q].any)); if (!id) return; REHEARSED.add(id);
+  if (!me) return false; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => !REHEARSED.has(q) && REHEARSE.has(SPELLS[q].kind) && (S.has(SPELLS[q].el) || SPELLS[q].any)); if (!id) return false; REHEARSED.add(id);
   const sp = SPELLS[id], p = me.pos.clone(), o = v3(p.x, p.y + 1.4, p.z), t = v3(p.x, p.y, p.z - 5), dir = v3(0, 0, -1), e = { id: -1, team: me.team, school: sp.el, pos: p, vel: v3(), yaw: Math.PI, pitch: 0, hp: 100, maxHp: 100, st: {}, cd: {}, buf: [], g: true, dead: false, bot: true, local: false, build: { own: {}, pas: {}, slots: {} }, model: { root: { visible: false }, A: {}, tip: q => q.copy(o), cast() { }, hit() { } } }, lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields], was = lists.map(l => l.length), ns = shots.length, fx = Object.assign({}, FX), box = new THREE.Group();
   DRY.on = true; try { KIND[sp.kind]({ e, sp, rk: 1, pw: 1, own: false }, o, dir, t, seeded(1)); } catch (x) { console.warn('rehearsal', id, x); }
   for (const L of live.slice(was[1])) box.add(L.o); for (const s of shots.slice(ns)) { box.add(s.m); if (s.tr) box.add(s.tr.o); } try { prime(box); } catch (x) { console.warn('rehearsal', id, x); }
-  for (const L of live.slice(was[1])) L.o.traverse(m => { if (m.geometry && m.geometry.own) m.geometry.dispose(); if (m.material && m.material.own) m.material.dispose(); }); lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false;
+  for (const L of live.slice(was[1])) L.o.traverse(m => { if (m.geometry && m.geometry.own) m.geometry.dispose(); if (m.material && m.material.own) m.material.dispose(); }); lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
 }
 function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); prime(scene); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { T: () => T, REC, REPLAY, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H };
+window.__ley = { T: () => T, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H };
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
 </script></body></html>
