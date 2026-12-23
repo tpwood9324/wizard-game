@@ -10,7 +10,7 @@ SCHOOLS.hunt = { name: 'Huntress', blurb: 'A bow strung with moonlight. Her arro
 // lock: how far away a seeking arrow can pick its prey, turn: how hard it steers, snap: how soon it starts to, weave: how much it wobbles on the way
 Object.assign(SPELLS, {
   // ---- main spells
-  moonseeker: { name: 'Moonseeker', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 20, speed: 44, r: .28, lock: 40, turn: 15, snap: 10, weave: 2, look: 'arrow', d: 'A glowing arrow that picks the enemy nearest your aim and bends through the air after them. Walls stop it, and so does a well-timed dash.' },
+  moonseeker: { name: 'Moonseeker', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 18, speed: 44, r: .28, lock: 40, turn: 15, snap: 10, weave: 2, look: 'arrow', d: 'A glowing arrow that picks the enemy nearest your aim and bends through the air after them. Walls stop it, and so does a well-timed dash.' },
   splitshot: { name: 'Split Shot', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 11, speed: 62, r: .22, count: 3, spread: 0, fly: [[0, 0], [-.055, 0], [.055, 0]], look: 'arrow', price: 200, d: 'Three arrows off one string, side by side. They fly straight. All three hit up close.' },
   longshot: { name: 'Longshot', el: 'hunt', cat: 'pri', kind: 'bolt', cd: 1.15, mana: 9, dmg: 41, speed: 125, r: .22, pierce: 1, kb: 3, look: 'greatarrow', price: 200, d: 'One heavy arrow, drawn all the way back. Very fast, dead straight, and it goes clean through people.' },
 

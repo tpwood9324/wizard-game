@@ -127,7 +127,7 @@ const GRADE = {
   uniforms: { tDiffuse: { value: null }, uE: { value: 1 }, uAs: { value: 1 }, uHurt: { value: 0 }, uCh: { value: 0 }, uFl: { value: 0 }, uFC: { value: new THREE.Color() }, uT: { value: 0 }, uBl: { value: 0 }, uBT: { value: 0 }, uDk: { value: 0 }, uSun: { value: new THREE.Vector3() }, uSC: { value: new THREE.Color() }, uPx: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector4() }, uW: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: `uniform sampler2D tDiffuse;uniform float uE,uAs,uHurt,uCh,uFl,uT,uBl,uBT,uDk;uniform vec3 uFC;uniform vec4 uLens;uniform vec3 uSun,uSC;uniform vec2 uPx;uniform vec4 uW[3];varying vec2 vUv;
   vec3 aces(vec3 v){mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777);mat3 b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);v=a*v;v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081);return clamp(b*v,0.,1.);}
-  vec3 px(vec2 p){vec3 c=texture2D(tDiffuse,p).rgb;return(c.r>=0.&&c.g>=0.&&c.b>=0.&&c.r<9e3&&c.g<9e3&&c.b<9e3)?c:vec3(0.);}
+  vec3 px(vec2 p){vec3 c=texture2D(tDiffuse,p).rgb;return(c.r>=0.&&c.g>=0.&&c.b>=0.)?min(c,vec3(64.)):vec3(0.);}
   void main(){vec2 u=vUv;for(int i=0;i<3;i++){vec4 w=uW[i];if(w.w>0.){vec2 d=(vUv-w.xy)*vec2(uAs,1.);float l=length(d);float r=smoothstep(.07,0.,abs(l-w.z));u-=normalize(d+1e-5)*r*w.w*.035/vec2(uAs,1.);}}
    if(uLens.w>0.){vec2 d=(vUv-uLens.xy)*vec2(uAs,1.);float l=length(d)/uLens.z;if(l<3.){float k=uLens.w*exp(-l*1.4);float a=k*1.5;mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a));vec2 q=m*d*(1.+k*.55/(l+.35));u+=(q-d)/vec2(uAs,1.);}}
    vec2 c=u-.5;float r2=dot(c,c);float ch=(.0012+uCh*.007+uHurt*.004)*r2*4.;vec3 col=vec3(px(u-c*ch).r,px(u).g,px(u+c*ch).b);
@@ -141,7 +141,7 @@ const GRADE = {
 function buildComposer() {
   if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); bloom && bloom.dispose(); } const w = innerWidth, h = innerHeight; const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: QUAL[Q].msaa }); composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera));
   if (QUAL[Q].ao) { const ao = new GTAOPass(scene, camera, w, h); ao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.500, thickness: 1, scale: 1.2, samples: 12 }); const ov = ao.overrideVisibility; ao.overrideVisibility = function () { ov.call(this); const c = this._visibilityCache; for (const o of [...(FPV.on ? [me.model.root, FPV.m.root] : []), PT.mesh, seaMesh, skyMesh, ...live.map(l => l.o), ...shots.filter(s => s.tr).map(s => s.tr.o)]) { c.set(o, o.visible); o.visible = false; } }; composer.addPass(ao); }
-  bloom = null; if (QUAL[Q].bloom) { bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .42, .62, 1.05); { const m = bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); if(!(texel.r>=0.&&texel.g>=0.&&texel.b>=0.&&texel.r<9e3&&texel.g<9e3&&texel.b<9e3))texel=vec4(0.);'); if (!m.fragmentShader.includes('9e3')) console.warn('glow guard missing'); m.needsUpdate = true; } composer.addPass(bloom); } grade = new ShaderPass(GRADE); composer.addPass(grade); resize();
+  bloom = null; if (QUAL[Q].bloom) { bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .42, .62, 1.05); { const m = bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); if(!(texel.r>=0.&&texel.g>=0.&&texel.b>=0.))texel=vec4(0.); texel=min(texel,vec4(40.));'); if (!m.fragmentShader.includes('vec4(40.)')) console.warn('glow guard missing'); m.needsUpdate = true; } composer.addPass(bloom); } grade = new ShaderPass(GRADE); composer.addPass(grade); resize();
 }
 function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * dyn; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
 addEventListener('resize', resize);
@@ -262,7 +262,7 @@ function afterShow(sp, p, t) {
   const g = p.y, mid = v3(t.x, t.y + 1.3, t.z), c = { sp, e: { pos: p, team: 0 } };
   if (sp.kind === 'fissure') { fissureFx(sp.el, v3(p.x, g, p.z), g, 1); fissureFx(sp.el, v3(p.x, g, p.z), g, 2); }
   if (sp.kind === 'burst' && BURST_OUT[sp.el]) BURST_OUT[sp.el](c, t, sp.r, mid);
-  fxImpact(sp.el, mid, 1, true);
+  fxImpact(sp, mid, 1, true);
 }
 // what every class has in common: the ring at the end of the staff, arcs, sound rings, thread, words and the mark under a summons
 function sharedShow(o, dir, box) {
@@ -275,6 +275,11 @@ function sharedShow(o, dir, box) {
   haWord({ pos: o }, 'HA!', '#ffffff', '#000000');
   guardRing(o, 1, '#ffffff', .2);
   box.add(new THREE.Mesh(ribbonGeo(4), threadMat('#ffffff')));
+  // the signs and the pieces that hits throw off
+  for (let i = 0; i < 4; i++) box.add(new THREE.Sprite(noteMat(i)));
+  for (const k in MARKS) renderer.initTexture(signMap(k));
+  sign(o, 'star', '#ffffff', 1, .1, { warm: 1 });
+  for (const k in BIT) bits(o, k, 2, 1, { warm: 1 });
   const foot = { model: { root: new THREE.Group() }, team: 0, r: .5 };
   footMark(foot);
   box.add(foot.model.root);

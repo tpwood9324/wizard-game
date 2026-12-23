@@ -349,9 +349,7 @@ ZONE_FX.fumes = (x, y, z) => { P(x, y + rnd(.1, 1.7), z, rnd(-.5, .5), rnd(.1, .
 
 // ============================================================ SHIELDS. Pieces that belong to the class circle the wearer while the shield holds
 // make(g): puts the pieces in the group and gives them back. step(pieces, s, inn, e): moves them. s: seconds since the cast. inn: 0 to 1 as it closes in
-const ARMOUR = {};
 function armour(id, make, step) {
-  ARMOUR[id] = make;
   CAST_FX[id] = c => {
     const { sp } = c, who = sp.ally ? [...ents.values()].filter(a => a.team === c.e.team && !a.dead && a.pos.distanceTo(c.e.pos) < sp.ally) : [c.e];
     for (const e of who) {

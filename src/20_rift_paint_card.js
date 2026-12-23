@@ -38,7 +38,7 @@ Object.assign(SPELLS, {
 
   // ---- paint
   broadstroke: { name: 'Broad Stroke', el: 'paint', cat: 'pri', kind: 'stroke', cd: .56, mana: 6, dmg: 27, range: 4.4, ang: 1.05, kb: 3, throws: 'flungpaint', d: 'A full swing of the brush. It hits hard up close and flings a blade of paint at everyone further away. Each stroke is the next colour.' },
-  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 12, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['turn', 1.3, 3.5], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and one small puddle where they land.' },
+  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 7.5, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['turn', 1.3, 2], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and one small puddle where they land.' },
   splatterjet: { name: 'Splatter', el: 'paint', cat: 'pri', kind: 'bolt', cd: .16, mana: 2, dmg: 6.6, speed: 62, r: .2, g: 3, jit: .03, look: 'gob', price: 200, d: 'Hold to shake paint everywhere. Mostly over them.' },
   redbucket: { name: 'Bucket of Red', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 24, dmg: 40, speed: 29, r: .42, g: 14, splash: 3.2, st: ['burn', 2.5, 7], pud: ['red', 3.4, 6], look: 'bucketR', price: 0, d: 'Hot red, bucket and all. Whoever stands in it burns.' },
   bluebucket: { name: 'Bucket of Blue', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 32, speed: 29, r: .42, g: 14, splash: 3.4, st: ['slow', 1.6, .55], pud: ['blue', 3.8, 7], look: 'bucketB', price: 300, d: 'Slippery blue. Enemies slide about in it and your friends skate across it. Over red it blinds, over yellow it heals your team.' },

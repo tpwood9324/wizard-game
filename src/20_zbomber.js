@@ -13,7 +13,7 @@ SKIN.staff.own.bomb = { n: 'Linstock', o: ['Round bomb', 'Dynamite', 'Powder keg
 // hole: how wide a hole it blows (0 for none), deep: the most stone it goes through (sink: the same, straight down), open: seconds the hole stays before it heals
 Object.assign(SPELLS, {
   // ---- main spells
-  litbomb: { name: 'Lit Bomb', el: 'bomb', cat: 'pri', kind: 'bolt', cd: .78, mana: 6, dmg: 46, speed: 31, r: .2, g: 17, range: 24, fuse: 1, bnc: .34, splash: 3.6, kb: 8, look: 'litbomb', d: 'A round bomb with a one second fuse. It bounces off walls. If it thumps into somebody it drops at their feet and goes off almost at once.' },
+  litbomb: { name: 'Lit Bomb', el: 'bomb', cat: 'pri', kind: 'bolt', cd: .78, mana: 6, dmg: 46, speed: 31, r: .2, g: 17, range: 24, fuse: 1, bnc: .34, splash: 4.1, kb: 8, look: 'litbomb', d: 'A round bomb with a one second fuse. It bounces off walls. If it thumps into somebody it drops at their feet and goes off almost at once.' },
   stickybomb: { name: 'Sticky Bomb', el: 'bomb', cat: 'pri', kind: 'bolt', cd: .86, mana: 7, dmg: 42, speed: 34, r: .18, g: 13, range: 28, fuse: 1.15, stick: 1, splash: 2.9, kb: 6, look: 'sticky', price: 200, d: 'Clings to the first wall, floor or person it touches. Running away does not help them.' },
   firecrackers: { name: 'Firecrackers', el: 'bomb', cat: 'pri', kind: 'bolt', cd: .84, mana: 7, dmg: 16, speed: 29, r: .1, g: 15, range: 20, fuse: .5, stagger: .12, bnc: .42, splash: 2.9, kb: 3, count: 4, spread: .05, look: 'cracker', price: 200, d: 'A handful of small ones. They scatter, then go off one after another.' },
 
