@@ -85,7 +85,7 @@ const GESTURE_FOR = {
   meteor: 'fall', rain: 'fall', grand: 'fall', cuts: 'fall',
   zone: 'press', pad: 'press', blackhole: 'press', warp: 'press', unmake: 'press', stopworld: 'press', monster: 'press',
   burst: 'burst', rupture: 'burst', toll: 'burst', snip: 'burst',
-  fissure: 'crack', wave: 'crack',
+  fissure: 'crack', wave: 'crack', bassline: 'crack',
   summon: 'call', hydra: 'call', puppets: 'call', colossus: 'call', kraken: 'call', tentacles: 'call', turret: 'call', totem: 'call', amps: 'call', pot: 'call', rig: 'call',
   mine: 'drop', voodoo: 'drop',
   nova: 'spread', repulse: 'spread', ring: 'spread', orchestra: 'spread', avatar: 'spread',

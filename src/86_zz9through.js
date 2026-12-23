@@ -154,3 +154,18 @@ const flatOf = G => flatDir(Math.hypot(G.dir.x, G.dir.z) > .3 ? G.dir : G.M.u);
     });
   };
 }
+// ---- a line of speakers: the rest of the line comes up on the far side
+{
+  const cast = KIND.bassline;
+  KIND.bassline = (c, o, dir, t, R) => {
+    const f = flatDir(dir), { n, gap, beat } = c.sp, G = canThru(c) ? doorOnWay(v3(c.e.pos.x, c.e.pos.y + .9, c.e.pos.z), f, 3 + (n - 1) * gap) : null, p = G && floorOf(G);
+    if (!p) return cast(c, o, dir, t, R);
+    const near = clamp(Math.ceil((G.L - 3) / gap), 0, n);
+    if (near) cast(Object.assign({}, c, { sp: Object.assign({}, c.sp, { n: near }) }), o, dir, t, R);
+    if (near < n) after(near * beat, () => {
+      const d = flatOf(G), far = farCast(c, G, Object.assign({}, c.sp, { n: n - near }));
+      far.e = Object.assign(Object.create(far.e), { pos: p.clone().addScaledVector(d, -2) });
+      cast(far, G.o, d, t, R);
+    });
+  };
+}

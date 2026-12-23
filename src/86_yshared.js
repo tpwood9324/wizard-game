@@ -406,6 +406,7 @@ const BOT_USE = {
   gust: (e, t, s, dist) => dist < s.range * .8,
   waffle: (e, t, s, dist, low) => low && dist > 7,
   quilt: (e, t, s, dist, low) => dist > 5 && (low || (e.lastHit && T - e.lastHit.t < .6)),
+  bassline: (e, t, s, dist) => dist < 14 && Math.abs(t.pos.y - e.pos.y) < 2,
   amps: (e, t, s, dist, low) => dist > 5 && (low || (e.lastHit && T - e.lastHit.t < .6)),
   pot: (e, t, s, dist) => dist < 26,
   hush: (e, t, s, dist, low) => dist < s.r || (low && shots.some(q => q.team !== e.team && q.p.distanceTo(e.pos) < 9)),

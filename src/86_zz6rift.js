@@ -609,6 +609,33 @@ function trainOf() {
     return { g, cars, planes, L: 23 };
   });
 }
+// A train nobody is using. Every train on the move has its own materials, because where it is cut off belongs to the material
+const TRAINS = [];
+function spareTrain() {
+  if (!TRAINS.length) TRAINS.push(trainOf());
+  const free = TRAINS.find(q => !q.g.parent);
+  if (free) return free;
+  const T0 = TRAINS[0], g = T0.g.clone(), planes = [new THREE.Plane(), new THREE.Plane()], from = [], to = [], mats = new Map();
+  T0.g.traverse(q => from.push(q));
+  g.traverse(q => to.push(q));
+  const twin = q => to[from.indexOf(q)];
+  for (const q of to) {
+    if (!q.isMesh) continue;
+    if (!mats.has(q.material)) {
+      const m = q.material.clone();
+      m.onBeforeCompile = q.material.onBeforeCompile;
+      m.customProgramCacheKey = q.material.customProgramCacheKey;
+      m.clippingPlanes = planes;
+      mats.set(q.material, m);
+    }
+    q.material = mats.get(q.material);
+  }
+  const cars = T0.cars.map(k => { const n = twin(k); n.wheels = k.wheels.map(([w, r]) => [twin(w), r]); return n; });
+  cars[0].rods = T0.cars[0].rods.map(twin);
+  const N = { g, cars, planes, L: T0.L };
+  TRAINS.push(N);
+  return N;
+}
 KIND.wrongtrain = (c, o, dir, t) => {
   const { sp, e } = c, f = flatDir(dir), g0 = groundAt(t.x, t.z, t.y + 1.5, .1), y = g0 > -5 ? g0 : e.pos.y, half = sp.len / 2, mid = v3(t.x, y + 2.3, t.z);
   const back = Math.max(3, half * ray(mid, mid.clone().addScaledVector(f, -half), .6) - .6), on = Math.max(3, half * ray(mid, mid.clone().addScaledVector(f, half), .6) - .6), A = mid.clone().addScaledVector(f, -back), B = mid.clone().addScaledVector(f, on), L = back + on;
@@ -629,11 +656,10 @@ KIND.wrongtrain = (c, o, dir, t) => {
   renderer.localClippingEnabled = true;   // it is cut off at both ends, and that takes code of its own
   if (DRY.on) { addLive(trainOf().g.clone(), 1); return; }   // a copy, because the real one may be on its way across the arena
   after(sp.delay, () => { sfx('traingo', mid, 2.6); shakeAt(mid, .5, 60); });
-  const TR = trainOf(), g = TR.g.parent && TR.busy > T ? TR.g.clone() : TR.g;
-  TR.busy = T + sp.delay + run;
+  const TR = spareTrain(), g = TR.g;
   TR.planes[0].setFromNormalAndCoplanarPoint(f, v3(A.x, 0, A.z).addScaledVector(f, .05));
   TR.planes[1].setFromNormalAndCoplanarPoint(f.clone().negate(), v3(B.x, 0, B.z).addScaledVector(f, -.05));
-  g.rotation.y = Math.atan2(f.x, f.z);
+  g.rotation.set(0, Math.atan2(f.x, f.z), 0);
   const place = s => { g.position.set(A.x + f.x * s, y, A.z + f.z * s); };
   place(-5);
   g.visible = false;

@@ -41,7 +41,7 @@ GUST_FX.powerchord = (c, o, dir) => {
 };
 CAST_FX.facemelter = (c, o, dir) => { sfx('chord', o, 1.6, 2); for (let i = 0; i < 9; i++) after(i * .045, () => sfx('note', o, .8, 2 + (i * 5 % 7) * .22)); for (let i = 1; i < 9; i++) after(i * .025, () => soundRing(o.clone().addScaledVector(dir, i * 4), dir, .9 + i * .12, i % 2 ? EL.fire.c : EL.music.c2, .5)); };
 
-// ---- Bass Drop: a stack of speakers
+// ---- Bass Line: a row of speakers
 function speaker(s = 1) {
   const g = new THREE.Group(), cone = lkGeo('muCone', () => lathe([[0, .1], [.1, .12], [.13, .06], [.36, .2], [.42, .22], [.44, .16]], 30).rotateX(Math.PI / 2)), box = new THREE.Mesh(lkGeo('muBox', () => new RoundedBoxGeometry(1.2, 1.5, .9, 2, .05)), ampM());
   box.position.y = .75;
@@ -56,21 +56,50 @@ function speaker(s = 1) {
   g.userData.beat = k => { cones.scale.z = 1 + k * 1.6; };
   return g;
 }
-BURST_IN.bassdrop = (c, t, r, D) => {
-  runeCircle(t, EL.music.c, r, D + .2);
-  const g = new THREE.Group(), n = 4, S = [];
-  for (let i = 0; i < n; i++) { const s = speaker(1.05), a = i / n * 6.283; s.position.set(Math.sin(a) * .8, 0, Math.cos(a) * .8); s.rotation.y = a; const u = speaker(.8); u.position.set(Math.sin(a) * .6, 1.6, Math.cos(a) * .6); u.rotation.y = a; g.add(s, u); S.push(s, u); }
-  dropFrom(g, t, D, .9, 26, () => { });
-  zones.push({ custom: true, u: T + D + .8, step() { const s = T - (this.u - .8); for (const q of S) q.userData.beat(s > 0 ? Math.max(0, 1 - s * 2) * Math.abs(Math.cos(s * 26)) : 0); return T < this.u; } });
+// They punch up out of the floor one after another, in a line running away from you
+KIND.bassline = (c, o, dir) => {
+  const { sp, e } = c, f = flatDir(dir), hit = new Set(), r = sp.r * (1 + .06 * (c.rk - 1)), spots = [];
+  let at = v3(e.pos.x, groundY(e.pos.x, e.pos.z, e.pos.y), e.pos.z);
+  for (let i = 0; i < sp.n; i++) {
+    const q = at.clone().addScaledVector(f, i ? sp.gap : 3), g = groundAt(q.x, q.z, at.y + 1.5, .1);
+    if (g < at.y - 2.5) break;   // the floor ends here
+    q.y = g;
+    if (ray(v3(at.x, at.y + 1.6, at.z), v3(q.x, q.y + 1.6, q.z), .2) < 1) break;   // a wall
+    spots.push(q);
+    at = q;
+  }
+  sfx('note', e.pos, .8, .5);
+  spots.forEach((q, i) => {
+    runeCircle(q, i % 2 ? EL.music.c2 : EL.music.c, r, sp.delay + i * sp.beat);
+    const pop = () => bassPop(c, q, f, r, i, hit);
+    if (DRY.on) { if (!i) pop(); return; }
+    after(sp.delay + i * sp.beat, pop);
+  });
 };
-BURST_OUT.bassdrop = (c, t, r, mid) => {
-  sfx('bass', t, 2);
-  shakeAt(t, 1, 40);
-  wave(mid, 1.900, .6);
-  for (let i = 0; i < 3; i++) after(i * .09, () => shock(t, r * (1.1 + i * .5), i % 2 ? EL.music.c2 : EL.music.c, .5));
-  debris(t, 14, 8, .2, '#8a8098');
-  decal(t, r, 'music', 10);
-};
+function bassPop(c, q, f, r, i, hit) {
+  const { sp } = c, col = i % 2 ? EL.music.c2 : EL.music.c, g = new THREE.Group(), S = [0, 1].map(k => { const s = speaker(1.15); s.rotation.y = k * Math.PI; s.position.z = k ? -.42 : .42; g.add(s); return s; });
+  g.rotation.y = Math.atan2(f.x, f.z);   // cones to the front and to the back
+  const L = standing(g, q, .95, .09, .3, 2.3), rise = L.f;
+  L.f = (k, dt) => {
+    rise(k, dt);
+    const s = k * .95;
+    g.position.y += Math.max(0, Math.sin(Math.min(1, s / .28) * Math.PI)) * .7;   // it jumps clear of the floor and drops back
+    for (const u of S) u.userData.beat(Math.max(0, 1 - s * 1.8) * Math.abs(Math.cos(s * 26)));
+  };
+  sfx('bass', q, 1.3, 1 + i * .09);
+  shakeAt(q, .4, 25);
+  shock(q, r * 1.5, col, .4);
+  soundRing(v3(q.x, q.y + .4, q.z), UPV, r, col, .5);
+  if (i % 2 === 0) wave(v3(q.x, q.y + 1, q.z), .8, .35);
+  debris(q, 5, 7, .16, '#8a8098');
+  decal(q, r * .8, 'music', 8);
+  inRadius(c, q, r, u => {
+    if (hit.has(u)) return;
+    hit.add(u);
+    fxImpact('music', midOf(u), 1);
+    ctxHurt(c, u, sp.dmg, { kb: v3(f.x * 3, sp.launch, f.z * 3) });
+  });
+}
 // ---- Falling Piano
 function grandPiano() {
   const g = new THREE.Group(), sh = () => { const s = new THREE.Shape(); s.moveTo(-1, -.8); s.lineTo(1, -.8); s.lineTo(1, .1); s.bezierCurveTo(1, .8, .5, .5, .35, 1.1); s.bezierCurveTo(.2, 1.8, -1, 1.7, -1, .9); s.closePath(); return s; };
