@@ -211,7 +211,6 @@ KIND.swingline = (c, o, dir) => {
 KIND.puppets = (c, o, dir, t) => {
   const { sp, e } = c, r = sp.r * (1 + .05 * (c.rk - 1)), top = t.y + 9.5, on = T + sp.delay, off = on + sp.dur, caught = [], id = Math.floor(rnd(1e6)), wood = lkMat('thW', () => new THREE.MeshStandardMaterial({ color: '#8a5a30', roughness: .7 })), bar = lkGeo('thBar', () => mergeGeometries([new THREE.BoxGeometry(5, .3, .5), new THREE.BoxGeometry(.5, .3, 3.4)]));
   groundZone(t, r, 'thread', sp.delay + sp.dur);
-  runeCircle(t, EL.thread.c, r, sp.delay + .3);
   sfx('ult', t, 1);
   sfx('zip', t, 1.4, .7);
   const H = [-1, 1].map(s => { const h = makeHand(s), b = new THREE.Mesh(bar, wood), f = flatDir(dir), side = v3(f.z, 0, -f.x), D = sp.delay + sp.dur + .7, Z = { x: 0, y: 0, z: 0 }; b.castShadow = true;
@@ -247,9 +246,9 @@ KIND.puppets = (c, o, dir, t) => {
 KIND.grand = (c, o, dir, t, R) => {
   const { sp } = c, r = sp.r * (1 + .05 * (c.rk - 1)), n = sp.n, id = Math.floor(R() * 1e6), A = [], big = new THREE.Mesh(needleGeo(), steelN()), start = .5, step = sp.dur / n, D = start + sp.dur + .9;
   groundZone(t, r, 'thread', D);
-  runeCircle(t, EL.thread.c, r, D);
+  sign(t, 'loop', '#ff8fa8', r * 1.28, D, { flat: 1, roll: 0, spin: .15, grow: 0, a: .3 });
   sfx('ult', t, 1.1);
-  for (let i = 0; i < n; i++) { const a = i / n * 6.283 * 4 + .4, q = r * (.72 - .1 * (i % 2)), x = t.x + Math.cos(a) * q, z = t.z + Math.sin(a) * q; A.push(v3(x, groundY(x, z, t.y), z)); }
+  for (let i = 0; i < n; i++) { const a = i / n * 6.283 * 4 + .4, q = i % 3 === 1 ? r * .12 : r * (.72 - .1 * (i % 2)), x = t.x + Math.cos(a) * q, z = t.z + Math.sin(a) * q; A.push(v3(x, groundY(x, z, t.y), z)); }
   big.castShadow = true;
   big.frustumCulled = false;
   addLive(big, D, k => {
@@ -257,7 +256,7 @@ KIND.grand = (c, o, dir, t, R) => {
     big.position.set(lerp(a.x, b.x, f), (s < 0 ? b.y + 9 - s * 46 : lerp(a.y, b.y, f) + arc * 6.5 + 2.6) + end * end * 40, lerp(a.z, b.z, f));
     big.rotation.set(Math.PI / 2 - (f < .5 && s > 0 ? 2.4 * (1 - f * 2) : 0) - end * 2.8, 0, 0);
     big.scale.set(13, 13, 7);
-    for (let j = 0; j < i; j++) line3('gs' + id + ':' + j, v3(A[j].x, A[j].y + .12, A[j].z), v3(A[j + 1].x, A[j + 1].y + .12, A[j + 1].z), { w: .09, wob: end ? .02 : .1, g: end, n: 8 });
+    for (let j = 0; j < i; j++) line3('gs' + id + ':' + j, v3(A[j].x, A[j].y + .12, A[j].z), v3(A[j + 1].x, A[j + 1].y + .12, A[j + 1].z), { w: .17, wob: end ? .02 : .1, g: end, n: 8 });
     line3('gs' + id + ':n', v3(b.x, b.y, b.z).lerp(a, 1 - f), big.position.clone().setY(big.position.y + 2.4), { w: .08, sag: 1.2 });
   });
   for (let i = 0; i < n; i++) after(start + (i + 1) * step - .02, () => {

@@ -80,7 +80,7 @@ ZONE_IN.syrup = (c, t, r, D) => { liquidDisc(t, r, D, '#6b2c04', '#ffb84a'); sfx
 ZONE_FX.syrup = (x, y, z) => { if (Math.random() < .35) P(x, y + .12, z, 0, rnd(.3, .9), 0, .8, .1, .3, 6, [1, .65, .2], .6, { hdr: 1.200 }); if (Math.random() < .2) P(x, y + .2, z, 0, .4, 0, 1.400, .5, 1.300, 2, [1, .75, .4], .14, { add: .3, fin: .3 }); };
 // ---- Comfort Soup: a bowl big enough to stand in
 ZONE_IN.soup = (c, t, r, D) => {
-  liquidDisc(t, r * .94, D, '#c85a1a', '#ffd88a', { bubbles: 1 });
+  liquidDisc(t, r * .94, D, '#4f7a1e', '#e2f59a', { bubbles: 1 });
   const b = piece(shapeOf('bowlR', () => new THREE.TorusGeometry(1, .06, 10, 60).rotateX(Math.PI / 2)), dough('china', '#f7f3ea', { roughness: .2 }));
   b.scale.set(r, 3, r);
   standing(b, v3(t.x, t.y + .02, t.z), D, .3, .4, .6);

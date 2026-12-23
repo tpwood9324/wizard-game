@@ -251,8 +251,13 @@ function fxTrail(el, p, v, big = 1) {
   else if (TRAIL[el]) TRAIL[el](x, y, z, v, big);
   else { P(x, y, z, rnd(-.5, .5), rnd(-.5, .5), rnd(-.5, .5), .4, .16 * big, .02, 9, e.l, .9, { hdr: 2 }); }
 }
+const DOMED = new Set(['gravity', 'holy', 'time', 'arcane', 'music', 'rift']);   // whose big blasts are a dome of light. The others leave it at the ring along the floor
+// el: the name of an element, or a whole spell, so that spells with a look of their own can use it
 function fxImpact(el, p, s = 1, big = false) {
-  const e = EL[el]; flash(p, e.c, 55 * s, .3 + .15 * s, 9 + 6 * s); burst(p, 1, { spd: [0, 0], life: [.14, .18], s0: .6 * s, s1: 1.9 * s, tile: 0, c: e.l2, hdr: 2.4 });
+  const own = el.id && HIT_LOOK[el.id];
+  if (el.id) el = el.el;
+  const e = EL[el]; flash(p, e.c, (own ? 24 : 55) * s, .3 + .15 * s, 9 + 6 * s);
+  if (own) { own(p, s, big); if (big) { shock(p, 4 * s, e.c, .5); wave(p, .5 * s, .45); shakeAt(p, .5 * s, 30); } return; } burst(p, 1, { spd: [0, 0], life: [.14, .18], s0: .6 * s, s1: 1.9 * s, tile: 0, c: e.l2, hdr: 2.4 });
   if (el === 'fire') { burst(p, 14 * s, { spd: [1, 5 * s], life: [.3, .65], s0: .7 * s, s1: .1, tile: 3, c: e.l, c2: e.l2, hdr: 2, drag: 3, up: 1.2, spin: 1 }); burst(p, 18 * s, { spd: [4, 11 * s], life: [.3, .8], s0: .05, s1: .01, tile: 1, c: e.l2, c2: e.l, hdr: 5, str: .12, grav: 9, drag: 1.5 }); burst(p, 8 * s, { spd: [.5, 2.500 * s], life: [.8, 1.7], s0: .5 * s, s1: 1.7 * s, tile: 2, c: [.05, .035, .035], a: .55, add: 0, drag: 2, up: 1.3 }); }
   if (el === 'ice') { burst(p, 16 * s, { spd: [3, 9 * s], life: [.35, .8], s0: .16 * s, s1: .06, tile: 5, c: e.l2, c2: e.l, hdr: 1.5, add: .3, grav: 12, spin: 9, drag: 1 }); burst(p, 9 * s, { spd: [.6, 3 * s], life: [.5, 1.2], s0: .5 * s, s1: 1.4 * s, tile: 2, c: [.55, .8, 1], a: .3, add: .4, drag: 2.500 }); burst(p, 10 * s, { spd: [.6, 3], life: [.7, 1.500], s0: .1, s1: .05, tile: 4, c: e.l2, hdr: 1.8, grav: 1.500, spin: 3, drag: 1.500 }); }
   if (el === 'necro') { burst(p, 12 * s, { spd: [1, 4 * s], life: [.5, 1.1], s0: .55 * s, s1: .1, tile: 11, c: e.l, hdr: 1.9, up: 2, drag: 2, spin: 1.500 }); burst(p, 2 + 2 * s, { spd: [.6, 2], life: [.7, 1.2], s0: .3 * s, s1: .6 * s, tile: 7, c: e.l, a: .8, hdr: 1.4, up: 2, drag: 1, rot: 0 }); burst(p, 8 * s, { spd: [.5, 3], life: [.7, 1.3], s0: .4 * s, s1: 1.2 * s, tile: 2, c: [.015, .06, .035], a: .6, add: 0, drag: 2 }); }
@@ -270,6 +275,6 @@ function fxImpact(el, p, s = 1, big = false) {
   if (el === 'tickle') { burst(p, 12 * s, { spd: [2, 6 * s], life: [.3, .7], s0: .2 * s, s1: .03, tile: 9, c: e.l2, c2: e.l, hdr: 2.2, drag: 3, spin: 5 }); burst(p, 7 * s, { spd: [1, 3.500 * s], life: [.7, 1.4], s0: .13 * s, s1: .08, tile: 8, c: e.l2, c2: e.l, hdr: 1.200, add: .2, drag: 1.500, grav: 1.500, up: 1.200, spin: 5 }); }
   if (el === 'arcane') { burst(p, 16 * s, { spd: [2, 6 * s], life: [.3, .8], s0: .2 * s, s1: .02, tile: 9, c: e.l, c2: e.l2, hdr: 2.500, drag: 3, spin: 4 }); }
   if (IMPACT[el]) IMPACT[el](p, s);
-  if (big) { bubble(p, 3.2 * s, e.c, .35); shock(p, 4.500 * s, e.c, .55); wave(p, .5 * s, .45); shakeAt(p, .5 * s, 30); }
+  if (big) { if (DOMED.has(el)) bubble(p, 3.2 * s, e.c, .35); shock(p, 4.500 * s, e.c, .55); wave(p, .5 * s, .45); shakeAt(p, .5 * s, 30); }
 }
 function fxMuzzle(el, p, dir, s = 1) { const e = EL[el]; flash(p, e.c, 26 * s, .16, 8); burst(p, 1, { spd: [0, 0], life: [.1, .13], s0: .3 * s, s1: .8 * s, tile: 9, c: e.l2, hdr: 2.500 }); burst(p, 6 * s, { spd: [3, 8], dir, spread: .5, life: [.12, .3], s0: .05, s1: .01, tile: 1, c: e.l2, c2: e.l, hdr: 3.500, str: .15 }); }

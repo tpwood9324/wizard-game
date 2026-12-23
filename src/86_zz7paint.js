@@ -183,6 +183,7 @@ CAST_FX.splatterjet = c => dip(c, .125);
 const paintEnd = (s, nrm) => {
   const sp = s.sp, col = s.c.col || 'red';
   splash(s.p, col, sp.r < .22 ? .45 : .9, 2);
+  if (sp.id === 'flick' && s.n) return;   // three drops, one puddle
   if (sp.pud) puddle(s.c, s.p, sp.pud[0] === 'turn' ? col : sp.pud[0], sp.pud[1], sp.pud[2]);
   else if (nrm && nrm.y > .6 && (s.c.e.dabs = (s.c.e.dabs || 0) + 1) % 6 === 0) puddle(s.c, s.p, col, 1.1, 2.5);
 };

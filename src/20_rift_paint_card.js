@@ -38,7 +38,7 @@ Object.assign(SPELLS, {
 
   // ---- paint
   broadstroke: { name: 'Broad Stroke', el: 'paint', cat: 'pri', kind: 'stroke', cd: .56, mana: 6, dmg: 27, range: 4.4, ang: 1.05, kb: 3, throws: 'flungpaint', d: 'A full swing of the brush. It hits hard up close and flings a blade of paint at everyone further away. Each stroke is the next colour.' },
-  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 9, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['turn', 1.3, 3.5], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and three small puddles where they land.' },
+  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 12, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['turn', 1.3, 3.5], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and one small puddle where they land.' },
   splatterjet: { name: 'Splatter', el: 'paint', cat: 'pri', kind: 'bolt', cd: .16, mana: 2, dmg: 6.6, speed: 62, r: .2, g: 3, jit: .03, look: 'gob', price: 200, d: 'Hold to shake paint everywhere. Mostly over them.' },
   redbucket: { name: 'Bucket of Red', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 24, dmg: 40, speed: 29, r: .42, g: 14, splash: 3.2, st: ['burn', 2.5, 7], pud: ['red', 3.4, 6], look: 'bucketR', price: 0, d: 'Hot red, bucket and all. Whoever stands in it burns.' },
   bluebucket: { name: 'Bucket of Blue', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 32, speed: 29, r: .42, g: 14, splash: 3.4, st: ['slow', 1.6, .55], pud: ['blue', 3.8, 7], look: 'bucketB', price: 300, d: 'Slippery blue. Enemies slide about in it and your friends skate across it. Over red it blinds, over yellow it heals your team.' },
@@ -51,11 +51,11 @@ Object.assign(SPELLS, {
   painteddoor: { name: 'Painted Door', el: 'paint', cat: 'util', kind: 'blink', cd: 9, mana: 18, dist: 12, price: 300, d: 'Paint a door. Go through it. Nobody else can, because it is only a painting.' },
   longstroke: { name: 'Long Stroke', el: 'paint', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 26, spd: 33, time: .38, kb: 9, price: 300, d: 'Lean on the brush and go. It leaves a slippery blue trail behind you.' },
   masterpiece: { name: 'Masterpiece', el: 'paint', cat: 'ult', kind: 'masterpiece', cd: 42, mana: 45, dmg: 104, w: 8, len: 50, delay: 1, speed: 46, price: 900, d: 'A brush the size of a tower comes down out of the clouds and does the whole floor in one stroke.' },
-  dripwork: { name: 'Action Painting', el: 'paint', cat: 'ult', kind: 'rain', cd: 40, mana: 45, dmg: 42, n: 18, r: 9.5, splash: 3, dur: 4.5, price: 900, d: 'It is about the feeling. Eighteen buckets of feeling, from a great height, in every colour.' },
+  dripwork: { name: 'Action Painting', el: 'paint', cat: 'ult', kind: 'rain', cd: 40, mana: 45, dmg: 19, n: 18, r: 9.5, splash: 3, dur: 4.5, price: 900, d: 'It is about the feeling. Eighteen buckets of feeling, from a great height, in every colour.' },
 
   // ---- card
   cardthrow: { name: 'Card Throw', el: 'card', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 21, speed: 64, r: .3, deal: 1, look: 'card', d: 'A steel-edged playing card, thrown flat. Every throw deals you one as well.' },
-  cardfan: { name: 'Fan Them Out', el: 'card', cat: 'pri', kind: 'bolt', cd: .76, mana: 7, dmg: 6.8, speed: 52, r: .24, count: 5, spread: 0, fly: [[0, 0], [-.05, 0], [.05, 0], [-.1, 0], [.1, 0]], deal: 1, look: 'card', price: 200, d: 'Five cards in a flat fan. All of them hit up close.' },
+  cardfan: { name: 'Fan Them Out', el: 'card', cat: 'pri', kind: 'bolt', cd: .76, mana: 7, dmg: 6.8, speed: 52, r: .24, count: 5, spread: 0, fly: [[0, 0], [-.025, 0], [.025, 0], [-.05, 0], [.05, 0]], deal: 1, look: 'card', price: 200, d: 'Five cards in a flat fan. All of them hit up close.' },
   riffle: { name: 'Riffle', el: 'card', cat: 'pri', kind: 'bolt', cd: .17, mana: 2.1, dmg: 7, speed: 66, r: .2, jit: .024, deal: .34, look: 'card', price: 200, d: 'Hold to empty the deck at somebody. It deals you a card for every three you throw.' },
   bigdice: { name: 'Roll the Bones', el: 'card', cat: 'off', kind: 'bigdice', cd: 9, mana: 26, dmg: 6.4, r: 3.8, delay: .85, price: 0, d: 'Two dice as tall as you are. What they land on is what they do, from two to twelve. Doubles count twice.' },
   aceofspades: { name: 'Ace of Spades', el: 'card', cat: 'off', kind: 'burst', cd: 9.5, mana: 28, dmg: 60, r: 2.9, delay: .7, launch: 6, price: 350, d: 'It comes down edge first.' },

@@ -52,7 +52,7 @@ const SPELLS = {
   phoenix: { name: 'Phoenix Dash', el: 'fire', cat: 'util', kind: 'dash', cd: 8, mana: 18, dmg: 32, spd: 30, time: .34, price: 300, d: 'Streak forward in flames, burning everyone you pass through.' },
   meteor: { name: 'Meteor', el: 'fire', cat: 'ult', kind: 'meteor', cd: 38, mana: 45, dmg: 115, r: 6.8, delay: 1.25, kb: 16, st: ['burn', 4, 8], price: 900, d: 'Call down a burning star. Nobody argues with it.' },
   // ---- ice
-  iceshard: { name: 'Ice Shard', el: 'ice', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 21, speed: 58, r: .28, st: ['slow', 1.3, .7], d: 'A fast splinter of ice that slows whoever it hits.' },
+  iceshard: { name: 'Ice Shard', el: 'ice', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 22, speed: 58, r: .28, st: ['slow', 1.3, .7], d: 'A fast splinter of ice that slows whoever it hits.' },
   frostnova: { name: 'Frost Nova', el: 'ice', cat: 'off', kind: 'nova', cd: 10, mana: 28, dmg: 32, r: 6.6, st: ['freeze', 1.4], price: 0, d: 'Everything around you freezes solid.' },
   lance: { name: 'Glacial Lance', el: 'ice', cat: 'off', kind: 'bolt', cd: 8, mana: 26, dmg: 57.6, speed: 80, r: .5, pierce: 1, big: 1, st: ['slow', 2.5, .5], price: 350, d: 'A long spear of ice that passes clean through wizards.' },
   icewall: { name: 'Ice Wall', el: 'ice', cat: 'def', kind: 'wall', cd: 12, mana: 22, w: 7.5, h: 3.4, dur: 7, price: 0, d: 'Raise a wall of ice that blocks movement and spells.' },
@@ -64,9 +64,9 @@ const SPELLS = {
   drain: { name: 'Life Drain', el: 'necro', cat: 'off', kind: 'beam', cd: 9, mana: 26, dmg: 38.2, range: 24, leech: 1, chain: 0, price: 350, d: 'Rip life from one enemy and keep all of it.' },
   boneshield: { name: 'Bone Shield', el: 'necro', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 65, dur: 6, price: 0, d: 'Circling bones take the hits for you.' },
   shadowstep: { name: 'Shadowstep', el: 'necro', cat: 'util', kind: 'blink', cd: 9, mana: 18, dist: 11, price: 300, d: 'Fall into your own shadow and step out of another.' },
-  choir: { name: "Reaper's Choir", el: 'necro', cat: 'ult', kind: 'bolt', cd: 38, mana: 45, dmg: 15, speed: 24, r: .5, home: 8, leech: .3, count: 9, fan: 1, price: 900, d: 'Nine screaming skulls that choose their own victims.' },
+  choir: { name: "Reaper's Choir", el: 'necro', cat: 'ult', kind: 'bolt', cd: 38, mana: 45, dmg: 15, speed: 24, r: .5, home: 8, leech: .3, count: 9, fan: 1, price: 900, near: 1, d: 'Nine screaming skulls that choose their own victims.' },
   // ---- earth
-  boulder: { name: 'Boulder', el: 'earth', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 35, speed: 42, r: .42, g: 7, zero: 24, splash: 2.3, kb: 7, d: 'A heavy stone that flies the same path every time. Aim up to lob it over cover.' },
+  boulder: { name: 'Boulder', el: 'earth', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 35, speed: 48, r: .42, g: 7, zero: 24, splash: 2.3, kb: 7, d: 'A heavy stone that flies the same path every time. Aim up to lob it over cover.' },
   quake: { name: 'Fissure', el: 'earth', cat: 'off', kind: 'fissure', cd: 9, mana: 26, dmg: 48, len: 18, w: 1.7, launch: 9, price: 0, d: 'Spikes tear along the ground and throw enemies upward.' },
   landslide: { name: 'Landslide', el: 'earth', cat: 'off', kind: 'bolt', cd: 10, mana: 30, dmg: 21.1, speed: 40, r: .5, g: 7, zero: 24, splash: 2.4, kb: 9, count: 4, spread: 0, fly: [[-.09, 0], [-.03, 0], [.03, 0], [.09, 0]], price: 350, d: 'Four boulders side by side. All four hit up close, the middle two hit further out.' },
   stonewall: { name: 'Stone Wall', el: 'earth', cat: 'def', kind: 'wall', cd: 13, mana: 22, w: 7.5, h: 3.2, dur: 10, price: 0, d: 'A rampart of living rock, exactly where you need it.' },
@@ -74,7 +74,7 @@ const SPELLS = {
   leap: { name: 'Titan Leap', el: 'earth', cat: 'util', kind: 'leap', cd: 10, mana: 20, dmg: 38, r: 4.5, kb: 9, price: 300, d: 'Launch skyward and slam where you land.' },
   worldbreaker: { name: 'Worldbreaker', el: 'earth', cat: 'ult', kind: 'meteor', cd: 38, mana: 45, dmg: 98, r: 8.2, delay: .95, kb: 6, launch: 11, st: ['stun', 1.2], price: 900, d: 'The arena floor erupts and stuns everyone on it.' },
   // ---- storm
-  spark: { name: 'Spark', el: 'storm', cat: 'pri', kind: 'bolt', cd: .34, mana: 4, dmg: 15.5, speed: 90, r: .26, d: 'A rapid crackle of lightning darts.' },
+  spark: { name: 'Spark', el: 'storm', cat: 'pri', kind: 'bolt', cd: .34, mana: 4, dmg: 16.2, speed: 90, r: .26, d: 'A rapid crackle of lightning darts.' },
   chainlightning: { name: 'Chain Lightning', el: 'storm', cat: 'off', kind: 'beam', cd: 8, mana: 26, dmg: 36.1, range: 28, chain: 3, price: 0, d: 'Lightning that leaps between nearby enemies.' },
   gale: { name: 'Gale Force', el: 'storm', cat: 'off', kind: 'cone', cd: 9, mana: 20, dmg: 20, range: 12, ang: .7, kb: 21, price: 350, d: 'A wall of wind. Best used near an edge.' },
   staticfield: { name: 'Static Field', el: 'storm', cat: 'def', kind: 'shield', cd: 12, mana: 20, amt: 50, dur: 5, reflect: .5, price: 0, d: 'Absorbs damage and shocks whoever dealt it for half as much.' },
@@ -110,7 +110,7 @@ const SPELLS = {
   maw: { name: 'Hungering Maw', el: 'void', cat: 'off', kind: 'burst', cd: 11, mana: 28, dmg: 46, r: 3.5, delay: .75, st: ['root', 1.5, 1], price: 350, d: 'A mouth opens in the floor and holds on to what it bites.' },
   veil: { name: 'Veil of the Watcher', el: 'void', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 55, dur: 5.5, blind: 1.3, price: 0, d: 'Absorbs damage. Anyone who strikes it is briefly blinded.' },
   bastion: { name: 'Twisted Bastion', el: 'void', cat: 'def', kind: 'warp', cd: 16, mana: 28, dmg: 9, r: 6, dur: 14, dps: 1, price: 300, d: 'Corrupted pillars tear out of the floor as cover you can climb. The ground around them burns enemies.' },
-  gate: { name: 'The Space Between', el: 'void', cat: 'util', kind: 'blink', cd: 10, mana: 20, dist: 11.5, dmg: 14, r: 4, st: ['blind', 1.2, 1], price: 300, d: 'Step through somewhere worse. Enemies beside you when you return are blinded.' },
+  gate: { name: 'The Space Between', el: 'void', cat: 'util', kind: 'blink', cd: 10, mana: 20, dist: 11.5, dmg: 14, r: 4, st: ['heavy', 1.5, .6], price: 300, d: 'Step through somewhere worse. Enemies beside you when you return are weighed down and cannot jump.' },
   unmaking: { name: 'The Watcher Wakes', el: 'void', cat: 'ult', kind: 'unmake', cd: 45, mana: 50, dmg: 11, r: 16, dur: 13, dps: 1, price: 900, d: 'An eye opens over the arena. The floor rots, pits open and black spires rise. The pits swallow either team.' },
   // ---- holy
   sunspear: { name: 'Sunspear', el: 'holy', cat: 'pri', kind: 'bolt', cd: .55, mana: 6, dmg: 21, speed: 66, r: .3, leech: .15, d: 'A javelin of light. Part of the damage returns to you as health.' },

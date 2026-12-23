@@ -24,7 +24,7 @@ Object.assign(SPELLS, {
   // ---- food
   meatball: { name: 'Meatball Mortar', el: 'food', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 32, speed: 34, r: .4, g: 12, splash: 2.7, kb: 4, stuff: 1, look: 'meatball', d: 'Lob a meatball the size of a head. It splats, and everyone it hits gets a helping.' },
   peas: { name: 'Pea Shooter', el: 'food', cat: 'pri', kind: 'bolt', cd: .15, mana: 1.9, dmg: 6.8, speed: 72, r: .18, jit: .028, stuff: .13, look: 'pea', price: 200, d: 'Hold for a stream of peas. Everybody has to eat their greens.' },
-  baguette: { name: 'Boomerang Baguette', el: 'food', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 22, speed: 46, r: .5, boom: .5, pierce: 1, kb: 4, stuff: .5, look: 'baguette', price: 200, d: 'Stale enough to fly. It hits on the way out and again on the way back.' },
+  baguette: { name: 'Boomerang Baguette', el: 'food', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 22, speed: 56, r: .6, boom: .5, pierce: 1, kb: 4, stuff: .5, look: 'baguette', price: 200, d: 'Stale enough to fly. It hits on the way out and again on the way back.' },
   ghostpepper: { name: 'Ghost Pepper Burp', el: 'food', cat: 'off', kind: 'gust', cd: 8, mana: 24, dmg: 44, range: 11, ang: .6, kb: 13, stuff: 1, st: ['burn', 3, 7], price: 0, d: 'Eat the pepper. Regret the pepper. Everyone in front of you is thrown back and set alight.' },
   creampie: { name: 'Pie in the Face', el: 'food', cat: 'off', kind: 'bolt', cd: 8, mana: 22, dmg: 40, speed: 42, r: .5, g: 3, splash: 2.4, stuff: 2, st: ['blind', 1.7, 1], look: 'pie', price: 300, d: 'Custard. Whoever it lands on cannot see for a while and has eaten twice.' },
   syrup: { name: 'Syrup Slick', el: 'food', cat: 'off', kind: 'zone', cd: 11, mana: 24, dmg: 15, r: 5.4, dur: 6, delay: .3, stuff: .35, st: ['slow', .8, .42], price: 300, d: 'A spreading pool of syrup. Very slow going, and it fills you up as you wade.' },
@@ -36,7 +36,7 @@ Object.assign(SPELLS, {
   butterslide: { name: 'Butter Slide', el: 'food', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 24, spd: 32, time: .4, kb: 9, stuff: 1, price: 300, d: 'Skid forward on a pat of butter and bowl over anyone in the way.' },
   sodarocket: { name: 'Shaken Soda', el: 'food', cat: 'util', kind: 'rocket', cd: 9, mana: 18, dmg: 30, r: 4.2, up: 16.5, fwd: 7, kb: 9, stuff: 1, price: 300, d: 'Shake, point down, open. You go up. Everybody else gets sticky.' },
   bigpot: { name: 'Soup of the Day', el: 'food', cat: 'ult', kind: 'pot', cd: 42, mana: 45, dmg: 100, r: 6.4, delay: 1.1, dur: 2.6, stuff: .9, price: 900, d: 'A cauldron the size of a house drops on them, lid and all. It boils for a while, then blows the lid off and serves them as round as they come.' },
-  buffet: { name: 'All You Can Eat', el: 'food', cat: 'ult', kind: 'rain', cd: 40, mana: 45, dmg: 40, n: 18, r: 9.5, splash: 3, dur: 4.5, stuff: 1.5, price: 900, d: 'Burgers, doughnuts and whole cakes fall out of the sky. It is not optional.' },
+  buffet: { name: 'All You Can Eat', el: 'food', cat: 'ult', kind: 'rain', cd: 40, mana: 45, dmg: 36, n: 18, r: 9.5, splash: 3, dur: 4.5, stuff: 1.5, price: 900, d: 'Burgers, doughnuts and whole cakes fall out of the sky. It is not optional.' },
 
   // ---- music
   noteshot: { name: 'Quaver', el: 'music', cat: 'pri', kind: 'bolt', cd: .46, mana: 5, dmg: 20, speed: 60, r: .32, look: 'note', d: 'A flying note. Each cast plays the next note of a tune, and each hit builds your crescendo.' },
@@ -112,5 +112,6 @@ Object.assign(ICON, {
 const TRAIL = {}, IMPACT = {}, DECALS = {};           // what a shot leaves behind, what a hit looks like, the mark on the floor
 const ZONE_FX = {}, ZONE_IN = {}, ZONE_END = {};      // an area while it lasts, when it opens, when it closes
 const METEOR_IN = {}, METEOR_OUT = {}, RAIN_LOOK = {}, SPRAY = {}, ORB_CORE = {};
+const HIT_LOOK = {};                                   // a hit that looks like one spell and no other, in place of what its class usually shows
 const CAST_FX = {}, SHOT_END = {}, DASH_FX = {};      // as a spell is cast, where a shot ends, while dashing
 const flavour = (table, sp) => table[sp.id] || table[sp.el];

@@ -10,7 +10,7 @@ Object.assign(SPELLS, {
   immolate: { name: 'Immolation', el: 'fire', cat: 'def', kind: 'aura', cd: 14, mana: 24, dmg: 20, dps: 1, r: 4, dur: 6, st: ['burn', 1, 4], price: 300, d: 'Wear a cyclone of fire that punishes anyone who gets close.' },
   firewall: { name: 'Curtain of Flame', el: 'fire', cat: 'def', kind: 'curtain', cd: 13, mana: 24, dmg: 32, dps: 1, w: 10, h: 3.6, dur: 7, st: ['burn', 2, 6], price: 300, d: 'A sheet of fire that burns up enemy projectiles and anyone who walks through.' },
   blastoff: { name: 'Blast Off', el: 'fire', cat: 'util', kind: 'rocket', cd: 9, mana: 18, dmg: 30, r: 4, up: 15.5, fwd: 7, kb: 9, price: 300, d: 'An explosion under your own feet. You go up, they go sideways.' },
-  rainoffire: { name: 'Rain of Fire', el: 'fire', cat: 'ult', kind: 'rain', cd: 38, mana: 45, dmg: 40, n: 18, r: 9, splash: 2.8, dur: 4.5, st: ['burn', 3, 6], price: 900, d: 'Eighteen burning stones hammer the area you point at.' },
+  rainoffire: { name: 'Rain of Fire', el: 'fire', cat: 'ult', kind: 'rain', cd: 38, mana: 45, dmg: 26, n: 18, r: 9, splash: 2.8, dur: 4.5, st: ['burn', 3, 6], price: 900, d: 'Eighteen burning stones hammer the area you point at.' },
   // ---- ice
   rimedisc: { name: 'Rime Disc', el: 'ice', cat: 'pri', kind: 'bolt', cd: .75, mana: 7, dmg: 18, speed: 46, r: .42, boom: .5, pierce: 1, look: 'disc', st: ['slow', 1, .75], price: 200, d: 'A spinning blade of ice that cuts on the way out and again on the way home.' },
   hailburst: { name: 'Hailstones', el: 'ice', cat: 'pri', kind: 'bolt', cd: .7, mana: 7, dmg: 6, speed: 52, r: .2, count: 6, spread: .075, look: 'hail', price: 200, d: 'A fistful of hail. Brutal up close, scattered at range.' },
@@ -20,9 +20,9 @@ Object.assign(SPELLS, {
   iceblock: { name: 'Ice Block', el: 'ice', cat: 'def', kind: 'encase', cd: 18, mana: 26, heal: 45, dur: 2.4, price: 300, d: 'Seal yourself in ice. You cannot act or be hurt, and you heal.' },
   frostarmor: { name: 'Frost Armour', el: 'ice', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 60, dur: 6, back: ['slow', 1.8, .5], price: 300, d: 'Plates of ice absorb damage and slow whoever strikes them.' },
   icepillar: { name: 'Glacial Lift', el: 'ice', cat: 'util', kind: 'lift', cd: 11, mana: 16, h: 4.2, r: 1.5, dur: 10, price: 300, d: 'A column of ice lifts you above the fight and stays as cover.' },
-  absolutezero: { name: 'Absolute Zero', el: 'ice', cat: 'ult', kind: 'burst', cd: 42, mana: 45, dmg: 62, r: 12, delay: 1.3, self: 1, st: ['freeze', 2.2, 1], price: 900, d: 'The cold gathers around you, then everything within twelve paces stops.' },
+  absolutezero: { name: 'Absolute Zero', el: 'ice', cat: 'ult', kind: 'burst', cd: 42, mana: 45, dmg: 95, r: 12, delay: 1.3, self: 1, st: ['freeze', 2.2, 1], price: 900, d: 'The cold gathers around you, then everything within twelve paces stops.' },
   // ---- necromancy
-  bonespear: { name: 'Bone Spear', el: 'necro', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 23, speed: 74, r: .3, pierce: 1, look: 'bone', price: 200, d: 'A sharpened femur that goes straight through the front rank.' },
+  bonespear: { name: 'Bone Spear', el: 'necro', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 26, speed: 74, r: .3, pierce: 1, look: 'bone', price: 200, d: 'A sharpened femur that goes straight through the front rank.' },
   graveflies: { name: 'Grave Flies', el: 'necro', cat: 'pri', kind: 'bolt', cd: .66, mana: 7, dmg: 9.6, speed: 30, r: .22, count: 3, spread: .22, home: 7.5, look: 'fly', price: 200, d: 'Three slow flies that do not give up.' },
   corpseburst: { name: 'Corpse Burst', el: 'necro', cat: 'off', kind: 'burst', cd: 9, mana: 26, dmg: 42, r: 3.7, delay: .6, st: ['poison', 4, 7], price: 300, d: 'Something under the floor swells and pops. The poison lingers.' },
   soulchains: { name: 'Soul Chains', el: 'necro', cat: 'off', kind: 'bolt', cd: 10, mana: 22, dmg: 28, speed: 62, r: .42, hook: 1, look: 'hook', price: 350, d: 'A spectral hook that drags its catch back to you.' },
@@ -32,8 +32,8 @@ Object.assign(SPELLS, {
   wraithwalk: { name: 'Wraith Walk', el: 'necro', cat: 'util', kind: 'haste', cd: 13, mana: 16, dur: 3.6, val: 1.6, price: 300, d: 'Run like something with no bones to break.' },
   bonelord: { name: 'Raise the Bone Lord', el: 'necro', cat: 'ult', kind: 'colossus', cd: 42, mana: 45, dmg: 80, dps: 1, dur: 3.6, range: 70, w: 1, turn: .72, price: 900, d: 'A giant tears out of the ground to its waist and breathes a beam of grave-light. It follows your crosshair, so keep looking at whoever you want gone. Walls stop it.' },
   // ---- earth
-  rockshards: { name: 'Rock Shards', el: 'earth', cat: 'pri', kind: 'bolt', cd: .62, mana: 6, dmg: 9.5, speed: 56, r: .24, count: 4, spread: 0, fly: [[0, 0], [-.03, -.012], [.03, -.012], [0, .024]], look: 'rshard', price: 200, d: 'Four splinters of stone in a tight cluster.' },
-  rollingstone: { name: 'Rolling Stone', el: 'earth', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 35.6, speed: 30, r: .5, g: 15, zero: 18, bounce: 4, kb: 9, look: 'stone', price: 200, d: 'A round boulder that bounces and rolls until it finds somebody.' },
+  rockshards: { name: 'Rock Shards', el: 'earth', cat: 'pri', kind: 'bolt', cd: .62, mana: 6, dmg: 8, speed: 56, r: .24, count: 4, spread: 0, fly: [[0, 0], [-.03, -.012], [.03, -.012], [0, .024]], look: 'rshard', price: 200, d: 'Four splinters of stone in a tight cluster.' },
+  rollingstone: { name: 'Rolling Stone', el: 'earth', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 35.6, speed: 37, r: .5, g: 15, zero: 18, bounce: 4, kb: 9, look: 'stone', price: 200, d: 'A round boulder that bounces and rolls until it finds somebody.' },
   shatterring: { name: 'Shatter Ring', el: 'earth', cat: 'off', kind: 'ring', cd: 10, mana: 26, dmg: 34, r: 10, launch: 9, price: 300, d: 'A ripple in the floor that throws enemies into the air.' },
   slab: { name: 'Falling Monolith', el: 'earth', cat: 'off', kind: 'burst', cd: 10, mana: 28, dmg: 64, r: 3.1, delay: .9, st: ['stun', .6, 1], price: 350, d: 'A carved monolith drops out of the sky.' },
   quicksand: { name: 'Quicksand', el: 'earth', cat: 'off', kind: 'zone', cd: 12, mana: 24, dmg: 14, r: 5.2, dur: 6, delay: .3, pull: 2.2, st: ['heavy', .8, .5], price: 300, d: 'The floor turns to sand. Enemies sink, slow and cannot jump.' },
@@ -41,7 +41,7 @@ Object.assign(SPELLS, {
   elevator: { name: 'Rising Earth', el: 'earth', cat: 'util', kind: 'lift', cd: 12, mana: 16, h: 5.6, r: 1.7, dur: 14, price: 300, d: 'The ground you stand on becomes the highest ground there is.' },
   golem: { name: 'Mountain Golem', el: 'earth', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 50, unit: 'golem', n: 1, dur: 28, price: 900, d: 'A hill gets up and takes your side. Its fists shake the ground for metres around, and it hurls boulders at anyone who runs.' },
   // ---- storm
-  arclash: { name: 'Arc Lash', el: 'storm', cat: 'pri', kind: 'beam', cd: .5, mana: 6, dmg: 15, range: 16, chain: 1, price: 200, d: 'A whip of lightning that finds its own target and jumps to one more.' },
+  arclash: { name: 'Arc Lash', el: 'storm', cat: 'pri', kind: 'beam', cd: .5, mana: 6, dmg: 18.5, range: 19, chain: 1, price: 200, d: 'A whip of lightning that finds its own target and jumps to one more.' },
   balllightning: { name: 'Ball Lightning', el: 'storm', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 27, speed: 30, r: .42, bounce: 5, look: 'ball', price: 200, d: 'A crackling ball that ricochets off walls and floors.' },
   thunderbolt: { name: 'Thunderbolt', el: 'storm', cat: 'off', kind: 'burst', cd: 8, mana: 26, dmg: 51, r: 2.6, delay: .45, price: 300, d: 'One bolt from the sky, exactly where you point.' },
   stormorb: { name: 'Storm Orb', el: 'storm', cat: 'off', kind: 'orb', cd: 11, mana: 28, dmg: 11, r: 7, speed: 10, dur: 3.6, tick: .3, one: 1, price: 350, d: 'A floating charge that zaps the nearest enemy again and again.' },
@@ -55,12 +55,12 @@ Object.assign(SPELLS, {
   bramblebomb: { name: 'Bramble Seed', el: 'nature', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 21.6, speed: 32, r: .34, g: 12, splash: 2.2, split: 5, look: 'seed', price: 200, d: 'Lob a seed pod. It bursts into five smaller ones.' },
   brambles: { name: 'Bramble Path', el: 'nature', cat: 'off', kind: 'fissure', cd: 10, mana: 24, dmg: 32, len: 19, w: 1.8, launch: 0, st: ['root', 1.1, 1], price: 300, d: 'Thorned vines race along the ground and grab ankles.' },
   vinelash: { name: 'Vine Lash', el: 'nature', cat: 'off', kind: 'beam', cd: 9, mana: 20, dmg: 30, range: 22, hook: 1, price: 350, d: 'A whipping vine that snatches an enemy and hauls them in.' },
-  wasps: { name: 'Wasp Swarm', el: 'nature', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 9, speed: 24, r: .24, count: 7, spread: .3, home: 5.5, st: ['poison', 2, 4], look: 'wasp', price: 350, d: 'Seven furious wasps, each with somewhere to be.' },
+  wasps: { name: 'Wasp Swarm', el: 'nature', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 9, speed: 30, r: .24, count: 7, spread: .3, home: 9, st: ['poison', 2, 4], look: 'wasp', price: 350, d: 'Seven furious wasps, each with somewhere to be.' },
   hedge: { name: 'Living Hedge', el: 'nature', cat: 'def', kind: 'wall', cd: 13, mana: 22, w: 8, h: 2.9, dur: 13, price: 300, d: 'A thicket shoots up and stays for a long time.' },
   bouncebloom: { name: 'Bounce Bloom', el: 'nature', cat: 'util', kind: 'pad', cd: 10, mana: 14, dur: 25, up: 17, price: 250, d: 'Grow a giant mushroom. It launches you and your allies skyward.' },
   overgrowth: { name: 'Overgrowth', el: 'nature', cat: 'ult', kind: 'zone', cd: 42, mana: 45, dmg: 20, heal: 11, r: 11, dur: 9, delay: .5, st: ['slow', .8, .55], trees: 1, price: 900, d: 'A forest reclaims the arena. It shelters your team and strangles theirs.' },
   // ---- gravity
-  binary: { name: 'Binary Stars', el: 'gravity', cat: 'pri', kind: 'bolt', cd: .54, mana: 6, dmg: 14.6, speed: 48, r: .42, count: 2, spread: 0, sway: 9, pierce: 1, look: 'star', price: 200, d: 'Two small stars that circle each other all the way to the target.' },
+  binary: { name: 'Binary Stars', el: 'gravity', cat: 'pri', kind: 'bolt', cd: .54, mana: 6, dmg: 12.5, speed: 48, r: .42, count: 2, spread: 0, sway: 4, pierce: 1, look: 'star', price: 200, d: 'Two small stars that circle each other all the way to the target.' },
   densematter: { name: 'Dense Matter', el: 'gravity', cat: 'pri', kind: 'bolt', cd: 1.15, mana: 9, dmg: 45.4, speed: 24, r: .55, splash: 3, kb: -9, drag: 3.6, look: 'dense', price: 200, d: 'Slow, heavy and hungry. It tugs at everyone it passes.' },
   fallingmoon: { name: 'Falling Moon', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 28, dmg: 60, r: 4, delay: 1, kb: 8, price: 350, d: 'A small moon, dropped from a great height.' },
   tractor: { name: 'Tractor Beam', el: 'gravity', cat: 'off', kind: 'beam', cd: 9, mana: 20, dmg: 24, range: 28, hook: 1, price: 300, d: 'Lock on to an enemy and reel them in.' },
@@ -69,23 +69,23 @@ Object.assign(SPELLS, {
   foldspace: { name: 'Fold Space', el: 'gravity', cat: 'util', kind: 'blink', cd: 10, mana: 20, dist: 15, dmg: 14, r: 5.5, kb: -9, price: 300, d: 'Skip a long way in one step. Space snaps shut behind you and pulls enemies in.' },
   planetfall: { name: 'Planetfall', el: 'gravity', cat: 'ult', kind: 'meteor', cd: 42, mana: 48, dmg: 125, r: 8.6, delay: 1.7, kb: 18, price: 900, d: 'You asked for a planet. Here is a planet.' },
   // ---- water
-  waterjet: { name: 'Pressure Jet', el: 'water', cat: 'pri', kind: 'breath', cd: .18, mana: 2.8, dmg: 5.4, range: 15, ang: .1, kb: 1.6, price: 200, d: 'Hold for a narrow jet that keeps pushing its target away.' },
+  waterjet: { name: 'Pressure Jet', el: 'water', cat: 'pri', kind: 'breath', cd: .18, mana: 2.8, dmg: 7.2, range: 15, ang: .1, kb: 1.6, price: 200, d: 'Hold for a narrow jet that keeps pushing its target away.' },
   bubbles: { name: 'Heavy Bubble', el: 'water', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 36.8, speed: 22, r: .55, splash: 2.7, sway: 2.5, look: 'bubble', price: 200, d: 'A lazy, wobbling bubble that bursts very hard.' },
   geyser: { name: 'Geyser', el: 'water', cat: 'off', kind: 'burst', cd: 9, mana: 24, dmg: 40, r: 3.2, delay: .65, launch: 15, price: 300, d: 'Boiling water blasts enemies high into the air.' },
   krakengrasp: { name: "Kraken's Grasp", el: 'water', cat: 'off', kind: 'bolt', cd: 10, mana: 22, dmg: 28, speed: 58, r: .45, hook: 1, look: 'tent', price: 350, d: 'A tentacle shoots out and pulls its prey back to you.' },
-  shoal: { name: 'Piranha Shoal', el: 'water', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 12, speed: 30, r: .26, count: 6, spread: .24, home: 5, leech: .2, look: 'fish', price: 350, d: 'Six hungry fish that swim through the air.' },
+  shoal: { name: 'Piranha Shoal', el: 'water', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 12, speed: 34, r: .26, count: 6, spread: .24, home: 8, leech: .2, look: 'fish', price: 350, d: 'Six hungry fish that swim through the air.' },
   waterfall: { name: 'Waterfall', el: 'water', cat: 'def', kind: 'curtain', cd: 13, mana: 22, w: 10, h: 4.6, dmg: 12, dps: 1, dur: 7, st: ['slow', 1.2, .45], price: 300, d: 'Falling water quenches enemy projectiles and slows anyone who crosses.' },
   surf: { name: 'Surf', el: 'water', cat: 'util', kind: 'haste', cd: 12, mana: 18, dur: 3.2, val: 1.75, wake: 22, price: 300, d: 'Ride your own small wave. Enemies in the way get bowled over.' },
   kraken: { name: 'Release the Kraken', el: 'water', cat: 'ult', kind: 'kraken', cd: 42, mana: 48, dmg: 36.1, r: 9.5, dur: 6.5, n: 7, price: 900, d: 'Seven colossal arms burst through the floor and flatten whatever they find.' },
   // ---- black magic
-  gaze: { name: 'Searing Gaze', el: 'void', cat: 'pri', kind: 'beam', cd: .3, mana: 4, dmg: 8, range: 16, lockOn: .992, ramp: 5, price: 200, d: 'Hold your gaze on someone. It starts at half strength and burns hotter the longer you keep them in sight.' },
-  crawlingeye: { name: 'Crawling Eye', el: 'void', cat: 'pri', kind: 'bolt', cd: .7, mana: 7, dmg: 19.9, speed: 28, r: .36, g: 10, bounce: 5, home: 2.6, look: 'eye', price: 200, d: 'An eyeball that hops along the floor looking for you know who.' },
-  tendrils: { name: 'Grasping Tendrils', el: 'void', cat: 'off', kind: 'fissure', cd: 10, mana: 26, dmg: 38, len: 19, w: 1.8, launch: 5, st: ['blind', 1.1, 1], price: 300, d: 'Black tentacles erupt in a line and slap the sight out of people.' },
+  gaze: { name: 'Searing Gaze', el: 'void', cat: 'pri', kind: 'beam', cd: .3, mana: 4, dmg: 11, range: 20, lockOn: .992, ramp: 5, price: 200, d: 'Hold your gaze on someone. It starts at half strength and burns hotter the longer you keep them in sight.' },
+  crawlingeye: { name: 'Crawling Eye', el: 'void', cat: 'pri', kind: 'bolt', cd: .7, mana: 7, dmg: 24, speed: 33, r: .36, g: 10, bounce: 5, home: 2.6, look: 'eye', price: 200, d: 'An eyeball that hops along the floor looking for you know who.' },
+  tendrils: { name: 'Grasping Tendrils', el: 'void', cat: 'off', kind: 'fissure', cd: 10, mana: 26, dmg: 38, len: 19, w: 1.8, launch: 5, st: ['slow', 1.8, .5], price: 300, d: 'Black tentacles erupt in a line, throw people up and drag at their legs.' },
   darkstar: { name: 'Dark Star', el: 'void', cat: 'off', kind: 'orb', cd: 13, mana: 30, dmg: 9, r: 5.5, speed: 7.5, dur: 4, tick: .4, st: ['blind', .7, 1], price: 350, d: 'A drifting absence. Anyone near it cannot see.' },
   realitytear: { name: 'Reality Tear', el: 'void', cat: 'off', kind: 'ray', cd: 11, mana: 30, dmg: 50.8, range: 46, w: .8, price: 350, d: 'Cut a red line across the world. It goes through everyone on it.' },
   hunger: { name: 'The Hunger', el: 'void', cat: 'def', kind: 'aura', cd: 15, mana: 24, dmg: 16, dps: 1, r: 5, dur: 6, leech: .9, price: 300, d: 'The dark around you feeds on enemies and gives you what it takes.' },
-  slither: { name: 'Slither', el: 'void', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 20, spd: 31, time: .36, st: ['blind', 1.2, 1], price: 300, d: 'Pour yourself through the enemy line. Those you touch lose their sight.' },
-  shades: { name: 'Host of the Below', el: 'void', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 16, unit: 'shade', n: 4, dur: 20, price: 900, d: 'Four shades hunt beneath the floor, then burst up under their prey, blinding and clawing. Watch for the dark pools and jump.' },
+  slither: { name: 'Slither', el: 'void', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 20, spd: 31, time: .36, st: ['bleed', 3, 6], price: 300, d: 'Pour yourself through the enemy line. Those you touch are left bleeding.' },
+  shades: { name: 'Host of the Below', el: 'void', cat: 'ult', kind: 'summon', cd: 42, mana: 45, dmg: 8, unit: 'shade', n: 4, dur: 20, price: 900, d: 'Four shades hunt beneath the floor, then burst up under their prey, blinding and clawing. Watch for the dark pools and jump.' },
   // ---- holy
   blessedhammer: { name: 'Blessed Hammer', el: 'holy', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 20, speed: 40, r: .45, boom: .55, pierce: 1, look: 'hammer', price: 200, d: 'Throw a hammer of light. It comes back, and hits both ways.' },
   smite: { name: 'Smite', el: 'holy', cat: 'pri', kind: 'burst', cd: .75, mana: 7, dmg: 24.6, r: 1.7, delay: .22, price: 200, d: 'A small, quick pillar of light. Works over walls.' },
@@ -94,7 +94,7 @@ Object.assign(SPELLS, {
   blindinglight: { name: 'Blinding Flash', el: 'holy', cat: 'off', kind: 'nova', cd: 12, mana: 26, dmg: 22, r: 7.5, st: ['blind', 1.9, 1], price: 300, d: 'Everyone near you is suddenly looking at the sun.' },
   faithwall: { name: 'Wall of Faith', el: 'holy', cat: 'def', kind: 'curtain', cd: 14, mana: 24, w: 10, h: 4, dur: 7, heal: 26, price: 300, d: 'A shining veil that stops enemy projectiles and heals allies who stand in it.' },
   blessing: { name: 'Blessing of Wings', el: 'holy', cat: 'util', kind: 'haste', cd: 14, mana: 18, dur: 4.5, val: 1.35, ally: 11, price: 300, d: 'You and every ally nearby run faster.' },
-  heavenswrath: { name: 'Wrath of Heaven', el: 'holy', cat: 'ult', kind: 'rain', cd: 40, mana: 46, dmg: 46, n: 15, r: 9.5, splash: 2.9, dur: 4.5, price: 900, d: 'Fifteen pillars of judgement, one after another.' }
+  heavenswrath: { name: 'Wrath of Heaven', el: 'holy', cat: 'ult', kind: 'rain', cd: 40, mana: 46, dmg: 36, n: 15, r: 9.5, splash: 2.9, dur: 4.5, price: 900, d: 'Fifteen pillars of judgement, one after another.' }
 });
 // ---- the Spellblade, and the punch every other school carries
 Object.assign(SPELLS, {
@@ -117,7 +117,7 @@ Object.assign(SPELLS, {
 });
 // ---- time
 Object.assign(SPELLS, {
-  secondhand: { name: 'Second Hand', el: 'time', cat: 'pri', kind: 'bolt', cd: .42, mana: 4, dmg: 19, speed: 66, r: .3, look: 'hand', third: ['slow', 1.6, .5], strike3: 20, d: 'A fast dart shaped like a clock hand. Every third hit in a row strikes the hour: double damage, and the target slows.' },
+  secondhand: { name: 'Second Hand', el: 'time', cat: 'pri', kind: 'bolt', cd: .42, mana: 4, dmg: 16, speed: 66, r: .3, look: 'hand', third: ['slow', 1.6, .5], strike3: 16, d: 'A fast dart shaped like a clock hand. Every third hit in a row strikes the hour: double damage, and the target slows.' },
   echobolt: { name: 'Echo Bolt', el: 'time', cat: 'pri', kind: 'bolt', cd: .95, mana: 7, dmg: 16.5, speed: 52, r: .34, splash: 2, look: 'hand', echo: 2, price: 200, d: 'Fires, then fires twice more from the same spot, whether you are still there or not. Each one bursts.' },
   pendulum: { name: 'Pendulum', el: 'time', cat: 'pri', kind: 'bolt', cd: .85, mana: 7, dmg: 24, speed: 46, r: .75, boom: .5, pierce: 1, kb: 5, look: 'biggear', price: 200, d: 'A brass cog as wide as a cartwheel. It swings out, cuts through everyone and swings back.' },
   age: { name: 'Age', el: 'time', cat: 'off', kind: 'bolt', cd: 8, mana: 20, dmg: 16, speed: 40, r: .45, home: 4.5, look: 'glass', st: ['age', 4.6, 3], price: 300, d: 'A curse that starts gently and hurts more with every tick. The last ticks are the worst thing that will happen to them today.' },
@@ -153,7 +153,7 @@ Object.assign(SPELLS, {
 });
 // ---- the Bloodmage
 Object.assign(SPELLS, {
-  bloodwisps: { name: 'Blood Wisps', el: 'blood', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 7.6, speed: 20.4, r: .26, count: 2, spread: .28, lock: 17, turn: 7, leech: .2, look: 'wisp', d: 'Two red wisps latch on to someone near your aim within 17 metres and chase them down. Soft hits, but they do not give up easily. Walls and outrunning them work.' },
+  bloodwisps: { name: 'Blood Wisps', el: 'blood', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 10.5, speed: 23, r: .26, count: 2, spread: .28, lock: 17, turn: 7, leech: .2, look: 'wisp', d: 'Two red wisps latch on to someone near your aim within 17 metres and chase them down. Soft hits, but they do not give up easily. Walls and outrunning them work.' },
   bloodlance: { name: 'Blood Lance', el: 'blood', cat: 'pri', kind: 'bolt', cd: .52, mana: 6, dmg: 22, speed: 56, r: .28, leech: .12, look: 'lance', price: 200, d: 'A spear drawn from your own veins. Hits give some of it back.' },
   spatter: { name: 'Spatter', el: 'blood', cat: 'pri', kind: 'bolt', cd: .75, mana: 8, dmg: 8, speed: 50, r: .22, count: 5, spread: .06, leech: .12, look: 'lance', price: 200, d: 'Five short darts at once. Savage up close, thin at range.' },
   bloodboil: { name: 'Blood Boil', el: 'blood', cat: 'off', kind: 'burst', cd: 8, mana: 26, dmg: 46, r: 3.9, delay: .6, leech: .15, price: 0, d: 'The ground bubbles for a moment, then so does everyone on it.' },
@@ -171,8 +171,8 @@ Object.assign(SPELLS, {
 });
 // ---- the Tickler
 Object.assign(SPELLS, {
-  swat: { name: 'Swat', el: 'tickle', cat: 'pri', kind: 'swat', cd: .6, mana: 3, dmg: 23, range: 5.2, ang: 1.05, kb: 5, third: ['laugh', .8, 1], d: 'Hold to swat with one big hand, then the other. Every third swat on the same enemy sets them laughing.' },
-  poke: { name: 'Poke', el: 'tickle', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 19, speed: 54, r: .32, look: 'pokehand', third: ['laugh', .7, 1], price: 200, d: 'A hand flies out, finger first. Every third poke on the same enemy sets them laughing.' },
+  swat: { name: 'Swat', el: 'tickle', cat: 'pri', kind: 'swat', cd: .6, mana: 3, dmg: 25, range: 5.2, ang: 1.05, kb: 5, third: ['laugh', .8, 1], d: 'Hold to swat with one big hand, then the other. Every third swat on the same enemy sets them laughing.' },
+  poke: { name: 'Poke', el: 'tickle', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 21, speed: 54, r: .32, look: 'pokehand', third: ['laugh', .7, 1], price: 200, d: 'A hand flies out, finger first. Every third poke on the same enemy sets them laughing.' },
   featherdarts: { name: 'Feather Darts', el: 'tickle', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 8.2, speed: 60, r: .26, count: 3, spread: .03, st: ['slow', .7, .75], look: 'feather', price: 200, d: 'Three stiff feathers in a tight spread. They tickle just enough to slow people down.' },
   tickleattack: { name: 'Tickle Attack', el: 'tickle', cat: 'off', kind: 'tickle', cd: 11, mana: 26, dmg: 22, dps: 1, range: 8, dur: 1.8, price: 0, d: 'Both hands go for the ribs of one enemy near your aim. They laugh, jiggle and cannot move for as long as you stay close and in sight.' },
   grab: { name: 'Grab', el: 'tickle', cat: 'off', kind: 'bolt', cd: 10, mana: 24, dmg: 20, speed: 42, r: .6, life: .55, look: 'grabhand', st: ['grab', 1.3, 1], price: 0, d: 'Send a hand out to 23 metres. It carries whoever it catches back and holds them up in front of you. Turn, and they turn with you.' },

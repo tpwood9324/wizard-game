@@ -32,7 +32,7 @@ function strike(c, dir, o) {
       if (!hit) continue;
       any++;
       const x = o.each ? o.each(u, L, range) || {} : {};
-      fxImpact(sp.el, q, (o.size || .7) * (x.k > 1.2 ? 1.5 : 1));
+      fxImpact(sp, q, (o.size || .7) * (x.k > 1.2 ? 1.5 : 1));
       if (c.own) ctxHurt(c, u, (o.dmg ?? sp.dmg) * (x.k || 1), { st: x.st || o.st || sp.st, leech: o.leech, kb: x.kb || away(u, e.pos, o.kb ?? sp.kb ?? 1, o.up ?? .6) });
     }
     if (any) {

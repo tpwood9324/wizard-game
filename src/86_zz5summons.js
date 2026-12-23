@@ -59,6 +59,8 @@ function foliage(mat, clumps, n, seed, colours, size = .5) {
 }
 
 // ============================================================ THE ELDER TREANT: rooted where it wakes, and fights through the ground
+// the same bent tube with about half the pieces. There can be several of these creatures at once
+const thinTube = (pts, a, b, seg = 28, rs = 8) => curveTube(pts, a, b, Math.max(5, Math.round(seg * .55)), Math.max(4, Math.round(rs * .75)));
 function makeTreant(col) {
   const U = creatureU(col, .3), root = new THREE.Group(), R = seeded(11);
   const bark = charMat(pbr('wood', '#a5805c'), U), dark = charMat(pbr('wood', '#6b4d36'), U), moss = charMat(new THREE.MeshStandardMaterial({ color: '#6c8a2c', roughness: 1 }), U);
@@ -67,7 +69,7 @@ function makeTreant(col) {
   // roots run out over the floor and dive into it
   for (let i = 0; i < 10; i++) {
     const a = i / 10 * 6.283 + .2, L = 1.9 + R() * 1, b = a + (R() - .5) * .8, c = Math.cos(a), s = Math.sin(a);
-    part(curveTube([[c * .5, .9, s * .5], [c * .95, .42, s * .95], [Math.cos(b) * L * .75, .22, Math.sin(b) * L * .75], [Math.cos(b) * L, -.25, Math.sin(b) * L]], .3, .07, 20, 8), i % 3 ? bark : dark, root);
+    part(thinTube([[c * .5, .9, s * .5], [c * .95, .42, s * .95], [Math.cos(b) * L * .75, .22, Math.sin(b) * L * .75], [Math.cos(b) * L, -.25, Math.sin(b) * L]], .3, .07, 20, 8), i % 3 ? bark : dark, root);
   }
   for (let i = 0; i < 7; i++) {
     const a = R() * 6.283, r = 1 + R() * 1.1;
@@ -79,39 +81,39 @@ function makeTreant(col) {
   for (let i = 0; i < 11; i++) {   // sinews of bark wound around the trunk, kept off the face
     const a = i / 11 * 6.283 + .28, w = .75, P2 = [];
     for (const [r, y] of [[1.02, .15], [.72, .8], [.62, 1.45], [.72, 2.15], [.9, 2.8], [.74, 3.4]]) { const q = a + (y / 3.4) * w; P2.push([Math.sin(q) * r, y, Math.cos(q) * r]); }
-    part(curveTube(P2, .2, .1, 30, 7), bark, body);
+    part(thinTube(P2, .2, .1, 30, 7), bark, body);
   }
   // the face
   part(G.rock[1].clone().scale(.62, .6, .42), dark, body, 0, 2.5, .58);
   for (const s of [-1, 1]) {
-    part(curveTube([[s * .05, 2.72, 1.06], [s * .3, 2.86, 1.04], [s * .62, 3.12, .78], [s * .85, 3.5, .5]], .15, .05, 18, 8), bark, body);
+    part(thinTube([[s * .05, 2.72, 1.06], [s * .3, 2.86, 1.04], [s * .62, 3.12, .78], [s * .85, 3.5, .5]], .15, .05, 18, 8), bark, body);
     part(new THREE.SphereGeometry(.17, 14, 10).scale(1.15, .8, .6), hollow, body, s * .29, 2.62, .9);
     const eye = part(new THREE.SphereGeometry(.095, 14, 10).scale(1.35, .75, .7), glow, body, s * .29, 2.62, 1);
     eye.rotation.z = s * .35;
-    part(curveTube([[s * .5, 2.5, .85], [s * .52, 2.2, .85], [s * .34, 1.86, .88]], .1, .06, 14, 7), bark, body);
+    part(thinTube([[s * .5, 2.5, .85], [s * .52, 2.2, .85], [s * .34, 1.86, .88]], .1, .06, 14, 7), bark, body);
   }
-  part(curveTube([[0, 2.82, 1.02], [0, 2.55, 1.16], [.02, 2.38, 1.12]], .1, .13, 12, 8), bark, body);
+  part(thinTube([[0, 2.82, 1.02], [0, 2.55, 1.16], [.02, 2.38, 1.12]], .1, .13, 12, 8), bark, body);
   part(new THREE.SphereGeometry(.3, 18, 10).scale(1, .36, .5), hollow, body, 0, 2.1, .86);
   part(new THREE.SphereGeometry(.22, 14, 8).scale(1, .22, .35), glow, body, 0, 2.08, .9);
   for (let i = 0; i < 6; i++) part(new THREE.ConeGeometry(.045, .17, 5), bark, body, -.22 + i * .088, i % 2 ? 2.17 : 2.02, 1.01, i % 2 ? Math.PI : 0);
   for (let i = 0; i < 13; i++) {   // a beard of hanging moss
     const x = -.36 + i * .06, L = .55 + .5 * Math.cos(x * 3.4) + R() * .25;
-    part(curveTube([[x, 1.96, .82], [x * 1.05, 1.9 - L * .5, .92], [x * .85, 1.9 - L, .82 + R() * .1]], .06, .012, 10, 5), moss, body);
+    part(thinTube([[x, 1.96, .82], [x * 1.05, 1.9 - L * .5, .92], [x * .85, 1.9 - L, .82 + R() * .1]], .06, .012, 10, 5), moss, body);
   }
   // a heart of light behind a cage of living wood
   part(new THREE.SphereGeometry(.2, 16, 12), glow, body, 0, 1.18, .5);
-  for (const s of [-1, 1]) part(curveTube([[s * .5, 1.5, .4], [s * .2, 1.38, .72], [-s * .12, 1.12, .74], [-s * .4, .92, .6]], .07, .05, 16, 6), bark, body);
+  for (const s of [-1, 1]) part(thinTube([[s * .5, 1.5, .4], [s * .2, 1.38, .72], [-s * .12, 1.12, .74], [-s * .4, .92, .6]], .07, .05, 16, 6), bark, body);
   // shelves of fungus
   for (let i = 0; i < 6; i++) { const a = 1.7 + i * .5, y = 1.1 + i * .3; part(new THREE.SphereGeometry(.2 - i * .012, 12, 6, 0, 6.3, 0, 1.6).scale(1.2, .4, 1), lkMat('smFun', () => gm('#ffb14a', .35, { color: '#e8a860', roughness: .7 })), body, Math.sin(a) * .8, y, Math.cos(a) * .8); }
   // the crown
   const crown = joint(body, 0, 3.3, 0), tips = [];
   for (let i = 0; i < 8; i++) {
     const a = i / 8 * 6.283 + .3, L = i % 2 ? 1.25 : 1.75, y = i % 2 ? 2.1 : 1.35, c = Math.sin(a), s = Math.cos(a);
-    part(curveTube([[c * .2, 0, s * .2], [c * .6, .5, s * .55], [c * L * .75, y * .62, s * L * .7], [c * L, y, s * L * .9]], .19, .05, 20, 7), i % 2 ? bark : dark, crown);
+    part(thinTube([[c * .2, 0, s * .2], [c * .6, .5, s * .55], [c * L * .75, y * .62, s * L * .7], [c * L, y, s * L * .9]], .19, .05, 20, 7), i % 2 ? bark : dark, crown);
     tips.push([c * L, y + .1, s * L * .9 - .1, .72]);
   }
   tips.push([0, 2.15, -.1, .95], [0, 1.45, -.7, .8], [-.75, 1.75, -.2, .75], [.75, 1.75, -.2, .75]);
-  crown.add(foliage(leaf, tips, 1150, 5, ['#86b83a', '#6da02e', '#a6cc4a', '#4f8426', '#c4d860']));
+  crown.add(foliage(leaf, tips, 620, 5, ['#86b83a', '#6da02e', '#a6cc4a', '#4f8426', '#c4d860'], .68));
   for (let i = 0; i < 26; i++) { const q = tips[i % tips.length], a = R() * 6.283; part(new THREE.SphereGeometry(.05, 8, 6), glow, crown, q[0] + Math.cos(a) * q[3] * .85, q[1] + (R() - .4) * q[3], q[2] + Math.sin(a) * q[3] * .85); }
   // arms of wound branches, with roots for fingers
   const arms = [-1, 1].map(s => {
@@ -120,12 +122,12 @@ function makeTreant(col) {
     for (let k = 0; k < 4; k++) {
       const P2 = [];
       for (let j = 0; j < 6; j++) { const t = j / 5, q = k * 1.571 + t * 3.6, r = .17 * (1 - t * .25) + (j === 3 ? .05 : 0); P2.push([s * (.2 + .45 * Math.sin(t * 2.6)) + Math.cos(q) * r, -2.05 * t, .1 + .5 * t * t + Math.sin(q) * r]); }
-      part(curveTube(P2, .16, .12, 26, 7), k % 2 ? bark : dark, A);
+      part(thinTube(P2, .16, .12, 26, 7), k % 2 ? bark : dark, A);
     }
     const hx = s * .42, hz = .62;
     part(G.rock[3].clone().scale(.36, .28, .34), bark, A, hx, -2.05, hz);
-    for (let k = 0; k < 5; k++) { const a = (k - 2) * .55, c = Math.sin(a), d = Math.cos(a); part(curveTube([[hx + c * .15, -2.1, hz + d * .12], [hx + c * .42, -2.2, hz + d * .4], [hx + c * .5, -2.55, hz + d * .55], [hx + c * .42, -2.85, hz + d * .5]], .11, .025, 14, 6), bark, A); }
-    part(curveTube([[s * .22, -.2, .36], [s * .62, -.8, .44], [s * .55, -1.4, .62]], .035, .02, 14, 5), glow, A);
+    for (let k = 0; k < 5; k++) { const a = (k - 2) * .55, c = Math.sin(a), d = Math.cos(a); part(thinTube([[hx + c * .15, -2.1, hz + d * .12], [hx + c * .42, -2.2, hz + d * .4], [hx + c * .5, -2.55, hz + d * .55], [hx + c * .42, -2.85, hz + d * .5]], .11, .025, 14, 6), bark, A); }
+    part(thinTube([[s * .22, -.2, .36], [s * .62, -.8, .44], [s * .55, -1.4, .62]], .035, .02, 14, 5), glow, A);
     A.add(foliage(leaf, [[s * .1, .25, -.05, .5]], 90, 8 + s, ['#86b83a', '#6da02e', '#a6cc4a'], .42));
     return A;
   });
@@ -480,8 +482,8 @@ function makeShade(col) {
   skirt.computeVertexNormals();
   part(skirt, robe, body);
   // the wound down its front, and the ribs that show through it
-  part(curveTube([[0, 1.78, .5], [.03, 1.5, .44], [-.02, 1.2, .44], [.02, .95, .5]], .026, .006, 18, 6), ember, body);
-  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) part(curveTube([[s * .05, 1.72 - i * .15, .5], [s * .2, 1.76 - i * .15, .47], [s * .33, 1.68 - i * .15, .32]], .028, .012, 10, 5), claw, body);
+  part(thinTube([[0, 1.78, .5], [.03, 1.5, .44], [-.02, 1.2, .44], [.02, .95, .5]], .026, .006, 18, 6), ember, body);
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) part(thinTube([[s * .05, 1.72 - i * .15, .5], [s * .2, 1.76 - i * .15, .47], [s * .33, 1.68 - i * .15, .32]], .028, .012, 10, 5), claw, body);
   // a hood with nothing in it but eyes
   const head = joint(body, 0, 2.18, .1), hood = new THREE.SphereGeometry(.34, 30, 20, Math.PI / 2 + .62, Math.PI * 2 - 1.24), h = hood.attributes.position;
   for (let i = 0; i < h.count; i++) { const y = h.getY(i), z = h.getZ(i), k = Math.max(0, y / .34); h.setXYZ(i, h.getX(i) * (1 - .3 * k), y * 1.2 + (y < 0 ? y * .5 : 0), z * 1.1 - k * k * .22); }
@@ -490,19 +492,19 @@ function makeShade(col) {
   part(new THREE.SphereGeometry(.27, 16, 12).scale(.95, 1.15, .9), black, head, 0, -.02, .02);
   for (const s of [-1, 1]) { part(new THREE.SphereGeometry(.055, 12, 8).scale(1.35, .42, .6), ember, head, s * .11, .03, .25, 0, 0, s * .45); part(new THREE.SphereGeometry(.022, 8, 6), ember, head, s * .16, -.07, .23); }
   part(new THREE.SphereGeometry(.03, 10, 8).scale(.5, 1.6, .6), ember, head, 0, .16, .23);
-  for (let i = 0; i < 7; i++) { const a = (i - 3) * .42, L = i === 3 ? .62 : .5 - Math.abs(i - 3) * .06, c = Math.sin(a), d = Math.cos(a); part(curveTube([[c * .24, d * .3, -.04], [c * (.34 + L * .3), d * (.34 + L * .4) + .03, -.1], [c * (.3 + L * .62), d * (.36 + L) + .08, -.02]], .045, .006, 14, 6), claw, head); }
+  for (let i = 0; i < 7; i++) { const a = (i - 3) * .42, L = i === 3 ? .62 : .5 - Math.abs(i - 3) * .06, c = Math.sin(a), d = Math.cos(a); part(thinTube([[c * .24, d * .3, -.04], [c * (.34 + L * .3), d * (.34 + L * .4) + .03, -.1], [c * (.3 + L * .62), d * (.36 + L) + .08, -.02]], .045, .006, 14, 6), claw, head); }
   // a mantle of torn feathers
   for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, L = .42 + R() * .24, o = part(new THREE.ConeGeometry(.1, L, 4).translate(0, -L / 2, 0).scale(1, 1, .3), robe, body, Math.sin(a) * .34, 2, Math.cos(a) * .3); o.rotation.order = 'YXZ'; o.rotation.set(-.75, a, 0); }
   // arms with one joint too many
   const arms = [-1, 1].map(s => {
     const A = joint(body, s * .42, 1.88, .05), H = joint(A, s * .3, -.72, .62);
-    part(curveTube([[0, 0, 0], [s * .3, -.18, -.08], [s * .42, -.6, .12], [s * .3, -.72, .62]], .1, .04, 24, 7), robe, A);
+    part(thinTube([[0, 0, 0], [s * .3, -.18, -.08], [s * .42, -.6, .12], [s * .3, -.72, .62]], .1, .04, 24, 7), robe, A);
     part(new THREE.ConeGeometry(.05, .26, 5), claw, A, s * .44, -.55, -.02, -1.9);
-    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .09; part(curveTube([[x * .5, 0, 0], [x * 1.5, .06, .2], [x * 2, -.06, .42], [x * 1.8, -.26, .58]], .032, .005, 14, 6), claw, H); part(new THREE.SphereGeometry(.02, 6, 5), ember, H, x * 1.5, .085, .2); }
+    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .09; part(thinTube([[x * .5, 0, 0], [x * 1.5, .06, .2], [x * 2, -.06, .42], [x * 1.8, -.26, .58]], .032, .005, 14, 6), claw, H); part(new THREE.SphereGeometry(.02, 6, 5), ember, H, x * 1.5, .085, .2); }
     return A;
   });
   // strips of itself that trail behind
-  const tails = Array.from({ length: 5 }, (_, i) => { const t = joint(body, (i - 2) * .17, 1.3 - Math.abs(i - 2) * .16, -.36); part(curveTube([[0, 0, 0], [(i - 2) * .05, -.35, -.22], [(i - 2) * .12, -.72, -.36], [(i - 2) * .2, -1.05, -.72]], .085, .006, 20, 5).scale(1, 1, 1), robe, t); return t; });
+  const tails = Array.from({ length: 5 }, (_, i) => { const t = joint(body, (i - 2) * .17, 1.3 - Math.abs(i - 2) * .16, -.36); part(thinTube([[0, 0, 0], [(i - 2) * .05, -.35, -.22], [(i - 2) * .12, -.72, -.36], [(i - 2) * .2, -1.05, -.72]], .085, .006, 20, 5).scale(1, 1, 1), robe, t); return t; });
   bake(root);
   const pool = new THREE.Mesh(G.plane, shadePool());
   pool.position.y = .09;

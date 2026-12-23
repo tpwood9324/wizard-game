@@ -22,7 +22,7 @@ Object.assign(SPELLS, {
   // ============ ORIGAMIST
   // ---- main spells
   paperstar: { name: 'Paper Star', el: 'paper', cat: 'pri', kind: 'bolt', cd: .5, mana: 0, dmg: 21, speed: 62, r: .3, look: 'paperstar', d: 'A square of paper that has folded itself into a throwing star before it is an arm’s length away.' },
-  papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .82, mana: 0, dmg: 14.5, speed: 27, r: .28, count: 2, fly: [[-.12, .05], [.12, .05]], home: 3.4, life: 2.6, look: 'papercrane', price: 200, d: 'Two cranes. They unfold their wings and go looking for somebody.' },
+  papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .82, mana: 0, dmg: 14.5, speed: 32, r: .28, count: 2, fly: [[-.12, .05], [.12, .05]], home: 7, life: 2.6, look: 'papercrane', price: 200, d: 'Two cranes. They unfold their wings and go looking for somebody.' },
   paperdarts: { name: 'Paper Planes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 11.5, speed: 54, r: .2, count: 3, fly: [[0, 0], [-.045, .012], [.045, .012]], sway: 1.6, look: 'paperdart', price: 200, d: 'Three sharp planes in formation. They wobble a little, as paper planes do.' },
 
   // ---- attacks
@@ -49,7 +49,7 @@ Object.assign(SPELLS, {
   // ---- main spells
   hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .56, mana: 0, dmg: 24, speed: 48, r: .28, g: 7, look: 'sinker', d: 'A barbed hook with a lead weight behind it, on the end of a glowing line.' },
   flycast: { name: 'Fly Cast', el: 'angler', cat: 'pri', kind: 'flycast', cd: .6, mana: 0, dmg: 25, range: 14, price: 200, d: 'Crack the line like a whip. It catches whoever you are pointing at, straight away, but it only reaches so far.' },
-  livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .92, mana: 0, dmg: 29, speed: 30, r: .28, g: 13, splash: 2.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and nobody runs very fast through it.' },
+  livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .92, mana: 0, dmg: 34, speed: 33, r: .28, g: 13, splash: 2.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and nobody runs very fast through it.' },
 
   // ---- attacks
   sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 9, mana: 0, dmg: 20, dmg2: 26, speed: 56, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 0, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a friend’s spell. Keep looking at them and they come to you.' },

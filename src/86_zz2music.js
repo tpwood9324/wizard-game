@@ -14,7 +14,7 @@ TRAIL.music = (x, y, z, v, big) => { P(x, y, z, rnd(-.4, .4), rnd(-.2, .6), rnd(
 IMPACT.music = (p, s) => {
   for (let i = 0; i < 2 + s * 2; i++) musicBit(v3(p.x + rnd(-.5, .5) * s, p.y + rnd(-.3, .5) * s, p.z + rnd(-.5, .5) * s), rnd(.8, 2.200));
   burst(p, 14 * s, { spd: [2, 8 * s], life: [.25, .6], s0: .07, s1: .01, tile: 1, c: EL.music.l, c2: EL.music.l2, hdr: 4, str: .13, drag: 3 });
-  for (let i = 0; i < 2; i++) P(p.x, p.y, p.z, 0, 0, 0, .22 + i * .13, .3 * s, (1.700 + i) * s, 6, i ? EL.music.l2 : EL.music.l, .9, { hdr: 1.800 });
+  for (let i = 0; i < 2; i++) P(p.x, p.y, p.z, 0, 0, 0, .22 + i * .13, .3 * s, (1.700 + i) * s, 6, NOTE_COLS[Math.floor(rnd(4))], .9, { hdr: 1.800 });
 };
 DECALS.music = (g, blot) => { blot('#120a2c', 30, 66, 26); g.strokeStyle = '#7fe9ff'; g.lineWidth = 3; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-92, -32 + i * 16); g.bezierCurveTo(-30, -52 + i * 16, 30, -12 + i * 16, 92, -32 + i * 16); g.stroke(); } g.fillStyle = '#ff9df0'; for (const [x, y] of [[-50, 0], [-8, -14], [34, 10]]) { g.beginPath(); g.ellipse(x, y, 10, 7, -.4, 0, 7); g.fill(); g.fillRect(x + 7, y - 40, 3, 40); } };
 // each cast of a main spell plays the next note of the tune. A pause starts it over

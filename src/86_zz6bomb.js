@@ -106,6 +106,7 @@ function boomFx(p, r, n, bare) {
 function blast(c, p, n, o = {}) {
   const { sp, e } = c, R = (o.r || sp.splash) * (1 + .05 * (c.rk - 1)), dmg = o.dmg || sp.dmg, kb = o.kb || sp.kb || 6, up = n || UPV, from = p.clone().addScaledVector(up, .3);
   boomFx(p, R, up, o.deep && up.y > .5);
+  if (HIT_LOOK[sp.id] && sp.litter !== 0) HIT_LOOK[sp.id](p.clone(), 1, true);
   if (c.own) for (const u of foes(e.team)) {
     const q = midOf(u), D = Math.max(0, q.distanceTo(p) - .4);
     if (D > R || !(D < .9 || o.deep && D < R * .7 || exposed(from, u, q))) continue;
@@ -188,6 +189,7 @@ function stepBomb(s, dt) {
         if (sp.stick) { s.on = u; s.off = b.clone().sub(u.pos); s.v.set(0, 0, 0); s.life = Math.max(s.life, .55); sfx('splat', b, 1); showReach(s); break; }
         s.v.multiplyScalar(-.12);   // it thumps into them and drops at their feet
         s.v.y = 1;
+        if (!sp.plant) s.life = Math.min(s.life, .35 + (sp.stagger || 0) * s.n);   // the knock shortens the fuse
         sfx('clunk', b, .6, .8);
         break;
       }

@@ -190,18 +190,37 @@ const lightPillarOf = (p, col, r) => { rayMesh(v3(p.x, p.y, p.z), v3(p.x, p.y + 
 CAST_FX.skip = c => {
   const { sp, e } = c, p = e.pos.clone();
   ghostBody(p, e.yaw, .5);
-  clockFace(v3(p.x, p.y + .05, p.z), sp.br * .6, .5, 6, null, 1.3);
-  after(.5, () => { clockBreak(v3(p.x, p.y + 1, p.z), 1.5, sp.br); decal(p, sp.br * .7, 'time', 9); inRadius(c, p, sp.br, u => ctxHurt(c, u, sp.burst, { kb: away(u, p, 9, 5) })); });
+  sign(v3(p.x, p.y + 1.1, p.z), 'glass', '#ffd9a0', .7, .5, { roll: 0, spin: 6.3, grow: 0 });
+  after(.5, () => { sandBurst(v3(p.x, p.y + 1, p.z), sp.br); decal(p, sp.br * .7, 'time', 9); inRadius(c, p, sp.br, u => ctxHurt(c, u, sp.burst, { kb: away(u, p, 9, 5) })); });
 };
 // ---- Paradox: two of one person cannot last, and it does not end quietly
+// Skip leaves a glass of sand behind that bursts
+function sandBurst(p, r) {
+  flash(p, BRASS, 120, .4, 14);
+  shakeAt(p, .4, 30);
+  sfx('shatter', p, 1, 1.4); sfx('sand', p, 1.4);
+  shock(v3(p.x, p.y - .9, p.z), r, BRASS, .5);
+  bits(p, 'glass', 10, 7);
+  burst(p, 70, { spd: [3, 11], life: [.6, 1.3], s0: .06, s1: .03, tile: 14, c: [1, .8, .42], c2: [1, .92, .7], hdr: 1.7, grav: 10, up: 2 });
+}
+// the second self is a reflection, so it breaks like one
+function mirrorBreak(p, r) {
+  flash(p, TIMEC, 160, .4, 18);
+  shakeAt(p, .7, 36);
+  wave(p, 1.4, .5);
+  sfx('shatter', p, 1.8, .9);
+  sign(p, 'crack', '#bffff0', 1.8, .5, { grow: .6 });
+  shock(v3(p.x, p.y - .9, p.z), r, TIMEC, .5);
+  bits(p, 'scale', 26, 11, { size: 2.2 });
+}
 function echoBlast(m) {
   const sp = SPELLS.paradox, p = m.pos.clone();
-  clockBreak(v3(p.x, p.y + 1, p.z), 2.2, sp.br);
+  mirrorBreak(v3(p.x, p.y + 1, p.z), sp.br);
   if (!isHost() || MS.ph !== 'fight') return;
   for (const u of [...foes(m.team)]) { const d = u.pos.distanceTo(p); if (d > sp.br + (u.r || PR)) continue; const k = away(u, p, 11, 6); EV.hit([m.by, u.id, sp.i, sp.burst, r2(k.x), r2(k.y), r2(k.z), 0, 0, 0, 0]); }
 }
 IMPACT.time = (p, s) => {
   burst(p, 9 * s, { spd: [3, 9 * s], life: [.3, .7], s0: .13 * s, s1: .04, tile: 5, c: EL.time.l, c2: [.85, 1, .95], hdr: 1.900, add: .6, grav: 9, spin: 10 });
   burst(p, 9 * s, { spd: [5, 13 * s], life: [.12, .32], s0: .05, s1: .01, tile: 1, c: EL.time.l2, c2: EL.time.l, hdr: 5, str: .13, drag: 2 });
-  if (s > .55) { const d = v3().subVectors(camera.position, p).normalize(); clockFace(p, .75 * s, .3, 7, d, 1.4); }
+  if (s > 1.2) { const d = v3().subVectors(camera.position, p).normalize(); clockFace(p, .75 * s, .3, 7, d, 1.4); }
 };

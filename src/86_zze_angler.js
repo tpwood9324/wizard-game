@@ -10,7 +10,7 @@ const splashUp = (p, s, up = 6) => {
   burst(p, 5 * s, { spd: [.6, 2.6 * s], up: up * .35, life: [.5, 1], s0: .35 * Math.min(2, s), s1: 1.1 * Math.min(2.4, s), tile: 2, c: [.6, .8, .88], a: s > 2 ? .16 : .26, add: .15, drag: 2 });
 };
 IMPACT.angler = (p, s) => {
-  burst(p, 14 * s, { spd: [4, 11 * s], life: [.14, .36], s0: .05, s1: .01, tile: 1, c: EL.angler.l2, c2: EL.angler.l, hdr: 4.5, str: .13, drag: 3 });
+  burst(p, 14 * s, { spd: [4, 11 * s], life: [.14, .36], s0: .05, s1: .01, tile: 1, c: [.75, .97, 1], c2: [.3, .8, .95], hdr: 3.5, str: .13, drag: 3 });
   splashUp(p, .6 * s, 3.5);
 };
 DECALS.angler = (g, blot) => {

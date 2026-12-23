@@ -229,7 +229,6 @@ KIND.hydra = (c, o, dir, t) => {
 // ---- Black Tide
 ZONE_IN.toxicflood = (c, t, r, D) => {
   liquidDisc(t, r, D, '#16240a', '#b0f000', { bubbles: 1 });
-  liquidDisc(v3(t.x, t.y + .12, t.z), r * .8, D, '#2a1238', '#c86aff', { bubbles: 1 });
   sfx('surf', t, 1.4, .6);
   sfx('wake', t, .8, 1.3);
   shakeAt(t, .9, 60);

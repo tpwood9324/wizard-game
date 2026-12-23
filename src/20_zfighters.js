@@ -34,7 +34,7 @@ Object.assign(SPELLS, {
   titanfist: { name: 'Fist of the Titan', el: 'fist', cat: 'ult', kind: 'bolt', cd: 40, mana: 0, dmg: 98, speed: 27, r: 2.1, life: 1.35, pierce: 1, kb: 30, big: 1, look: 'titanfist', price: 900, d: 'You throw a punch, and a stone fist the size of a house goes with it. Everyone in its way leaves with it.' },
 
   // ================================================================ DRAGOON
-  spearthrust: { name: 'Spear Thrust', el: 'drake', cat: 'pri', kind: 'thrust', cd: .48, mana: 0, dmg: 22, range: 5.8, ang: .3, kb: 2, tip: .5, d: 'A long, quick stab that goes through everyone in line. The last third of the spear hits half again as hard, so keep your distance.' },
+  spearthrust: { name: 'Spear Thrust', el: 'drake', cat: 'pri', kind: 'thrust', cd: .48, mana: 0, dmg: 24, range: 5.8, ang: .3, kb: 2, tip: .5, d: 'A long, quick stab that goes through everyone in line. The last third of the spear hits half again as hard, so keep your distance.' },
   widesweep: { name: 'Wide Sweep', el: 'drake', cat: 'pri', kind: 'spearsweep', cd: .7, mana: 0, dmg: 26, range: 5.1, ang: 1.3, kb: 5, tip: .35, price: 200, d: 'Swings the whole spear in a wide arc and pushes everybody back to where you want them.' },
   javelin: { name: 'Javelin', el: 'drake', cat: 'pri', kind: 'bolt', cd: .8, mana: 0, dmg: 27, speed: 60, r: .26, g: 6, look: 'javelin', price: 200, d: 'Throws a spear of light and pulls another out of the air. It drops a little on the way.' },
   dragondive: { name: 'Dragon Dive', el: 'drake', cat: 'off', kind: 'dive', cd: 6.5, mana: 0, dmg: 42, r: 4.4, kb: 9, price: 0, d: 'Drop out of the air, spear first, onto the spot you point at. The further you fall the harder it hits. From the ground, you jump first.' },
@@ -51,7 +51,7 @@ Object.assign(SPELLS, {
   wyrmflight: { name: 'Wake the Wyrm', el: 'drake', cat: 'ult', kind: 'wyrm', cd: 40, mana: 0, dmg: 92, len: 34, w: 2.6, speed: 24, kb: 9, st: ['burn', 4, 8], price: 900, d: 'The dragon leaves the spear and flies where you point, low and burning, through everyone in its way.' },
 
   // ================================================================ WEREWOLF
-  rendclaws: { name: 'Rending Claws', el: 'wolf', cat: 'pri', kind: 'claws', cd: .38, mana: 0, dmg: 15, range: 3.1, ang: 1.1, kb: 1.4, d: 'Hold to keep swinging. Every third swipe uses both hands and leaves them bleeding.' },
+  rendclaws: { name: 'Rending Claws', el: 'wolf', cat: 'pri', kind: 'claws', cd: .38, mana: 0, dmg: 16.5, range: 3.1, ang: 1.1, kb: 1.4, d: 'Hold to keep swinging. Every third swipe uses both hands and leaves them bleeding.' },
   savagebite: { name: 'Savage Bite', el: 'wolf', cat: 'pri', kind: 'bite', cd: .8, mana: 0, dmg: 32, range: 2.9, ang: .8, kb: 1, leech: .25, price: 200, d: 'Slower than claws and much less polite. A quarter of the damage comes back to you as health.' },
   razorwind: { name: 'Razor Wind', el: 'wolf', cat: 'pri', kind: 'bolt', cd: .62, mana: 0, dmg: 19, speed: 38, r: .75, life: .42, look: 'clawmarks', price: 200, d: 'A swipe so fast that the claw marks carry on without you. Good for about 16 metres.' },
   pounce: { name: 'Pounce', el: 'wolf', cat: 'off', kind: 'pounce', cd: 7, mana: 0, dmg: 30, range: 15, r: 2.4, st: ['root', .9, 1], price: 0, d: 'Jump on whoever you are looking at, up to 15 metres away, and pin them where they stand.' },

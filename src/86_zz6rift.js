@@ -373,7 +373,8 @@ BURST_IN.trapdoor = (c, t, r, D) => {
 BURST_OUT.trapdoor = (c, t, r) => {
   shock(t, r * 1.3, EL.rift.c, .4);
   if (!c.own) return;
-  inRadius(c, t, r, u => { if (!movable(u)) return; const h = headroom(u.pos, c.sp.up); if (h > 1.5) { bcast('banish', [c.e.id, u.id, r2(u.pos.x), r2(u.pos.y + h), r2(u.pos.z)]); whenDown(c, u, c.sp.dmg * .6); } }, 4);
+  // a moment later, so that the fall does not carry them out of reach of the blow itself
+  after(.02, () => inRadius(c, t, r, u => { if (!movable(u)) return; const h = headroom(u.pos, c.sp.up); if (h > 1.5) { bcast('banish', [c.e.id, u.id, r2(u.pos.x), r2(u.pos.y + h), r2(u.pos.z)]); whenDown(c, u, c.sp.dmg * .6); } }, 4));
 };
 
 // ---- From All Sides
