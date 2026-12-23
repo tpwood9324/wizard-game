@@ -42,6 +42,10 @@ const SIGN = {
   // the origamist folds once, folds twice, and lets it go. The angler casts overarm and lets the line run
   paper: [['flat', [-.5, .2, .9], SKYW, [-.08, -.04, .04]], ['pinch', [-.6, .5, .6], DOWNW, [-.04, .03, .04]], ['open', [0, .5, .9], SKYW, [0, .04, .16]]],
   angler: [['fist', UPW, INW, [.04, .1, -.06]], ['fist', [0, .5, .9], INW, [.02, .02, .08]], ['point', AWAY, DOWNW, [0, .02, .16]]],
+  // fighters, for as long as they have hands to spare: a fist, a grip, a set of claws
+  fist: [['fist', UPW, INW, [0, 0, .02]], ['fist', AWAY, DOWNW, [0, .02, .06]], ['fist', AWAY, DOWNW, [0, .03, .18]]],
+  drake: [['fist', ACROSS, DOWNW, [.04, 0, .02]], ['claw', UPW, AWAY, [0, .05, .04]], ['open', AWAY, DOWNW, [0, .03, .16]]],
+  wolf: [['claw', UPW, BACK, [0, .02, .02]], ['claw', [-.4, .6, .6], AWAY, [-.05, .06, .04]], ['claw', AWAY, DOWNW, [.06, -.04, .16]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
 };
 // how a sign starts. The same gesture opens differently for different spells

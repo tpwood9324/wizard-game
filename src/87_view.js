@@ -1,7 +1,7 @@
 // ============================================================ FIRST PERSON: my own arms and staff, built from the same skin, held in front of the camera
 // The arms are drawn very small and very close, which looks identical on screen but keeps them out of nearby walls.
 const FPV = { m: null, key: '', on: false, k: .3, sx: 0, sy: 0, yaw: 0, pitch: 0, eq: 0 };
-const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'play' && !has(u, 'bird');   // a hawk is watched from outside
+const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'play' && !has(u, 'bird') && !beastly(u) && !moonstruck(u);   // hawks and wolves are watched from outside
 const DOWN = v3(0, -1, 0), UPV = v3(0, 1, 0);
 
 function fpBuild() {
@@ -55,6 +55,7 @@ function stepView(dt, on) {
   if (pa) { const v = Math.min(1, q * 9) * Math.min(1, k * 5); hx = lerp(hx, -.3 * wide, v); hy = lerp(hy, -.32, v); hz = lerp(hz, .62, v); _d.normalize().lerp(_pole.set(1, .52, .12), v); }
   if (m.A.bare) hy -= .2;   // an empty hand rests as low as the other one
   if (me.school === 'hunt') bowView(m, A, wide, bx, by, q, pu);
+  else if (FP_STANCE[me.school]) FP_STANCE[me.school](m, A, wide, bx, by);
   else {
   fpReach(m.arms[0], -1, sxr, -.6, .12, hx, hy, hz); _d.normalize();
   _qa.copy(m.arms[0].A.quaternion).multiply(m.arms[0].E.quaternion); _qb.setFromUnitVectors(UPV, _d); m.staff.quaternion.copy(_qa).invert().multiply(_qb); m.staff.position.set(0, -.02, .03).addScaledVector(_d.applyQuaternion(_qc.copy(_qa).invert()), sword ? .02 : -.42);
