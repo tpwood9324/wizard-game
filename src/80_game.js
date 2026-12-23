@@ -407,7 +407,7 @@ NET.onState = (from, s) => {
 
 // ============================================================ HOST: match flow
 function hostNew(solo) {
-  MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, rounds: 3 }, ps: [], n: 0 }; H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
+  MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, rounds: 3, teams: save.teams ? 1 : 0 }, ps: [], n: 0 }; H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
 }
 const bestMap = (mode, size) => { const L = mapsFor(mode), fit = L.filter(m => !!MAPS[m].big === size >= 4); return pick(fit.length ? fit : L); };   // big grounds for full teams
 const mapsFor = k => Object.keys(MAPS).filter(m => k === 'ffa' || (MAPS[m].made || 'tdm') === k);
@@ -436,7 +436,14 @@ NET.onLost = () => lostHost();
 function setPhase(ph, dur) { if (ph === 'shop') for (const r of MS.ps) r[12] = 0; MS.ph = ph; phLeft = dur; MS.n++; pushRoster(); }
 // the players the host is still waiting for. Computer wizards and the host are always ready
 const notReady = () => MS.ps.filter(r => !r[5] && r[10] !== NET.id && !r[12]);
-function hostStart() { if (notReady().length) return; for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], 500, 'start']); }
+// random teams: drawn as the match starts. Real players are split as evenly as they can be, then the computer wizards fill the gaps
+const mixed = () => !!MS.cfg.teams && !isMode('ffa');
+function shuffleTeams() {
+  const deal = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+  const n = [0, 0], first = Math.random() < .5 ? 0 : 1; deal(MS.ps.filter(r => !r[5])).forEach((r, i) => { r[2] = (i + first) % 2; n[r[2]]++; });
+  for (const r of deal(MS.ps.filter(r => r[5]))) { r[2] = n[0] < n[1] ? 0 : n[1] < n[0] ? 1 : first; n[r[2]]++; }
+}
+function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], 500, 'start']); }
 function clearField() { for (const m of [...minions.values()]) { dropModel(m); minions.delete(m.id); } zones.length = 0; domes.length = 0; guards.length = 0; curtains.length = 0; W.temp.length = 0; W.holes = W.holes.filter(h => h.u > 1e8); W.cor.length = 0; fields.length = 0; echoes.clear(); clearModes(); FX.darkU = 0; FX.lens = null; for (const s of shots.splice(0)) { scene.remove(s.m); s.tr && s.tr.end(); } for (const L of live) L.dead = true; }
 function hostTick(dt) {
   phLeft -= dt; hostPeers(); if (H.stats && T > (H.statT || 0)) { H.stats = 0; H.statT = T + 1; pushRoster(); } const E = [...ents.values()];
