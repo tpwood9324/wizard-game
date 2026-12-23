@@ -239,6 +239,7 @@ function rideBook(m, style) {
   if (!m.kit.fit) { seatRobe(m.body); crossLegs(m); }
   const book = makeTome(style), crowd = runeCrowd(LOOSE), { body, legs } = m, D = { rx: 0, rz: 0, y: SEAT };
   D.fl = 0;
+  D.bob = .09;
   book.scale.setScalar(UNDERFOOT);
   m.root.add(book, crowd);
   m.book = book;
@@ -248,7 +249,10 @@ function rideBook(m, style) {
   m.update = function (dt, v, yaw, pitch, g, st) {
     update.call(this, dt, v, yaw, pitch, g, st);
     const A = this.A, c = Math.cos(yaw), s = Math.sin(yaw), lx = v.x * c - v.z * s, lz = v.x * s + v.z * c, V = Math.hypot(lx, lz), dk = st.duck || 0, pose = !!(st.emo && st.emo.pose);
-    const bob = st.freeze ? 0 : Math.sin(T * 1.9 + m.root.id) * .045;
+    // a slow, wide bob while he waits, and a small one while he moves, casts, jumps or keeps low. It only moves the picture: hits, aim and the camera go by e.pos
+    const busy = V > .4 || A.cast > .02 || !g || dk > .02 || st.freeze;
+    D.bob = damp(D.bob, busy ? .035 : .09, busy ? 8 : 2, dt);
+    const bob = st.freeze ? 0 : Math.sin(T * 1.9 + m.root.id) * D.bob;
     D.y = damp(D.y, lerp(SEAT, LOW, dk) + A.air * .05, 12, dt);
     D.rx = damp(D.rx, clamp(lz * .028, -.18, .24) - A.air * clamp(v.y * .02, -.3, .3), 7, dt);
     D.rz = damp(D.rz, clamp(-lx * .034, -.24, .24), 7, dt);
