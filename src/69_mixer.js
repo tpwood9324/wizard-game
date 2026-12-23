@@ -6,7 +6,9 @@ const AU = { ctx: null, voices: [], loops: [], recent: {}, deaf: 0 };
 const MAX_VOICES = 44;
 
 // ---- getting ready. Takes are worked out a layer at a time in the gaps between frames, most needed first
-const BAKE = { job: null, order: null, left: true };
+const BAKE = { job: null, order: null, left: true, now: new Set(), soon: new Set() };   // now: asked for in a fight and not made yet. soon: heard of while the spells were being rehearsed
+const SOUND_OF = {};   // which class a sound belongs to: filled in by addLayers
+const inFight = () => screenNow === 'play' && MS && MS.ph === 'fight';
 const nameSeed = s => { let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h, 31) + s.charCodeAt(i) | 0; return h; };
 function bakeStart(name, take) {
   const o = SFX[name], S = newSound(o.d, o.st, nameSeed(name) + take * 101);
@@ -22,23 +24,29 @@ function bakeNext() {
   const has = (k, n) => ((SFX[k].takes || []).length >= n);
   if (!BAKE.order) BAKE.order = Object.keys(SFX).filter(k => !/_[cCiI]$/.test(k)).sort((a, b) => /^(ui|tick|mark_|horn|buy)/.test(b) - /^(ui|tick|mark_|horn|buy)/.test(a));
   const near = new Set([save.school]); if (MS) for (const r of MS.ps) near.add(r[3]);
-  const mine = Object.keys(SFX).filter(k => near.has(k.replace(/_[cCiI]$/, '')) && /_[cCiI]$/.test(k));
+  const whose = k => SOUND_OF[k] || (/_[cCiI]$/.test(k) ? k.replace(/_[cCiI]$/, '') : '');
+  const mine = Object.keys(SFX).filter(k => near.has(whose(k))).sort((a, b) => (whose(b) === save.school) - (whose(a) === save.school));
+  for (const k of BAKE.now) { BAKE.now.delete(k); if (!has(k, 1)) return bakeStart(k, 0); }
+  // in a fight only what this match can use is made. The rest waits for a menu, because one layer of a long sound can take longer than a frame
+  if (inFight()) { for (const list of [mine, BAKE.soon]) for (const k of list) if (SFX[k] && !has(k, 1)) return bakeStart(k, 0); return null; }
   // one take of everything that could be needed soon, then the extra takes, then the schools nobody has picked
   const rest = Object.keys(SFX).filter(k => /_[cCiI]$/.test(k));
-  for (const list of [mine, BAKE.order]) for (const k of list) if (!has(k, 1)) return bakeStart(k, 0);
+  for (const list of [mine, BAKE.soon, BAKE.order]) for (const k of list) if (SFX[k] && !has(k, 1)) return bakeStart(k, 0);
   for (const list of [mine, BAKE.order, rest]) for (const k of list) if (!has(k, SFX[k].n)) return bakeStart(k, (SFX[k].takes || []).length);
   return null;
 }
 function bakeTick() {
   if (!BAKE.left) return;
-  const fighting = screenNow === 'play' && MS && MS.ph === 'fight', end = performance.now() + (fighting ? 1.5 : 6);
+  const fighting = inFight(), end = performance.now() + (!fighting ? 6 : BAKE.now.size ? 3 : 1.5);
   do {
     if (!BAKE.job) BAKE.job = bakeNext();
-    if (!BAKE.job) { BAKE.left = false; return; }
+    if (!BAKE.job) { if (!fighting) BAKE.left = false; return; }
     if (bakeStep(BAKE.job)) BAKE.job = null;
   } while (performance.now() < end);
 }
-// a sound asked for before its turn is finished off on the spot
+// A sound asked for before its turn is finished off on the spot, except in a fight: there that would freeze the picture,
+// so it goes to the front of the queue and is heard from the next time on
+const soundReady = name => { if (SFX[name].takes || !inFight()) return true; BAKE.now.add(name); return false; };
 function takeOf(name) {
   const o = SFX[name];
   if (!o.takes) { const job = BAKE.job && BAKE.job.name === name ? BAKE.job : bakeStart(name, 0); while (!bakeStep(job)); if (BAKE.job === job) BAKE.job = null; }
@@ -97,9 +105,9 @@ function hear(pos, far) {
 
 // play a sound. pos: where it happens, or nothing for a sound in your own ears. g: how big, pitch: how high
 function sfx(name, pos, g = 1, pitch = 1) {
-  if (DRY.on) return; const c = AU.ctx; if (!c || c.state !== 'running') return;
-  if (g >= 1.1 && SFX[name.slice(0, -1) + name.slice(-1).toUpperCase()] && /_[ci]$/.test(name)) { name = name.slice(0, -1) + name.slice(-1).toUpperCase(); g /= 1.3; }   // asked for loudly: the big version
-  const o = SFX[name]; if (!o) return; const mark = name.startsWith('mark_'), t = c.currentTime;
+  if (DRY.on) { BAKE.soon.add(name); return; } const c = AU.ctx; if (!c || c.state !== 'running') return;
+  if (g >= 1.1 && SFX[name.slice(0, -1) + name.slice(-1).toUpperCase()] && /_[ci]$/.test(name) && soundReady(name.slice(0, -1) + name.slice(-1).toUpperCase())) { name = name.slice(0, -1) + name.slice(-1).toUpperCase(); g /= 1.3; }   // asked for loudly: the big version
+  const o = SFX[name]; if (!o || !soundReady(name)) return; const mark = name.startsWith('mark_'), t = c.currentTime;
   const h = pos ? hear(pos, o.far) : { d: 0, g: 1, pan: 0, cut: 20000 }; g *= h.g; if (g < .03) return;
   // ten thorns landing together are one thick sound, not ten thin ones on top of each other
   const r = AU.recent[name] || (AU.recent[name] = { t: -9, n: 0 }); if (t - r.t > .05) { r.t = t; r.n = 0; } if (++r.n > 3) return; g *= Math.pow(.7, r.n - 1);
@@ -135,7 +143,7 @@ function ringEars(k) {
 
 // ---- ground that burns, freezes or bubbles for as long as the spell lies there. L is the thing being drawn, so the sound moves and ends with it
 function sfxLoop(name, L, size) {
-  const c = AU.ctx, o = SFX[name]; if (DRY.on || !c || c.state !== 'running' || !o || AU.loops.length >= 7) return;
+  const c = AU.ctx, o = SFX[name]; if (DRY.on) { BAKE.soon.add(name); return; } if (!c || c.state !== 'running' || !o || AU.loops.length >= 7 || !soundReady(name)) return;
   const s = c.createBufferSource(), f = c.createBiquadFilter(), out = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
   s.buffer = takeOf(name); s.loop = true; s.playbackRate.value = rnd(.95, 1.05); f.type = 'lowpass'; f.Q.value = .4; out.gain.value = 0;
   s.connect(f).connect(out).connect(p).connect(AU.bed); s.start(c.currentTime, Math.random() * 2);

@@ -472,7 +472,11 @@ function playLayers(S, list) {
 }
 const LOUD = { bass: -11, organ: -10, pianofall: -9.5, chord: -12, toll: -11.5, shatter: -12, snip: -12.5, note: -19, tock: -17, groove: -21, hiss: -19, hushed: -17, pageflip: -17, bookslam: -11.5, stamp: -13, shush: -11 };
 function addLayers(all, loud = LOUD) {
+  let whose = '';
   for (const [name, list] of Object.entries(all)) {
+    if (name.endsWith('_c')) whose = name.slice(0, -2);   // everything after a class's own cast sound is that class's, up to the next one
+    SOUND_OF[name] = whose;
+    if (/_[ci]$/.test(name)) SOUND_OF[name.slice(0, -1) + name.slice(-1).toUpperCase()] = whose;
     const long = Math.max(...list.map(q => q[1] + (q[7] || 0))) + .2;
     const cast = name.endsWith('_c'), hit = name.endsWith('_i');
     recipe(name, cast ? LIGHT_C : hit ? LIGHT_I : { d: long, lv: loud[name] || -15.5, n: name === 'note' ? 1 : 2, st: 1 }, S => { if (hit) blow(S, .7, false); playLayers(S, list); });

@@ -11,6 +11,17 @@ function bake(root) {
     }
   }
 }
+// several shapes as one, made once and kept. L gives them as [shape, x, y, z, how much bigger], bigger being a number or [x, y, z]
+const joined = (key, L) => lkGeo(key, () => mergeGeometries(L().map(([g, x = 0, y = 0, z = 0, s = 1]) => {
+  const q = g.index ? g.toNonIndexed() : g.clone();
+  for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k);
+  return q.scale(...(Array.isArray(s) ? s : [s, s, s])).translate(x, y, z);
+})));
+// buttons, gems and buckles are too small for anyone to miss their shadow, and each one costs another draw.
+// Also for what a class puts in a wizard's hands afterwards
+function trimShadows(root) {
+  root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.castShadow) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < .12) o.castShadow = false; });
+}
 // team-coloured rim light and hit flash, added to every character material
 function charMat(m, U) {
   m.onBeforeCompile = s => {
@@ -137,8 +148,7 @@ function makeWizard(code, teamCol, school) {
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
   const iceB = new THREE.Mesh(G.rock[0], new THREE.MeshPhysicalMaterial({ color: '#bfe9ff', roughness: .08, transparent: true, opacity: .55, clearcoat: 1, flatShading: true, emissive: '#1b5f8a', emissiveIntensity: .6 })); iceB.position.y = .95; iceB.scale.set(.85, 1.35, .85); iceB.visible = false; root.add(iceB);
 
-  // buttons, gems and buckles are too small for anyone to miss their shadow, and each one costs another draw
-  root.traverse(o => { if (!o.isMesh || !o.castShadow) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < .12) o.castShadow = false; });
+  trimShadows(root);
   const A = { ph: 0, cast: 0, castK: 0, air: 0, lean: v3(), sw: v3(), mv: 0, hit: 0, land: 0 };
   const wards = k.staff === WARDS && !CARRIED[school] ? makeWards(arms, glowC, mats) : null;
   if (wards) { A.bare = true; A.wards = wards; }

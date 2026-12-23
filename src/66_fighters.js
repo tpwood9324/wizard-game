@@ -139,13 +139,14 @@ CARRIED.drake = SPEARS;
 // ============================================================ WOLVES
 // Fur is made of thousands of small tufts laid along each part of the body. Every coat shares the same shapes: only the colour changes
 // c: middle, r: half-sizes, n: how many tufts, len: how long, flow: which way they lie, tone: how light the part is, turn: tilt about x
+const FUR = { light: false };   // light: fewer, broader tufts, for the ghosts that run past by the pack
 function furred(parts, seed) {
   const R = seeded(seed), pos = [], nor = [], col = [], n = v3(), f = v3(), p = v3(), side = v3(), tip = v3(), m = new THREE.Matrix4(), put = (q, w, c) => { pos.push(q.x, q.y, q.z); nor.push(w.x, w.y, w.z); col.push(c, c, c); };
   for (const o of parts) {
     const [cx, cy, cz] = o.c, [rx, ry, rz] = o.r, tone = o.tone ?? .8;
     m.makeRotationX(o.turn || 0);
     const shade = y => clamp(tone * (.78 - y * .34), .16, 1.1);   // darker along the back, lighter underneath
-    const s = new THREE.SphereGeometry(1, 16, 12).toNonIndexed(), a = s.attributes.position;
+    const s = (FUR.light ? new THREE.SphereGeometry(1, 10, 7) : new THREE.SphereGeometry(1, 16, 12)).toNonIndexed(), a = s.attributes.position;
     for (let i = 0; i < a.count; i++) {
       n.set(a.getX(i), a.getY(i), a.getZ(i));
       p.set(n.x * rx, n.y * ry, n.z * rz).applyMatrix4(m);
@@ -153,14 +154,14 @@ function furred(parts, seed) {
       p.x += cx; p.y += cy; p.z += cz;
       put(p, w, shade(n.y) * .85);
     }
-    for (let i = 0; i < Math.round((o.n || 0) * 2.6); i++) {   // many short tufts look like fur, a few long ones look like a hedgehog
+    for (let i = 0; i < Math.round((o.n || 0) * (FUR.light ? .9 : 2.6)); i++) {   // many short tufts look like fur, a few long ones look like a hedgehog
       const h = R() * 2 - 1, t = R() * 6.283, q = Math.sqrt(1 - h * h);
       n.set(Math.cos(t) * q, h, Math.sin(t) * q);
       p.set(n.x * rx, n.y * ry, n.z * rz).applyMatrix4(m);
       p.x += cx; p.y += cy; p.z += cz;
       n.set(n.x / rx, n.y / ry, n.z / rz).normalize().transformDirection(m);
       f.set(...(o.flow || [0, -.4, -1])).normalize();
-      const L = o.len * (.42 + R() * .5), w = L * .27, lie = (o.lie ?? .55) * .55 + .42;
+      const L = o.len * (.42 + R() * .5), w = L * (FUR.light ? .44 : .27), lie = (o.lie ?? .55) * .55 + .42;
       f.addScaledVector(n, -f.dot(n)).normalize();
       tip.copy(n).multiplyScalar(1 - lie).addScaledVector(f, lie).normalize();
       side.crossVectors(n, f).normalize();
@@ -175,7 +176,7 @@ function furred(parts, seed) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
   return g;
 }
-const furGeo = (k, seed, parts) => lkGeo('wf' + k, () => furred(parts, seed));
+const furGeo = (k, seed, parts) => lkGeo('wf' + k + (FUR.light ? '~' : ''), () => furred(parts, seed));
 const tooth = (L, r = .012) => new THREE.ConeGeometry(r, L, 6);
 // claws: how many, how far apart, how long. They curve down and forward
 const clawRow = (n, gap, L, r, y, z) => fuse([...Array(n)].map((_, i) => { const x = (i - (n - 1) / 2) * gap; return curveTube([[x, y, z], [x * 1.1, y - L * .1, z + L * .6], [x * 1.15, y - L * .55, z + L]], r, r * .12, 10, 6); }));
@@ -234,7 +235,7 @@ function wolfTail(S, parent, k = 1) {
   part(furGeo('T3', 13, [{ c: [0, 0, -.09], r: [.065, .065, .16], n: 110, len: .17, flow: [0, 0, -1], tone: .55, lie: .75 }]), S.fur, c);
   return [a, b, c];
 }
-const pawGeo = () => lkGeo('wfPw', () => furred([{ c: [0, 0, .035], r: [.078, .05, .115], n: 60, len: .05, flow: [0, 0, 1], tone: .9, lie: .7 }, ...[-.05, -.017, .017, .05].map(x => ({ c: [x, -.01, .125], r: [.02, .028, .04], tone: .95 }))], 21));
+const pawGeo = () => lkGeo('wfPw' + (FUR.light ? '~' : ''), () => furred([{ c: [0, 0, .035], r: [.078, .05, .115], n: 60, len: .05, flow: [0, 0, 1], tone: .9, lie: .7 }, ...[-.05, -.017, .017, .05].map(x => ({ c: [x, -.01, .125], r: [.02, .028, .04], tone: .95 }))], 21));
 const pawClaws = () => lkGeo('wfPc', () => clawRow(4, .034, .065, .011, -.012, .15));
 
 // ---- on four legs, facing +z. A shoulder is about a metre off the floor at a scale of 1

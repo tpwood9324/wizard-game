@@ -454,6 +454,7 @@ function greatDoor() {
     for (const z of [-.62, .62]) { add(new RoundedBoxGeometry(1.95, .22, .16, 2, .02), iron, 0, 0, z); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) add(new THREE.SphereGeometry(.045, 10, 7), iron, (i - 3) * .29, s * .11, z); }
     for (const s of [-1, 1]) add(new RoundedBoxGeometry(.13, .24, 2.1, 2, .02), iron, s * .98, 0, 0);
     for (const s of [-1, 1]) { add(new THREE.TorusGeometry(.16, .035, 8, 26).rotateX(Math.PI / 2), iron, .55, s * .15, 0); add(new THREE.ExtrudeGeometry(riftTear(.09, .2), { depth: .02, bevelEnabled: false }).rotateX(Math.PI / 2), lit, -.1, s * .1 + (s > 0 ? .02 : 0), 0); }
+    bake(g);
     return g;
   });
 }
@@ -600,8 +601,11 @@ function trainOf() {
       for (const s of [-1, 1]) for (const z of [-2.3, -1.2, 1.2, 2.3]) wheel(k, s * 1.1, z, .48);
       cars.push(k);
     }
+    for (const q of rods) q.userData.keep = true;   // these go round with the wheels
     const g = new THREE.Group();
     cars.forEach((k, i) => { k.position.z = [-4.6, -12.2, -19.4][i]; g.add(k); });
+    bake(g);   // 290 pieces become about 70
+    g.traverse(q => { q.frustumCulled = false; });
     return { g, cars, planes, L: 23 };
   });
 }
@@ -622,11 +626,11 @@ KIND.wrongtrain = (c, o, dir, t) => {
   after(sp.delay * .6, () => tear(v3(B.x, y + 2.4, B.z), f.clone().negate(), 2.9, 3, sp.delay * .4 + run, 1, { inn: .35, out: .3 }));
   sfx('riftopen', A, 2, .6);
   after(.25, () => sfx('whistle', A, 2.2));
-  if (DRY.on) { addLive(trainOf().g, 1); return; }
+  renderer.localClippingEnabled = true;   // it is cut off at both ends, and that takes code of its own
+  if (DRY.on) { addLive(trainOf().g.clone(), 1); return; }   // a copy, because the real one may be on its way across the arena
   after(sp.delay, () => { sfx('traingo', mid, 2.6); shakeAt(mid, .5, 60); });
   const TR = trainOf(), g = TR.g.parent && TR.busy > T ? TR.g.clone() : TR.g;
   TR.busy = T + sp.delay + run;
-  renderer.localClippingEnabled = true;
   TR.planes[0].setFromNormalAndCoplanarPoint(f, v3(A.x, 0, A.z).addScaledVector(f, .05));
   TR.planes[1].setFromNormalAndCoplanarPoint(f.clone().negate(), v3(B.x, 0, B.z).addScaledVector(f, -.05));
   g.rotation.y = Math.atan2(f.x, f.z);
