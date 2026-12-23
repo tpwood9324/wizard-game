@@ -21,8 +21,8 @@ SKIN.staff.own.angler = { n: 'Rod', o: ['Bamboo rod', 'Deep-sea rod', 'Coral rod
 Object.assign(SPELLS, {
   // ============ ORIGAMIST
   // ---- main spells
-  paperstar: { name: 'Paper Star', el: 'paper', cat: 'pri', kind: 'bolt', cd: .5, mana: 0, dmg: 21, speed: 62, r: .3, look: 'paperstar', d: 'A square of paper that has folded itself into a throwing star before it is an arm’s length away.' },
   papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .82, mana: 0, dmg: 14.5, speed: 32, r: .28, count: 2, fly: [[-.12, .05], [.12, .05]], home: 7, life: 2.6, look: 'papercrane', price: 200, d: 'Two cranes. They unfold their wings and go looking for somebody.' },
+  paperstar: { name: 'Paper Star', el: 'paper', cat: 'pri', kind: 'bolt', cd: .5, mana: 0, dmg: 21, speed: 62, r: .3, look: 'paperstar', d: 'A square of paper folds itself into a throwing star over your hand, and the next sheet is folding before it lands.' },
   paperdarts: { name: 'Paper Planes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 11.5, speed: 54, r: .2, count: 3, fly: [[0, 0], [-.045, .012], [.045, .012]], sway: 1.6, look: 'paperdart', price: 200, d: 'Three sharp planes in formation. They wobble a little, as paper planes do.' },
 
   // ---- attacks
@@ -33,7 +33,7 @@ Object.assign(SPELLS, {
   giftbox: { name: 'Gift Wrap', el: 'paper', cat: 'off', kind: 'burst', cd: 11, mana: 0, dmg: 34, r: 2.6, delay: .75, st: ['stun', 1.4, 1], price: 350, d: 'The floor under them is a box that has not been folded yet. Then it is.' },
 
   // ---- defences
-  foldingwall: { name: 'Folding Wall', el: 'paper', cat: 'def', kind: 'paperwall', cd: 12.5, mana: 0, w: 8.4, h: 3.5, dur: 10, price: 0, d: 'A tight bundle of paper that springs open into a pleated wall. The pleats are what make it strong.' },
+  foldingwall: { name: 'Folding Wall', el: 'paper', cat: 'def', kind: 'paperwall', cd: 12.5, mana: 0, w: 8.4, h: 3.5, dur: 10, price: 0, d: 'A flat stack of paper that unfolds upward from the floor into a pleated wall. The pleats are what make it strong.' },
   paperarmour: { name: 'Paper Armour', el: 'paper', cat: 'def', kind: 'shield', cd: 13, mana: 0, amt: 62, dur: 6, burst: 26, br: 4.4, kb: 8, price: 300, d: 'Eight plates fold around you and soak up damage. When they come apart, every edge is a paper cut.' },
   turnflat: { name: 'Turn Flat', el: 'paper', cat: 'def', kind: 'turnflat', cd: 15, mana: 0, dur: 3.4, val: 1.22, price: 300, d: 'Become a sheet of paper. Seen from the front you are a line, and most shots miss it. Seen from the side you are the whole page.' },
 

@@ -16,7 +16,7 @@ const CHARMS = [
   },
   // Pinwheel: turns faster when something is about to happen
   B => {
-    cane(B, '#d8c9a0');
+    cane(B, '#d8c9a0', .97);   // the stick runs up behind the wheel, and the pin goes through both
     const J = B.joint(B.staff, 0, .93, .05), g = new THREE.Group(), q = new THREE.Quaternion(), L = [];
     J.add(g);
     for (let i = 0; i < 2; i++) { const f = paperOn(B, g, starNet, i ? '~gold' : '~indigo', i ? .15 : .235, q, 0, 0, i ? .03 : 0); f.o.rotation.z = i * .785; L.push(f); }

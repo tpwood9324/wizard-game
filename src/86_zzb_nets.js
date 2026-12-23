@@ -109,9 +109,11 @@ const _fold90 = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2
 // a holder that points the nose along +z and keeps the back on top
 function heldNose(f, s = 1) { const g = new THREE.Group(); f.o.quaternion.copy(_fold90); g.add(f.o); g.scale.setScalar(s); g.userData.f = f; return g; }
 
-// flying things fold themselves in the first moments of flight
+// which main spell each comes from
+const HAND_OF = { star: 'paperstar', crane: 'papercranes', dart: 'paperdarts' };
+// flying things that were not folded in the hand first fold themselves in the first moments of flight
 const foldingLook = (key, N, print, n, size, sec, live, spin) => (sp, by) => {
-  const i = foldingLook.n = (foldingLook.n || 0) + 1, f = pooled(key, n, () => new Folded(N(), paperMat(typeof print === 'function' ? print(i) : print), 2, true)), h = heldNose(f, size), g = inGroup(spin || null, h), t0 = T;
+  const i = foldingLook.n = (foldingLook.n || 0) + 1, f = pooled(key, n, () => new Folded(N(), paperMat(typeof print === 'function' ? print(i) : print), 2, true)), h = heldNose(f, size), g = inGroup(spin || null, h), t0 = T - (thrown(f, HAND_OF[key], by) ? sec : 0);
   g.userData.beat = k => { const s = T - t0; f.step(s / sec, .016, live && s > sec * .7); if (live) live(f, s, k); };
   return g;
 };
@@ -172,5 +174,6 @@ function makePaperTiger(col) {
     dispose() { takeAway(root); }
   };
 }
-UNIT.ptiger = { make: makePaperTiger, el: 'paper', hp: 190, spd: 8.4, reach: 1.7, cd: 1, wind: .24, kb: 5, up: 2.5, ahead: 2.8 };
+// folds: it is made where it stands, so it does not rise out of the floor like the others
+UNIT.ptiger = { make: makePaperTiger, folds: true, el: 'paper', hp: 190, spd: 8.4, reach: 1.7, cd: 1, wind: .24, kb: 5, up: 2.5, ahead: 2.8 };
 UNIT_IDS.push('ptiger');
