@@ -33,6 +33,8 @@ const SIGN = {
   hunt: [['pinch', AWAY, INW, [0, -.02, .12]], ['pinch', [0, .5, .8], INW, [.02, .02, -.04]], ['open', [0, .5, .8], AWAY, [.05, .03, -.02]]],
   // the librarian writes a line in the air and sends it on its way
   lore: [['pinch', [-.4, .7, .5], AWAY, [-.08, .04, .02]], ['pinch', [.3, .7, .6], AWAY, [.08, .02, .06]], ['open', [0, .6, .8], AWAY, [0, .03, .15]]],
+  // the bomber lights it, looks at it, and lobs it underarm
+  bomb: [['pinch', UPW, INW, [.02, .02, -.02]], ['cup', [-.2, .4, .8], SKYW, [0, -.1, .02]], ['open', [0, .6, .8], SKYW, [0, .06, .16]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
 };
 // how a sign starts. The same gesture opens differently for different spells
@@ -84,7 +86,7 @@ const GESTURE_FOR = {
   rewind: 'turn', borrow: 'turn', forward: 'turn', paradox: 'turn', haste: 'turn',
   orbit: 'circle',
   dash: 'go', rocket: 'go', leap: 'jump', lift: 'jump', light: 'jump',
-  blink: 'vanish', mist: 'vanish', birdform: 'vanish', camo: 'guard', vault: 'jump', arrowrain: 'fall', flock: 'call', moonshot: 'pull'
+  blink: 'vanish', mist: 'vanish', birdform: 'vanish', camo: 'guard', vault: 'jump', arrowrain: 'fall', keg: 'press', carpet: 'fall', sandbags: 'raise', smoke: 'drop', detonate: 'press', bigone: 'fall', cheese: 'fall', flock: 'call', moonshot: 'pull'
 };
 const SIGN_GATHER = [
   [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],

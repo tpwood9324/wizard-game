@@ -1,5 +1,5 @@
 // ============================================================ ARENAS
-const W = { movers: [], haz: [], flow: [], vis: [], mats: {}, rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], cor: [], tape: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
+const W = { movers: [], haz: [], flow: [], vis: [], mats: {}, rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], bores: [], cor: [], tape: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
 const STEP = .55, PH = 1.8, PR = .45;
 
 // ---- colliders. t 0 = turned box, 1 = cylinder, 2 = ring
@@ -16,11 +16,11 @@ const inHole = (x, z) => { for (const h of W.holes) if (T > h.t0 && Math.hypot(x
 const allCols = f => { for (const c of W.cols) f(c); for (const c of W.rot) f(c); for (const c of W.temp) f(c); };
 // the still colliders, sorted into 4 m squares, so a lookup touches a handful instead of hundreds
 function indexCols() {
-  const G = W.sq = new Map(), pad = 1.3; for (const c of W.cols) { const ex = c.t === 0 ? Math.abs(c.c) * c.hx + Math.abs(c.s) * c.hz : c.r, ez = c.t === 0 ? Math.abs(c.s) * c.hx + Math.abs(c.c) * c.hz : c.r; for (let i = Math.floor((c.x - ex - pad) / 4); i <= Math.floor((c.x + ex + pad) / 4); i++) for (let j = Math.floor((c.z - ez - pad) / 4); j <= Math.floor((c.z + ez + pad) / 4); j++) { const k = i * 1000 + j; let L = G.get(k); if (!L) G.set(k, L = []); L.push(c); } }
+  const G = W.sq = new Map(), pad = 1.3; for (const c of W.cols) { c.still = true; const ex = c.t === 0 ? Math.abs(c.c) * c.hx + Math.abs(c.s) * c.hz : c.r, ez = c.t === 0 ? Math.abs(c.s) * c.hx + Math.abs(c.c) * c.hz : c.r; for (let i = Math.floor((c.x - ex - pad) / 4); i <= Math.floor((c.x + ex + pad) / 4); i++) for (let j = Math.floor((c.z - ez - pad) / 4); j <= Math.floor((c.z + ez + pad) / 4); j++) { const k = i * 1000 + j; let L = G.get(k); if (!L) G.set(k, L = []); L.push(c); } }
 }
 const NONE = [], colsAt = (x, z) => W.sq ? W.sq.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)) || NONE : W.cols;
 const nearCols = (x, z, f) => { for (const c of colsAt(x, z)) f(c); for (const c of W.rot) f(c); for (const c of W.temp) f(c); };
-function groundAt(x, z, top, pad = .25) { let g = -99; const f = c => { if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
+function groundAt(x, z, top, pad = .25) { let g = -99; const cut = W.bores.length > 0, f = c => { if (cut && c.still) { if (c.y0 >= top || !inside(c, x, z, pad) || (c.floor && inHole(x, z))) return; const h = boredTop(c, x, z, top); if (h > g) g = h; return; } if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
 // every collider near the line from a to b, each just once: walks the 4 m squares the line crosses
 let lineN = 0;
 function colsAlong(a, b, f) {
@@ -40,7 +40,7 @@ function colsAlong(a, b, f) {
 function pushOut(p, R, y0, y1) {
   let hit = false;
   (R > 1.2 ? allCols : f => nearCols(p.x, p.z, f))(c => {
-    if (c.y0 >= y1 || c.y1 <= y0) return; if (c.floor && W.holes.length && inside(c, p.x, p.z, -1.5)) return; const dx = p.x - c.x, dz = p.z - c.z; if (dx * dx + dz * dz > (c.br + R) * (c.br + R)) return;
+    if (c.y0 >= y1 || c.y1 <= y0) return; if (c.floor && W.holes.length && inside(c, p.x, p.z, -1.5)) return; const dx = p.x - c.x, dz = p.z - c.z; if (dx * dx + dz * dz > (c.br + R) * (c.br + R)) return; if (W.bores.length && c.still) { const k = throughBore(p, R, y0, y1, c); if (k) { if (k > 1) hit = true; return; } }
     if (c.t === 0) {
       const lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c; const qx = clamp(lx, -c.hx, c.hx), qz = clamp(lz, -c.hz, c.hz); let ex = lx - qx, ez = lz - qz; const d = Math.hypot(ex, ez); if (d >= R) return; let nx, nz;
       if (d > 1e-5) { nx = lx + ex / d * (R - d); nz = lz + ez / d * (R - d); } else { const ox = c.hx - Math.abs(lx), oz = c.hz - Math.abs(lz); nx = lx; nz = lz; if (ox < oz) nx = Math.sign(lx || 1) * (c.hx + R); else nz = Math.sign(lz || 1) * (c.hz + R); }
@@ -66,6 +66,7 @@ function ray(a, b, rad = 0) {
       if (c.t === 2) { const px = ox + dx * t0, pz = oz + dz * t0; if (Math.hypot(px, pz) < c.ri - rad) return; }
     }
     if (c.floor && W.holes.length && inHole(a.x + dx * t0, a.z + dz * t0)) return;
+    if (W.bores.length && c.still) { const k = boreRay(a, dx, dy, dz, t0, t1, rad); if (k > 1) return; if (k > t0) { t0 = k; nx = _bn.x; ny = _bn.y; nz = _bn.z; } }
     if (t0 < best) { best = t0; RH.n.set(nx, ny, nz); if (!nx && !ny && !nz) RH.n.set(0, 1, 0); RH.c = c; }
   }); return best;
 }
@@ -79,7 +80,7 @@ const MAPS = {
 function buildMap(id) {
   if (W.lastMap === id) return; W.lastMap = W.map = id; const M = MAPS[id];
   if (W.root) { scene.remove(W.root); W.root.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); if (o.material && o.material.dispose && !o.material.keep) o.material.dispose(); }); }
-  W.root = new THREE.Group(); scene.add(W.root); W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.tape = []; W.movers = []; W.haz = []; W.flow = []; W.vis = []; W.mats = {}; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
+  W.root = new THREE.Group(); scene.add(W.root); W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.bores = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.tape = []; W.movers = []; W.haz = []; W.flow = []; W.vis = []; W.mats = {}; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
   WEATHER.uSnow.value = M.snow; WEATHER.uMossC.value.set(M.moss); WEATHER.uWet.value = M.snow ? .5 : 1;
   WEATHER.uAS.value = (M.ext || 40) * 2;
   const geo = { hedge: [], stone: [], block: [], rock: [], marble: [], metal: [], wood: [], plank: [], glow: [], gem: [], cloth: [] };
@@ -171,6 +172,7 @@ function buildMap(id) {
   for (let i = 0; i < 14; i++) { const a = R() * 6.283, r = 95 + R() * 120, s = 6 + R() * 16, g = G.rock[i % 4].clone(); g.scale(s, s * (.8 + R()), s); const p = g.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) > s * .15) p.setY(k, s * .15 + (p.getY(k) - s * .15) * .15); g.computeVertexNormals(); boxUV(g, 8); put('rock', g, Math.cos(a) * r, -24 + R() * 34, Math.sin(a) * r, R() * 6); }
 
   const mats = { stone: weathered(pbr('flag', M.stone)), block: weathered(pbr('block', M.block)), rock: weathered(pbr('rock', M.rock), .9), marble: weathered(pbr('marble', M.marble), .55), metal: pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), plank: weathered(plankMat(M), .35), glow: glowMat(M.glow || '#ffb04a'), gem: gemMat(M.gem || '#7ad0ff'), cloth: pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), wood: pbr('wood', '#fff'), hedge: pbr('cloth', '#22401a') };
+  for (const k of ['metal', 'glow', 'gem', 'cloth', 'wood', 'hedge']) borable(mats[k]);
   for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(o); geo[k].length = 0; }
   indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); layTape(); aimPads(); W.rot = moving; markHazards();   // the graph covers the floor; what turns on it is walked around
 }
@@ -242,6 +244,8 @@ function stepWorld(dt) {
   stepHazards(dt);
   W.holes = W.holes.filter(h => h.u > T); W.cor = W.cor.filter(h => h.u > T); WEATHER.uCT.value = T % 1000;
   WEATHER.uHole.value.forEach((v, i) => { const h = W.holes[i]; h && T > h.t0 ? v.set(h.x, h.z, h.r * openK(h)) : v.set(0, 0, 0); });
+  stepBores();
+  { let i = W.holes.length; for (const b of W.bores) if (i < 10 && boreUp(b) && Math.abs(b.p.y) < .1) WEATHER.uHole.value[i++].set(b.p.x, b.p.z, boreR(b) * .86); }   // grass and painted lines know about these
   WEATHER.uCor.value.forEach((v, i) => { const h = W.cor[W.cor.length - 1 - i]; h ? v.set(h.x, h.z, h.r * Math.sqrt(clamp((T - h.t0) / h.in, 0, 1)), clamp((h.u - T) / 2, 0, 1)) : v.set(0, 0, 0, 0); });
   FX.dark = damp(FX.dark || 0, (FX.darkU || 0) > T ? 1 : 0, 2.5, dt); const sk = MAPS[W.map].sky; sun.intensity = sk.sunI * (1 - .72 * FX.dark); hemi.intensity = sk.amb * (1 - .45 * FX.dark); scene.environmentIntensity = (sk.stars ? 1.1 : .85) * (sk.env || 1) * (1 - .5 * FX.dark);
   WIND.value += dt; skyMesh.material.uniforms.t.value += dt; seaMesh.material.uniforms.t.value += dt; for (const f of W.anim) if (typeof f === 'function') f();

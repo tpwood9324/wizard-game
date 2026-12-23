@@ -33,7 +33,7 @@ There are 30 arenas. The host picks one from a screen of pictures, which can be 
 
 Everything that moves follows the round clock, so all players see it in the same place.
 
-To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts and hazards. `W.pv` is where the wizard stands on the menu screens: pick a spot with about 6 m of clear ground toward +x, +z. Give a new hazard a `tell(e)`, so it can warn the player it is about to hurt. `side(K, m)` builds one team's half and mirrors it for the other. Its picture on the arena screen goes in `MAP_PIC` in `src/91_mappics.js` (400 by 225 WebP). Until it has one, its card shows the colours of its sky.
+To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts and hazards. `W.pv` is where the wizard stands on the menu screens: pick a spot with about 6 m of clear ground toward +x, +z. Give a new hazard a `tell(e)`, so it can warn the player it is about to hurt. `side(K, m)` builds one team's half and mirrors it for the other. Everything solid that stands still can have a hole blown in it (`src/51_bores.js`), with nothing extra to set up. Holes and traps are refused on the platform a team appears on, which is found from `W.spawns`. Its picture on the arena screen goes in `MAP_PIC` in `src/91_mappics.js` (400 by 225 WebP). Until it has one, its card shows the colours of its sky.
 
 ## Changing the game
 

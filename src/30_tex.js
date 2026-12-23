@@ -89,7 +89,23 @@ function cv(w, h, f) { const c = document.createElement('canvas'); c.width = w; 
 function cvTex(w, h, f, srgb = true) { const t = new THREE.CanvasTexture(cv(w, h, f)); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
 // Weathering added to the arena stone: large-scale colour drift, grime, moss or snow on top faces, standing water that mirrors the sky
-const WEATHER = { nz: NZ, uSnow: { value: 0 }, uMossC: { value: new THREE.Color('#56602c') }, uMossA: { value: .8 }, uWet: { value: 1 }, uHole: { value: Array.from({ length: 10 }, () => new THREE.Vector3()) }, uCor: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uCT: { value: 0 }, uAO: { value: null }, uAS: { value: 80 } };
+const WEATHER = { nz: NZ, uSnow: { value: 0 }, uMossC: { value: new THREE.Color('#56602c') }, uMossA: { value: .8 }, uWet: { value: 1 }, uHole: { value: Array.from({ length: 10 }, () => new THREE.Vector3()) }, uCor: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uCT: { value: 0 }, uBA: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uBB: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uBC: { value: Array.from({ length: 6 }, () => new THREE.Vector2()) }, uAO: { value: null }, uAS: { value: 80 } };
+// Holes blasted in the map. A hole is a mouth, an axis into the stone, a radius and a depth: see 51_bores.js, where boreEdge is the same sum.
+// boreAt gives 0 to 1 inside a hole and more than 1 outside it, and heat is how hot its edge still is
+const BORE_GLSL = `uniform vec4 uBA[6],uBB[6];uniform vec2 uBC[6];
+      float boreAt(vec3 p,out float heat){float best=9.;heat=0.;for(int i=0;i<6;i++){float r=uBA[i].w;if(r<=0.)continue;vec3 d=p-uBA[i].xyz,x=uBB[i].xyz;float u=dot(d,x);if(u<-.8||u>uBB[i].w)continue;
+       float up=step(.5,abs(x.y)),l=mix(d.x*x.z-d.z*x.x,d.x,up),v=mix(d.y,d.z,up);if(max(abs(l),abs(v))>r*2.)continue;float n=mix(pow(pow(abs(l),3.5)+pow(abs(v),3.5),1./3.5),length(vec2(l,v)),up),a=atan(v,l),s=uBC[i].y;
+       float q=n/(r*(1.+.05*sin(5.*a+s)+.035*sin(9.*a-2.*s+u*1.3)+.02*sin(17.*a+u*3.+s)));if(q<best){best=q;heat=uBC[i].x;}}return best;}`;
+// lets a plain material be cut by holes too
+function borable(m) {
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { uBA: WEATHER.uBA, uBB: WEATHER.uBB, uBC: WEATHER.uBC });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${BORE_GLSL}`).replace('#include <map_fragment>', '#include <map_fragment>\n{float bh;if(boreAt(vBp,bh)<1.)discard;}');
+  };
+  m.customProgramCacheKey = () => 'borable';
+  return m;
+}
 function weathered(m, amt = 1) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, WEATHER);
@@ -100,9 +116,10 @@ function weathered(m, amt = 1) {
       vWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*normal);
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vWp;varying vec3 vWn;uniform float uSnow,uMossA,uWet;uniform vec3 uMossC;uniform vec3 uHole[10];uniform vec4 uCor[4];uniform float uCT,uAS;uniform sampler2D uAO;float wetM,covM,corM,corV;${RNOISE}`)
+      varying vec3 vWp;varying vec3 vWn;uniform float uSnow,uMossA,uWet;uniform vec3 uMossC;uniform vec3 uHole[10];uniform vec4 uCor[4];uniform float uCT,uAS;uniform sampler2D uAO;float wetM,covM,corM,corV,borH;${RNOISE}${BORE_GLSL}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       if(vWp.y<.02&&vWp.y>-3.06)for(int i=0;i<10;i++)if(uHole[i].z>0.&&length(vWp.xz-uHole[i].xy)<uHole[i].z)discard;
+      float borQ=boreAt(vWp,borH);if(borQ<1.)discard;borQ=1.-smoothstep(1.,1.5,borQ);borH*=borQ*borQ*borQ;
       {vec2 q=vWp.xz+vWp.y*.7;float n=fbm(q*.13+7.,999.),n2=fbm(q*.7+3.,999.);float up=smoothstep(.55,.9,vWn.y);
        diffuseColor.rgb*=mix(.72,1.22,n)*mix(vec3(1.06,1.,.93),vec3(.93,1.,1.06),n2);
        float lum=dot(diffuseColor.rgb,vec3(.333));
@@ -114,8 +131,9 @@ function weathered(m, amt = 1) {
        wetM=uWet*up*smoothstep(.55,.62,fbm(q*.21+31.,999.))*(1.-covM)*${amt.toFixed(2)};
        diffuseColor.rgb*=mix(1.,.5,wetM);
        corM=corV=0.;for(int i=0;i<4;i++)if(uCor[i].w>0.){float d=length(vWp.xz-uCor[i].xy)+(fbm(q*.35+3.,999.)-.5)*5.;corM=max(corM,(1.-smoothstep(uCor[i].z-1.2,uCor[i].z,d))*uCor[i].w);}
-       if(corM>0.){vec2 z=q*.42+fbm(q*.3,999.)*1.4;float v1=pow(max(0.,1.-abs(2.*fbm(z,999.)-1.)),13.),v2=pow(max(0.,1.-abs(2.*fbm(z*2.3+5.,999.)-1.)),11.);float pu=.55+.45*sin(uCT*2.4+n*9.);corV=(v1+v2*.45)*pu*corM;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022,.012,.018)*(1.+lum),corM*.95);wetM=mix(wetM,.35*up,corM);covM*=1.-corM;}}`)
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.95,.025,.05)*corV;')
+       if(corM>0.){vec2 z=q*.42+fbm(q*.3,999.)*1.4;float v1=pow(max(0.,1.-abs(2.*fbm(z,999.)-1.)),13.),v2=pow(max(0.,1.-abs(2.*fbm(z*2.3+5.,999.)-1.)),11.);float pu=.55+.45*sin(uCT*2.4+n*9.);corV=(v1+v2*.45)*pu*corM;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022,.012,.018)*(1.+lum),corM*.95);wetM=mix(wetM,.35*up,corM);covM*=1.-corM;}
+       diffuseColor.rgb*=1.-.82*borQ;wetM*=1.-borQ;covM*=1.-borQ;}`)
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.95,.025,.05)*corV+vec3(2.6,.62,.07)*borH;')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.07,wetM);roughnessFactor=mix(roughnessFactor,.95,covM);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,max(wetM*.96,covM*uSnow*.7)));');
   };

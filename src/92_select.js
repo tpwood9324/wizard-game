@@ -211,7 +211,7 @@ function startCut(k) {
   CUT.ev = CUTS[k].ev.slice().sort((a, b) => a[0] - b[0]); $('pick').classList.add('away'); $('cutName').textContent = SCHOOLS[k].name; $('cut').style.setProperty('--el', EL[k].c); $('cut').classList.remove('named'); show('cut');
 }
 function endCut() {
-  if (!CUT.on) return; CUT.on = false; CUT.pace = 1; CUT.freeze = false; FX.dim = 1; FX.darkU = 0; FX.lens = null;
+  if (!CUT.on) return; CUT.on = false; CUT.pace = 1; W.bores = []; CUT.freeze = false; FX.dim = 1; FX.darkU = 0; FX.lens = null;
   for (const o of CUT.props.splice(0)) { o.m.dispose(); scene.remove(o.m.root); }
   for (const L of live) if (!CUT.before.has(L)) L.dead = true;
   if (PV.hands) PV.hands.act = [null, null];

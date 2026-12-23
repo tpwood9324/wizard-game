@@ -3,7 +3,7 @@ const STAT = new Map();
 const statOf = id => { let s = STAT.get(id); if (!s) STAT.set(id, s = { sp: {}, taken: 0, run: 0, streak: 0, big: 0, bigSp: -1 }); return s; };
 const spellStat = (s, i) => s.sp[i] || (s.sp[i] = { dmg: 0, kills: 0, casts: 0 });
 // ============================================================ PLAY OF THE MATCH: the last seconds are always being recorded. The host picks the best play, everyone keeps their own film of it
-const REC = { fr: [], ev: [], t: 0, kills: [], best: 0, want: null, clip: null, tail: 0, final: null }, KEEP = 14, SHOWN = new Set(['cast', 'dodge', 'boom', 'dmg', 'die', 'spawn', 'slam', 'rock', 'arrow', 'parry']);
+const REC = { fr: [], ev: [], t: 0, kills: [], best: 0, want: null, clip: null, tail: 0, final: null }, KEEP = 14, SHOWN = new Set(['cast', 'dodge', 'boom', 'dmg', 'die', 'spawn', 'slam', 'rock', 'arrow', 'parry', 'blow']);
 function resetRecord() { STAT.clear(); REC.fr.length = REC.ev.length = REC.kills.length = 0; REC.best = REC.tail = 0; REC.want = REC.clip = REC.final = null; }
 // filming runs on for a moment after the match is won, so the last blow and what followed are on it, even if word of it came late
 const filming = () => MS.ph === 'fight' || (MS.ph === 'over' && T < REC.tail);

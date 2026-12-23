@@ -55,7 +55,7 @@ KIND.ring = c => {
 
 // ---- buried runes
 KIND.mine = (c, o, dir, t) => {
-  const { sp, e } = c, el = EL[sp.el], L = Math.hypot(t.x - e.pos.x, t.z - e.pos.z), k = Math.min(1, 14 / (L || 1)), x = lerp(e.pos.x, t.x, k), z = lerp(e.pos.z, t.z, k), g0 = groundAt(x, z, t.y + 1.5), p = v3(x, g0 < -5 ? e.pos.y : g0, z); if (g0 < -5) { p.x = e.pos.x; p.z = e.pos.z; }
+  const { sp, e } = c, el = EL[sp.el], L = Math.hypot(t.x - e.pos.x, t.z - e.pos.z), k = Math.min(1, 14 / (L || 1)), x = lerp(e.pos.x, t.x, k), z = lerp(e.pos.z, t.z, k), g0 = groundAt(x, z, t.y + 1.5), p = v3(x, g0 < -5 ? e.pos.y : g0, z); if (g0 < -5) { p.x = e.pos.x; p.z = e.pos.z; } if (!DRY.on && onSpawn(p)) return noTrapHere(c);
   const mates = zones.filter(q => q.mine === e.id); if (mates.length >= 3) mates[0].gone = true; const ally = !me || me.team === e.team;
   const g = new THREE.Group(), base = new THREE.Mesh(lkGeo('mnB', () => new THREE.CylinderGeometry(.5, .62, .14, 8)), lkMat('mnM', () => pbr('rock', '#8a7a70'))), gem = new THREE.Mesh(lkGeo('mnG', () => new THREE.OctahedronGeometry(.17)), lkMat('mn' + sp.el, () => gm(el.c, 4))); gem.position.y = .28; base.receiveShadow = true; g.add(base, gem); g.position.copy(p); fxImpact(sp.el, v3(p.x, p.y + .2, p.z), .7); const rc = runeCircle(p, el.c, sp.r * .45, 1.2);
   const Z = { c, custom: true, mine: e.id, t0: T, u: T + sp.dur, gone: false, step() {
