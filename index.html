@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-o6Wxdvj57ndyalB+DrNVPmaWDD7kNOvIayn4r8ivQ98=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-fMNygz47JlHF+OWWtgtakVv5ckCWpDagJEKalattO84=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -97,14 +97,15 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .pt .face{position:absolute;inset:0;display:grid;place-items:center}.pt.any .face{font:700 74px/1 "Grenze Gotisch",serif;padding-bottom:18px}
 .pt b{position:absolute;left:0;right:0;bottom:0;padding:12px 1px 3px;font-size:13px;line-height:1.1;font-weight:800;background:linear-gradient(0deg,rgba(18,6,11,.92) 45%,transparent)}
 .pt .who{position:absolute;left:4px;top:4px;right:4px;display:flex;flex-wrap:wrap;gap:3px}.pt .who i{font:800 12.5px/1 "Alegreya Sans",sans-serif;padding:3px 6px;border-radius:3px;background:rgba(20,6,10,.88);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt .who .me{background:#ffe27a;color:#2a0f0a}
-#pkBar{justify-content:center}
+#pkBar{justify-content:center}#pkNote{margin:10px 0 0;text-align:center;font-weight:700;color:#ffc857;text-shadow:0 1px 6px rgba(20,6,10,.9)}
 #cut{position:fixed;inset:0;z-index:12;overflow:hidden;cursor:pointer}
 #cut::before,#cut::after{content:"";position:absolute;left:0;right:0;height:8vh;background:#0d0508;animation:bar .3s ease-out}#cut::before{top:0}#cut::after{bottom:0}
 #cutName{position:absolute;left:0;right:0;bottom:calc(9vh + 34px);text-align:center;font-size:clamp(58px,12.5vw,190px);line-height:.85;opacity:0;text-shadow:0 0 50px var(--el),0 0 14px var(--el),0 5px 0 rgba(20,6,10,.75)}
 #cut.named #cutName{opacity:1;animation:slam .38s cubic-bezier(.2,1.25,.4,1)}@keyframes slam{from{opacity:0;transform:scale(2.3)}}
 #cutSkip{position:absolute;right:calc(20px + var(--sar));bottom:0;height:8vh;z-index:1;display:grid;place-items:center;font-size:15px;color:var(--dim)}
 @media(max-width:760px){#pkGrid{grid-template-columns:repeat(5,minmax(0,1fr))}#pick{--gap:5px;background:linear-gradient(0deg,rgba(24,9,15,.95) 0,rgba(24,9,15,.7) 46%,transparent 62%),linear-gradient(180deg,rgba(24,9,15,.75),transparent 34%)}#pkInfo{max-width:none}#pkInfo p{font-size:16px;margin-top:6px}#pkStart{display:none}.pt{height:clamp(64px,9.6vh,96px)}.pt b{font-size:clamp(7.5px,2.15vw,13px);padding-left:0;padding-right:0}#pkBar{gap:6px}#pkBar button{flex:1;padding:6px 8px;font-size:15px}}
-@media(max-height:560px) and (min-width:761px){#pick{gap:6px}#pkInfo h2{font-size:38px}#pkInfo p{font-size:14.5px;margin-top:4px}#pkStart{display:none}.pt{height:76px}#pkBar button{min-height:38px;padding:4px 12px}}
+@media(max-width:760px){#pick.swap :is(#pkBlurb,#pkAgain){display:none}#pkNote{margin-top:4px;font-size:13px;line-height:1.25}#pick.swap #pkBar{margin-top:6px!important}}
+@media(max-height:560px) and (min-width:761px){#pkNote{margin-top:4px;font-size:13px}#pick{gap:6px}#pkInfo h2{font-size:38px}#pkInfo p{font-size:14.5px;margin-top:4px}#pkStart,#pick.swap #pkBlurb{display:none}.pt{height:60px}#pick.swap #pkBar{margin-top:6px!important}#pkBar button{min-height:38px;padding:4px 12px}}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .team{border:1px solid var(--line);border-radius:8px;padding:10px;background:rgba(20,9,14,.4)}
 .team h3{font-size:24px;margin-bottom:6px}
@@ -336,7 +337,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 
 <div id="pick" class="scr hide">
   <div id="pkInfo"><h2 id="pkName"></h2><p id="pkBlurb"></p><p id="pkTraits"></p><div id="pkStart"></div></div>
-  <div><div id="pkGrid" role="group" aria-label="Classes"></div><div class="row" id="pkBar" style="margin-top:12px"><button id="pkBook">See its spells</button><button id="pkAgain">Replay scene</button><button class="go" id="pkBack">Done</button></div></div>
+  <div><div id="pkGrid" role="group" aria-label="Classes"></div><p id="pkNote" class="hide"></p><div class="row" id="pkBar" style="margin-top:12px"><button id="pkBook">See its spells</button><button id="pkAgain">Replay scene</button><button id="pkKeep" class="hide"></button><button class="go" id="pkBack">Done</button></div></div>
 </div>
 <div id="cut" class="hide"><h2 id="cutName"></h2><div id="cutSkip"></div></div>
 
@@ -360,7 +361,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
   <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button></div></div>
   <div id="shopBody"><div class="panel" id="cards"></div><div class="panel" id="loadout"></div></div>
@@ -464,7 +465,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 74';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 75';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -8115,6 +8116,8 @@ let me = null;             // my own wizard entity
 let MS = null;             // match record, owned by the host
 let phLeft = 0;            // seconds left in this phase
 let mySeen = '';           // last phase key handled by the UI
+const START_GOLD = 500;    // what everyone has to spend before round 1, and again after changing class between rounds
+const ROUND_GOLD = { win: 550, lose: 450, catchUp: 300 };   // for each round. catchUp goes to the losing team on top of lose, but not in Free For All
 const PACK_CD = { hp: 18, surge: 45 };   // seconds until each comes back
 const H = { minId: 1000, packT: [], next: 1, stats: 0 };   // host-only bookkeeping
 const isHost = () => NET.host;
@@ -8147,8 +8150,19 @@ let rosterLate = false;   // on the class screen nobody in the match is on show,
 function syncRoster(now) {
   if (!now && screenNow === 'pick' && MS.ph === 'lobby' && me) { rosterLate = true; return; }
   rosterLate = false;
-  const seen = new Set(); for (const r of MS.ps) { seen.add(r[0]); let e = ents.get(r[0]); if (!e) ents.set(r[0], e = new Ent(r)); else e.set(r); if (e.peer === NET.id) me = e; }
+  let mine = false;
+  const seen = new Set(); for (const r of MS.ps) { seen.add(r[0]); let e = ents.get(r[0]); if (e && MS.ph === 'shop' && e.school !== r[3]) { mine = mine || e === me; e = startOver(e, r); } if (!e) ents.set(r[0], e = new Ent(r)); else e.set(r); if (e.peer === NET.id) me = e; }
   for (const [id, e] of ents) if (!seen.has(id)) { e.remove(); ents.delete(id); if (me === e) me = null; }
+  if (mine) classChanged();
+}
+// somebody changed class between rounds: a new wizard takes their place, with the first spells of the new class and the gold a match starts with.
+// Making a new one means nothing of the old class (upgrades, ultimate charge, a stance) is left behind
+function startOver(old, r) {
+  old.remove();
+  const e = new Ent(r);
+  e.gold = START_GOLD;
+  ents.set(r[0], e);
+  return e;
 }
 const row = id => MS.ps.find(r => r[0] === id);
 function pushRoster() { netSet('r', MS); }
@@ -8665,8 +8679,10 @@ function fillBots() {
 function hostPeers() { // react to what guests publish about themselves
   let ch = false; for (const p of NET.peers.values()) {
     const m = p.d.m; if (!Array.isArray(m)) continue; let r = MS.ps.find(q => q[10] === p.id); const c = cleanCard(m);
-    if (!r) { if (teamCount(0, false) + teamCount(1, false) >= 8) continue; r = addPlayer(p.id, m); ch = true; if (MS.ph !== 'lobby') { syncRoster(); const e = ents.get(r[0]); e.dead = true; if (MS.ph === 'fight' || MS.ph === 'count') e.respawn = T + 2; bcast('gold', [r[0], 500 + 550 * MS.rd, 'late']); } }
-    if (r[1] !== c[0]) { r[1] = c[0]; ch = true; } if (MS.ph === 'lobby') { if (r[3] !== c[1] || r[4] !== c[2]) { r[3] = c[1]; r[4] = c[2]; ch = true; } if ((m[3] === 0 || m[3] === 1) && r[2] !== m[3] && p.tw !== m[6] && teamCount(m[3], false) < MS.cfg.size) { r[2] = m[3]; ch = true; } p.tw = m[6]; } if (MS.ph === 'lobby' || MS.ph === 'shop') { const ok = c[5] === MS.n + 1 ? 1 : 0; if ((r[12] || 0) !== ok) { r[12] = ok; ch = true; if (ok) sfx('ui'); } } const e = ents.get(r[0]); if (e) { e.wantHp = c[4]; e.ready = c[5] === MS.n + 1; }
+    if (!r) { if (teamCount(0, false) + teamCount(1, false) >= 8) continue; r = addPlayer(p.id, m); ch = true; if (MS.ph !== 'lobby') { syncRoster(); const e = ents.get(r[0]); e.dead = true; if (MS.ph === 'fight' || MS.ph === 'count') e.respawn = T + 2; bcast('gold', [r[0], START_GOLD + 550 * MS.rd, 'late']); } }
+    if (r[1] !== c[0]) { r[1] = c[0]; ch = true; } if (MS.ph === 'lobby') { if (r[3] !== c[1] || r[4] !== c[2]) { r[3] = c[1]; r[4] = c[2]; ch = true; } if ((m[3] === 0 || m[3] === 1) && r[2] !== m[3] && p.tw !== m[6] && teamCount(m[3], false) < MS.cfg.size) { r[2] = m[3]; ch = true; } p.tw = m[6]; }
+    if (MS.ph === 'shop' && m[7] === MS.n + 1 && phLeft > 1 && r[3] !== c[1]) { r[3] = c[1]; ch = true; }   // a change of class between rounds. Like ready, it only counts in the phase it was asked for in
+    if (MS.ph === 'lobby' || MS.ph === 'shop') { const ok = c[5] === MS.n + 1 ? 1 : 0; if ((r[12] || 0) !== ok) { r[12] = ok; ch = true; if (ok) sfx('ui'); } } const e = ents.get(r[0]); if (e) { e.wantHp = c[4]; e.ready = c[5] === MS.n + 1; }
   } if (ch) fillBots();
 }
 NET.onLeave = id => { if (!MS) return; if (isHost()) { const i = MS.ps.findIndex(r => r[10] === id); if (i >= 0) { ui.banner('', MS.ps[i][1] + ' left', 2); MS.ps.splice(i, 1); fillBots(); if (MS.ph === 'fight') for (const e of ents.values()) if (e.bot && e.dead && !e.respawn && e.hp === BASE_HP) e.respawn = T + 1; } } else if (!hostPeer()) lostHost(); };
@@ -8681,7 +8697,7 @@ function shuffleTeams() {
   const n = [0, 0], first = Math.random() < .5 ? 0 : 1; deal(MS.ps.filter(r => !r[5])).forEach((r, i) => { r[2] = (i + first) % 2; n[r[2]]++; });
   for (const r of deal(MS.ps.filter(r => r[5]))) { r[2] = n[0] < n[1] ? 0 : n[1] < n[0] ? 1 : first; n[r[2]]++; }
 }
-function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], 500, 'start']); }
+function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], START_GOLD, 'start']); }
 // for spells that keep something of their own: what to do every frame, and when the field is swept clean
 const EACH_FRAME = [stepWarps], ON_CLEAR = [], SHOT_STEP = {};
 // how well the floor holds everybody's boots
@@ -8701,7 +8717,7 @@ function hostTick(dt) {
     W.packs.forEach((p, i) => { if (!p.up) { if (H.packT[i] && T > H.packT[i]) { H.packT[i] = 0; bcast('pu', [i]); } return; } for (const e of E) if (!e.dead && (p.k === 'surge' || e.hp < e.maxHp - 1) && Math.hypot(e.pos.x - p.p.x, e.pos.z - p.p.z) < 1.35 && Math.abs(e.pos.y - p.p.y) < 1.8) { H.packT[i] = T + PACK_CD[p.k]; bcast('pk', [i, e.id]); if (p.k === 'surge') e.st.surge = { u: T + 12, v: 1 }; else EV.hl([e.id, e.id, 60, 1]); break; } });
     if (isMode('range')) { rangeTick(E, dt); return; }
     modeTick(E); const left = t => E.filter(e => e.team === t && (!e.dead || e.respawn)).length; const a = left(0), b = left(1); let w = -1; if (!isMode('tdm')) w = modeWinner(); else if (!a && !b) w = pick([0, 1]); else if (!a) w = 1; else if (!b) w = 0; else if (phLeft <= 0) { const sc = t => (MS.pool[t] + left(t)) * 1000 + E.filter(e => e.team === t && !e.dead).reduce((s, e) => s + e.hp, 0); w = sc(0) >= sc(1) ? 0 : 1; }
-    if (w >= 0) { MS.win[w]++; MS.last = w; for (const e of E) bcast('gold', [e.id, e.team === w ? 550 : 450, 'round']); setPhase(MS.win[w] >= MS.cfg.rounds ? 'over' : 'rend', 5.5); }
+    if (w >= 0) { MS.win[w]++; MS.last = w; for (const e of E) { if (e.team === w) bcast('gold', [e.id, ROUND_GOLD.win, 'round']); else if (isMode('ffa')) bcast('gold', [e.id, ROUND_GOLD.lose, 'round']); else bcast('gold', [e.id, ROUND_GOLD.lose + ROUND_GOLD.catchUp, 'lost']); } setPhase(MS.win[w] >= MS.cfg.rounds ? 'over' : 'rend', 5.5); }
   } else if (MS.ph === 'rend' && phLeft <= 0) { setPhase('shop', 35); }
 }
 function backToLobby() { MS.ph = 'lobby'; MS.n++; MS.win = zeros(); readyFlag = false; for (const r of MS.ps) r[12] = 0; fillBots(); }
@@ -20452,7 +20468,7 @@ const ui = {
   },
   // the arena hurt you: say what it was, and for how much
   hazHit(name, n) { this.hz = { name, n: T < (this.hz || {}).u && this.hz.name === name ? this.hz.n + n : n, u: T + 1.6 }; },
-  gold(n, why) { if (why !== 'start' && MS.ph !== 'shop') { const el = $('prompt'); el.textContent = '+' + n + ' gold' + ({ kill: ' for the takedown', assist: ' for the assist', round: ' for the round', cap: ' for the capture', team: ' for your team’s capture', ret: ' for the return', tag: ' for the tag', deny: ' for the denial' }[why] || ''); el.style.color = '#ffc857'; clearTimeout(this.gt); this.gt = setTimeout(() => { el.textContent = ''; }, 1800); } if (screenNow === 'shop') drawShop(); }
+  gold(n, why) { if (why !== 'start' && MS.ph !== 'shop') { const el = $('prompt'); el.textContent = '+' + n + ' gold' + ({ kill: ' for the takedown', assist: ' for the assist', round: ' for the round', lost: ' for the round, catch-up bonus included', cap: ' for the capture', team: ' for your team’s capture', ret: ' for the return', tag: ' for the tag', deny: ' for the denial' }[why] || ''); el.style.color = '#ffc857'; clearTimeout(this.gt); this.gt = setTimeout(() => { el.textContent = ''; }, 1800); } if (screenNow === 'shop') drawShop(); }
 };
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const setT = (id, t) => { const e = $(id); if (e.textContent !== String(t)) e.textContent = t; };
@@ -20546,7 +20562,7 @@ function drawBook() {
   const card = id => `<div class="card">${spellIcon(id)}<b>${SPELLS[id].name}</b><small>${start.some(q => q === id || SPELLS[q].of === id) ? 'You start with this' : (SPELLS[id].price || 0) + ' gold'}</small><p>${SPELLS[id].d}</p><small style="grid-column:1/-1">${stats(id, 1, who)}</small></div>`;
   let h = `<p class="lead">${C.blurb}</p><p class="lead dim">${traits.join(' · ')}</p>`; for (const [c, n] of [['pri', 'Main spells'], ['off', 'Attacks'], ['def', 'Defences'], ['util', 'Movement'], ['ult', 'Ultimates']]) { const L = ids.filter(i => SPELLS[i].cat === c); if (L.length) h += `<h3>${n}</h3>` + L.map(card).join(''); }
   if (any.length) h += '<h3>Open to every class</h3>' + any.map(card).join(''); h += '<h3>Passive powers</h3>' + passivesFor(k).map(id => { const q = PASSIVES[id]; return `<div class="card">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${q.price} gold, up to ${q.max}</small><p>${q.d}</p></div>`; }).join('');
-  $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; $('bookPick').textContent = save.school === k ? 'Playing ' + C.name : 'Play ' + C.name; $('bookPick').disabled = save.school === k || (MS && MS.ph !== 'lobby');
+  $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; const now = pickNow(); $('bookPick').textContent = now === k ? (SWAP.on ? 'Chosen: ' : 'Playing ') + C.name : (SWAP.on ? 'Choose ' : 'Play ') + C.name; $('bookPick').disabled = now === k || (MS && MS.ph !== 'lobby' && !SWAP.on);
 }
 $('bBook').onclick = () => { sfx('ui'); BOOK.k = save.school; drawBook(); show('book'); }; $('bookBack').onclick = () => { sfx('ui'); show('book', false); };
 $('bookTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BOOK.k = b.dataset.s; sfx('ui'); drawBook(); });
@@ -20646,7 +20662,7 @@ $('wRand').onclick = () => wearSkin(randSkin());
 // ---- shop
 function stats(id, rk, who = me) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), o = []; if (s.rolls) o.push(s.rolls.map(x => Math.round(x * p)).join(' to ') + ' damage'); else if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(who, rk)) + ' damage dealt' : (s.cd * quick(who, rk)).toFixed(1) + ' s recharge'); if (SCHOOLS[who.school].blood) o.push(bloodCost(who, s) + ' health'); return o.join(' · '); }
 function drawShop() {
-  if (!me || !MS) return; const y = $('cards').scrollTop, B = me.build; setT('gold', me.gold + ' gold'); setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds'); $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
+  if (!me || !MS) return; const y = $('cards').scrollTop, B = me.build; setT('gold', me.gold + ' gold'); setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds'); show('shClass', !isMode('range')); $('shClass').disabled = swapPending(); setT('shClass', swapPending() ? 'Changing class…' : 'Change class'); $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
   const L = SPELL_IDS.filter(id => canLearn(me, id)); let h = '';
   for (const c of ['pri', 'off', 'def', 'util', 'ult']) { h += `<h3>${{ pri: 'Main spells', off: 'Attacks', def: 'Defences', util: 'Movement', ult: 'Ultimates' }[c]}</h3>`; for (const id of L.filter(i => SPELLS[i].cat === c)) { const r = B.own[id] || 0, p = priceOf(me, id), s = SPELLS[id], eq = s.family ? '' : Object.keys(B.slots).find(k => B.slots[k] === id), using = s.family && brushworkOf(me) === id; h += `<div class="card ${r ? 'own' : ''}" data-spell="${id}">${r ? `<button class="pic" aria-label="Pick up ${s.name}">${spellIcon(id)}</button>` : `<span class="pic">${spellIcon(id)}</span>`}<b>${s.name}</b><small>${r ? 'Rank ' + r + (s.family ? using ? ', on all three colours' : ', not in use' : eq ? ', on ' + esc(slotKey(eq)) : ', not on a key') : CAT_NAME[c] + (s.any ? ', any school' : '')}</small><p>${s.d}</p><small style="grid-column:1/-1">${stats(id, Math.max(1, r))}</small><div class="row">${r < 3 ? `<button data-buy="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${r ? 'Rank ' + (r + 1) : 'Learn'}${isMode('range') ? '' : ' · ' + p}</button>` : '<span class="dim">Mastered</span>'}${s.family && r && !using ? `<button data-use="${id}">Paint with this</button>` : ''}</div></div>`; } }
   h += '<h3>Passive powers</h3>' + passivesFor(me.school).map(id => { const q = PASSIVES[id], n = B.pas[id] || 0, p = isMode('range') ? 0 : q.price + n * 50; return `<div class="card ${n ? 'own' : ''}">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${n} of ${q.max}</small><p>${q.d}</p><div class="row">${n < q.max ? `<button data-pas="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${isMode('range') ? 'Add one' : 'Buy · ' + p}</button>` : '<span class="dim">Full</span>'}</div></div>`; }).join('');
@@ -20662,7 +20678,7 @@ $('bReady').onclick = () => { if (rangeShop()) { closeRangeShop(); return; } rea
 function goLobby() { REC.tail = 0; endReplay(true); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('over', false); setScreen('lobby'); drawLobby(); setPreview(); }
 const lingering = () => REPLAY.on || REC.tail > 0 || !$('over').classList.contains('hide');
 function enterPhase() { if (MS && MS.ph !== 'lobby') show('book', false);
-  const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; if (MS.ph !== 'lobby') endReplay(true); if (MS.ph === 'shop' && MS.rd === 0) { resetRecord(); show('over', false); }
+  const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; if (SWAP.on) endCut(); SWAP.on = false; SWAP.want = ''; if (MS.ph !== 'lobby') endReplay(true); if (MS.ph === 'shop' && MS.rd === 0) { resetRecord(); show('over', false); }
   if (MS.ph === 'lobby') { readyFlag = false; if (!(lingering() && REC.final)) goLobby(); else show('oWatch', false); }
   if (MS.ph === 'shop') { if (MS.rd === 0 && me && !isHost()) { me.build = newBuild(me.school); me.gold = 0; } readyFlag = false; setPreview(); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('pause', false); setScreen('shop'); drawShop(); $('cards').scrollTop = 0; }
   if (MS.ph === 'count') { letGo(); clearField(); setupModes(); setPreview(); barSig = ''; setScreen('play'); tryLock(); $('feed').textContent = ''; if (MS.rd === 1) { if (!isHost()) phLeft = INTRO.len + INTRO.tail; } else { ui.banner('Round ' + MS.rd, modeOf().how(goalN()), 2.800); sfx('horn', null, .8); } }
@@ -21253,8 +21269,59 @@ const portrait = k => PORTRAIT[k] ? `<img src="${PORTRAIT[k]}" alt="" draggable=
 function buildPick() {
   $('pkGrid').innerHTML = pickKeys().map(k => `<button class="pt" data-s="${k}" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><b>${SCHOOLS[k].name}</b><span class="who"></span></button>`).join('') + '<button class="pt any" data-s="?" style="--el:#ff8fd0;--dk:#5a2145"><span class="face">?</span><b>Random</b><span class="who"></span></button>';
 }
-function openPick() { audioStart(); sfx('ui'); setScreen('pick'); setPreview(); PICK.look = PICK.sig = ''; lookAt(save.school); drawPick(); const b = $('pkGrid').querySelector(`[data-s=${save.school}]`); if (b) b.focus({ preventScroll: true }); }
-function closePick() { READY.want = ''; endCut(); sfx('ui'); setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview(); }
+// changing class between rounds, from the shop. on: this screen is open for that. sel: the class picked so far, which changes nothing until it is confirmed.
+// want, n: what a guest has asked the host for, and in which phase
+const SWAP = { on: false, sel: '', want: '', n: -1 };
+const pickNow = () => SWAP.on ? SWAP.sel : save.school;
+const swapPending = () => !!SWAP.want && !!MS && SWAP.n === MS.n;
+function openSwap() {
+  if (!me || !MS || MS.ph !== 'shop' || swapPending() || phLeft < 2) return;
+  letGo();
+  readyFlag = false;
+  SWAP.sel = me.school;
+  openPick(true);
+}
+function drawSwap() {
+  const on = SWAP.on, other = on && SWAP.sel !== me.school;
+  $('pick').classList.toggle('swap', on);
+  show('pkNote', on);
+  show('pkKeep', other);
+  setT('pkBack', !on ? 'Done' : other ? 'Switch to ' + SCHOOLS[SWAP.sel].name : 'Back to the shop');
+  if (!on) return;
+  setT('pkKeep', 'Stay ' + SCHOOLS[me.school].name);
+  setT('pkNote', `Switching starts you over: first spells, no upgrades and ${START_GOLD} gold. Next round in ${mmss(phLeft)}`);
+}
+function confirmSwap() {
+  const k = SWAP.sel;
+  if (k === me.school) { closePick(); return; }
+  closePick();
+  if (isHost()) {
+    row(me.id)[3] = k;
+    syncRoster();
+    pushRoster();
+    return;
+  }
+  SWAP.want = k;
+  SWAP.n = MS.n;
+  drawShop();
+}
+// my new wizard is here
+function classChanged() {
+  SWAP.want = '';
+  save.school = me.school;
+  persist();
+  barSig = '';
+  if (screenNow !== 'shop') return;
+  drawShop();
+  $('cards').scrollTop = 0;
+  sfx(me.school + '_c', null, .7);
+}
+function openPick(swap) { SWAP.on = swap === true; audioStart(); sfx('ui'); setScreen('pick'); setPreview(); PICK.look = PICK.sig = ''; lookAt(pickNow()); drawPick(); drawSwap(); const b = $('pkGrid').querySelector(`[data-s=${pickNow()}]`); if (b) b.focus({ preventScroll: true }); }
+function closePick() {
+  READY.want = ''; endCut(); sfx('ui');
+  if (SWAP.on) { SWAP.on = false; show('book', false); setScreen('shop'); setPreview(); drawShop(); return; }
+  setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview();
+}
 // the words on the left follow whichever portrait you are pointing at
 function lookAt(k) {
   if (PICK.look === k) return; PICK.look = k; if (screenNow === 'pick' && !CUT.on && k !== '?') { setPreview(); if (T > (PICK.fx || 0)) { PICK.fx = T + .2; PV.m.cast('off'); runeCircle(PV.pos, EL[k].c, 1.7, .8); } } const any = k === '?', C = SCHOOLS[k], P = $('pick'); P.style.setProperty('--el', any ? '#ff8fd0' : EL[k].c);
@@ -21264,27 +21331,30 @@ function lookAt(k) {
 }
 // who has chosen what, kept up to date as friends change their minds
 function drawPick() {
-  const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? save.school : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
-  for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === save.school; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
+  const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? pickNow() : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
+  for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
 }
 function stepPick(dt) {
   if (screenNow !== 'pick') { READY.want = ''; return; }
-  if (T > PICK.t) { PICK.t = T + .25; drawPick(); }
+  if (SWAP.on && phLeft < 1.5) { closePick(); return; }   // out of time: you stay as you are
+  if (T > PICK.t) { PICK.t = T + .25; drawPick(); if (SWAP.on) drawSwap(); }
   if (READY.want) { waitForCut(); return; }
   if (CUT.on) PICK.quiet = T + .8; else if (rosterLate && T > (PICK.quiet || 0)) syncRoster(true);
 }
 function chooseClass(k) {
-  if (!SCHOOLS[k] || (MS && MS.ph !== 'lobby')) return;
+  if (!SCHOOLS[k]) return;
+  if (SWAP.on) { SWAP.sel = k; lookAt(k); setPreview(); drawPick(); drawSwap(); sfx('ui'); playCut(k); return; }
+  if (MS && MS.ph !== 'lobby') return;
   save.school = k; persist(); if (isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[3] = k; fillBots(); }
   if (screenNow === 'pick') { lookAt(k); setPreview(); drawPick(); sfx('ui'); PICK.quiet = T + .8; playCut(k); } else { setPreview(); sfx(k + '_c', null, .7); drawLobby(); previewFx(); }
 }
 buildPick(); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
 $('schools').addEventListener('click', e => { if (e.target.closest('button')) openPick(); });
-$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== save.school)) : k); });
+$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== pickNow())) : k); });
 $('pkGrid').addEventListener('pointerover', e => { const b = e.target.closest('.pt'); if (b && e.pointerType === 'mouse') lookAt(b.dataset.s); });
-$('pkGrid').addEventListener('pointerleave', () => lookAt(save.school));
+$('pkGrid').addEventListener('pointerleave', () => lookAt(pickNow()));
 $('pkGrid').addEventListener('focusin', e => { const b = e.target.closest('.pt'); if (b) lookAt(b.dataset.s); });
-$('pkBack').onclick = closePick; $('pkAgain').onclick = () => playCut(save.school); $('pkBook').onclick = () => { sfx('ui'); BOOK.k = SCHOOLS[PICK.look] ? PICK.look : save.school; drawBook(); show('book'); };
+$('pkBack').onclick = () => { if (SWAP.on) confirmSwap(); else closePick(); }; $('pkKeep').onclick = closePick; $('shClass').onclick = openSwap; $('pkAgain').onclick = () => { lookAt(pickNow()); setPreview(); playCut(pickNow()); }; $('pkBook').onclick = () => { sfx('ui'); BOOK.k = SCHOOLS[PICK.look] ? PICK.look : pickNow(); drawBook(); show('book'); };
 $('cut').addEventListener('pointerdown', e => { e.preventDefault(); endCut(); });
 addEventListener('keydown', e => {
   if (screenNow !== 'pick' || !$('book').classList.contains('hide') || !$('pause').classList.contains('hide')) return;
@@ -22547,7 +22617,7 @@ function drawFrame(dt) {
 // ============================================================ LOOP
 function tick(dt) {
   T += dt; stepMoving(dt); if (MS) {
-    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; netSet('m', c); }
+    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; if (swapPending()) { c[1] = SWAP.want; c[7] = MS.n + 1; } netSet('m', c); }
     if (isHost()) { const s = MS.n; hostTick(dt); if (s !== MS.n) enterPhase(); if (screenNow === 'lobby' && T > (tick.l || 0)) { tick.l = T + .5; const j = JSON.stringify(MS.ps); if (j !== tick.j) { tick.j = j; drawLobby(); } } if (MS.ph !== 'shop') for (const e of ents.values()) if (e.dummy) { if (!e.dead) dummyStep(e, dt); } else if (e.bot && !e.dead) botStep(e, dt); }
     if (!introPhase()) INTRO.key = ''; warmUp();
     if (REPLAY.on) stepReplay(dt);
@@ -22622,7 +22692,7 @@ const rehearsable = q => !REHEARSED.has(q) && !SPELLS[q].hue && (REHEARSE.has(SP
 function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
 function warmUp() {
   if (!me || document.hidden) return;
-  const shop = MS.ph === 'shop', lobby = MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow) && !CUT.on, late = MS.ph === 'count' || isMode('range');   // on the range a class can change at any moment, so there it goes on quietly all the time
+  const shop = MS.ph === 'shop' && !SWAP.on, lobby = (SWAP.on || (MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow))) && !CUT.on, late = MS.ph === 'count' || isMode('range');   // on the range a class can change at any moment, so there it goes on quietly all the time
   if (!shop && !lobby && !late) return;
   if (lobby && T < (warmUp.t || 0)) return;
   // nothing holds up the countdown: a few milliseconds a frame, wizards first, since they are the first thing on screen
@@ -22685,7 +22755,7 @@ function rehearse() {
 function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); prime(scene); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
 window.__ley = { LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, PUDS, DOORS, zones, syncRoster });
-Object.assign(window.__ley, { stillHeld, equip, botHand, isHue, puddle, drawShop, drawBook, botShop });
+Object.assign(window.__ley, { stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
 // ============================================================ PLAYTEST TRACING (temporary)
 // Writes what the game was doing to files in a folder the host picks, so that bugs and lag can be traced afterwards.

@@ -97,14 +97,15 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .pt .face{position:absolute;inset:0;display:grid;place-items:center}.pt.any .face{font:700 74px/1 "Grenze Gotisch",serif;padding-bottom:18px}
 .pt b{position:absolute;left:0;right:0;bottom:0;padding:12px 1px 3px;font-size:13px;line-height:1.1;font-weight:800;background:linear-gradient(0deg,rgba(18,6,11,.92) 45%,transparent)}
 .pt .who{position:absolute;left:4px;top:4px;right:4px;display:flex;flex-wrap:wrap;gap:3px}.pt .who i{font:800 12.5px/1 "Alegreya Sans",sans-serif;padding:3px 6px;border-radius:3px;background:rgba(20,6,10,.88);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt .who .me{background:#ffe27a;color:#2a0f0a}
-#pkBar{justify-content:center}
+#pkBar{justify-content:center}#pkNote{margin:10px 0 0;text-align:center;font-weight:700;color:#ffc857;text-shadow:0 1px 6px rgba(20,6,10,.9)}
 #cut{position:fixed;inset:0;z-index:12;overflow:hidden;cursor:pointer}
 #cut::before,#cut::after{content:"";position:absolute;left:0;right:0;height:8vh;background:#0d0508;animation:bar .3s ease-out}#cut::before{top:0}#cut::after{bottom:0}
 #cutName{position:absolute;left:0;right:0;bottom:calc(9vh + 34px);text-align:center;font-size:clamp(58px,12.5vw,190px);line-height:.85;opacity:0;text-shadow:0 0 50px var(--el),0 0 14px var(--el),0 5px 0 rgba(20,6,10,.75)}
 #cut.named #cutName{opacity:1;animation:slam .38s cubic-bezier(.2,1.25,.4,1)}@keyframes slam{from{opacity:0;transform:scale(2.3)}}
 #cutSkip{position:absolute;right:calc(20px + var(--sar));bottom:0;height:8vh;z-index:1;display:grid;place-items:center;font-size:15px;color:var(--dim)}
 @media(max-width:760px){#pkGrid{grid-template-columns:repeat(5,minmax(0,1fr))}#pick{--gap:5px;background:linear-gradient(0deg,rgba(24,9,15,.95) 0,rgba(24,9,15,.7) 46%,transparent 62%),linear-gradient(180deg,rgba(24,9,15,.75),transparent 34%)}#pkInfo{max-width:none}#pkInfo p{font-size:16px;margin-top:6px}#pkStart{display:none}.pt{height:clamp(64px,9.6vh,96px)}.pt b{font-size:clamp(7.5px,2.15vw,13px);padding-left:0;padding-right:0}#pkBar{gap:6px}#pkBar button{flex:1;padding:6px 8px;font-size:15px}}
-@media(max-height:560px) and (min-width:761px){#pick{gap:6px}#pkInfo h2{font-size:38px}#pkInfo p{font-size:14.5px;margin-top:4px}#pkStart{display:none}.pt{height:76px}#pkBar button{min-height:38px;padding:4px 12px}}
+@media(max-width:760px){#pick.swap :is(#pkBlurb,#pkAgain){display:none}#pkNote{margin-top:4px;font-size:13px;line-height:1.25}#pick.swap #pkBar{margin-top:6px!important}}
+@media(max-height:560px) and (min-width:761px){#pkNote{margin-top:4px;font-size:13px}#pick{gap:6px}#pkInfo h2{font-size:38px}#pkInfo p{font-size:14.5px;margin-top:4px}#pkStart,#pick.swap #pkBlurb{display:none}.pt{height:60px}#pick.swap #pkBar{margin-top:6px!important}#pkBar button{min-height:38px;padding:4px 12px}}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .team{border:1px solid var(--line);border-radius:8px;padding:10px;background:rgba(20,9,14,.4)}
 .team h3{font-size:24px;margin-bottom:6px}
@@ -336,7 +337,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 
 <div id="pick" class="scr hide">
   <div id="pkInfo"><h2 id="pkName"></h2><p id="pkBlurb"></p><p id="pkTraits"></p><div id="pkStart"></div></div>
-  <div><div id="pkGrid" role="group" aria-label="Classes"></div><div class="row" id="pkBar" style="margin-top:12px"><button id="pkBook">See its spells</button><button id="pkAgain">Replay scene</button><button class="go" id="pkBack">Done</button></div></div>
+  <div><div id="pkGrid" role="group" aria-label="Classes"></div><p id="pkNote" class="hide"></p><div class="row" id="pkBar" style="margin-top:12px"><button id="pkBook">See its spells</button><button id="pkAgain">Replay scene</button><button id="pkKeep" class="hide"></button><button class="go" id="pkBack">Done</button></div></div>
 </div>
 <div id="cut" class="hide"><h2 id="cutName"></h2><div id="cutSkip"></div></div>
 
@@ -360,7 +361,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
   <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button></div></div>
   <div id="shopBody"><div class="panel" id="cards"></div><div class="panel" id="loadout"></div></div>

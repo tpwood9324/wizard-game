@@ -352,8 +352,59 @@ const portrait = k => PORTRAIT[k] ? `<img src="${PORTRAIT[k]}" alt="" draggable=
 function buildPick() {
   $('pkGrid').innerHTML = pickKeys().map(k => `<button class="pt" data-s="${k}" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><b>${SCHOOLS[k].name}</b><span class="who"></span></button>`).join('') + '<button class="pt any" data-s="?" style="--el:#ff8fd0;--dk:#5a2145"><span class="face">?</span><b>Random</b><span class="who"></span></button>';
 }
-function openPick() { audioStart(); sfx('ui'); setScreen('pick'); setPreview(); PICK.look = PICK.sig = ''; lookAt(save.school); drawPick(); const b = $('pkGrid').querySelector(`[data-s=${save.school}]`); if (b) b.focus({ preventScroll: true }); }
-function closePick() { READY.want = ''; endCut(); sfx('ui'); setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview(); }
+// changing class between rounds, from the shop. on: this screen is open for that. sel: the class picked so far, which changes nothing until it is confirmed.
+// want, n: what a guest has asked the host for, and in which phase
+const SWAP = { on: false, sel: '', want: '', n: -1 };
+const pickNow = () => SWAP.on ? SWAP.sel : save.school;
+const swapPending = () => !!SWAP.want && !!MS && SWAP.n === MS.n;
+function openSwap() {
+  if (!me || !MS || MS.ph !== 'shop' || swapPending() || phLeft < 2) return;
+  letGo();
+  readyFlag = false;
+  SWAP.sel = me.school;
+  openPick(true);
+}
+function drawSwap() {
+  const on = SWAP.on, other = on && SWAP.sel !== me.school;
+  $('pick').classList.toggle('swap', on);
+  show('pkNote', on);
+  show('pkKeep', other);
+  setT('pkBack', !on ? 'Done' : other ? 'Switch to ' + SCHOOLS[SWAP.sel].name : 'Back to the shop');
+  if (!on) return;
+  setT('pkKeep', 'Stay ' + SCHOOLS[me.school].name);
+  setT('pkNote', `Switching starts you over: first spells, no upgrades and ${START_GOLD} gold. Next round in ${mmss(phLeft)}`);
+}
+function confirmSwap() {
+  const k = SWAP.sel;
+  if (k === me.school) { closePick(); return; }
+  closePick();
+  if (isHost()) {
+    row(me.id)[3] = k;
+    syncRoster();
+    pushRoster();
+    return;
+  }
+  SWAP.want = k;
+  SWAP.n = MS.n;
+  drawShop();
+}
+// my new wizard is here
+function classChanged() {
+  SWAP.want = '';
+  save.school = me.school;
+  persist();
+  barSig = '';
+  if (screenNow !== 'shop') return;
+  drawShop();
+  $('cards').scrollTop = 0;
+  sfx(me.school + '_c', null, .7);
+}
+function openPick(swap) { SWAP.on = swap === true; audioStart(); sfx('ui'); setScreen('pick'); setPreview(); PICK.look = PICK.sig = ''; lookAt(pickNow()); drawPick(); drawSwap(); const b = $('pkGrid').querySelector(`[data-s=${pickNow()}]`); if (b) b.focus({ preventScroll: true }); }
+function closePick() {
+  READY.want = ''; endCut(); sfx('ui');
+  if (SWAP.on) { SWAP.on = false; show('book', false); setScreen('shop'); setPreview(); drawShop(); return; }
+  setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview();
+}
 // the words on the left follow whichever portrait you are pointing at
 function lookAt(k) {
   if (PICK.look === k) return; PICK.look = k; if (screenNow === 'pick' && !CUT.on && k !== '?') { setPreview(); if (T > (PICK.fx || 0)) { PICK.fx = T + .2; PV.m.cast('off'); runeCircle(PV.pos, EL[k].c, 1.7, .8); } } const any = k === '?', C = SCHOOLS[k], P = $('pick'); P.style.setProperty('--el', any ? '#ff8fd0' : EL[k].c);
@@ -363,27 +414,30 @@ function lookAt(k) {
 }
 // who has chosen what, kept up to date as friends change their minds
 function drawPick() {
-  const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? save.school : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
-  for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === save.school; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
+  const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? pickNow() : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
+  for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
 }
 function stepPick(dt) {
   if (screenNow !== 'pick') { READY.want = ''; return; }
-  if (T > PICK.t) { PICK.t = T + .25; drawPick(); }
+  if (SWAP.on && phLeft < 1.5) { closePick(); return; }   // out of time: you stay as you are
+  if (T > PICK.t) { PICK.t = T + .25; drawPick(); if (SWAP.on) drawSwap(); }
   if (READY.want) { waitForCut(); return; }
   if (CUT.on) PICK.quiet = T + .8; else if (rosterLate && T > (PICK.quiet || 0)) syncRoster(true);
 }
 function chooseClass(k) {
-  if (!SCHOOLS[k] || (MS && MS.ph !== 'lobby')) return;
+  if (!SCHOOLS[k]) return;
+  if (SWAP.on) { SWAP.sel = k; lookAt(k); setPreview(); drawPick(); drawSwap(); sfx('ui'); playCut(k); return; }
+  if (MS && MS.ph !== 'lobby') return;
   save.school = k; persist(); if (isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[3] = k; fillBots(); }
   if (screenNow === 'pick') { lookAt(k); setPreview(); drawPick(); sfx('ui'); PICK.quiet = T + .8; playCut(k); } else { setPreview(); sfx(k + '_c', null, .7); drawLobby(); previewFx(); }
 }
 buildPick(); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
 $('schools').addEventListener('click', e => { if (e.target.closest('button')) openPick(); });
-$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== save.school)) : k); });
+$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== pickNow())) : k); });
 $('pkGrid').addEventListener('pointerover', e => { const b = e.target.closest('.pt'); if (b && e.pointerType === 'mouse') lookAt(b.dataset.s); });
-$('pkGrid').addEventListener('pointerleave', () => lookAt(save.school));
+$('pkGrid').addEventListener('pointerleave', () => lookAt(pickNow()));
 $('pkGrid').addEventListener('focusin', e => { const b = e.target.closest('.pt'); if (b) lookAt(b.dataset.s); });
-$('pkBack').onclick = closePick; $('pkAgain').onclick = () => playCut(save.school); $('pkBook').onclick = () => { sfx('ui'); BOOK.k = SCHOOLS[PICK.look] ? PICK.look : save.school; drawBook(); show('book'); };
+$('pkBack').onclick = () => { if (SWAP.on) confirmSwap(); else closePick(); }; $('pkKeep').onclick = closePick; $('shClass').onclick = openSwap; $('pkAgain').onclick = () => { lookAt(pickNow()); setPreview(); playCut(pickNow()); }; $('pkBook').onclick = () => { sfx('ui'); BOOK.k = SCHOOLS[PICK.look] ? PICK.look : pickNow(); drawBook(); show('book'); };
 $('cut').addEventListener('pointerdown', e => { e.preventDefault(); endCut(); });
 addEventListener('keydown', e => {
   if (screenNow !== 'pick' || !$('book').classList.contains('hide') || !$('pause').classList.contains('hide')) return;
