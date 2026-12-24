@@ -64,7 +64,7 @@ function stepSheet(e, dt) {
 EACH_FRAME.push(dt => { for (const e of ents.values()) stepSheet(e, dt); });
 // what leaves the hand is the one that was folded there. All the shots of one throw share its paper
 function thrown(f, id, by) {
-  if (!by || DRY.on) return false;
+  if (!by || DRY.on || !IN_HAND[id]) return false;   // only the main spells are folded in the hand
   by.threw = id;
   if (!by.sheet) return false;
   if (by.sheet.id !== id) takeSheet(by, id);   // another main spell than last time: the hand changes over with this very throw

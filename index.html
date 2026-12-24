@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-nyBJlwPhShnctPOGdk2Mk7az1GeQr412aDsg5P2KDwE=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-IOLeJC0LKQlhvMpNznkMFXmgyPxWMHZgU28ChCGNv8A=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -504,7 +504,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 83';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 84';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1960,8 +1960,9 @@ function stepLive(dt) {
 }
 const FRES = `varying vec3 vN,vV,vP;void main(){vec4 m=modelMatrix*vec4(position,1.);vP=position;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-m.xyz);gl_Position=projectionMatrix*viewMatrix*m;}`;
 // The first material made from each piece of shader code is kept for good, so the graphics card never has to rebuild that code mid-fight
+// It has to be one that was drawn: an effect that came and went out of sight never had its code built, so keeping that one would keep nothing
 const keptCode = new Map(), dropMat = THREE.ShaderMaterial.prototype.dispose;
-THREE.ShaderMaterial.prototype.dispose = function () { const k = this.vertexShader + this.fragmentShader, m = keptCode.get(k); if (!m) keptCode.set(k, this); else if (m !== this) dropMat.call(this); };
+THREE.ShaderMaterial.prototype.dispose = function () { const k = this.vertexShader + this.fragmentShader, m = keptCode.get(k); if (!m && renderer.properties.has(this)) keptCode.set(k, this); else if (m !== this) dropMat.call(this); };
 function shellMat(col, pow = 2.5, o = {}) {
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: o.side || THREE.FrontSide, uniforms: { nz: NZ, c: { value: new THREE.Color(col) }, a: { value: 1 }, t: { value: 0 }, p: { value: pow }, hit: { value: 0 } }, vertexShader: FRES,
     fragmentShader: `varying vec3 vN,vV,vP;uniform vec3 c;uniform float a,t,p,hit;${RNOISE}
@@ -3262,7 +3263,7 @@ function ringLand(K, y, bot, ri, r, mat = 'stone', wall = 'rock') {
 }
 // a thin round walkway, top at y
 function ringDeck(K, y, ri, r, mat = 'marble', cx = 0, cz = 0) {
-  const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2); const ho = new THREE.Path(); ho.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(ho); K.put(mat, K.boxUV(new THREE.ExtrudeGeometry(sh, { depth: .36, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2, curveSegments: 72 }).rotateX(-Math.PI / 2).toNonIndexed()), cx, y - .4, cz);
+  const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2); const ho = new THREE.Path(); ho.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(ho); K.put(mat, K.boxUV(new THREE.ExtrudeGeometry(sh, { depth: .36, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2, curveSegments: 72 }).rotateX(-Math.PI / 2)), cx, y - .4, cz);
   W.cols.push(cylCol(cx, y - .4, cz, r, .4, ri)); for (const q of [ri, r]) K.put('metal', new THREE.TorusGeometry(q, .09, 8, 80).rotateX(Math.PI / 2), cx, y - .02, cz);
 }
 // rock hanging under a round island
@@ -15972,7 +15973,7 @@ function edgeSparks(p, n, w, h, count, k) {
 
 // ---- looks
 LOOK.riftshard = () => {
-  const g = lkGeo('rfS', () => { const q = new THREE.OctahedronGeometry(.2, 0).toNonIndexed(); q.scale(.5, .3, 2.1); q.computeVertexNormals(); return q; }), a = new THREE.Mesh(g, lkMat('rfSm', () => gm(EL.rift.c, 2.2, { color: '#1c0f3a', roughness: .08, metalness: .4 }))), b = new THREE.Mesh(g, lkMat('rfSn', () => gm('#a45cff', 1.8, { color: '#0c2a22', roughness: .08, metalness: .4 })));
+  const g = lkGeo('rfS', () => { const q = new THREE.OctahedronGeometry(.2, 0); q.scale(.5, .3, 2.1); q.computeVertexNormals(); return q; }), a = new THREE.Mesh(g, lkMat('rfSm', () => gm(EL.rift.c, 2.2, { color: '#1c0f3a', roughness: .08, metalness: .4 }))), b = new THREE.Mesh(g, lkMat('rfSn', () => gm('#a45cff', 1.8, { color: '#0c2a22', roughness: .08, metalness: .4 })));
   b.scale.setScalar(.55);
   b.position.set(.13, .08, -.22);
   const c = b.clone(); c.position.set(-.12, -.07, -.3);
@@ -16487,11 +16488,23 @@ CAST_FX.sidestep = (c, o, dir, t) => {
 };
 
 // ============================================================ THE WRONG TRAIN
+// Cuts a material off at two planes, each a direction and a distance. Three.js can do that too, but only builds the shader for it as the train is drawn, and everything waits for it
+function cutOff(m, cut, was = m.onBeforeCompile, key = m.customProgramCacheKey()) {
+  m.uncut = [was, key];
+  m.onBeforeCompile = (s, r) => {
+    was.call(m, s, r);
+    s.uniforms.uCut = { value: cut };
+    s.vertexShader = 'varying vec3 vCut;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvCut=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = 'varying vec3 vCut;\nuniform vec4 uCut[2];\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', 'if(dot(vCut,uCut[0].xyz)<uCut[0].w||dot(vCut,uCut[1].xyz)<uCut[1].w)discard;');
+  };
+  m.customProgramCacheKey = () => 'cut' + key;
+}
+const cutAt = (q, n, p) => q.set(n.x, n.y, n.z, n.dot(p));
 function trainOf() {
   return lkGeo('rfTrain', () => {
     const M = { body: pbr('metal', '#1f4a3a'), black: pbr('metal', '#22222a'), brass: new THREE.MeshStandardMaterial({ color: '#d9a441', metalness: .9, roughness: .25, emissive: '#6a4408', emissiveIntensity: .3 }), red: new THREE.MeshStandardMaterial({ color: '#a3202c', roughness: .4, metalness: .3 }), lamp: gm('#fff2c0', 9), win: gm('#ffc46a', 2.4), cream: new THREE.MeshStandardMaterial({ color: '#e6d6b0', roughness: .6 }) };
-    const planes = [new THREE.Plane(), new THREE.Plane()];
-    for (const m of Object.values(M)) m.clippingPlanes = planes;
+    const cut = [new THREE.Vector4(), new THREE.Vector4()];
+    for (const m of Object.values(M)) cutOff(m, cut);
     const car = () => { const g = new THREE.Group(); g.add2 = (q, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(q, m); o.position.set(x, y, z); o.castShadow = true; o.frustumCulled = false; g.add(o); return o; }; return g; }, wheel = (g, x, z, r, big) => { const o = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(r, .09, 8, 30).rotateY(Math.PI / 2), M.red); o.add(t); for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.06, r * 2, .07), M.red); s.rotation.x = i * .3927; o.add(s); } const h = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .2, 14).rotateZ(Math.PI / 2), M.brass); o.add(h); o.position.set(x, r + .04, z); o.traverse(q => { q.frustumCulled = false; }); g.add(o); g.wheels.push([o, r]); };
     // the engine, nose along +z, seven metres long
     const e = car(); e.wheels = [];
@@ -16530,7 +16543,7 @@ function trainOf() {
     cars.forEach((k, i) => { k.position.z = [-4.6, -12.2, -19.4][i]; g.add(k); });
     bake(g);   // 290 pieces become about 70
     g.traverse(q => { q.frustumCulled = false; });
-    return { g, cars, planes, L: 23 };
+    return { g, cars, cut, L: 23 };
   });
 }
 // A train nobody is using. Every train on the move has its own materials, because where it is cut off belongs to the material
@@ -16539,7 +16552,7 @@ function spareTrain() {
   if (!TRAINS.length) TRAINS.push(trainOf());
   const free = TRAINS.find(q => !q.g.parent);
   if (free) return free;
-  const T0 = TRAINS[0], g = T0.g.clone(), planes = [new THREE.Plane(), new THREE.Plane()], from = [], to = [], mats = new Map();
+  const T0 = TRAINS[0], g = T0.g.clone(), cut = [new THREE.Vector4(), new THREE.Vector4()], from = [], to = [], mats = new Map();
   T0.g.traverse(q => from.push(q));
   g.traverse(q => to.push(q));
   const twin = q => to[from.indexOf(q)];
@@ -16547,16 +16560,14 @@ function spareTrain() {
     if (!q.isMesh) continue;
     if (!mats.has(q.material)) {
       const m = q.material.clone();
-      m.onBeforeCompile = q.material.onBeforeCompile;
-      m.customProgramCacheKey = q.material.customProgramCacheKey;
-      m.clippingPlanes = planes;
+      cutOff(m, cut, ...q.material.uncut);
       mats.set(q.material, m);
     }
     q.material = mats.get(q.material);
   }
   const cars = T0.cars.map(k => { const n = twin(k); n.wheels = k.wheels.map(([w, r]) => [twin(w), r]); return n; });
   cars[0].rods = T0.cars[0].rods.map(twin);
-  const N = { g, cars, planes, L: T0.L };
+  const N = { g, cars, cut, L: T0.L };
   TRAINS.push(N);
   return N;
 }
@@ -16577,12 +16588,11 @@ KIND.wrongtrain = (c, o, dir, t) => {
   after(sp.delay * .6, () => tear(v3(B.x, y + 2.4, B.z), f.clone().negate(), 2.9, 3, sp.delay * .4 + run, 1, { inn: .35, out: .3 }));
   sfx('riftopen', A, 2, .6);
   after(.25, () => sfx('whistle', A, 2.2));
-  renderer.localClippingEnabled = true;   // it is cut off at both ends, and that takes code of its own
   if (DRY.on) { addLive(trainOf().g.clone(), 1); return; }   // a copy, because the real one may be on its way across the arena
   after(sp.delay, () => { sfx('traingo', mid, 2.6); shakeAt(mid, .5, 60); });
   const TR = spareTrain(), g = TR.g;
-  TR.planes[0].setFromNormalAndCoplanarPoint(f, v3(A.x, 0, A.z).addScaledVector(f, .05));
-  TR.planes[1].setFromNormalAndCoplanarPoint(f.clone().negate(), v3(B.x, 0, B.z).addScaledVector(f, -.05));
+  cutAt(TR.cut[0], f, v3(A.x, 0, A.z).addScaledVector(f, .05));
+  cutAt(TR.cut[1], f.clone().negate(), v3(B.x, 0, B.z).addScaledVector(f, -.05));
   g.rotation.set(0, Math.atan2(f.x, f.z), 0);
   const place = s => { g.position.set(A.x + f.x * s, y, A.z + f.z * s); };
   place(-5);
@@ -18961,7 +18971,7 @@ function stepSheet(e, dt) {
 EACH_FRAME.push(dt => { for (const e of ents.values()) stepSheet(e, dt); });
 // what leaves the hand is the one that was folded there. All the shots of one throw share its paper
 function thrown(f, id, by) {
-  if (!by || DRY.on) return false;
+  if (!by || DRY.on || !IN_HAND[id]) return false;   // only the main spells are folded in the hand
   by.threw = id;
   if (!by.sheet) return false;
   if (by.sheet.id !== id) takeSheet(by, id);   // another main spell than last time: the hand changes over with this very throw
@@ -23455,7 +23465,13 @@ function stageWizard(k) {
 }
 // the Chronomancer's other selves
 function takeClone() { let o = CLONES.find(q => !q.busy && q.skin === save.skin); if (!o) { o = makeWizard(save.skin, EL.time.c, false); o.skin = save.skin; o.U.uRim.value.set(EL.time.c).multiplyScalar(2.2); o.gone = o.dispose; o.dispose = () => { scene.remove(o.root); o.busy = false; }; CLONES.push(o); } o.busy = true; return o; }
-function clearStage() { for (const m of STAGE.values()) m.dispose(); STAGE.clear(); for (const o of CLONES.splice(0)) o.gone(); PV.m = null; PV.key = ''; }
+// away while the match is on, but kept: building them all again took a tenth of a second each, every time you came back to the lobby
+function restStage() {
+  if (PV.m) PV.m.root.visible = false;
+  for (const o of CLONES) if (o.busy) o.dispose();
+  PV.m = null;
+  PV.key = '';
+}
 // made ahead of time while you look round the lobby. Returns true while there is more to do
 function readyStage() {
   for (const k of ['fire', ...Object.keys(CARRIED), ...Object.keys(HELD)]) if (!STAGE.has(stageKey(k))) { const m = stageWizard(k); prime(m.root); return true; }
@@ -24839,7 +24855,19 @@ function gateAsk(m, o, list) {
   k.queued |= s;
   list.push({ m, s, o: Object.create(o, { material: { value: m } }) });
 }
+// Shadows are drawn with shaders of their own. Three.js picks one by a few traits of the material that throws the shadow, and would build it on the spot,
+// with everything waiting. So a material with the same traits goes through the gate too, and the shadow waits until that is ready
+const SHADES = [];
+const SHADE_SIDE = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+function shadeOf(o, m) {
+  if (o.customDepthMaterial) return o.customDepthMaterial;
+  const n = m.side * 8 + (m.map ? 1 : 0) + (m.alphaMap ? 2 : 0) + (m.alphaTest > 0 ? 4 : 0);
+  if (!SHADES[n]) SHADES[n] = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: SHADE_SIDE[m.side], map: m.map || null, alphaMap: m.alphaMap || null, alphaTest: m.alphaTest });
+  return SHADES[n];
+}
 const eachMaterial = (o, f) => { if (Array.isArray(o.material)) o.material.forEach(f); else if (o.material) f(o.material); };
+// every material o is drawn with, its shadow included
+const eachShader = (o, f) => { eachMaterial(o, f); if (o.castShadow && o.isMesh) eachMaterial(o, m => f(shadeOf(o, m))); };
 const drawable = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
 function gateReady(m, o) {
   const k = gateEntry(m), s = gateKind(o);
@@ -24854,7 +24882,7 @@ function gateReady(m, o) {
 // is everything in o ready to be drawn?
 function allReady(o) {
   let yes = true;
-  o.traverse(q => { if (yes && drawable(q)) eachMaterial(q, m => { if (!gateReady(m, q)) { yes = false; gateAsk(m, q, GATE.later); } }); });
+  o.traverse(q => { if (yes && drawable(q)) eachShader(q, m => { if (!gateReady(m, q)) { yes = false; gateAsk(m, q, GATE.later); } }); });
   return yes;
 }
 function gateDraws() {
@@ -24865,6 +24893,10 @@ function gateDraws() {
     if (GATE.on && own) {
       const m = sc ? mat : o.material;
       if (!gateReady(m, o)) { gateAsk(m, o, GATE.now); return; }
+      if (!sc) {
+        const d = shadeOf(o, m);
+        if (!gateReady(d, o)) { gateAsk(d, o, GATE.now); return; }
+      }
     }
     draw(cam, sc, geo, mat, o, group);
   };
@@ -24874,7 +24906,7 @@ function stepGate(ahead = GATE_MOST) {
   const G = GATE, most = G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;
   G.building = G.building.filter(p => !p.isReady());
   if (!(G.now.length + G.later.length) || G.building.length >= most) return;
-  const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget();
+  const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget(), fog = scene.fog;
   const busy = () => G.building.length + renderer.info.programs.length - had;
   // compile() only asks this for what is in it, so one call can take from the queue until there is enough
   const list = { traverseVisible() { }, traverse(f) {
@@ -24884,7 +24916,9 @@ function stepGate(ahead = GATE_MOST) {
       const k = gateEntry(q.m);
       k.queued &= ~q.s;
       k.asked |= q.s;
+      if (q.m.isMeshDepthMaterial) scene.fog = null;   // shadows are drawn without the fog, and that makes it another shader
       f(q.o);
+      scene.fog = fog;
     } while (busy() < most && performance.now() < end);
   } };
   renderer.setRenderTarget(composer.renderTarget1);
@@ -24896,7 +24930,7 @@ function stepGate(ahead = GATE_MOST) {
 function gateReset() { GATE.known = new WeakMap(); GATE.now.length = GATE.later.length = 0; }
 // at load, before anything is on screen: as many at once as the driver likes
 async function gateAll(o, say) {
-  o.traverse(q => { if (drawable(q)) eachMaterial(q, m => gateAsk(m, q, GATE.later)); });
+  o.traverse(q => { if (drawable(q)) eachShader(q, m => gateAsk(m, q, GATE.later)); });
   const n = GATE.later.length;
   while (GATE.now.length + GATE.later.length + GATE.building.length) {
     stepGate(24);
@@ -25024,7 +25058,7 @@ function stepCamera(dt) {
 }
 // the wizard shown on menu screens
 const PV = { m: null, pos: v3(), t: 0, key: '' };
-function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); stepRoom(); if (!on) { clearStage(); return; } if (stageOn()) { if (PV.m) PV.m.root.visible = false; PV.m = null; PV.key = ''; return; }   // the lobby has a stage of its own
+function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); stepRoom(); if (!on) { restStage(); return; } if (stageOn()) { if (PV.m) PV.m.root.visible = false; PV.m = null; PV.key = ''; return; }   // the lobby has a stage of its own
   const k = onStage(), key = stageKey(k); if (PV.key !== key) { if (PV.m) PV.m.root.visible = false; PV.m = stageWizard(k); scene.add(PV.m.root); PV.key = key; } PV.m.root.position.copy(PV.pos); PV.m.root.visible = true; if (cast) PV.m.cast('off'); }
 function previewFx() { if (stageOn() && me) stageFlourish(me); if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
 
@@ -25111,7 +25145,7 @@ async function boot() {
 // o is also put in a queue to be drawn once, very small and out of sight, as soon as that is done. That sends over its shapes and textures too
 const UNSEEN = [];   // { o, done: what to do once it has been drawn }
 function prime(o, done) {
-  o.traverse(q => { if (drawable(q)) eachMaterial(q, m => gateAsk(m, q, GATE.later)); });
+  o.traverse(q => { if (drawable(q)) eachShader(q, m => gateAsk(m, q, GATE.later)); });
   UNSEEN.push({ o, done });
 }
 let peekRT = null;

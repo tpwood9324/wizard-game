@@ -48,7 +48,7 @@ function ringLand(K, y, bot, ri, r, mat = 'stone', wall = 'rock') {
 }
 // a thin round walkway, top at y
 function ringDeck(K, y, ri, r, mat = 'marble', cx = 0, cz = 0) {
-  const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2); const ho = new THREE.Path(); ho.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(ho); K.put(mat, K.boxUV(new THREE.ExtrudeGeometry(sh, { depth: .36, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2, curveSegments: 72 }).rotateX(-Math.PI / 2).toNonIndexed()), cx, y - .4, cz);
+  const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2); const ho = new THREE.Path(); ho.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(ho); K.put(mat, K.boxUV(new THREE.ExtrudeGeometry(sh, { depth: .36, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2, curveSegments: 72 }).rotateX(-Math.PI / 2)), cx, y - .4, cz);
   W.cols.push(cylCol(cx, y - .4, cz, r, .4, ri)); for (const q of [ri, r]) K.put('metal', new THREE.TorusGeometry(q, .09, 8, 80).rotateX(Math.PI / 2), cx, y - .02, cz);
 }
 // rock hanging under a round island
