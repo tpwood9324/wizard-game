@@ -383,7 +383,7 @@ EV.die = d => {
   u.model.root.visible = false; ui.feed(by, u, d[2]); if (by === me && by && u !== me) { ui.banner('', 'You broke ' + u.name, 1.6, 1); ui.hitmark('kill'); FX.chroma = .5; } if (u === me) { ui.death(by && by !== me ? by : null, d[2], d[7] < -9); sfx('mark_death'); CAM.dead = T; CAM.killer = by; }
   if (isMode('tdm') && MS.pool[u.team] === 0 && MS.ph === 'fight' && !u.respawn) { let n = 0; for (const e of ents.values()) if (e.team === u.team && !e.dead) n++; if (n === 1 && me && me.team === u.team && !me.dead) ui.banner('Last one standing', 'Your team is counting on you', 2.500); }
 };
-EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (d[2] === 'late' && MS.ph !== 'shop') basicKit(e); if (e === me) { ui.gold(d[1], d[2]); } };
+EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (d[2] === 'late' && MS.ph !== 'shop') { const had = e.gold; basicKit(e); e.lateKit = had - e.gold; } if (e === me) { ui.gold(d[1], d[2]); } };
 EV.spawn = d => {
   const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.g = true; e.dash = null; e.leap = null; e.warp = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
   if (d[6]) { e.cd = {}; if (MS.rd <= 1) e.ult = 0; } const c = TEAMS[e.team].col, p = v3(d[1], d[2], d[3]); runeCircle(p, c, 1.6, 1.3); burst(v3(p.x, p.y + .2, p.z), 24, { spd: [.1, .5], rad: 1, up: 4, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: colLin(c), hdr: 3 }); if (e === me) { CAM.yaw = e.yaw; CAM.pitch = -.08; CAM.jump = 1; sfx('arcane_c', null, .7); }
@@ -650,6 +650,14 @@ function openTab(e) {
   if (e.tab && e.tab.n === MS.n) return e.tab;   // MS.n is different for every visit
   e.tab = { n: MS.n, spent: 0, own: { ...e.build.own }, pas: { ...e.build.pas }, slots: { ...e.build.slots } };
   return e.tab;
+}
+// somebody who joined mid-round was handed their first spells, so the first shop they reach starts with those on its tab and Refund gives them back too
+function openLateTab(e) {
+  if (e.lateKit > 0 && MS.rd > 0) {
+    const none = newBuild(e.school);
+    e.tab = { n: MS.n, spent: e.lateKit, own: none.own, pas: none.pas, slots: none.slots };
+  }
+  e.lateKit = 0;
 }
 const spentHere = e => MS.ph === 'shop' && e.tab && e.tab.n === MS.n ? e.tab.spent : 0;
 // gives back everything bought in this visit, and puts the keys back as they were. Earlier purchases stay

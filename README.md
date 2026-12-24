@@ -17,7 +17,7 @@ Nobody starts a match with any spells. Everyone gets 1500 gold and 90 seconds to
 
 Between rounds, **Change class** in the shop lets you switch. It starts you over with no spells, no upgrades and the gold a match begins with (`START_GOLD` in `src/80_game.js`).
 
-**Refund** takes back everything you bought since the shop opened, for the full price, and puts your keys back as they were. Anything bought in an earlier round stays.
+**Refund** takes back everything you bought since the shop opened, for the full price, and puts your keys back as they were. Anything bought in an earlier round stays. Someone who joins mid-round is given their class's first spells, and can refund those too in the first shop they reach.
 
 The team that loses a round gets 300 extra gold to help it catch up (`ROUND_GOLD` in the same file).
 

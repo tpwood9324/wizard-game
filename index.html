@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-WbnefvDyvcXyUN3Sk25edk3WMBXrQHNJlnxV4gjVUEo=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-77zUghLLOjE++h7DVPaKBlyDAv+sB2wtVFqXvRU5xAU=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -543,7 +543,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 93';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 94';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1292,7 +1292,7 @@ Object.assign(SPELLS, {
   // ============ ORIGAMIST
   // ---- main spells
   papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .82, mana: 0, dmg: 14.5, speed: 32, r: .28, count: 2, fly: [[-.04, .02], [.04, .02]], lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, life: 2.6, look: 'papercrane', price: 200, d: 'Two cranes that bend a little toward the enemy you aimed at. You still have to lead a moving target, and a well-timed dash shakes them off.' },
-  paperstar: { name: 'Paper Star', el: 'paper', cat: 'pri', kind: 'bolt', cd: .5, mana: 0, dmg: 21, speed: 62, r: .3, look: 'paperstar', price: 200, d: 'A square of paper folds itself into a throwing star over your hand, and the next sheet is folding before it lands.' },
+  paperstar: { name: 'Paper Star', el: 'paper', cat: 'pri', kind: 'bolt', cd: .5, mana: 0, dmg: 21, speed: 88, r: .3, look: 'paperstar', price: 200, d: 'A square of paper folds itself into a throwing star over your hand, and the next sheet is folding before it lands.' },
   paperdarts: { name: 'Paper Planes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 11.5, speed: 54, r: .2, count: 3, fly: [[0, 0], [-.045, .012], [.045, .012]], sway: 1.6, look: 'paperdart', price: 200, d: 'Three sharp planes in formation. They wobble a little, as paper planes do.' },
 
   // ---- attacks
@@ -9248,7 +9248,7 @@ EV.die = d => {
   u.model.root.visible = false; ui.feed(by, u, d[2]); if (by === me && by && u !== me) { ui.banner('', 'You broke ' + u.name, 1.6, 1); ui.hitmark('kill'); FX.chroma = .5; } if (u === me) { ui.death(by && by !== me ? by : null, d[2], d[7] < -9); sfx('mark_death'); CAM.dead = T; CAM.killer = by; }
   if (isMode('tdm') && MS.pool[u.team] === 0 && MS.ph === 'fight' && !u.respawn) { let n = 0; for (const e of ents.values()) if (e.team === u.team && !e.dead) n++; if (n === 1 && me && me.team === u.team && !me.dead) ui.banner('Last one standing', 'Your team is counting on you', 2.500); }
 };
-EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (d[2] === 'late' && MS.ph !== 'shop') basicKit(e); if (e === me) { ui.gold(d[1], d[2]); } };
+EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (d[2] === 'late' && MS.ph !== 'shop') { const had = e.gold; basicKit(e); e.lateKit = had - e.gold; } if (e === me) { ui.gold(d[1], d[2]); } };
 EV.spawn = d => {
   const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.g = true; e.dash = null; e.leap = null; e.warp = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
   if (d[6]) { e.cd = {}; if (MS.rd <= 1) e.ult = 0; } const c = TEAMS[e.team].col, p = v3(d[1], d[2], d[3]); runeCircle(p, c, 1.6, 1.3); burst(v3(p.x, p.y + .2, p.z), 24, { spd: [.1, .5], rad: 1, up: 4, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: colLin(c), hdr: 3 }); if (e === me) { CAM.yaw = e.yaw; CAM.pitch = -.08; CAM.jump = 1; sfx('arcane_c', null, .7); }
@@ -9515,6 +9515,14 @@ function openTab(e) {
   if (e.tab && e.tab.n === MS.n) return e.tab;   // MS.n is different for every visit
   e.tab = { n: MS.n, spent: 0, own: { ...e.build.own }, pas: { ...e.build.pas }, slots: { ...e.build.slots } };
   return e.tab;
+}
+// somebody who joined mid-round was handed their first spells, so the first shop they reach starts with those on its tab and Refund gives them back too
+function openLateTab(e) {
+  if (e.lateKit > 0 && MS.rd > 0) {
+    const none = newBuild(e.school);
+    e.tab = { n: MS.n, spent: e.lateKit, own: none.own, pas: none.pas, slots: none.slots };
+  }
+  e.lateKit = 0;
 }
 const spentHere = e => MS.ph === 'shop' && e.tab && e.tab.n === MS.n ? e.tab.spent : 0;
 // gives back everything bought in this visit, and puts the keys back as they were. Earlier purchases stay
@@ -19271,9 +19279,10 @@ function stepSheet(e, dt) {
   const E = m.arms[1].E;
   E.updateWorldMatrix(true, false);
   m.root.worldToLocal(_hA.set(0, -.36, 0).applyMatrix4(E.matrixWorld));
-  o.position.set(_hA.x + (fp ? -.05 : .26), _hA.y + (fp ? .24 : .34) + Math.sin(T * 2.2) * .012, _hA.z + (fp ? .1 : .12));
+  o.position.set(_hA.x + (fp ? -.1 : .26), _hA.y + (fp ? .37 : .34) + Math.sin(T * 2.2) * .012, _hA.z + (fp ? .1 : .12));   // in first person it folds above the spell bar
   o.quaternion.copy(_hFace);
-  if (nose) o.quaternion.slerp(_fold90, ss(k, .7, 1)); else o.quaternion.multiply(_hQ.setFromAxisAngle(_hA.set(0, 0, 1), T * 1.2 * k));
+  if (nose) o.quaternion.slerp(_fold90, ss(k, .7, 1) * (fp ? .55 : 1));   // from behind, a level one is only an edge, so yours stays tipped toward you
+  else o.quaternion.multiply(_hQ.setFromAxisAngle(_hA.set(0, 0, 1), T * 1.2 * k));
   o.scale.setScalar(size * (fp ? 1 : 1.35) * Math.min(1, s * 14) + .0001);
 }
 EACH_FRAME.push(dt => { for (const e of ents.values()) stepSheet(e, dt); });
@@ -19291,6 +19300,16 @@ function thrown(f, id, by) {
 }
 
 // ---- Folded Greatblade: folds over the shoulder, then one long cut
+// in first person the whole sword stands up in front of you, handle and all, and then goes from right to left across the screen.
+// It is drawn small and close, which looks the same as big and far away but keeps it out of walls. up: 0 to 1 while it folds. q: through the cut. out: as it goes
+function bladeInView(arm, up, q, out, grow) {
+  const cut = 1 - Math.pow(1 - q, 2), wide = clamp(camera.aspect / 1.6, .5, 1.15);
+  const x = lerp(lerp(.3, .46, up), -.42, cut) * wide, y = lerp(-.46, -.5, cut), lean = lerp(lerp(-.12, -.5, ss(up, .6, 1)), 1.75, cut) + out * .2;
+  arm.position.set(x, y, -1.5).applyMatrix4(camera.matrixWorld);
+  arm.quaternion.copy(camera.quaternion).multiply(_hQ.setFromEuler(_bladeE.set(-.45 * Math.sin(cut * Math.PI), .3 * (1 - cut), lean, 'ZYX')));
+  arm.scale.setScalar(.52 * grow + .0001);
+}
+const _bladeE = new THREE.Euler();
 KIND.greatblade = c => {
   const { sp, e } = c, wind = .4, cut = .2, rest = .34, D = wind + cut + rest, f = new Folded(swordNet(), paperMat('~indigo'), 1.4), arm = new THREE.Group(), hold = new THREE.Group(), R = sp.range * (1 + .04 * (c.rk - 1));
   f.o.rotation.x = Math.PI / 2;   // the point goes forward, and the flat of it lies level
@@ -19299,19 +19318,23 @@ KIND.greatblade = c => {
   arm.scale.setScalar(R / 2.95);
   arm.rotation.order = 'YXZ';
   let done = false, swept = false;
-  const mine = seeFp(e);   // in first person it folds in front of you before it goes back for the cut
+  const mine = seeFp(e);
+  if (mine) f.o.rotation.x = 0;   // it stands up, with the flat of it toward you
   sfx('foldup', e.pos, 1.3, .8);
   foldedLive(arm, D, (k, dt) => {
     const s = k * D, w = clamp(s / wind, 0, 1), q = clamp((s - wind) / cut, 0, 1), out = clamp((s - wind - cut) / rest, 0, 1), up = easeOut(w);
-    f.step(s / (wind * .92), dt);
+    f.step(s / (wind * (mine ? .6 : .92)), dt);
     arm.visible = !e.dead;
-    arm.position.set(e.pos.x, e.pos.y + 1.15, e.pos.z);
-    // up and back over the right shoulder, then right to left, dropping as it goes
-    arm.rotation.y = e.yaw + lerp(mine ? lerp(-.1, -.5, up) : lerp(-.3, -1.75, up), 1.6, 1 - Math.pow(1 - q, 2)) + out * .25;
-    arm.rotation.x = lerp(mine ? lerp(-.75, -.4, up) : lerp(-1.3, -.72, up), .06, ss(q, 0, .5));
-    hold.rotation.z = lerp(-1.1, 0, ss(q, 0, .25));
-    hold.position.z = .35;
-    arm.scale.setScalar(R / 2.95 * Math.min(1, s * 9) * (1 - out * out));
+    if (mine) bladeInView(arm, w, q, out, Math.min(1, s * 9) * (1 - out * out));
+    else {
+      arm.position.set(e.pos.x, e.pos.y + 1.15, e.pos.z);
+      // up and back over the right shoulder, then right to left, dropping as it goes
+      arm.rotation.y = e.yaw + lerp(lerp(-.3, -1.75, up), 1.6, 1 - Math.pow(1 - q, 2)) + out * .25;
+      arm.rotation.x = lerp(lerp(-1.3, -.72, up), .06, ss(q, 0, .5));
+      hold.rotation.z = lerp(-1.1, 0, ss(q, 0, .25));
+      hold.position.z = .35;
+      arm.scale.setScalar(R / 2.95 * Math.min(1, s * 9) * (1 - out * out));
+    }
     if (q > 0 && !swept) {
       swept = true;
       const d = flatDir(facingOf(e)), at = v3(e.pos.x, e.pos.y + 1.1, e.pos.z);
@@ -19458,19 +19481,35 @@ KIND.paperwall = (c, o, dir, t) => {
 };
 
 // ---- Paper Armour
+// in first person the plates fold in a ring round your crosshair, then slide out past the edges of the screen
+const ARMOUR_SHOW = .75, ARMOUR_GONE = 1.1;
+function armourInView(f, i, s, dt) {
+  const a = i * .7854 + .39, out = ss(s, ARMOUR_SHOW, ARMOUR_GONE), r = lerp(.72, 2.6, out);
+  f.step((s - i * .03) / .5, dt);
+  f.o.position.set(Math.sin(a) * r * 1.25, Math.cos(a) * r, -1.7).applyMatrix4(camera.matrixWorld);
+  f.o.quaternion.copy(camera.quaternion);
+  f.o.scale.setScalar(.24 * Math.min(1, Math.max(.001, (s - i * .03) * 9)));
+}
 CAST_FX.paperarmour = c => {
   const { sp, e } = c, g = new THREE.Group(), L = [];
   for (let i = 0; i < 8; i++) { const f = new Folded(plateNet(), paperMat(i % 2 ? 'vermilion' : 'ink'), 1.6); f.o.scale.setScalar(.36); g.add(f.o); L.push(f); }
   sfx('foldup', e.pos, 1.1, 1.1);
   foldedLive(g, sp.dur, (k, dt) => {
     const s = k * sp.dur;
-    g.visible = e.shieldU > T && e.shield > 0 && !e.dead && !seeFp(e);
+    const mine = seeFp(e);
+    g.visible = e.shieldU > T && e.shield > 0 && !e.dead && !(mine && s > ARMOUR_GONE);
+    if (mine) {
+      g.position.set(0, 0, 0);
+      L.forEach((f, i) => armourInView(f, i, s, dt));
+      return;
+    }
     g.position.copy(e.model.root.position);
     L.forEach((f, i) => {
       const a = i * .7854 + T * .9, near = easeOut(clamp((s - i * .035) * 2.4, 0, 1)), r = lerp(2.4, .78, near), y = i % 2 ? 1.42 : .82;
       f.step((s - i * .035) / .42, dt);
       f.o.position.set(Math.sin(a) * r, y + Math.sin(T * 2 + i) * .03, Math.cos(a) * r);
       f.o.rotation.set((1 - near) * 4 + .12, a, 0, 'YXZ');
+      f.o.scale.setScalar(.36);
     });
   });
 };
@@ -23385,7 +23424,7 @@ const lingering = () => REPLAY.on || REC.tail > 0 || !$('over').classList.contai
 function enterPhase() { if (MS && MS.ph !== 'lobby') show('book', false);
   const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; if (SWAP.on) endCut(); SWAP.on = false; SWAP.want = ''; if (MS.ph !== 'lobby') endReplay(true); if (MS.ph === 'shop' && MS.rd === 0) { resetRecord(); show('over', false); }
   if (MS.ph === 'lobby') { readyFlag = false; if (!(lingering() && REC.final)) goLobby(); else show('oWatch', false); }
-  if (MS.ph === 'shop') { if (MS.rd === 0 && me && !isHost()) { me.build = newBuild(me.school); me.gold = 0; } readyFlag = false; setPreview(); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('pause', false); setScreen('shop'); drawShop(); $('cards').scrollTop = 0; }
+  if (MS.ph === 'shop') { if (MS.rd === 0 && me && !isHost()) { me.build = newBuild(me.school); me.gold = 0; } if (me) openLateTab(me); readyFlag = false; setPreview(); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('pause', false); setScreen('shop'); drawShop(); $('cards').scrollTop = 0; }
   if (MS.ph === 'count') { letGo(); if (me && !isMode('range')) basicKit(me); clearField(); setupModes(); setPreview(); barSig = ''; setScreen('play'); tryLock(); $('feed').textContent = ''; if (MS.rd === 1) { if (!isHost()) phLeft = INTRO.len + INTRO.tail; } else { ui.banner('Round ' + MS.rd, modeOf().how(goalN()), 2.800); sfx('horn', null, .8); } }
   if (MS.ph === 'fight') { if (isMode('ctf') && !FLAGS[0].g) setupModes(); if (screenNow !== 'play') { setScreen('play'); setPreview(); } ui.banner('Fight', '', 1.2); sfx('horn', null, 1, 1.5); }
   if (MS.ph === 'rend') { const mine = me && me.team === w; ui.banner(isMode('ffa') && mine ? 'You win the round' : sideName(w) + ' wins the round', mine ? 'Well fought.' : 'Regroup and spend your gold.', 5); sfx(mine ? 'kill' : 'die', null, 1); }

@@ -56,9 +56,10 @@ function stepSheet(e, dt) {
   const E = m.arms[1].E;
   E.updateWorldMatrix(true, false);
   m.root.worldToLocal(_hA.set(0, -.36, 0).applyMatrix4(E.matrixWorld));
-  o.position.set(_hA.x + (fp ? -.05 : .26), _hA.y + (fp ? .24 : .34) + Math.sin(T * 2.2) * .012, _hA.z + (fp ? .1 : .12));
+  o.position.set(_hA.x + (fp ? -.1 : .26), _hA.y + (fp ? .37 : .34) + Math.sin(T * 2.2) * .012, _hA.z + (fp ? .1 : .12));   // in first person it folds above the spell bar
   o.quaternion.copy(_hFace);
-  if (nose) o.quaternion.slerp(_fold90, ss(k, .7, 1)); else o.quaternion.multiply(_hQ.setFromAxisAngle(_hA.set(0, 0, 1), T * 1.2 * k));
+  if (nose) o.quaternion.slerp(_fold90, ss(k, .7, 1) * (fp ? .55 : 1));   // from behind, a level one is only an edge, so yours stays tipped toward you
+  else o.quaternion.multiply(_hQ.setFromAxisAngle(_hA.set(0, 0, 1), T * 1.2 * k));
   o.scale.setScalar(size * (fp ? 1 : 1.35) * Math.min(1, s * 14) + .0001);
 }
 EACH_FRAME.push(dt => { for (const e of ents.values()) stepSheet(e, dt); });
@@ -76,6 +77,16 @@ function thrown(f, id, by) {
 }
 
 // ---- Folded Greatblade: folds over the shoulder, then one long cut
+// in first person the whole sword stands up in front of you, handle and all, and then goes from right to left across the screen.
+// It is drawn small and close, which looks the same as big and far away but keeps it out of walls. up: 0 to 1 while it folds. q: through the cut. out: as it goes
+function bladeInView(arm, up, q, out, grow) {
+  const cut = 1 - Math.pow(1 - q, 2), wide = clamp(camera.aspect / 1.6, .5, 1.15);
+  const x = lerp(lerp(.3, .46, up), -.42, cut) * wide, y = lerp(-.46, -.5, cut), lean = lerp(lerp(-.12, -.5, ss(up, .6, 1)), 1.75, cut) + out * .2;
+  arm.position.set(x, y, -1.5).applyMatrix4(camera.matrixWorld);
+  arm.quaternion.copy(camera.quaternion).multiply(_hQ.setFromEuler(_bladeE.set(-.45 * Math.sin(cut * Math.PI), .3 * (1 - cut), lean, 'ZYX')));
+  arm.scale.setScalar(.52 * grow + .0001);
+}
+const _bladeE = new THREE.Euler();
 KIND.greatblade = c => {
   const { sp, e } = c, wind = .4, cut = .2, rest = .34, D = wind + cut + rest, f = new Folded(swordNet(), paperMat('~indigo'), 1.4), arm = new THREE.Group(), hold = new THREE.Group(), R = sp.range * (1 + .04 * (c.rk - 1));
   f.o.rotation.x = Math.PI / 2;   // the point goes forward, and the flat of it lies level
@@ -84,19 +95,23 @@ KIND.greatblade = c => {
   arm.scale.setScalar(R / 2.95);
   arm.rotation.order = 'YXZ';
   let done = false, swept = false;
-  const mine = seeFp(e);   // in first person it folds in front of you before it goes back for the cut
+  const mine = seeFp(e);
+  if (mine) f.o.rotation.x = 0;   // it stands up, with the flat of it toward you
   sfx('foldup', e.pos, 1.3, .8);
   foldedLive(arm, D, (k, dt) => {
     const s = k * D, w = clamp(s / wind, 0, 1), q = clamp((s - wind) / cut, 0, 1), out = clamp((s - wind - cut) / rest, 0, 1), up = easeOut(w);
-    f.step(s / (wind * .92), dt);
+    f.step(s / (wind * (mine ? .6 : .92)), dt);
     arm.visible = !e.dead;
-    arm.position.set(e.pos.x, e.pos.y + 1.15, e.pos.z);
-    // up and back over the right shoulder, then right to left, dropping as it goes
-    arm.rotation.y = e.yaw + lerp(mine ? lerp(-.1, -.5, up) : lerp(-.3, -1.75, up), 1.6, 1 - Math.pow(1 - q, 2)) + out * .25;
-    arm.rotation.x = lerp(mine ? lerp(-.75, -.4, up) : lerp(-1.3, -.72, up), .06, ss(q, 0, .5));
-    hold.rotation.z = lerp(-1.1, 0, ss(q, 0, .25));
-    hold.position.z = .35;
-    arm.scale.setScalar(R / 2.95 * Math.min(1, s * 9) * (1 - out * out));
+    if (mine) bladeInView(arm, w, q, out, Math.min(1, s * 9) * (1 - out * out));
+    else {
+      arm.position.set(e.pos.x, e.pos.y + 1.15, e.pos.z);
+      // up and back over the right shoulder, then right to left, dropping as it goes
+      arm.rotation.y = e.yaw + lerp(lerp(-.3, -1.75, up), 1.6, 1 - Math.pow(1 - q, 2)) + out * .25;
+      arm.rotation.x = lerp(lerp(-1.3, -.72, up), .06, ss(q, 0, .5));
+      hold.rotation.z = lerp(-1.1, 0, ss(q, 0, .25));
+      hold.position.z = .35;
+      arm.scale.setScalar(R / 2.95 * Math.min(1, s * 9) * (1 - out * out));
+    }
     if (q > 0 && !swept) {
       swept = true;
       const d = flatDir(facingOf(e)), at = v3(e.pos.x, e.pos.y + 1.1, e.pos.z);
@@ -243,19 +258,35 @@ KIND.paperwall = (c, o, dir, t) => {
 };
 
 // ---- Paper Armour
+// in first person the plates fold in a ring round your crosshair, then slide out past the edges of the screen
+const ARMOUR_SHOW = .75, ARMOUR_GONE = 1.1;
+function armourInView(f, i, s, dt) {
+  const a = i * .7854 + .39, out = ss(s, ARMOUR_SHOW, ARMOUR_GONE), r = lerp(.72, 2.6, out);
+  f.step((s - i * .03) / .5, dt);
+  f.o.position.set(Math.sin(a) * r * 1.25, Math.cos(a) * r, -1.7).applyMatrix4(camera.matrixWorld);
+  f.o.quaternion.copy(camera.quaternion);
+  f.o.scale.setScalar(.24 * Math.min(1, Math.max(.001, (s - i * .03) * 9)));
+}
 CAST_FX.paperarmour = c => {
   const { sp, e } = c, g = new THREE.Group(), L = [];
   for (let i = 0; i < 8; i++) { const f = new Folded(plateNet(), paperMat(i % 2 ? 'vermilion' : 'ink'), 1.6); f.o.scale.setScalar(.36); g.add(f.o); L.push(f); }
   sfx('foldup', e.pos, 1.1, 1.1);
   foldedLive(g, sp.dur, (k, dt) => {
     const s = k * sp.dur;
-    g.visible = e.shieldU > T && e.shield > 0 && !e.dead && !seeFp(e);
+    const mine = seeFp(e);
+    g.visible = e.shieldU > T && e.shield > 0 && !e.dead && !(mine && s > ARMOUR_GONE);
+    if (mine) {
+      g.position.set(0, 0, 0);
+      L.forEach((f, i) => armourInView(f, i, s, dt));
+      return;
+    }
     g.position.copy(e.model.root.position);
     L.forEach((f, i) => {
       const a = i * .7854 + T * .9, near = easeOut(clamp((s - i * .035) * 2.4, 0, 1)), r = lerp(2.4, .78, near), y = i % 2 ? 1.42 : .82;
       f.step((s - i * .035) / .42, dt);
       f.o.position.set(Math.sin(a) * r, y + Math.sin(T * 2 + i) * .03, Math.cos(a) * r);
       f.o.rotation.set((1 - near) * 4 + .12, a, 0, 'YXZ');
+      f.o.scale.setScalar(.36);
     });
   });
 };
