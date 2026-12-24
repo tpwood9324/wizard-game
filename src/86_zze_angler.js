@@ -44,22 +44,37 @@ function lineOut(c, key, o = {}) {
   });
 }
 for (const id of ['hooksinker', 'livebait', 'sethook', 'castnet', 'swordfish']) SHOT_STEP[id] = offTheEdge;   // the line would trail right across the sky after them
-CAST_FX.angler = c => { if (c.sp.kind === 'bolt' && LINED.has(c.sp.id)) { const e = c.e; lineOut(c, 'ag' + e.id + ':' + (e.agN = ((e.agN || 0) + 1) % 4)); } };
+CAST_FX.angler = c => {
+  const { e, sp } = c;
+  if (sp.cat === 'pri') swingRod(e);
+  if (sp.kind !== 'bolt' || !LINED.has(sp.id)) return;
+  e.agN = ((e.agN || 0) + 1) % 4;
+  lineOut(c, 'ag' + e.id + ':' + e.agN, sp.id === 'hooksinker' ? { w: .024, g: 1.1, sag: .25, wob: .05 } : {});
+};
+// the rod goes across, back across, then over the top
+function swingRod(e, over) {
+  const A = e.model.A;
+  A.castK = 'swing';
+  A.cast = 1;
+  A.combo = e.rodN = over ? 2 : ((e.rodN ?? 2) + 1) % 3;
+}
 
 // ---- Fly Cast
 KIND.flycast = (c, o, dir) => {
   const { sp, e } = c, R = sp.range * (1 + .03 * (c.rk - 1)), u = aimedAt(e, o, dir, R, .955), far = o.clone().addScaledVector(dir, R), end = u ? midOf(u) : far.lerpVectors(o, far, Math.max(.05, ray(o, far, .05) - .01)), side = v3(-dir.z, 0, dir.x).normalize(), key = 'fc' + e.id + ':' + (e.fcN = ((e.fcN || 0) + 1) % 3), t0 = T, hand = e.fcN % 2 ? 1 : -1;
+  const far2 = u && midOf(u).distanceTo(o) > R * .6;   // only the end of a whip cracks
   sfx('whip', o, 1);
   const fly = new THREE.Mesh(lkGeo('agFly', () => welded([new THREE.SphereGeometry(.05, 8, 6), ...[0, 1, 2, 3, 4].map(i => new THREE.ConeGeometry(.03, .26, 4).rotateX(-Math.PI / 2).translate(0, 0, -.14).rotateY((i - 2) * .32)), ...[0, 1, 2].map(i => new THREE.ConeGeometry(.02, .2, 4).rotateX(-Math.PI / 2 + .6).translate(0, .05, -.08).rotateY((i - 1) * .5))])), sinkerMat()), at = v3();
   const where = k => { const q = ss(k, 0, .32), back = ss(k, .5, 1); at.lerpVectors(rodTip(e), u && alive(u) ? midOf(u) : end, q * (1 - back)); const w = Math.sin(q * Math.PI) * (1 - back); return at.addScaledVector(side, hand * w * 1.3).setY(at.y + w * 1.1); };
-  holdLine(key, .3, () => e.dead ? null : [rodTip(e), where((T - t0) / .3)], { w: .016, c: LINEC, g: 1, n: 22, wob: .09, sag: -.5 });
+  holdLine(key, .3, () => e.dead ? null : [rodTip(e), where((T - t0) / .3)], { w: .03, c: LINEC, g: 1.3, n: 22, wob: .09, sag: -.5 });
   addLive(fly, .3, k => { fly.position.copy(where(k)); fly.lookAt(_a.copy(fly.position).add(dir)); });
   after(.085, () => {
     const p = u && alive(u) ? midOf(u) : end;
-    fxImpact('angler', p, u ? .9 : .45);
+    fxImpact('angler', p, far2 ? 1.5 : u ? .9 : .45);
     if (!u) return;
+    if (far2) { sfx('linecrack', p, 1); shock(p, 1.5, EL.angler.c2, .22, false); if (e === me && save.shake) FX.shake = Math.max(FX.shake, .22); }
     sfx('angler_i', p, .9, 1.2);
-    ctxHurt(c, u, sp.dmg, { kb: hookKb(u, e).multiplyScalar(.12).setY(1.2) });
+    ctxHurt(c, u, sp.dmg * (far2 ? 1 + sp.tip : 1), { kb: hookKb(u, e).multiplyScalar(.12).setY(1.2) });
   });
 };
 
@@ -81,8 +96,10 @@ KIND.sethook = (c, o, dir, t) => {
   const end = p.clone(), t0 = T;
   holdLine('sh' + e.id, .45, () => { if (alive(u)) end.copy(midOf(u)); return e.dead ? null : [rodTip(e), end]; }, { w: .036, g: 2.2, c: LINEC, wob: .03 });
   zones.push({ custom: true, step() { if (alive(u)) { const q = midOf(u); for (let i = 0; i < 3; i++) P(q.x + rnd(-.3, .3), q.y + rnd(-.6, .6), q.z + rnd(-.3, .3), 0, rnd(-.5, .5), 0, .5, .1, .02, 14, i ? EL.angler.l2 : EL.angler.l, 1, { hdr: 2.6 }); } return T - t0 < .6; } });
-  if (e === me) FX.kick = Math.max(FX.kick, 1);
+  swingRod(e, 1);
+  if (e === me) { FX.kick = Math.max(FX.kick, 1); if (save.shake) FX.shake = Math.max(FX.shake, .35); }
   ctxHurt(c, u, sp.dmg2, { kb: v });
+  if (c.own) watchThrow(e, u, v, c.pw);
 };
 SHOT_END.sethook = s => {
   const u = [...s.hit].pop(), e = s.c.e;
@@ -115,7 +132,7 @@ SHOT_END.livebait = s => {
   const g = groundAt(s.p.x, s.p.z, s.p.y + .6, .1);
   sfx('splat', s.p, .9);
   burst(s.p, 16, { spd: [2, 7], up: 3, life: [.5, 1.1], s0: .12, s1: .07, tile: 14, c: [.95, .35, .5], c2: [1, .6, .5], a: .95, add: .1, grav: 13 });
-  if (g > s.p.y - 1.5 && g > -5) decal(v3(s.p.x, g, s.p.z), 1.6, 'angler', 7);
+  if (g > s.p.y - 1.5 && g > -5) { decal(v3(s.p.x, g, s.p.z), 1.6, 'angler', 7); feedingTime(s, v3(s.p.x, g, s.p.z)); }
 };
 
 // ---- Cast Net: opens, drops, and takes the shape of the floor
@@ -136,11 +153,12 @@ SHOT_END.castnet = s => {
   o.position.set(p.x, y0, p.z);
   o.frustumCulled = false;
   sfx('netopen', p, 1.3);
+  cinch(s, v3(p.x, y0, p.z), r);
   const lead = new THREE.InstancedMesh(G.sphL, hookSteel(), 18);
   o.add(lead);
   lead.frustumCulled = false;
   addLive(o, D, k => {
-    const t = k * D, open = easeOut(clamp(t / .22, 0, 1)), out = ss(t, D - .35, D);
+    const t = k * D, open = easeOut(clamp(t / .22, 0, 1)) * (1 - .4 * ss(t, CINCH, CINCH + .16)), out = ss(t, D - .35, D);
     X.forEach(([x, z, L], i) => { const f = clamp(t / .26 - (1 - L) * .25, 0, 1), y = lerp(from - L * .5, H[i], f * f); a.setXYZ(i, x * r * (.15 + .85 * open), y * (1 - out) + .03, z * r * (.15 + .85 * open)); });
     a.needsUpdate = true;
     geo.computeVertexNormals();
@@ -489,6 +507,8 @@ RINGS.angler = { flow: [.05, '#1c8fa8', '#d8fbff', .04, 1], look: 'menukoi', n: 
 addLayers({
   angler_c: [['n', .2, 'bandpass', 900, 4200, 2.4, .8], ['n', .16, 'highpass', 4200, 6000, 1, .25, .03], ['o', .1, 'triangle', 300, 520, 0, .16]],
   angler_i: [['n', .05, 'highpass', 3600, 2400, 1, .7], ['o', .22, 'triangle', 1180, 900, 0, .16], ['n', .22, 'lowpass', 1500, 260, 1.2, .8, .02], ['o', .14, 'sine', 210, 70, 0, .6]],
+  linecrack: [['n', .03, 'highpass', 3200, 5200, .8, 1.6], ['n', .09, 'bandpass', 2600, 900, 1.2, 1.1, .01], ['o', .07, 'sine', 320, 90, 0, .7]],
+  splatwall: [['n', .05, 'highpass', 1800, 900, 1, 1.2], ['n', .3, 'lowpass', 1100, 120, 1.2, 1.5], ['o', .26, 'sine', 130, 38, 0, 1.5]],
   whip: [['n', .16, 'bandpass', 1200, 6200, 2.4, .8], ['n', .04, 'highpass', 5200, 5200, .8, 1.4, .085]],
   castline: [['n', .24, 'bandpass', 800, 4800, 2.6, .8], ...[0, 1, 2, 3, 4, 5].map(i => ['n', .014, 'highpass', 4200, 4200, 1, .5, .05 + i * .032])],
   reelfast: [...Array.from({ length: 13 }, (_, i) => ['n', .013, 'highpass', 3600, 3600, 1.2, .8, i * .026]), ['o', .34, 'sawtooth', 180, 460, 0, .1], ['n', .34, 'bandpass', 1400, 3800, 3, .5]],
@@ -504,4 +524,4 @@ addLayers({
   deepcall: [['o', 1.5, 'sine', 92, 138, 0, .9], ['o', 1.5, 'triangle', 139, 206, 0, .4], ['o', 1.2, 'sine', 277, 415, 0, .16, .15], ['n', 1.2, 'lowpass', 300, 160, 2, .6]],
   deeproar: [['o', 1.2, 'sawtooth', 74, 40, 0, .6], ['o', 1.2, 'sine', 55, 32, 0, 1.2], ['n', 1.1, 'bandpass', 500, 240, 1.4, 1.5]],
   hum: [['o', 1, 'sine', 392, 392, 0, .3], ['o', 1, 'sine', 588, 587, 0, .16], ['o', 1, 'triangle', 784, 783, 0, .05]]
-}, { whip: -15.5, castline: -16.5, reelfast: -15, hookset: -14, netopen: -15, netcatch: -17, bite: -11.5, munch: -18, sizzle: -20, splash: -11.5, gulp: -13, spit: -13, deepcall: -11.5, deeproar: -9.5, hum: -20 });
+}, { linecrack: -13, splatwall: -9.5, whip: -15.5, castline: -16.5, reelfast: -15, hookset: -14, netopen: -15, netcatch: -17, bite: -11.5, munch: -18, sizzle: -20, splash: -11.5, gulp: -13, spit: -13, deepcall: -11.5, deeproar: -9.5, hum: -20 });

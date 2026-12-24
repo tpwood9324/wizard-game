@@ -1,6 +1,6 @@
 // ============================================================ TWO MORE SCHOOLS: Origamist and Angler. Names, numbers and pictures only.
 // How paper folds is in 86_zza_fold.js and what is folded from it in 86_zzb_nets.js. The spells are in 86_zzc_paper.js.
-// The fish are in 86_zzd_fish.js and the Angler's spells in 86_zze_angler.js. What they carry is in 66_zrods.js, and their class select scenes in 93_scenes9.js
+// The fish are in 86_zzd_fish.js and the Angler's spells in 86_zze_angler.js and 86_zzf_tackle.js. What they carry is in 66_zrods.js, and their class select scenes in 93_scenes9.js
 Object.assign(EL, {
   paper: { c: '#d98a3a', c2: '#ff5348', dk: '#22305e' },
   angler: { c: '#ff8263', c2: '#a8f4ff', dk: '#0d3142' }
@@ -13,7 +13,7 @@ for (const k of ['paper', 'angler']) {
 
 Object.assign(SCHOOLS, {
   paper: { name: 'Origamist', blurb: 'Every spell starts as a flat sheet and folds itself into what is needed: stars, swords, walls, a tiger, a dragon. Turn flat and face them, and there is hardly anything to hit.', start: ['paperstar', 'papertiger', 'foldingwall'], spd: 1.04 },
-  angler: { name: 'Angler', blurb: 'Hooks people and decides where they go next. Set the Hook, look somewhere unpleasant, and pull. The same rod reels the Angler up to any ledge. Something enormous lives under the floor, and it knows the sound of the line.', start: ['hooksinker', 'sethook', 'reelin'], hp: 10 }
+  angler: { name: 'Angler', blurb: 'Hooks people and decides where they go next. Set the Hook, look at a wall, and pull. The same rod reels the Angler up to any ledge. Something enormous lives under the floor, and it knows the sound of the line.', start: ['hooksinker', 'sethook', 'reelin'], hp: 10 }
 });
 SKIN.staff.own.paper = { n: 'Folded charm', o: ['Paper crane', 'Pinwheel', 'War fan', 'Paper parasol', 'Paper lantern', 'Little dragon'] };
 SKIN.staff.own.angler = { n: 'Rod', o: ['Bamboo rod', 'Deep-sea rod', 'Coral rod', 'Fishbone rod', 'Lantern rod', 'Trident gaff'] };
@@ -47,16 +47,16 @@ Object.assign(SPELLS, {
 
   // ============ ANGLER
   // ---- main spells
-  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .56, mana: 0, dmg: 24, speed: 48, life: 1.35, r: .28, g: 7, look: 'sinker', d: 'A barbed hook with a lead weight behind it, on the end of a glowing line.' },
-  flycast: { name: 'Fly Cast', el: 'angler', cat: 'pri', kind: 'flycast', cd: .6, mana: 0, dmg: 25, range: 14, price: 200, d: 'Crack the line like a whip. It catches whoever you are pointing at, straight away, but it only reaches so far.' },
-  livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .92, mana: 0, dmg: 34, speed: 33, r: .28, g: 13, splash: 2.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and nobody runs very fast through it.' },
+  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 16, speed: 90, life: .8, r: .28, g: 1.5, barb: 1, look: 'sinker', d: 'A barbed hook, thrown flat and fast. The third one to land is bait: a pike comes up through the floor under them, bites, and throws them toward you.' },
+  flycast: { name: 'Fly Cast', el: 'angler', cat: 'pri', kind: 'flycast', cd: .5, mana: 0, dmg: 20, range: 15, tip: .5, price: 200, d: 'Crack the line like a whip. It catches whoever you are pointing at, straight away. The far end of the line cracks, and hits half again as hard.' },
+  livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .9, mana: 0, dmg: 24, dmg2: 9, speed: 42, r: .28, g: 11, splash: 2.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and then the piranhas smell it. Anybody still standing there is bitten twice more.' },
 
   // ---- attacks
-  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 9, mana: 0, dmg: 20, dmg2: 26, speed: 56, life: 1.2, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 0, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a friend’s spell. Keep looking at them and they come to you.' },
-  castnet: { name: 'Cast Net', el: 'angler', cat: 'off', kind: 'bolt', cd: 9.5, mana: 0, dmg: 30, speed: 26, r: .4, g: 13, splash: 3.4, kb: .01, st: ['root', 1.5, 1], look: 'netball', price: 300, d: 'It opens in the air and comes down over all of them. Weighted at the edges.' },
+  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 8, mana: 0, dmg: 20, dmg2: 24, speed: 66, life: 1.05, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 0, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a wall, one of their friends. Walls and friends hurt. Keep looking at them and they come to you.' },
+  castnet: { name: 'Cast Net', el: 'angler', cat: 'off', kind: 'bolt', cd: 9.5, mana: 0, dmg: 26, dmg2: 16, speed: 34, r: .4, g: 13, splash: 3.4, kb: .01, st: ['root', 1.5, 1], look: 'netball', price: 300, d: 'It opens in the air and comes down over all of them. Then the rope pulls tight, and they are all in the middle of it together.' },
   crabpot: { name: 'Crab Pot', el: 'angler', cat: 'off', kind: 'crabpot', cd: 7, mana: 0, dmg: 42, dur: 28, st: ['root', 1.4, 1], price: 300, d: 'Leave a trap with a crab in it. The crab has been waiting for somebody. You can have three out, but none on a spawn platform.' },
-  swordfish: { name: 'Swordfish', el: 'angler', cat: 'off', kind: 'bolt', cd: 8.5, mana: 0, dmg: 50, speed: 42, r: .55, pierce: 1, kb: 9, big: 1, life: 1.5, look: 'swordfish', price: 300, d: 'Point it at somebody and let go. It goes through them, and then through whoever was behind them.' },
-  piranharun: { name: 'Piranha Run', el: 'angler', cat: 'off', kind: 'fissure', cd: 9.5, mana: 0, dmg: 38, len: 21, w: 1.9, st: ['bleed', 3, 7], price: 350, d: 'A stream opens across the floor, and it is full of teeth.' },
+  swordfish: { name: 'Swordfish', el: 'angler', cat: 'off', kind: 'bolt', cd: 8.5, mana: 0, dmg: 46, speed: 60, r: .55, pierce: 1, kb: 24, big: 1, life: 1.1, look: 'swordfish', price: 300, d: 'Point it at somebody and let go. It carries them off their feet, and a wall behind them hurts as much as the fish did.' },
+  piranharun: { name: 'Piranha Run', el: 'angler', cat: 'off', kind: 'fissure', cd: 9.5, mana: 0, dmg: 38, len: 21, w: 1.9, launch: 8, st: ['bleed', 3, 7], price: 350, d: 'A stream opens across the floor, and it is full of teeth. Whoever is in the way comes up out of it with the fish.' },
 
   // ---- defences
   netfence: { name: 'Drift Net', el: 'angler', cat: 'def', kind: 'netfence', cd: 13, mana: 0, w: 9, h: 3.8, dur: 7.5, price: 300, d: 'A net between two poles. Enemy shots are caught in it, and people are not.' },
@@ -69,7 +69,11 @@ Object.assign(SPELLS, {
 
   // ---- ultimates
   leviathan: { name: 'The One That Got Away', el: 'angler', cat: 'ult', kind: 'leviathan', cd: 42, mana: 0, dmg: 58, dmg2: 40, r: 5.8, delay: 1.35, fly: 1.25, price: 900, d: 'The floor turns to water. Something comes up through it with its mouth open, takes everyone in the circle over the top, and spits them out on the far side.' },
-  deeplure: { name: 'A Light in the Deep', el: 'angler', cat: 'ult', kind: 'deeplure', cd: 42, mana: 0, dmg: 116, r: 8, bite: 4.4, delay: .7, dur: 2.7, pull: 8.2, price: 900, d: 'A small, kind light hangs over the water, and everybody finds that they are walking toward it. Then what is holding it shuts its mouth.' }
+  deeplure: { name: 'A Light in the Deep', el: 'angler', cat: 'ult', kind: 'deeplure', cd: 42, mana: 0, dmg: 116, r: 8, bite: 4.4, delay: .7, dur: 2.7, pull: 8.2, price: 900, d: 'A small, kind light hangs over the water, and everybody finds that they are walking toward it. Then what is holding it shuts its mouth.' },
+
+  // ---- what the others set off. Nobody can buy these
+  pikebite: { name: 'Pike', el: 'angler', cat: 'innate', kind: 'pike', cd: 1, mana: 0, dmg: 22, d: 'What takes the bait.' },
+  wallsplat: { name: 'Thrown at a Wall', el: 'angler', cat: 'innate', kind: 'splat', cd: 1, mana: 0, dmg: 26, st: ['stun', .5, 1], d: 'Where the line was going to end.' }
 });
 
 Object.assign(SCH_ICON, { paper: 'ppCrane', angler: 'agHook' });

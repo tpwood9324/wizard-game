@@ -5,11 +5,13 @@ const FULL = 5;          // helpings until somebody rolls
 const ROLL_FOR = 2.6;    // seconds spent as a ball
 const ROLL_REST = 4;     // seconds after that before they can be fed again
 const VENOM_MAX = 8, STITCH_MAX = 4, TEMPO_MAX = 5;
-const NEW_AILS = ['stuffed', 'roll', 'venom', 'stitch', 'dance', 'silence', 'age', 'mark'];
+const NEW_AILS = ['stuffed', 'roll', 'venom', 'stitch', 'dance', 'silence', 'age', 'mark', 'barb'];
 const marksOf = (u, n) => has(u, n) ? u.st[n].v : 0;
 const helpings = u => marksOf(u, 'stuffed');
 const venomOf = u => marksOf(u, 'venom');
 const stitchesOf = u => marksOf(u, 'stitch');
+const BARBS = 3, barbsOf = u => marksOf(u, 'barb');   // the Angler's hooks: the third one brings the pike
+const HIT_SEEN = {};   // what else every machine does when a certain spell lands on somebody
 const midOf = u => v3(u.pos.x, u.pos.y + chestY(u), u.pos.z);
 const groundY = (x, z, y) => { const g = groundAt(x, z, y + 1.5, .1); return g < -5 ? y : g; };
 
@@ -22,6 +24,8 @@ function countMarks(u, by, sp, st, bid) {
   if (sp.ven) u.st.venom = { u: T + 6, v: Math.min(VENOM_MAX, venomOf(u) + sp.ven), by: bid, si, tk: has(u, 'venom') ? u.st.venom.tk : T + .5 };
   if (sp.unpick) delete u.st.stitch;
   if (sp.stitch) u.st.stitch = { u: T + 9, v: Math.min(STITCH_MAX, stitchesOf(u) + sp.stitch), by: bid, si };
+  if (sp.barb) addBarb(u, by, sp);
+  if (HIT_SEEN[sp.id]) HIT_SEEN[sp.id](u, by, sp);
   if (by && by.local && sp.el === 'music' && sp.cat === 'pri') {
     const was = Math.floor(marksOf(by, 'tempo')), n = Math.min(TEMPO_MAX, was + 1);
     by.st.tempo = { u: T + 6, v: n };
@@ -291,11 +295,11 @@ function statusFx(u, dt) {
 function markText(u) {
   if (!me) return '';
   const v = Math.floor(venomOf(u)), n = Math.floor(stitchesOf(u) + .05), f = Math.floor(helpings(u) + .05);
-  return (v ? ' \u2620' + v : '') + (n ? ' \u2716' + n : '') + (f ? ' ' + '\u25CF'.repeat(f) + '\u25CB'.repeat(FULL - f) : '') + (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
+  return (v ? ' \u2620' + v : '') + (n ? ' \u2716' + n : '') + (has(u, 'barb') ? ' ' + '\u25CF'.repeat(barbsOf(u)) + '\u25CB'.repeat(BARBS - barbsOf(u)) : '') + (f ? ' ' + '\u25CF'.repeat(f) + '\u25CB'.repeat(FULL - f) : '') + (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
 }
 const newLabels = u => ({
   stuffed: [`Stuffed ${Math.floor(helpings(u) + .05)} of ${FULL}`, '#ffd06a'], roll: ['Rolling', '#ffd06a'], venom: ['Venom \u00d7' + Math.max(1, Math.floor(venomOf(u))), '#c8f04a'], stitch: ['Stitched \u00d7' + Math.max(1, Math.floor(stitchesOf(u))), '#ff9fb4'],
-  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u)
+  barb: ['Hooked ' + barbsOf(u) + ' of ' + BARBS, '#a8f4ff'], dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u)
 });
 
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks
