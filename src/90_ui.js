@@ -2,7 +2,7 @@
 const show = (id, on = true) => $(id).classList.toggle('hide', !on);
 const SCREENS = ['home', 'ward', 'lobby', 'pick', 'shop', 'spar'];
 let screenNow = '';
-function setScreen(s) { screenNow = s; closeDD(); show('maps', false); if (s !== 'play') show('loose', false); for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = performance.now(); document.exitPointerLock(); } showPointer(); }
+function setScreen(s) { screenNow = s; if (s === 'play') startHold(); closeDD(); show('maps', false); if (s !== 'play') show('loose', false); for (const k of SCREENS) show(k, k === s); show('hud', s === 'play'); show('touch', s === 'play' && TOUCH.on); if (s !== 'play' && document.pointerLockElement) { INPUT.soft = performance.now(); document.exitPointerLock(); } showPointer(); }
 const wardFrom = { s: 'home' };
 let wishTeam = -1, wishN = 0, ownMap = false;   // ownMap: the host picked this arena by hand, so changing team size leaves it alone
 const plates = new Map(), nums = [];

@@ -16,6 +16,7 @@ const trRound = (x, n = 10) => Math.round(x * n) / n;
 const trTime = () => trRound(performance.now() / 1000, 100);
 
 // ?cold at the end of the address: every shader is made a little different, so that nothing the browser kept from earlier visits is used
+// It also plays the part of a slow driver: see gaugeDriver in 94_zgate.js
 if (/[?&]cold\b/.test(location.search)) {
   const P = WebGL2RenderingContext.prototype, was = P.shaderSource, n = (Math.random() * 9 + 1).toFixed(6);
   P.shaderSource = function (s, src) {

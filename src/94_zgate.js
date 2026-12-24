@@ -2,7 +2,7 @@
 // A shader takes the graphics driver about a seventh of a second to build, and drawing with one that is not ready stops the whole game until it is.
 // So nothing is drawn with it until then: the thing is left out for a moment, and everything else carries on.
 // The driver builds several at once, but too many together stop the picture as well, so they are handed over a few at a time.
-const GATE = { on: true, known: new WeakMap(), now: [], later: [], building: [], stage: 0, clock: 0, born: new WeakMap(), rested: new WeakMap(), leaks: [] };   // now: something on screen is waiting for it. later: got ready ahead of time
+const GATE = { on: true, known: new WeakMap(), now: [], later: [], building: [], stage: 0, clock: 0, born: new WeakMap(), rested: new WeakMap(), leaks: [], cold: 0, slack: 1.2 };   // now: something on screen is waiting for it. later: got ready ahead of time
 const GATE_MOST = 5;   // how many are being built at once, when it is only getting ready
 const GATE_RUSH = clamp((navigator.hardwareConcurrency || 4) - 2, GATE_MOST, 12);   // and when something on screen is waiting
 // On some Windows computers Chrome takes a fixed quarter of a second over every new shader, one after another, and says one is ready before that has happened.
@@ -20,17 +20,28 @@ function gaugeDriver() {
   gl.linkProgram(p);
   gl.getProgramParameter(p, gl.LINK_STATUS);
   const each = (performance.now() - t0) / 2;
-  GATE.stage = each > 50 ? clamp(each, 256, 400) : 0;
+  GATE.stage = each > 50 || /[?&]cold\b/.test(location.search) ? clamp(each, 256, 400) : 0;
   gl.deleteProgram(p);
   for (const s of made) gl.deleteShader(s);
 }
+// what a program costs there: each half that has not been seen before takes its turn, and the ones that work out stone and reflections are three times as long
+const HALF = { cost: new WeakMap(), seen: new Set() };
+function watchHalves() {
+  const gl = renderer.getContext(), give = gl.shaderSource;
+  gl.shaderSource = (s, text) => {
+    HALF.cost.set(s, HALF.seen.has(text) ? 0 : text.includes('uniform vec4 uProbe') ? 3 : 1);
+    HALF.seen.add(text);
+    give.call(gl, s, text);
+  };
+}
+const turnOf = p => GATE.stage * GATE.slack * ((HALF.cost.get(p.vertexShader) ?? 1) + (HALF.cost.get(p.fragmentShader) ?? 1));
 function settled(p) {
   if (!p.isReady()) return false;
   if (!GATE.stage || !GATE.born.has(p)) return true;
   const now = performance.now();
   if (!GATE.rested.has(p)) {
     if (now - GATE.born.get(p) < 45) GATE.rested.set(p, 0);   // it was kept from an earlier visit
-    else { GATE.clock = Math.max(GATE.clock, now) + GATE.stage * 1.25; GATE.rested.set(p, GATE.clock + 80); }
+    else { GATE.clock = Math.max(GATE.clock, now) + turnOf(p); GATE.rested.set(p, GATE.clock + 80); GATE.cold++; }
   }
   return now >= GATE.rested.get(p);
 }
@@ -111,7 +122,7 @@ function gateDraws() {
 // once a frame: hands the next few to the driver, what is on screen first
 function stepGate(ahead = GATE_MOST) {
   const G = GATE, slow = G.stage > 0 && ahead <= GATE_MOST, most = slow ? (G.now.length ? 6 : 2) : G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;   // where they are built one by one, what is on screen should not stand in a long line
-  if (slow) ahead = 2;
+  if (slow && ahead) ahead = 2;
   G.building = G.building.filter(p => !settled(p));
   if (!(G.now.length + G.later.length) || G.building.length >= most) return;
   const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget(), fog = scene.fog;
@@ -145,4 +156,56 @@ async function gateAll(o, say) {
     say(1 - (GATE.later.length + GATE.building.length) / Math.max(1, n));
     await new Promise(r => setTimeout(r, 8));
   }
+}
+
+// ---- where shaders are slow to settle, the title screen comes up with only what it shows, and the rest is built behind the menus.
+// Whatever is still left when somebody goes in to play is finished behind a bar, so that nothing ever stops the game itself
+async function gateTitle(say) {
+  let quiet = 0, most = 1;
+  while (quiet < 2) {
+    drawFrame(.016);
+    const left = GATE.now.length + GATE.building.length;
+    most = Math.max(most, left);
+    quiet = left ? 0 : quiet + 1;
+    say(1 - left / most);
+    for (let i = 0; i < 12; i++) { stepGate(0); await new Promise(r => setTimeout(r, 16)); }
+  }
+}
+const GATEHOLD = { on: false, passes: false, t0: 0, most: 1, calm: 0 };
+const holdMost = () => NET.mode === 'solo' ? 150 : 40;   // seconds. Other players do not wait for this one
+function askAll(o) { o.traverse(q => { if (drawable(q)) eachShader(q, m => gateAsk(m, q, GATE.later)); }); }
+function startHold() {
+  if (!GATE.stage || GATE.cold < 5 || GATEHOLD.on) return;   // everything was kept from an earlier visit
+  GATEHOLD.on = true;
+  GATEHOLD.t0 = performance.now();
+  GATEHOLD.most = 1;
+  GATEHOLD.calm = 0;
+  askAll(scene);
+}
+function stepHold() {
+  if (!GATEHOLD.on) return;
+  if (screenNow !== 'play') { endHold(); return; }
+  const G = GATE, secs = (performance.now() - GATEHOLD.t0) / 1000;
+  G.now.push(...G.later.splice(0));
+  const left = G.now.length + G.building.length + UNSEEN.length + (warmUp.more ? 4 : 0);
+  GATEHOLD.most = Math.max(GATEHOLD.most, left);
+  GATEHOLD.calm = left ? 0 : GATEHOLD.calm + 1;
+  if (secs > .3) {
+    show('load', true);
+    $('loadmsg').textContent = 'Getting the graphics ready. This happens once on this computer';
+    $('bar').firstChild.style.width = Math.max(4, 100 * (1 - left / GATEHOLD.most)) + '%';
+  }
+  if (GATEHOLD.calm > 3 || secs > holdMost()) endHold();
+}
+function endHold() {
+  if (!GATEHOLD.passes) { GATEHOLD.passes = true; warmPasses(); }
+  // everything once, wherever it is, and wait until the graphics card has really done it
+  const culled = [];
+  scene.traverse(o => { if (o.frustumCulled && drawable(o)) { culled.push(o); o.frustumCulled = false; } });
+  drawFrame(.016);
+  for (const o of culled) o.frustumCulled = true;
+  renderer.getContext().getError();
+  GATEHOLD.on = false;
+  show('load', false);
+  if (screenNow === 'play') tryLock();
 }
