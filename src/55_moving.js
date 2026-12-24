@@ -248,7 +248,7 @@ function hazTell(e) { for (const h of W.haz) { const t = h.tell && h.tell(e); if
 // paths go around dangerous ground when there is another way
 function markHazards() { for (const n of W.nodes) if (W.haz.some(h => h.foot(n))) n.hz = true; for (const n of W.nodes) for (const e of n.e) if (W.nodes[e[0]].hz) e[1] += 6; }
 // somewhere dry to run to while a pool is up, or null
-function dryGoal(e) { for (const h of W.haz) if (h.tide && h.soon() && h.over(e.pos) && e.pos.y < h.hi + .2) { if (!h.dry) { const a = nearNode(W.spawns[0][0]), seen = new Set([a.i]), q = [a.i]; while (q.length) for (const [n] of W.nodes[q.pop()].e) if (!seen.has(n)) { seen.add(n); q.push(n); } h.dry = [...seen].map(i => W.nodes[i]).filter(n => n.y > h.hi + .3 && n.e.length > 2); } let b = null, bd = 1e9; for (const n of h.dry) { const d = Math.hypot(n.x - e.pos.x, n.z - e.pos.z) + (n.y - e.pos.y) * 1.8; if (d < bd) { bd = d; b = n; } } return b; } return null; }
+function dryGoal(e) { for (const h of W.haz) if (h.tide && h.soon() && h.over(e.pos) && e.pos.y < h.hi + .2) { if (!h.dry) { const a = nearNode(W.out || W.spawns[0][0]), seen = new Set([a.i]), q = [a.i]; while (q.length) for (const [n] of W.nodes[q.pop()].e) if (!seen.has(n)) { seen.add(n); q.push(n); } h.dry = [...seen].map(i => W.nodes[i]).filter(n => n.y > h.hi + .3 && n.e.length > 2); } let b = null, bd = 1e9; for (const n of h.dry) { const d = Math.hypot(n.x - e.pos.x, n.z - e.pos.z) + (n.y - e.pos.y) * 1.8; if (d < bd) { bd = d; b = n; } } return b; } return null; }
 const drowned = p => W.haz.some(h => h.tide && h.soon() && h.over(p) && p.y < h.hi);
 function botDodge(e, mx, mz) {
   for (const h of W.haz) {

@@ -1,5 +1,5 @@
 // ============================================================ ARENAS
-const W = { movers: [], haz: [], flow: [], vis: [], mats: {}, rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], bores: [], cor: [], tape: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
+const W = { havens: [], veils: [], out: null, movers: [], haz: [], flow: [], vis: [], mats: {}, rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], bores: [], cor: [], tape: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
 const STEP = .55, PH = 1.8, PR = .45;
 
 // ---- colliders. t 0 = turned box, 1 = cylinder, 2 = ring
@@ -69,7 +69,7 @@ function pushOut(p, R, y0, y1) {
 const RH = { n: v3(), c: null };
 function ray(a, b, rad = 0) {
   let best = 1; const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z; RH.c = null;
-  (rad > 1.2 ? allCols : f => colsAlong(a, b, f))(c => {
+  const hit = c => {
     const mx = (a.x + b.x) / 2 - c.x, mz = (a.z + b.z) / 2 - c.z, R = c.br + rad + Math.hypot(dx, dz) / 2; if (mx * mx + mz * mz > R * R) return;
     const y0 = c.y0 - rad, y1 = c.y1 + rad; let t0 = 0, t1 = best, nx = 0, ny = 0, nz = 0;
     const ox = a.x - c.x, oz = a.z - c.z;
@@ -85,7 +85,10 @@ function ray(a, b, rad = 0) {
     if (c.floor && W.holes.length && inHole(a.x + dx * t0, a.z + dz * t0)) return;
     if (W.bores.length && c.still) { const k = boreRay(a, dx, dy, dz, t0, t1, rad); if (k > 1) return; if (k > t0) { t0 = k; nx = _bn.x; ny = _bn.y; nz = _bn.z; } }
     if (t0 < best) { best = t0; RH.n.set(nx, ny, nz); if (!nx && !ny && !nz) RH.n.set(0, 1, 0); RH.c = c; }
-  }); return best;
+  };
+  if (rad > 1.2) allCols(hit); else colsAlong(a, b, hit);
+  if (W.veils.length && !HAVEN.thru) W.veils.forEach(hit);   // the barriers of the spawn rooms
+  return best;
 }
 const los = (a, b) => ray(a, b, .05) >= .999;
 
@@ -97,7 +100,7 @@ const MAPS = {
 function buildMap(id) {
   if (W.lastMap === id) return; W.lastMap = W.map = id; const M = MAPS[id];
   if (W.root) { scene.remove(W.root); W.root.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); if (o.material && o.material.dispose && !o.material.keep) o.material.dispose(); }); }
-  W.root = new THREE.Group(); scene.add(W.root); W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.bores = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.pools = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.tape = []; W.movers = []; W.haz = []; W.flow = []; W.vis = []; W.mats = {}; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
+  W.root = new THREE.Group(); scene.add(W.root); W.havens = []; W.veils = []; W.out = null; W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.bores = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.pools = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.tape = []; W.movers = []; W.haz = []; W.flow = []; W.vis = []; W.mats = {}; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
   WEATHER.uSnow.value = M.snow; WEATHER.uMossC.value.set(M.moss); WEATHER.uWet.value = M.snow ? .5 : 1;
   WEATHER.uAS.value = (M.ext || 40) * 2;
   LIT.uBio.value = M.snow ? 0 : M.sky.stars ? 1 : M.sky.amb < .7 ? .5 : .12; LIT.uBioC.value.set(M.moss).lerp(new THREE.Color('#3dffc0'), .65);   // moss glows in the dark
@@ -194,7 +197,7 @@ function buildMap(id) {
   const stone = []; STILL.list = [];
   for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(stillShadow(o)); geo[k].length = 0; if (['stone', 'block', 'rock', 'marble', 'plank'].includes(k)) stone.push(o); }
   depthFirst(stone);
-  W.cols.push(roomFloor()); indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); layTape(); aimPads(); W.rot = moving; markHazards();   // the graph covers the floor; what turns on it is walked around
+  W.cols.push(roomFloor()); indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); closeHavens(); layTape(); aimPads(); W.rot = moving; markHazards();   // the graph covers the floor; what turns on it is walked around
 }
 
 // soft shading where walls, columns and steps meet the floor, painted once per arena from above

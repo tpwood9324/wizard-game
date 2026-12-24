@@ -96,7 +96,7 @@ function doorFits(D) {
 // the place for a door closest to where somebody is pointing, or null
 function doorSpot(e, o, dir, range, k) {
   const b = o.clone().addScaledVector(dir, range), f = ray(o, b);
-  if (f >= 1) return null;
+  if (f >= 1 || (RH.c && RH.c.veil)) return null;
   const p = o.clone().lerp(b, f), n = RH.n.clone();
   if (Math.abs(n.y) < .6) n.setY(0); else n.set(0, Math.sign(n.y), 0);
   const D = Object.assign({ id: e.id, k, p }, doorAxes(n, e.yaw)), wall = !isFloor(D) && !isCeil(D);

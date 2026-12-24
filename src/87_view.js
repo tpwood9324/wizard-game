@@ -34,7 +34,7 @@ function fpReach(arm, side, sx, sy, sz, hx, hy, hz) {
 
 function stepView(dt, on) {
   if (me && me.model) { me.model.ghost(on); if (on) { me.model.root.visible = true; me.model.shield.visible = false; me.model.iceB.visible = false; } }
-  const cloak = $('fpShield'), real = on && me.shieldU > T, sh = real || (on && MS && MS.ph === 'fight' && has(me, 'safe')); cloak.style.opacity = real ? .35 + .5 * clamp(me.shield / (me.shieldMax || 1), 0, 1) : sh ? .3 : 0; if (sh) cloak.style.color = '#' + me.model.shield.material.uniforms.c.value.getHexString();
+  const cloak = $('fpShield'), real = on && me.shieldU > T, sh = real || (on && MS && MS.ph === 'fight' && has(me, 'safe') && !me.sanc); cloak.style.opacity = real ? .35 + .5 * clamp(me.shield / (me.shieldMax || 1), 0, 1) : sh ? .3 : 0; if (sh) cloak.style.color = '#' + me.model.shield.material.uniforms.c.value.getHexString();
   if (!on) { if (FPV.m) FPV.m.root.visible = false; FPV.on = false; if (!MS) fpClear(); else if (save.fp && me && me.model && MS.ph === 'count' && screenNow === 'play') { fpBuild(); FPV.m.root.visible = false; } return; }   // made during the countdown, so nothing hitches in the fight
   fpBuild(); const m = FPV.m, src = me.model, A = src.A;
   if (!FPV.on) { FPV.on = true; FPV.yaw = CAM.yaw; FPV.pitch = CAM.pitch; FPV.sx = FPV.sy = 0; FPV.eq = 1; }
