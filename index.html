@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-hglxLRpGJ5QnTXSXyGWEHm5Un1RQdBZgdKYoCs22JHE=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-mwR/I6DPIdUk2qP2+pB9hyIpoHPsfAuJ8/R938l5S44=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -567,7 +567,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 103 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 104 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -3021,12 +3021,13 @@ function stepRipples(dt) {
 
 // ---- reflections of the arena itself. Six pictures are taken from the middle of it, one a frame, and blurred for rougher surfaces.
 // Until then, and in the menus, things reflect only the sky
-const PROBE = { left: 0, face: 0, rt: null, cc: null, u: { value: new THREE.Vector4(0, 0, 0, 0) } };
+// size: the same as the pictures of the sky are made from. Three.js writes it into every shader, so another size would have them all built again
+const PROBE = { size: 256, left: 0, face: 0, rt: null, cc: null, u: { value: new THREE.Vector4(0, 0, 0, 0) } };
 function askProbe() { PROBE.left = 1; PROBE.face = 0; PROBE.u.value.w = 0; }
 function stepProbe() {
   if (!PROBE.left || BNC.left || ROOM.on || Q === 0 || !sun.shadow.map) return;
   if (!PROBE.rt) {
-    PROBE.rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
+    PROBE.rt = new THREE.WebGLCubeRenderTarget(PROBE.size, { type: THREE.HalfFloatType });
     PROBE.cc = new THREE.CubeCamera(.3, 700, PROBE.rt);
     PROBE.cc.coordinateSystem = renderer.coordinateSystem;
     PROBE.cc.updateCoordinateSystem();
@@ -27105,7 +27106,7 @@ function gaugeDriver() {
   gl.linkProgram(p);
   gl.getProgramParameter(p, gl.LINK_STATUS);
   const each = (performance.now() - t0) / 2;
-  GATE.stage = each > 50 ? Math.min(each, 400) : 0;
+  GATE.stage = each > 50 ? clamp(each, 256, 400) : 0;
   gl.deleteProgram(p);
   for (const s of made) gl.deleteShader(s);
 }
@@ -27428,8 +27429,9 @@ addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }
   if (NET.mode !== 'solo' && MS && n - netLast > 200) { let g = Math.min(1, (n - netLast) / 1000); netLast = n; while (g > 0) { tick(Math.min(.05, g)); g -= .05; } } }, 100);
 
+const BOOTED = [];   // when each part of the loading began
 async function boot() {
-  const say = async (p, m) => { $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
+  const say = async (p, m) => { BOOTED.push([m, Math.round(performance.now()), renderer ? renderer.info.programs.length : 0]); $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
   try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('loadmsg').textContent = 'This browser cannot draw 3D graphics (WebGL is off or unsupported). Try a current Chrome, Edge, Firefox or Safari.'; return; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; gaugeDriver(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
@@ -27567,11 +27569,16 @@ function warmPasses() {
   STILL.quad.visible = false;
   STILL.lay.uniforms.t.value = null;
   sh.needsUpdate = true;
+  // and what turns a picture of the arena into reflections. See stepProbe in 47_touch.js
+  const cube = new THREE.WebGLCubeRenderTarget(PROBE.size, { type: THREE.HalfFloatType }), pm = new THREE.PMREMGenerator(renderer);
+  pm.fromCubemap(cube.texture).dispose();
+  pm.dispose();
+  cube.dispose();
   renderer.setRenderTarget(old);
   spare.dispose();
 }
 async function warm(say) { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); await gateAll(scene, say); drawFrame(.016); warmPasses(); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
+window.__ley = { BOOTED, HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
 Object.assign(window.__ley, { SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });

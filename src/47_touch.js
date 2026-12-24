@@ -60,12 +60,13 @@ function stepRipples(dt) {
 
 // ---- reflections of the arena itself. Six pictures are taken from the middle of it, one a frame, and blurred for rougher surfaces.
 // Until then, and in the menus, things reflect only the sky
-const PROBE = { left: 0, face: 0, rt: null, cc: null, u: { value: new THREE.Vector4(0, 0, 0, 0) } };
+// size: the same as the pictures of the sky are made from. Three.js writes it into every shader, so another size would have them all built again
+const PROBE = { size: 256, left: 0, face: 0, rt: null, cc: null, u: { value: new THREE.Vector4(0, 0, 0, 0) } };
 function askProbe() { PROBE.left = 1; PROBE.face = 0; PROBE.u.value.w = 0; }
 function stepProbe() {
   if (!PROBE.left || BNC.left || ROOM.on || Q === 0 || !sun.shadow.map) return;
   if (!PROBE.rt) {
-    PROBE.rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
+    PROBE.rt = new THREE.WebGLCubeRenderTarget(PROBE.size, { type: THREE.HalfFloatType });
     PROBE.cc = new THREE.CubeCamera(.3, 700, PROBE.rt);
     PROBE.cc.coordinateSystem = renderer.coordinateSystem;
     PROBE.cc.updateCoordinateSystem();
