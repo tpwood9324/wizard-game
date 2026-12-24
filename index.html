@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-zO57Qh3L1sG/qCmsUiLRaLWoxzWbrz2q2M+mP42O0HA=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-8WGm7et1Z0kVh1JGD4xr7LOMvLRUwrLxQhqaRlIO6bc=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -120,24 +120,59 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #shop{background:rgba(35,16,22,.72);display:flex;flex-direction:column;gap:12px}
 #shopTop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #shopTop h2{font-size:clamp(28px,4vw,44px)}
-#gold{font-size:28px;font-weight:800;color:var(--sol)}
+#gold{margin-left:auto;margin-right:10px;font-size:28px;font-weight:800;color:var(--sol)}#shClass{min-width:148px}#bReady{min-width:172px}
 .teams.solo .team h3{color:var(--ink)}
 #rdyBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#rdyBar.hide{display:none}#rdyBar>b{margin-right:6px;font-size:17px}
 .rc{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-left:4px solid;border-radius:6px;background:rgba(20,9,14,.6);font-size:15.5px;line-height:1.1}.rc svg{width:24px;height:24px;border-radius:5px}.rc em{font-style:normal;font-weight:700;color:#ffc857}.rc.ok{background:rgba(40,96,54,.6)}.rc.ok em{color:#9dffb8}
 .pkt{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--a),rgba(20,6,10,.55) 0);box-shadow:0 0 0 2px rgba(20,6,10,.7);will-change:transform}.pkt::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(24,8,14,.88)}.pkt b{position:relative;font-size:19px;line-height:1}
 #shopBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start}
-#cards h3{grid-column:1/-1;font-size:26px;margin-top:6px}
+#shopMain{display:flex;flex-direction:column;gap:12px;overflow:hidden;padding:14px 4px 0 18px}
+#shopNav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;overflow:hidden;scrollbar-width:thin;scrollbar-gutter:stable;margin:-4px 0 -4px -4px;padding:4px}
+#shopNav button{min-height:40px;padding:4px 6px;font-size:16px;white-space:nowrap}
+#shopNav button.on{background:var(--ink);color:#2a0f0a;border-color:transparent}
+#cards{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(247,234,214,.3) transparent;container-type:inline-size;padding:0 4px 14px 0}
+#cards section{display:grid;gap:6px;align-content:start;margin:0 0 18px}#cards section:last-child{min-height:100%;margin:0}/* so that even the last part can scroll to the top */
+#cards h3{display:flex;align-items:baseline;gap:10px;font-size:26px}#cards h3 small{font:500 15px/1 "Alegreya Sans",sans-serif;color:var(--dim)}
+/* one row of the shop: picture, words, numbers, price and button. The last two have fixed columns, so they line up between rows */
+.item{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(20,9,14,.55)}
+.item.own,.item.has{background:rgba(92,52,58,.5)}
+.item .pic{width:48px;height:48px;min-height:0;padding:0;border:0;background:none;display:block;border-radius:8px}.item .pic svg{width:100%;height:100%;display:block;border-radius:8px}
+.item.own{cursor:grab}.item.own .pic{touch-action:none;cursor:grab;box-shadow:0 0 0 2px rgba(247,234,214,.55)}.item.held{outline:2px solid #ffe27a}
+.item small{display:block;font-size:13.5px;line-height:1.15;color:var(--dim)}
+.item .name{display:flex;align-items:center;flex-wrap:wrap;gap:2px 9px}.item .name b{font-size:18px;line-height:1.15}
+.item kbd{font:800 13px/1 "Alegreya Sans",sans-serif;padding:3px 7px;border:1px solid rgba(247,234,214,.5);border-bottom-width:3px;border-radius:5px;background:rgba(247,234,214,.12)}
+.item p{margin:2px 0 0;font-size:15.5px;line-height:1.25}
+.item .figs{display:grid;grid-template-columns:112px 58px 108px 62px;gap:0 8px;align-items:center}
+#cards.blood .figs{grid-template-columns:112px 58px 108px 76px 62px}
+.fig{display:block}.fig+.fig{margin-top:4px}
+.fig b{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;font-size:18px;line-height:1.15}.fig em{white-space:nowrap;font-style:normal;font-size:15.5px;color:#9dffb8}
+.pips{display:flex;gap:4px;margin:0 0 5px}.pips i{width:12px;height:7px;border-radius:2px;background:rgba(247,234,214,.2)}.pips i.on{background:var(--sol)}
+.item .pay{display:grid;grid-template-columns:66px 104px;gap:6px 10px;align-items:center}
+.item .pay button{width:100%;min-height:42px;padding:4px 6px;font-size:16px}
+.item .pay .up{border-color:var(--hot);color:#ffb486;background:rgba(255,138,74,.12)}.item .pay .up:hover{background:rgba(255,138,74,.3)}
+.item .pay button:disabled{opacity:1;background:none;color:var(--dim);border-style:dashed}
+.item .pay .use{grid-column:1/-1}
+.price{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:20px;font-weight:800;color:var(--sol)}.price.no{color:var(--dim)}.price.no .coin{filter:grayscale(1)}
+.coin{flex:none;width:15px;height:15px;border-radius:50%;background:var(--sol);box-shadow:inset 0 0 0 2px #b97a1c}
+.done{text-align:center;font-weight:700;color:#9dffb8}
+/* less room: the numbers move under the words, then the price does too */
+@container(max-width:820px){
+ .item{grid-template-columns:48px minmax(0,1fr) auto}
+ .item .what{grid-area:1/2/2/4}.item .figs{grid-area:2/1/3/3;margin-top:4px}.item .pay{grid-area:2/3}
+ .item .figs{grid-template-columns:1.2fr .75fr 1.2fr .75fr}#cards.blood .figs{grid-template-columns:1.2fr .75fr 1.2fr .9fr .75fr}
+ .item.passive .what{grid-area:1/2}.item.passive .pay{grid-area:1/3}.item.passive:not(.has) .figs{display:none}
+}
+@container(max-width:520px){
+ .item .figs{grid-area:2/1/3/4}
+ .item .pay,.item.passive .pay{grid-area:3/1/4/4;grid-template-columns:auto minmax(0,1fr);margin-top:4px}.item .price{min-width:66px;justify-content:flex-start}
+ .item.passive .what{grid-area:1/2/2/4}
+}
 .card{border:1px solid var(--line);border-radius:8px;background:rgba(20,9,14,.55);padding:12px;display:grid;grid-template-columns:52px 1fr;gap:4px 12px;align-content:start}
-.card.own{background:rgba(92,52,58,.5)}
 .card svg{width:52px;height:52px;grid-row:span 2;border-radius:8px}
 .card b{font-size:18px;line-height:1.1}
 .card small{font-size:14px;color:var(--dim)}
 .card p{grid-column:1/-1;margin:4px 0;font-size:15.5px;line-height:1.3}
-.card .row{grid-column:1/-1;gap:6px;margin-top:auto}
-.card .row button{flex:1;min-height:40px;padding:4px 8px;font-size:15px}
-.card .pic{width:52px;height:52px;min-height:0;padding:0;border:0;background:none;grid-row:span 2;display:block;border-radius:8px}
-.card.own{cursor:grab}.card.own .pic{touch-action:none;cursor:grab;box-shadow:0 0 0 2px rgba(247,234,214,.55)}.card.held{outline:2px solid #ffe27a}
+#loadout h3{font-size:26px}
 #ldMsg{margin:4px 0 10px;font-size:16px;line-height:1.25;min-height:2.5em}
 #slots{display:grid;gap:8px}
 .slot{display:grid;grid-template-columns:52px 52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;width:100%;padding:7px;min-height:66px;border:1px solid var(--line);border-radius:9px;background:rgba(20,9,14,.55);cursor:grab;transition:border-color .12s,background .12s,opacity .12s}
@@ -285,6 +320,8 @@ body.touch #prompt{bottom:auto;top:60%}
 body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 @media(max-width:820px){
  #shopBody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ #shopTop{gap:8px 12px}#shopTop .row{width:100%;flex-wrap:nowrap}#shopTop .row button{flex:1;min-width:0;padding:6px 8px;font-size:16px;line-height:1.1}#gold{margin-right:0;font-size:24px}
+ #shopMain{padding:10px 2px 0 10px;gap:8px}#shopNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#shopNav button{min-height:34px;font-size:15px}
  #loadout{padding:8px 10px}#loadout h3{display:none}#ldMsg{min-height:1.25em;margin:0 0 6px;font-size:14.5px}#slots{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.slot{grid-template-columns:minmax(0,1fr);gap:3px;padding:4px 2px;min-height:0;justify-items:center}.slot .txt{display:none}.slot kbd{font-size:11px;min-height:18px;border:0;background:none;padding:0;overflow-wrap:normal}.slot .pic{width:44px;height:44px}
  #top .t{min-width:78px;font-size:22px;padding:5px 8px}#top .m{min-width:74px;font-size:20px;padding:5px 8px}
  .sl{width:50px;height:50px}
@@ -295,6 +332,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
  #homeBox{width:100%}
  #top{left:auto;right:12px;transform:none}
 }
+@media(max-height:480px){#shop{gap:8px;padding-top:calc(10px + var(--sat));padding-bottom:calc(10px + var(--sab))}#shopMain{padding:8px 2px 0 10px;gap:6px}#shopNav{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#shopNav button{min-height:34px;padding:2px;font-size:13.5px}#shopBody{grid-template-columns:minmax(0,1fr) 280px}}
 @media(max-height:480px){#home h1{font-size:56px}#home .tag{display:none}#homeBox{grid-template-columns:1fr 1fr;width:min(620px,70vw)}#homeBox .full{grid-column:1/-1}#ban{top:16%}#ban h2{font-size:40px}.side{gap:8px}.side h2{font-size:28px}}
 #fpShield{position:absolute;inset:0;opacity:0;pointer-events:none;box-shadow:inset 0 0 9vmin 1vmin currentColor;mix-blend-mode:screen;transition:opacity .15s}
 </style>
@@ -361,10 +399,10 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><span id="gold"></span><div class="row"><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
   <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button></div></div>
-  <div id="shopBody"><div class="panel" id="cards"></div><div class="panel" id="loadout"></div></div>
+  <div id="shopBody"><div class="panel" id="shopMain"><div id="shopNav" role="group" aria-label="Parts of the shop"></div><div id="cards"></div></div><div class="panel" id="loadout"></div></div>
 </div>
 
 <div id="pause" class="scr hide"><div class="panel">
@@ -465,7 +503,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 77';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 78';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -20974,16 +21012,125 @@ $('wardOpts').addEventListener('click', e => {
 $('wRand').onclick = () => wearSkin(randSkin());
 
 // ---- shop
-function stats(id, rk, who = me) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), o = []; if (s.rolls) o.push(s.rolls.map(x => Math.round(x * p)).join(' to ') + ' damage'); else if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(who, rk)) + ' damage dealt' : (s.cd * quick(who, rk)).toFixed(1) + ' s recharge'); if (SCHOOLS[who.school].blood) o.push(bloodCost(who, s) + ' health'); return o.join(' · '); }
+// the numbers of a spell at a rank. stats() writes them as one line, and the shop puts each in a column of its own
+function spellNums(id, rk, who = me) {
+  const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), n = {};
+  if (s.rolls) n.dmg = s.rolls.map(x => Math.round(x * p)).join(' to ');
+  else if (s.dmg) n.dmg = String(Math.round(s.dmg * p));
+  if (!s.rolls && s.dmg && s.count) n.count = s.count;
+  n.dps = !s.rolls && ((s.kind === 'zone' && !s.strikes) || !!s.dps);
+  if (s.heal) n.heal = String(Math.round(s.heal * p));
+  n.hps = s.kind === 'zone';
+  if (s.amt) n.amt = String(Math.round(s.amt * p));
+  if (s.dur && !s.amt) n.dur = String(s.dur);
+  if (s.cat === 'ult') n.charge = String(Math.round(s.cd * 10 * quick(who, rk)));
+  else n.cd = (s.cd * quick(who, rk)).toFixed(1);
+  if (SCHOOLS[who.school].blood) n.blood = String(bloodCost(who, s));
+  return n;
+}
+function stats(id, rk, who = me) {
+  const n = spellNums(id, rk, who), o = [];
+  if (n.dmg) o.push(n.dmg + (n.count ? ' × ' + n.count : '') + (n.dps ? ' damage a second' : ' damage'));
+  if (n.heal) o.push(n.heal + (n.hps ? ' healing a second' : ' healing'));
+  if (n.amt) o.push(n.amt + ' absorbed');
+  if (n.dur) o.push(n.dur + ' s');
+  o.push(n.charge ? 'charges from ' + n.charge + ' damage dealt' : n.cd + ' s recharge');
+  if (n.blood) o.push(n.blood + ' health');
+  return o.join(' · ');
+}
+// The shop is a list. Every row has the same columns, so numbers, prices and buttons line up all the way down
+const SHOP_PARTS = { pri: 'Main spells', off: 'Attacks', def: 'Defences', util: 'Movement', ult: 'Ultimates', pas: 'Passives' };
+// one number with what it means under it. next: what it becomes at the next rank, shown only if it changes
+function shopNum(now, next, unit, label) {
+  if (!now) return '';
+  const up = next && next !== now ? `<em>→ ${next}</em>` : '';
+  return `<span class="fig"><b>${now}${unit}${up}</b><small>${label}</small></span>`;
+}
+function shopNums(id, r) {
+  const n = spellNums(id, Math.max(1, r)), up = r && r < 3 ? spellNums(id, r + 1) : {};
+  const effect = shopNum(n.dmg, up.dmg, n.count ? ' × ' + n.count : '', n.dps ? 'damage a second' : 'damage')
+    + shopNum(n.heal, up.heal, '', n.hps ? 'healing a second' : 'healing')
+    + shopNum(n.amt, up.amt, '', 'absorbed');
+  const wait = n.charge ? shopNum(n.charge, up.charge, '', 'damage to charge') : shopNum(n.cd, up.cd, ' s', 'recharge');
+  let h = `<div>${effect}</div><div>${shopNum(n.dur, up.dur, ' s', 'lasts')}</div><div>${wait}</div>`;
+  if (n.blood) h += `<div>${shopNum(n.blood, up.blood, '', 'health cost')}</div>`;
+  return h;
+}
+function shopRank(n, max, label) {
+  let pips = '';
+  for (let i = 0; i < max; i++) pips += `<i class="${i < n ? 'on' : ''}"></i>`;
+  return `<div class="rank">${n ? `<span class="pips">${pips}</span><small>${label}</small>` : ''}</div>`;
+}
+// the price and its button. attr: which purchase the button makes
+function shopPay(attr, price, verb, done) {
+  if (done) return `<span></span><span class="done">${done}</span>`;
+  const cost = isMode('range') ? '<span class="price">Free</span>' : `<span class="price ${me.gold < price ? 'no' : ''}"><i class="coin"></i>${price}</span>`;
+  if (me.gold < price) return `${cost}<button ${attr} disabled>Need ${price - me.gold}</button>`;
+  return `${cost}<button ${attr} class="${verb === 'Upgrade' ? 'up' : 'go'}">${verb}</button>`;
+}
+function shopSpell(id) {
+  const s = SPELLS[id], r = me.build.own[id] || 0, slot = Object.keys(me.build.slots).find(k => me.build.slots[k] === id);
+  const using = s.family && brushworkOf(me) === id;
+  let tag = '';
+  if (r && s.family) tag = using ? '<small>On all three colours</small>' : '<small>Not in use</small>';
+  else if (r) tag = slot ? `<kbd>${esc(slotKey(slot))}</kbd>` : '<small>Not on a key</small>';
+  else if (s.any) tag = '<small>Any class</small>';
+  const pic = r ? `<button class="pic" aria-label="Pick up ${s.name}">${spellIcon(id)}</button>` : `<span class="pic">${spellIcon(id)}</span>`;
+  const use = s.family && r && !using ? `<button class="use" data-use="${id}">Paint with this</button>` : '';
+  return `<div class="item ${r ? 'own' : ''}" data-spell="${id}">${pic}
+    <div class="what"><div class="name"><b>${s.name}</b>${tag}</div><p>${s.d}</p></div>
+    <div class="figs">${shopNums(id, r)}${shopRank(r, 3, 'Rank ' + r)}</div>
+    <div class="pay">${shopPay(`data-buy="${id}"`, priceOf(me, id), r ? 'Upgrade' : 'Learn', r >= 3 ? 'Mastered' : '')}${use}</div></div>`;
+}
+function shopPassive(id) {
+  const q = PASSIVES[id], n = me.build.pas[id] || 0, price = isMode('range') ? 0 : q.price + n * 50;
+  const gap = '<div></div>'.repeat(SCHOOLS[me.school].blood ? 4 : 3);
+  return `<div class="item passive ${n ? 'has' : ''}"><span class="pic">${icon(q.ic, 'arcane')}</span>
+    <div class="what"><div class="name"><b>${q.name}</b></div><p>${q.d}</p></div>
+    <div class="figs">${gap}${shopRank(n, q.max, n + ' of ' + q.max)}</div>
+    <div class="pay">${shopPay(`data-pas="${id}"`, price, n ? 'Upgrade' : 'Buy', n >= q.max ? 'Full' : '')}</div></div>`;
+}
 function drawShop() {
-  if (!me || !MS) return; const y = $('cards').scrollTop, B = me.build; setT('gold', me.gold + ' gold'); setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds'); show('shClass', !isMode('range')); $('shClass').disabled = swapPending(); setT('shClass', swapPending() ? 'Changing class…' : 'Change class'); $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
-  const L = SPELL_IDS.filter(id => canLearn(me, id)); let h = '';
-  for (const c of ['pri', 'off', 'def', 'util', 'ult']) { h += `<h3>${{ pri: 'Main spells', off: 'Attacks', def: 'Defences', util: 'Movement', ult: 'Ultimates' }[c]}</h3>`; for (const id of L.filter(i => SPELLS[i].cat === c)) { const r = B.own[id] || 0, p = priceOf(me, id), s = SPELLS[id], eq = s.family ? '' : Object.keys(B.slots).find(k => B.slots[k] === id), using = s.family && brushworkOf(me) === id; h += `<div class="card ${r ? 'own' : ''}" data-spell="${id}">${r ? `<button class="pic" aria-label="Pick up ${s.name}">${spellIcon(id)}</button>` : `<span class="pic">${spellIcon(id)}</span>`}<b>${s.name}</b><small>${r ? 'Rank ' + r + (s.family ? using ? ', on all three colours' : ', not in use' : eq ? ', on ' + esc(slotKey(eq)) : ', not on a key') : CAT_NAME[c] + (s.any ? ', any school' : '')}</small><p>${s.d}</p><small style="grid-column:1/-1">${stats(id, Math.max(1, r))}</small><div class="row">${r < 3 ? `<button data-buy="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${r ? 'Rank ' + (r + 1) : 'Learn'}${isMode('range') ? '' : ' · ' + p}</button>` : '<span class="dim">Mastered</span>'}${s.family && r && !using ? `<button data-use="${id}">Paint with this</button>` : ''}</div></div>`; } }
-  h += '<h3>Passive powers</h3>' + passivesFor(me.school).map(id => { const q = PASSIVES[id], n = B.pas[id] || 0, p = isMode('range') ? 0 : q.price + n * 50; return `<div class="card ${n ? 'own' : ''}">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${n} of ${q.max}</small><p>${q.d}</p><div class="row">${n < q.max ? `<button data-pas="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${isMode('range') ? 'Add one' : 'Buy · ' + p}</button>` : '<span class="dim">Full</span>'}</div></div>`; }).join('');
-  $('cards').innerHTML = h; $('cards').scrollTop = y;
+  if (!me || !MS) return;
+  const y = $('cards').scrollTop, learnable = SPELL_IDS.filter(id => canLearn(me, id));
+  setT('gold', me.gold + ' gold');
+  setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds');
+  show('shClass', !isMode('range'));
+  $('shClass').disabled = swapPending();
+  setT('shClass', swapPending() ? 'Changing class…' : 'Change class');
+  $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
+  let h = '';
+  for (const c of Object.keys(SHOP_PARTS)) {
+    const ids = c === 'pas' ? passivesFor(me.school) : learnable.filter(id => SPELLS[id].cat === c);
+    const have = ids.filter(id => c === 'pas' ? me.build.pas[id] : me.build.own[id]).length;
+    h += `<section data-part="${c}"><h3>${SHOP_PARTS[c]}<small>${have} of ${ids.length} ${c === 'pas' ? 'bought' : 'learned'}</small></h3>`;
+    h += ids.map(c === 'pas' ? shopPassive : shopSpell).join('') + '</section>';
+  }
+  $('cards').classList.toggle('blood', !!SCHOOLS[me.school].blood);
+  $('cards').innerHTML = h;
+  $('cards').scrollTop = y;
+  markPart();
   drawRangeShop();
   drawLoadout();
 }
+// the row of buttons over the list: each goes to its part, and the part being looked at is lit
+$('shopNav').innerHTML = Object.keys(SHOP_PARTS).map(c => `<button data-part="${c}">${c === 'pri' ? 'Main' : SHOP_PARTS[c]}</button>`).join('');
+function markPart() {
+  const box = $('cards'), top = box.getBoundingClientRect().top + 60;
+  let now = 'pri';
+  for (const el of box.querySelectorAll('section')) if (el.getBoundingClientRect().top <= top) now = el.dataset.part;
+  for (const b of $('shopNav').children) b.classList.toggle('on', b.dataset.part === now);
+}
+$('cards').addEventListener('scroll', markPart, { passive: true });
+$('shopNav').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const box = $('cards'), el = box.querySelector(`section[data-part="${b.dataset.part}"]`);
+  if (!el) return;
+  sfx('ui');
+  box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop;
+  markPart();
+});
 $('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !me) return; let ok = true; if (b.dataset.use) { equip(me, b.dataset.use); say(`All three colours now use ${SPELLS[b.dataset.use].name}.`); } else if (b.dataset.buy) { const id = b.dataset.buy, had = me.build.own[id]; ok = buySpell(me, id); if (ok && !had && SPELLS[id].family) say(`All three colours now use ${SPELLS[id].name}.`); else if (ok && !had) { const k = Object.keys(me.build.slots).find(q => me.build.slots[q] === id); say(k ? `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id) : `${SPELLS[id].name} learned. Drag it onto a key to use it.`); } } else if (b.dataset.pas) ok = buyPassive(me, b.dataset.pas); else return; sfx(ok ? 'buy' : 'no'); drawShop(); });
 $('bReady').onclick = () => { if (rangeShop()) { closeRangeShop(); return; } readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
@@ -21064,7 +21211,7 @@ function drawLoadout() {
 function markSlots() {
   const id = DRAG.id; document.body.classList.toggle('carrying', !!id);
   for (const el of document.querySelectorAll('#slots .slot')) { const k = el.dataset.slot; el.classList.toggle('can', !!id && k !== DRAG.from); }
-  for (const el of document.querySelectorAll('#cards .card')) el.classList.toggle('held', !!id && el.dataset.spell === id);
+  for (const el of document.querySelectorAll('#cards .item')) el.classList.toggle('held', !!id && el.dataset.spell === id);
   const m = $('ldMsg'); if (!m) return;
   m.textContent = id ? (DRAG.on ? 'Drop ' : 'Now pick a slot for ') + SPELLS[id].name + (DRAG.on ? ' on any key.' : '.') : T < DRAG.t ? DRAG.msg : TOUCH.on ? 'Drag a spell’s picture onto a slot, or tap one and then the other.' : 'Drag any spell you own onto any key.';
 }
@@ -21079,8 +21226,8 @@ function pick1(id, from) { if (DRAG.id === id) { letGo(); return; } DRAG.id = id
 
 $('shopBody').addEventListener('pointerdown', e => {
   DRAG.justDropped = -999;
-  if (e.button || !me || DRAG.on) return; const el = e.target.closest('[data-spell]'); if (!el || e.target.closest('[data-buy]')) return;
-  if (el.classList.contains('card') && !el.classList.contains('own')) return; if (e.pointerType !== 'mouse' && !e.target.closest('.pic')) return;   // elsewhere a finger scrolls
+  if (e.button || !me || DRAG.on) return; const el = e.target.closest('[data-spell]'); if (!el || e.target.closest('.pay')) return;
+  if (el.classList.contains('item') && !el.classList.contains('own')) return; if (e.pointerType !== 'mouse' && !e.target.closest('.pic')) return;   // elsewhere a finger scrolls
   DRAG.hold = { id: el.dataset.spell, from: el.dataset.slot || Object.keys(me.build.slots).find(k => me.build.slots[k] === el.dataset.spell) || null, p: e.pointerId }; DRAG.x = e.clientX; DRAG.y = e.clientY; if (e.pointerType === 'mouse') e.preventDefault();
 });
 addEventListener('pointermove', e => {
@@ -21099,9 +21246,9 @@ addEventListener('pointerup', e => {
 });
 addEventListener('pointercancel', () => { if (DRAG.hold) letGo(); });
 $('shopBody').addEventListener('click', e => {
-  if (performance.now() - (DRAG.justDropped || -999) < 80 || !me) return; const slot = e.target.closest('#slots .slot'), pic = e.target.closest('.card.own .pic');
+  if (performance.now() - (DRAG.justDropped || -999) < 80 || !me) return; const slot = e.target.closest('#slots .slot'), pic = e.target.closest('.item.own .pic');
   if (slot) { if (DRAG.id) dropSpell(slot.dataset.slot); else if (slot.dataset.spell) pick1(slot.dataset.spell, slot.dataset.slot); }
-  else if (pic) { const id = pic.closest('.card').dataset.spell; pick1(id, Object.keys(me.build.slots).find(k => me.build.slots[k] === id) || null); }
+  else if (pic) { const id = pic.closest('.item').dataset.spell; pick1(id, Object.keys(me.build.slots).find(k => me.build.slots[k] === id) || null); }
 });
 // Arena pictures for the arena screen: taken from the air inside the game, once, and kept here so opening the screen builds nothing
 const MAP_PIC = {

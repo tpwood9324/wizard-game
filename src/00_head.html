@@ -120,24 +120,59 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #shop{background:rgba(35,16,22,.72);display:flex;flex-direction:column;gap:12px}
 #shopTop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #shopTop h2{font-size:clamp(28px,4vw,44px)}
-#gold{font-size:28px;font-weight:800;color:var(--sol)}
+#gold{margin-left:auto;margin-right:10px;font-size:28px;font-weight:800;color:var(--sol)}#shClass{min-width:148px}#bReady{min-width:172px}
 .teams.solo .team h3{color:var(--ink)}
 #rdyBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#rdyBar.hide{display:none}#rdyBar>b{margin-right:6px;font-size:17px}
 .rc{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-left:4px solid;border-radius:6px;background:rgba(20,9,14,.6);font-size:15.5px;line-height:1.1}.rc svg{width:24px;height:24px;border-radius:5px}.rc em{font-style:normal;font-weight:700;color:#ffc857}.rc.ok{background:rgba(40,96,54,.6)}.rc.ok em{color:#9dffb8}
 .pkt{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--a),rgba(20,6,10,.55) 0);box-shadow:0 0 0 2px rgba(20,6,10,.7);will-change:transform}.pkt::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(24,8,14,.88)}.pkt b{position:relative;font-size:19px;line-height:1}
 #shopBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start}
-#cards h3{grid-column:1/-1;font-size:26px;margin-top:6px}
+#shopMain{display:flex;flex-direction:column;gap:12px;overflow:hidden;padding:14px 4px 0 18px}
+#shopNav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;overflow:hidden;scrollbar-width:thin;scrollbar-gutter:stable;margin:-4px 0 -4px -4px;padding:4px}
+#shopNav button{min-height:40px;padding:4px 6px;font-size:16px;white-space:nowrap}
+#shopNav button.on{background:var(--ink);color:#2a0f0a;border-color:transparent}
+#cards{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(247,234,214,.3) transparent;container-type:inline-size;padding:0 4px 14px 0}
+#cards section{display:grid;gap:6px;align-content:start;margin:0 0 18px}#cards section:last-child{min-height:100%;margin:0}/* so that even the last part can scroll to the top */
+#cards h3{display:flex;align-items:baseline;gap:10px;font-size:26px}#cards h3 small{font:500 15px/1 "Alegreya Sans",sans-serif;color:var(--dim)}
+/* one row of the shop: picture, words, numbers, price and button. The last two have fixed columns, so they line up between rows */
+.item{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(20,9,14,.55)}
+.item.own,.item.has{background:rgba(92,52,58,.5)}
+.item .pic{width:48px;height:48px;min-height:0;padding:0;border:0;background:none;display:block;border-radius:8px}.item .pic svg{width:100%;height:100%;display:block;border-radius:8px}
+.item.own{cursor:grab}.item.own .pic{touch-action:none;cursor:grab;box-shadow:0 0 0 2px rgba(247,234,214,.55)}.item.held{outline:2px solid #ffe27a}
+.item small{display:block;font-size:13.5px;line-height:1.15;color:var(--dim)}
+.item .name{display:flex;align-items:center;flex-wrap:wrap;gap:2px 9px}.item .name b{font-size:18px;line-height:1.15}
+.item kbd{font:800 13px/1 "Alegreya Sans",sans-serif;padding:3px 7px;border:1px solid rgba(247,234,214,.5);border-bottom-width:3px;border-radius:5px;background:rgba(247,234,214,.12)}
+.item p{margin:2px 0 0;font-size:15.5px;line-height:1.25}
+.item .figs{display:grid;grid-template-columns:112px 58px 108px 62px;gap:0 8px;align-items:center}
+#cards.blood .figs{grid-template-columns:112px 58px 108px 76px 62px}
+.fig{display:block}.fig+.fig{margin-top:4px}
+.fig b{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;font-size:18px;line-height:1.15}.fig em{white-space:nowrap;font-style:normal;font-size:15.5px;color:#9dffb8}
+.pips{display:flex;gap:4px;margin:0 0 5px}.pips i{width:12px;height:7px;border-radius:2px;background:rgba(247,234,214,.2)}.pips i.on{background:var(--sol)}
+.item .pay{display:grid;grid-template-columns:66px 104px;gap:6px 10px;align-items:center}
+.item .pay button{width:100%;min-height:42px;padding:4px 6px;font-size:16px}
+.item .pay .up{border-color:var(--hot);color:#ffb486;background:rgba(255,138,74,.12)}.item .pay .up:hover{background:rgba(255,138,74,.3)}
+.item .pay button:disabled{opacity:1;background:none;color:var(--dim);border-style:dashed}
+.item .pay .use{grid-column:1/-1}
+.price{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:20px;font-weight:800;color:var(--sol)}.price.no{color:var(--dim)}.price.no .coin{filter:grayscale(1)}
+.coin{flex:none;width:15px;height:15px;border-radius:50%;background:var(--sol);box-shadow:inset 0 0 0 2px #b97a1c}
+.done{text-align:center;font-weight:700;color:#9dffb8}
+/* less room: the numbers move under the words, then the price does too */
+@container(max-width:820px){
+ .item{grid-template-columns:48px minmax(0,1fr) auto}
+ .item .what{grid-area:1/2/2/4}.item .figs{grid-area:2/1/3/3;margin-top:4px}.item .pay{grid-area:2/3}
+ .item .figs{grid-template-columns:1.2fr .75fr 1.2fr .75fr}#cards.blood .figs{grid-template-columns:1.2fr .75fr 1.2fr .9fr .75fr}
+ .item.passive .what{grid-area:1/2}.item.passive .pay{grid-area:1/3}.item.passive:not(.has) .figs{display:none}
+}
+@container(max-width:520px){
+ .item .figs{grid-area:2/1/3/4}
+ .item .pay,.item.passive .pay{grid-area:3/1/4/4;grid-template-columns:auto minmax(0,1fr);margin-top:4px}.item .price{min-width:66px;justify-content:flex-start}
+ .item.passive .what{grid-area:1/2/2/4}
+}
 .card{border:1px solid var(--line);border-radius:8px;background:rgba(20,9,14,.55);padding:12px;display:grid;grid-template-columns:52px 1fr;gap:4px 12px;align-content:start}
-.card.own{background:rgba(92,52,58,.5)}
 .card svg{width:52px;height:52px;grid-row:span 2;border-radius:8px}
 .card b{font-size:18px;line-height:1.1}
 .card small{font-size:14px;color:var(--dim)}
 .card p{grid-column:1/-1;margin:4px 0;font-size:15.5px;line-height:1.3}
-.card .row{grid-column:1/-1;gap:6px;margin-top:auto}
-.card .row button{flex:1;min-height:40px;padding:4px 8px;font-size:15px}
-.card .pic{width:52px;height:52px;min-height:0;padding:0;border:0;background:none;grid-row:span 2;display:block;border-radius:8px}
-.card.own{cursor:grab}.card.own .pic{touch-action:none;cursor:grab;box-shadow:0 0 0 2px rgba(247,234,214,.55)}.card.held{outline:2px solid #ffe27a}
+#loadout h3{font-size:26px}
 #ldMsg{margin:4px 0 10px;font-size:16px;line-height:1.25;min-height:2.5em}
 #slots{display:grid;gap:8px}
 .slot{display:grid;grid-template-columns:52px 52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;width:100%;padding:7px;min-height:66px;border:1px solid var(--line);border-radius:9px;background:rgba(20,9,14,.55);cursor:grab;transition:border-color .12s,background .12s,opacity .12s}
@@ -285,6 +320,8 @@ body.touch #prompt{bottom:auto;top:60%}
 body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 @media(max-width:820px){
  #shopBody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ #shopTop{gap:8px 12px}#shopTop .row{width:100%;flex-wrap:nowrap}#shopTop .row button{flex:1;min-width:0;padding:6px 8px;font-size:16px;line-height:1.1}#gold{margin-right:0;font-size:24px}
+ #shopMain{padding:10px 2px 0 10px;gap:8px}#shopNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#shopNav button{min-height:34px;font-size:15px}
  #loadout{padding:8px 10px}#loadout h3{display:none}#ldMsg{min-height:1.25em;margin:0 0 6px;font-size:14.5px}#slots{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.slot{grid-template-columns:minmax(0,1fr);gap:3px;padding:4px 2px;min-height:0;justify-items:center}.slot .txt{display:none}.slot kbd{font-size:11px;min-height:18px;border:0;background:none;padding:0;overflow-wrap:normal}.slot .pic{width:44px;height:44px}
  #top .t{min-width:78px;font-size:22px;padding:5px 8px}#top .m{min-width:74px;font-size:20px;padding:5px 8px}
  .sl{width:50px;height:50px}
@@ -295,6 +332,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
  #homeBox{width:100%}
  #top{left:auto;right:12px;transform:none}
 }
+@media(max-height:480px){#shop{gap:8px;padding-top:calc(10px + var(--sat));padding-bottom:calc(10px + var(--sab))}#shopMain{padding:8px 2px 0 10px;gap:6px}#shopNav{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#shopNav button{min-height:34px;padding:2px;font-size:13.5px}#shopBody{grid-template-columns:minmax(0,1fr) 280px}}
 @media(max-height:480px){#home h1{font-size:56px}#home .tag{display:none}#homeBox{grid-template-columns:1fr 1fr;width:min(620px,70vw)}#homeBox .full{grid-column:1/-1}#ban{top:16%}#ban h2{font-size:40px}.side{gap:8px}.side h2{font-size:28px}}
 #fpShield{position:absolute;inset:0;opacity:0;pointer-events:none;box-shadow:inset 0 0 9vmin 1vmin currentColor;mix-blend-mode:screen;transition:opacity .15s}
 </style>
@@ -361,10 +399,10 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><span id="gold"></span><div class="row"><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
   <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button></div></div>
-  <div id="shopBody"><div class="panel" id="cards"></div><div class="panel" id="loadout"></div></div>
+  <div id="shopBody"><div class="panel" id="shopMain"><div id="shopNav" role="group" aria-label="Parts of the shop"></div><div id="cards"></div></div><div class="panel" id="loadout"></div></div>
 </div>
 
 <div id="pause" class="scr hide"><div class="panel">

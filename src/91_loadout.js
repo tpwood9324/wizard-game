@@ -15,7 +15,7 @@ function drawLoadout() {
 function markSlots() {
   const id = DRAG.id; document.body.classList.toggle('carrying', !!id);
   for (const el of document.querySelectorAll('#slots .slot')) { const k = el.dataset.slot; el.classList.toggle('can', !!id && k !== DRAG.from); }
-  for (const el of document.querySelectorAll('#cards .card')) el.classList.toggle('held', !!id && el.dataset.spell === id);
+  for (const el of document.querySelectorAll('#cards .item')) el.classList.toggle('held', !!id && el.dataset.spell === id);
   const m = $('ldMsg'); if (!m) return;
   m.textContent = id ? (DRAG.on ? 'Drop ' : 'Now pick a slot for ') + SPELLS[id].name + (DRAG.on ? ' on any key.' : '.') : T < DRAG.t ? DRAG.msg : TOUCH.on ? 'Drag a spell’s picture onto a slot, or tap one and then the other.' : 'Drag any spell you own onto any key.';
 }
@@ -30,8 +30,8 @@ function pick1(id, from) { if (DRAG.id === id) { letGo(); return; } DRAG.id = id
 
 $('shopBody').addEventListener('pointerdown', e => {
   DRAG.justDropped = -999;
-  if (e.button || !me || DRAG.on) return; const el = e.target.closest('[data-spell]'); if (!el || e.target.closest('[data-buy]')) return;
-  if (el.classList.contains('card') && !el.classList.contains('own')) return; if (e.pointerType !== 'mouse' && !e.target.closest('.pic')) return;   // elsewhere a finger scrolls
+  if (e.button || !me || DRAG.on) return; const el = e.target.closest('[data-spell]'); if (!el || e.target.closest('.pay')) return;
+  if (el.classList.contains('item') && !el.classList.contains('own')) return; if (e.pointerType !== 'mouse' && !e.target.closest('.pic')) return;   // elsewhere a finger scrolls
   DRAG.hold = { id: el.dataset.spell, from: el.dataset.slot || Object.keys(me.build.slots).find(k => me.build.slots[k] === el.dataset.spell) || null, p: e.pointerId }; DRAG.x = e.clientX; DRAG.y = e.clientY; if (e.pointerType === 'mouse') e.preventDefault();
 });
 addEventListener('pointermove', e => {
@@ -50,7 +50,7 @@ addEventListener('pointerup', e => {
 });
 addEventListener('pointercancel', () => { if (DRAG.hold) letGo(); });
 $('shopBody').addEventListener('click', e => {
-  if (performance.now() - (DRAG.justDropped || -999) < 80 || !me) return; const slot = e.target.closest('#slots .slot'), pic = e.target.closest('.card.own .pic');
+  if (performance.now() - (DRAG.justDropped || -999) < 80 || !me) return; const slot = e.target.closest('#slots .slot'), pic = e.target.closest('.item.own .pic');
   if (slot) { if (DRAG.id) dropSpell(slot.dataset.slot); else if (slot.dataset.spell) pick1(slot.dataset.spell, slot.dataset.slot); }
-  else if (pic) { const id = pic.closest('.card').dataset.spell; pick1(id, Object.keys(me.build.slots).find(k => me.build.slots[k] === id) || null); }
+  else if (pic) { const id = pic.closest('.item').dataset.spell; pick1(id, Object.keys(me.build.slots).find(k => me.build.slots[k] === id) || null); }
 });

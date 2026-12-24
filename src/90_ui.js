@@ -230,16 +230,125 @@ $('wardOpts').addEventListener('click', e => {
 $('wRand').onclick = () => wearSkin(randSkin());
 
 // ---- shop
-function stats(id, rk, who = me) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), o = []; if (s.rolls) o.push(s.rolls.map(x => Math.round(x * p)).join(' to ') + ' damage'); else if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(who, rk)) + ' damage dealt' : (s.cd * quick(who, rk)).toFixed(1) + ' s recharge'); if (SCHOOLS[who.school].blood) o.push(bloodCost(who, s) + ' health'); return o.join(' · '); }
+// the numbers of a spell at a rank. stats() writes them as one line, and the shop puts each in a column of its own
+function spellNums(id, rk, who = me) {
+  const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), n = {};
+  if (s.rolls) n.dmg = s.rolls.map(x => Math.round(x * p)).join(' to ');
+  else if (s.dmg) n.dmg = String(Math.round(s.dmg * p));
+  if (!s.rolls && s.dmg && s.count) n.count = s.count;
+  n.dps = !s.rolls && ((s.kind === 'zone' && !s.strikes) || !!s.dps);
+  if (s.heal) n.heal = String(Math.round(s.heal * p));
+  n.hps = s.kind === 'zone';
+  if (s.amt) n.amt = String(Math.round(s.amt * p));
+  if (s.dur && !s.amt) n.dur = String(s.dur);
+  if (s.cat === 'ult') n.charge = String(Math.round(s.cd * 10 * quick(who, rk)));
+  else n.cd = (s.cd * quick(who, rk)).toFixed(1);
+  if (SCHOOLS[who.school].blood) n.blood = String(bloodCost(who, s));
+  return n;
+}
+function stats(id, rk, who = me) {
+  const n = spellNums(id, rk, who), o = [];
+  if (n.dmg) o.push(n.dmg + (n.count ? ' × ' + n.count : '') + (n.dps ? ' damage a second' : ' damage'));
+  if (n.heal) o.push(n.heal + (n.hps ? ' healing a second' : ' healing'));
+  if (n.amt) o.push(n.amt + ' absorbed');
+  if (n.dur) o.push(n.dur + ' s');
+  o.push(n.charge ? 'charges from ' + n.charge + ' damage dealt' : n.cd + ' s recharge');
+  if (n.blood) o.push(n.blood + ' health');
+  return o.join(' · ');
+}
+// The shop is a list. Every row has the same columns, so numbers, prices and buttons line up all the way down
+const SHOP_PARTS = { pri: 'Main spells', off: 'Attacks', def: 'Defences', util: 'Movement', ult: 'Ultimates', pas: 'Passives' };
+// one number with what it means under it. next: what it becomes at the next rank, shown only if it changes
+function shopNum(now, next, unit, label) {
+  if (!now) return '';
+  const up = next && next !== now ? `<em>→ ${next}</em>` : '';
+  return `<span class="fig"><b>${now}${unit}${up}</b><small>${label}</small></span>`;
+}
+function shopNums(id, r) {
+  const n = spellNums(id, Math.max(1, r)), up = r && r < 3 ? spellNums(id, r + 1) : {};
+  const effect = shopNum(n.dmg, up.dmg, n.count ? ' × ' + n.count : '', n.dps ? 'damage a second' : 'damage')
+    + shopNum(n.heal, up.heal, '', n.hps ? 'healing a second' : 'healing')
+    + shopNum(n.amt, up.amt, '', 'absorbed');
+  const wait = n.charge ? shopNum(n.charge, up.charge, '', 'damage to charge') : shopNum(n.cd, up.cd, ' s', 'recharge');
+  let h = `<div>${effect}</div><div>${shopNum(n.dur, up.dur, ' s', 'lasts')}</div><div>${wait}</div>`;
+  if (n.blood) h += `<div>${shopNum(n.blood, up.blood, '', 'health cost')}</div>`;
+  return h;
+}
+function shopRank(n, max, label) {
+  let pips = '';
+  for (let i = 0; i < max; i++) pips += `<i class="${i < n ? 'on' : ''}"></i>`;
+  return `<div class="rank">${n ? `<span class="pips">${pips}</span><small>${label}</small>` : ''}</div>`;
+}
+// the price and its button. attr: which purchase the button makes
+function shopPay(attr, price, verb, done) {
+  if (done) return `<span></span><span class="done">${done}</span>`;
+  const cost = isMode('range') ? '<span class="price">Free</span>' : `<span class="price ${me.gold < price ? 'no' : ''}"><i class="coin"></i>${price}</span>`;
+  if (me.gold < price) return `${cost}<button ${attr} disabled>Need ${price - me.gold}</button>`;
+  return `${cost}<button ${attr} class="${verb === 'Upgrade' ? 'up' : 'go'}">${verb}</button>`;
+}
+function shopSpell(id) {
+  const s = SPELLS[id], r = me.build.own[id] || 0, slot = Object.keys(me.build.slots).find(k => me.build.slots[k] === id);
+  const using = s.family && brushworkOf(me) === id;
+  let tag = '';
+  if (r && s.family) tag = using ? '<small>On all three colours</small>' : '<small>Not in use</small>';
+  else if (r) tag = slot ? `<kbd>${esc(slotKey(slot))}</kbd>` : '<small>Not on a key</small>';
+  else if (s.any) tag = '<small>Any class</small>';
+  const pic = r ? `<button class="pic" aria-label="Pick up ${s.name}">${spellIcon(id)}</button>` : `<span class="pic">${spellIcon(id)}</span>`;
+  const use = s.family && r && !using ? `<button class="use" data-use="${id}">Paint with this</button>` : '';
+  return `<div class="item ${r ? 'own' : ''}" data-spell="${id}">${pic}
+    <div class="what"><div class="name"><b>${s.name}</b>${tag}</div><p>${s.d}</p></div>
+    <div class="figs">${shopNums(id, r)}${shopRank(r, 3, 'Rank ' + r)}</div>
+    <div class="pay">${shopPay(`data-buy="${id}"`, priceOf(me, id), r ? 'Upgrade' : 'Learn', r >= 3 ? 'Mastered' : '')}${use}</div></div>`;
+}
+function shopPassive(id) {
+  const q = PASSIVES[id], n = me.build.pas[id] || 0, price = isMode('range') ? 0 : q.price + n * 50;
+  const gap = '<div></div>'.repeat(SCHOOLS[me.school].blood ? 4 : 3);
+  return `<div class="item passive ${n ? 'has' : ''}"><span class="pic">${icon(q.ic, 'arcane')}</span>
+    <div class="what"><div class="name"><b>${q.name}</b></div><p>${q.d}</p></div>
+    <div class="figs">${gap}${shopRank(n, q.max, n + ' of ' + q.max)}</div>
+    <div class="pay">${shopPay(`data-pas="${id}"`, price, n ? 'Upgrade' : 'Buy', n >= q.max ? 'Full' : '')}</div></div>`;
+}
 function drawShop() {
-  if (!me || !MS) return; const y = $('cards').scrollTop, B = me.build; setT('gold', me.gold + ' gold'); setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds'); show('shClass', !isMode('range')); $('shClass').disabled = swapPending(); setT('shClass', swapPending() ? 'Changing class…' : 'Change class'); $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
-  const L = SPELL_IDS.filter(id => canLearn(me, id)); let h = '';
-  for (const c of ['pri', 'off', 'def', 'util', 'ult']) { h += `<h3>${{ pri: 'Main spells', off: 'Attacks', def: 'Defences', util: 'Movement', ult: 'Ultimates' }[c]}</h3>`; for (const id of L.filter(i => SPELLS[i].cat === c)) { const r = B.own[id] || 0, p = priceOf(me, id), s = SPELLS[id], eq = s.family ? '' : Object.keys(B.slots).find(k => B.slots[k] === id), using = s.family && brushworkOf(me) === id; h += `<div class="card ${r ? 'own' : ''}" data-spell="${id}">${r ? `<button class="pic" aria-label="Pick up ${s.name}">${spellIcon(id)}</button>` : `<span class="pic">${spellIcon(id)}</span>`}<b>${s.name}</b><small>${r ? 'Rank ' + r + (s.family ? using ? ', on all three colours' : ', not in use' : eq ? ', on ' + esc(slotKey(eq)) : ', not on a key') : CAT_NAME[c] + (s.any ? ', any school' : '')}</small><p>${s.d}</p><small style="grid-column:1/-1">${stats(id, Math.max(1, r))}</small><div class="row">${r < 3 ? `<button data-buy="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${r ? 'Rank ' + (r + 1) : 'Learn'}${isMode('range') ? '' : ' · ' + p}</button>` : '<span class="dim">Mastered</span>'}${s.family && r && !using ? `<button data-use="${id}">Paint with this</button>` : ''}</div></div>`; } }
-  h += '<h3>Passive powers</h3>' + passivesFor(me.school).map(id => { const q = PASSIVES[id], n = B.pas[id] || 0, p = isMode('range') ? 0 : q.price + n * 50; return `<div class="card ${n ? 'own' : ''}">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${n} of ${q.max}</small><p>${q.d}</p><div class="row">${n < q.max ? `<button data-pas="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${isMode('range') ? 'Add one' : 'Buy · ' + p}</button>` : '<span class="dim">Full</span>'}</div></div>`; }).join('');
-  $('cards').innerHTML = h; $('cards').scrollTop = y;
+  if (!me || !MS) return;
+  const y = $('cards').scrollTop, learnable = SPELL_IDS.filter(id => canLearn(me, id));
+  setT('gold', me.gold + ' gold');
+  setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds');
+  show('shClass', !isMode('range'));
+  $('shClass').disabled = swapPending();
+  setT('shClass', swapPending() ? 'Changing class…' : 'Change class');
+  $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
+  let h = '';
+  for (const c of Object.keys(SHOP_PARTS)) {
+    const ids = c === 'pas' ? passivesFor(me.school) : learnable.filter(id => SPELLS[id].cat === c);
+    const have = ids.filter(id => c === 'pas' ? me.build.pas[id] : me.build.own[id]).length;
+    h += `<section data-part="${c}"><h3>${SHOP_PARTS[c]}<small>${have} of ${ids.length} ${c === 'pas' ? 'bought' : 'learned'}</small></h3>`;
+    h += ids.map(c === 'pas' ? shopPassive : shopSpell).join('') + '</section>';
+  }
+  $('cards').classList.toggle('blood', !!SCHOOLS[me.school].blood);
+  $('cards').innerHTML = h;
+  $('cards').scrollTop = y;
+  markPart();
   drawRangeShop();
   drawLoadout();
 }
+// the row of buttons over the list: each goes to its part, and the part being looked at is lit
+$('shopNav').innerHTML = Object.keys(SHOP_PARTS).map(c => `<button data-part="${c}">${c === 'pri' ? 'Main' : SHOP_PARTS[c]}</button>`).join('');
+function markPart() {
+  const box = $('cards'), top = box.getBoundingClientRect().top + 60;
+  let now = 'pri';
+  for (const el of box.querySelectorAll('section')) if (el.getBoundingClientRect().top <= top) now = el.dataset.part;
+  for (const b of $('shopNav').children) b.classList.toggle('on', b.dataset.part === now);
+}
+$('cards').addEventListener('scroll', markPart, { passive: true });
+$('shopNav').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const box = $('cards'), el = box.querySelector(`section[data-part="${b.dataset.part}"]`);
+  if (!el) return;
+  sfx('ui');
+  box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop;
+  markPart();
+});
 $('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !me) return; let ok = true; if (b.dataset.use) { equip(me, b.dataset.use); say(`All three colours now use ${SPELLS[b.dataset.use].name}.`); } else if (b.dataset.buy) { const id = b.dataset.buy, had = me.build.own[id]; ok = buySpell(me, id); if (ok && !had && SPELLS[id].family) say(`All three colours now use ${SPELLS[id].name}.`); else if (ok && !had) { const k = Object.keys(me.build.slots).find(q => me.build.slots[q] === id); say(k ? `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id) : `${SPELLS[id].name} learned. Drag it onto a key to use it.`); } } else if (b.dataset.pas) ok = buyPassive(me, b.dataset.pas); else return; sfx(ok ? 'buy' : 'no'); drawShop(); });
 $('bReady').onclick = () => { if (rangeShop()) { closeRangeShop(); return; } readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
