@@ -76,7 +76,7 @@ function echoBuild(e, d) { const b = newBuild('time'); b.own = {}; ['pri', 'rmb'
 EV.echo = d => { // host only
   if (!isHost() || MS.ph !== 'fight') return; const e = ents.get(d[0]); if (!e || e.dead || e.school !== 'time' || !Array.isArray(d[5]) || ![d[1], d[2], d[3], d[4]].every(Number.isFinite) || Math.hypot(d[1] - e.pos.x, d[3] - e.pos.z) > 8) return;
   for (const m of [...minions.values()]) if (m.kind === 'echo' && m.by === e.id) killMinion(m); const sp = SPELLS.paradox, b = echoBuild(e, d);
-  const id = H.minId++, m = new Minion(id, 'echo', e.team, v3(d[1], d[2], d[3]), d[4], { hp: sp.hp, by: e.id, u: T + sp.dur, sp }); m.build = b; m.local = true; minions.set(id, m);
+  const id = H.minId++, m = new Minion(id, 'echo', e.team, v3(d[1], d[2], d[3]), d[4], { hp: sp.hp, by: e.id, u: Infinity, sp }); m.build = b; m.local = true; minions.set(id, m);
 };
 const body = u => !u.minion || u.kind === 'echo';   // wizards and their doubles, as opposed to summoned creatures
 const echoes = new Map();   // doubles that are gone, so a spell of theirs still in the air is credited properly

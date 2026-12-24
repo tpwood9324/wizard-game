@@ -22,14 +22,14 @@ Object.assign(SCHOOLS, {
 // stuff: helpings added, ven: venom added, stitch: stitches added. rupture and unpick: extra damage for each one used up
 Object.assign(SPELLS, {
   // ---- food
-  meatball: { name: 'Meatball Mortar', el: 'food', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 32, speed: 34, r: .4, g: 12, splash: 2.7, kb: 4, stuff: 1, look: 'meatball', d: 'Lob a meatball the size of a head. It splats, and everyone it hits gets a helping.' },
+  meatball: { name: 'Meatball Mortar', el: 'food', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 32, speed: 40, r: .4, g: 9, zero: 16, lob: 1, splash: 2.7, kb: 4, stuff: 1, look: 'meatball', d: 'Lob a meatball the size of a head. It splats, and everyone it hits gets a helping.' },
   peas: { name: 'Pea Shooter', el: 'food', cat: 'pri', kind: 'bolt', cd: .15, mana: 1.9, dmg: 6.8, speed: 72, r: .18, jit: .028, stuff: .13, look: 'pea', price: 200, d: 'Hold for a stream of peas. Everybody has to eat their greens.' },
   baguette: { name: 'Boomerang Baguette', el: 'food', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 25, speed: 47, r: .7, boom: .5, pierce: 1, kb: 4, stuff: .5, look: 'baguette', price: 200, d: 'Stale enough to fly. It hits on the way out and again on the way back.' },
   ghostpepper: { name: 'Ghost Pepper Burp', el: 'food', cat: 'off', kind: 'gust', cd: 8, mana: 24, dmg: 44, range: 11, ang: .6, kb: 13, stuff: 1, st: ['burn', 3, 7], price: 0, d: 'Eat the pepper. Regret the pepper. Everyone in front of you is thrown back and set alight.' },
-  creampie: { name: 'Pie in the Face', el: 'food', cat: 'off', kind: 'bolt', cd: 8, mana: 22, dmg: 40, speed: 42, r: .5, g: 3, splash: 2.4, stuff: 2, st: ['blind', 1.7, 1], look: 'pie', price: 300, d: 'Custard. Whoever it lands on cannot see for a while and has eaten twice.' },
+  creampie: { name: 'Pie in the Face', el: 'food', cat: 'off', kind: 'bolt', cd: 8, mana: 22, dmg: 40, speed: 42, r: .5, g: 3, zero: 20, lob: 1, splash: 2.4, stuff: 2, st: ['blind', 1.7, 1], look: 'pie', price: 300, d: 'Custard. Whoever it lands on cannot see for a while and has eaten twice.' },
   syrup: { name: 'Syrup Slick', el: 'food', cat: 'off', kind: 'zone', cd: 11, mana: 24, dmg: 15, r: 5.4, dur: 6, delay: .3, stuff: .35, st: ['slow', .8, .42], price: 300, d: 'A spreading pool of syrup. Very slow going, and it fills you up as you wade.' },
   spaghetti: { name: 'Spaghetti Lasso', el: 'food', cat: 'off', kind: 'bolt', cd: 10, mana: 22, dmg: 30, speed: 62, r: .5, hook: 1, stuff: 1, look: 'noodle', price: 350, d: 'One long noodle with a fork on the end. It brings dinner back to the table.' },
-  popcorn: { name: 'Popcorn Grenade', el: 'food', cat: 'off', kind: 'bolt', cd: 9, mana: 26, dmg: 34, speed: 28, r: .4, g: 14, splash: 3, split: 6, bits: { dmg: 10, splash: 2.6, kb: 2.5 }, kb: 7, stuff: .7, look: 'kernel', price: 350, d: 'One enormous kernel. It pops, and then all of the pieces pop, a little, wherever they land.' },
+  popcorn: { name: 'Popcorn Grenade', el: 'food', cat: 'off', kind: 'bolt', cd: 9, mana: 26, dmg: 34, speed: 34, r: .4, g: 11, zero: 15, lob: 1, splash: 3, split: 6, bits: { dmg: 10, splash: 2.6, kb: 2.5 }, kb: 7, stuff: .7, look: 'kernel', price: 350, d: 'One enormous kernel. It pops, and then all of the pieces pop, a little, wherever they land.' },
   pancakes: { name: 'Pancake Stack', el: 'food', cat: 'def', kind: 'shield', cd: 12, mana: 20, amt: 60, dur: 6, regen: 7, price: 0, d: 'Hot pancakes circle you, soak up damage and heal you while they last.' },
   waffle: { name: 'Waffle Wall', el: 'food', cat: 'def', kind: 'waffle', cd: 12, mana: 22, w: 7.5, h: 3.3, dur: 9, price: 300, d: 'Drop a row of giant waffles, crisp enough to stop a fireball.' },
   soup: { name: 'Comfort Soup', el: 'food', cat: 'def', kind: 'zone', cd: 15, mana: 30, heal: 22, r: 5, dur: 6, delay: .2, price: 300, d: 'A steaming bowl for the whole team. Stand in it.' },
@@ -73,7 +73,7 @@ Object.assign(SPELLS, {
   toxicflood: { name: 'Black Tide', el: 'venom', cat: 'ult', kind: 'zone', cd: 40, mana: 45, dmg: 17, r: 11, dur: 6, delay: .7, ven: .5, st: ['slow', .7, .6], price: 900, d: 'The floor fills with poison. Get to high ground or get eight doses.' },
 
   // ---- thread
-  needle: { name: 'Threaded Needle', el: 'thread', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 21, speed: 74, r: .26, stitch: 1, look: 'needle', d: 'A needle as long as your arm. Every hit leaves a stitch tied back to you, up to four.' },
+  needle: { name: 'Threaded Needle', el: 'thread', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 21, speed: 74, life: .9, r: .26, stitch: 1, look: 'needle', d: 'A needle as long as your arm. Every hit leaves a stitch tied back to you, up to four.' },
   pincushion: { name: 'Pincushion', el: 'thread', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 6.4, speed: 60, r: .18, count: 6, spread: .06, stitch: .34, look: 'pin', price: 200, d: 'A handful of pins thrown all at once. Best at arm\'s length.' },
   buttons: { name: 'Button Toss', el: 'thread', cat: 'pri', kind: 'bolt', cd: .7, mana: 6, dmg: 25, speed: 44, r: .4, bounce: 4, stitch: 1, look: 'button', price: 200, d: 'A heavy brass button that skips off walls and floors until it finds a coat to sit on.' },
   pullthread: { name: 'Pull the Thread', el: 'thread', cat: 'off', kind: 'yank', cd: 7.5, mana: 22, dmg: 12, r: 32, unpick: 13, price: 0, d: 'Yank every thread at once. Everyone you have stitched is torn off their feet and dragged toward you. More stitches, more damage.' },
@@ -114,4 +114,4 @@ const ZONE_FX = {}, ZONE_IN = {}, ZONE_END = {};      // an area while it lasts,
 const METEOR_IN = {}, METEOR_OUT = {}, RAIN_LOOK = {}, SPRAY = {}, ORB_CORE = {};
 const HIT_LOOK = {};                                   // a hit that looks like one spell and no other, in place of what its class usually shows
 const CAST_FX = {}, SHOT_END = {}, DASH_FX = {};      // as a spell is cast, where a shot ends, while dashing
-const flavour = (table, sp) => table[sp.id] || table[sp.el];
+const flavour = (table, sp) => table[sp.id] || table[sp.of] || table[sp.el];

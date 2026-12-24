@@ -43,6 +43,7 @@ function lineOut(c, key, o = {}) {
     holdLine(key, 3, () => { if (shots.includes(s)) end.copy(s.p).addScaledVector(s.v, -.012); else gone = gone || T; const k = gone ? 1 - (T - gone) / .2 : 1; return k <= 0 || e.dead ? null : [rodTip(e), gone ? rodTip(e).lerp(end, k) : end]; }, Object.assign({ w: .013, sag: .8, c: LINEC, g: .4, wob: .02 }, o));
   });
 }
+for (const id of ['hooksinker', 'livebait', 'sethook', 'castnet', 'swordfish']) SHOT_STEP[id] = offTheEdge;   // the line would trail right across the sky after them
 CAST_FX.angler = c => { if (c.sp.kind === 'bolt' && LINED.has(c.sp.id)) { const e = c.e; lineOut(c, 'ag' + e.id + ':' + (e.agN = ((e.agN || 0) + 1) % 4)); } };
 
 // ---- Fly Cast

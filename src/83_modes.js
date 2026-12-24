@@ -102,6 +102,7 @@ function launch(e, d) { e.vel.y = d.up; e.g = false; e.gT = -9; e.jumps = 0; sfx
 
 // ---- computer wizards play the objective. Returns { p, push } or null; push means keep moving instead of circling a target
 function botGoal(e, A) {
+  if (e.minion) return null;   // a Chronomancer's double cannot carry flags or collect tags, so it goes after people
   if (isMode('kc')) { let b = null, bd = 24; for (const t of tags.values()) { const d = t.p.distanceTo(e.pos) + Math.abs(t.p.y - e.pos.y) * 2; if (d < bd) { bd = d; b = t; } } return b ? { p: b.p, push: true } : null; }
   if (!isMode('ctf')) return null; const own = FLAGS[e.team], foe = FLAGS[1 - e.team], base = W.bases[e.team], mates = [...ents.values()].filter(q => q.team === e.team && q.bot).sort((a, b) => a.id - b.id), role = mates.indexOf(e) % 3;
   if (carrying(e)) return { p: base, push: base.distanceTo(e.pos) > 3 || own.st === 0 };

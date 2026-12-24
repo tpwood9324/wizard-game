@@ -4,16 +4,10 @@ const PAINT_L = Object.fromEntries(Object.entries(PAINTS).map(([k, v]) => [k, co
 const BRUSH_COLS = ['red', 'blue', 'yellow'];
 const MIXED = { 'blue red': 'purple', 'red yellow': 'orange', 'blue yellow': 'green' };
 const PUDS = [];                 // all the paint on the floor
-const brushOf = e => BRUSH_COLS[(e && e.brush || 0) % 3];
+const brushOf = e => e && e.brushNow || 'red';   // the last colour it was dipped in
 const wetM = col => lkMat('pt' + col, () => new THREE.MeshPhysicalMaterial({ color: PAINTS[col], roughness: .12, clearcoat: 1, clearcoatRoughness: .08, emissive: PAINTS[col], emissiveIntensity: .28 }));
-// each stroke uses the colour on the brush, then the brush turns to the next one. Every machine counts the same way
-function dip(c, step = 1) {
-  const e = c.e;
-  c.col = brushOf(e);
-  e.brushN = (e.brushN || 0) + step;
-  if (e.brushN >= 1) { e.brushN = 0; e.brush = ((e.brush || 0) + 1) % 3; }
-  e.brushNow = c.col;
-}
+// the brush takes on the colour of the attack
+function dip(c) { c.col = c.e.brushNow = c.sp.hue || brushOf(c.e); }
 
 // ---- paint in the air
 function splash(p, col, s = 1, up = 3) {
@@ -101,7 +95,10 @@ function puddle(c, p, col, r, dur, o = {}) {
     shock(S.p, S.r * 1.2, PAINTS[mix], .5);
     for (let i = 0; i < 5; i++) { const a = i * 1.257; splash(v3(S.p.x + Math.cos(a) * S.r * .5, S.p.y + .2, S.p.z + Math.sin(a) * S.r * .5), mix, 1, 5); }
     haWord({ pos: S.p }, ...PUD_WORD[mix]);
-    if (mix === 'orange') ptBlast(S);
+    // two dabs of the brush are cheap, so what they mix into is weaker: no second explosion for a while, and less healing. A bucket always counts in full
+    const dabs = r + q.r < 4.4;
+    if (mix === 'orange' && !(dabs && T < (c.e.orangeT || 0))) { ptBlast(S); if (dabs) c.e.orangeT = T + 3.4; }
+    if (mix === 'green') S.heal = dabs ? 10 : 15;
     break;
   }
   S.m = pudMat(S.col, (S.p.x * 1.7 + S.p.z * 3.1) % 7 + 3);
@@ -137,7 +134,7 @@ function workPuddle(S) {
   // friends
   for (const u of ents.values()) {
     if (u.dead || u.team !== S.team || !onPaint(u, S)) continue;
-    if (S.col === 'green' && own) giveHeal(S.c.e, u, (S.heal || 15) * .5 * S.c.pw);
+    if (S.col === 'green' && own && T > (u.greenT || 0)) { u.greenT = T + .48; giveHeal(S.c.e, u, (S.heal || 15) * .5 * S.c.pw); }   // two pools do not heal twice
     if (S.col === 'blue') u.st.haste = { u: Math.max(T + .7, has(u, 'haste') ? u.st.haste.u : 0), v: Math.max(1.24, has(u, 'haste') ? u.st.haste.v : 0), el: 'paint' };
     if (S.col === 'yellow') u.st.light = { u: Math.max(T + .7, has(u, 'light') ? u.st.light.u : 0), v: Math.max(1, has(u, 'light') ? u.st.light.v : 0) };
   }
@@ -171,7 +168,7 @@ EACH_FRAME.push(dt => {
   // what is on everybody's brush
   for (const e of ents.values()) if (e.school === 'paint' && e.model) {
     e.model.staff.userData.wet = PAINTS[brushOf(e)];
-    if (e === me) { e.st.brush = { u: T + .3, v: 1 }; if (FPV.m) FPV.m.staff.userData.wet = PAINTS[brushOf(e)]; }
+    if (e === me && FPV.m) FPV.m.staff.userData.wet = PAINTS[brushOf(e)];
     if (!e.dead && e.model.root.visible && Math.random() < dt * 5) { const q = e.model.tip(v3()); P(q.x + rnd(-.06, .06), q.y, q.z + rnd(-.06, .06), 0, -.4, 0, .7, .05, .03, 14, PAINT_L[brushOf(e)], 1, { add: .1, hdr: 1.1, grav: 7 }); }
   }
 });
@@ -179,12 +176,12 @@ ON_CLEAR.push(() => { for (const S of PUDS.splice(0)) { scene.remove(S.o); S.m.d
 
 // ============================================================ THE SPELLS
 CAST_FX.flick = c => dip(c);
-CAST_FX.splatterjet = c => dip(c, .125);
+CAST_FX.splatterjet = c => dip(c);
 const paintEnd = (s, nrm) => {
   const sp = s.sp, col = s.c.col || 'red';
   splash(s.p, col, sp.r < .22 ? .45 : .9, 2);
-  if (sp.id === 'flick' && s.n) return;   // three drops, one puddle
-  if (sp.pud) puddle(s.c, s.p, sp.pud[0] === 'turn' ? col : sp.pud[0], sp.pud[1], sp.pud[2]);
+  if (sp.of === 'flick' && s.n) return;   // three drops, one puddle
+  if (sp.pud) puddle(s.c, s.p, sp.pud[0] === 'brush' ? col : sp.pud[0], sp.pud[1], sp.pud[2]);
   else if (nrm && nrm.y > .6 && (s.c.e.dabs = (s.c.e.dabs || 0) + 1) % 6 === 0) puddle(s.c, s.p, col, 1.1, 2.5);
 };
 SHOT_END.flick = SHOT_END.splatterjet = SHOT_END.flungpaint = paintEnd;
@@ -208,7 +205,7 @@ KIND.stroke = (c, o, dir) => {
   after(.1, () => {
     if (e.dead) return;
     let any = false;
-    for (const u of foes(e.team)) if (inReach(e, u, dir, reach, Math.cos(sp.ang))) { any = true; const q = midOf(u); splash(q, col, 1.1); c2.near = c2.near || new Set(); c2.near.add(u); ctxHurt(c, u, sp.dmg, { kb: away(u, e.pos, sp.kb, 1.2), st: col === 'red' ? ['burn', 1.5, 5] : col === 'blue' ? ['slow', .9, .75] : null }); }
+    for (const u of foes(e.team)) if (inReach(e, u, dir, reach, Math.cos(sp.ang))) { any = true; const q = midOf(u); splash(q, col, 1.1); c2.near = c2.near || new Set(); c2.near.add(u); ctxHurt(c, u, sp.dmg, { kb: away(u, e.pos, sp.kb, col === 'yellow' ? 6.5 : 1.2), st: col === 'red' ? ['burn', 1.5, 5] : col === 'blue' ? ['slow', .9, .75] : null }); }
     if (any) { sfx('paint_i', at, 1.2); if (e === me && save.shake) FX.shake = Math.max(FX.shake, .22); }
     if (c.thru) return;   // the paint finds its own way through the door
     addShot(c2, o.clone().addScaledVector(dir, .4), dir.clone().multiplyScalar(f.speed), 0);

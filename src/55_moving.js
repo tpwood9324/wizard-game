@@ -53,6 +53,7 @@ function ride(e) {
 function stepMoving(dt) {
   if (!W.rotors.length && !W.movers.length && !W.haz.length && !W.flow.length) return;
   const was = W.clk; W.clk += dt; if (MS && MS.ph === 'fight') { const d = 1000 - phLeft - W.clk; W.clk += Math.abs(d) > .6 ? d : d * Math.min(1, dt * 2); } const s = W.clk - was, step = Math.abs(s) > .3 ? 0 : s;
+  if (ROOM.on && !(MS && MS.ph === 'fight')) return;   // out of sight, and nobody is standing on them
   turnRotors(step); for (const m of W.movers) placeMover(m, W.clk, step);
 }
 

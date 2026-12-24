@@ -13,11 +13,11 @@ for (const k of ['rift', 'paint', 'card']) {
 
 Object.assign(SCHOOLS, {
   rift: { name: 'Riftwalker', blurb: 'Tears two doors in the world and joins them. You can see through them, walk through them and shoot through them, and so can everybody else. Fall into one and you come out of the other just as fast.', start: ['riftshard', 'trapdoor', 'riftdoors'], spd: 1.03 },
-  paint: { name: 'Painter', blurb: 'Fights with a brush as tall as a wizard. Main spells turn from red to blue to yellow, and what they spill stays on the floor. Red burns, blue slides, yellow bounces. Let two colours run together and they become something worse.', start: ['broadstroke', 'redbucket', 'canvas'], hp: 15, spd: 1.03 },
-  card: { name: 'Cardsharp', blurb: 'Every main spell deals a card into your hand, up to five. The next attack plays them, and a good poker hand hits far harder. Pull the lever on the machine in the sky and the whole arena has to live with what comes up.', start: ['cardthrow', 'bigdice', 'doubleup'], spd: 1.03 }
+  paint: { name: 'Painter', blurb: 'Fights with a brush as tall as a wizard. Red, blue and yellow each have a key of their own, and what they spill stays on the floor. Red burns, blue slides, yellow bounces. Paint one over another to mix them: orange explodes, purple blinds, green heals.', start: ['broadstroke_red', 'broadstroke_blue', 'broadstroke_yellow', 'canvas'], hp: 15, spd: 1.03 },
+  card: { name: 'Cardsharp', blurb: 'Every throw deals you a card. Build a hand as close to 21 as you can and your next attack hits that much harder, or go over and start again. Then pull the lever on the machine in the sky, and the whole arena turns against the other side.', start: ['cardthrow', 'bigdice', 'doubleup'], spd: 1.03 }
 });
 
-// pud: the paint a spell leaves, as [colour, radius, seconds]. col 'turn' means whichever colour is next on the brush
+// pud: the paint a spell leaves, as [colour, radius, seconds]. col 'brush' means whichever colour it was cast in
 Object.assign(SPELLS, {
   // ---- rift
   riftshard: { name: 'Rift Shard', el: 'rift', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 21, speed: 60, r: .32, look: 'riftshard', d: 'A splinter of somewhere else. Like every shot, it goes in one of your doors and out of the other.' },
@@ -37,10 +37,10 @@ Object.assign(SPELLS, {
   nowhere: { name: 'Nowhere', el: 'rift', cat: 'ult', kind: 'nowhere', cd: 42, mana: 45, dmg: 46, dmg2: 58, r: 7.5, delay: .9, away: 1.7, up: 17, price: 900, d: 'Everyone in the circle stops being here. A little later they come back, a very long way up.' },
 
   // ---- paint
-  broadstroke: { name: 'Broad Stroke', el: 'paint', cat: 'pri', kind: 'stroke', cd: .56, mana: 6, dmg: 27, range: 4.4, ang: 1.05, kb: 3, throws: 'flungpaint', d: 'A full swing of the brush. It hits hard up close and flings a blade of paint at everyone further away. Each stroke is the next colour.' },
-  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 7.5, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['turn', 1.3, 2], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and one small puddle where they land.' },
-  splatterjet: { name: 'Splatter', el: 'paint', cat: 'pri', kind: 'bolt', cd: .16, mana: 2, dmg: 6.6, speed: 62, r: .2, g: 3, jit: .03, look: 'gob', price: 200, d: 'Hold to shake paint everywhere. Mostly over them.' },
-  redbucket: { name: 'Bucket of Red', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 24, dmg: 40, speed: 29, r: .42, g: 14, splash: 3.2, st: ['burn', 2.5, 7], pud: ['red', 3.4, 6], look: 'bucketR', price: 0, d: 'Hot red, bucket and all. Whoever stands in it burns.' },
+  broadstroke: { name: 'Broad Stroke', el: 'paint', cat: 'pri', kind: 'stroke', family: 1, cd: .56, mana: 6, dmg: 27, range: 4.4, ang: 1.05, kb: 3, throws: 'flungpaint', d: 'A full swing of the brush. It hits hard up close and flings a blade of paint at everyone further away. All three colours use it.' },
+  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .6, mana: 6, dmg: 7.5, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['brush', 1.3, 2], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and one small puddle where they land. All three colours use it.' },
+  splatterjet: { name: 'Splatter', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .16, mana: 2, dmg: 6.6, speed: 62, r: .2, g: 3, jit: .03, look: 'gob', price: 200, d: 'Hold to shake paint everywhere. Mostly over them. All three colours use it.' },
+  redbucket: { name: 'Bucket of Red', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 24, dmg: 40, speed: 29, r: .42, g: 14, splash: 3.2, st: ['burn', 2.5, 7], pud: ['red', 3.4, 6], look: 'bucketR', price: 300, d: 'Hot red, bucket and all. Whoever stands in it burns.' },
   bluebucket: { name: 'Bucket of Blue', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 32, speed: 29, r: .42, g: 14, splash: 3.4, st: ['slow', 1.6, .55], pud: ['blue', 3.8, 7], look: 'bucketB', price: 300, d: 'Slippery blue. Enemies slide about in it and your friends skate across it. Over red it blinds, over yellow it heals your team.' },
   yellowbucket: { name: 'Bucket of Yellow', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 32, speed: 29, r: .42, g: 14, splash: 3.2, launch: 9, pud: ['yellow', 3.4, 7], look: 'bucketY', price: 300, d: 'Bouncy yellow. It throws enemies about and lets your friends jump much higher. Over red it goes off like a bomb.' },
   stilllife: { name: 'Still Life', el: 'paint', cat: 'off', kind: 'burst', cd: 11, mana: 28, dmg: 38, r: 2.7, delay: .7, st: ['stun', 1.3, 1], price: 350, d: 'A gold frame drops over them, and for a moment they are a picture. They do not get to choose the pose.' },
@@ -54,27 +54,38 @@ Object.assign(SPELLS, {
   dripwork: { name: 'Action Painting', el: 'paint', cat: 'ult', kind: 'rain', cd: 40, mana: 45, dmg: 19, n: 18, r: 9.5, splash: 3, dur: 4.5, price: 900, d: 'It is about the feeling. Eighteen buckets of feeling, from a great height, in every colour.' },
 
   // ---- card
-  cardthrow: { name: 'Card Throw', el: 'card', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 21, speed: 64, r: .3, deal: 1, look: 'card', d: 'A steel-edged playing card, thrown flat. Every throw deals you one as well.' },
-  cardfan: { name: 'Fan Them Out', el: 'card', cat: 'pri', kind: 'bolt', cd: .76, mana: 7, dmg: 6.8, speed: 52, r: .24, count: 5, spread: 0, fly: [[0, 0], [-.025, 0], [.025, 0], [-.05, 0], [.05, 0]], deal: 1, look: 'card', price: 200, d: 'Five cards in a flat fan. All of them hit up close.' },
+  cardthrow: { name: 'Card Throw', el: 'card', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 21, speed: 64, r: .3, deal: 1, look: 'card', d: 'A steel-edged playing card, thrown flat. Every throw also deals one to your hand, until it stands at 17 or more.' },
+  cardfan: { name: 'Fan Them Out', el: 'card', cat: 'pri', kind: 'bolt', cd: .76, mana: 7, dmg: 6.8, speed: 52, r: .24, count: 5, spread: 0, fly: [[0, 0], [-.025, 0], [.025, 0], [-.05, 0], [.05, 0]], deal: 1, look: 'card', price: 200, d: 'Five cards in a flat fan. All of them hit up close. Each fan deals you one card.' },
   riffle: { name: 'Riffle', el: 'card', cat: 'pri', kind: 'bolt', cd: .17, mana: 2.1, dmg: 7, speed: 66, r: .2, jit: .024, deal: .34, look: 'card', price: 200, d: 'Hold to empty the deck at somebody. It deals you a card for every three you throw.' },
-  bigdice: { name: 'Roll the Bones', el: 'card', cat: 'off', kind: 'bigdice', cd: 9, mana: 26, dmg: 6.4, r: 3.8, delay: .85, price: 0, d: 'Two dice as tall as you are. What they land on is what they do, from two to twelve. Doubles count twice.' },
+  bigdice: { name: 'Roll the Bones', el: 'card', cat: 'off', kind: 'bigdice', cd: 9, mana: 26, dmg: 5, rolls: [35, 104], r: 3.8, delay: .85, price: 0, d: 'Two dice as tall as you are. The higher they land, the harder they hit, and doubles hit harder still.' },
   aceofspades: { name: 'Ace of Spades', el: 'card', cat: 'off', kind: 'burst', cd: 9.5, mana: 28, dmg: 60, r: 2.9, delay: .7, launch: 6, price: 350, d: 'It comes down edge first.' },
   pickup52: { name: 'Fifty-Two Pickup', el: 'card', cat: 'off', kind: 'pickup52', cd: 10, mana: 26, dmg: 44, r: 6.8, kb: 13, price: 300, d: 'Want to see a trick? The whole deck goes off in every direction at once.' },
   roulette: { name: 'Roulette', el: 'card', cat: 'off', kind: 'roulette', cd: 13, mana: 28, dmg: 26, r: 5.2, dur: 5.6, n: 4, price: 350, d: 'A wheel spins under their feet. Every time the ball drops, red burns them and black throws them. Now and then it is green.' },
   joker: { name: 'The Joker', el: 'card', cat: 'off', kind: 'bolt', cd: 11, mana: 26, dmg: 36, speed: 24, r: .5, home: 5, life: 3.6, st: ['dance', 1.3, 1], look: 'joker', price: 350, d: 'It follows them around the room, laughing. When it catches them, they dance.' },
   cardhouse: { name: 'House of Cards', el: 'card', cat: 'def', kind: 'cardhouse', cd: 13, mana: 22, w: 8, h: 4.2, dur: 7, dmg: 30, price: 300, d: 'Three storeys of giant cards. It stops everything, right up to the moment that it falls down on somebody.' },
   doubleup: { name: 'Double or Nothing', el: 'card', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 56, dur: 5, win: 42, price: 0, d: 'A shield, and a bet. If it is still standing when time runs out, you win the same again as health.' },
-  fold: { name: 'Fold', el: 'card', cat: 'def', kind: 'fold', cd: 16, mana: 22, dur: 3, val: 1.2, heal: 26, price: 300, d: 'Turn into a card, turn sideways, and be very hard to see. You mend a little and lose nothing but your hand.' },
+  fold: { name: 'Fold', el: 'card', cat: 'def', kind: 'fold', cd: 16, mana: 22, dur: 3, val: 1.2, heal: 26, price: 300, d: 'Turn into a card, turn sideways, and be very hard to see. You mend a little, and you keep your hand.' },
   cutdeck: { name: 'Cut the Deck', el: 'card', cat: 'util', kind: 'blink', cd: 9, mana: 18, dist: 12, price: 300, d: 'The card you were is on the floor. The card you are is over there.' },
   highroller: { name: 'High Roller', el: 'card', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 28, spd: 32, time: .42, kb: 11, price: 300, d: 'Ride a poker chip the size of a cartwheel straight through them.' },
-  jackpot: { name: 'Jackpot', el: 'card', cat: 'ult', kind: 'jackpot', cd: 44, mana: 45, dmg: 30, dur: 11, splash: 3, heal: 9, price: 900, d: 'A slot machine opens in the sky and spins three reels. Every picture that stops changes the whole arena for everybody. Match them and it lasts far longer, and your side is spared the worst of it.' },
+  jackpot: { name: 'Jackpot', el: 'card', cat: 'ult', kind: 'jackpot', cd: 44, mana: 45, dmg: 30, dur: 11, splash: 3, heal: 9, price: 900, d: 'A slot machine opens in the sky. The picture that comes up twice changes the whole arena in your favour: enemies float, slide, go dark or get chips dropped on them, or your side speeds up or gets paid. Three of a kind lasts nearly twice as long.' },
   royalflush: { name: 'Royal Flush', el: 'card', cat: 'ult', kind: 'royalflush', cd: 40, mana: 45, dmg: 34, last: 78, r: 4.2, n: 5, gap: .34, delay: .7, price: 900, d: 'Ten, jack, queen, king. Then the ace.' },
 
   // ---- the leavings of other spells. Nobody can buy or equip these
   spitback: { name: 'Swallow', el: 'rift', cat: 'innate', kind: 'bolt', cd: .2, mana: 0, dmg: 20, speed: 58, r: .34, jit: .02, look: 'riftshard', d: 'What Swallow gives back.' },
-  flungpaint: { name: 'Broad Stroke', el: 'paint', cat: 'innate', kind: 'bolt', cd: .5, mana: 0, dmg: 19, speed: 40, r: .55, life: .62, look: 'paintblade', pud: ['turn', 1.7, 4], d: 'The paint that leaves the brush.' },
+  flungpaint: { name: 'Broad Stroke', el: 'paint', cat: 'innate', kind: 'bolt', cd: .5, mana: 0, dmg: 19, speed: 40, r: .55, life: .62, look: 'paintblade', pud: ['brush', 1.7, 4], d: 'The paint that leaves the brush.' },
   wetpaint: { name: 'Wet Paint', el: 'paint', cat: 'innate', kind: 'zone', cd: 1, mana: 0, dmg: 14, r: 3, dur: 5, d: 'Paint on the floor.' }
 });
+
+// The Painter's main spells are ways of using the brush. Each comes in three colours, and each colour is an attack with a key of its own.
+// of: the brushwork it belongs to, which is what is bought and ranked. hue: its colour
+const HUES = {
+  red: { n: 'Red', c: '#ff2436', c2: '#ffd0c8', dk: '#6a0a18', hit: 'A close hit burns.', d: 'Puddles burn whoever stands in them.' },
+  blue: { n: 'Blue', c: '#2f6bff', c2: '#d4e2ff', dk: '#0c2470', hit: 'A close hit slows.', d: 'Enemies slide about in the puddles and your friends skate across them.' },
+  yellow: { n: 'Yellow', c: '#ffcf00', c2: '#fff6c4', dk: '#6e5200', hit: 'A close hit pops them into the air.', d: 'Puddles bounce enemies and let your friends jump higher.' }
+};
+const HUE_MIX = { red: 'Over yellow it explodes, over blue it blinds.', blue: 'Over red it blinds, over yellow it heals your team.', yellow: 'Over red it explodes, over blue it heals your team.' };
+const HUE_OF = { broadstroke: 'Stroke', flick: 'Flick', splatterjet: 'Splatter' };
+for (const of in HUE_OF) for (const hue in HUES) SPELLS[of + '_' + hue] = Object.assign({}, SPELLS[of], { name: HUES[hue].n + ' ' + HUE_OF[of], family: 0, of, hue, d: (of === 'broadstroke' ? HUES[hue].hit + ' ' : '') + HUES[hue].d + ' ' + HUE_MIX[hue] });
 
 Object.assign(SCH_ICON, { rift: 'door', paint: 'brush', card: 'cards' });
 Object.assign(GLYPH, {
@@ -87,6 +98,8 @@ Object.assign(ICON, {
   broadstroke: 'strokeA', flick: 'gobs', splatterjet: 'gobs', redbucket: 'bucket', bluebucket: 'bucket', yellowbucket: 'bucket', stilllife: 'frame', underline: 'line3', canvas: 'easel', touchup: 'drop', thickcoat: 'shield', painteddoor: 'door', longstroke: 'dash', masterpiece: 'bigbrush', dripwork: 'drip', flungpaint: 'strokeA', wetpaint: 'drip',
   cardthrow: 'card1', cardfan: 'fan', riffle: 'cards', bigdice: 'dice', aceofspades: 'spade', pickup52: 'deckburst', roulette: 'wheel', joker: 'jest', cardhouse: 'house', doubleup: 'bet', fold: 'gone', cutdeck: 'cards', highroller: 'chip', jackpot: 'slots', royalflush: 'crown'
 });
+
+for (const of in HUE_OF) for (const hue in HUES) ICON[of + '_' + hue] = ICON[of];
 
 Object.assign(SKIN.staff.own, {
   rift: { n: 'Key', o: ['Rift key', 'Broken mirror', 'Compass ring', 'Skeleton key'] },

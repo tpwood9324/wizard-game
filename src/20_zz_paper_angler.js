@@ -47,12 +47,12 @@ Object.assign(SPELLS, {
 
   // ============ ANGLER
   // ---- main spells
-  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .56, mana: 0, dmg: 24, speed: 48, r: .28, g: 7, look: 'sinker', d: 'A barbed hook with a lead weight behind it, on the end of a glowing line.' },
+  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .56, mana: 0, dmg: 24, speed: 48, life: 1.35, r: .28, g: 7, look: 'sinker', d: 'A barbed hook with a lead weight behind it, on the end of a glowing line.' },
   flycast: { name: 'Fly Cast', el: 'angler', cat: 'pri', kind: 'flycast', cd: .6, mana: 0, dmg: 25, range: 14, price: 200, d: 'Crack the line like a whip. It catches whoever you are pointing at, straight away, but it only reaches so far.' },
   livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .92, mana: 0, dmg: 34, speed: 33, r: .28, g: 13, splash: 2.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and nobody runs very fast through it.' },
 
   // ---- attacks
-  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 9, mana: 0, dmg: 20, dmg2: 26, speed: 56, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 0, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a friend’s spell. Keep looking at them and they come to you.' },
+  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 9, mana: 0, dmg: 20, dmg2: 26, speed: 56, life: 1.2, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 0, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a friend’s spell. Keep looking at them and they come to you.' },
   castnet: { name: 'Cast Net', el: 'angler', cat: 'off', kind: 'bolt', cd: 9.5, mana: 0, dmg: 30, speed: 26, r: .4, g: 13, splash: 3.4, kb: .01, st: ['root', 1.5, 1], look: 'netball', price: 300, d: 'It opens in the air and comes down over all of them. Weighted at the edges.' },
   crabpot: { name: 'Crab Pot', el: 'angler', cat: 'off', kind: 'crabpot', cd: 7, mana: 0, dmg: 42, dur: 28, st: ['root', 1.4, 1], price: 300, d: 'Leave a trap with a crab in it. The crab has been waiting for somebody. You can have three out, but none on a spawn platform.' },
   swordfish: { name: 'Swordfish', el: 'angler', cat: 'off', kind: 'bolt', cd: 8.5, mana: 0, dmg: 50, speed: 42, r: .55, pierce: 1, kb: 9, big: 1, life: 1.5, look: 'swordfish', price: 300, d: 'Point it at somebody and let go. It goes through them, and then through whoever was behind them.' },

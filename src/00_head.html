@@ -196,6 +196,15 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .sl b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;text-shadow:0 0 6px #000}
 .sl.full{border-color:#ffe27a;box-shadow:0 0 14px 2px rgba(255,214,110,.75)}
 .sl.ult b{font-size:17px}
+/* the Cardsharp's hand, and what his machine is doing to the arena */
+.sl.loaded{border-color:#ffd257;box-shadow:0 0 12px 2px rgba(255,200,80,.7)}.sl.jack{border-color:#fff3c0;box-shadow:0 0 18px 5px rgba(255,220,110,.95)}
+#c21{position:absolute;left:50%;bottom:calc(90px + var(--sab));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:5px 16px 6px 12px;border-radius:12px;background:rgba(20,6,10,.72);white-space:nowrap}#c21.hide{display:none}
+#c21 b{font-size:40px;line-height:1;font-weight:900;min-width:52px;text-align:center;color:#f4e6d0}#c21 b.stand{color:#ffd257}#c21 b.jack{color:#fff3c0;text-shadow:0 0 16px #ffb52e}#c21 b.bust{color:#ff6257}
+#c21 span{display:flex;gap:4px;min-height:24px}#c21 span i{font-style:normal;font-weight:800;font-size:16px;line-height:22px;padding:0 5px;border-radius:4px;background:#fffaf0;color:#17171f}#c21 span i.r{color:#c4122c}#c21 small{display:block;margin-top:2px;font-size:15px;font-weight:700}
+#hud.dealing #prompt{bottom:166px}
+#luck{position:absolute;left:50%;top:calc(84px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:11px;padding:7px 16px 8px 8px;border-radius:12px;background:rgba(20,6,10,.8);border:2px solid #57d98a;white-space:nowrap}#luck.bad{border-color:#ff6257}#luck.hide{display:none}
+#luck img{width:50px;height:50px;border-radius:8px}#luck b{display:block;font-size:20px;line-height:1.1}#luck small{font-size:15px;font-weight:700;color:#8df0b4}#luck.bad small{color:#ffa79e}#luck u{display:block;height:5px;margin-top:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#luck u i{display:block;height:100%;background:#57d98a}#luck.bad u i{background:#ff6257}
+body.touch #c21{bottom:auto;top:calc(150px + var(--sat));transform:translateX(-50%) scale(.8)}@media(max-width:620px){#luck{white-space:normal;width:min(300px,80vw)}}
 .lock::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 46%,#ff4a3a 46% 54%,transparent 54%),rgba(20,6,10,.45)}
 #flagMe{position:absolute;left:50%;top:calc(96px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 20px 8px 10px;border-radius:10px;background:rgba(30,10,16,.88);border:3px solid var(--fc);box-shadow:0 0 26px var(--fc);animation:flagP 1.1s ease-in-out infinite alternate;white-space:nowrap}
 #flagMe.hide{display:none}#flagMe b{display:block;font-size:24px;line-height:1.1}#flagMe small{font-size:16px;font-weight:700}#flagIc svg{width:46px;height:46px;display:block;border-radius:7px}
@@ -337,6 +346,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div id="top"><div class="t s"><span id="pA">0</span><small id="wA"></small></div><div class="m"><span id="clk">0:00</span><small id="rnd"></small></div><div class="t u"><span id="pB">0</span><small id="wB"></small></div></div>
   <div id="feed"></div>
   <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
+  <div id="c21" class="hide" role="status"></div><div id="luck" class="hide" role="status"></div>
   <div id="bar2"></div><div id="prompt"></div><div id="hzw" class="hide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 23 21.5H1Z" fill="#ffc21a"/><path d="M12 9v6M12 17.4v1.6" stroke="#1a060c" stroke-width="2.4"/></svg><b id="hzA"></b><span id="hzB"></span></div>
   <div id="dcard" class="hide" role="status"></div>
   <div id="flagEdge"></div><div id="flagMe" class="hide" role="status"><span id="flagIc"></span><div><b>You have the flag</b><small id="flagTx"></small></div></div>

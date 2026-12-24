@@ -40,7 +40,7 @@ const SCHOOLS = {
   tickle: { name: 'Tickler', blurb: 'Two big magic hands that swat, grab and tickle. Anyone laughing jiggles on the spot and cannot walk, jump or dash. Fights up close, so it is tougher and quicker than most.', start: ['swat', 'tickleattack', 'grab'], hp: 25, spd: 1.08 }
 };
 
-// zero: a falling shot is always thrown at the same tilt, set so that it crosses the crosshair at this range. Without it, the tilt suits whatever is under the crosshair
+// zero: a falling shot is always thrown at the same tilt, set so that it crosses the crosshair at this range. A bomb with a fuse, or anything with lob: 1, still drops exactly onto whatever is nearer than that. Without zero, the tilt suits whatever is under the crosshair
 // fly: where each shot of a volley goes, as [right, up] from the crosshair. Without it, spread scatters them
 // cat: pri | off | def | util | ult      kind: how the spell behaves in the simulation
 const SPELLS = {
@@ -249,7 +249,7 @@ const ICON = { sunspear: 'lance', judgement: 'pillar', consecrate: 'hallow', aeg
 const SCH_ICON = { fire: 'flame', ice: 'shard', necro: 'skull', earth: 'rock', storm: 'bolt', nature: 'leaf', gravity: 'orbit', water: 'tide', void: 'eye', holy: 'sunray', blade: 'sword', time: 'hourglass', craft: 'wrench', blood: 'blooddrop', tickle: 'palm' };
 let gradN = 0;
 function icon(gl, el, ult) {
-  const e = EL[el] || EL.arcane, id = 'g' + (gradN++);
+  const e = typeof el === 'object' ? el : EL[el] || EL.arcane, id = 'g' + (gradN++);
   return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="${id}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${e.c}"/><stop offset="1" stop-color="${e.dk}"/></radialGradient></defs><rect width="48" height="48" fill="url(#${id})"/>${ult ? `<circle cx="24" cy="24" r="21" fill="none" stroke="${e.c2}" stroke-width="1.500" stroke-dasharray="4 3"/>` : ''}<g transform="translate(9 9) scale(1.250)"><path d="${GLYPH[gl]}" fill="${e.c2}" fill-opacity=".35" stroke="#1c0a10" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="${GLYPH[gl]}" fill="${e.c2}" fill-opacity=".4" stroke="${e.c2}" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"/></g></svg>`;
 }
-const spellIcon = id => icon(ICON[id] || 'fall', (SPELLS[id] || {}).el, (SPELLS[id] || {}).cat === 'ult');
+const spellIcon = id => icon(ICON[id] || 'fall', HUES[(SPELLS[id] || {}).hue || ((SPELLS[id] || {}).pud || [])[0]] || (SPELLS[id] || {}).el, (SPELLS[id] || {}).cat === 'ult');

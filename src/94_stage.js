@@ -1,6 +1,6 @@
-// ============================================================ LOBBY STAGE: everybody in the match on a crescent of floating platforms beside the arena
+// ============================================================ LOBBY STAGE: everybody in the match on a crescent of floating platforms in the menu room
 // The wizards are the match's own models, so what you see here is what you will fight.
-const LSTAGE = { root: null, g: null, key: '', spots: [], c: v3(), a: 0, D: 12, ox: 0, pan: 0, t: 0, was: new Map(), sun: false, on: false };
+const LSTAGE = { g: null, key: '', spots: [], c: v3(), a: 0, D: 12, ox: 0, pan: 0, t: 0, was: new Map(), on: false };
 const STAGE_FOV = 40;
 const stageOn = () => screenNow === 'lobby' && !!MS;
 
@@ -38,37 +38,32 @@ function stageFit(L, gap) {
   return Math.max(wide / (gap.w * e), high / (gap.h * e), 5.5) + Math.max(...L.map(s => s.z)) * .8;
 }
 function buildStage(L) {
-  if (LSTAGE.g) { if (LSTAGE.g.parent) LSTAGE.g.parent.remove(LSTAGE.g); LSTAGE.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isMesh && o.userData.own) o.material.dispose(); }); }
-  const M = MAPS[W.map], g = LSTAGE.g = new THREE.Group(), out = (M.ext || 40) * 1.12, a = LSTAGE.a = Math.atan2(W.sunDir.x, W.sunDir.z) + (M.stage || .55);   // sunlit from the front. An arena can turn it with 'stage' if scenery is in the way
-  LSTAGE.c.set(Math.sin(a) * out, M.big ? 17 : 14, Math.cos(a) * out);
+  if (LSTAGE.g) { ROOM.g.remove(LSTAGE.g); LSTAGE.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isMesh && o.userData.own) o.material.dispose(); }); }
+  const g = LSTAGE.g = new THREE.Group(), a = LSTAGE.a = ROOM.a;
+  LSTAGE.c.set(ROOM.c.x, ROOM.c.y + 1.5, ROOM.c.z);
+  g.position.copy(ROOM.c).negate();   // the platforms are placed in world terms
   const fx = Math.sin(a), fz = Math.cos(a);
   LSTAGE.spots = L.map((s, n) => {
     const p = v3(LSTAGE.c.x + fz * s.x + fx * s.z, LSTAGE.c.y + s.y, LSTAGE.c.z - fx * s.x + fz * s.z), o = new THREE.Group();
-    const part = (mat, geo, y) => { const q = new THREE.Mesh(geo, partMat(mat)); q.position.y = y; q.castShadow = q.receiveShadow = true; o.add(q); };
-    part('marble', new THREE.CylinderGeometry(.68, .72, .12, 48), -.06);
-    part('block', new THREE.CylinderGeometry(.66, .6, .26, 48), -.25);
+    const part = (mat, geo, y) => { const q = new THREE.Mesh(geo, ROOM.mats[mat]); q.position.y = y; q.castShadow = q.receiveShadow = true; o.add(q); };
+    part('stone', new THREE.CylinderGeometry(.68, .72, .12, 48), -.06);
+    part('stone', new THREE.CylinderGeometry(.66, .6, .26, 48), -.25);
     part('rock', new THREE.ConeGeometry(.56, .9, 9, 3).rotateX(Math.PI), -.82);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.7, .035, 8, 64).rotateX(Math.PI / 2), glowMat('#ffffff', 1.8)); ring.position.y = -.12; ring.userData.own = true; o.add(ring);
     o.position.copy(p); o.rotation.y = n * 1.7; g.add(o);
     // turned part of the way in, so the two teams face each other as well as you
     return { team: s.team, i: s.i, p, o, ring, yaw: a - Math.atan2(s.x, 11), off: n * 1.3 };
   });
-  W.root.add(g); LSTAGE.root = W.root;
+  ROOM.g.add(g);
 }
-// picks the layout that shows the wizards largest and keeps their names (about 96 pixels) from overlapping, and builds it again when the arena, the team size or the window calls for another
+// picks the layout that shows the wizards largest and keeps their names (about 96 pixels) from overlapping, and builds it again when the team size or the window calls for another
 function fitStage() {
   const gap = stageGap(), size = clamp(MS.cfg.size, 1, 4), one = stageLayout(size, 1), two = stageLayout(size, 2), d1 = stageFit(one, gap), d2 = stageFit(two, gap), apart = 1.5 / d1 / (2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight), rows = size > 2 && (d2 * 1.4 < d1 || apart < 96) ? 2 : 1, key = size + ' ' + rows;
-  if (LSTAGE.root !== W.root || LSTAGE.key !== key) { LSTAGE.key = key; buildStage(rows === 1 ? one : two); }
+  if (LSTAGE.key !== key) { LSTAGE.key = key; buildStage(rows === 1 ? one : two); }
   LSTAGE.D = rows === 1 ? d1 : d2;
   LSTAGE.high = rows === 1 ? .75 : 1.45;
   LSTAGE.ox = .5 - (gap.x + gap.w / 2) / innerWidth;
   LSTAGE.pan = (innerHeight / 2 - (gap.y + gap.h / 2)) * 2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight * LSTAGE.D;
-}
-// the shadow map only covers the arena, so while the stage is up it is slid over far enough to take that in too
-function stageSun(on) {
-  LSTAGE.sun = on; const k = on ? .3 : 0;
-  sun.target.position.set(LSTAGE.c.x * k, 0, LSTAGE.c.z * k);
-  sun.position.copy(W.sunDir).multiplyScalar(MAPS[W.map].big ? 112 : 85).add(sun.target.position);
 }
 // the wizard on a platform: you first, then the other players, then the computer's
 function stageRow(s) {
@@ -78,9 +73,10 @@ function stageRow(s) {
 const STAGE_EMOTES = [1, 2, 3, 6, 7];
 function stepStage(dt) {
   const on = stageOn();
-  if (on !== LSTAGE.on) { LSTAGE.on = on; show('lobTags', on); LSTAGE.t = 0; LSTAGE.was.clear(); if (!on) { if (LSTAGE.g) LSTAGE.g.visible = false; stageSun(false); } }
+  if (on !== LSTAGE.on) { LSTAGE.on = on; show('lobTags', on); LSTAGE.t = 0; LSTAGE.was.clear(); if (!on && LSTAGE.g) LSTAGE.g.visible = false; }
   if (!on) return;
-  if (T > LSTAGE.t || LSTAGE.root !== W.root) { LSTAGE.t = T + .4; fitStage(); stageSun(true); }
+  stepRoom();
+  if (T > LSTAGE.t || !LSTAGE.g) { LSTAGE.t = T + .4; fitStage(); }
   LSTAGE.g.visible = true;
   const free = isMode('ffa') || mixed(), here = new Set(); let tags = '';
   for (const s of LSTAGE.spots) {
@@ -111,7 +107,7 @@ function stageFlourish(e) {
 }
 // moves the camera, and says how far the picture is slid sideways to sit between the menus
 function stageCamera() {
-  if (!LSTAGE.g || LSTAGE.root !== W.root) return 0;
+  if (!LSTAGE.g) return 0;
   const a = LSTAGE.a + (calm.matches ? 0 : Math.sin(T * .13) * .05), D = LSTAGE.D, c = LSTAGE.c, y = c.y + LSTAGE.high - LSTAGE.pan;
   camera.position.set(c.x + Math.sin(a) * D, y + D * .13, c.z + Math.cos(a) * D); camL.set(c.x, y, c.z); camera.lookAt(camL); camP.copy(camera.position);
   CAM.menu = false; return LSTAGE.ox;

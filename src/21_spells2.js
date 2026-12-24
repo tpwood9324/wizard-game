@@ -131,7 +131,7 @@ Object.assign(SPELLS, {
   skip: { name: 'Skip', el: 'time', cat: 'util', kind: 'blink', cd: 5.5, mana: 14, dist: 10, burst: 36, br: 4.2, price: 300, d: 'Miss out half a second and arrive where you were going. The you that stayed behind goes off a moment later for 36 damage.' },
   fastforward: { name: 'Fast Forward', el: 'time', cat: 'util', kind: 'forward', cd: 15, mana: 20, dur: 4.5, val: 1.4, skip: 3, ally: 9, price: 300, d: 'You and nearby allies run faster, fire main spells half again as fast, and take 3 seconds off every recharge.' },
   stopworld: { name: 'Stop the World', el: 'time', cat: 'ult', kind: 'stopworld', cd: 42, mana: 45, dmg: 22, r: 13, dur: 2.4, price: 900, d: 'Every enemy near you, and every spell of theirs, stops. Hit them while they stand there. All of that damage waits, and lands at once when time starts again.' },
-  paradox: { name: 'Paradox', el: 'time', cat: 'ult', kind: 'paradox', cd: 38, mana: 45, dur: 7, hp: 170, burst: 55, br: 5.5, price: 900, d: 'A second you steps out and fights on its own for seven seconds with every spell you carry except ultimates. When it goes, it takes the space around it along, for 55 damage.' }
+  paradox: { name: 'Paradox', el: 'time', cat: 'ult', kind: 'paradox', cd: 38, mana: 45, hp: 170, burst: 55, br: 5.5, price: 900, d: 'A second you steps out and fights on its own, with every spell you carry except ultimates, until somebody kills it. When it goes, it takes the space around it along, for 55 damage. You can have one at a time.' }
 });
 // ---- the Artificer
 Object.assign(SPELLS, {
@@ -148,7 +148,7 @@ Object.assign(SPELLS, {
   grapple: { name: 'Grapple', el: 'craft', cat: 'util', kind: 'grapple', cd: 7, mana: 14, range: 26, spd: 34, price: 300, d: 'Fire a hook at any wall or ledge and be pulled to it.' },
   bootjets: { name: 'Boot Jets', el: 'craft', cat: 'util', kind: 'rocket', cd: 9, mana: 16, up: 15, fwd: 8, float: 1.6, price: 300, d: 'Up and forward in one noisy leap, then a softer landing.' },
   bastiongun: { name: 'Bastion Gun', el: 'craft', cat: 'ult', kind: 'turret', unit: 'bastion', max: 1, cd: 38, mana: 45, dmg: 30, dur: 24, reach: 16, kb: 7, price: 900, d: 'A twin cannon behind a steel plate. Slow to turn, tough to break, and it hits like you mean it, up to 16 metres. Can be equipped alongside a small turret.' },
-  warrig: { name: 'War Rig', el: 'craft', cat: 'ult', kind: 'rig', cd: 42, mana: 45, amt: 230, dur: 14, price: 900, d: 'Climb into a walking suit for up to 14 seconds. It soaks 230 damage and turns your first spell into an explosive cannon.' },
+  warrig: { name: 'War Rig', el: 'craft', cat: 'ult', kind: 'rig', cd: 42, mana: 45, amt: 230, dur: 14, price: 900, d: 'Climb into a walking suit for up to 14 seconds. It soaks 230 damage and turns your first spell into an explosive cannon. On its shoulder rides the small turret you have equipped, which shoots nearby enemies by itself at three quarters strength.' },
   rigcannon: { name: 'Rig Cannon', el: 'craft', cat: 'innate', kind: 'bolt', cd: .46, mana: 0, dmg: 25, speed: 52, r: .32, splash: 2.6, kb: 5, look: 'shell', price: 0, d: 'The War Rig\'s cannon.' }
 });
 // ---- the Bloodmage

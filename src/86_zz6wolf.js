@@ -409,7 +409,7 @@ function makeMoon() {
 const MOON_L = new THREE.Color('#c3d4ff'), MOON_H = new THREE.Color('#5a78c0'), MOON_F = new THREE.Color('#141d3a'), MOON_W = new THREE.Color('#ffffff');
 // turns the arena's own light into moonlight. k: 0 is the arena as it was built, 1 is midnight. stepWorld has just set how strong each light is
 function moonlight(k) {
-  const s = MAPS[W.map].sky;
+  const s = skyNow();
   sun.color.set(s.sun).lerp(MOON_L, k);
   hemi.color.set(s.top).lerp(MOON_W, .3).lerp(MOON_H, k);
   hemi.groundColor.set(s.fog).lerp(MOON_F, k);

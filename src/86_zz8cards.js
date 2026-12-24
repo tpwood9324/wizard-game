@@ -1,49 +1,68 @@
-// ============================================================ THE CARDSHARP: five cards, two dice, and a machine in the sky
+// ============================================================ THE CARDSHARP: a hand of blackjack, two dice, and a machine in the sky
 const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], SUITS = ['\u2660', '\u2665', '\u2663', '\u2666'];   // a card is a number from 0 to 51: suit * 13 + rank
 const rankOf = k => k % 13, suitOf = k => Math.floor(k / 13), redSuit = k => suitOf(k) % 2 === 1;
-const HANDS = [['', 1], ['Pair', 1.12], ['Two pair', 1.25], ['Three of a kind', 1.35], ['Straight', 1.5], ['Flush', 1.55], ['Full house', 1.7], ['Four of a kind', 2], ['Straight flush', 2.5], ['Royal flush', 3]];
-// which of those five cards make
-function handRank(h) {
-  if (!h || h.length < 2) return 0;
-  const n = {}, r = h.map(rankOf).sort((a, b) => a - b);
-  for (const k of r) n[k] = (n[k] || 0) + 1;
-  const c = Object.values(n).sort((a, b) => b - a), full = h.length === 5, flush = full && h.every(k => suitOf(k) === suitOf(h[0])), low = r.join() === '0,1,2,3,12', run = full && c[0] === 1 && (r[4] - r[0] === 4 || low);
-  if (flush && run) return r[0] === 8 ? 9 : 8;
-  if (c[0] === 4) return 7;
-  if (c[0] === 3 && c[1] === 2) return 6;
-  if (flush) return 5;
-  if (run) return 4;
-  if (c[0] === 3) return 3;
-  if (c[0] === 2 && c[1] === 2) return 2;
-  return c[0] === 2 ? 1 : 0;
+// Every throw deals a card, and the hand counts toward 21: pictures are ten, an ace is eleven or one. At 17 it stands and waits.
+// The next attack hits harder the closer it got. Over 21 is bust, and a new hand begins
+const STAND_ON = 17;
+function handTotal(h) {
+  let n = 0, aces = 0;
+  for (const k of h || []) { const r = rankOf(k); n += r === 12 ? 11 : Math.min(10, r + 2); if (r === 12) aces++; }
+  while (n > 21 && aces) { n -= 10; aces--; }
+  return n;
 }
-const spends = sp => (sp.cat === 'off' || sp.cat === 'ult') && !!sp.dmg;
+const handBoost = n => n >= 21 ? 2 : n >= STAND_ON ? 1.3 + (n - STAND_ON) * .1 : 1 + n * .01;
+const spends = sp => sp.el === 'card' && !!sp.dmg && (sp.cat === 'off' || sp.kind === 'royalflush');
 // how much harder the next attack hits. The caster's machine asks this just before it casts
-const handPower = (e, sp) => sp.el === 'card' && spends(sp) ? HANDS[handRank(e.hand)][1] : 1;
+const handPower = (e, sp) => spends(sp) ? handBoost(handTotal(e.hand)) : 1;
 // every machine: what a cast does to the hand. The number that comes with every cast picks the card, so everybody sees the same one
 function playHand(e, sp, seed) {
   if (!e.hand) e.hand = [];
   if (sp.deal) {
+    if (handTotal(e.hand) >= STAND_ON) return;   // standing
     const was = Math.floor(e.dealt || 0);
     e.dealt = (e.dealt || 0) + sp.deal + 1e-6;
     if (Math.floor(e.dealt) === was) return;
     let k = Math.floor(seeded(seed * 13 + 7)() * 52);
-    while (e.hand.includes(k)) k = (k + 17) % 52;
+    for (let i = 0; i < 52; i++, k = (k + 17) % 52) {
+      if (e.hand.includes(k)) continue;
+      const n = handTotal([...e.hand, k]);
+      if (e.hand.length < 4 || (n >= STAND_ON && n <= 21)) break;   // a fifth card always finishes the hand
+    }
     e.hand.push(k);
-    if (e.hand.length > 5) e.hand.shift();
-    e.dealtAt = T;
-    if (e === me && handRank(e.hand) > handRank(e.hand.slice(0, -1))) sfx('note', null, .5, 1.6);
+    const n = handTotal(e.hand);
+    if (n > 21) {
+      e.bust = { n, t: T };
+      e.hand = [];
+      if (e === me) sfx('no', null, .8);
+    } else if (n >= STAND_ON) {
+      if (n === 21) haWord(e, 'BLACKJACK!', '#ffe27a', '#7a1420');
+      if (e === me) sfx(n === 21 ? 'payout' : 'ready', null, n === 21 ? .7 : .6);
+    }
     return;
   }
-  const n = spends(sp) ? handRank(e.hand) : 0;
-  if (!n) return;
-  haWord(e, HANDS[n][0].toUpperCase() + '!', '#ffe27a', '#7a1420');
-  sfx('chips', e.pos, .8 + n * .1, .9 + n * .05);
-  if (e === me && n > 3) FX.chroma = Math.max(FX.chroma, .5);
+  if (!spends(sp)) return;
+  const n = handTotal(e.hand);
   e.hand = [];
+  if (n < STAND_ON) return;
+  haWord(e, n + '!', '#ffe27a', '#7a1420');
+  sfx('chips', e.pos, 1.1, 1 + (n - STAND_ON) * .06);
+  if (e === me && n === 21) FX.chroma = Math.max(FX.chroma, .5);
 }
 const cardName = k => RANKS[rankOf(k)] + SUITS[suitOf(k)];
-const handText = u => { const h = u.hand || [], n = handRank(h); return h.length ? h.map(cardName).join(' ') + (n ? ' \u2014 ' + HANDS[n][0] + ' \u00d7' + HANDS[n][1] : '') : 'No cards'; };
+// the hand in large type above the keys, and a glow on every attack it would make stronger
+function drawHand() {
+  const on = me && !me.dead && me.school === 'card' && MS && MS.ph === 'fight' && screenNow === 'play';
+  show('c21', !!on);
+  $('hud').classList.toggle('dealing', !!on);
+  if (!on) return;
+  const h = me.hand || [], n = handTotal(h), bust = me.bust && T - me.bust.t < 1.1 && !h.length, pct = Math.round((handBoost(n) - 1) * 100);
+  const state = bust ? 'bust' : n === 21 ? 'jack' : n >= STAND_ON ? 'stand' : 'low';
+  const says = bust ? 'Bust! New hand' : n === 21 ? 'Blackjack! Next attack hits double' : n >= STAND_ON ? `Next attack +${pct}%` : n ? `Next attack +${pct}%. Keep throwing for ${STAND_ON} to 21` : 'Throw cards to build toward 21';
+  const cards = h.map(k => `<i class="${redSuit(k) ? 'r' : ''}">${cardName(k)}</i>`).join('');
+  fill('c21', `<b class="${state}">${bust ? me.bust.n : n}</b><div><span>${cards}</span><small>${says}</small></div>`);
+  for (const k of Object.keys(SLOTS)) { const id = me.build.slots[k], lit = !!id && n >= STAND_ON && spends(SPELLS[id]); for (const el of [$('sl-' + k), $('tb-' + k)]) if (el) { el.classList.toggle('loaded', lit); el.classList.toggle('jack', lit && n === 21); } }
+}
+EACH_FRAME.push(() => drawHand());
 
 // ============================================================ THE DECK
 const BACKS = [['#a3142a', '#f4e6d0', '#e8b64c'], ['#1b2350', '#cfd8ff', '#7f8fe0'], ['#b8862a', '#fff2c4', '#6a3f0a'], ['#0f5a38', '#d9f2dc', '#e8b64c'], ['#1c1426', '#8dffb0', '#4a2f6a'], ['#d63a8a', '#fff4a8', '#3a9ae0']];
@@ -195,7 +214,6 @@ EACH_FRAME.push(() => {
   for (const e of ents.values()) if (e.school === 'card' && e.model) {
     e.hand = e.hand || [];
     e.model.cards = e.hand;
-    if (e === me) e.st.hand = { u: T + .3, v: 1 };
   }
   // in first person the hand is held up where I can read it
   const on = me && !me.dead && me.school === 'card' && FPV.on && MS.ph === 'fight' && !has(me, 'hidden');
@@ -209,7 +227,7 @@ EACH_FRAME.push(() => {
   myFan.scale.setScalar(.62);
   fanCards(myFan.L, me.hand, deckOf(me), T);
 });
-ON_CLEAR.push(() => { for (const e of ents.values()) e.hand = []; clearLuck(); });
+ON_CLEAR.push(() => { for (const e of ents.values()) { e.hand = []; e.bust = null; } clearLuck(); });
 
 // ============================================================ THE SPELLS
 SHOT_STEP.joker = (s, dt) => { if (Math.random() < dt * 30) P(s.p.x + rnd(-.4, .4), s.p.y + rnd(-.5, .5), s.p.z + rnd(-.4, .4), 0, .4, 0, .7, .16, .03, 9, Math.random() < .5 ? EL.card.l : [.5, .1, .9], 1, { hdr: 2, spin: 4 }); if (T > (s.ha || 0)) { s.ha = T + .55; sfx('giggle', s.p, .7, rnd(.9, 1.3)); } };
@@ -246,7 +264,7 @@ KIND.bigdice = (c, o, dir, t, R) => {
     shock(t, r * 1.2, EL.card.c, .45);
     decal(t, r * .8, 'card', 9);
     shakeAt(t, big ? .7 : .35, 34);
-    const amt = Math.min(112, sp.dmg * sum * (twin ? 2 : 1));
+    const amt = (20 + sp.dmg * sum) * (twin ? 1.3 : 1);
     inRadius(c, t, r, u => ctxHurt(c, u, amt, { kb: away(u, t, 4 + sum * .8, 3 + sum * .35) }));
   });
 };
@@ -375,7 +393,6 @@ CAST_FX.doubleup = c => {
 // ---- Fold
 KIND.fold = c => {
   const { sp, e } = c, m = cardMesh(e.hand && e.hand.length ? e.hand[0] : JOKER, deckOf(e)), p = v3(e.pos.x, e.pos.y + 1, e.pos.z);
-  e.hand = [];
   e.st.hidden = { u: T + sp.dur, v: 1 };
   e.st.haste = { u: T + sp.dur, v: sp.val, el: 'card' };
   healFx(e);
@@ -427,34 +444,45 @@ KIND.royalflush = (c, o, dir, t, R) => {
 };
 
 // ============================================================ JACKPOT: a machine in the sky, and an arena that has to live with it
-// Six pictures. Each reel that stops brings its own trouble, for everybody:
+// Three reels, and always at least two of a kind. That picture, and only that one, changes the arena for a while. It always favours the side that pulled the lever.
+// us: what it says to that side. them: what it says to everybody else
 const REEL = [
-  { k: 'moon', n: 'Low gravity', d: 'Everybody floats', c: '#b9c8ff' },
-  { k: 'ice', n: 'Slick floors', d: 'Nobody can stop', c: '#8fe4ff' },
-  { k: 'bolt', n: 'Double time', d: 'Everybody runs and recharges faster', c: '#ffe14a' },
-  { k: 'dark', n: 'Lights out', d: 'Somebody has found the switch', c: '#9a7bd8' },
-  { k: 'comet', n: 'Falling chips', d: 'Look up', c: '#ff7a3a' },
-  { k: 'pay', n: 'Payday', d: 'One team heals and hits harder', c: '#6bff9a' }
+  { k: 'moon', n: 'Zero gravity', us: 'Enemies keep floating off the floor', them: 'You keep floating off the floor', c: '#b9c8ff' },
+  { k: 'ice', n: 'Slick floors', us: 'Enemies cannot stop sliding', them: 'You cannot stop sliding', c: '#8fe4ff' },
+  { k: 'bolt', n: 'Double time', us: 'Your side runs and recharges faster', them: 'The enemy runs and recharges faster', c: '#ffe14a' },
+  { k: 'dark', n: 'Lights out', us: 'Enemies can only see a small patch ahead', them: 'You can only see a small patch ahead', c: '#b79af0' },
+  { k: 'comet', n: 'Falling chips', us: 'Burning chips drop on every enemy', them: 'Burning chips are aimed at you. Keep moving', c: '#ff7a3a' },
+  { k: 'pay', n: 'Payday', us: 'Your side heals and hits harder', them: 'The enemy heals and hits harder', c: '#6bff9a' }
 ];
 const LUCK = { moon: null, ice: null, bolt: null, dark: null, comet: null, pay: null };
-function clearLuck() { for (const k in LUCK) LUCK[k] = null; FEEL.grav = FEEL.speed = FEEL.hands = 1; }
+function clearLuck() { for (const k in LUCK) LUCK[k] = null; }
 const luckOn = k => LUCK[k] && LUCK[k].u > T;
-const luckText = () => { const L = REEL.filter(q => luckOn(q.k)); return L.length ? L.map(q => q.n + ' ' + Math.ceil(LUCK[q.k].u - T)).join(' \u00b7 ') : ''; };
+const luckHelps = (k, e) => !!luckOn(k) && LUCK[k].team === e.team, luckHurts = (k, e) => !!luckOn(k) && LUCK[k].team !== e.team;
+const reelPic = i => lkMat('rlPic' + i, () => ({ url: cv(256, 256, g => reelArt(i)(g)).toDataURL('image/jpeg', .85) })).url;
+// what the machine is doing right now, from my side of it, with the time that is left
+function drawLuck() {
+  const i = me && MS && MS.ph === 'fight' && screenNow === 'play' ? REEL.findIndex(q => luckOn(q.k)) : -1;
+  show('luck', i >= 0);
+  if (i < 0) return;
+  const q = REEL[i], L = LUCK[q.k], mine = L.team === me.team;
+  $('luck').className = mine ? 'good' : 'bad';
+  fill('luck', `<img src="${reelPic(i)}" alt=""><div><b>${q.n}</b><small>${mine ? q.us : q.them}</small><u><i></i></u></div>`);
+  $('luck').querySelector('i').style.width = clamp((L.u - T) / L.dur * 100, 0, 100).toFixed(1) + '%';
+}
 EACH_FRAME.push(dt => {
-  const on = k => luckOn(k);
-  FEEL.grav = damp(FEEL.grav, on('moon') ? .32 : 1, 4, dt);
-  FEEL.speed = damp(FEEL.speed, on('bolt') ? 1.42 : 1, 5, dt);
-  FEEL.hands = on('bolt') ? .6 : 1;
-  if (on('dark')) FX.darkU = Math.max(FX.darkU || 0, T + .3);
-  if (me && REEL.some(q => on(q.k))) me.st.arena = { u: T + .3, v: 1 };
+  if (luckOn('dark') && me && luckHurts('dark', me)) FX.darkU = Math.max(FX.darkU || 0, T + .3);
+  drawLuck();
   if (DRY.on) return;
-  const c = camera.position, near = (r, h) => v3(c.x + rnd(-r, r), c.y + rnd(-3, h), c.z + rnd(-r, r));
-  // you can always see what is going on
-  if (on('moon') && Math.random() < dt * 40) { const q = near(14, 5); P(q.x, q.y, q.z, rnd(-.1, .1), rnd(.3, 1), rnd(-.1, .1), 2.4, .07, .03, 14, [.7, .78, 1], .8, { hdr: 1.9, fin: .3 }); }
-  if (on('ice')) for (const e of ents.values()) if (!e.dead && e.g && Math.hypot(e.vel.x, e.vel.z) > 3 && Math.random() < dt * 30) P(e.pos.x + rnd(-.3, .3), e.pos.y + .06, e.pos.z + rnd(-.3, .3), e.vel.x * .3, rnd(.4, 1.4), e.vel.z * .3, .5, .09, .03, 4, [.7, .92, 1], 1, { hdr: 1.7, spin: 5, grav: 3 });
-  if (on('ice') && Math.random() < dt * 24) { const q = near(12, 1), g = groundAt(q.x, q.z, q.y + 2, .1); if (g > -5) P(q.x, g + .04, q.z, 0, .05, 0, 1.4, .16, .3, 9, [.6, .9, 1], .8, { hdr: 1.6, fin: .4 }); }
-  if (on('bolt')) for (const e of ents.values()) if (!e.dead && !has(e, 'hidden') && Math.random() < dt * 22) P(e.pos.x + rnd(-.4, .4), e.pos.y + rnd(.1, 1.6), e.pos.z + rnd(-.4, .4), -e.vel.x * .1, .2, -e.vel.z * .1, .35, .05, .01, 1, [1, .88, .3], 1, { hdr: 4, str: .16 });
-  if (on('pay')) for (const e of ents.values()) if (!e.dead && e.team === LUCK.pay.team && Math.random() < dt * 14) P(e.pos.x + rnd(-.6, .6), e.pos.y + 3.2, e.pos.z + rnd(-.6, .6), 0, -2.4, 0, 1.1, .13, .1, 14, [1, .8, .25], 1, { hdr: 2, spin: 6 });
+  // whoever is touched by it shows it
+  for (const e of ents.values()) {
+    if (e.dead || has(e, 'hidden')) continue;
+    const p = e.pos, some = r => Math.random() < dt * r;
+    if (luckHurts('moon', e) && some(26)) P(p.x + rnd(-.6, .6), p.y + rnd(0, 1.6), p.z + rnd(-.6, .6), 0, rnd(.8, 1.8), 0, 1.1, .09, .03, 14, [.7, .78, 1], .9, { hdr: 2, fin: .2 });
+    if (luckHurts('ice', e) && e.g && Math.hypot(e.vel.x, e.vel.z) > 2 && some(34)) P(p.x + rnd(-.3, .3), p.y + .06, p.z + rnd(-.3, .3), e.vel.x * .3, rnd(.4, 1.4), e.vel.z * .3, .5, .09, .03, 4, [.7, .92, 1], 1, { hdr: 1.7, spin: 5, grav: 3 });
+    if (luckHelps('bolt', e) && some(26)) P(p.x + rnd(-.4, .4), p.y + rnd(.1, 1.6), p.z + rnd(-.4, .4), -e.vel.x * .1, .2, -e.vel.z * .1, .35, .05, .01, 1, [1, .88, .3], 1, { hdr: 4, str: .16 });
+    if (luckHurts('dark', e) && some(16)) P(p.x + rnd(-.3, .3), p.y + rnd(1.5, 2.1), p.z + rnd(-.3, .3), 0, .3, 0, .8, .3, .6, 2, [.05, .02, .1], .7, { add: 0 });
+    if (luckHelps('pay', e) && some(16)) P(p.x + rnd(-.6, .6), p.y + 3.2, p.z + rnd(-.6, .6), 0, -2.4, 0, 1.1, .13, .1, 14, [1, .8, .25], 1, { hdr: 2, spin: 6 });
+  }
 });
 
 // ---- the six pictures
@@ -500,19 +528,19 @@ function slotMachine() {
 const reelAt = i => -((i + .5) / NSYM) * 6.2832;
 KIND.jackpot = (c, o, dir, t, R) => {
   if (DRY.on) { addLive(slotMachine().g.clone(), 1); return; }
-  const { sp, e } = c, same = R() < .2, a = Math.floor(R() * NSYM), got = [a, same ? a : Math.floor(R() * NSYM), same ? a : Math.floor(R() * NSYM)], stop = [1.5, 2.2, 3.1], end = 5.2, all = got[0] === got[1] && got[1] === got[2], dur = sp.dur * (1 + .1 * (c.rk - 1));
+  const { sp, e } = c, win = Math.floor(R() * NSYM), all = R() < .25, odd = Math.floor(R() * 3), other = (win + 1 + Math.floor(R() * (NSYM - 1))) % NSYM, got = [0, 1, 2].map(i => !all && i === odd ? other : win), stop = [1.1, 1.8, 2.6], end = 4.6, dur = sp.dur * (1 + .1 * (c.rk - 1)) * (all ? 1.8 : 1);
   sfx('lever', null, 1.1);
   after(.45, () => { sfx('reel', null, 1); });
-  after(1.3, () => { sfx('reel', null, 1); });
-  after(2.2, () => { sfx('reel', null, 1, 1.1); });
-  if (e !== me) ui.banner('Jackpot', e.name + ' has pulled the lever', 1.6);
+  after(1.25, () => { sfx('reel', null, 1); });
+  after(1.9, () => { sfx('reel', null, 1, 1.1); });
+  ui.banner('', (e === me ? 'You' : e.name) + ' pulled the lever. Two of a kind decides', 1.8);
   const M = slotMachine(), g = M.g;
   // it hangs in front of whoever is looking, so nobody misses it. Under a roof it comes closer, and smaller to match
-  const f = camDirV(v3()).setY(0).normalize(), at = v3(camera.position.x + f.x * 58, camera.position.y + 26, camera.position.z + f.z * 58), k0 = Math.max(.12, ray(camera.position, at, .5) * .92), S = 2.75 * k0;
+  const f = camDirV(v3()).setY(0).normalize(), at = v3(camera.position.x + f.x * 58, camera.position.y + 17, camera.position.z + f.z * 58), k0 = Math.max(.12, ray(camera.position, at, .5) * .92), S = 2.3 * k0;
   at.lerpVectors(camera.position, at, k0);
   g.rotation.set(0, Math.atan2(camera.position.x - at.x, camera.position.z - at.z), 0);
   g.rotateX(.24);
-  const turn = [5, 6, 7];
+  const turn = [4, 5, 6];
   addLive(g, end, k => {
     const s = k * end, inn = 1 - Math.pow(1 - clamp(s / .5, 0, 1), 3), out = Math.pow(clamp((s - end + .5) / .5, 0, 1), 2), hit = stop.reduce((q, x) => q + (s > x ? Math.max(0, 1 - (s - x) * 5) * Math.sin((s - x) * 60) : 0), 0);
     g.position.copy(at); g.position.y += (1 - inn) * 26 * k0 + out * 34 * k0 + hit * .25 * k0;
@@ -525,35 +553,52 @@ KIND.jackpot = (c, o, dir, t, R) => {
     if (s > stop[2] && s < end - .6 && Math.random() < (all ? .9 : .35)) { const q = v3(rnd(-2.6, 2.6), -2.9, 1.7).applyMatrix4(g.matrixWorld); P(q.x, q.y, q.z, rnd(-4, 4), rnd(1, 7), rnd(-4, 4), 1.8, .5 * k0, .4 * k0, 14, [1, .78, .2], 1, { hdr: 2.2, grav: 14 }); }
   });
   runeCircle(e.pos, EL.card.c, 3, 3);
-  got.forEach((i, n) => after(stop[n], () => {
-    const L = REEL[i], twin = got.filter(x => x === i).length, fresh = got.indexOf(i) === n;
-    sfx('reelstop', null, 1.1, 1 + n * .12);
-    if (all && n < 2) return;   // hold your breath
-    if (all) { sfx('payout', null, 1.4); ui.banner('JACKPOT! ' + L.n, L.d + '. ' + TEAMS[e.team].name + ' is spared the worst of it', 3); FX.flashA = .3; FX.flashC.set(L.c); if (save.shake) FX.shake = Math.max(FX.shake, .5); }
-    else ui.banner(L.n, L.d, 1.3);
-    if (!all && !fresh) { if (LUCK[L.k]) LUCK[L.k].u += dur * .5; return; }
-    startLuck(c, L.k, T + dur * (all ? 1.9 : 1), all, Math.floor(R() * 99999), twin);
-  }));
+  stop.forEach((s, n) => after(s, () => sfx('reelstop', null, 1.1, 1 + n * .12)));
+  after(stop[2] + .15, () => {
+    const L = REEL[win], mine = !!me && me.team === e.team;
+    sfx('payout', null, all ? 1.4 : .8);
+    FX.flashA = all ? .3 : .14;
+    FX.flashC.set(L.c);
+    if (all && save.shake) FX.shake = Math.max(FX.shake, .5);
+    ui.banner((all ? 'JACKPOT! ' : '') + L.n, (mine ? L.us : L.them) + (all ? ', for twice as long' : ''), 2.6);
+    startLuck(c, L.k, dur);
+  });
 };
-function startLuck(c, k, u, spare, seed) {
-  const { sp, e } = c, L = LUCK[k] = { u, team: e.team, spare };
-  if (k === 'moon') for (const w of ents.values()) if (w.local && !w.dead && w.g) { w.vel.y = Math.max(w.vel.y, 4); w.g = false; }
-  if (k === 'comet') chipStorm(c, L, seed);
-  if (k === 'pay') {
-    let n = 0;
-    zones.push({ custom: true, step() { if (LUCK.pay !== L || T > L.u) return false; if (T > n) { n = T + 1; if (c.own) for (const w of ents.values()) if (w.team === e.team && alive(w) && w.hp < w.maxHp) giveHeal(e, w, sp.heal * c.pw); } } });
-  }
+// one thing at a time: a new pull puts an end to whatever the last one started, whoever pulled it
+function startLuck(c, k, dur) {
+  const { sp, e } = c;
+  clearLuck();
+  const L = LUCK[k] = { u: T + dur, dur, team: e.team, spare: true };
+  // every machine moves its own people. next: when the next lift, heal or blindness is due
+  let next = T;
+  if (k === 'comet') chipStorm(c, L);
+  else if (k !== 'ice' && k !== 'bolt') zones.push({ custom: true, step() {
+    if (LUCK[k] !== L || T > L.u) return false;
+    if (T < next) return true;
+    next = T + (k === 'pay' ? 1 : 2.4);
+    for (const w of ents.values()) {
+      if (w.dead || has(w, 'safe')) continue;
+      const foe = w.team !== e.team;
+      if (k === 'moon' && foe && w.local && w.g) { w.vel.y = Math.max(w.vel.y, 5.5); w.g = false; w.gT = -9; }
+      if (k === 'dark' && foe && w.bot && w.local) w.st.blind = { u: T + 1.1, v: 1 };   // the dark means nothing to a computer, so now and then it is made to miss you
+      if (k === 'pay' && !foe && c.own && w.hp < w.maxHp) giveHeal(e, w, sp.heal * c.pw);
+    }
+    return true;
+  } });
 }
-// burning chips, all over the arena. Every machine drops them in the same places
-function chipStorm(c, L, seed) {
-  const { sp, e } = c, R = seeded(seed + 1), spots = [...W.grid.values()].flat().filter(q => q && Number.isFinite(q.x) && Number.isFinite(q.y)), gap = clamp(150 / Math.max(120, spots.length), .16, .4);
-  if (!spots.length) return;
+// burning chips, one at a time over the head of every enemy. The ring on the floor gives them a second to step out of it
+function chipStorm(c, L) {
+  const { sp, e } = c;
   let next = T + .3;
   zones.push({ custom: true, step() {
     if (LUCK.comet !== L || T > L.u - .8) return false;
-    while (T > next) {
-      next += gap;
-      const q = spots[Math.floor(R() * spots.length)], p = v3(q.x + (R() - .5) * 2, q.y, q.z + (R() - .5) * 2), i = Math.floor(R() * 4), fall = .95;
+    if (T < next) return true;
+    next = T + 1.25;
+    for (const w of ents.values()) {
+      if (w.dead || w.team === e.team || has(w, 'safe')) continue;
+      const g = groundAt(w.pos.x, w.pos.z, w.pos.y + .5, .1);
+      if (g < -5) continue;
+      const p = v3(w.pos.x, g, w.pos.z), i = Math.floor(rnd(4)), fall = .95;
       runeCircle(p, '#ff7a3a', sp.splash * .8, fall + .1);
       const m = chipMesh(i), a = v3(p.x - 7, p.y + 30, p.z + 4), tr = new Trail('#ff8a3a', 1, 12);
       m.scale.setScalar(1.15);
@@ -568,6 +613,7 @@ function chipStorm(c, L, seed) {
         if (MS && MS.ph === 'fight') inRadius(c, p, sp.splash, (u, D) => ctxHurt(c, u, sp.dmg * lerp(1, .6, D / sp.splash), { kb: away(u, p, 5, 5), st: ['burn', 1.5, 5] }));
       });
     }
+    return true;
   } });
 }
 

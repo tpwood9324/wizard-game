@@ -22,6 +22,7 @@ const joined = (key, L) => lkGeo(key, () => mergeGeometries(L().map(([g, x = 0, 
 function trimShadows(root) {
   root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.castShadow) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < .12) o.castShadow = false; });
 }
+const UNSEEN_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });   // draws nothing, but still casts a shadow
 // team-coloured rim light and hit flash, added to every character material
 function charMat(m, U) {
   m.onBeforeCompile = s => {
@@ -155,7 +156,17 @@ function makeWizard(code, teamCol, school) {
   return {
     kit: k, body, legs, root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
     // in first person my own body is not drawn, but it still casts its shadow
-    ghost(on) { if (this.ghosted === on) return; this.ghosted = on; for (const q of [...mats, glow]) { q.colorWrite = !on; q.depthWrite = !on && !q.transparent; } },
+    ghost(on) {
+      if (this.ghosted === on) return;
+      this.ghosted = on;
+      for (const q of [...mats, glow]) { q.colorWrite = !on; q.depthWrite = !on && !q.transparent; }
+      // What is in the hands can be made of something every wizard shares, such as the Origamist's paper, and that cannot be switched off for one of them.
+      // Those pieces wear an unseen material for as long as the view in front of the camera shows its own copy
+      for (const a of arms) a.A.traverse(o => {
+        if (!on) { if (o.userData.seenAs) { o.material = o.userData.seenAs; o.userData.seenAs = null; } }
+        else if (o.isMesh && !o.userData.seenAs && o.material !== glow && !mats.includes(o.material)) { o.userData.seenAs = o.material; o.material = UNSEEN_MAT; }
+      });
+    },
     tip(out) { if (this.ghosted && FPV.on) return fpTip(out); if (A.bare) return staff.getWorldPosition(out); return gem.getWorldPosition(out); },
     cast(kind) { A.cast = 1; A.castK = kind; },
     hit(a = 1) { A.hit = a; },

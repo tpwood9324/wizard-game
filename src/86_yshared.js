@@ -276,11 +276,15 @@ function statusFx(u, dt) {
   if (has(u, 'quick') && Math.random() < dt * 24) P(...at(), 0, .8, 0, .45, .08, .02, 14, EL.time.l2, 1, { hdr: 2.4 });
   if (n >= .9) {
     const o = unit(u.st.stitch.by);
-    if (o && alive(o) && o.model && o.pos.distanceTo(p) < 42) for (let i = 0; i < Math.floor(n); i++) { const b = midOf(u); b.y += (i % 2 ? .22 : -.18) + i * .05; b.x += (i - 1.5) * .09; line3('st' + u.id + ':' + i, o.model.tip(v3()), b, { sag: .5 + i * .25, w: .016, c: EL.thread.c, wob: .05 }); }
+    if (o && alive(o) && o.model && o.pos.distanceTo(p) < 42) {
+      // one thread however many stitches: each makes it thicker and brighter. It is faint at rest, fainter still when it has nothing to do with me, and lights up for a moment when a stitch lands
+      const k = Math.min(STITCH_MAX, Math.floor(n + .05)), mine = o === me || u === me, fresh = clamp(1 - (9 - (u.st.stitch.u - T)) / .6, 0, 1), rest = mine ? .3 + .13 * k : .12 + .03 * k;
+      line3('st' + u.id, o.model.tip(v3()), midOf(u), { sag: .6, w: .012 + .011 * k, c: EL.thread.c, wob: .015 + .07 * fresh, g: .12 * (k - 1) + 1.2 * fresh, f: lerp(rest, mine ? 1 : .5, fresh) });
+    }
   }
   if (u.sewn && u.sewn.u > T && u.id < u.sewn.id) {
     const w = unit(u.sewn.id);
-    if (w && alive(w)) for (let i = 0; i < 4; i++) { const a = midOf(u), b = midOf(w); a.y += (i - 1.5) * .22; b.y += (1.5 - i) * .22; line3('sw' + u.id + ':' + i, a, b, { sag: .12, w: .03, c: i % 2 ? '#ffffff' : EL.thread.c, wob: .08 }); }
+    if (w && alive(w)) line3('sw' + u.id, midOf(u), midOf(w), { sag: .12, w: .07, c: EL.thread.c, wob: .05, g: .4 });
   }
 }
 // what the player sees next to a name, and under their own health bar
@@ -290,7 +294,6 @@ function markText(u) {
   return (v ? ' \u2620' + v : '') + (n ? ' \u2716' + n : '') + (f ? ' ' + '\u25CF'.repeat(f) + '\u25CB'.repeat(FULL - f) : '') + (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
 }
 const newLabels = u => ({
-  brush: ['Next colour: ' + (BRUSH_COLS[u.brush || 0]), PAINTS[BRUSH_COLS[u.brush || 0]]], hand: [handText(u), '#ffd86a'], arena: [luckText(), '#ffe27a'],
   stuffed: [`Stuffed ${Math.floor(helpings(u) + .05)} of ${FULL}`, '#ffd06a'], roll: ['Rolling', '#ffd06a'], venom: ['Venom \u00d7' + Math.max(1, Math.floor(venomOf(u))), '#c8f04a'], stitch: ['Stitched \u00d7' + Math.max(1, Math.floor(stitchesOf(u))), '#ff9fb4'],
   dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u)
 });
@@ -298,13 +301,13 @@ const newLabels = u => ({
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks
 const LINES = new Map();
 function threadMat(col) {
-  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(col) }, L: { value: 1 }, g: { value: 0 } },
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, uniforms: { c: { value: new THREE.Color(col) }, L: { value: 1 }, g: { value: 0 }, f: { value: 1 } },
     vertexShader: 'attribute float al,sd;varying float A,S;void main(){A=al;S=sd;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying float A,S;uniform vec3 c;uniform float L,g;void main(){float r=sqrt(max(0.,1.-S*S));float tw=.72+.28*sin((A*L*26.+S*1.6)*3.14159);gl_FragColor=vec4(c*(.35+.95*r)*tw*(1.+g),1.);}' });
+    fragmentShader: 'varying float A,S;uniform vec3 c;uniform float L,g,f;void main(){float r=sqrt(max(0.,1.-S*S));float tw=.72+.28*sin((A*L*26.+S*1.6)*3.14159);gl_FragColor=vec4(c*(.35+.95*r)*tw*(1.+g),f);}' });
   m.own = true;
   return m;
 }
-// sag: how far it hangs, w: half its thickness, wob: how much it trembles, g: extra glow
+// sag: how far it hangs, w: half its thickness, wob: how much it trembles, g: extra glow, f: how solid it looks, 0 to 1
 function line3(key, a, b, o = {}) {
   if (DRY.on) return;
   const n = o.n || 14;
@@ -328,6 +331,7 @@ function line3(key, a, b, o = {}) {
   layRibbon(q.g, q.pts, q.n, (o.w || .02) * far);
   q.m.uniforms.L.value = L;
   q.m.uniforms.g.value = o.g || 0;
+  q.m.uniforms.f.value = o.f ?? 1;
   q.o.visible = true;
   q.at = T;
 }

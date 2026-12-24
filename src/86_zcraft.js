@@ -73,7 +73,7 @@ function buildTurret(K, kind) {
 function makeTurret(kind, col) {
   const { root, R, K, dispose } = stamp(kind, col, 1, K => buildTurret(K, kind)), { head, spinB, barrels, cogs, smoke, sign, flags } = R, big = kind === 'bastion', drake = kind === 'burner', S = big ? 1.42 : 1.12, M2 = K.M;
   let kick = [0, 0], hit = 0, side = 0, heat = 0, ph = rnd(9); const mz = v3();
-  return { root, h: (big ? 1.95 : 1.75) * S, r: .5 * S, eye: 1.32 * S, fired: 0, attack() { this.fired = 1; }, recoil() { side = 1 - side; kick[side] = 1; heat = Math.min(1, heat + .45); }, hit() { hit = 1; },
+  return { root, head, h: (big ? 1.95 : 1.75) * S, r: .5 * S, eye: 1.32 * S, fired: 0, attack() { this.fired = 1; }, recoil() { side = 1 - side; kick[side] = 1; heat = Math.min(1, heat + .45); }, hit() { hit = 1; },
     muzzle(out) { return out.set(big ? (side ? .2 : -.2) : 0, big ? -.02 : drake ? .2 : -.02, big ? 1.4 : drake ? .72 : 1).applyMatrix4(head.matrixWorld); },
     update(dt, _, idle) { ph += dt; hit = Math.max(0, hit - dt * 6); heat = Math.max(0, heat - dt * .9); K.U.uHit.value = hit * .5; for (let i = 0; i < 2; i++) kick[i] = Math.max(0, kick[i] - dt * (big ? 3 : 8)); for (const [g, ax, v] of cogs) g.rotation[ax] += dt * v * (.6 + heat * 5); if (big) barrels.forEach((b, i) => { b.position.z = .3 - kick[i] * .24; }); else if (drake) barrels[0].rotation.x = .12 + Math.min(1, heat * 1.6) * .42 + Math.sin(ph * 2) * .03; else spinB.rotation.z += dt * (1 + heat * 34); head.rotation.x = -.03 * Math.sin(ph * 1.300) - (kick[0] + kick[1]) * (big ? .05 : .015); head.position.y = 1.18 + Math.sin(ph * 2.100) * .012;
       M2.core.emissiveIntensity = 4 + Math.sin(ph * 3) * .8 + heat * 6; M2.lamp.emissiveIntensity = 3.500 + Math.sin(ph * 4.500) + heat * 5; M2.fire.emissiveIntensity = (drake ? 3 : .6) + heat * 9 + Math.sin(ph * 17) * .5; for (const f of flags) { const p = f.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(x * 11 - ph * 7) * .05 * x / .42); } p.needsUpdate = true; } sign.position.y = (big ? 2.72 : 2.5) + Math.sin(ph * 2) * .06; sign.rotation.y = Math.atan2(camera.position.x - root.position.x, camera.position.z - root.position.z) - root.rotation.y;
@@ -133,10 +133,44 @@ function makeRig(col) {
     if (Math.random() < dt * (5 + sp2)) { q.set(pick([-.4, .4]), 2.150 + body.position.y - 1.36, -.8).applyMatrix4(root.matrixWorld); steam(q, [.7, .72, .75], 1.500); }
   }, dispose };
 }
-KIND.rig = c => { const { sp, e } = c; e.st.rig = { u: T + sp.dur, v: 1 }; e.shieldU = T + sp.dur; e.shieldSp = sp; e.shield = e.shieldMax = Math.round(sp.amt * c.pw); e.shieldCtx = null; if (e.rig) e.rig.dispose(); e.rig = makeRig(sideCol(e.team)); scene.add(e.rig.root); const p = e.pos; shock(p, 4, EL.craft.c, .5); debris(p, 16, 6, .15, '#8a7a68'); fxImpact('craft', v3(p.x, p.y + 1, p.z), 2, true); shakeAt(p, .5); sfx('build', p, 1.8, .6); };
+KIND.rig = c => { const { sp, e } = c; e.st.rig = { u: T + sp.dur, v: 1 }; e.shieldU = T + sp.dur; e.shieldSp = sp; e.shield = e.shieldMax = Math.round(sp.amt * c.pw); e.shieldCtx = null; if (e.rig) e.rig.dispose(); e.rig = makeRig(sideCol(e.team)); armRig(e, c); scene.add(e.rig.root); const p = e.pos; shock(p, 4, EL.craft.c, .5); debris(p, 16, 6, .15, '#8a7a68'); fxImpact('craft', v3(p.x, p.y + 1, p.z), 2, true); shakeAt(p, .5); sfx('build', p, 1.8, .6); };
+// The rig carries the head of whichever small turret its rider has equipped on its shoulder, and it shoots by itself while the rider drives and fires the cannon.
+// Same reach and same rate as that turret, but every shot is weaker, so the Bastion Gun stays the better machine for holding a spot
+const RIG_GUN = .75;
+function armRig(e, c) {
+  const id = Object.values(e.build.slots).find(isSmallTurret) || 'turret', sp = SPELLS[id], kind = sp.unit;
+  const model = makeTurret(kind, sideCol(e.team)), rig = e.rig, k = .62, S = model.root.scale.x * k;
+  for (const o of model.root.children) o.visible = o === model.head;
+  model.root.scale.setScalar(S);
+  model.root.position.set(-.86, 2.62 - 1.0 * S, -.1);
+  rig.root.add(model.root);
+  model.eye = 2.6;
+  const ring = guardRing(e.pos, UNIT[kind].area, sideCol(e.team), c.sp.dur);
+  rig.gun = { kind, sp, model, ring, pos: e.pos, team: e.team, st: e.st, yaw: e.yaw, at: T + .8, look: 0, tgt: null, c: { e, sp, rk: e.build.own[id] || 1, pw: (1 + .2 * ((e.build.own[id] || 1) - 1)) * (1 + .07 * (e.build.pas.pow || 0)) * RIG_GUN, own: e.local && !REPLAY.on } };
+  const gone = rig.dispose;
+  rig.dispose = () => { ring.dead = true; model.dispose(); gone(); };
+}
+// every machine turns the head and draws the shots. Only the rider's own machine does the damage
+function stepRigGun(e, dt) {
+  const m = e.rig.gun;
+  if (!m) return;
+  m.pos = e.pos;
+  m.st = e.st;
+  m.ring.o.position.set(e.pos.x, e.pos.y + .1, e.pos.z);
+  if (T > m.look) { m.look = T + .1; m.tgt = MS.ph === 'fight' ? turretSees(m) : null; }
+  const u = m.tgt && alive(m.tgt) ? m.tgt : null, want = u ? Math.atan2(u.pos.x - e.pos.x, u.pos.z - e.pos.z) : e.yaw, turn = UNIT[m.kind].turn * dt;
+  m.yaw += clamp(angDiff(m.yaw, want), -turn, turn);
+  m.model.root.rotation.y = m.yaw - e.yaw;
+  m.model.update(dt, 0, !u);
+  if (!u || T < m.at || Math.abs(angDiff(m.yaw, want)) > .3) return;
+  m.at = T + UNIT[m.kind].cd;
+  m.model.root.updateMatrixWorld(true);
+  turretShot(m, u);
+  ctxHurt(m.c, u, m.sp.dmg, m.sp.st ? { st: m.sp.st } : {});
+}
 function stepRig(e, dt, hv) {
   if (!e.rig) return 0; if (e.dead || !has(e, 'rig') || !(e.shield > 0)) { const p = v3(e.pos.x, e.pos.y + 1, e.pos.z); if (!e.dead) { fxImpact('craft', p, 2.200, true); debris(e.pos, 18, 7, .18, '#7d8794'); sfx('boom', p, .7); } e.rig.dispose(); e.rig = null; delete e.st.rig; return 0; }
-  const r = e.rig.root; r.position.copy(bodyAt(e)); r.position.y += e.sy || 0; r.rotation.y = e.yaw; r.visible = !(e === me && FPV.on); e.rig.sign.visible = e !== me; e.rig.update(dt, Math.hypot(hv.x, hv.z), e.pitch || 0); return 1.62;
+  const r = e.rig.root; r.position.copy(bodyAt(e)); r.position.y += e.sy || 0; r.rotation.y = e.yaw; r.visible = !(e === me && FPV.on); e.rig.sign.visible = e !== me; r.updateMatrixWorld(true); stepRigGun(e, dt); e.rig.update(dt, Math.hypot(hv.x, hv.z), e.pitch || 0); return 1.62;
 }
 // the machines are put together and handed to the graphics card during the match intro, one a frame, so the first turret of a fight does not stutter
 function readyWorkshop() { if (!MS.ps.some(r => r[3] === 'craft')) return false; const k = ['turret', 'burner', 'bastion', 'rig'].find(q => !PROTO[q]); if (!k) return false; (k === 'rig' ? makeRig(FRIEND) : makeTurret(k, FRIEND)).dispose(); prime(PROTO[k].root); return true; }

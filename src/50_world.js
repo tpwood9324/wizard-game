@@ -174,7 +174,7 @@ function buildMap(id) {
   const mats = { stone: weathered(pbr('flag', M.stone)), block: weathered(pbr('block', M.block)), rock: weathered(pbr('rock', M.rock), .9), marble: weathered(pbr('marble', M.marble), .55), metal: pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), plank: weathered(plankMat(M), .35), glow: glowMat(M.glow || '#ffb04a'), gem: gemMat(M.gem || '#7ad0ff'), cloth: pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), wood: pbr('wood', '#fff'), hedge: pbr('cloth', '#22401a') };
   for (const k of ['metal', 'glow', 'gem', 'cloth', 'wood', 'hedge']) borable(mats[k]);
   for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(o); geo[k].length = 0; }
-  indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); layTape(); aimPads(); W.rot = moving; markHazards();   // the graph covers the floor; what turns on it is walked around
+  W.cols.push(roomFloor()); indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); layTape(); aimPads(); W.rot = moving; markHazards();   // the graph covers the floor; what turns on it is walked around
 }
 
 // soft shading where walls, columns and steps meet the floor, painted once per arena from above
@@ -241,14 +241,15 @@ function buildDressing(M) {
   }
 }
 function stepWorld(dt) {
-  stepHazards(dt);
+  if (!ROOM.on) stepHazards(dt);
   W.holes = W.holes.filter(h => h.u > T); W.cor = W.cor.filter(h => h.u > T); WEATHER.uCT.value = T % 1000;
   WEATHER.uHole.value.forEach((v, i) => { const h = W.holes[i]; h && T > h.t0 ? v.set(h.x, h.z, h.r * openK(h)) : v.set(0, 0, 0); });
   stepBores();
   { let i = W.holes.length; for (const b of W.bores) if (i < 10 && boreUp(b) && Math.abs(b.p.y) < .1) WEATHER.uHole.value[i++].set(b.p.x, b.p.z, boreR(b) * .86); }   // grass and painted lines know about these
   WEATHER.uCor.value.forEach((v, i) => { const h = W.cor[W.cor.length - 1 - i]; h ? v.set(h.x, h.z, h.r * Math.sqrt(clamp((T - h.t0) / h.in, 0, 1)), clamp((h.u - T) / 2, 0, 1)) : v.set(0, 0, 0, 0); });
-  FX.dark = damp(FX.dark || 0, (FX.darkU || 0) > T ? 1 : 0, 2.5, dt); const sk = MAPS[W.map].sky; sun.intensity = sk.sunI * (1 - .72 * FX.dark); hemi.intensity = sk.amb * (1 - .45 * FX.dark); scene.environmentIntensity = (sk.stars ? 1.1 : .85) * (sk.env || 1) * (1 - .5 * FX.dark);
+  FX.dark = damp(FX.dark || 0, (FX.darkU || 0) > T ? 1 : 0, 2.5, dt); const sk = skyNow(); sun.intensity = sk.sunI * (1 - .72 * FX.dark); hemi.intensity = sk.amb * (1 - .45 * FX.dark); scene.environmentIntensity = (sk.stars ? 1.1 : .85) * (sk.env || 1) * (1 - .5 * FX.dark);
   stepMoon(dt);
+  if (ROOM.on) { WIND.value += dt; const c = ROOM.c; if (Math.random() < dt * 7) P(c.x + rnd(-6, 6), rnd(.2, 4), c.z + rnd(-6, 6), rnd(-.2, .2), rnd(.02, .15), rnd(-.2, .2), 5, .025, .025, 14, [1, .75, .5], .6, { hdr: 1.6, fin: .3 }); return; }   // none of the arena is on show
   WIND.value += dt; skyMesh.material.uniforms.t.value += dt; seaMesh.material.uniforms.t.value += dt; for (const f of W.anim) if (typeof f === 'function') f();
   for (const p of W.packs) { p.in.visible = p.up; p.in.rotation.y = T * 1.4; p.in.position.y = .45 + Math.sin(T * 2 + p.p.x) * .1; if (p.up && Math.random() < dt * 5) { const c = p.k === 'hp' ? [1, .16, .16] : EL.arcane.l; P(p.p.x + rnd(-.5, .5), p.p.y + .1, p.p.z + rnd(-.5, .5), 0, rnd(.5, 1.2), 0, 1.1, .06, .01, 14, c, .9, { hdr: 2.500 }); } }
   const fr = Q ? 26 : 12; for (const f of W.flames) if (Math.random() < dt * fr) { const s = f.s; P(f.p.x + rnd(-.25, .25) * s, f.p.y + .1, f.p.z + rnd(-.25, .25) * s, rnd(-.2, .2), rnd(1.2, 2.200), rnd(-.2, .2), rnd(.45, .85), .5 * s, .1, 3, MAPS[W.map].snow ? [.25, .65, 1] : EL.fire.l, .75, { hdr: 1.900, rot: rnd(-.3, .3), spin: rnd(-1, 1), fin: .15 }); if (Math.random() < .12) P(f.p.x, f.p.y + .5, f.p.z, rnd(-.5, .5), rnd(1.500, 3), rnd(-.5, .5), rnd(1, 2), .035, .01, 14, EL.fire.l2, 1, { hdr: 4 }); }

@@ -54,30 +54,97 @@ const stuckSpear = (s, nrm) => {
 SHOT_END.javelin = stuckSpear;
 SHOT_END.pinspear = (s, nrm) => { stuckSpear(s, nrm); shock(s.p, 2, EL.drake.c, .35, false); sfx('spearring', s.p, .8, .8); };
 
+// ---- HOLDING A LEAP. Dragon Dive and Dragonfall hang in the air for as long as the key is held, while the mark on the floor follows the crosshair.
+// Letting go commits to the mark. A quick tap never hangs at all. Whoever leaps decides, and tells everybody else where the mark is
+const HANG_MAX = 3, WYRM_UP = .5;   // the longest anyone can stay up there, and how long the ultimate takes to climb
+function holdLeap(c, t, ready, ult) {
+  const { sp, e } = c;
+  dropLeap(e);
+  e.poise = { c, ult, at: T + ready, u: T + ready + HANG_MAX, from: e.pos.clone(), spot: t.clone(), show: t.clone(), look: null, yaw: 0, pitch: 0, sent: T, told: false, mark: groundZone(t, sp.r * (ult ? 1 : .9), 'drake', ready + HANG_MAX + 2), key: Object.keys(SLOTS).find(k => e.build.slots && e.build.slots[k] === sp.id) };
+}
+function dropLeap(e) { if (e.poise) { e.poise.mark.dead = true; e.poise = null; } }
+ON_CLEAR.push(() => { for (const e of ents.values()) dropLeap(e); });
+const stillHeld = k => !!playing() && (!!INPUT.keys[k] || (k === 'pri' && INPUT.fire) || [...TOUCH.look.values()].some(o => o.k === k));
+// the piece of floor under what the crosshair is on, no further than the leap can reach. Null over open sky
+function leapSpot(P, q) {
+  const dx = q.x - P.from.x, dz = q.z - P.from.z, k = Math.min(1, 32 / (Math.hypot(dx, dz) || 1)), x = P.from.x + dx * k, z = P.from.z + dz * k;
+  let g = groundAt(x, z, q.y + 1.2, .2);
+  if (g < -5) g = groundAt(x, z, 30, .2);
+  return g < -5 ? null : v3(x, g, z);
+}
+// The leap carries the camera up with it. The view is turned to keep the crosshair on the mark, and whatever the mouse does on top of that moves the mark
+function steerLeap(P) {
+  if (!P.look) { P.look = aim().t.clone(); P.yaw = CAM.yaw; P.pitch = CAM.pitch; }
+  const dy = angDiff(P.yaw, CAM.yaw), dp = CAM.pitch - P.pitch, v = _a.copy(P.look).sub(camera.position), L = v.length();
+  if (L > 1) { CAM.yaw = Math.atan2(v.x, v.z) + dy; CAM.pitch = clamp(Math.asin(clamp(v.y / L, -1, 1)) + dp, -1.35, 1.35); }
+  if (Math.abs(dy) + Math.abs(dp) > 1e-5) { P.look.copy(aim().t); const q = leapSpot(P, P.look); if (q) P.spot.copy(q); }
+  P.yaw = CAM.yaw;
+  P.pitch = CAM.pitch;
+}
+const tellLeap = (e, P, what) => { P.sent = T; bcast('spot', [e.id, r2(P.spot.x), r2(P.spot.y), r2(P.spot.z), what]); };   // what: 0 the mark has moved, 1 down, 2 knocked out of it
+OWN.add('spot');
+SHAPE.spot = [0, 1, 2, 3, 4];
+EV.spot = d => {
+  const e = ents.get(d[0]), P = e && e.poise;
+  if (!P) return;
+  P.spot.set(d[1], d[2], d[3]);
+  if (!d[4]) return;
+  dropLeap(e);
+  if (d[4] === 1) (P.ult ? startFall : startDive)(P.c, P.spot.clone());
+};
+EACH_FRAME.push(dt => {
+  for (const e of ents.values()) {
+    const P = e.poise;
+    if (!P) continue;
+    if (e.dead || T > P.u + 1.5) { dropLeap(e); continue; }
+    if (e.local) P.show.copy(P.spot); else P.show.lerp(P.spot, 1 - Math.exp(-16 * dt));
+    P.mark.o.position.set(P.show.x, P.show.y + .09, P.show.z);
+    if (!e.local || REPLAY.on) continue;
+    if (!P.ult && (has(e, 'stun') || has(e, 'freeze') || has(e, 'grab') || has(e, 'float') || has(e, 'roll'))) { tellLeap(e, P, 2); continue; }
+    const mine = e === me && !e.bot;
+    if (mine) steerLeap(P);
+    if (T >= P.at && (!mine || !stillHeld(P.key) || T > P.u)) { tellLeap(e, P, 1); continue; }
+    if (mine && !P.told && T > P.at + .15) { P.told = true; ui.banner('', 'Aim the mark, then let go', 1.4); }
+    if (T > P.sent + .1) tellLeap(e, P, 0);
+  }
+});
+// only on the machine that moves them: held up in the air. Returns true while it is
+function stepHang(e, dt) {
+  const P = e.poise;
+  if (!P || P.ult || T < P.at) return false;
+  e.dash = null;
+  e.g = false;
+  e.vel.multiplyScalar(Math.exp(-9 * dt));
+  e.pos.addScaledVector(e.vel, dt);
+  pushOut(e.pos, PR, e.pos.y + STEP, e.pos.y + PH);
+  return true;
+}
+
 // ---- Dragon Dive. From the ground it is a jump and then a dive, from the air only the dive
 KIND.dive = (c, o, dir, t) => {
-  const { sp, e } = c, low = e.g || e.pos.y - groundY(e.pos.x, e.pos.z, e.pos.y) < 1.2, go = low ? .42 : .04, f = flatDir(v3(t.x - e.pos.x, 0, t.z - e.pos.z)), far = Math.hypot(t.x - e.pos.x, t.z - e.pos.z);
+  const { sp, e } = c, low = e.g || e.pos.y - groundY(e.pos.x, e.pos.z, e.pos.y) < 1.2, go = low ? .42 : .04, f = flatDir(v3(t.x - e.pos.x, 0, t.z - e.pos.z)), far = Math.min(e.bot ? 9 : 4, Math.hypot(t.x - e.pos.x, t.z - e.pos.z) * .6);
   sfx('dodge', e.pos, 1.1);
-  setAct(e, low ? 'aloft' : 'dive', low ? .45 : 1);
-  groundZone(t, sp.r * .8, 'drake', go + .35);
-  if (low) {
-    shock(e.pos, 2.4, EL.drake.c, .35);
-    debris(e.pos, 7, 6, .14, '#8a7458');
-    if (c.own) { e.dash = null; e.leap = null; e.vel.set(f.x * Math.min(9, far * .6), 13.5, f.z * Math.min(9, far * .6)); e.g = false; e.gT = -9; e.jumps = 0; }
-  }
-  after(go, () => {
-    if (e.dead || has(e, 'stun') || has(e, 'freeze')) return;
-    setAct(e, 'dive', .9);
-    sfx('swish', e.pos, 1.3, .6);
-    e.divingU = T + 1.4;
-    if (!c.own) return;
-    const to = v3(t.x, t.y, t.z).sub(e.pos), y0 = e.pos.y;
-    if (to.y > -1) to.y = -1;
-    e.dash = { u: T + 1.4, v: to.normalize().multiplyScalar(37), hit: new Set() };
-    e.dive = { c, y0, u: T + 1.4 };
-    e.g = false;
-  });
+  setAct(e, 'aloft', go + HANG_MAX + .5);
+  holdLeap(c, t, go);
+  if (!low) return;
+  shock(e.pos, 2.4, EL.drake.c, .35);
+  debris(e.pos, 7, 6, .14, '#8a7458');
+  if (c.own) { e.dash = null; e.leap = null; e.vel.set(f.x * far, 14.5, f.z * far); e.g = false; e.gT = -9; e.jumps = 0; }
 };
+function startDive(c, t) {
+  const { sp, e } = c;
+  if (e.dead) return;
+  setAct(e, 'dive', .9);
+  sfx('swish', e.pos, 1.3, .6);
+  groundZone(t, sp.r * .9, 'drake', .5);
+  e.divingU = T + 1.4;
+  if (!c.own || REPLAY.on) return;
+  const to = v3(t.x, t.y, t.z).sub(e.pos), y0 = e.pos.y;
+  if (to.y > -1) to.y = -1;
+  e.dash = { u: T + 1.4, v: to.normalize().multiplyScalar(37), hit: new Set() };
+  e.dive = { c, y0, u: T + 1.4 };
+  e.g = false;
+}
 // only on the machine that moves them: has the dive reached the floor?
 function landDive(e) {
   const d = e.dive;
@@ -213,42 +280,49 @@ KIND.wyvernleap = c => {
 };
 
 // ============================================================ DRAGONFALL: up, out of sight, and down with company
-KIND.dragonfall = (c, o, dir, t) => {
-  const { sp, e } = c, D = sp.delay, W1 = makeWyrm(24), p0 = v3(e.pos.x, e.pos.y, e.pos.z), size = .85;
-  setAct(e, 'aloft', D);
-  e.st.aloft = { u: T + D, v: 1, t0: T, x: t.x, y: t.y, z: t.z, y0: e.pos.y };
-  sfx('dragonroar', p0, 1.3, .9);
-  shock(p0, 5, EL.drake.c, .6); debris(p0, 16, 9, .2, '#8a7458'); fxImpact('drake', v3(p0.x, p0.y + .6, p0.z), 2, true);
-  groundZone(t, sp.r, 'drake', D);
-  runeCircle(t, EL.drake.c, sp.r, D + .2);
-  if (c.own) { e.dash = null; e.leap = null; e.g = false; }
-  // it follows a corkscrew that ends at the mark. s: seconds since the cast, for any point along its body
-  const path2 = (s, out) => {
-    if (s < .5) { const k = s / .5; return out.set(p0.x + Math.cos(k * 7) * 1.2, p0.y + k * k * 46, p0.z + Math.sin(k * 7) * 1.2); }
-    const k = clamp((s - .5) / (D - .5), 0, 1.15), h = 46 * (1 - k * k), r = 3.4 * (1 - k) + .4, a = k * 9;
-    return out.set(t.x + Math.cos(a) * r, t.y + Math.max(-14, h), t.z + Math.sin(a) * r);
-  };
-  // the same path measured in metres, so its body keeps its length however fast the head goes
-  const N = 90, end = D + .45, P1 = [], far = [0];
-  for (let i = 0; i <= N; i++) { P1.push(path2(i / N * end, v3())); if (i) far.push(far[i - 1] + P1[i].distanceTo(P1[i - 1])); }
-  const down = P1[0].y;
+// a dragon flying along path(seconds, out) for end seconds. up: which way the part of it that has not set off yet trails, 1 above and -1 below
+function wyrmAlong(path, end, up, each) {
+  const W1 = makeWyrm(24), N = 90, P1 = [], far = [0];
+  // the path measured in metres, so its body keeps its length however fast the head goes
+  for (let i = 0; i <= N; i++) { P1.push(path(i / N * end, v3())); if (i) far.push(far[i - 1] + P1[i].distanceTo(P1[i - 1])); }
   const atM = (d, out) => {
-    if (d <= 0) return out.set(P1[0].x, down + d, P1[0].z);   // still underground
+    if (d <= 0) return out.set(P1[0].x, P1[0].y - d * up, P1[0].z);
     let a = 0, b = N;
     while (b - a > 1) { const m = (a + b) >> 1; if (far[m] > d) b = m; else a = m; }
     return out.lerpVectors(P1[a], P1[b], clamp((d - far[a]) / Math.max(.001, far[b] - far[a]), 0, 1));
   };
   addLive(W1.root, end, k => {
-    const s = k * end, i = Math.min(N - 1, Math.floor(k * N)), head = lerp(far[i], far[i + 1], k * N - i);
-    W1.lay((u, out) => atM(head - u, out), size, .9);
-    if (s > .5 && s < D) { const q = W1.head.position; for (let i = 0; i < 3; i++) emberP(q.x + rnd(-1, 1), q.y + rnd(-1, 1), q.z + rnd(-1, 1), 1.5); holdLight(W1.root, q, EL.drake.c, 160, 34); shakeAt(t, .012, 40); }
+    const i = Math.min(N - 1, Math.floor(k * N)), head = lerp(far[i], far[i + 1], k * N - i);
+    W1.lay((u, out) => atM(head - u, out), .85, .9);
+    if (each) each(k * end, W1.head.position, W1.root);
   }, () => W1.dispose());
-  after(.55, () => sfx('incoming', t, 1.4, 1.2));
+}
+KIND.dragonfall = (c, o, dir, t) => {
+  const { sp, e } = c, p0 = v3(e.pos.x, e.pos.y, e.pos.z);
+  setAct(e, 'aloft', WYRM_UP + HANG_MAX + 1);
+  e.st.aloft = { u: T + WYRM_UP + HANG_MAX + 2, v: 1, t0: T, y0: e.pos.y };
+  sfx('dragonroar', p0, 1.3, .9);
+  shock(p0, 5, EL.drake.c, .6); debris(p0, 16, 9, .2, '#8a7458'); fxImpact('drake', v3(p0.x, p0.y + .6, p0.z), 2, true);
+  if (c.own) { e.dash = null; e.leap = null; e.g = false; }
+  wyrmAlong((s, out) => { const k = s / WYRM_UP; return out.set(p0.x + Math.cos(k * 7) * 1.2, p0.y + (k < 1 ? k * k * 46 : 46 + (k - 1) * 92), p0.z + Math.sin(k * 7) * 1.2); }, WYRM_UP + .3, -1);
+  holdLeap(c, t, WYRM_UP, true);
+};
+// the mark is set: down they come. Everybody under it has this long to get out
+function startFall(c, t) {
+  const { sp, e } = c, D = sp.delay - WYRM_UP, r = sp.r * (1 + .05 * (c.rk - 1)), h = v3(e.pos.x, Math.max(e.pos.y, t.y + 30), e.pos.z);
+  if (e.dead) return;
+  setAct(e, 'dive', D + .2);
+  e.st.aloft = Object.assign(e.st.aloft || { v: 1, y0: e.pos.y }, { u: T + D + .3, fall: { t0: T, D, from: h, to: t.clone() } });
+  groundZone(t, sp.r, 'drake', D);
+  runeCircle(t, EL.drake.c, sp.r, D + .2);
+  sfx('incoming', t, 1.4, 1.2);
+  wyrmAlong((s, out) => { const k = clamp(s / D, 0, 1.15), w = 3.4 * (1 - k) + .4, a = k * 9; return out.set(lerp(h.x, t.x, Math.min(1, k)) + Math.cos(a) * w, Math.max(t.y - 14, lerp(h.y + 2, t.y, k * k)), lerp(h.z, t.z, Math.min(1, k)) + Math.sin(a) * w); }, D + .45, 1,
+    (s, q, root) => { if (s >= D) return; for (let i = 0; i < 3; i++) emberP(q.x + rnd(-1, 1), q.y + rnd(-1, 1), q.z + rnd(-1, 1), 1.5); holdLight(root, q, EL.drake.c, 160, 34); shakeAt(t, .012, 40); });
   after(D, () => {
     if (e.dead) return;
     delete e.st.aloft;
-    const p = v3(t.x, t.y, t.z), q = v3(p.x, p.y + .7, p.z), r = sp.r * (1 + .05 * (c.rk - 1));
-    if (c.own) { e.pos.copy(p); e.vel.set(0, 0, 0); e.g = true; e.buf.length = 0; if (e === me) CAM.jump = 1; }
+    const p = v3(t.x, t.y, t.z), q = v3(p.x, p.y + .7, p.z);
+    if (c.own && !REPLAY.on) { e.pos.copy(p); e.vel.set(0, 0, 0); e.g = true; e.buf.length = 0; if (e === me) CAM.jump = 1; }
     setAct(e, 'plant', .8);
     sfx('boom', p, 1.7); sfx('drake_i', p, 1.6); sfx('dragonroar', p, 1.2, .75);
     shock(p, r * 1.5, EL.drake.c, .8); shock(p, r, EL.drake.c2, .5); bubble(q, r * .9, EL.drake.c, .5); wave(q, 2.2, .8);
@@ -259,17 +333,21 @@ KIND.dragonfall = (c, o, dir, t) => {
     FX.flashA = Math.max(FX.flashA, .2 * clamp(1 - camera.position.distanceTo(p) / 50, 0, 1)); FX.flashC.set(EL.drake.c2);
     inRadius(c, p, r, (u, L) => ctxHurt(c, u, sp.dmg * lerp(1, .55, L / r), { kb: away(u, p, sp.kb, 8), st: ['burn', 3, 7] }), 4.5);
   });
-};
-// moves the leaper. Returns true while it does
+}
+// moves the leaper: up, waiting out of sight, then down onto the mark. Returns true while it does
 function stepAloft(e) {
   const a = has(e, 'aloft') && e.st.aloft;
   if (!a) return false;
-  const s = T - a.t0, D = a.u - a.t0;
   e.dash = null;
   e.g = false;
-  if (s < .5) { e.pos.y = a.y0 + 44 * (s / .5) ** 2; e.vel.set(0, 30, 0); return true; }
-  const k = clamp((s - .5) / (D - .5), 0, 1);
-  e.pos.set(a.x, a.y + 44 * (1 - k * k), a.z);
+  if (!a.fall) {
+    const k = Math.min(1, (T - a.t0) / WYRM_UP);
+    e.pos.y = a.y0 + 44 * k * k;
+    e.vel.set(0, k < 1 ? 30 : 0, 0);
+    return true;
+  }
+  const F = a.fall, k = clamp((T - F.t0) / F.D, 0, 1);
+  e.pos.set(lerp(F.from.x, F.to.x, k), lerp(F.from.y, F.to.y, k * k), lerp(F.from.z, F.to.z, k));
   e.vel.set(0, -30 * k, 0);
   return true;
 }

@@ -1,6 +1,6 @@
 // ============================================================ WHAT THE PAINTER AND THE RIFTWALKER CARRY
 // Built like the staffs: the hand is at 0, the foot at -1, and spells leave from TIP_Y.
-// The wet end of a brush takes its colour from staff.userData.wet, which 86_zz7paint.js sets to whatever is next
+// The wet end of a brush takes its colour from staff.userData.wet, which 86_zz7paint.js sets to the last colour used
 const wetPaint = (B, rough = .22) => {
   const m = B.plain('#ff2e3e', { roughness: rough, emissive: '#ff2e3e', emissiveIntensity: .35 });
   (B.wets = B.wets || []).push(m);

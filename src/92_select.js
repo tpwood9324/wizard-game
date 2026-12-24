@@ -271,6 +271,80 @@ function readyStage() {
   return false;
 }
 
+// ---- getting the scenes ready
+// The first time the graphics card meets a new kind of effect it can stop for a tenth of a second or more. So each scene's moments are run
+// through once beforehand, one at a time and out of sight, and what they make is sent to the graphics card while you look around
+const READY = { done: new Set(), k: '', i: 0, cut: null, want: '', t: 0, wait: 0 };
+// what scenes only make as they run, so running through their moments would miss it
+function sceneExtras() {
+  const g = new THREE.Group();
+  g.add(flowRing(1, .05, '#ffffff', '#ffffff', 0, 1), flowRing(1, .05, '#ffffff', '#ffffff', 0, 0));
+  g.add(new THREE.Mesh(ribbonGeo(4), threadMat('#ffffff')));
+  g.add(new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), pageMat(), 1));
+  for (const k of ['paper', 'paint']) g.add(...SHOW[k]());
+  return g;
+}
+// one more piece of class k's scene. Returns false once there is nothing left to do
+function readyCut(k) {
+  if (READY.done.has(k)) return false;
+  if (READY.k !== k) Object.assign(READY, { k, i: 0, cut: { on: true, k, t: 0, i: 0, props: [], before: new Set(), pace: 1, hide: false, freeze: false, shown: false, tents: [], gun: null, pins: null, cut: 0, shot: 0 } });
+  const ev = CUTS[k].ev.slice().sort((a, b) => a[0] - b[0]), e = ev[READY.i++];
+  if (e) dryMoment(k, e);
+  if (READY.i >= ev.length) { READY.done.add(k); READY.k = ''; }
+  return true;
+}
+function dryMoment(k, e) {
+  const real = Object.assign({}, CUT), pv = PV.m, fx = Object.assign({}, FX), moon = MOON.show, bores = W.bores, m = stageWizard(k), at = m.root.position.clone(), seen = m.root.visible, wasCast = m.cast, scn = m.A.scene, combo = m.A.combo;
+  const lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields, CHARGES, EATERS, PUDS, DOORS, FX.waves], was = lists.map(l => l.length), old = new Set(scene.children), box = new THREE.Group();
+  Object.assign(CUT, READY.cut, { t: e[0], props: [] });
+  PV.m = m;
+  m.root.position.copy(ROOM.c);
+  m.root.updateMatrixWorld(true);
+  m.cast = () => { };
+  W.bores = [];
+  DRY.on = true;
+  try { e[1](); for (let i = was[0]; i < zones.length && i < was[0] + 60; i++) if (zones[i].at) { zones[i].at = -1; zones[i].step(0); } } catch (x) { console.warn('scene', k, e[0], x); }
+  DRY.on = false;
+  const props = CUT.props;
+  Object.assign(READY.cut, CUT);
+  Object.assign(CUT, real);
+  lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); });
+  for (const o of scene.children.slice()) if (!old.has(o) && o !== m.root) box.add(o);
+  Object.assign(FX, fx);
+  MOON.show = moon;
+  W.bores = bores;
+  PV.m = pv;
+  m.cast = wasCast;
+  m.A.scene = scn;
+  m.A.combo = combo;
+  m.root.position.copy(at);
+  m.root.visible = seen;
+  for (const p of props) if (!box.children.includes(p.m.root)) p.m.dispose();
+  if (!box.children.length) return;
+  prime(box, () => { for (const p of props) p.m.dispose(); box.traverse(q => { if (q.geometry && q.geometry.own) q.geometry.dispose(); if (q.material && q.material.own) q.material.dispose(); }); });
+  UNSEEN[UNSEEN.length - 1].scene = k;
+}
+// while you look around: the class you are pointing at first, then the one you have, then the rest
+function readyCuts() {
+  if (!READY.shared) { READY.shared = true; prime(sceneExtras()); return true; }
+  const k = [PICK.look, READY.k, save.school, ...pickKeys()].find(q => CUTS[q] && !READY.done.has(q));
+  return k ? readyCut(k) : false;
+}
+// starts the scene as soon as it is ready. That is at once, unless you were very quick to choose
+function playCut(k) {
+  endCut();
+  if (READY.done.has(k) && !UNSEEN.some(q => q.scene === k)) { startCut(k); return; }
+  READY.want = k;
+  READY.wait = performance.now();
+}
+function waitForCut() {
+  const k = READY.want, late = performance.now() - READY.wait > 2500, i = UNSEEN.findIndex(q => q.scene === k);
+  if (!late && !READY.done.has(k)) { readyCut(k); return; }
+  if (!late && i >= 0) { UNSEEN.unshift(...UNSEEN.splice(i, 1)); peekNext(); return; }
+  READY.want = '';
+  startCut(k);
+}
+
 // ---- the screen itself
 const PICK = { look: '', sig: '', t: 0 };
 const pickKeys = () => Object.keys(SCHOOLS);
@@ -279,7 +353,7 @@ function buildPick() {
   $('pkGrid').innerHTML = pickKeys().map(k => `<button class="pt" data-s="${k}" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><b>${SCHOOLS[k].name}</b><span class="who"></span></button>`).join('') + '<button class="pt any" data-s="?" style="--el:#ff8fd0;--dk:#5a2145"><span class="face">?</span><b>Random</b><span class="who"></span></button>';
 }
 function openPick() { audioStart(); sfx('ui'); setScreen('pick'); setPreview(); PICK.look = PICK.sig = ''; lookAt(save.school); drawPick(); const b = $('pkGrid').querySelector(`[data-s=${save.school}]`); if (b) b.focus({ preventScroll: true }); }
-function closePick() { endCut(); sfx('ui'); setScreen('lobby'); drawLobby(); setPreview(); }
+function closePick() { READY.want = ''; endCut(); sfx('ui'); setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview(); }
 // the words on the left follow whichever portrait you are pointing at
 function lookAt(k) {
   if (PICK.look === k) return; PICK.look = k; if (screenNow === 'pick' && !CUT.on && k !== '?') { setPreview(); if (T > (PICK.fx || 0)) { PICK.fx = T + .2; PV.m.cast('off'); runeCircle(PV.pos, EL[k].c, 1.7, .8); } } const any = k === '?', C = SCHOOLS[k], P = $('pick'); P.style.setProperty('--el', any ? '#ff8fd0' : EL[k].c);
@@ -292,11 +366,16 @@ function drawPick() {
   const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? save.school : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
   for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === save.school; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
 }
-function stepPick(dt) { if (screenNow === 'pick' && T > PICK.t) { PICK.t = T + .25; drawPick(); } }
+function stepPick(dt) {
+  if (screenNow !== 'pick') { READY.want = ''; return; }
+  if (T > PICK.t) { PICK.t = T + .25; drawPick(); }
+  if (READY.want) { waitForCut(); return; }
+  if (CUT.on) PICK.quiet = T + .8; else if (rosterLate && T > (PICK.quiet || 0)) syncRoster(true);
+}
 function chooseClass(k) {
   if (!SCHOOLS[k] || (MS && MS.ph !== 'lobby')) return;
   save.school = k; persist(); if (isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[3] = k; fillBots(); }
-  if (screenNow === 'pick') { lookAt(k); setPreview(); drawPick(); sfx('ui'); startCut(k); } else { setPreview(); sfx(k + '_c', null, .7); drawLobby(); previewFx(); }
+  if (screenNow === 'pick') { lookAt(k); setPreview(); drawPick(); sfx('ui'); PICK.quiet = T + .8; playCut(k); } else { setPreview(); sfx(k + '_c', null, .7); drawLobby(); previewFx(); }
 }
 buildPick(); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
 $('schools').addEventListener('click', e => { if (e.target.closest('button')) openPick(); });
@@ -304,7 +383,7 @@ $('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); 
 $('pkGrid').addEventListener('pointerover', e => { const b = e.target.closest('.pt'); if (b && e.pointerType === 'mouse') lookAt(b.dataset.s); });
 $('pkGrid').addEventListener('pointerleave', () => lookAt(save.school));
 $('pkGrid').addEventListener('focusin', e => { const b = e.target.closest('.pt'); if (b) lookAt(b.dataset.s); });
-$('pkBack').onclick = closePick; $('pkAgain').onclick = () => startCut(save.school); $('pkBook').onclick = () => { sfx('ui'); BOOK.k = SCHOOLS[PICK.look] ? PICK.look : save.school; drawBook(); show('book'); };
+$('pkBack').onclick = closePick; $('pkAgain').onclick = () => playCut(save.school); $('pkBook').onclick = () => { sfx('ui'); BOOK.k = SCHOOLS[PICK.look] ? PICK.look : save.school; drawBook(); show('book'); };
 $('cut').addEventListener('pointerdown', e => { e.preventDefault(); endCut(); });
 addEventListener('keydown', e => {
   if (screenNow !== 'pick' || !$('book').classList.contains('hide') || !$('pause').classList.contains('hide')) return;

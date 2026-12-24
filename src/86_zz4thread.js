@@ -19,6 +19,10 @@ CAST_FX.needle = (c, o) => {
   const e = c.e, key = 'nd' + e.id + ':' + (e.ndN = ((e.ndN || 0) + 1) % 4);
   after(0, () => { const s = shots.find(q => q.c === c); if (!s) return; const end = s.p.clone(); let gone = 0; holdLine(key, 2.6, () => { if (shots.includes(s)) end.copy(s.p).addScaledVector(s.v, -.012); else gone = gone || T; const k = gone ? 1 - (T - gone) / .22 : 1; if (k <= 0 || e.dead) return null; return [e.model.tip(v3()), end]; }, { w: .017, sag: .5, wob: .04 }); });
 };
+// one that has left the arena has nothing left to hit, so it and its thread go at once
+// caught and blocked: it goes without a burst, a splash or a net opening in mid-air
+const offTheEdge = s => { if (Math.hypot(s.p.x, s.p.z) > W.fallR + 3 || s.p.y < W.low - 6) { s.life = Math.min(s.life, .06); s.caught = s.blocked = true; } };
+SHOT_STEP.needle = offTheEdge;
 CAST_FX.needledash = c => { const e = c.e, a = v3(e.pos.x, e.pos.y + 1, e.pos.z), b = a.clone(); holdLine('dash' + e.id, c.sp.time + .5, left => { if (left > .5) b.set(e.pos.x, e.pos.y + 1, e.pos.z); return [a.clone().lerp(b, clamp(1 - left / .5, 0, 1) * (left < .5 ? 1 : 0)), b]; }, { w: .035, wob: .2, n: 26 }); const n = new THREE.Mesh(needleGeo(), steelN()); addLive(n, c.sp.time, () => { const v = e.vel; n.position.set(e.pos.x, e.pos.y + 1, e.pos.z); if (Math.hypot(v.x, v.z) > 1) n.lookAt(_a.copy(n.position).add(v)); n.scale.set(5, 5, 3.4); }); sfx('zip', e.pos, .8, 1.3); };
 
 // ---- Pull the Thread
@@ -29,7 +33,7 @@ KIND.yank = c => {
   shakeAt(e.pos, .35);
   for (const u of own) {
     const n = Math.max(1, Math.floor(stitchesOf(u))), k = n / STITCH_MAX, q = midOf(u);
-    for (let i = 0; i < n; i++) { const w = i; holdLine('yk' + u.id + ':' + i, .4, () => { const b = midOf(u); b.y += (w - 1.5) * .2; return alive(u) || w >= 0 ? [e.model.tip(v3()), b] : null; }, { w: .035, g: 1.2, wob: .03 }); }
+    holdLine('yk' + u.id, .4, () => [e.model.tip(v3()), midOf(u)], { w: .025 + .015 * n, g: 1.2, wob: .03 });
     fxImpact('thread', q, u === own[0] ? 1 + k * .5 : .8, u === own[0] && k > .6);
     sfx('thread_i', q, 1.2, 1.2 - k * .4);
     for (let i = 0; i < n * 5; i++) P(q.x + rnd(-.3, .3), q.y + rnd(-.5, .5), q.z + rnd(-.3, .3), rnd(-3, 3), rnd(1, 5), rnd(-3, 3), rnd(.6, 1.200), .13, .1, 15, i % 2 ? EL.thread.l : EL.thread.l2, 1, { hdr: 1.400, add: .2, grav: 7, spin: 10 });

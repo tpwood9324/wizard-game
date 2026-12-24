@@ -23,7 +23,7 @@ const turretNote = id => isSmallTurret(id) ? ' You can only equip one small turr
 function say(msg) { DRAG.msg = msg; DRAG.t = T + 5; markSlots(); }
 function dropSpell(k) {
   const id = DRAG.id, from = DRAG.from; letGo(); if (!id || !k || k === from) return;
-  equip(me, id, k); sfx('buy'); DRAG.msg = `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id); DRAG.t = T + 5; drawShop();
+  const ok = equip(me, id, k); sfx(ok ? 'buy' : 'no'); DRAG.msg = !ok ? 'Your three colours stay on your keys. Drop it on another key, or move the colour first.' : SPELLS[id].family ? `All three colours now use ${SPELLS[id].name}.` : `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id); DRAG.t = T + 5; drawShop();
 }
 function letGo() { DRAG.id = DRAG.from = null; DRAG.on = false; DRAG.hold = null; if (DRAG.ghost) DRAG.ghost.remove(); DRAG.ghost = null; for (const el of document.querySelectorAll('.slot.over')) el.classList.remove('over'); markSlots(); }
 function pick1(id, from) { if (DRAG.id === id) { letGo(); return; } DRAG.id = id; DRAG.from = from; sfx('ui'); markSlots(); }
