@@ -195,6 +195,7 @@ const glowTex = () => DEC.glow || (DEC.glow = cvTex(256, 256, g => { const R = s
 function initDecals() { for (let i = 0; i < 48; i++) { const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, roughness: .8 }); const o = new THREE.Mesh(G.plane, m); o.visible = false; o.renderOrder = 2; o.receiveShadow = true; scene.add(o); DEC.list.push({ o, t: 0 }); } }
 function decal(pos, r, k, dur = 14) { if (DRY.on) return;
   const g = groundAt(pos.x, pos.z, pos.y + .8, .1); if (g < pos.y - 1.6) return;
+  markGround(pos.x, g, pos.z, r, k);
   const D = DEC.list[DEC.i = (DEC.i + 1) % DEC.list.length]; D.o.visible = true; if (D.o.material.map !== decalTex(k)) { D.o.material.map = decalTex(k); D.o.material.needsUpdate = true; }
   D.o.material.roughness = k === 'ice' ? .15 : k === 'water' ? .05 : .85; const hot = { blood: '#c80a28', fire: '#ff5a14', holy: '#ffc24a', storm: '#6f8cff', gravity: '#8a3cff', void: '#c00a20', necro: '#1fae50', tickle: '#e0309c', music: '#22b8e0', venom: '#8ac000', lore: '#2f7bff', bomb: '#ff7a14', rift: '#20d890', card: '#d89a10' }[k]; D.hot = hot ? 1 : 0; D.o.material.emissiveMap = hot ? glowTex() : null; if (!!D.wasHot !== !!hot) D.o.material.needsUpdate = true; D.wasHot = !!hot; if (hot) D.o.material.emissive.set(hot); else D.o.material.emissive.set(0); D.o.position.set(pos.x, g + .02 + DEC.i * .0006, pos.z); D.ro = W.rotors.length ? rotorUnder(D.o.position) : null; D.o.rotation.y = rnd(6.28); D.o.scale.setScalar(r); D.t = D.d = dur;
 }
@@ -255,6 +256,7 @@ function fxTrail(el, p, v, big = 1) {
 const DOMED = new Set(['gravity', 'holy', 'time', 'arcane', 'music', 'rift']);   // whose big blasts are a dome of light. The others leave it at the ring along the floor
 // el: the name of an element, or a whole spell, so that spells with a look of their own can use it
 function fxImpact(el, p, s = 1, big = false) {
+  if (!DRY.on) ripple(p, clamp(.8 * s, .5, 2), 1.4);
   const own = el.id && HIT_LOOK[el.id];
   if (el.id) el = el.el;
   const e = EL[el]; flash(p, e.c, (own ? 24 : 55) * s, .3 + .15 * s, 9 + 6 * s);

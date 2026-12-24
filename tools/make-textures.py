@@ -22,6 +22,7 @@ SETS = {
     'marble': (ACG + 'marble', 'Marble012', 1, 1.15, False, True),
     'metal':  (ACG + 'metal', 'Metal024', 1, .8, False, False),
     'wood':   (PH + 'wood', 'dark_wood', .6, 1.0, True, False),
+    'bark':   (PH + 'wood', 'bark_brown_02', .7, 1.0, False, False),
     'cloth':  (PH + 'textiles-and-leather-2', 'rough_linen', 0, .8, False, False),
 }
 
@@ -68,7 +69,7 @@ for name, (repo, asset, own, contrast, turn, hi) in SETS.items():
         maps[1] = np.stack([-n[..., 1], n[..., 0], n[..., 2]], -1) * .5 + .5
     # the game reads the first row of a picture as the bottom
     col, nor, rough, ao, disp, bare = [m if m is None else m[::-1] for m in maps]
-    was = lin(np.asarray(Image.open(os.path.join(OLD, name + '-map.avif')).convert('RGB')).astype(np.float32) / 255).reshape(-1, 3).mean(0)
+    was = lin(np.asarray(Image.open(os.path.join(OLD, ('wood' if name == 'bark' else name) + '-map.avif')).convert('RGB')).astype(np.float32) / 255).reshape(-1, 3).mean(0)
     c = lin(col)
     grey = c @ np.array([.2126, .7152, .0722], np.float32)
     mean = c.reshape(-1, 3).mean(0)

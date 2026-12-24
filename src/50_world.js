@@ -191,7 +191,9 @@ function buildMap(id) {
 
   const mats = { stone: weathered(pbr('flag', M.stone)), block: weathered(pbr('block', M.block)), rock: weathered(pbr('rock', M.rock), .9), marble: weathered(pbr('marble', M.marble), .55), metal: borable(pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), true), plank: weathered(plankMat(M), .35), glow: glowMat(M.glow || '#ffb04a'), gem: gemMat(M.gem || '#7ad0ff'), cloth: pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), wood: pbr('wood', '#fff'), hedge: pbr('cloth', '#22401a') };
   for (const k of ['glow', 'gem', 'cloth', 'wood', 'hedge']) borable(mats[k]);
-  for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(o); geo[k].length = 0; }
+  const stone = []; STILL.list = [];
+  for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(stillShadow(o)); geo[k].length = 0; if (['stone', 'block', 'rock', 'marble', 'plank'].includes(k)) stone.push(o); }
+  depthFirst(stone);
   W.cols.push(roomFloor()); indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); layTape(); aimPads(); W.rot = moving; markHazards();   // the graph covers the floor; what turns on it is walked around
 }
 
@@ -222,7 +224,7 @@ function buildSky(M) {
   sun.shadow.mapSize.set(QUAL[Q].shadow, QUAL[Q].shadow); { const c = sun.shadow.camera, e = (M.ext || 40) + 2; c.left = c.bottom = -e; c.right = c.top = e; c.updateProjectionMatrix(); } sun.color.set(s.sun); sun.intensity = s.sunI; sun.position.copy(dir).multiplyScalar(M.big ? 112 : 85); sun.shadow.camera.far = M.big ? 225 : 170; sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = M.big ? .06 : .045; hemi.color.set(s.top).lerp(new THREE.Color('#fff'), .3); hemi.groundColor.set(s.fog); hemi.intensity = s.amb;
   scene.fog = new THREE.FogExp2(new THREE.Color(s.fog), .0042);
   const es = new THREE.Scene(); const a = skyMesh.clone(), b = seaMesh.clone(); es.add(a, b); const pm = new THREE.PMREMGenerator(renderer); if (envRT) envRT.dispose(); envRT = pm.fromScene(es, .02, 1, 800); scene.environment = envRT.texture; scene.environmentIntensity = s.stars ? 1.1 : .85; pm.dispose();
-  FX.exposure = M.exp; fitSun(); BNC.left = 4; BNC.t = 0;
+  FX.exposure = M.exp; fitSun(); BNC.left = 4; BNC.t = 0; askProbe(); MARKS_ON.L.length = 0;
   if (M.sea === 'water') addPool({ x: 0, z: 0, hx: 390, hz: 390, sea: true, level: () => W.seaY });
 }
 
@@ -246,8 +248,8 @@ function buildDressing(M) {
     float g=a/6.28318*64.;vec2 q=vec2(fract(g)-.5,(r-23.2)/1.1);float n=h21(vec2(floor(g),3.));float gl=ln(q.x+.25*sin(q.y*6.+n*20.),.09)*step(abs(q.y),.42)+ln(q.y-.3*(n-.5),.1)*step(abs(q.x),.3)*step(.4,n);k+=gl*step(.25,n);
     float p=.35+.65*pow(.5+.5*sin(r*.5-t*1.6),4.);k*=p*(.4+.8*fbm(w.xz*.5,999.));if(k<.01)discard;gl_FragColor=vec4(c*k*1.15,1.);}` })); ley.position.y = .002; ley.renderOrder = 1; W.root.add(ley); }
   // grass and flowers in the cracks
-  const n = M.bare ? 0 : QUAL[Q].grass, R = seeded(77), bl = new THREE.PlaneGeometry(.09, .42, 1, 3); bl.translate(0, .2, 0); { const p = bl.attributes.position; for (let i = 0; i < p.count; i++) { const k = p.getY(i) / .42; p.setX(i, p.getX(i) * (1 - k * .85)); p.setZ(i, k * k * .12); } }
-  const gm = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8, color: M.snow ? '#9fb8c4' : '#9aa845' }); gm.onBeforeCompile = s => { s.uniforms.wt = WIND; s.uniforms.uHole = WEATHER.uHole; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;uniform vec3 uHole[10];').replace('#include <begin_vertex>', '#include <begin_vertex>\n{float k=position.y/.42;vec3 o=instanceMatrix[3].xyz;for(int i=0;i<10;i++)if(length(o.xz-uHole[i].xy)<uHole[i].z)transformed*=0.;transformed.x+=k*k*.12*sin(wt*2.+o.x*.6+o.z*.4);}'); };
+  const n = M.bare ? 0 : QUAL[Q].grass, R = seeded(77), bl = bladeGeo();
+  const gm = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, vertexColors: true, roughness: .62, color: M.snow ? '#9fb8c4' : '#93a83e' }); gm.onBeforeCompile = s => { s.uniforms.wt = WIND; s.uniforms.uHole = WEATHER.uHole; s.uniforms.uTread = TREAD; s.uniforms.nz = NZ; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;uniform vec3 uHole[10];uniform vec4 uTread[4];uniform sampler2D nz;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{float k=position.y/.42;vec3 o=instanceMatrix[3].xyz;for(int i=0;i<10;i++)if(length(o.xz-uHole[i].xy)<uHole[i].z)transformed*=0.;float gust=textureLod(nz,o.xz*.018-vec2(wt*.035,wt*.02),3.).r;mat3 im=mat3(instanceMatrix);vec3 push=vec3(gust-.38,0.,(gust-.38)*.6)*k*k*.62+vec3(sin(wt*3.1+o.x*2.+o.z*1.3),0.,cos(wt*2.7+o.z*2.2))*k*k*.022;for(int i=0;i<4;i++)if(uTread[i].w>0.){vec2 d=o.xz-uTread[i].xz;float l=length(d);if(l<.9&&abs(o.y-uTread[i].y)<1.){float f=1.-l/.9;push+=vec3(d.x/(l+.05),-.55,d.y/(l+.05))*f*k*.42;}}transformed+=(push*im)/dot(im[0],im[0]);}'); };
   thin(gm, [.75, 1, .35], 'grass');
   const gr = new THREE.InstancedMesh(bl, gm, n), c = new THREE.Color(), e = new THREE.Euler(); let i = 0, tries = 0;
   while (i < n && tries++ < (M.big ? 9000 : 4000)) { const a = R() * 6.283, r = 10 + Math.sqrt(R()) * (M.big ? W.fallR - 12 : 24), cx = Math.cos(a) * r, cz = Math.sin(a) * r; let near = R() < .12; for (const k of W.cols) if (k.y0 >= 0 && k.y0 < .1 && inside(k, cx, cz, .8)) near = true; if (!near) continue; const m = 8 + Math.floor(R() * 26); for (let k = 0; k < m && i < n; k++) { const x = cx + (R() - .5) * 1.5, z = cz + (R() - .5) * 1.5; if (Math.hypot(x, z) > W.fallR - .6 || (W.rotors.length && rotorUnder({ x, y: 0, z })) || groundAt(x, z, 9, .02) > .05 || groundAt(x, z, 9, .02) < -1) continue; const s = .5 + R() * .9; e.set((R() - .5) * .5, R() * 6.283, (R() - .5) * .5); gr.setMatrixAt(i, _m.compose(_a.set(x, -.02, z), _q.setFromEuler(e), _s.set(s, s, s))); gr.setColorAt(i, c.setHSL(M.snow ? .55 : .17 + R() * .07, M.snow ? .12 : .4, .4 + R() * .3)); i++; } }

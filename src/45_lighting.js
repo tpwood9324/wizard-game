@@ -24,7 +24,7 @@ const LIT = {
       vec2 texel = 1. / shadowMapSize, slope = vec2( 0. );
       float det = pdx.x * pdy.y - pdx.y * pdy.x;
       if ( abs( det ) > 1e-15 ) slope = clamp( vec2( pdy.y * pdx.z - pdx.y * pdy.z, pdx.x * pdy.z - pdy.x * pdx.z ) / det, -3., 3. );
-      float turn = 6.2832 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) );
+      float turn = 6.2832 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) + shadowIntensity );   // shadowIntensity only says how the grain is turned this frame
       float look = clamp( shadowRadius * .09, 2. * texel.x, .009 ), sum = 0., n = 0.;
       for ( int i = 0; i < 9; i ++ ) {
         float a = float( i ) * 2.39996 + turn;
@@ -47,7 +47,7 @@ const LIT = {
     .replace(/return mix\( 1\.0, shadow, shadowIntensity \);/, `vec2 side = mod( floor( gl_FragCoord.xy ), 2. ) - .5;
       shadow -= dFdx( shadow ) * side.x;
       shadow -= dFdy( shadow ) * side.y;
-      return mix( 1.0, saturate( shadow ), shadowIntensity );`);
+      return saturate( shadow );`);
   if (!C.shadowmap_pars_fragment.includes('float look')) console.warn('soft shadows missing');
   // Daylight on pale stone stays just under the level that glows, so that only flames, runes, spells and glints do
   C.opaque_fragment = `#ifdef STANDARD
@@ -58,6 +58,7 @@ const LIT = {
 }
 // tells the shaders how big the sun looks. Again whenever its shadow box changes
 function fitSun() {
+  dropStill();
   const c = sun.shadow.camera, range = c.far - c.near;
   sun.shadow.radius = range / (c.right - c.left) * .032;
   LIT.uThick.value = range * 7;
@@ -136,11 +137,12 @@ function thin(m, tint, key) {
 function addPool(o) { W.pools.push(Object.assign({ on: () => true, r: 0 }, o)); }
 const WATER_GLSL = /* glsl */`
 #define saturate(a) clamp(a,0.,1.)
-uniform sampler2D uMir,uCaus;uniform mat4 uMirVP;uniform float uMirY,uMirOn;uniform vec3 uSunW,uSunC,uSkyT,uSkyL;
+uniform sampler2D uMir,uCaus;uniform mat4 uMirVP;uniform float uMirY,uMirOn;uniform vec3 uSunW,uSunC,uSkyT,uSkyL;uniform vec4 uRp[8];
  vec4 water(vec3 w,vec2 run,float t,float thick,float rough,vec2 tilt){
   vec2 p=(w.xz-run)*.55;float e=.12;
   float a=fbm(p+t*.11,999.),b=fbm(p*2.3-t*.17+4.,999.);
   vec2 g=vec2(fbm(p+vec2(e,0.)+t*.11,999.)-a,fbm(p+vec2(0.,e)+t*.11,999.)-a)+.5*vec2(fbm(p*2.3+vec2(e,0.)-t*.17+4.,999.)-b,fbm(p*2.3+vec2(0.,e)-t*.17+4.,999.)-b);
+  for(int i=0;i<8;i++){float age=uRp[i].z;if(age<0.)continue;vec2 d=w.xz-uRp[i].xy;float l=length(d),x=l-age*2.6;if(abs(x)>1.6)continue;g+=d/(l+.05)*cos(x*8.)*exp(-x*x*2.6)*exp(-age*1.1)*uRp[i].w*.22;}
   vec3 to=cameraPosition-w;float far=length(to);vec3 V=to/far;
   vec3 N=normalize(vec3(-g.x*rough/(1.+far*.03)-tilt.x,1.,-g.y*rough/(1.+far*.03)-tilt.y));
   float F=.03+.97*pow(1.-saturate(dot(N,V)),5.);F*=.8;vec3 R=reflect(-V,N);R.y=abs(R.y);
@@ -152,7 +154,7 @@ uniform sampler2D uMir,uCaus;uniform mat4 uMirVP;uniform float uMirY,uMirOn;unif
   vec3 glint=uSunC*pow(saturate(dot(R,uSunW)),260.)*2.2;
   float al=clamp(thick+F,0.,1.);
   return vec4(mix(body,sky,F)+glint,al);}`;
-const waterUniforms = () => ({ uMir: LIT.uMir, uMirVP: LIT.uMirVP, uMirY: LIT.uMirY, uMirOn: LIT.uMirOn, uCaus: LIT.uCaus, uSunW: LIT.uSunW, uSunC: LIT.uSunC, uSkyT: LIT.uSkyT, uSkyL: LIT.uSkyL });
+const waterUniforms = () => ({ uMir: LIT.uMir, uMirVP: LIT.uMirVP, uMirY: LIT.uMirY, uMirOn: LIT.uMirOn, uCaus: LIT.uCaus, uSunW: LIT.uSunW, uSunC: LIT.uSunC, uSkyT: LIT.uSkyT, uSkyL: LIT.uSkyL, uRp: RIP.u });
 
 // The open sea rolls. Four swells of different lengths cross each other: crests lean forward and are sharper than the dips between them.
 // Each row is the direction, the length from crest to crest, and the height. All in metres. They die away toward the horizon
@@ -296,11 +298,11 @@ function brightest(i) {
 // ---- mist and corner shading, worked out at half size from the depth of the finished picture, then laid over it
 const FROM_DEPTH = `uniform sampler2D tDepth;uniform mat4 uPI,uCW;uniform vec2 uPix;
  vec3 viewAt(vec2 u){vec4 p=uPI*vec4(vec3(u,texture2D(tDepth,u).r)*2.-1.,1.);return p.xyz/p.w;}
- float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`;
+ uniform float uPh;float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))+uPh);}`;
 function makeAir(w, h) {
   const q = QUAL[Q], rt = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
   const flat = (uniforms, fragmentShader) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms, vertexShader: FLAT_VERT, fragmentShader: 'precision highp float;varying vec2 vUv;' + fragmentShader });
-  const cam = { tDepth: { value: null }, uPI: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uPix: { value: new THREE.Vector2() } };
+  const cam = { tDepth: { value: null }, uPI: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uPix: { value: new THREE.Vector2() }, uPh: { value: 0 } };
   const A = { s: rt() }, G = { s: rt() }, both = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, count: 2 }), F = { r: rt(), s: rt() };
   // corners: how much of the space just above a surface is filled by other surfaces
   const corners = flat(Object.assign({ uScale: { value: 1 }, tCol: { value: null } }, cam), `layout(location=0) out highp vec4 oA;layout(location=1) out highp vec4 oG;${FROM_DEPTH}uniform float uScale;uniform sampler2D tCol;
@@ -333,7 +335,7 @@ function makeAir(w, h) {
   const smooth = flat({ tIn: { value: null }, tFar: { value: null }, uPix: cam.uPix }, `uniform sampler2D tIn,tFar;uniform vec2 uPix;
    void main(){float z=texture2D(tFar,vUv).g,s=0.;vec4 c=vec4(0.);for(int y=0;y<4;y++)for(int x=0;x<4;x++){vec2 u=vUv+(vec2(x,y)-1.5)*uPix;float w=1./(.02+abs(texture2D(tFar,u).g-z)/(z*.04+.05));c+=texture2D(tIn,u)*w;s+=w;}gl_FragColor=c/s;}`);
   // joins them to the full-size picture, taking each half-size pixel only as far as it is at the same distance
-  const join = flat({ tDiffuse: { value: null }, tA: { value: A.s.texture }, tF: { value: F.s.texture }, tG: { value: G.s.texture }, tFar: { value: both.textures[0] }, tDepth: cam.tDepth, uPI: cam.uPI, uPix: cam.uPix, uCW: cam.uCW, uA: { value: 1 } }, `uniform sampler2D tDiffuse,tA,tF,tG,tFar;uniform float uA;${FROM_DEPTH}
+  const join = flat({ tDiffuse: { value: null }, tA: { value: A.s.texture }, tF: { value: F.s.texture }, tG: { value: G.s.texture }, tFar: { value: both.textures[0] }, tDepth: cam.tDepth, uPI: cam.uPI, uPix: cam.uPix, uCW: cam.uCW, uPh: cam.uPh, uA: { value: 1 } }, `uniform sampler2D tDiffuse,tA,tF,tG,tFar;uniform float uA;${FROM_DEPTH}
    void main(){float z=texture2D(tDepth,vUv).r>=1.?900.:-viewAt(vUv).z,s=0.,ao=0.;vec4 f=vec4(0.);vec3 gi=vec3(0.);vec2 b=(floor(vUv/uPix-.5)+.5)*uPix,r=fract(vUv/uPix-.5);
     for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec2 o=vec2(x,y),u=b+o*uPix;vec2 k=mix(1.-r,r,o);float w=(k.x*k.y+.001)/(.02+abs(texture2D(tFar,u).g-z)/(z*.04+.05));ao+=texture2D(tA,u).r*w;f+=texture2D(tF,u)*w;${q.gi ? 'gi+=texture2D(tG,u).rgb*w;' : ''}s+=w;}
     ao/=s;f/=s;gi/=s;vec3 c=texture2D(tDiffuse,vUv).rgb;if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=vec3(0.);
@@ -343,14 +345,16 @@ function makeAir(w, h) {
     gl_FragColor=vec4(c*f.a+f.rgb,1.);}`);
   const blurry = makeBlur(cam, both.textures[0]);
   // The scene is drawn here, antialiased and with its depth kept. Everything after it works on plain pictures, which are far quicker to fill
-  const view = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: QUAL[Q].msaa, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
+  const view = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: upscaling() ? 0 : QUAL[Q].msaa, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
+  const joined = upscaling() ? new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }) : null, up = joined ? makeUpscaler() : null;
   return {
-    enabled: true, needsSwap: true, clear: false, renderToScreen: false, corners, mist, join, blurry,
-    setSize(W2, H2) { view.setSize(W2, H2); const a = Math.max(8, Math.ceil(W2 / 2)), b = Math.max(8, Math.ceil(H2 / 2)); for (const t of [both, A.s, G.s, F.r, F.s]) t.setSize(a, b); cam.uPix.value.set(1 / a, 1 / b); },
+    enabled: true, needsSwap: true, clear: false, renderToScreen: false, view, corners, mist, join, blurry,
+    setSize(W2, H2) { const k = upK(), wi = Math.max(16, Math.round(W2 * k)), hi = Math.max(16, Math.round(H2 * k)); view.setSize(wi, hi); if (up) { joined.setSize(wi, hi); up.setSize(W2, H2); } const f = up ? .6 : .5, a = Math.max(8, Math.ceil(wi * f)), b = Math.max(8, Math.ceil(hi * f)); for (const t of [both, A.s, G.s, F.r, F.s]) t.setSize(a, b); cam.uPix.value.set(1 / a, 1 / b); },
     render(r, write) {
-      r.setRenderTarget(view);
-      r.clear();
-      r.render(scene, camera);
+      if (up) { shiftCamera(view.width, view.height); findMovers(up.movers); }
+      cam.uPh.value = up ? TAA.ph : 0;
+      sun.shadow.intensity = up ? TAA.ph : 0;
+      drawScene(r, view);
       const s = skyNow(), u = mist.uniforms, map = sun.shadow.map;
       cam.tDepth.value = view.depthTexture;
       cam.uPI.value.copy(camera.projectionMatrixInverse);
@@ -372,9 +376,10 @@ function makeAir(w, h) {
       paintFlat(mist, F.r);
       smooth.uniforms.tIn.value = F.r.texture; paintFlat(smooth, F.s);
       join.uniforms.tDiffuse.value = view.texture;
-      paintFlat(join, write);
+      paintFlat(join, up ? joined : write);
+      if (up) { up.draw(joined, view.depthTexture, write); unshiftCamera(); }
     },
-    dispose() { for (const t of [view, both, A.s, G.s, F.r, F.s]) t.dispose(); for (const m of [blurry.m, corners, mist, smooth, join]) m.dispose(); }
+    dispose() { if (up) { up.dispose(); joined.dispose(); } for (const t of [view, both, A.s, G.s, F.r, F.s]) t.dispose(); for (const m of [blurry.m, corners, mist, smooth, join]) m.dispose(); }
   };
 }
 
