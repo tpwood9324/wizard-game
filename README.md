@@ -31,11 +31,21 @@ The big board over the firing line has three buttons: change character, change a
 
 The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there to add one. The rules are in `src/92_zrange.js`.
 
+**Cover row:** stand on the glowing circle at the left end of the firing line. Five dummies face it from behind low, medium and high cover, a pillar and a roof, to show which spells go over, around or down on top. They are the list `COVERS` in `src/59_zyards.js`.
+
+**Sparring ring:** pick a class and a difficulty and fight one computer wizard. Cooldowns are always on there. Walk back over the bridge to stop. The rules are in `src/92_zspar.js`.
+
+**Time trial:** break every target in a part to open its door, and run to the finish. One hit from anything breaks a target, cooldowns are always on, and the ultimate starts empty. The best time for each name and class is kept in your browser. The targets are `COURSE_TARGETS` in `src/59_zyards.js` and the rules are in `src/92_ztrial.js`.
+
 ## Supports
 
 The **Lanternkeeper** and the **Runesmith** mostly help other people. A helping spell goes to the teammate you look at, who is marked with a green ring, or to yourself if nobody is in view. Healing, armour that soaks up damage and boosts all charge the helper's ultimate, and helping somebody within six seconds of their kill pays like an assist. That goes for every class that shields or heals its team.
 
 Their names and numbers are in `src/20_zzz_supports.js` and the rules are in `src/86_zzf_support.js`. The range has two hurt friends to practise on.
+
+## Meters
+
+Rage, the Runefist's combo and the Maestro's crescendo each have a small meter in the bottom right corner. The thin line under it shows how long until it is lost. Venom, stitches, helpings and hooks stacked on you appear there too, and on anybody else as rows of blocks above their name. All of it is in `src/90_zmeters.js`: a class's own meter goes in `ownMeter`, and something stacked on a target goes in `STACKS`.
 
 ## Wardrobe
 

@@ -4,7 +4,7 @@
 const FULL = 5;          // helpings until somebody rolls
 const ROLL_FOR = 2.6;    // seconds spent as a ball
 const ROLL_REST = 4;     // seconds after that before they can be fed again
-const VENOM_MAX = 8, STITCH_MAX = 4, TEMPO_MAX = 5;
+const VENOM_MAX = 8, STITCH_MAX = 4, TEMPO_MAX = 5, TEMPO_FOR = 6;
 const NEW_AILS = ['stuffed', 'roll', 'venom', 'stitch', 'dance', 'silence', 'age', 'mark', 'barb'];
 const marksOf = (u, n) => has(u, n) ? u.st[n].v : 0;
 const helpings = u => marksOf(u, 'stuffed');
@@ -28,7 +28,7 @@ function countMarks(u, by, sp, st, bid) {
   if (HIT_SEEN[sp.id]) HIT_SEEN[sp.id](u, by, sp);
   if (by && by.local && sp.el === 'music' && sp.cat === 'pri') {
     const was = Math.floor(marksOf(by, 'tempo')), n = Math.min(TEMPO_MAX, was + 1);
-    by.st.tempo = { u: T + 6, v: n };
+    by.st.tempo = { u: T + TEMPO_FOR, v: n };
     if (by === me && n === TEMPO_MAX && was < n) sfx('note', null, 1, 2);
   }
 }
@@ -292,15 +292,14 @@ function statusFx(u, dt) {
     if (w && alive(w)) line3('sw' + u.id, midOf(u), midOf(w), { sag: .12, w: .07, c: EL.thread.c, wob: .05, g: .4 });
   }
 }
-// what the player sees next to a name, and under their own health bar
+// what the player sees next to a name, and above their own health bar. Anything that builds up has a meter instead: see 90_zmeters.js
 function markText(u) {
   if (!me) return '';
-  const v = Math.floor(venomOf(u)), n = Math.floor(stitchesOf(u) + .05), f = Math.floor(helpings(u) + .05);
-  return (v ? ' \u2620' + v : '') + (n ? ' \u2716' + n : '') + (has(u, 'barb') ? ' ' + '\u25CF'.repeat(barbsOf(u)) + '\u25CB'.repeat(BARBS - barbsOf(u)) : '') + (f ? ' ' + '\u25CF'.repeat(f) + '\u25CB'.repeat(FULL - f) : '') + (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
+  return (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
 }
 const newLabels = u => ({
-  stuffed: [`Stuffed ${Math.floor(helpings(u) + .05)} of ${FULL}`, '#ffd06a'], roll: ['Rolling', '#ffd06a'], venom: ['Venom \u00d7' + Math.max(1, Math.floor(venomOf(u))), '#c8f04a'], stitch: ['Stitched \u00d7' + Math.max(1, Math.floor(stitchesOf(u))), '#ff9fb4'],
-  barb: ['Hooked ' + barbsOf(u) + ' of ' + BARBS, '#a8f4ff'], dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
+  roll: ['Rolling', '#ffd06a'],
+  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
 });
 
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks

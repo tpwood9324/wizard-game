@@ -1,5 +1,5 @@
 // ============================================================ THE SHOOTING RANGE'S OWN ARENA. Never offered for a match: hidden keeps it off every list
-MAPS.range = { name: 'The Proving Yard', hidden: true, ext: 40, song: ['coliseum', 2, .94], sky: { top: '#2f6aa8', mid: '#a8c8d8', low: '#ffe8c0', sun: '#fff0cc', sunI: 4.8, dir: [.45, .62, .5], amb: 1, fog: '#c8ccc0', cloud: '#ffffff', cloudD: '#98a8b8', stars: 0 }, stone: '#cdbfa4', block: '#b8a88c', rock: '#8c8070', marble: '#efe6d2', metal: '#d9ab58', snow: 0, moss: '#6a8a3c', glow: '#ffb84a', exp: .9, weather: 'motes', island: false };
+MAPS.range = { name: 'The Proving Yard', hidden: true, ext: 78, song: ['coliseum', 2, .94], sky: { top: '#2f6aa8', mid: '#a8c8d8', low: '#ffe8c0', sun: '#fff0cc', sunI: 4.8, dir: [.45, .62, .5], amb: 1, fog: '#c8ccc0', cloud: '#ffffff', cloudD: '#98a8b8', stars: 0 }, stone: '#cdbfa4', block: '#b8a88c', rock: '#8c8070', marble: '#efe6d2', metal: '#d9ab58', snow: 0, moss: '#6a8a3c', glow: '#ffb84a', exp: .9, weather: 'motes', island: false };
 
 const RANGE_LINE = 18;   // z of the firing line. Distances on the signs are measured from here
 
@@ -9,10 +9,9 @@ const RANGE_DUMMIES = [
   { name: '10 metres', at: [-11, 0, 8] },
   { name: '20 metres', at: [-11, 0, -2] },
   { name: '30 metres', at: [-11, 0, -12] },
-  { name: 'Cluster', at: [-23.4, 0, 3] },
-  { name: 'Cluster', at: [-21.6, 0, 1] },
-  { name: 'Cluster', at: [-24.4, 0, .4] },
-  { name: 'Behind cover', at: [-20, 0, -17.6] },
+  { name: 'Cluster', at: [22.6, 0, 3] },
+  { name: 'Cluster', at: [20.8, 0, 1] },
+  { name: 'Cluster', at: [24, 0, .4] },
   { name: 'Strafer', at: [3, 0, 6], walk: { kind: 'line', to: [13, 0, 6], speed: 3.4 } },
   { name: 'Sprinter', at: [0, 0, -5], walk: { kind: 'line', to: [25, 0, -5], speed: 6.6 } },
   { name: 'Circler', at: [17, 0, -11.5], walk: { kind: 'ring', mid: [17, 0, -16], r: 4.5, speed: 4.5 } },
@@ -41,7 +40,7 @@ function rangeSign(K, x, z, big, small) {
 
 // ---- the big control board, hung over the firing line. Aim at a button and fire. It has the same buttons on both sides
 // RANGE_BTNS: the buttons on it now. { id, m: the mesh, free: the two pictures of the unlimited button }
-const RANGE_BOARD = { z: 17, y: 5, w: 14, h: 4.3 };
+const RANGE_BOARD = { z: 17, y: 5, w: 17.6, h: 3.6 };
 let RANGE_BTNS = [];
 
 function drawRangeButton(g, w, h, o) {
@@ -64,6 +63,8 @@ function drawRangeButton(g, w, h, o) {
 const RANGE_FACES = {
   look: { top: 'CHANGE', big: 'APPEARANCE', small: 'Outfits, hats, faces, colours', bg: '#3a1546', edge: '#ff9df0' },
   char: { top: 'CHANGE', big: 'CHARACTER', small: 'Class and spells', bg: '#12305c', edge: '#8fd0ff' },
+  spar: { top: 'SPARRING', big: 'RING', small: 'Fight a wizard you choose', bg: '#5a1220', edge: '#ff8f8f' },
+  trial: { top: 'TIME', big: 'TRIAL', small: 'Targets against the clock', bg: '#4a3a08', edge: '#ffd84a' },
   on: { top: 'ABILITIES', big: 'UNLIMITED', small: 'No waiting. Fire to turn off', bg: '#0f4a24', edge: '#7dff9c' },
   off: { top: 'ABILITIES', big: 'NORMAL', small: 'Cooldowns on. Fire for unlimited', bg: '#5a2412', edge: '#ffb27a' }
 };
@@ -94,19 +95,19 @@ function rangeBoard(K) {
     g.fillText('Aim at a button and fire', w - 40, h / 2 + 6);
   });
   const free = { on: rangeFace('on'), off: rangeFace('off') };
-  const tex = { char: rangeFace('char'), look: rangeFace('look'), free: free.on };
+  const tex = { char: rangeFace('char'), look: rangeFace('look'), free: free.on, spar: rangeFace('spar'), trial: rangeFace('trial') };
   RANGE_BTNS = [];
   for (const side of [1, -1]) {
     add(title, 0, B.y + B.h - .6, 13.5, 1.02, side);
-    ['char', 'look', 'free'].forEach((id, i) => {
-      const m = add(tex[id], (i - 1) * 4.6, B.y + 1.6, 4.4, 2.69, side);
+    ['char', 'look', 'free', 'spar', 'trial'].forEach((id, i) => {
+      const m = add(tex[id], (i - 2) * 3.45, B.y + 1.2, 3.3, 2.02, side);
       RANGE_BTNS.push({ id, m, free });
     });
   }
 }
 
 ARENAS.range = K => {
-  W.fallR = 36;
+  W.fallR = 84;
   W.pv = v3(0, 0, 14);
   const S = side(K, 1);
   S.isle(0, 0, 36, 20);
@@ -120,7 +121,7 @@ ARENAS.range = K => {
   K.pack(16, 0, 20);
 
   // the firing line, and a stripe with a sign every ten metres
-  K.box(0, 0, RANGE_LINE, 32, .05, .3, 0, 'glow', { ghost: 1 });
+  K.box(0, 0, RANGE_LINE, 33, .05, .3, 0, 'glow', { ghost: 1 });
   for (const d of [10, 20, 30, 40]) {
     const z = RANGE_LINE - d;
     K.box(0, 0, z, d === 40 ? 40 : 54, .04, .14, 0, 'marble', { ghost: 1 });
@@ -129,8 +130,9 @@ ARENAS.range = K => {
 
   rangeBoard(K);
 
-  // cover for one dummy to hide behind
-  K.box(-20, 0, -15.6, 4.4, 1.25, .9, 0, 'marble');
+  coverRow(K);
+  sparYard(K);
+  trialYard(K);
 
   // the rampart at the far end, with steps up one side
   K.box(0, 0, -27, 22, 3.2, 3.4, 0, 'block');
@@ -145,12 +147,13 @@ ARENAS.range = K => {
     if (q.walk.kind === 'ring') K.put('metal', new THREE.TorusGeometry(q.walk.r, .07, 6, 64).rotateX(Math.PI / 2).scale(1, .5, 1), q.walk.mid[0], .01, q.walk.mid[2]);
   }
 
-  // a wall around the edge, so nobody backs off it by accident
+  // a wall around the edge, so nobody backs off it by accident. It opens for the two bridges
   for (let i = 0; i < 40; i++) {
+    if (i === 10 || i === 30) continue;
     const a = i / 40 * Math.PI * 2;
     K.box(Math.sin(a) * 35, 0, Math.cos(a) * 35, 5.6, 1.2, .8, a, 'block');
     if (i % 5 === 0) K.column(Math.sin(a) * 34, 0, Math.cos(a) * 34, 4.6, i % 2 === 1);
   }
-  for (const [x, z, yaw] of [[27, 12, .3], [28.6, 9.6, 1.1], [-27, 13, -.4], [-29, -8, .2], [27, -17, .8]]) K.box(x, 0, z, 1.5, 1.2, 1.5, yaw, 'plank');
-  for (const [x, z] of [[-18, 14], [18, 14], [-29, -14], [29, 2]]) K.brazier(x, 0, z, 1);
+  for (const [x, z, yaw] of [[27, 12, .3], [28.6, 9.6, 1.1], [-27, 13, -.4], [-29, -12, .2], [27, -17, .8]]) K.box(x, 0, z, 1.5, 1.2, 1.5, yaw, 'plank');
+  for (const [x, z] of [[-24, 16.5], [18, 14], [-26, -16], [29, -4]]) K.brazier(x, 0, z, 1);
 };

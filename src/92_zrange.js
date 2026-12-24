@@ -6,7 +6,7 @@ const RANGE = { free: true, held: false, first: 0, last: -99, sum: 0, dps: 0 };
 const inRange = () => !!isMode('range');
 const rangeShop = () => inRange() && screenNow === 'shop';
 const rangeWard = () => inRange() && screenNow === 'ward';
-const rangeFree = e => e === me && RANGE.free && inRange();
+const rangeFree = e => e === me && RANGE.free && inRange() && !SPAR.on && !TRIAL.on;   // a fight and a timed run are always played with cooldowns
 
 function startRange() {
   begin();
@@ -17,6 +17,11 @@ function startRange() {
   addPlayer(NET.id, myCard());
   for (const q of RANGE_DUMMIES) MS.ps.push([H.next++, q.name, q.friend ? 0 : 1, 'fire', '', 1, 0, 0, 0, 0, '', 0, 0, 0]);
   buildMap('range');
+  SPAR.on = false;
+  TRIAL.again = false;
+  TRIAL.targets = [];
+  trialReset();
+  prime(makeTarget().root);
   H.packT = W.packs.map(() => 0);
   resetRecord();
   clearField();
@@ -64,6 +69,7 @@ function rangeClass(k) {
 }
 // makes your wizard again from its row in the match record. build: the spells to keep, or nothing for a fresh set
 function rangeRemake(build) {
+  trialStop('Run called off');
   const was = { p: me.pos.clone(), ok: !me.dead && me.g, yaw: CAM.yaw, pitch: CAM.pitch };
   clearField();
   me.dead = true;
@@ -73,7 +79,7 @@ function rangeRemake(build) {
   if (build) me.build = build;
   else rangeBuild(me);
   spawnEnt(me, true);
-  if (was.ok) { me.pos.copy(was.p); CAM.yaw = me.yaw = was.yaw; CAM.pitch = was.pitch; }
+  if (was.ok && !SPAR.on) { me.pos.copy(was.p); CAM.yaw = me.yaw = was.yaw; CAM.pitch = was.pitch; }
   for (const e of ents.values()) if (e.dummy) e.st = {};
   barSig = '';
 }
@@ -81,6 +87,7 @@ function rangeRemake(build) {
 // ---- the class and spell screen. It is the shop, with everything free
 function openRangeShop() {
   if (!inRange() || screenNow !== 'play' || !me) return;
+  trialStop('Run called off');
   INPUT.keys = {};
   INPUT.fire = false;
   show('pause', false);
@@ -99,6 +106,7 @@ function closeRangeShop() {
   me.maxHp = maxHpOf(me.build);
   if (!me.dead) me.hp = me.maxHp;
   barSig = '';
+  if (SPAR.on) sparRound(false);   // a new loadout, so the round starts again
   setScreen('play');
   tryLock();
 }
@@ -131,11 +139,12 @@ $('rgOpen').onclick = openRangeShop;
 $('pSwap').onclick = openRangeShop;
 $('bRange').onclick = startRange;
 addEventListener('keydown', e => {
-  if (!(rangeShop() || rangeWard()) || !$('pause').classList.contains('hide') || e.repeat) return;
+  if (!(rangeShop() || rangeWard() || sparScreen()) || !$('pause').classList.contains('hide') || e.repeat) return;
   if (e.code !== 'Escape' && actOf(e.code) !== 'swap') return;
   e.preventDefault();
   e.stopImmediatePropagation();
   if (rangeWard()) closeRangeWard();
+  else if (sparScreen()) closeSpar();
   else closeRangeShop();
 }, true);
 
@@ -177,7 +186,7 @@ function setRangeFree(on) {
   }
 }
 function rangeUnlimited() {
-  if (!me || !RANGE.free) return;
+  if (!rangeFree(me)) return;
   const ults = ultsOf(me);
   if (ults.length) me.ult = Math.max(...ults.map(id => ultNeed(me, id)));
   me.dodgeT = Math.min(me.dodgeT, T);
@@ -210,6 +219,8 @@ function rangePress() {
   RANGE.held = false;
   if (b.id === 'char') openRangeShop();
   if (b.id === 'look') openRangeWard();
+  if (b.id === 'spar') openSpar();
+  if (b.id === 'trial') trialToStart();
   if (b.id === 'free') {
     setRangeFree(!RANGE.free);
     sfx('ready');
@@ -223,11 +234,15 @@ function rangeTick(E, dt) {
   phLeft = 600;
   for (const e of E) {
     if (e.dead) continue;
+    if (SPAR.on && T < SPAR.go) continue;   // nobody can be hurt during the countdown
     delete e.st.safe;   // nobody needs protecting here, and it would swallow the first shots
     if (e.dummy && e.dummy.friend) { if (e.hp > e.maxHp * .4) e.hp = Math.max(e.maxHp * .4, e.hp - 9 * dt); continue; }
+    if (SPAR.on && (e === me || e === SPAR.bot)) continue;   // no quick healing in the ring
     if (T - (e.hurtT || -9) > 3 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + 70 * dt);
   }
   if (!me) return;
+  sparTick();
+  trialTick(dt);
   rangeUnlimited();
   if (rangeWard()) me.model.root.visible = false;   // only the wizard in the wardrobe is on show
 }
@@ -256,7 +271,7 @@ function dummyStep(e, dt) {
   }
   if (w && w.kind === 'hop' && T > q.hop) { q.hop = T + w.every; jump = true; }
   // knocked somewhere it cannot walk back from: after a while it is simply put back
-  const lost = Math.abs(e.pos.y - q.at[1]) > 1.2 && e.g || off > 10;
+  const lost = Math.abs(e.pos.y - q.at[1]) > 1.2 && e.g || off > 10 || (!w && off > .8);
   q.away = lost ? q.away + dt : 0;
   if (q.away > 3) { spawnDummy(e); return; }
   const k = Math.min(1, off * 6 / SPEED);

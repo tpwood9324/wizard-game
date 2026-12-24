@@ -238,6 +238,34 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #c21 b{font-size:40px;line-height:1;font-weight:900;min-width:52px;text-align:center;color:#f4e6d0}#c21 b.stand{color:#ffd257}#c21 b.jack{color:#fff3c0;text-shadow:0 0 16px #ffb52e}#c21 b.bust{color:#ff6257}
 #c21 span{display:flex;gap:4px;min-height:24px}#c21 span i{font-style:normal;font-weight:800;font-size:16px;line-height:22px;padding:0 5px;border-radius:4px;background:#fffaf0;color:#17171f}#c21 span i.r{color:#c4122c}#c21 small{display:block;margin-top:2px;font-size:15px;font-weight:700}
 #hud.dealing #prompt{bottom:166px}
+/* meters: what is building up on you, and what you are building */
+#mtr{position:absolute;right:calc(18px + var(--sar));bottom:calc(18px + var(--sab));width:206px;display:grid;gap:4px}
+@media(max-width:1020px){#mtr{bottom:calc(86px + var(--sab))}}
+#mtOwn{padding:3px 9px 5px;border-radius:8px;background:rgba(20,6,10,.76);border:2px solid rgba(247,234,214,.22);transition:border-color .2s}
+#mtOwn .ttl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;line-height:1.15}#mtOwn .ttl b{font-size:14px;font-weight:800;color:var(--c)}#mtOwn .ttl span{font-size:13px;font-weight:700}
+#mtOwn .track{position:relative;height:11px;margin-top:2px;border-radius:3px;overflow:hidden;background:rgba(247,234,214,.13)}
+#mtOwn .track i,#mtOwn .track u{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--f,0))}
+#mtOwn .track u{background:#fff;opacity:.6;transition:transform .45s .1s}#mtOwn .track i{background:linear-gradient(rgba(255,255,255,.4),transparent 55%),var(--c);transition:transform .12s}
+#mtOwn .track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(20,6,10,.6) calc(25% - 2px) 25%)}
+#mtOwn .marks{display:flex;justify-content:space-between;margin-top:1px}
+#mtOwn .marks svg{width:24px;height:24px;overflow:visible}#mtOwn .marks path{fill:rgba(247,234,214,.08);stroke:rgba(247,234,214,.34);stroke-width:1.5;stroke-linejoin:round}
+#mtOwn .marks .on path{fill:var(--c);stroke:#fff4d8}#mtOwn .marks .on{filter:drop-shadow(0 0 5px var(--c))}
+#mtOwn .marks .got{animation:mtGot .3s ease-out}@keyframes mtGot{from{transform:scale(1.6)}}
+.left{height:3px;margin-top:3px;border-radius:2px;overflow:hidden;background:rgba(247,234,214,.1)}.left i{display:block;height:100%;background:#f7ead6;transform-origin:0 50%;transform:scaleX(var(--l,0))}
+#mtOwn.fade .left i{background:#ff5a50}
+#mtOwn.hot{border-color:var(--c);animation:mtHot .7s ease-in-out infinite alternate}@keyframes mtHot{from{box-shadow:0 0 6px var(--c)}to{box-shadow:0 0 13px var(--c)}}
+#mtOwn.gain .track{animation:mtGain .22s ease-out}@keyframes mtGain{from{filter:brightness(1.8);transform:scaleY(1.3)}}
+#mtOn{display:grid;gap:3px}#mtOn.hide,#mtOwn.hide,.stk.hide{display:none}
+.stk{position:relative;display:flex;align-items:center;gap:6px;height:23px;padding:0 8px 0 5px;border-radius:6px;overflow:hidden;background:rgba(20,6,10,.76);border:1px solid var(--c)}
+.stk>svg{width:16px;height:16px;flex:none}.stk path{fill:var(--c);fill-opacity:.3;stroke:var(--c);stroke-width:2.2;stroke-linejoin:round}.stk b{width:56px;flex:none;font-size:13px;line-height:1;color:var(--c)}
+.stk .left{position:absolute;left:0;right:0;bottom:0;height:2px;margin:0}.stk.hot{animation:mtHot .45s ease-in-out infinite alternate}.stk.gain>svg{animation:mtGot .3s ease-out}
+.blocks{display:flex;gap:3px}.stk .blocks{flex:1;gap:2px}.stk .blocks i{flex:1;height:9px;border-radius:1px;background:rgba(247,234,214,.18)}.stk .blocks i.on{background:var(--c)}
+.np>div{position:absolute;left:0;right:0;bottom:calc(100% + 3px)}.np .blocks{align-items:center;gap:2px;margin-top:3px}.np .blocks svg{width:15px;height:15px;flex:none;overflow:visible}.np .blocks path{fill:var(--c);stroke:#1a060c;stroke-width:3;paint-order:stroke}
+.np .blocks i{flex:1;height:8px;margin:0;border-radius:1px;background:rgba(20,6,10,.7);box-shadow:0 0 0 1px rgba(20,6,10,.7)}.np .blocks i::before{content:none}.np .blocks i.on{background:var(--c)}.np.lk .blocks i{outline:0;box-shadow:0 0 0 1px rgba(20,6,10,.7)}
+/* on a phone the right side is all spell buttons, so they sit in the middle */
+body.touch #mtr{right:auto;left:50%;bottom:auto;top:calc(150px + var(--sat));transform:translateX(-50%)}body.touch #hud.dealing #mtr{top:calc(216px + var(--sat))}
+body.touch #mtOn{grid-template-columns:1fr 1fr}body.touch .stk b{display:none}
+@media(orientation:landscape){body.touch #mtr,body.touch #hud.dealing #mtr{top:auto;bottom:calc(8px + var(--sab))}}
 #luck{position:absolute;left:50%;top:calc(84px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:11px;padding:7px 16px 8px 8px;border-radius:12px;background:rgba(20,6,10,.8);border:2px solid #57d98a;white-space:nowrap}#luck.bad{border-color:#ff6257}#luck.hide{display:none}
 #luck img{width:50px;height:50px;border-radius:8px}#luck b{display:block;font-size:20px;line-height:1.1}#luck small{font-size:15px;font-weight:700;color:#8df0b4}#luck.bad small{color:#ffa79e}#luck u{display:block;height:5px;margin-top:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#luck u i{display:block;height:100%;background:#57d98a}#luck.bad u i{background:#ff6257}
 body.touch #c21{bottom:auto;top:calc(150px + var(--sat));transform:translateX(-50%) scale(.8)}@media(max-width:620px){#luck{white-space:normal;width:min(300px,80vw)}}
@@ -302,7 +330,7 @@ select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-s
 #help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}#help dt{font-weight:800}#help dd{margin:0}
 #help p{margin:0}
 #rgOpen{position:absolute;left:calc(104px + var(--sal));top:calc(12px + var(--sat));pointer-events:auto;padding:6px 14px;z-index:6}
-#rgBar{display:grid;gap:8px}#rgClasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));grid-auto-rows:max-content;gap:6px;max-height:210px;overflow:auto}#rgClasses .sch{min-width:0;padding:5px 1px;font-size:11.5px}
+#spar{display:grid;place-items:center;background:rgba(30,12,18,.55)}#spar.hide{display:none}#spar .panel{width:min(980px,100%);max-height:100%;display:grid;gap:12px}#spar h2{font-size:44px}#spar h3{margin:0}#spClasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}#spClasses .sch{min-width:0;padding:6px 1px;font-size:13px}#spDiff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#rgBar{display:grid;gap:8px}#rgClasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));grid-auto-rows:max-content;gap:6px;max-height:210px;overflow:auto}#rgClasses .sch{min-width:0;padding:5px 1px;font-size:11.5px}
 @media(max-width:900px),(max-height:620px){#rgClasses{display:flex;max-height:none}#rgClasses .sch{flex:0 0 78px}#rgOpen{left:calc(12px + var(--sal));top:calc(54px + var(--sat))}}
 @media(max-height:480px){#rgBar{grid-template-columns:minmax(0,1fr) auto;align-items:center}#shop:has(#rgBar:not(.hide)) :is(#gold,#shopS){display:none}}
 #gear{position:absolute;left:calc(12px + var(--sal));top:calc(12px + var(--sat));pointer-events:auto;padding:6px 14px;z-index:6}
@@ -388,7 +416,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div id="top"><div class="t s"><span id="pA">0</span><small id="wA"></small></div><div class="m"><span id="clk">0:00</span><small id="rnd"></small></div><div class="t u"><span id="pB">0</span><small id="wB"></small></div></div>
   <div id="feed"></div>
   <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
-  <div id="c21" class="hide" role="status"></div><div id="luck" class="hide" role="status"></div>
+  <div id="c21" class="hide" role="status"></div><div id="mtr"><div id="mtOn" class="hide"></div><div id="mtOwn" class="hide"></div></div><div id="luck" class="hide" role="status"></div>
   <div id="bar2"></div><div id="prompt"></div><div id="hzw" class="hide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 23 21.5H1Z" fill="#ffc21a"/><path d="M12 9v6M12 17.4v1.6" stroke="#1a060c" stroke-width="2.4"/></svg><b id="hzA"></b><span id="hzB"></span></div>
   <div id="dcard" class="hide" role="status"></div>
   <div id="flagEdge"></div><div id="flagMe" class="hide" role="status"><span id="flagIc"></span><div><b>You have the flag</b><small id="flagTx"></small></div></div>
@@ -401,10 +429,17 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="loose" class="hide"><b id="looseA"></b> <a id="looseB" href="https://tpwood9324.github.io/wizard-game/" target="_blank" rel="noopener">Open the game in its own tab</a></div>
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
+<div id="spar" class="scr hide"><div class="panel">
+  <div><h2>Sparring ring</h2><div class="dim">One wizard, one on one. Cooldowns are on for both of you, and every round starts at full health.</div></div>
+  <h3>Opponent</h3><div id="spClasses" role="group" aria-label="Opponent's class"></div>
+  <h3>Difficulty</h3><div class="seg" id="spDiff" role="group" aria-label="Difficulty"></div>
+  <div class="row"><button id="spBack">Back</button><button id="spStop" class="hide">Stop sparring</button><button class="go" id="spGo" style="flex:1">Fight</button></div>
+</div></div>
+
 <div id="shop" class="scr hide">
   <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><span id="gold"></span><div class="row"><button id="shRefund" title="Take back everything you bought since this shop opened">Refund</button><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
-  <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button></div></div>
+  <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button><button id="rgSpar">Sparring ring</button><button id="rgTrial">Time trial</button></div></div>
   <div id="shopBody"><div class="panel" id="shopMain"><div id="shopNav" role="group" aria-label="Parts of the shop"></div><div id="cards"></div></div><div class="panel" id="loadout"></div></div>
 </div>
 
@@ -425,6 +460,8 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <label class="row"><input type="checkbox" id="sShake" style="width:22px;height:22px"> Screen shake</label>
   <button id="bKeys">Controls and key bindings</button>
   <button id="pSwap" class="hide">Class and spells</button>
+  <button id="pSpar" class="hide">Sparring ring</button>
+  <button id="pTrial" class="hide">Time trial</button>
   <div class="row"><button id="pLeave">Leave match</button><button class="go" id="pBack" style="flex:1">Resume</button></div>
 </div></div>
 <div id="keys" class="scr hide"><div class="panel">

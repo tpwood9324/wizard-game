@@ -61,11 +61,11 @@ function addCombo(e, n) {
   if (e === me && v === COMBO_MAX && was < COMBO_MAX) { sfx('runefull', null, .8); ui.banner('', 'Full combo', .8, 1); }
 }
 // ============================================================ THE WEREWOLF'S RAGE
-const RAGE_DEALT = .62, RAGE_TAKEN = .55;   // rage for each point of damage. 100 lets the beast out
+const RAGE_DEALT = .62, RAGE_TAKEN = .55, RAGE_FOR = 14;   // rage for each point of damage, and how long it lasts without any. 100 lets the beast out
 const rageOf = e => has(e, 'rage') ? e.st.rage.v : 0;
 function addRage(e, n) {
   if (e.school !== 'wolf' || beastly(e) || moonstruck(e)) return;
-  e.st.rage = { u: T + 14, v: Math.min(100, rageOf(e) + n) };
+  e.st.rage = { u: T + RAGE_FOR, v: Math.min(100, rageOf(e) + n) };
 }
 
 // what a fighter's state does to the spell they are casting now. Runs once, on their own machine, so the answer travels with the spell
@@ -98,9 +98,8 @@ function fighterHit(u, by, sp, amt) {
   if (has(u, 'guard') && by && facing(u, by.pos, -.1)) addCombo(u, 1);
   if (sp.kind === 'spike' && !u.g) { u.vel.set(u.vel.x * .2, -30, u.vel.z * .2); u.dash = null; }
 }
-const fighterLabels = u => ({
-  combo: ['Combo ' + '\u25CF'.repeat(comboOf(u)) + '\u25CB'.repeat(COMBO_MAX - comboOf(u)), '#ffc95a'], guard: ['Guarding', '#ffc95a'], twirl: ['Spear spinning', '#ff9a7a'], mend: ['Mending', '#8dffab'],
-  rage: ['Rage ' + Math.floor(rageOf(u)) + '%', '#ffb36a'], beast: ['The Beast ' + (beastly(u) ? Math.max(1, Math.ceil(u.st.beast.u - T)) : ''), '#ffd47a'], moonwolf: ['Full Moon ' + (moonstruck(u) ? Math.max(1, Math.ceil(u.st.moonwolf.u - T)) : ''), '#dbe8ff']
+const fighterLabels = () => ({
+  guard: ['Guarding', '#ffc95a'], twirl: ['Spear spinning', '#ff9a7a'], mend: ['Mending', '#8dffab']
 });
 
 // ---- healing over a few seconds: Dragon's Blood and Lick Your Wounds
