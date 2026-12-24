@@ -21,6 +21,56 @@ function keepUp(c, u, dir) {
 // left, right, hook
 function nextPunch(e) { const n = T - (e.jabT || -9) < .95 ? ((e.jabN ?? 2) + 1) % 3 : 0; e.jabN = n; e.jabT = T; return n; }
 
+// ---- the lock, for the Runefist and the Dragoon. It only helps to stay on somebody: the player has to put the crosshair on them first,
+// the view then turns after them slowly enough to be outrun, and every blow still goes where the crosshair points
+const LOCK = { u: null, wait: 0 };
+const LOCK_FIND = .9, LOCK_KEEP = 1.5;   // how many metres the crosshair may pass from their middle to start it, and to keep it
+const LOCK_EASY = .4;                    // the crosshair is on them, so there is nothing to correct
+const LOCK_PULL = 3, LOCK_MOST = .8;   // how briskly the view follows, and the most it ever turns in a second (radians)
+function lockSpell() {
+  if (!me || me.dead || me.poise || me.rig || MS.ph !== 'fight') return null;
+  if (has(me, 'blind') || has(me, 'stun') || has(me, 'freeze') || has(me, 'rig')) return null;
+  for (const k in SLOTS) {
+    const sp = SPELLS[me.build.slots[k]];
+    if (sp && sp.closeLock && stillHeld(k)) return sp;
+  }
+  return null;
+}
+// how far from the middle of somebody the crosshair passes, in metres
+function aimMiss(u) {
+  const v = midOf(u).sub(camera.position), d = camDir(), along = v.dot(d);
+  return along < 0 ? 99 : v.addScaledVector(d, -along).length();
+}
+function canLock(u, reach) {
+  if (!alive(u) || u.team === me.team || has(u, 'hidden')) return false;
+  const from = v3(me.pos.x, me.pos.y + 1.2, me.pos.z), q = midOf(u);
+  return q.distanceTo(from) < reach && exposed(from, u, q);
+}
+function findLock(sp) {
+  let best = null, least = LOCK_FIND;
+  for (const u of foes(me.team)) {
+    const miss = aimMiss(u);
+    if (miss < least && canLock(u, sp.closeLock)) { least = miss; best = u; }
+  }
+  return best;
+}
+function stepLock(dt) {
+  const sp = lockSpell();
+  if (!sp) { LOCK.u = null; return; }
+  if (LOCK.u && (aimMiss(LOCK.u) > LOCK_KEEP || !canLock(LOCK.u, sp.closeLock + 1))) { LOCK.u = null; LOCK.wait = T + .25; }
+  if (!LOCK.u && T > LOCK.wait) LOCK.u = findLock(sp);
+  if (!LOCK.u || aimMiss(LOCK.u) < LOCK_EASY) return;
+  const q = midOf(LOCK.u), x = q.x - me.pos.x, z = q.z - me.pos.z, L = Math.hypot(x, z);
+  const side = fpOn(me) ? 0 : innerWidth / innerHeight < .8 ? .5 : 1;   // the camera looks over the right shoulder, so it has to turn a little further
+  if (L < .7 + side * 1.1) return;   // too close for a turn to help
+  const yaw = Math.atan2(x, z) + Math.asin(side / L);
+  const pitch = clamp(Math.atan2(q.y - me.pos.y - 1.75, Math.max(L, 2.2)), -.6, .9);
+  const k = 1 - Math.exp(-LOCK_PULL * dt), most = LOCK_MOST * dt;
+  CAM.yaw += clamp(angDiff(CAM.yaw, yaw) * k, -most, most);
+  CAM.pitch += clamp((pitch - CAM.pitch) * k, -most, most);
+}
+ON_CLEAR.push(() => { LOCK.u = null; });
+
 KIND.jab = (c, o, dir) => {
   const { sp, e } = c, n = nextPunch(e), hook = n === 2, fp = seen(e);
   setAct(e, 'jab', hook ? .42 : .3, n);

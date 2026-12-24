@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-1gNniQ91gawKBov/mAKfxzr3tlo+FPPH1NP8/4UXvu8=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-D2qgYu4B0EEKnOyP4vPl3W2HTND7+MTjVKCITanQnkE=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -283,6 +283,7 @@ select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-s
 #plates{position:absolute;inset:0;overflow:hidden}
 .np{position:absolute;left:0;top:0;width:96px;margin-left:-48px;text-align:center;font-size:14px;font-weight:800;line-height:1;text-shadow:0 0 5px #1a060c,0 1px 2px #000;will-change:transform}
 .np i{display:block;height:6px;border-radius:2px;background:rgba(20,6,10,.7);margin-top:3px;overflow:hidden}
+.np.lk i{outline:2px solid #ffc95a;outline-offset:1px;box-shadow:0 0 10px #ffb13d}
 .np i::before{content:"";display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--h,1));background:var(--c)}
 .dn{position:absolute;left:0;top:0;font-weight:800;font-size:22px;text-shadow:0 0 5px #1a060c,0 2px 2px #000;will-change:transform}
 #modeRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#modeRow button{min-height:48px;padding:4px 6px;font-size:14.5px;line-height:1.1}#modeRow button:disabled{opacity:1}
@@ -503,7 +504,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 81';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 82';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -906,10 +907,10 @@ EL.hunt.ld = colLin(EL.hunt.dk);
 
 SCHOOLS.hunt = { name: 'Huntress', blurb: 'A bow strung with moonlight. Her arrows turn to follow whoever she aimed at, her volleys fall out of the sky, and when the ground gets dangerous she leaves it as a hawk.', start: ['moonseeker', 'arrowrain', 'hawkform'], spd: 1.05 };
 
-// lock: how far away a seeking arrow can pick its prey, turn: how hard it steers, snap: how soon it starts to, weave: how much it wobbles on the way
+// lock: how far away a seeking arrow can pick its prey, pick: how close to the aim they must be (a cosine), lean: how much an arrow with no prey turns toward whoever it passes, turn: how hard it steers, snap: how soon it starts to, weave: how much it wobbles on the way
 Object.assign(SPELLS, {
   // ---- main spells
-  moonseeker: { name: 'Moonseeker', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 18, speed: 44, r: .28, lock: 40, turn: 15, snap: 10, weave: 2, look: 'arrow', d: 'A glowing arrow that picks the enemy nearest your aim and bends through the air after them. Walls stop it, and so does a well-timed dash.' },
+  moonseeker: { name: 'Moonseeker', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 18, speed: 44, r: .28, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, look: 'arrow', d: 'A glowing arrow that bends a little toward the enemy you aimed at. You still have to lead a moving target. Walls stop it, and so does a well-timed dash.' },
   splitshot: { name: 'Split Shot', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 11, speed: 62, r: .22, count: 3, spread: 0, fly: [[0, 0], [-.055, 0], [.055, 0]], look: 'arrow', price: 200, d: 'Three arrows off one string, side by side. They fly straight. All three hit up close.' },
   longshot: { name: 'Longshot', el: 'hunt', cat: 'pri', kind: 'bolt', cd: 1.15, mana: 9, dmg: 41, speed: 125, r: .22, pierce: 1, kb: 3, look: 'greatarrow', price: 200, d: 'One heavy arrow, drawn all the way back. Very fast, dead straight, and it goes clean through people.' },
 
@@ -930,7 +931,7 @@ Object.assign(SPELLS, {
   vaultshot: { name: 'Vaulting Shot', el: 'hunt', cat: 'util', kind: 'vault', cd: 8.5, mana: 18, dmg: 11, count: 5, speed: 64, r: .24, look: 'arrow', price: 300, d: 'Leap backward and leave five arrows where you were standing. Good for people who get too close.' },
 
   // ---- ultimates
-  moonpiercer: { name: 'Moonpiercer', el: 'hunt', cat: 'ult', kind: 'moonshot', cd: 40, mana: 45, dmg: 112, range: 95, w: 2.2, delay: .7, price: 900, d: 'The moon rises over your head and you put it on the string. One enormous shot through everyone in its way.' },
+  moonpiercer: { name: 'Moonpiercer', el: 'hunt', cat: 'ult', kind: 'moonshot', cd: 40, mana: 45, dmg: 85, range: 95, w: 2.2, delay: .7, price: 900, d: 'The moon rises over your head and you put it on the string. One enormous shot through everyone in its way.' },
   wildflock: { name: 'The Wild Hunt', el: 'hunt', cat: 'ult', kind: 'flock', cd: 40, mana: 45, dmg: 11, count: 12, speed: 25, r: .5, lock: 60, turn: 9, snap: 4, weave: 6, life: 4, near: 1, look: 'hawk', price: 900, d: 'Twelve spirit hawks sweep in from behind you and share out the enemy between them.' }
 });
 
@@ -1152,12 +1153,13 @@ Object.assign(SCHOOLS, {
   wolf: { name: 'Werewolf', blurb: 'Fragile in a robe, terrible out of one. Hitting and being hit builds rage, and full rage lets the beast out: faster, tougher, stronger, and every bite heals. Under a full moon it becomes something much larger.', start: ['rendclaws', 'pounce', 'letitout'], spd: 1.06 }
 });
 
+// closeLock: how close an enemy has to be for the view to follow them. See stepLock in 86_zz6fist.js
 // builds: a hit adds to the combo. spends: uses the combo up, and is stronger for it. tip: how much harder the end of the spear hits
 Object.assign(SPELLS, {
   // ================================================================ RUNEFIST
-  onetwo: { name: 'One-Two', el: 'fist', cat: 'pri', kind: 'jab', cd: .34, mana: 0, dmg: 17.5, range: 3.6, ang: 1.05, kb: 1.5, builds: 1, d: 'Hold for left, right, and a hook that hits half again as hard. Every punch that lands adds to your combo.' },
-  hammerfist: { name: 'Hammer Fists', el: 'fist', cat: 'pri', kind: 'hammerfist', cd: .8, mana: 0, dmg: 40, range: 3.7, ang: 1.05, r: 2.6, kb: 6, builds: 2, price: 200, d: 'Both fists, overhead. Slow, but it cracks the floor, hits everyone around the crack and builds the combo twice as fast.' },
-  ghosthands: { name: 'Ghost Hands', el: 'fist', cat: 'pri', kind: 'ghosthand', cd: .42, mana: 0, dmg: 16, range: 7, ang: .32, kb: 1, builds: 1, price: 200, d: 'Your punches throw a glowing fist ahead of them. Twice the reach, a little less behind it.' },
+  onetwo: { name: 'One-Two', el: 'fist', cat: 'pri', kind: 'jab', cd: .34, mana: 0, dmg: 17.5, range: 3.6, closeLock: 5.5, ang: 1.05, kb: 1.5, builds: 1, d: 'Hold for left, right, and a hook that hits half again as hard. Every punch that lands adds to your combo. Hold it with your crosshair on someone close and it helps you stay on them.' },
+  hammerfist: { name: 'Hammer Fists', el: 'fist', cat: 'pri', kind: 'hammerfist', cd: .8, mana: 0, dmg: 40, range: 3.7, closeLock: 5.5, ang: 1.05, r: 2.6, kb: 6, builds: 2, price: 200, d: 'Both fists, overhead. Slow, but it cracks the floor, hits everyone around the crack and builds the combo twice as fast.' },
+  ghosthands: { name: 'Ghost Hands', el: 'fist', cat: 'pri', kind: 'ghosthand', cd: .42, mana: 0, dmg: 16, range: 7, closeLock: 8, ang: .32, kb: 1, builds: 1, price: 200, d: 'Your punches throw a glowing fist ahead of them. Twice the reach, a little less behind it.' },
   uppercut: { name: 'Rising Uppercut', el: 'fist', cat: 'off', kind: 'uppercut', cd: 6, mana: 0, dmg: 34, range: 4, ang: 1.1, lift: 12.5, builds: 1, price: 0, d: 'Launches whoever it hits, and you go up with them. Keep punching: hits in the air keep you both there.' },
   meteorspike: { name: 'Meteor Spike', el: 'fist', cat: 'off', kind: 'spike', cd: 7, mana: 0, dmg: 34, range: 4, ang: 1.15, r: 4, spends: 1, price: 300, d: 'A finisher. Clubs someone in the air straight down, and everyone near where they land feels it. Half again as strong on a target that is off the ground.' },
   gutpunch: { name: 'Gut Punch', el: 'fist', cat: 'off', kind: 'gutpunch', cd: 8.5, mana: 0, dmg: 30, range: 3.8, ang: .9, st: ['stun', .9], builds: 1, price: 300, d: 'Folds them in half. They are stunned for just long enough to regret it.' },
@@ -1172,8 +1174,8 @@ Object.assign(SPELLS, {
   titanfist: { name: 'Fist of the Titan', el: 'fist', cat: 'ult', kind: 'bolt', cd: 40, mana: 0, dmg: 98, speed: 27, r: 2.1, life: 1.35, pierce: 1, kb: 30, big: 1, look: 'titanfist', price: 900, d: 'You throw a punch, and a stone fist the size of a house goes with it. Everyone in its way leaves with it.' },
 
   // ================================================================ DRAGOON
-  spearthrust: { name: 'Spear Thrust', el: 'drake', cat: 'pri', kind: 'thrust', cd: .48, mana: 0, dmg: 24, range: 5.8, ang: .3, kb: 2, tip: .5, d: 'A long, quick stab that goes through everyone in line. The last third of the spear hits half again as hard, so keep your distance.' },
-  widesweep: { name: 'Wide Sweep', el: 'drake', cat: 'pri', kind: 'spearsweep', cd: .7, mana: 0, dmg: 26, range: 5.1, ang: 1.3, kb: 5, tip: .35, price: 200, d: 'Swings the whole spear in a wide arc and pushes everybody back to where you want them.' },
+  spearthrust: { name: 'Spear Thrust', el: 'drake', cat: 'pri', kind: 'thrust', cd: .48, mana: 0, dmg: 24, range: 7, closeLock: 8.7, ang: .3, kb: 2, tip: .5, d: 'A long, quick stab that goes through everyone in line. The last third of the spear hits half again as hard, so keep your distance. Hold it with your crosshair on someone close and it helps you stay on them.' },
+  widesweep: { name: 'Wide Sweep', el: 'drake', cat: 'pri', kind: 'spearsweep', cd: .7, mana: 0, dmg: 26, range: 5.1, closeLock: 7, ang: 1.3, kb: 5, tip: .35, price: 200, d: 'Swings the whole spear in a wide arc and pushes everybody back to where you want them.' },
   javelin: { name: 'Javelin', el: 'drake', cat: 'pri', kind: 'bolt', cd: .8, mana: 0, dmg: 27, speed: 60, r: .26, g: 6, look: 'javelin', price: 200, d: 'Throws a spear of light and pulls another out of the air. It drops a little on the way.' },
   dragondive: { name: 'Dragon Dive', el: 'drake', cat: 'off', kind: 'dive', cd: 6.5, mana: 0, dmg: 42, r: 4.4, kb: 9, price: 0, d: 'Jump, and hold the key to hang in the air while you move the mark. Let go to drop on it, spear first. The further you fall the harder it hits.' },
   skewer: { name: 'Skewer', el: 'drake', cat: 'off', kind: 'skewer', cd: 8, mana: 0, dmg: 38, spd: 34, time: .3, kb: 15, price: 300, d: 'Charge with the spear levelled and carry whoever is on the end of it.' },
@@ -3183,7 +3185,7 @@ function hazardTick(E) {
   for (const h of W.haz) for (const e of E) {
     if (h.note && !e.dead && h.note(e)) e.arena = { code: h.code, t: T };
     if (e.dead || has(e, 'safe') || has(e, 'encase') || (h.last.get(e.id) || -9) > T - h.every) continue; const q = h.hit(e); if (!q) continue; h.last.set(e.id, T); if (q[1] || q[3]) e.arena = { code: h.code, t: T };
-    const ab = e.shield > 0 && e.shieldU > T ? Math.min(e.shield, q[0]) : 0, a = q[0] - ab; e.shield -= ab; e.hp -= a; if (e.hp < .5) e.hp = 0;
+    const ab = e.shield > 0 && e.shieldU > T ? Math.min(e.shield, q[0]) : 0, a = q[0] - ab; e.shield -= ab; e.hp -= a; if (e.hp < .5) e.hp = 0; if (e.hp <= 0) spared(e);
     bcast('dmg', [e.id, 0, h.code, Math.round(a), Math.round(ab), r2(q[1]), r2(q[2]), r2(q[3]), 0, 0, 0, Math.max(0, Math.round(e.hp)), 1]);
     if (e.hp <= 0) killEnt(e, { by: e.lastHit && T - e.lastHit.t < 7 ? e.lastHit.by : 0, si: h.code, t: T });   // knocked into it: whoever hit you last gets the kill
   }
@@ -8793,12 +8795,12 @@ function inRadius(c, p, r, f, hy = 3) { for (const u of foes(c.e.team)) { const 
 const exposed = (o, u, q) => los(o, q) || (!u.minion && los(o, v3(q.x, u.pos.y + 1.55 - duckBy(u), q.z)));
 const KIND = {
   bolt(c, o, dir, t, R) {
-    const { sp, e } = c, n = sp.count || 1, prey = sp.lock ? latch(e, o, dir, sp.lock) : null;
+    const { sp, e } = c, n = sp.count || 1, prey = sp.lock ? latch(e, o, dir, sp.lock, sp.pick) : null;
     for (let i = 0; i < n; i++) {
       const d = dir.clone();
       if (sp.fly) { const [x, y] = sp.fly[i], r = v3(-dir.z, 0, dir.x).normalize(), up = v3().crossVectors(r, dir); d.addScaledVector(r, x).addScaledVector(up, y).normalize(); }
       if (sp.jit) { d.x += (R() - .5) * 2 * sp.jit; d.y += (R() - .5) * 2 * sp.jit; d.z += (R() - .5) * 2 * sp.jit; d.normalize(); } if (sp.fan) { const a = (i / (n - 1) - .5) * 1.7; d.applyAxisAngle(_c.set(0, 1, 0), a); d.y += .12 + R() * .25; d.normalize(); } else if (i && sp.spread) { d.x += (R() - .5) * 2 * sp.spread; d.y += (R() - .5) * 2 * sp.spread; d.z += (R() - .5) * 2 * sp.spread; d.normalize(); }
-      addShot(c, o.clone(), d.multiplyScalar(sp.speed), i); if (prey) { const s = shots[shots.length - 1]; s.prey = prey; s.life = sp.life || 2.6; } else if (sp.lock && sp.el === 'hunt') shots[shots.length - 1].home = 2.2;   // nobody near the aim: it still leans toward whoever it passes
+      addShot(c, o.clone(), d.multiplyScalar(sp.speed), i); if (prey) { const s = shots[shots.length - 1]; s.prey = prey; s.life = sp.life || 2.6; } else if (sp.lock && sp.el === 'hunt') shots[shots.length - 1].home = sp.lean ?? 2.2;   // nobody near the aim: it still leans toward whoever it passes
     }
     if (sp.el === 'tickle') throwHand(c);
     if (sp.echo && !c.again) { sign(o, 'ripple', '#6affdc', .5, .4, { grow: .8 }); for (let k = 1; k <= sp.echo; k++) after(k * .42, () => { sfx('time_c', o, .8, 1 + k * .2); sfx('tock', o, .5, 1 + k * .15); fxMuzzle('time', o, dir, 1.6); shock(o, 1, TIMEC, .25, false); KIND.bolt(Object.assign({}, c, { again: 1 }), o, dir, t, R); }); }
@@ -8913,7 +8915,7 @@ function stepShots(dt0) {
     const s = shots[i], sp = s.sp; if (shotHeld(s)) { if (Math.random() < dt0 * 14) P(s.p.x + rnd(-.3, .3), s.p.y + rnd(-.3, .3), s.p.z + rnd(-.3, .3), 0, 0, 0, .5, .08, .02, 14, EL.time.l, 1, { hdr: 2 }); if (sp.look) spinLook(s.m, 0, s.n); P(s.p.x, s.p.y, s.p.z, 0, 0, 0, .045, sp.r * 2.200, sp.r * 2, 0, EL[sp.el].l, .3, { hdr: 1.300 }); continue; } if (sp.fuse) { if (!stepBomb(s, dt0 * shotPace(s))) { if (s.ring) s.ring.dead = true; scene.remove(s.m); shots.splice(shots.indexOf(s), 1); } continue; } const dt = dt0 * shotPace(s); s.life -= dt; s.age += dt; let end = s.life <= 0, hitU = null; if (sp.g) s.v.y -= sp.g * dt; { const f = SHOT_STEP[sp.of || sp.id]; if (f) f(s, dt); }
     if (sp.boom && !(s.slung && s.far)) { if (!s.back && s.age > sp.boom) { s.back = true; s.hit.clear(); } if (s.back) { const e = s.c.e; _n.set(e.pos.x - s.p.x, e.pos.y + 1.1 - s.p.y, e.pos.z - s.p.z); const L = _n.length(); s.v.lerp(_n.multiplyScalar(sp.speed * 1.150 / (L || 1)), 1 - Math.exp(-9 * dt)); if (L < 1.300) { end = true; s.caught = true; } } else s.v.multiplyScalar(Math.exp(-1.200 * dt)); }
     if (sp.drag) for (const u of ents.values()) if (u.local && !has(u, 'safe') && u.team !== s.team && !u.dead) { const x = s.p.x - u.pos.x, z = s.p.z - u.pos.z, L = Math.hypot(x, z); if (L < 5 && L > .4) { u.pos.x += x / L * sp.drag * dt; u.pos.z += z / L * sp.drag * dt; } }
-    if (s.prey) { const u = s.prey; _n.set(u.pos.x - s.p.x, u.pos.y + chestY(u) - s.p.y, u.pos.z - s.p.z); const L = _n.length(); if (!alive(u) || L > sp.lock + 6 || has(u, 'hidden')) { s.prey = null; if (sp.el === 'hunt') s.home = 2.2; } else if (sp.el === 'hunt' && L < 7 && u.dashFx && u.dashFx.u > T) s.prey = null; else { const V = sp.speed; s.v.lerp(_n.multiplyScalar(V / (L || 1)), 1 - Math.exp(-sp.turn * closeTurn(s, u) * Math.min(1, s.age * (sp.snap || 3)) * dt)).setLength(V); _n.set(-s.v.z, 0, s.v.x).normalize(); s.v.addScaledVector(_n, Math.sin(s.age * 9 + s.n * 3.1) * (sp.weave ?? 14) * dt); } }   // a dash at the last moment shakes a seeking arrow off
+    if (s.prey) { const u = s.prey; _n.set(u.pos.x - s.p.x, u.pos.y + chestY(u) - s.p.y, u.pos.z - s.p.z); const L = _n.length(); if (!alive(u) || L > sp.lock + 6 || has(u, 'hidden')) { s.prey = null; if (sp.el === 'hunt') s.home = sp.lean ?? 2.2; } else if (sp.el === 'hunt' && L < 7 && u.dashFx && u.dashFx.u > T) s.prey = null; else { const V = sp.speed; s.v.lerp(_n.multiplyScalar(V / (L || 1)), 1 - Math.exp(-sp.turn * closeTurn(s, u) * Math.min(1, s.age * (sp.snap || 3)) * dt)).setLength(V); _n.set(-s.v.z, 0, s.v.x).normalize(); s.v.addScaledVector(_n, Math.sin(s.age * 9 + s.n * 3.1) * (sp.weave ?? 14) * dt); } }   // a dash at the last moment shakes a seeking arrow off
     if (s.home) { s.wait -= dt; if (s.wait <= 0) { let b = null, bs = s.sp.fan ? -1.3 : .55; for (const u of foes(s.team)) { _n.set(u.pos.x - s.p.x, u.pos.y + chestY(u) - s.p.y, u.pos.z - s.p.z); const L = _n.length(); if (L > 30) continue; const q = _n.dot(s.v) / L / s.v.length() - L * .012; if (q > bs) { bs = q; b = u; } } if (b) { _n.set(b.pos.x - s.p.x, b.pos.y + chestY(b) - s.p.y, b.pos.z - s.p.z).normalize(); const V = s.v.length(); s.v.addScaledVector(_n, V * s.home * closeTurn(s, b) * dt).setLength(V); } } }
     _p.copy(s.p).addScaledVector(s.v, dt); if (sp.sway) { const w = Math.cos(s.age * (sp.el === 'gravity' ? 13 : 9) + (s.n % 2) * Math.PI) * sp.sway * dt; _p.addScaledVector(_n.set(-s.v.z, 0, s.v.x).normalize(), w); if (sp.el === 'gravity') _p.y += Math.sin(s.age * 13 + (s.n % 2) * Math.PI) * sp.sway * dt; } if (DOORS.length) doorShot(s, _p, dt); const f = ray(s.p, _p, sp.r * .35); let nrm = null; if (f < 1) { _p.lerpVectors(s.p, _p, f); nrm = RH.n.clone(); end = true; if (s.bounce > 0 && s.life > 0) { s.bounce--; end = false; const k = s.v.dot(nrm); if (k < 0) s.v.addScaledVector(nrm, -1.850 * k); if (nrm.y > .7 && sp.g) s.v.y = Math.max(s.v.y, 4.500); _p.addScaledVector(nrm, .06); s.hit.clear(); fxImpact(sp, _p.clone(), .8); sfx(sp.el + '_i', _p, .5); nrm = null; } else if (sp.boom && !s.back) { s.back = true; s.hit.clear(); s.age = 9; end = false; _p.addScaledVector(nrm, .1); fxImpact(sp, _p.clone(), .7); nrm = null; } }
     if (EATERS.length && eaten(s, s.p, _p)) { end = true; nrm = null; s.blocked = true; }
@@ -10990,7 +10992,7 @@ const bloodM = () => lkMat('blM', () => new THREE.MeshPhysicalMaterial({ color: 
 LOOK.lance = () => { const o = new THREE.Mesh(lkGeo('bdG', () => { const g = new THREE.SphereGeometry(1, 14, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), k = z < 0 ? Math.pow(1 + z, .7) : 1; p.setX(i, p.getX(i) * k); p.setY(i, p.getY(i) * k); } g.scale(.1, .1, .5); g.computeVertexNormals(); return g; }), bloodM()); return o; };
 LOOK.wisp = () => { const o = new THREE.Mesh(G.sphL, lkMat('wiC', () => gm('#ff5a72', 6))), h = new THREE.Mesh(G.sphL, lkMat('wiS', () => shellMat('#ff1f45', 1.700, { plain: 1 }))); o.scale.set(.075, .075, .13); h.scale.set(.2, .2, .34); return inGroup([0, 0, 6], o, h); };
 // who a chasing shot latches on to: whoever is closest to the aim, in range and in sight
-function latch(e, o, dir, range) { let b = null, bs = .86; for (const u of foes(e.team)) { if (has(u, 'hidden')) continue; const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(); if (L > range) continue; const s = v.normalize().dot(dir) - L * .002; if (s > bs && exposed(o, u, q)) { bs = s; b = u; } } return b; }
+function latch(e, o, dir, range, pick = .86) { let b = null, bs = pick; for (const u of foes(e.team)) { if (has(u, 'hidden')) continue; const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(); if (L > range) continue; const s = v.normalize().dot(dir) - L * .002; if (s > bs && exposed(o, u, q)) { bs = s; b = u; } } return b; }
 LOOK.blob = () => { const o = new THREE.Mesh(G.sphL, bloodM()), h = new THREE.Mesh(G.sphL, lkMat('blS', () => shellMat('#ff2a4a', 1.600, { plain: 1 }))); o.scale.setScalar(.2); h.scale.setScalar(.36); return inGroup([3, 5, 0], o, h); };
 // what a spell costs a Bloodmage, in health. This is the only thing a spell's `mana` number is still used for
 const bloodCost = (e, sp) => has(e, 'frenzy') || !sp.mana ? 0 : Math.max(1, Math.round(sp.mana * SCHOOLS.blood.blood * (1 - .12 * (e.build.pas.cla || 0))));
@@ -11657,25 +11659,27 @@ function holdPoint(e) {
 KIND.swat = (c, o, dir) => {
   const { sp, e } = c, i = e.swatN = e.swatN ? 0 : 1, s = i ? 1 : -1, reach = sp.range * (1 + .03 * (c.rk - 1)), up = v3(0, 1, 0);
   const at = v3(e.pos.x, e.pos.y + 1.15, e.pos.z);
-  handMove(e, i, .42, (k, D, W) => {
-    const a = s * (1.35 - 2.4 * smooth(k, .08, .55)), d = dir.clone().applyAxisAngle(up, a);
-    D.p.copy(W.chest).addScaledVector(d, reach * .68);
-    D.f = d;
-    D.n = v3(d.z, 0, -d.x).multiplyScalar(-s);
-    D.s = 1.75 * seen(e);
-    D.pose = 'flat';
+  // The hand stands upright with its back to its owner, so its whole shape shows all the way across. It is in the middle when the blow lands
+  handMove(e, i, .54, (k, D, W) => {
+    const a = s * (1.1 - 2.05 * smooth(k, .1, .52)), d = dir.clone().applyAxisAngle(up, a), along = v3(d.z, 0, -d.x).multiplyScalar(-s);
+    D.p.copy(W.chest).addScaledVector(d, reach * .62);
+    D.p.y += seeFp(e) ? .1 : .55;
+    D.f = v3(0, 1, 0).addScaledVector(d, .35).addScaledVector(along, -.35);
+    D.n = dir.clone().addScaledVector(along, .7);
+    D.s = 2.4 * seen(e);
+    D.pose = 'open';
     D.wig = 0;
   });
-  sweep(at, dir, reach * .9, 0, s, .28, PINK, .5 * seen(e));
+  sweep(at, dir, reach * .9, 0, s, .28, PINK, .25 * seen(e));
   sfx('blade_c', e.pos, .7, .6);
-  after(.13, () => {
+  after(.16, () => {
     if (e.dead) return;
     const side = v3(dir.z, 0, -dir.x).multiplyScalar(-s);
     let any = false;
     for (const u of foes(e.team)) {
       if (!inReach(e, u, dir, reach, Math.cos(sp.ang))) continue;
       any = true;
-      fxImpact('tickle', v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), .8);
+      fxImpact('tickle', v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), .5);
       if (c.own) ctxHurt(c, u, sp.dmg, { kb: away(u, e.pos, sp.kb * .5, 2.2).addScaledVector(side, sp.kb) });
     }
     if (!any) return;
@@ -15232,6 +15236,56 @@ function keepUp(c, u, dir) {
 // left, right, hook
 function nextPunch(e) { const n = T - (e.jabT || -9) < .95 ? ((e.jabN ?? 2) + 1) % 3 : 0; e.jabN = n; e.jabT = T; return n; }
 
+// ---- the lock, for the Runefist and the Dragoon. It only helps to stay on somebody: the player has to put the crosshair on them first,
+// the view then turns after them slowly enough to be outrun, and every blow still goes where the crosshair points
+const LOCK = { u: null, wait: 0 };
+const LOCK_FIND = .9, LOCK_KEEP = 1.5;   // how many metres the crosshair may pass from their middle to start it, and to keep it
+const LOCK_EASY = .4;                    // the crosshair is on them, so there is nothing to correct
+const LOCK_PULL = 3, LOCK_MOST = .8;   // how briskly the view follows, and the most it ever turns in a second (radians)
+function lockSpell() {
+  if (!me || me.dead || me.poise || me.rig || MS.ph !== 'fight') return null;
+  if (has(me, 'blind') || has(me, 'stun') || has(me, 'freeze') || has(me, 'rig')) return null;
+  for (const k in SLOTS) {
+    const sp = SPELLS[me.build.slots[k]];
+    if (sp && sp.closeLock && stillHeld(k)) return sp;
+  }
+  return null;
+}
+// how far from the middle of somebody the crosshair passes, in metres
+function aimMiss(u) {
+  const v = midOf(u).sub(camera.position), d = camDir(), along = v.dot(d);
+  return along < 0 ? 99 : v.addScaledVector(d, -along).length();
+}
+function canLock(u, reach) {
+  if (!alive(u) || u.team === me.team || has(u, 'hidden')) return false;
+  const from = v3(me.pos.x, me.pos.y + 1.2, me.pos.z), q = midOf(u);
+  return q.distanceTo(from) < reach && exposed(from, u, q);
+}
+function findLock(sp) {
+  let best = null, least = LOCK_FIND;
+  for (const u of foes(me.team)) {
+    const miss = aimMiss(u);
+    if (miss < least && canLock(u, sp.closeLock)) { least = miss; best = u; }
+  }
+  return best;
+}
+function stepLock(dt) {
+  const sp = lockSpell();
+  if (!sp) { LOCK.u = null; return; }
+  if (LOCK.u && (aimMiss(LOCK.u) > LOCK_KEEP || !canLock(LOCK.u, sp.closeLock + 1))) { LOCK.u = null; LOCK.wait = T + .25; }
+  if (!LOCK.u && T > LOCK.wait) LOCK.u = findLock(sp);
+  if (!LOCK.u || aimMiss(LOCK.u) < LOCK_EASY) return;
+  const q = midOf(LOCK.u), x = q.x - me.pos.x, z = q.z - me.pos.z, L = Math.hypot(x, z);
+  const side = fpOn(me) ? 0 : innerWidth / innerHeight < .8 ? .5 : 1;   // the camera looks over the right shoulder, so it has to turn a little further
+  if (L < .7 + side * 1.1) return;   // too close for a turn to help
+  const yaw = Math.atan2(x, z) + Math.asin(side / L);
+  const pitch = clamp(Math.atan2(q.y - me.pos.y - 1.75, Math.max(L, 2.2)), -.6, .9);
+  const k = 1 - Math.exp(-LOCK_PULL * dt), most = LOCK_MOST * dt;
+  CAM.yaw += clamp(angDiff(CAM.yaw, yaw) * k, -most, most);
+  CAM.pitch += clamp((pitch - CAM.pitch) * k, -most, most);
+}
+ON_CLEAR.push(() => { LOCK.u = null; });
+
 KIND.jab = (c, o, dir) => {
   const { sp, e } = c, n = nextPunch(e), hook = n === 2, fp = seen(e);
   setAct(e, 'jab', hook ? .42 : .3, n);
@@ -16113,7 +16167,7 @@ function doorShot(s, to, dt) {
     s.v.copy(turned(D, M, s.v));
     s.hit.clear();
     s.doorT = T + .08;
-    if (s.sp.lock) s.prey = latch(s.c.e, s.p, s.v.clone().normalize(), s.sp.lock);   // a seeking shot looks again on this side
+    if (s.sp.lock) s.prey = latch(s.c.e, s.p, s.v.clone().normalize(), s.sp.lock, s.sp.pick);   // a seeking shot looks again on this side
     if (!s.sp.fuse) s.life = Math.max(s.life, .7);
     if (s.tr) s.tr.p = null;
     to.copy(s.p).addScaledVector(s.v, dt * (1 - k));
@@ -22394,7 +22448,7 @@ function drawHud(dt) {
     if (me.dead && (MS.ph === 'fight')) { if (T > ui.banT - .4) { $('ban').style.opacity = 1; ui.banT = T + .4; const h = $('ban').children; h[0].textContent = me.respawn ? Math.max(1, Math.ceil(me.respawn - T)) : 'Out this round'; h[1].textContent = me.respawn ? 'until you return' : 'Your team has no respawns left. Watching ' + ((CAM.spec && CAM.spec.name) || 'the arena'); } }
   }
   // nameplates
-  const Lk = new Set(); for (const u of allUnits()) { if (u === me || !alive(u)) continue; const ally = me && u.team === me.team, d = camera.position.distanceTo(u.pos); if (!ally && T > (u.lT || 0)) { u.lT = T + .15; u.lv = d < 60 && los(camera.position, eye(u)); } if (!ally && !(has(u, 'lit') && d < 60) && (!u.lv || (me && (has(me, 'blind') || luckHurts('dark', me) || (FX.outU || 0) > T)) || has(u, 'hidden'))) continue; const q = project(u.pos.x, u.pos.y + (u.minion ? u.h + .25 : 2.75 - duckBy(u)), u.pos.z); if (!q) continue; Lk.add(u.id); let p = plates.get(u.id); if (!p) { p = document.createElement('div'); p.className = 'np'; p.append(document.createElement('span'), document.createElement('i')); $('plates').append(p); plates.set(u.id, p); } const nm = (u.name || '') + markText(u); if (p.firstChild.textContent !== nm) p.firstChild.textContent = nm; p.style.setProperty('--h', clamp(u.hp / u.maxHp, 0, 1).toFixed(3)); p.style.setProperty('--c', ally ? '#8be08b' : '#ff5a44'); p.style.color = u.minion ? sideCol(u.team) : TEAMS[u.team].col; const s = clamp(16 / d, .62, 1); p.style.transform = `translate(${q[0].toFixed(1)}px,${(q[1] - 20).toFixed(1)}px) scale(${s.toFixed(2)})`; }
+  const Lk = new Set(); for (const u of allUnits()) { if (u === me || !alive(u)) continue; const ally = me && u.team === me.team, d = camera.position.distanceTo(u.pos); if (!ally && T > (u.lT || 0)) { u.lT = T + .15; u.lv = d < 60 && los(camera.position, eye(u)); } if (!ally && !(has(u, 'lit') && d < 60) && (!u.lv || (me && (has(me, 'blind') || luckHurts('dark', me) || (FX.outU || 0) > T)) || has(u, 'hidden'))) continue; const q = project(u.pos.x, u.pos.y + (u.minion ? u.h + .25 : 2.75 - duckBy(u)), u.pos.z); if (!q) continue; Lk.add(u.id); let p = plates.get(u.id); if (!p) { p = document.createElement('div'); p.className = 'np'; p.append(document.createElement('span'), document.createElement('i')); $('plates').append(p); plates.set(u.id, p); } const nm = (u.name || '') + markText(u); if (p.firstChild.textContent !== nm) p.firstChild.textContent = nm; p.style.setProperty('--h', clamp(u.hp / u.maxHp, 0, 1).toFixed(3)); p.style.setProperty('--c', ally ? '#8be08b' : '#ff5a44'); p.classList.toggle('lk', LOCK.u === u); p.style.color = u.minion ? sideCol(u.team) : TEAMS[u.team].col; const s = clamp(16 / d, .62, 1); p.style.transform = `translate(${q[0].toFixed(1)}px,${(q[1] - 20).toFixed(1)}px) scale(${s.toFixed(2)})`; }
   for (const [id, p] of plates) if (!Lk.has(id)) { p.remove(); plates.delete(id); }
   for (let i = nums.length - 1; i >= 0; i--) { const n = nums[i]; n.t += dt; const q = n.t < .85 && project(n.x, n.y, n.z); if (n.t >= .85) { n.el.remove(); nums.splice(i, 1); continue; } if (!q) { n.el.style.opacity = 0; continue; } const k = n.t / .85; n.el.style.opacity = k > .6 ? (1 - k) * 2.500 : 1; n.el.style.transform = `translate(-50%,-50%) translate(${(q[0] + n.dx * k).toFixed(1)}px,${(q[1] - 60 * Math.sqrt(k) + 26 * k * k).toFixed(1)}px) scale(${(1 + .7 * Math.max(0, 1 - n.t * 9)).toFixed(2)})`; }
   for (const o of ui.dirs) { const a = Math.atan2(o.p.x - camera.position.x, o.p.z - camera.position.z); o.el.style.transform = `rotate(${CAM.yaw - a}rad)`; }
@@ -24759,7 +24813,7 @@ function aim() {
 }
 function stepMe(dt) {
   edgeLook(dt); if (REPLAY.on) return; if (!me || me.dead) { INPUT.duck = false; return; } const k = INPUT.keys, on = playing(); let r = 0, f = 0; if (on) { if (k.fwd) f++; if (k.back) f--; if (k.right) r++; if (k.left) r--; if (TOUCH.on) { r += TOUCH.sx; f -= TOUCH.sy; } } const L = Math.hypot(r, f); if (L > 1) { r /= L; f /= L; } const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), mx = s * f - c * r, mz = c * f + s * r;
-  if (INPUT.jump || INPUT.dodge) INPUT.duck = false; me.duck = on && (TOUCH.on || save.duck ? INPUT.duck : !!k.duck); me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge && carrying(me)) oom('Not while you carry the flag'); if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, mx, mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
+  if (INPUT.jump || INPUT.dodge) INPUT.duck = false; me.duck = on && (TOUCH.on || save.duck ? INPUT.duck : !!k.duck); stepLock(dt); me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge && carrying(me)) oom('Not while you carry the flag'); if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, mx, mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
   if (inRange() && rangePress()) return;
   if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); const z = tryCast(me, 'pri', a.dir, a.t); if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); } for (const q in SLOTS) if (q !== 'pri' && isHue(me.build.slots[q]) && (k[q] || [...TOUCH.look.values()].some(o => o.k === q))) INPUT.cast[q] = T;   // a colour keeps painting while its key is held
     for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); } }
@@ -24986,7 +25040,7 @@ function rehearse() {
   lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
 }
 async function warm(say) { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); await gateAll(scene, say); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
+window.__ley = { LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
 Object.assign(window.__ley, { HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
