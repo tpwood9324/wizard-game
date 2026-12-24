@@ -18,9 +18,10 @@ IMPACT.music = (p, s) => {
 };
 DECALS.music = (g, blot) => { blot('#120a2c', 30, 66, 26); g.strokeStyle = '#7fe9ff'; g.lineWidth = 3; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-92, -32 + i * 16); g.bezierCurveTo(-30, -52 + i * 16, 30, -12 + i * 16, 92, -32 + i * 16); g.stroke(); } g.fillStyle = '#ff9df0'; for (const [x, y] of [[-50, 0], [-8, -14], [34, 10]]) { g.beginPath(); g.ellipse(x, y, 10, 7, -.4, 0, 7); g.fill(); g.fillRect(x + 7, y - 40, 3, 40); } };
 // each cast of a main spell plays the next note of the tune. A pause starts it over
-CAST_FX.noteshot = (c, o) => { const e = c.e; e.noteN = T - (e.noteT || -9) < 1.6 ? (e.noteN + 1) % TUNE.length : 0; e.noteT = T; sfx('note', o, .85, TUNE[e.noteN]); };
-CAST_FX.arpeggio = (c, o) => { CAST_FX.noteshot(c, o); const n = c.e.noteN; for (const i of [1, 2]) after(i * .07, () => sfx('note', o, .6, TUNE[(n + i * 2) % TUNE.length])); };
-CAST_FX.cymbal = (c, o) => { CAST_FX.noteshot(c, o); sfx('parry', o, .3, .8); };
+function nextNote(e, o, loud) { e.noteN = T - (e.noteT || -9) < 1.6 ? (e.noteN + 1) % TUNE.length : 0; e.noteT = T; sfx('note', o, loud, TUNE[e.noteN]); }
+CAST_FX.resonance = (c, o) => nextNote(c.e, o, .5);
+CAST_FX.arpeggio = (c, o) => { nextNote(c.e, o, .85); const n = c.e.noteN; for (const i of [1, 2]) after(i * .07, () => sfx('note', o, .6, TUNE[(n + i * 2) % TUNE.length])); };
+CAST_FX.cymbal = (c, o) => { nextNote(c.e, o, .85); sfx('parry', o, .3, .8); };
 CAST_FX.allegro = c => { for (let i = 0; i < 5; i++) after(i * .07, () => sfx('note', c.e.pos, .7, TUNE[i] * 1.5)); };
 const rings3 = (o, dir, r, n = 4, gap = .06) => { for (let i = 0; i < n; i++) after(i * gap, () => soundRing(o.clone().addScaledVector(dir, 1 + i * 2.2), dir, r * (.35 + i / n), i % 2 ? EL.music.c2 : EL.music.c, .5)); };
 // a ring of sound standing in the air, facing along dir
@@ -40,6 +41,54 @@ GUST_FX.powerchord = (c, o, dir) => {
   for (let i = 0; i < 5; i++) { const a = (i - 2) * sp.ang * .4, d = dir.clone().applyAxisAngle(_c.set(0, 1, 0), a); lightning(o, o.clone().addScaledVector(d, sp.range), i % 2 ? EL.music.c2 : EL.music.c, .16, .35, .05); }
 };
 CAST_FX.facemelter = (c, o, dir) => { sfx('chord', o, 1.6, 2); for (let i = 0; i < 9; i++) after(i * .045, () => sfx('note', o, .8, 2 + (i * 5 % 7) * .22)); for (let i = 1; i < 9; i++) after(i * .025, () => soundRing(o.clone().addScaledVector(dir, i * 4), dir, .9 + i * .12, i % 2 ? EL.fire.c : EL.music.c2, .5)); };
+
+// ---- Resonance: while the button is held, a field of sound goes wherever the Maestro goes
+const RESO_VERT = 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+// waves running outward over the floor. n: the crescendo, 0 to 1. side: the edge says whose it is
+const RESO_FLOOR = `varying vec2 u;uniform float t,a,n,r;uniform vec3 c,c2,side;void main(){vec2 p=u*2.-1.;float d=length(p);if(d>1.)discard;
+  float w=d*r*.75-t*3.4,b=fract(w),k=smoothstep(.55,.97,b)*(1.-smoothstep(.97,1.,b));
+  vec3 q=mix(c,c2,step(.5,fract(floor(w)*.5)))*k*(.3+.55*n)*smoothstep(.05,.25,d)*(1.-.45*d);
+  q+=side*(smoothstep(.965,.98,d)*(1.-smoothstep(.99,1.,d)))*1.1;gl_FragColor=vec4(q*a,1.);}`;
+// a low fence of level meters around the edge, jumping with the sound
+const RESO_RIM = `varying vec2 u;uniform float t,a,n;uniform vec3 c,c2;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+  void main(){float x=u.x*84.,i=floor(x),s=t*7.,f=mix(h(vec2(i,floor(s))),h(vec2(i,floor(s)+1.)),fract(s)),top=(.18+.82*f)*(.4+.6*n);
+  float bar=step(.22,fract(x))*step(u.y,top)*step(.25,fract(u.y*9.));gl_FragColor=vec4(mix(c,c2,u.y)*bar*a*(1.-u.y*.7)*.55,1.);}`;
+function resoField(e, r) {
+  const own = e.resoL;
+  if (own && !own.dead && live.includes(own)) { own.t = 0; own.U.r.value = r; return; }   // still sounding: it goes on
+  const U = { t: { value: 0 }, a: { value: 0 }, n: { value: 0 }, r: { value: r }, c: { value: new THREE.Color(EL.music.c) }, c2: { value: new THREE.Color(EL.music.c2) }, side: { value: new THREE.Color(sideCol(e.team)) } };
+  const mat = frag => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: U, vertexShader: RESO_VERT, fragmentShader: frag }); m.own = true; return m; };
+  const g = new THREE.Group(), floor = new THREE.Mesh(G.plane, mat(RESO_FLOOR)), rim = new THREE.Mesh(lkGeo('muRim', () => new THREE.CylinderGeometry(1, 1, 1, 72, 1, true).translate(0, .5, 0)), mat(RESO_RIM));
+  floor.position.y = .1;
+  floor.renderOrder = 10;
+  rim.renderOrder = 12;
+  g.add(floor, rim);
+  const L = addLive(g, .7, (k, dt) => {
+    const on = !e.dead && k < .55;   // the next pulse is due after .28 s, so a gap longer than that means the button was let go
+    U.a.value = damp(U.a.value, on ? 1 : 0, 14, dt);
+    U.n.value = damp(U.n.value, marksOf(e, 'tempo') / TEMPO_MAX, 6, dt);
+    U.t.value += dt * (1 + .5 * U.n.value);
+    g.position.set(e.pos.x, groundY(e.pos.x, e.pos.z, e.pos.y), e.pos.z);
+    floor.scale.setScalar(U.r.value);
+    rim.scale.set(U.r.value * .985, .9, U.r.value * .985);
+  });
+  L.U = U;
+  e.resoL = L;
+}
+KIND.resonate = c => {
+  const { sp, e } = c, r = sp.range * (1 + .06 * (c.rk - 1)), o = v3(e.pos.x, e.pos.y + 1.2, e.pos.z), n = marksOf(e, 'tempo');
+  resoField(e, r);
+  if (e.noteN % 4 === 0) sfx('groove', e.pos, .35 + .05 * n);
+  const a = rnd(6.283), q = rnd(1, r * .8);
+  musicBit(v3(e.pos.x + Math.cos(a) * q, e.pos.y + .5, e.pos.z + Math.sin(a) * q), 1.6);
+  for (const u of foes(e.team)) {
+    const m = midOf(u);
+    if (m.distanceTo(o) > r + (u.r || PR) || !exposed(o, u, m)) continue;   // walls stop it
+    musicBit(v3(m.x, m.y + .5, m.z), 1.6);
+    burst(m, 4 + n, { spd: [2, 5], life: [.15, .35], s0: .07, s1: .01, tile: 1, c: EL.music.l, c2: EL.music.l2, hdr: 3, str: .12, drag: 3 });
+    ctxHurt(c, u, sp.dmg);
+  }
+};
 
 // ---- Bass Line: a row of speakers
 function speaker(s = 1) {

@@ -18,7 +18,7 @@ const sands = (p, r, n, up = 0) => { for (let i = 0; i < n; i++) { const a = rnd
 // ---- the Frozen Hour. Nothing inside can be hurt and every spell that enters hangs in the air until it ends
 const fields = [];
 const inField = p => { for (const F of fields) if (F.u > T && Math.hypot(p.x - F.p.x, p.y + (p.y < F.p.y ? 1 : 0) - F.p.y, p.z - F.p.z) < F.r) return F; return null; };
-const REACH = ['beam', 'swing', 'punch', 'cone', 'breath', 'nova', 'ray', 'dash', 'aura', 'repulse', 'orbit', 'swat', 'tickle'];   // attacks that come straight from the body, so they do nothing from inside either
+const REACH = ['beam', 'swing', 'punch', 'cone', 'breath', 'resonate', 'nova', 'ray', 'dash', 'aura', 'repulse', 'orbit', 'swat', 'tickle'];   // attacks that come straight from the body, so they do nothing from inside either
 KIND.field = c => {
   const { sp, e } = c, p = v3(e.pos.x, e.pos.y + .9, e.pos.z), r = sp.r * (1 + .06 * (c.rk - 1)), F = { p, r, u: T + sp.dur }; fields.push(F); sfx('time_stop', p, 1.4); wave(p, 1.2, .6); clockFace(v3(p.x, e.pos.y, p.z), r * .96, sp.dur, .08, null, 1.1);
   const m = shellMat(TIMEC, 2.200), o = new THREE.Mesh(G.sph, m); o.position.copy(p); o.renderOrder = 13; addLive(o, sp.dur, k => { const s = k * sp.dur; o.scale.setScalar(r * Math.min(1, 1 - Math.pow(1 - Math.min(1, s * 4), 3))); m.uniforms.t.value = T * .15; m.uniforms.a.value = .75 * Math.min(1, (sp.dur - s) * 5); });

@@ -84,6 +84,7 @@ function rollBounce(e, dx, dz) {
 
 // ---- the Maestro's crescendo: main spells that land build it, the next attack spends it
 function crescendo(e, sp) {
+  if (sp.swell) return 1 + sp.swell * marksOf(e, 'tempo');
   if (sp.el !== 'music' || (sp.cat !== 'off' && sp.cat !== 'ult') || !sp.dmg) return 1;
   const n = marksOf(e, 'tempo');
   delete e.st.tempo;

@@ -80,7 +80,7 @@ const GESTURE = {
   vanish: (a, b, z) => [['fist', UPW, INW, [-.06, .02, .02]], ['open', [.4, .8, .3], AWAY, [.08, .08, .06]]]
 };
 const GESTURE_FOR = {
-  beam: 'hold', ray: 'hold', cone: 'hold', breath: 'hold', gust: 'hold',
+  beam: 'hold', ray: 'hold', cone: 'hold', breath: 'hold', resonate: 'hold', gust: 'hold',
   wall: 'raise', curtain: 'raise', palm: 'raise', dome: 'raise', quilt: 'raise', waffle: 'raise', cage: 'raise', field: 'raise',
   meteor: 'fall', rain: 'fall', grand: 'fall', cuts: 'fall',
   zone: 'press', pad: 'press', blackhole: 'press', warp: 'press', unmake: 'press', stopworld: 'press', monster: 'press',

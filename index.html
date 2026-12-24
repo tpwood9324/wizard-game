@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-Uxuh4juyEsazxLUctnNhTYZEgShtXmlUEJUVIbmHiBs=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-XLIY7D5h0NyFs/DkT7HCHjAQDMWMO0vgkVOHu0EtM1A=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -505,7 +505,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 83';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 84';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -798,7 +798,7 @@ for (const k of ['food', 'music', 'venom', 'thread']) {
 
 Object.assign(SCHOOLS, {
   food: { name: 'Gastromancer', blurb: 'Feeds people until they roll. Every helping makes an enemy rounder, slower and easier to hit. Five helpings and they turn into a ball that you can knock into walls, off ledges and through their own friends.', start: ['meatball', 'ghostpepper', 'pancakes'], hp: 15 },
-  music: { name: 'Maestro', blurb: 'Main spells that hit build a crescendo, up to five notes. The next attack or ultimate spends it and hits up to half again as hard. Silences casters, drops pianos and makes people dance.', start: ['noteshot', 'bassdrop', 'hush'], spd: 1.04 },
+  music: { name: 'Maestro', blurb: 'Stand close and the air itself does the damage. Main spells that hit build a crescendo, up to five notes. The next attack or ultimate spends it and hits up to half again as hard. Silences casters, drops pianos and makes people dance.', start: ['resonance', 'bassdrop', 'hush'], hp: 20, spd: 1.07 },
   venom: { name: 'Venomancer', blurb: 'Almost every hit adds venom, which stacks to eight, hurts all the while and weakens healing. Rupture sets it all off at once. Anyone who dies poisoned passes it on to whoever is standing nearby.', start: ['venomspit', 'toxicflask', 'rupture'] },
   thread: { name: 'Seamstress', blurb: 'Every needle leaves a stitch, and every stitch is a thread tied back to you. Pull them all at once, sew two enemies together so they share the pain, or string up a whole team like puppets.', start: ['needle', 'pullthread', 'quilt'], spd: 1.03 }
 });
@@ -823,10 +823,11 @@ Object.assign(SPELLS, {
   buffet: { name: 'All You Can Eat', el: 'food', cat: 'ult', kind: 'rain', cd: 40, mana: 45, dmg: 36, n: 18, r: 9.5, splash: 3, dur: 4.5, stuff: 1.5, price: 900, d: 'Burgers, doughnuts and whole cakes fall out of the sky. It is not optional.' },
 
   // ---- music
-  noteshot: { name: 'Quaver', el: 'music', cat: 'pri', kind: 'bolt', cd: .46, mana: 5, dmg: 20, speed: 60, r: .32, look: 'note', d: 'A flying note. Each cast plays the next note of a tune, and each hit builds your crescendo.' },
+  // swell: how much harder it hits for each note of the crescendo. It never spends them
+  resonance: { name: 'Resonance', el: 'music', cat: 'pri', kind: 'resonate', cd: .28, mana: 3, dmg: 9, range: 7, swell: .06, d: 'Hold to fill the air around you with sound. It keeps hurting every enemy you can see within 7 metres, with no aiming. Each hit builds your crescendo, and the louder that is, the harder this hits.' },
   arpeggio: { name: 'Arpeggio', el: 'music', cat: 'pri', kind: 'bolt', cd: .78, mana: 7, dmg: 10.5, speed: 50, r: .28, count: 3, spread: .07, home: 2.4, look: 'note', price: 200, d: 'Three notes at once that lean toward whoever is listening.' },
   cymbal: { name: 'Crash Cymbal', el: 'music', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 19, speed: 50, r: .5, bounce: 3, pierce: 1, look: 'cymbal', price: 200, d: 'A spinning cymbal that slices through people and rings off three walls.' },
-  bassdrop: { name: 'Bass Line', el: 'music', cat: 'off', kind: 'bassline', cd: 8.5, mana: 24, dmg: 46, r: 2, n: 6, gap: 2.5, delay: .3, beat: .12, launch: 12, price: 0, d: 'Speakers punch up out of the floor in a line in front of you, one beat after another. Each one throws enemies into the air.' },
+  bassdrop: { name: 'Bass Line', el: 'music', cat: 'off', kind: 'bassline', cd: 7.5, mana: 24, dmg: 50, r: 2, n: 6, gap: 2.5, delay: .3, beat: .12, launch: 12, price: 0, d: 'Speakers punch up out of the floor in a line in front of you, one beat after another. Each one throws enemies into the air.' },
   piano: { name: 'Falling Piano', el: 'music', cat: 'off', kind: 'burst', cd: 11, mana: 30, dmg: 70, r: 3.4, delay: 1, st: ['stun', .8, 1], price: 350, d: 'It is always a piano. Anyone under it is flattened and stunned.' },
   powerchord: { name: 'Power Chord', el: 'music', cat: 'off', kind: 'gust', cd: 9, mana: 22, dmg: 36, range: 12, ang: .7, kb: 19, turn: 1, price: 300, d: 'Hit every string at once. It throws enemies back and turns their spells around.' },
   facemelter: { name: 'Face Melter', el: 'music', cat: 'off', kind: 'ray', cd: 10, mana: 28, dmg: 52, range: 48, w: .8, st: ['burn', 2.5, 6], price: 350, d: 'The solo. A screaming line of sound through everyone in front of you.' },
@@ -887,7 +888,7 @@ Object.assign(GLYPH, {
 });
 Object.assign(ICON, {
   meatball: 'meat', peas: 'pea', baguette: 'bread', ghostpepper: 'pepper', creampie: 'pie', syrup: 'drops', spaghetti: 'noodle', popcorn: 'popcorn', pancakes: 'stack', waffle: 'waffle', soup: 'bowl', butterslide: 'dash', sodarocket: 'soda', bigpot: 'pot', buffet: 'burger',
-  noteshot: 'note', arpeggio: 'notes3', cymbal: 'cymbal', bassdrop: 'speaker', piano: 'piano', powerchord: 'guitar', facemelter: 'guitar', dancefloor: 'disco', hush: 'mute', hymn: 'notes3', wallofsound: 'speaker', allegro: 'boot', stagedive: 'leap', orchestra: 'batonwave', fortissimo: 'organ',
+  resonance: 'note', arpeggio: 'notes3', cymbal: 'cymbal', bassdrop: 'speaker', piano: 'piano', powerchord: 'guitar', facemelter: 'guitar', dancefloor: 'disco', hush: 'mute', hymn: 'notes3', wallofsound: 'speaker', allegro: 'boot', stagedive: 'leap', orchestra: 'batonwave', fortissimo: 'organ',
   venomspit: 'drops', blowdart: 'dartblow', sprayer: 'drops', toxicflask: 'flask', rupture: 'burstdrop', snakes: 'snake', scorpion: 'scorpion', plaguebloom: 'plague', shedskin: 'husk', toxichide: 'frog', miasma: 'plague', toadleap: 'frog', fumestep: 'plague', hydra: 'hydra', toxicflood: 'flood', acidpool: 'flask', fumes: 'plague',
   needle: 'needle', pincushion: 'pins', buttons: 'button', pullthread: 'yank', sewtogether: 'sew', shears: 'shears', cradle: 'cradle', voodoo: 'doll', quilt: 'quilt', mendseams: 'needle', thimble: 'thimble', threadswing: 'hook', needledash: 'dash', marionette: 'puppet', grandstitch: 'needle'
 });
@@ -10033,7 +10034,7 @@ const sands = (p, r, n, up = 0) => { for (let i = 0; i < n; i++) { const a = rnd
 // ---- the Frozen Hour. Nothing inside can be hurt and every spell that enters hangs in the air until it ends
 const fields = [];
 const inField = p => { for (const F of fields) if (F.u > T && Math.hypot(p.x - F.p.x, p.y + (p.y < F.p.y ? 1 : 0) - F.p.y, p.z - F.p.z) < F.r) return F; return null; };
-const REACH = ['beam', 'swing', 'punch', 'cone', 'breath', 'nova', 'ray', 'dash', 'aura', 'repulse', 'orbit', 'swat', 'tickle'];   // attacks that come straight from the body, so they do nothing from inside either
+const REACH = ['beam', 'swing', 'punch', 'cone', 'breath', 'resonate', 'nova', 'ray', 'dash', 'aura', 'repulse', 'orbit', 'swat', 'tickle'];   // attacks that come straight from the body, so they do nothing from inside either
 KIND.field = c => {
   const { sp, e } = c, p = v3(e.pos.x, e.pos.y + .9, e.pos.z), r = sp.r * (1 + .06 * (c.rk - 1)), F = { p, r, u: T + sp.dur }; fields.push(F); sfx('time_stop', p, 1.4); wave(p, 1.2, .6); clockFace(v3(p.x, e.pos.y, p.z), r * .96, sp.dur, .08, null, 1.1);
   const m = shellMat(TIMEC, 2.200), o = new THREE.Mesh(G.sph, m); o.position.copy(p); o.renderOrder = 13; addLive(o, sp.dur, k => { const s = k * sp.dur; o.scale.setScalar(r * Math.min(1, 1 - Math.pow(1 - Math.min(1, s * 4), 3))); m.uniforms.t.value = T * .15; m.uniforms.a.value = .75 * Math.min(1, (sp.dur - s) * 5); });
@@ -10325,6 +10326,7 @@ function rollBounce(e, dx, dz) {
 
 // ---- the Maestro's crescendo: main spells that land build it, the next attack spends it
 function crescendo(e, sp) {
+  if (sp.swell) return 1 + sp.swell * marksOf(e, 'tempo');
   if (sp.el !== 'music' || (sp.cat !== 'off' && sp.cat !== 'ult') || !sp.dmg) return 1;
   const n = marksOf(e, 'tempo');
   delete e.st.tempo;
@@ -11822,9 +11824,10 @@ IMPACT.music = (p, s) => {
 };
 DECALS.music = (g, blot) => { blot('#120a2c', 30, 66, 26); g.strokeStyle = '#7fe9ff'; g.lineWidth = 3; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-92, -32 + i * 16); g.bezierCurveTo(-30, -52 + i * 16, 30, -12 + i * 16, 92, -32 + i * 16); g.stroke(); } g.fillStyle = '#ff9df0'; for (const [x, y] of [[-50, 0], [-8, -14], [34, 10]]) { g.beginPath(); g.ellipse(x, y, 10, 7, -.4, 0, 7); g.fill(); g.fillRect(x + 7, y - 40, 3, 40); } };
 // each cast of a main spell plays the next note of the tune. A pause starts it over
-CAST_FX.noteshot = (c, o) => { const e = c.e; e.noteN = T - (e.noteT || -9) < 1.6 ? (e.noteN + 1) % TUNE.length : 0; e.noteT = T; sfx('note', o, .85, TUNE[e.noteN]); };
-CAST_FX.arpeggio = (c, o) => { CAST_FX.noteshot(c, o); const n = c.e.noteN; for (const i of [1, 2]) after(i * .07, () => sfx('note', o, .6, TUNE[(n + i * 2) % TUNE.length])); };
-CAST_FX.cymbal = (c, o) => { CAST_FX.noteshot(c, o); sfx('parry', o, .3, .8); };
+function nextNote(e, o, loud) { e.noteN = T - (e.noteT || -9) < 1.6 ? (e.noteN + 1) % TUNE.length : 0; e.noteT = T; sfx('note', o, loud, TUNE[e.noteN]); }
+CAST_FX.resonance = (c, o) => nextNote(c.e, o, .5);
+CAST_FX.arpeggio = (c, o) => { nextNote(c.e, o, .85); const n = c.e.noteN; for (const i of [1, 2]) after(i * .07, () => sfx('note', o, .6, TUNE[(n + i * 2) % TUNE.length])); };
+CAST_FX.cymbal = (c, o) => { nextNote(c.e, o, .85); sfx('parry', o, .3, .8); };
 CAST_FX.allegro = c => { for (let i = 0; i < 5; i++) after(i * .07, () => sfx('note', c.e.pos, .7, TUNE[i] * 1.5)); };
 const rings3 = (o, dir, r, n = 4, gap = .06) => { for (let i = 0; i < n; i++) after(i * gap, () => soundRing(o.clone().addScaledVector(dir, 1 + i * 2.2), dir, r * (.35 + i / n), i % 2 ? EL.music.c2 : EL.music.c, .5)); };
 // a ring of sound standing in the air, facing along dir
@@ -11844,6 +11847,54 @@ GUST_FX.powerchord = (c, o, dir) => {
   for (let i = 0; i < 5; i++) { const a = (i - 2) * sp.ang * .4, d = dir.clone().applyAxisAngle(_c.set(0, 1, 0), a); lightning(o, o.clone().addScaledVector(d, sp.range), i % 2 ? EL.music.c2 : EL.music.c, .16, .35, .05); }
 };
 CAST_FX.facemelter = (c, o, dir) => { sfx('chord', o, 1.6, 2); for (let i = 0; i < 9; i++) after(i * .045, () => sfx('note', o, .8, 2 + (i * 5 % 7) * .22)); for (let i = 1; i < 9; i++) after(i * .025, () => soundRing(o.clone().addScaledVector(dir, i * 4), dir, .9 + i * .12, i % 2 ? EL.fire.c : EL.music.c2, .5)); };
+
+// ---- Resonance: while the button is held, a field of sound goes wherever the Maestro goes
+const RESO_VERT = 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+// waves running outward over the floor. n: the crescendo, 0 to 1. side: the edge says whose it is
+const RESO_FLOOR = `varying vec2 u;uniform float t,a,n,r;uniform vec3 c,c2,side;void main(){vec2 p=u*2.-1.;float d=length(p);if(d>1.)discard;
+  float w=d*r*.75-t*3.4,b=fract(w),k=smoothstep(.55,.97,b)*(1.-smoothstep(.97,1.,b));
+  vec3 q=mix(c,c2,step(.5,fract(floor(w)*.5)))*k*(.3+.55*n)*smoothstep(.05,.25,d)*(1.-.45*d);
+  q+=side*(smoothstep(.965,.98,d)*(1.-smoothstep(.99,1.,d)))*1.1;gl_FragColor=vec4(q*a,1.);}`;
+// a low fence of level meters around the edge, jumping with the sound
+const RESO_RIM = `varying vec2 u;uniform float t,a,n;uniform vec3 c,c2;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+  void main(){float x=u.x*84.,i=floor(x),s=t*7.,f=mix(h(vec2(i,floor(s))),h(vec2(i,floor(s)+1.)),fract(s)),top=(.18+.82*f)*(.4+.6*n);
+  float bar=step(.22,fract(x))*step(u.y,top)*step(.25,fract(u.y*9.));gl_FragColor=vec4(mix(c,c2,u.y)*bar*a*(1.-u.y*.7)*.55,1.);}`;
+function resoField(e, r) {
+  const own = e.resoL;
+  if (own && !own.dead && live.includes(own)) { own.t = 0; own.U.r.value = r; return; }   // still sounding: it goes on
+  const U = { t: { value: 0 }, a: { value: 0 }, n: { value: 0 }, r: { value: r }, c: { value: new THREE.Color(EL.music.c) }, c2: { value: new THREE.Color(EL.music.c2) }, side: { value: new THREE.Color(sideCol(e.team)) } };
+  const mat = frag => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: U, vertexShader: RESO_VERT, fragmentShader: frag }); m.own = true; return m; };
+  const g = new THREE.Group(), floor = new THREE.Mesh(G.plane, mat(RESO_FLOOR)), rim = new THREE.Mesh(lkGeo('muRim', () => new THREE.CylinderGeometry(1, 1, 1, 72, 1, true).translate(0, .5, 0)), mat(RESO_RIM));
+  floor.position.y = .1;
+  floor.renderOrder = 10;
+  rim.renderOrder = 12;
+  g.add(floor, rim);
+  const L = addLive(g, .7, (k, dt) => {
+    const on = !e.dead && k < .55;   // the next pulse is due after .28 s, so a gap longer than that means the button was let go
+    U.a.value = damp(U.a.value, on ? 1 : 0, 14, dt);
+    U.n.value = damp(U.n.value, marksOf(e, 'tempo') / TEMPO_MAX, 6, dt);
+    U.t.value += dt * (1 + .5 * U.n.value);
+    g.position.set(e.pos.x, groundY(e.pos.x, e.pos.z, e.pos.y), e.pos.z);
+    floor.scale.setScalar(U.r.value);
+    rim.scale.set(U.r.value * .985, .9, U.r.value * .985);
+  });
+  L.U = U;
+  e.resoL = L;
+}
+KIND.resonate = c => {
+  const { sp, e } = c, r = sp.range * (1 + .06 * (c.rk - 1)), o = v3(e.pos.x, e.pos.y + 1.2, e.pos.z), n = marksOf(e, 'tempo');
+  resoField(e, r);
+  if (e.noteN % 4 === 0) sfx('groove', e.pos, .35 + .05 * n);
+  const a = rnd(6.283), q = rnd(1, r * .8);
+  musicBit(v3(e.pos.x + Math.cos(a) * q, e.pos.y + .5, e.pos.z + Math.sin(a) * q), 1.6);
+  for (const u of foes(e.team)) {
+    const m = midOf(u);
+    if (m.distanceTo(o) > r + (u.r || PR) || !exposed(o, u, m)) continue;   // walls stop it
+    musicBit(v3(m.x, m.y + .5, m.z), 1.6);
+    burst(m, 4 + n, { spd: [2, 5], life: [.15, .35], s0: .07, s1: .01, tile: 1, c: EL.music.l, c2: EL.music.l2, hdr: 3, str: .12, drag: 3 });
+    ctxHurt(c, u, sp.dmg);
+  }
+};
 
 // ---- Bass Line: a row of speakers
 function speaker(s = 1) {
@@ -14397,7 +14448,7 @@ function stepFighter(e, dt) {
   else stepWolfForm(e, dt);
 }
 // dashes that close the gap, for computer wizards
-const CLOSERS = new Set(['blade', 'fist', 'drake', 'wolf']);
+const CLOSERS = new Set(['blade', 'fist', 'drake', 'wolf', 'music']);
 // ============================================================ THE BOMBER: everything goes off a little later than you would like
 const FUSE_C = '#ffb03a', soot = [.05, .045, .04], dust = [.4, .34, .28];
 
@@ -18646,7 +18697,7 @@ function stepSheet(e, dt) {
 EACH_FRAME.push(dt => { for (const e of ents.values()) stepSheet(e, dt); });
 // what leaves the hand is the one that was folded there. All the shots of one throw share its paper
 function thrown(f, id, by) {
-  if (!by || DRY.on) return false;
+  if (!by || DRY.on || !IN_HAND[id]) return false;   // spears and the like are never held in the hand first
   by.threw = id;
   if (!by.sheet) return false;
   if (by.sheet.id !== id) takeSheet(by, id);   // another main spell than last time: the hand changes over with this very throw
@@ -20720,7 +20771,7 @@ const GESTURE = {
   vanish: (a, b, z) => [['fist', UPW, INW, [-.06, .02, .02]], ['open', [.4, .8, .3], AWAY, [.08, .08, .06]]]
 };
 const GESTURE_FOR = {
-  beam: 'hold', ray: 'hold', cone: 'hold', breath: 'hold', gust: 'hold',
+  beam: 'hold', ray: 'hold', cone: 'hold', breath: 'hold', resonate: 'hold', gust: 'hold',
   wall: 'raise', curtain: 'raise', palm: 'raise', dome: 'raise', quilt: 'raise', waffle: 'raise', cage: 'raise', field: 'raise',
   meteor: 'fall', rain: 'fall', grand: 'fall', cuts: 'fall',
   zone: 'press', pad: 'press', blackhole: 'press', warp: 'press', unmake: 'press', stopworld: 'press', monster: 'press',
@@ -23538,7 +23589,7 @@ function peekNext() {
 }
 // During the match intro, every spell the players' classes could cast is set up once, out of sight, and taken away again.
 // Building a new effect for the graphics card can take a tenth of a second; better there than in the middle of a duel
-const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'bassline', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese', 'slit', 'manydoors', 'swallow', 'wrongtrain', 'nowhere', 'stroke', 'canvas', 'touchup', 'masterpiece', 'bigdice', 'pickup52', 'roulette', 'cardhouse', 'royalflush', ...FIGHTER_KINDS, 'greatblade', 'spears', 'paperwall', 'paperdragon', 'cranestorm', 'crabpot', 'netfence', 'leviathan', 'deeplure', 'jackpot', 'moonshot']);
+const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'bassline', 'resonate', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese', 'slit', 'manydoors', 'swallow', 'wrongtrain', 'nowhere', 'stroke', 'canvas', 'touchup', 'masterpiece', 'bigdice', 'pickup52', 'roulette', 'cardhouse', 'royalflush', ...FIGHTER_KINDS, 'greatblade', 'spears', 'paperwall', 'paperdragon', 'cranestorm', 'crabpot', 'netfence', 'leviathan', 'deeplure', 'jackpot', 'moonshot']);
 const rehearsable = q => !REHEARSED.has(q) && !SPELLS[q].hue && (REHEARSE.has(SPELLS[q].kind) || !!flavour(CAST_FX, SPELLS[q]));   // a spell with a flourish of its own shows at least that
 // All of the getting-ready happens behind the lobby and shop menus, a little at a time, so that neither the intro nor the fight ever waits for it.
 // Whatever is left when a match starts in a hurry is finished off at the very start of the countdown

@@ -128,4 +128,4 @@ function stepFighter(e, dt) {
   else stepWolfForm(e, dt);
 }
 // dashes that close the gap, for computer wizards
-const CLOSERS = new Set(['blade', 'fist', 'drake', 'wolf']);
+const CLOSERS = new Set(['blade', 'fist', 'drake', 'wolf', 'music']);

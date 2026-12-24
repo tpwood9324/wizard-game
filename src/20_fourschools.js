@@ -14,7 +14,7 @@ for (const k of ['food', 'music', 'venom', 'thread']) {
 
 Object.assign(SCHOOLS, {
   food: { name: 'Gastromancer', blurb: 'Feeds people until they roll. Every helping makes an enemy rounder, slower and easier to hit. Five helpings and they turn into a ball that you can knock into walls, off ledges and through their own friends.', start: ['meatball', 'ghostpepper', 'pancakes'], hp: 15 },
-  music: { name: 'Maestro', blurb: 'Main spells that hit build a crescendo, up to five notes. The next attack or ultimate spends it and hits up to half again as hard. Silences casters, drops pianos and makes people dance.', start: ['noteshot', 'bassdrop', 'hush'], spd: 1.04 },
+  music: { name: 'Maestro', blurb: 'Stand close and the air itself does the damage. Main spells that hit build a crescendo, up to five notes. The next attack or ultimate spends it and hits up to half again as hard. Silences casters, drops pianos and makes people dance.', start: ['resonance', 'bassdrop', 'hush'], hp: 20, spd: 1.07 },
   venom: { name: 'Venomancer', blurb: 'Almost every hit adds venom, which stacks to eight, hurts all the while and weakens healing. Rupture sets it all off at once. Anyone who dies poisoned passes it on to whoever is standing nearby.', start: ['venomspit', 'toxicflask', 'rupture'] },
   thread: { name: 'Seamstress', blurb: 'Every needle leaves a stitch, and every stitch is a thread tied back to you. Pull them all at once, sew two enemies together so they share the pain, or string up a whole team like puppets.', start: ['needle', 'pullthread', 'quilt'], spd: 1.03 }
 });
@@ -39,10 +39,11 @@ Object.assign(SPELLS, {
   buffet: { name: 'All You Can Eat', el: 'food', cat: 'ult', kind: 'rain', cd: 40, mana: 45, dmg: 36, n: 18, r: 9.5, splash: 3, dur: 4.5, stuff: 1.5, price: 900, d: 'Burgers, doughnuts and whole cakes fall out of the sky. It is not optional.' },
 
   // ---- music
-  noteshot: { name: 'Quaver', el: 'music', cat: 'pri', kind: 'bolt', cd: .46, mana: 5, dmg: 20, speed: 60, r: .32, look: 'note', d: 'A flying note. Each cast plays the next note of a tune, and each hit builds your crescendo.' },
+  // swell: how much harder it hits for each note of the crescendo. It never spends them
+  resonance: { name: 'Resonance', el: 'music', cat: 'pri', kind: 'resonate', cd: .28, mana: 3, dmg: 9, range: 7, swell: .06, d: 'Hold to fill the air around you with sound. It keeps hurting every enemy you can see within 7 metres, with no aiming. Each hit builds your crescendo, and the louder that is, the harder this hits.' },
   arpeggio: { name: 'Arpeggio', el: 'music', cat: 'pri', kind: 'bolt', cd: .78, mana: 7, dmg: 10.5, speed: 50, r: .28, count: 3, spread: .07, home: 2.4, look: 'note', price: 200, d: 'Three notes at once that lean toward whoever is listening.' },
   cymbal: { name: 'Crash Cymbal', el: 'music', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 19, speed: 50, r: .5, bounce: 3, pierce: 1, look: 'cymbal', price: 200, d: 'A spinning cymbal that slices through people and rings off three walls.' },
-  bassdrop: { name: 'Bass Line', el: 'music', cat: 'off', kind: 'bassline', cd: 8.5, mana: 24, dmg: 46, r: 2, n: 6, gap: 2.5, delay: .3, beat: .12, launch: 12, price: 0, d: 'Speakers punch up out of the floor in a line in front of you, one beat after another. Each one throws enemies into the air.' },
+  bassdrop: { name: 'Bass Line', el: 'music', cat: 'off', kind: 'bassline', cd: 7.5, mana: 24, dmg: 50, r: 2, n: 6, gap: 2.5, delay: .3, beat: .12, launch: 12, price: 0, d: 'Speakers punch up out of the floor in a line in front of you, one beat after another. Each one throws enemies into the air.' },
   piano: { name: 'Falling Piano', el: 'music', cat: 'off', kind: 'burst', cd: 11, mana: 30, dmg: 70, r: 3.4, delay: 1, st: ['stun', .8, 1], price: 350, d: 'It is always a piano. Anyone under it is flattened and stunned.' },
   powerchord: { name: 'Power Chord', el: 'music', cat: 'off', kind: 'gust', cd: 9, mana: 22, dmg: 36, range: 12, ang: .7, kb: 19, turn: 1, price: 300, d: 'Hit every string at once. It throws enemies back and turns their spells around.' },
   facemelter: { name: 'Face Melter', el: 'music', cat: 'off', kind: 'ray', cd: 10, mana: 28, dmg: 52, range: 48, w: .8, st: ['burn', 2.5, 6], price: 350, d: 'The solo. A screaming line of sound through everyone in front of you.' },
@@ -103,7 +104,7 @@ Object.assign(GLYPH, {
 });
 Object.assign(ICON, {
   meatball: 'meat', peas: 'pea', baguette: 'bread', ghostpepper: 'pepper', creampie: 'pie', syrup: 'drops', spaghetti: 'noodle', popcorn: 'popcorn', pancakes: 'stack', waffle: 'waffle', soup: 'bowl', butterslide: 'dash', sodarocket: 'soda', bigpot: 'pot', buffet: 'burger',
-  noteshot: 'note', arpeggio: 'notes3', cymbal: 'cymbal', bassdrop: 'speaker', piano: 'piano', powerchord: 'guitar', facemelter: 'guitar', dancefloor: 'disco', hush: 'mute', hymn: 'notes3', wallofsound: 'speaker', allegro: 'boot', stagedive: 'leap', orchestra: 'batonwave', fortissimo: 'organ',
+  resonance: 'note', arpeggio: 'notes3', cymbal: 'cymbal', bassdrop: 'speaker', piano: 'piano', powerchord: 'guitar', facemelter: 'guitar', dancefloor: 'disco', hush: 'mute', hymn: 'notes3', wallofsound: 'speaker', allegro: 'boot', stagedive: 'leap', orchestra: 'batonwave', fortissimo: 'organ',
   venomspit: 'drops', blowdart: 'dartblow', sprayer: 'drops', toxicflask: 'flask', rupture: 'burstdrop', snakes: 'snake', scorpion: 'scorpion', plaguebloom: 'plague', shedskin: 'husk', toxichide: 'frog', miasma: 'plague', toadleap: 'frog', fumestep: 'plague', hydra: 'hydra', toxicflood: 'flood', acidpool: 'flask', fumes: 'plague',
   needle: 'needle', pincushion: 'pins', buttons: 'button', pullthread: 'yank', sewtogether: 'sew', shears: 'shears', cradle: 'cradle', voodoo: 'doll', quilt: 'quilt', mendseams: 'needle', thimble: 'thimble', threadswing: 'hook', needledash: 'dash', marionette: 'puppet', grandstitch: 'needle'
 });
