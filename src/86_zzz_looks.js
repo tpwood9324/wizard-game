@@ -208,7 +208,8 @@ HIT_LOOK.stickybomb = (p, s) => { bits(p, 'goo', 18, 8, { size: 1.3 }); sign(p, 
 HIT_LOOK.firecrackers = (p, s) => { const c = NOTE_COLS[Math.floor(rnd(4))]; sign(p, 'star', '#ffffff', .7 * s, .16, { roll: rnd(3) }); burst(p, 30, { spd: [4, 13], life: [.3, .7], s0: .06, s1: .02, tile: 14, c, c2: [1, 1, 1], hdr: 3.4, grav: 9, drag: 1.5 }); };
 HIT_LOOK.nestingbomb = (p, s) => { bits(p, 'rivet', 14, 10, { size: 1.6, up: 4 }); sign(p, 'gear', '#ffb060', 1.5 * s, .35, { spin: 7 }); };
 // ---- Angler: only the hook throws orange sparks, the rest is water and scales
-HIT_LOOK.hooksinker = (p, s) => { sparks(p, 14 * s, 11, EL.angler.l2, EL.angler.l); splashUp(p, .4 * s, 3); };
+HIT_LOOK.hooksinker = (p, s) => { sparks(p, 24 * s, 14, EL.angler.l2, EL.angler.l); splashUp(p, .7 * s, 4); shock(p, .9, EL.angler.c2, .2, false); };
+HIT_LOOK.pikebite = (p, s) => { sparks(p, 20 * s, 12, EL.angler.l2, EL.angler.l); bits(p, 'scale', 10, 6); };
 HIT_LOOK.castnet = (p, s) => { sign(p, 'loop', '#bfeef6', 1.4 * s, .7, { spin: 2, grow: .3 }); splashUp(p, .5 * s, 3); };
 HIT_LOOK.livebait = (p, s) => { bits(p, 'goo', 9, 5, { size: .7 }); splashUp(p, .5 * s, 3); };
 HIT_LOOK.swordfish = (p, s) => { sign(p, 'fish', '#c8f4ff', .9 * s, .45, { roll: 0, grow: .3 }); bits(p, 'scale', 14, 7); splashUp(p, .9 * s, 5); };

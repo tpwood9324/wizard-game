@@ -48,7 +48,7 @@ function edgeSparks(p, n, w, h, count, k) {
 
 // ---- looks
 LOOK.riftshard = () => {
-  const g = lkGeo('rfS', () => { const q = new THREE.OctahedronGeometry(.2, 0).toNonIndexed(); q.scale(.5, .3, 2.1); q.computeVertexNormals(); return q; }), a = new THREE.Mesh(g, lkMat('rfSm', () => gm(EL.rift.c, 2.2, { color: '#1c0f3a', roughness: .08, metalness: .4 }))), b = new THREE.Mesh(g, lkMat('rfSn', () => gm('#a45cff', 1.8, { color: '#0c2a22', roughness: .08, metalness: .4 })));
+  const g = lkGeo('rfS', () => { const q = new THREE.OctahedronGeometry(.2, 0); q.scale(.5, .3, 2.1); q.computeVertexNormals(); return q; }), a = new THREE.Mesh(g, lkMat('rfSm', () => gm(EL.rift.c, 2.2, { color: '#1c0f3a', roughness: .08, metalness: .4 }))), b = new THREE.Mesh(g, lkMat('rfSn', () => gm('#a45cff', 1.8, { color: '#0c2a22', roughness: .08, metalness: .4 })));
   b.scale.setScalar(.55);
   b.position.set(.13, .08, -.22);
   const c = b.clone(); c.position.set(-.12, -.07, -.3);
@@ -563,11 +563,23 @@ CAST_FX.sidestep = (c, o, dir, t) => {
 };
 
 // ============================================================ THE WRONG TRAIN
+// Cuts a material off at two planes, each a direction and a distance. Three.js can do that too, but only builds the shader for it as the train is drawn, and everything waits for it
+function cutOff(m, cut, was = m.onBeforeCompile, key = m.customProgramCacheKey()) {
+  m.uncut = [was, key];
+  m.onBeforeCompile = (s, r) => {
+    was.call(m, s, r);
+    s.uniforms.uCut = { value: cut };
+    s.vertexShader = 'varying vec3 vCut;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvCut=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = 'varying vec3 vCut;\nuniform vec4 uCut[2];\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', 'if(dot(vCut,uCut[0].xyz)<uCut[0].w||dot(vCut,uCut[1].xyz)<uCut[1].w)discard;');
+  };
+  m.customProgramCacheKey = () => 'cut' + key;
+}
+const cutAt = (q, n, p) => q.set(n.x, n.y, n.z, n.dot(p));
 function trainOf() {
   return lkGeo('rfTrain', () => {
     const M = { body: pbr('metal', '#1f4a3a'), black: pbr('metal', '#22222a'), brass: new THREE.MeshStandardMaterial({ color: '#d9a441', metalness: .9, roughness: .25, emissive: '#6a4408', emissiveIntensity: .3 }), red: new THREE.MeshStandardMaterial({ color: '#a3202c', roughness: .4, metalness: .3 }), lamp: gm('#fff2c0', 9), win: gm('#ffc46a', 2.4), cream: new THREE.MeshStandardMaterial({ color: '#e6d6b0', roughness: .6 }) };
-    const planes = [new THREE.Plane(), new THREE.Plane()];
-    for (const m of Object.values(M)) m.clippingPlanes = planes;
+    const cut = [new THREE.Vector4(), new THREE.Vector4()];
+    for (const m of Object.values(M)) cutOff(m, cut);
     const car = () => { const g = new THREE.Group(); g.add2 = (q, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(q, m); o.position.set(x, y, z); o.castShadow = true; o.frustumCulled = false; g.add(o); return o; }; return g; }, wheel = (g, x, z, r, big) => { const o = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(r, .09, 8, 30).rotateY(Math.PI / 2), M.red); o.add(t); for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.06, r * 2, .07), M.red); s.rotation.x = i * .3927; o.add(s); } const h = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .2, 14).rotateZ(Math.PI / 2), M.brass); o.add(h); o.position.set(x, r + .04, z); o.traverse(q => { q.frustumCulled = false; }); g.add(o); g.wheels.push([o, r]); };
     // the engine, nose along +z, seven metres long
     const e = car(); e.wheels = [];
@@ -606,7 +618,7 @@ function trainOf() {
     cars.forEach((k, i) => { k.position.z = [-4.6, -12.2, -19.4][i]; g.add(k); });
     bake(g);   // 290 pieces become about 70
     g.traverse(q => { q.frustumCulled = false; });
-    return { g, cars, planes, L: 23 };
+    return { g, cars, cut, L: 23 };
   });
 }
 // A train nobody is using. Every train on the move has its own materials, because where it is cut off belongs to the material
@@ -615,7 +627,7 @@ function spareTrain() {
   if (!TRAINS.length) TRAINS.push(trainOf());
   const free = TRAINS.find(q => !q.g.parent);
   if (free) return free;
-  const T0 = TRAINS[0], g = T0.g.clone(), planes = [new THREE.Plane(), new THREE.Plane()], from = [], to = [], mats = new Map();
+  const T0 = TRAINS[0], g = T0.g.clone(), cut = [new THREE.Vector4(), new THREE.Vector4()], from = [], to = [], mats = new Map();
   T0.g.traverse(q => from.push(q));
   g.traverse(q => to.push(q));
   const twin = q => to[from.indexOf(q)];
@@ -623,16 +635,14 @@ function spareTrain() {
     if (!q.isMesh) continue;
     if (!mats.has(q.material)) {
       const m = q.material.clone();
-      m.onBeforeCompile = q.material.onBeforeCompile;
-      m.customProgramCacheKey = q.material.customProgramCacheKey;
-      m.clippingPlanes = planes;
+      cutOff(m, cut, ...q.material.uncut);
       mats.set(q.material, m);
     }
     q.material = mats.get(q.material);
   }
   const cars = T0.cars.map(k => { const n = twin(k); n.wheels = k.wheels.map(([w, r]) => [twin(w), r]); return n; });
   cars[0].rods = T0.cars[0].rods.map(twin);
-  const N = { g, cars, planes, L: T0.L };
+  const N = { g, cars, cut, L: T0.L };
   TRAINS.push(N);
   return N;
 }
@@ -653,12 +663,11 @@ KIND.wrongtrain = (c, o, dir, t) => {
   after(sp.delay * .6, () => tear(v3(B.x, y + 2.4, B.z), f.clone().negate(), 2.9, 3, sp.delay * .4 + run, 1, { inn: .35, out: .3 }));
   sfx('riftopen', A, 2, .6);
   after(.25, () => sfx('whistle', A, 2.2));
-  renderer.localClippingEnabled = true;   // it is cut off at both ends, and that takes code of its own
   if (DRY.on) { addLive(trainOf().g.clone(), 1); return; }   // a copy, because the real one may be on its way across the arena
   after(sp.delay, () => { sfx('traingo', mid, 2.6); shakeAt(mid, .5, 60); });
   const TR = spareTrain(), g = TR.g;
-  TR.planes[0].setFromNormalAndCoplanarPoint(f, v3(A.x, 0, A.z).addScaledVector(f, .05));
-  TR.planes[1].setFromNormalAndCoplanarPoint(f.clone().negate(), v3(B.x, 0, B.z).addScaledVector(f, -.05));
+  cutAt(TR.cut[0], f, v3(A.x, 0, A.z).addScaledVector(f, .05));
+  cutAt(TR.cut[1], f.clone().negate(), v3(B.x, 0, B.z).addScaledVector(f, -.05));
   g.rotation.set(0, Math.atan2(f.x, f.z), 0);
   const place = s => { g.position.set(A.x + f.x * s, y, A.z + f.z * s); };
   place(-5);

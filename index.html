@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-vkmvT6LG+taBoac5WHddi1Qi8f6wNA1onXOKZ+IhVzk=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-XU04voiEz2f/wOJt24gwHs2H+gcAKIBZ5q/MCBfdhI0=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -506,7 +506,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 89';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 90';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1233,7 +1233,7 @@ Object.assign(SKIN.staff.own, {
 });
 // ============================================================ TWO MORE SCHOOLS: Origamist and Angler. Names, numbers and pictures only.
 // How paper folds is in 86_zza_fold.js and what is folded from it in 86_zzb_nets.js. The spells are in 86_zzc_paper.js.
-// The fish are in 86_zzd_fish.js and the Angler's spells in 86_zze_angler.js. What they carry is in 66_zrods.js, and their class select scenes in 93_scenes9.js
+// The fish are in 86_zzd_fish.js and the Angler's spells in 86_zze_angler.js and 86_zzf_tackle.js. What they carry is in 66_zrods.js, and their class select scenes in 93_scenes9.js
 Object.assign(EL, {
   paper: { c: '#d98a3a', c2: '#ff5348', dk: '#22305e' },
   angler: { c: '#ff8263', c2: '#a8f4ff', dk: '#0d3142' }
@@ -1246,7 +1246,7 @@ for (const k of ['paper', 'angler']) {
 
 Object.assign(SCHOOLS, {
   paper: { name: 'Origamist', blurb: 'Every spell starts as a flat sheet and folds itself into what is needed: stars, swords, walls, a tiger, a dragon. Turn flat and face them, and there is hardly anything to hit.', start: ['paperstar', 'papertiger', 'foldingwall'], spd: 1.04 },
-  angler: { name: 'Angler', blurb: 'Hooks people and decides where they go next. Set the Hook, look somewhere unpleasant, and pull. The same rod reels the Angler up to any ledge. Something enormous lives under the floor, and it knows the sound of the line.', start: ['hooksinker', 'sethook', 'reelin'], hp: 10 }
+  angler: { name: 'Angler', blurb: 'Hooks people and decides where they go next. Set the Hook, look at a wall, and pull. The same rod reels the Angler up to any ledge. Something enormous lives under the floor, and it knows the sound of the line.', start: ['hooksinker', 'sethook', 'reelin'], hp: 10 }
 });
 SKIN.staff.own.paper = { n: 'Folded charm', o: ['Paper crane', 'Pinwheel', 'War fan', 'Paper parasol', 'Paper lantern', 'Little dragon'] };
 SKIN.staff.own.angler = { n: 'Rod', o: ['Bamboo rod', 'Deep-sea rod', 'Coral rod', 'Fishbone rod', 'Lantern rod', 'Trident gaff'] };
@@ -1280,16 +1280,16 @@ Object.assign(SPELLS, {
 
   // ============ ANGLER
   // ---- main spells
-  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .56, mana: 0, dmg: 24, speed: 48, life: 1.35, r: .28, g: 7, look: 'sinker', d: 'A barbed hook with a lead weight behind it, on the end of a glowing line.' },
-  flycast: { name: 'Fly Cast', el: 'angler', cat: 'pri', kind: 'flycast', cd: .6, mana: 0, dmg: 25, range: 14, price: 200, d: 'Crack the line like a whip. It catches whoever you are pointing at, straight away, but it only reaches so far.' },
-  livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .92, mana: 0, dmg: 34, speed: 33, r: .28, g: 13, splash: 2.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and nobody runs very fast through it.' },
+  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 16, speed: 90, life: .8, r: .28, g: 1.5, barb: 1, look: 'sinker', d: 'A barbed hook, thrown flat and fast. The third one to land is bait: a pike comes up through the floor under them, bites, and throws them toward you.' },
+  flycast: { name: 'Fly Cast', el: 'angler', cat: 'pri', kind: 'flycast', cd: .5, mana: 0, dmg: 20, range: 15, tip: .5, price: 200, d: 'Crack the line like a whip. It catches whoever you are pointing at, straight away. The far end of the line cracks, and hits half again as hard.' },
+  livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .9, mana: 0, dmg: 24, dmg2: 9, speed: 42, r: .28, g: 11, splash: 2.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and then the piranhas smell it. Anybody still standing there is bitten twice more.' },
 
   // ---- attacks
-  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 9, mana: 0, dmg: 20, dmg2: 26, speed: 56, life: 1.2, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 0, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a friend’s spell. Keep looking at them and they come to you.' },
-  castnet: { name: 'Cast Net', el: 'angler', cat: 'off', kind: 'bolt', cd: 9.5, mana: 0, dmg: 30, speed: 26, r: .4, g: 13, splash: 3.4, kb: .01, st: ['root', 1.5, 1], look: 'netball', price: 300, d: 'It opens in the air and comes down over all of them. Weighted at the edges.' },
+  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 8, mana: 0, dmg: 20, dmg2: 24, speed: 66, life: 1.05, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 0, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a wall, one of their friends. Walls and friends hurt. Keep looking at them and they come to you.' },
+  castnet: { name: 'Cast Net', el: 'angler', cat: 'off', kind: 'bolt', cd: 9.5, mana: 0, dmg: 26, dmg2: 16, speed: 34, r: .4, g: 13, splash: 3.4, kb: .01, st: ['root', 1.5, 1], look: 'netball', price: 300, d: 'It opens in the air and comes down over all of them. Then the rope pulls tight, and they are all in the middle of it together.' },
   crabpot: { name: 'Crab Pot', el: 'angler', cat: 'off', kind: 'crabpot', cd: 7, mana: 0, dmg: 42, dur: 28, st: ['root', 1.4, 1], price: 300, d: 'Leave a trap with a crab in it. The crab has been waiting for somebody. You can have three out, but none on a spawn platform.' },
-  swordfish: { name: 'Swordfish', el: 'angler', cat: 'off', kind: 'bolt', cd: 8.5, mana: 0, dmg: 50, speed: 42, r: .55, pierce: 1, kb: 9, big: 1, life: 1.5, look: 'swordfish', price: 300, d: 'Point it at somebody and let go. It goes through them, and then through whoever was behind them.' },
-  piranharun: { name: 'Piranha Run', el: 'angler', cat: 'off', kind: 'fissure', cd: 9.5, mana: 0, dmg: 38, len: 21, w: 1.9, st: ['bleed', 3, 7], price: 350, d: 'A stream opens across the floor, and it is full of teeth.' },
+  swordfish: { name: 'Swordfish', el: 'angler', cat: 'off', kind: 'bolt', cd: 8.5, mana: 0, dmg: 46, speed: 60, r: .55, pierce: 1, kb: 24, big: 1, life: 1.1, look: 'swordfish', price: 300, d: 'Point it at somebody and let go. It carries them off their feet, and a wall behind them hurts as much as the fish did.' },
+  piranharun: { name: 'Piranha Run', el: 'angler', cat: 'off', kind: 'fissure', cd: 9.5, mana: 0, dmg: 38, len: 21, w: 1.9, launch: 8, st: ['bleed', 3, 7], price: 350, d: 'A stream opens across the floor, and it is full of teeth. Whoever is in the way comes up out of it with the fish.' },
 
   // ---- defences
   netfence: { name: 'Drift Net', el: 'angler', cat: 'def', kind: 'netfence', cd: 13, mana: 0, w: 9, h: 3.8, dur: 7.5, price: 300, d: 'A net between two poles. Enemy shots are caught in it, and people are not.' },
@@ -1302,7 +1302,11 @@ Object.assign(SPELLS, {
 
   // ---- ultimates
   leviathan: { name: 'The One That Got Away', el: 'angler', cat: 'ult', kind: 'leviathan', cd: 42, mana: 0, dmg: 58, dmg2: 40, r: 5.8, delay: 1.35, fly: 1.25, price: 900, d: 'The floor turns to water. Something comes up through it with its mouth open, takes everyone in the circle over the top, and spits them out on the far side.' },
-  deeplure: { name: 'A Light in the Deep', el: 'angler', cat: 'ult', kind: 'deeplure', cd: 42, mana: 0, dmg: 116, r: 8, bite: 4.4, delay: .7, dur: 2.7, pull: 8.2, price: 900, d: 'A small, kind light hangs over the water, and everybody finds that they are walking toward it. Then what is holding it shuts its mouth.' }
+  deeplure: { name: 'A Light in the Deep', el: 'angler', cat: 'ult', kind: 'deeplure', cd: 42, mana: 0, dmg: 116, r: 8, bite: 4.4, delay: .7, dur: 2.7, pull: 8.2, price: 900, d: 'A small, kind light hangs over the water, and everybody finds that they are walking toward it. Then what is holding it shuts its mouth.' },
+
+  // ---- what the others set off. Nobody can buy these
+  pikebite: { name: 'Pike', el: 'angler', cat: 'innate', kind: 'pike', cd: 1, mana: 0, dmg: 22, d: 'What takes the bait.' },
+  wallsplat: { name: 'Thrown at a Wall', el: 'angler', cat: 'innate', kind: 'splat', cd: 1, mana: 0, dmg: 26, st: ['stun', .5, 1], d: 'Where the line was going to end.' }
 });
 
 Object.assign(SCH_ICON, { paper: 'ppCrane', angler: 'agHook' });
@@ -1959,8 +1963,9 @@ function stepLive(dt) {
 }
 const FRES = `varying vec3 vN,vV,vP;void main(){vec4 m=modelMatrix*vec4(position,1.);vP=position;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-m.xyz);gl_Position=projectionMatrix*viewMatrix*m;}`;
 // The first material made from each piece of shader code is kept for good, so the graphics card never has to rebuild that code mid-fight
+// It has to be one that was drawn: an effect that came and went out of sight never had its code built, so keeping that one would keep nothing
 const keptCode = new Map(), dropMat = THREE.ShaderMaterial.prototype.dispose;
-THREE.ShaderMaterial.prototype.dispose = function () { const k = this.vertexShader + this.fragmentShader, m = keptCode.get(k); if (!m) keptCode.set(k, this); else if (m !== this) dropMat.call(this); };
+THREE.ShaderMaterial.prototype.dispose = function () { const k = this.vertexShader + this.fragmentShader, m = keptCode.get(k); if (!m && renderer.properties.has(this)) keptCode.set(k, this); else if (m !== this) dropMat.call(this); };
 function shellMat(col, pow = 2.5, o = {}) {
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: o.side || THREE.FrontSide, uniforms: { nz: NZ, c: { value: new THREE.Color(col) }, a: { value: 1 }, t: { value: 0 }, p: { value: pow }, hit: { value: 0 } }, vertexShader: FRES,
     fragmentShader: `varying vec3 vN,vV,vP;uniform vec3 c;uniform float a,t,p,hit;${RNOISE}
@@ -3261,7 +3266,7 @@ function ringLand(K, y, bot, ri, r, mat = 'stone', wall = 'rock') {
 }
 // a thin round walkway, top at y
 function ringDeck(K, y, ri, r, mat = 'marble', cx = 0, cz = 0) {
-  const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2); const ho = new THREE.Path(); ho.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(ho); K.put(mat, K.boxUV(new THREE.ExtrudeGeometry(sh, { depth: .36, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2, curveSegments: 72 }).rotateX(-Math.PI / 2).toNonIndexed()), cx, y - .4, cz);
+  const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2); const ho = new THREE.Path(); ho.absarc(0, 0, ri, 0, Math.PI * 2, true); sh.holes.push(ho); K.put(mat, K.boxUV(new THREE.ExtrudeGeometry(sh, { depth: .36, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2, curveSegments: 72 }).rotateX(-Math.PI / 2)), cx, y - .4, cz);
   W.cols.push(cylCol(cx, y - .4, cz, r, .4, ri)); for (const q of [ri, r]) K.put('metal', new THREE.TorusGeometry(q, .09, 8, 80).rotateX(Math.PI / 2), cx, y - .02, cz);
 }
 // rock hanging under a round island
@@ -10529,11 +10534,13 @@ const FULL = 5;          // helpings until somebody rolls
 const ROLL_FOR = 2.6;    // seconds spent as a ball
 const ROLL_REST = 4;     // seconds after that before they can be fed again
 const VENOM_MAX = 8, STITCH_MAX = 4, TEMPO_MAX = 5;
-const NEW_AILS = ['stuffed', 'roll', 'venom', 'stitch', 'dance', 'silence', 'age', 'mark'];
+const NEW_AILS = ['stuffed', 'roll', 'venom', 'stitch', 'dance', 'silence', 'age', 'mark', 'barb'];
 const marksOf = (u, n) => has(u, n) ? u.st[n].v : 0;
 const helpings = u => marksOf(u, 'stuffed');
 const venomOf = u => marksOf(u, 'venom');
 const stitchesOf = u => marksOf(u, 'stitch');
+const BARBS = 3, barbsOf = u => marksOf(u, 'barb');   // the Angler's hooks: the third one brings the pike
+const HIT_SEEN = {};   // what else every machine does when a certain spell lands on somebody
 const midOf = u => v3(u.pos.x, u.pos.y + chestY(u), u.pos.z);
 const groundY = (x, z, y) => { const g = groundAt(x, z, y + 1.5, .1); return g < -5 ? y : g; };
 
@@ -10546,6 +10553,8 @@ function countMarks(u, by, sp, st, bid) {
   if (sp.ven) u.st.venom = { u: T + 6, v: Math.min(VENOM_MAX, venomOf(u) + sp.ven), by: bid, si, tk: has(u, 'venom') ? u.st.venom.tk : T + .5 };
   if (sp.unpick) delete u.st.stitch;
   if (sp.stitch) u.st.stitch = { u: T + 9, v: Math.min(STITCH_MAX, stitchesOf(u) + sp.stitch), by: bid, si };
+  if (sp.barb) addBarb(u, by, sp);
+  if (HIT_SEEN[sp.id]) HIT_SEEN[sp.id](u, by, sp);
   if (by && by.local && sp.el === 'music' && sp.cat === 'pri') {
     const was = Math.floor(marksOf(by, 'tempo')), n = Math.min(TEMPO_MAX, was + 1);
     by.st.tempo = { u: T + 6, v: n };
@@ -10816,11 +10825,11 @@ function statusFx(u, dt) {
 function markText(u) {
   if (!me) return '';
   const v = Math.floor(venomOf(u)), n = Math.floor(stitchesOf(u) + .05), f = Math.floor(helpings(u) + .05);
-  return (v ? ' \u2620' + v : '') + (n ? ' \u2716' + n : '') + (f ? ' ' + '\u25CF'.repeat(f) + '\u25CB'.repeat(FULL - f) : '') + (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
+  return (v ? ' \u2620' + v : '') + (n ? ' \u2716' + n : '') + (has(u, 'barb') ? ' ' + '\u25CF'.repeat(barbsOf(u)) + '\u25CB'.repeat(BARBS - barbsOf(u)) : '') + (f ? ' ' + '\u25CF'.repeat(f) + '\u25CB'.repeat(FULL - f) : '') + (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
 }
 const newLabels = u => ({
   stuffed: [`Stuffed ${Math.floor(helpings(u) + .05)} of ${FULL}`, '#ffd06a'], roll: ['Rolling', '#ffd06a'], venom: ['Venom \u00d7' + Math.max(1, Math.floor(venomOf(u))), '#c8f04a'], stitch: ['Stitched \u00d7' + Math.max(1, Math.floor(stitchesOf(u))), '#ff9fb4'],
-  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
+  barb: ['Hooked ' + barbsOf(u) + ' of ' + BARBS, '#a8f4ff'], dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], tempo: ['Crescendo \u00d7' + marksOf(u, 'tempo'), '#8ff0ff'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
 });
 
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks
@@ -16042,7 +16051,7 @@ function edgeSparks(p, n, w, h, count, k) {
 
 // ---- looks
 LOOK.riftshard = () => {
-  const g = lkGeo('rfS', () => { const q = new THREE.OctahedronGeometry(.2, 0).toNonIndexed(); q.scale(.5, .3, 2.1); q.computeVertexNormals(); return q; }), a = new THREE.Mesh(g, lkMat('rfSm', () => gm(EL.rift.c, 2.2, { color: '#1c0f3a', roughness: .08, metalness: .4 }))), b = new THREE.Mesh(g, lkMat('rfSn', () => gm('#a45cff', 1.8, { color: '#0c2a22', roughness: .08, metalness: .4 })));
+  const g = lkGeo('rfS', () => { const q = new THREE.OctahedronGeometry(.2, 0); q.scale(.5, .3, 2.1); q.computeVertexNormals(); return q; }), a = new THREE.Mesh(g, lkMat('rfSm', () => gm(EL.rift.c, 2.2, { color: '#1c0f3a', roughness: .08, metalness: .4 }))), b = new THREE.Mesh(g, lkMat('rfSn', () => gm('#a45cff', 1.8, { color: '#0c2a22', roughness: .08, metalness: .4 })));
   b.scale.setScalar(.55);
   b.position.set(.13, .08, -.22);
   const c = b.clone(); c.position.set(-.12, -.07, -.3);
@@ -16557,11 +16566,23 @@ CAST_FX.sidestep = (c, o, dir, t) => {
 };
 
 // ============================================================ THE WRONG TRAIN
+// Cuts a material off at two planes, each a direction and a distance. Three.js can do that too, but only builds the shader for it as the train is drawn, and everything waits for it
+function cutOff(m, cut, was = m.onBeforeCompile, key = m.customProgramCacheKey()) {
+  m.uncut = [was, key];
+  m.onBeforeCompile = (s, r) => {
+    was.call(m, s, r);
+    s.uniforms.uCut = { value: cut };
+    s.vertexShader = 'varying vec3 vCut;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvCut=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = 'varying vec3 vCut;\nuniform vec4 uCut[2];\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', 'if(dot(vCut,uCut[0].xyz)<uCut[0].w||dot(vCut,uCut[1].xyz)<uCut[1].w)discard;');
+  };
+  m.customProgramCacheKey = () => 'cut' + key;
+}
+const cutAt = (q, n, p) => q.set(n.x, n.y, n.z, n.dot(p));
 function trainOf() {
   return lkGeo('rfTrain', () => {
     const M = { body: pbr('metal', '#1f4a3a'), black: pbr('metal', '#22222a'), brass: new THREE.MeshStandardMaterial({ color: '#d9a441', metalness: .9, roughness: .25, emissive: '#6a4408', emissiveIntensity: .3 }), red: new THREE.MeshStandardMaterial({ color: '#a3202c', roughness: .4, metalness: .3 }), lamp: gm('#fff2c0', 9), win: gm('#ffc46a', 2.4), cream: new THREE.MeshStandardMaterial({ color: '#e6d6b0', roughness: .6 }) };
-    const planes = [new THREE.Plane(), new THREE.Plane()];
-    for (const m of Object.values(M)) m.clippingPlanes = planes;
+    const cut = [new THREE.Vector4(), new THREE.Vector4()];
+    for (const m of Object.values(M)) cutOff(m, cut);
     const car = () => { const g = new THREE.Group(); g.add2 = (q, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(q, m); o.position.set(x, y, z); o.castShadow = true; o.frustumCulled = false; g.add(o); return o; }; return g; }, wheel = (g, x, z, r, big) => { const o = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(r, .09, 8, 30).rotateY(Math.PI / 2), M.red); o.add(t); for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.06, r * 2, .07), M.red); s.rotation.x = i * .3927; o.add(s); } const h = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .2, 14).rotateZ(Math.PI / 2), M.brass); o.add(h); o.position.set(x, r + .04, z); o.traverse(q => { q.frustumCulled = false; }); g.add(o); g.wheels.push([o, r]); };
     // the engine, nose along +z, seven metres long
     const e = car(); e.wheels = [];
@@ -16600,7 +16621,7 @@ function trainOf() {
     cars.forEach((k, i) => { k.position.z = [-4.6, -12.2, -19.4][i]; g.add(k); });
     bake(g);   // 290 pieces become about 70
     g.traverse(q => { q.frustumCulled = false; });
-    return { g, cars, planes, L: 23 };
+    return { g, cars, cut, L: 23 };
   });
 }
 // A train nobody is using. Every train on the move has its own materials, because where it is cut off belongs to the material
@@ -16609,7 +16630,7 @@ function spareTrain() {
   if (!TRAINS.length) TRAINS.push(trainOf());
   const free = TRAINS.find(q => !q.g.parent);
   if (free) return free;
-  const T0 = TRAINS[0], g = T0.g.clone(), planes = [new THREE.Plane(), new THREE.Plane()], from = [], to = [], mats = new Map();
+  const T0 = TRAINS[0], g = T0.g.clone(), cut = [new THREE.Vector4(), new THREE.Vector4()], from = [], to = [], mats = new Map();
   T0.g.traverse(q => from.push(q));
   g.traverse(q => to.push(q));
   const twin = q => to[from.indexOf(q)];
@@ -16617,16 +16638,14 @@ function spareTrain() {
     if (!q.isMesh) continue;
     if (!mats.has(q.material)) {
       const m = q.material.clone();
-      m.onBeforeCompile = q.material.onBeforeCompile;
-      m.customProgramCacheKey = q.material.customProgramCacheKey;
-      m.clippingPlanes = planes;
+      cutOff(m, cut, ...q.material.uncut);
       mats.set(q.material, m);
     }
     q.material = mats.get(q.material);
   }
   const cars = T0.cars.map(k => { const n = twin(k); n.wheels = k.wheels.map(([w, r]) => [twin(w), r]); return n; });
   cars[0].rods = T0.cars[0].rods.map(twin);
-  const N = { g, cars, planes, L: T0.L };
+  const N = { g, cars, cut, L: T0.L };
   TRAINS.push(N);
   return N;
 }
@@ -16647,12 +16666,11 @@ KIND.wrongtrain = (c, o, dir, t) => {
   after(sp.delay * .6, () => tear(v3(B.x, y + 2.4, B.z), f.clone().negate(), 2.9, 3, sp.delay * .4 + run, 1, { inn: .35, out: .3 }));
   sfx('riftopen', A, 2, .6);
   after(.25, () => sfx('whistle', A, 2.2));
-  renderer.localClippingEnabled = true;   // it is cut off at both ends, and that takes code of its own
   if (DRY.on) { addLive(trainOf().g.clone(), 1); return; }   // a copy, because the real one may be on its way across the arena
   after(sp.delay, () => { sfx('traingo', mid, 2.6); shakeAt(mid, .5, 60); });
   const TR = spareTrain(), g = TR.g;
-  TR.planes[0].setFromNormalAndCoplanarPoint(f, v3(A.x, 0, A.z).addScaledVector(f, .05));
-  TR.planes[1].setFromNormalAndCoplanarPoint(f.clone().negate(), v3(B.x, 0, B.z).addScaledVector(f, -.05));
+  cutAt(TR.cut[0], f, v3(A.x, 0, A.z).addScaledVector(f, .05));
+  cutAt(TR.cut[1], f.clone().negate(), v3(B.x, 0, B.z).addScaledVector(f, -.05));
   g.rotation.set(0, Math.atan2(f.x, f.z), 0);
   const place = s => { g.position.set(A.x + f.x * s, y, A.z + f.z * s); };
   place(-5);
@@ -19032,7 +19050,7 @@ function stepSheet(e, dt) {
 EACH_FRAME.push(dt => { for (const e of ents.values()) stepSheet(e, dt); });
 // what leaves the hand is the one that was folded there. All the shots of one throw share its paper
 function thrown(f, id, by) {
-  if (!by || DRY.on || !IN_HAND[id]) return false;   // spears and the like are never held in the hand first
+  if (!by || DRY.on || !IN_HAND[id]) return false;   // only the main spells are folded in the hand
   by.threw = id;
   if (!by.sheet) return false;
   if (by.sheet.id !== id) takeSheet(by, id);   // another main spell than last time: the hand changes over with this very throw
@@ -19679,22 +19697,37 @@ function lineOut(c, key, o = {}) {
   });
 }
 for (const id of ['hooksinker', 'livebait', 'sethook', 'castnet', 'swordfish']) SHOT_STEP[id] = offTheEdge;   // the line would trail right across the sky after them
-CAST_FX.angler = c => { if (c.sp.kind === 'bolt' && LINED.has(c.sp.id)) { const e = c.e; lineOut(c, 'ag' + e.id + ':' + (e.agN = ((e.agN || 0) + 1) % 4)); } };
+CAST_FX.angler = c => {
+  const { e, sp } = c;
+  if (sp.cat === 'pri') swingRod(e);
+  if (sp.kind !== 'bolt' || !LINED.has(sp.id)) return;
+  e.agN = ((e.agN || 0) + 1) % 4;
+  lineOut(c, 'ag' + e.id + ':' + e.agN, sp.id === 'hooksinker' ? { w: .024, g: 1.1, sag: .25, wob: .05 } : {});
+};
+// the rod goes across, back across, then over the top
+function swingRod(e, over) {
+  const A = e.model.A;
+  A.castK = 'swing';
+  A.cast = 1;
+  A.combo = e.rodN = over ? 2 : ((e.rodN ?? 2) + 1) % 3;
+}
 
 // ---- Fly Cast
 KIND.flycast = (c, o, dir) => {
   const { sp, e } = c, R = sp.range * (1 + .03 * (c.rk - 1)), u = aimedAt(e, o, dir, R, .955), far = o.clone().addScaledVector(dir, R), end = u ? midOf(u) : far.lerpVectors(o, far, Math.max(.05, ray(o, far, .05) - .01)), side = v3(-dir.z, 0, dir.x).normalize(), key = 'fc' + e.id + ':' + (e.fcN = ((e.fcN || 0) + 1) % 3), t0 = T, hand = e.fcN % 2 ? 1 : -1;
+  const far2 = u && midOf(u).distanceTo(o) > R * .6;   // only the end of a whip cracks
   sfx('whip', o, 1);
   const fly = new THREE.Mesh(lkGeo('agFly', () => welded([new THREE.SphereGeometry(.05, 8, 6), ...[0, 1, 2, 3, 4].map(i => new THREE.ConeGeometry(.03, .26, 4).rotateX(-Math.PI / 2).translate(0, 0, -.14).rotateY((i - 2) * .32)), ...[0, 1, 2].map(i => new THREE.ConeGeometry(.02, .2, 4).rotateX(-Math.PI / 2 + .6).translate(0, .05, -.08).rotateY((i - 1) * .5))])), sinkerMat()), at = v3();
   const where = k => { const q = ss(k, 0, .32), back = ss(k, .5, 1); at.lerpVectors(rodTip(e), u && alive(u) ? midOf(u) : end, q * (1 - back)); const w = Math.sin(q * Math.PI) * (1 - back); return at.addScaledVector(side, hand * w * 1.3).setY(at.y + w * 1.1); };
-  holdLine(key, .3, () => e.dead ? null : [rodTip(e), where((T - t0) / .3)], { w: .016, c: LINEC, g: 1, n: 22, wob: .09, sag: -.5 });
+  holdLine(key, .3, () => e.dead ? null : [rodTip(e), where((T - t0) / .3)], { w: .03, c: LINEC, g: 1.3, n: 22, wob: .09, sag: -.5 });
   addLive(fly, .3, k => { fly.position.copy(where(k)); fly.lookAt(_a.copy(fly.position).add(dir)); });
   after(.085, () => {
     const p = u && alive(u) ? midOf(u) : end;
-    fxImpact('angler', p, u ? .9 : .45);
+    fxImpact('angler', p, far2 ? 1.5 : u ? .9 : .45);
     if (!u) return;
+    if (far2) { sfx('linecrack', p, 1); shock(p, 1.5, EL.angler.c2, .22, false); if (e === me && save.shake) FX.shake = Math.max(FX.shake, .22); }
     sfx('angler_i', p, .9, 1.2);
-    ctxHurt(c, u, sp.dmg, { kb: hookKb(u, e).multiplyScalar(.12).setY(1.2) });
+    ctxHurt(c, u, sp.dmg * (far2 ? 1 + sp.tip : 1), { kb: hookKb(u, e).multiplyScalar(.12).setY(1.2) });
   });
 };
 
@@ -19716,8 +19749,10 @@ KIND.sethook = (c, o, dir, t) => {
   const end = p.clone(), t0 = T;
   holdLine('sh' + e.id, .45, () => { if (alive(u)) end.copy(midOf(u)); return e.dead ? null : [rodTip(e), end]; }, { w: .036, g: 2.2, c: LINEC, wob: .03 });
   zones.push({ custom: true, step() { if (alive(u)) { const q = midOf(u); for (let i = 0; i < 3; i++) P(q.x + rnd(-.3, .3), q.y + rnd(-.6, .6), q.z + rnd(-.3, .3), 0, rnd(-.5, .5), 0, .5, .1, .02, 14, i ? EL.angler.l2 : EL.angler.l, 1, { hdr: 2.6 }); } return T - t0 < .6; } });
-  if (e === me) FX.kick = Math.max(FX.kick, 1);
+  swingRod(e, 1);
+  if (e === me) { FX.kick = Math.max(FX.kick, 1); if (save.shake) FX.shake = Math.max(FX.shake, .35); }
   ctxHurt(c, u, sp.dmg2, { kb: v });
+  if (c.own) watchThrow(e, u, v, c.pw);
 };
 SHOT_END.sethook = s => {
   const u = [...s.hit].pop(), e = s.c.e;
@@ -19750,7 +19785,7 @@ SHOT_END.livebait = s => {
   const g = groundAt(s.p.x, s.p.z, s.p.y + .6, .1);
   sfx('splat', s.p, .9);
   burst(s.p, 16, { spd: [2, 7], up: 3, life: [.5, 1.1], s0: .12, s1: .07, tile: 14, c: [.95, .35, .5], c2: [1, .6, .5], a: .95, add: .1, grav: 13 });
-  if (g > s.p.y - 1.5 && g > -5) decal(v3(s.p.x, g, s.p.z), 1.6, 'angler', 7);
+  if (g > s.p.y - 1.5 && g > -5) { decal(v3(s.p.x, g, s.p.z), 1.6, 'angler', 7); feedingTime(s, v3(s.p.x, g, s.p.z)); }
 };
 
 // ---- Cast Net: opens, drops, and takes the shape of the floor
@@ -19771,11 +19806,12 @@ SHOT_END.castnet = s => {
   o.position.set(p.x, y0, p.z);
   o.frustumCulled = false;
   sfx('netopen', p, 1.3);
+  cinch(s, v3(p.x, y0, p.z), r);
   const lead = new THREE.InstancedMesh(G.sphL, hookSteel(), 18);
   o.add(lead);
   lead.frustumCulled = false;
   addLive(o, D, k => {
-    const t = k * D, open = easeOut(clamp(t / .22, 0, 1)), out = ss(t, D - .35, D);
+    const t = k * D, open = easeOut(clamp(t / .22, 0, 1)) * (1 - .4 * ss(t, CINCH, CINCH + .16)), out = ss(t, D - .35, D);
     X.forEach(([x, z, L], i) => { const f = clamp(t / .26 - (1 - L) * .25, 0, 1), y = lerp(from - L * .5, H[i], f * f); a.setXYZ(i, x * r * (.15 + .85 * open), y * (1 - out) + .03, z * r * (.15 + .85 * open)); });
     a.needsUpdate = true;
     geo.computeVertexNormals();
@@ -20124,6 +20160,8 @@ RINGS.angler = { flow: [.05, '#1c8fa8', '#d8fbff', .04, 1], look: 'menukoi', n: 
 addLayers({
   angler_c: [['n', .2, 'bandpass', 900, 4200, 2.4, .8], ['n', .16, 'highpass', 4200, 6000, 1, .25, .03], ['o', .1, 'triangle', 300, 520, 0, .16]],
   angler_i: [['n', .05, 'highpass', 3600, 2400, 1, .7], ['o', .22, 'triangle', 1180, 900, 0, .16], ['n', .22, 'lowpass', 1500, 260, 1.2, .8, .02], ['o', .14, 'sine', 210, 70, 0, .6]],
+  linecrack: [['n', .03, 'highpass', 3200, 5200, .8, 1.6], ['n', .09, 'bandpass', 2600, 900, 1.2, 1.1, .01], ['o', .07, 'sine', 320, 90, 0, .7]],
+  splatwall: [['n', .05, 'highpass', 1800, 900, 1, 1.2], ['n', .3, 'lowpass', 1100, 120, 1.2, 1.5], ['o', .26, 'sine', 130, 38, 0, 1.5]],
   whip: [['n', .16, 'bandpass', 1200, 6200, 2.4, .8], ['n', .04, 'highpass', 5200, 5200, .8, 1.4, .085]],
   castline: [['n', .24, 'bandpass', 800, 4800, 2.6, .8], ...[0, 1, 2, 3, 4, 5].map(i => ['n', .014, 'highpass', 4200, 4200, 1, .5, .05 + i * .032])],
   reelfast: [...Array.from({ length: 13 }, (_, i) => ['n', .013, 'highpass', 3600, 3600, 1.2, .8, i * .026]), ['o', .34, 'sawtooth', 180, 460, 0, .1], ['n', .34, 'bandpass', 1400, 3800, 3, .5]],
@@ -20139,7 +20177,7 @@ addLayers({
   deepcall: [['o', 1.5, 'sine', 92, 138, 0, .9], ['o', 1.5, 'triangle', 139, 206, 0, .4], ['o', 1.2, 'sine', 277, 415, 0, .16, .15], ['n', 1.2, 'lowpass', 300, 160, 2, .6]],
   deeproar: [['o', 1.2, 'sawtooth', 74, 40, 0, .6], ['o', 1.2, 'sine', 55, 32, 0, 1.2], ['n', 1.1, 'bandpass', 500, 240, 1.4, 1.5]],
   hum: [['o', 1, 'sine', 392, 392, 0, .3], ['o', 1, 'sine', 588, 587, 0, .16], ['o', 1, 'triangle', 784, 783, 0, .05]]
-}, { whip: -15.5, castline: -16.5, reelfast: -15, hookset: -14, netopen: -15, netcatch: -17, bite: -11.5, munch: -18, sizzle: -20, splash: -11.5, gulp: -13, spit: -13, deepcall: -11.5, deeproar: -9.5, hum: -20 });
+}, { linecrack: -13, splatwall: -9.5, whip: -15.5, castline: -16.5, reelfast: -15, hookset: -14, netopen: -15, netcatch: -17, bite: -11.5, munch: -18, sizzle: -20, splash: -11.5, gulp: -13, spit: -13, deepcall: -11.5, deeproar: -9.5, hum: -20 });
 // ============================================================ SUPPORTS: what it means to help somebody
 // A helping spell picks one teammate on the caster's machine and tells everybody who it was (the 'aid' message).
 // Every machine then runs the same HELP entry for it. What changes damage is decided by the host, further down.
@@ -20484,6 +20522,150 @@ const supportLabels = {
   burden: ['Burden shared', '#ffd9a8'], candle: ['Last candle', '#ffe6b8'], flies: ['Fireflies', '#e6ff9a'], vigil: ['In the light', '#fff0c8'], lit: ['Lit up', '#ffc27a'],
   temper: ['Tempered', '#ffb08a'], spikes: ['Spiked', '#ffb08a'], boots: ['Rocket boots', '#ffd97a'], master: ['Masterwork', '#ffd97a']
 };
+// ============================================================ THE ANGLER'S FOLLOW-THROUGH: what happens after the hook, the net or the fish has landed
+// ---- the pike: about three metres, a third of it mouth. Nose along +z
+const pikeSkin = (t, up, side) => up < -.55 ? mixCol('#b8a460', '#8f8a48', t) : Math.sin(t * 40 + side * 4) * Math.sin(t * 17 - side * 3) > .5 ? '#c4d64a' : mixCol('#54802c', '#1c4022', up * .7 + .3);
+const pikeBody = () => lkGeo('agPkB', () => mergeGeometries([
+  fishLoft([[.05, .33, .34, 0], [-.3, .37, .42, 0], [-1, .34, .4, 0], [-1.7, .19, .25, 0], [-2.2, .07, .12, 0]], pikeSkin, { n: 26, m: 20 }),
+  tailFin(-2.12, .55, .6, '#c8642a', '#ff9a4a', .05, 2.3),
+  finGeo([[0, .32, -1.2], [0, .28, -1.5], [0, .22, -1.8]], [[0, .74, -1.5], [0, .72, -1.85], [0, .46, -2.1]], '#c8642a', '#ff9a4a', .05, 2.3),
+  ...[-1, 1].map(s => finGeo([[s * .3, -.16, -.2], [s * .32, -.2, -.4]], [[s * .78, -.4, -.5], [s * .6, -.42, -.76]], '#c8642a', '#ff9a4a', .05, 2.3))
+]));
+const pikeJaw = up => lkGeo('agPkJ' + up, () => {
+  const edge = a => [Math.sin(a * 1.35) * .3, Math.cos(a * 1.35) * 1.12];
+  return mergeGeometries([
+    fishLoft(up ? [[1.25, .1, .06, 0], [1, .2, .1, 0], [.5, .26, .2, 0], [-.02, .34, .34, 0]] : [[1.32, .1, .05, 0], [1.05, .2, .09, 0], [.5, .27, .18, 0], [-.02, .34, .34, 0]], (t, u, s) => up ? pikeSkin(t * .5, .4, s) : mixCol('#8f9a48', '#5c7a30', t), { half: up ? 1 : -1, stiff: 1, n: 14, m: 14 }),
+    dyed(new THREE.SphereGeometry(1, 14, 8).scale(.24, .04, .85).translate(0, up ? .02 : -.02, .35), '#b8283a'),
+    ...toothRow(11, edge, up ? .02 : -.02, !up, up ? .2 : .26),
+    ...(up ? eyesOn(.22, .2, .36, .07, '#ffd84a') : [])
+  ]);
+});
+function makePike() {
+  const g = new THREE.Group(), m = fishMat('pike', { sway: .16, beat: 20, em: '#141f08', ei: .4 }), U = new THREE.Mesh(pikeJaw(true), m), D = new THREE.Mesh(pikeJaw(false), m);
+  g.add(new THREE.Mesh(pikeBody(), m), U, D);
+  g.children.forEach(o => { o.castShadow = true; });
+  return { g, open(k) { U.rotation.x = -.7 * k; D.rotation.x = .75 * k; } };
+}
+
+// ---- Hook and Sinker: each hook rings a little higher, and the third is bait. Runs on every machine
+function addBarb(u, by, sp) {
+  if (!by || !body(by) || !alive(u)) return;
+  const n = barbsOf(u) + 1;
+  if (n < BARBS) {
+    u.st.barb = { u: T + 4, v: n, by: by.id, si: sp.i };
+    if (by === me) sfx('hookset', null, .35, .9 + n * .25);
+    return;
+  }
+  delete u.st.barb;
+  pikeUp(u, by, sp);
+}
+const PIKE_BITE = .16, PIKE_FOR = .8;
+function pikeUp(u, by, sp) {
+  const g = groundY(u.pos.x, u.pos.z, u.pos.y), from = u.pos.y - g > 4 ? u.pos.y - 2.5 : g, p = v3(u.pos.x, from, u.pos.z);   // somebody high in the air is met there
+  const K = makePike(), yaw = Math.atan2(by.pos.x - u.pos.x, by.pos.z - u.pos.z), size = 1.15;
+  waterDisc(p, 1.7, 1.1);
+  splashUp(v3(p.x, p.y + .2, p.z), 1.6, 9);
+  sfx('splash', p, 1.1, 1.25);
+  K.g.scale.setScalar(size);
+  K.g.rotation.order = 'YXZ';
+  let shut = false;
+  addLive(K.g, PIKE_FOR, k => {
+    const s = k * PIKE_FOR, rise = easeOut(clamp(s / .24, 0, 1)), sink = ss(s, .34, PIKE_FOR);
+    if (s < PIKE_BITE && alive(u)) { p.x = u.pos.x; p.z = u.pos.z; }   // it follows them until it bites
+    // straight up, then over toward the Angler and back under
+    K.g.position.set(p.x + Math.sin(yaw) * sink * 1.6, p.y - 1.9 + rise * 2.7 - sink * sink * 4.4, p.z + Math.cos(yaw) * sink * 1.6);
+    K.g.rotation.set(-Math.PI / 2 + sink * 2.2, yaw, 0);
+    K.open(s < PIKE_BITE ? 1 : 1 - ss(s, PIKE_BITE, PIKE_BITE + .06));
+    if (s >= PIKE_BITE && !shut) { shut = true; sfx('bite', p, 1.2, .9); }
+  }, () => splashUp(v3(p.x + Math.sin(yaw) * 1.6, p.y + .2, p.z + Math.cos(yaw) * 1.6), 1, 5));
+  after(PIKE_BITE, () => {
+    if (!alive(u)) return;
+    const q = midOf(u), near = by === me || u === me;
+    fxImpact(SPELLS.pikebite, q, 1.4);
+    if (near && save.shake) FX.shake = Math.max(FX.shake, .32);
+    if (by === me) FX.kick = Math.max(FX.kick, .6);
+    if (by.local) hurt(by, u, SPELLS.pikebite, SPELLS.pikebite.dmg * rankPower(by, sp), { kb: away(u, by.pos, -5, 5.5) });
+  });
+}
+// the same sum castAt does, for damage that comes later than the cast
+const rankPower = (e, sp) => (1 + .2 * ((e.build.own[sp.id] || 1) - 1)) * (1 + .07 * (e.build.pas.pow || 0));
+
+// ---- throwing people at things. Only the Angler's own machine watches; the damage message shows it to everybody
+function watchThrow(e, u, v, pw) {
+  const w = v3(v.x, 0, v.z), L = w.length();
+  if (L < 8 || !body(u) || has(u, 'encase')) return;
+  w.divideScalar(L);
+  const was = v3(u.pos.x, u.pos.y, u.pos.z), t0 = T, sp = SPELLS.wallsplat;
+  zones.push({ custom: true, step(dt) {
+    const s = T - t0;
+    if (!alive(u) || s > .9 || T < (u.splatU || 0)) return false;   // nobody is flattened twice by one throw
+    if (s < .05) return true;
+    const q = midOf(u), pace = Math.hypot(u.pos.x - was.x, u.pos.z - was.z) / Math.max(dt, .001);
+    was.copy(u.pos);
+    const stop = -Math.min(pace, L);   // takes away the speed they had, so that they really do stop
+    const f = ray(q, q.clone().addScaledVector(w, 1.1), .12);
+    if (f < 1 && Math.abs(RH.n.x * w.x + RH.n.z * w.z) > .5) {
+      hurt(e, u, sp, sp.dmg * pw, { st: sp.st, kb: v3(w.x * (stop - 4), 3, w.z * (stop - 4)) });
+      u.splatU = T + .8;
+      return false;
+    }
+    const other = pace > 5 && [...foes(e.team)].find(o => o !== u && alive(o) && midOf(o).distanceTo(q) < 1.5);
+    if (other) {
+      hurt(e, u, sp, sp.dmg * pw, { st: sp.st, kb: v3(w.x * stop * .8, 2, w.z * stop * .8) });
+      other.splatU = T + .8;
+      hurt(e, other, sp, sp.dmg * pw, { st: sp.st, kb: v3(w.x * 9, 5, w.z * 9) });
+      u.splatU = T + .8;
+      return false;
+    }
+    return s < .35 || pace > 3;   // they have landed
+  } });
+}
+HIT_SEEN.wallsplat = (u, by) => {
+  const q = midOf(u);
+  sfx('splatwall', q, 1.4);
+  splashUp(q, 1.6, 4);
+  shock(q, 2.6, EL.angler.c2, .35, false);
+  debris(q, 10, 7, .16, '#9a8c78');
+  shakeAt(q, .5);
+  haWord(u, 'SPLAT!', '#c8f8ff', '#0d3142');
+  if (by === me) FX.kick = Math.max(FX.kick, .8);
+};
+// the swordfish takes them with it
+HIT_SEEN.swordfish = (u, by, sp) => { if (by && by.local && body(by)) watchThrow(by, u, away(u, by.pos, sp.kb), rankPower(by, sp)); };
+
+// ---- Cast Net: a moment after it lands, the rope is pulled
+const CINCH = .5;
+function cinch(s, p, r) {
+  const { c, sp } = s;
+  after(CINCH, () => {
+    sfx('netcatch', p, 1.6, .7);
+    sfx('reelfast', p, .8, 1.2);
+    shock(p, r * .7, EL.angler.c, .3);
+    if (c.own) inRadius(c, p, r, (u, D) => ctxHurt(c, u, sp.dmg2, { kb: away(u, p, -Math.min(10, D * 3.2), 1.5) }));
+  });
+}
+
+// ---- Live Bait: two rounds of piranhas come up for it
+const FEED_R = 2.2;
+function feedingTime(s, p) {
+  const { c, sp } = s;
+  waterDisc(p, FEED_R, 1.5);
+  for (const wait of [.45, .95]) after(wait, () => {
+    for (let i = 0; i < 4; i++) leapOut(p, FEED_R * .7);
+    splashUp(v3(p.x, p.y + .15, p.z), .9, 5);
+    sfx('bite', p, .7, rnd(1.2, 1.5));
+    if (c.own) inRadius(c, p, FEED_R, u => ctxHurt(c, u, sp.dmg2, { st: sp.st }));
+  });
+}
+function leapOut(p, r) {
+  const o = new THREE.Mesh(piranhaGeo(), fishMat('pir', { sway: .35, beat: 26 })), a = rnd(6.283), d = rnd(r), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, b = rnd(6.283), v = rnd(.6, 1.6), h = rnd(5.2, 7), D = h * 2 / 15;
+  o.scale.setScalar(rnd(.9, 1.25));
+  addLive(o, D, k => {
+    const t = k * D;
+    o.position.set(x + Math.cos(b) * v * t, p.y - .3 + h * t - 7.5 * t * t, z + Math.sin(b) * v * t);
+    o.lookAt(_a.set(o.position.x + Math.cos(b) * v, o.position.y + h - 15 * t, o.position.z + Math.sin(b) * v));
+  });
+}
 // ============================================================ THE LANTERNKEEPER: keeps other people alive
 const GHOST = [.62, .91, 1], CANDLE = [1, .72, .34];
 const flameGeo = () => lkGeo('lkFl', () => { const g = lathe([[0, 0], [.5, .1], [.82, .45], [.84, .85], [.6, 1.35], [.3, 1.85], [0, 2.4]].map(([r, y]) => [r, y - .7]), 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = Math.max(0, y - .3); p.setX(i, p.getX(i) + Math.sin(k * 2.1) * .22); } g.computeVertexNormals(); return g; });
@@ -21703,7 +21885,8 @@ HIT_LOOK.stickybomb = (p, s) => { bits(p, 'goo', 18, 8, { size: 1.3 }); sign(p, 
 HIT_LOOK.firecrackers = (p, s) => { const c = NOTE_COLS[Math.floor(rnd(4))]; sign(p, 'star', '#ffffff', .7 * s, .16, { roll: rnd(3) }); burst(p, 30, { spd: [4, 13], life: [.3, .7], s0: .06, s1: .02, tile: 14, c, c2: [1, 1, 1], hdr: 3.4, grav: 9, drag: 1.5 }); };
 HIT_LOOK.nestingbomb = (p, s) => { bits(p, 'rivet', 14, 10, { size: 1.6, up: 4 }); sign(p, 'gear', '#ffb060', 1.5 * s, .35, { spin: 7 }); };
 // ---- Angler: only the hook throws orange sparks, the rest is water and scales
-HIT_LOOK.hooksinker = (p, s) => { sparks(p, 14 * s, 11, EL.angler.l2, EL.angler.l); splashUp(p, .4 * s, 3); };
+HIT_LOOK.hooksinker = (p, s) => { sparks(p, 24 * s, 14, EL.angler.l2, EL.angler.l); splashUp(p, .7 * s, 4); shock(p, .9, EL.angler.c2, .2, false); };
+HIT_LOOK.pikebite = (p, s) => { sparks(p, 20 * s, 12, EL.angler.l2, EL.angler.l); bits(p, 'scale', 10, 6); };
 HIT_LOOK.castnet = (p, s) => { sign(p, 'loop', '#bfeef6', 1.4 * s, .7, { spin: 2, grow: .3 }); splashUp(p, .5 * s, 3); };
 HIT_LOOK.livebait = (p, s) => { bits(p, 'goo', 9, 5, { size: .7 }); splashUp(p, .5 * s, 3); };
 HIT_LOOK.swordfish = (p, s) => { sign(p, 'fish', '#c8f4ff', .9 * s, .45, { roll: 0, grow: .3 }); bits(p, 'scale', 14, 7); splashUp(p, .9 * s, 5); };
@@ -23389,7 +23572,13 @@ function stageWizard(k) {
 }
 // the Chronomancer's other selves
 function takeClone() { let o = CLONES.find(q => !q.busy && q.skin === save.skin); if (!o) { o = makeWizard(save.skin, EL.time.c, false); o.skin = save.skin; o.U.uRim.value.set(EL.time.c).multiplyScalar(2.2); o.gone = o.dispose; o.dispose = () => { scene.remove(o.root); o.busy = false; }; CLONES.push(o); } o.busy = true; return o; }
-function clearStage() { for (const m of STAGE.values()) m.dispose(); STAGE.clear(); for (const o of CLONES.splice(0)) o.gone(); PV.m = null; PV.key = ''; }
+// away while the match is on, but kept: building them all again took a tenth of a second each, every time you came back to the lobby
+function restStage() {
+  if (PV.m) PV.m.root.visible = false;
+  for (const o of CLONES) if (o.busy) o.dispose();
+  PV.m = null;
+  PV.key = '';
+}
 // made ahead of time while you look round the lobby. Returns true while there is more to do
 function readyStage() {
   for (const k of ['fire', ...Object.keys(CARRIED), ...Object.keys(HELD)]) if (!STAGE.has(stageKey(k))) { const m = stageWizard(k); prime(m.root); return true; }
@@ -24830,7 +25019,19 @@ function gateAsk(m, o, list) {
   k.queued |= s;
   list.push({ m, s, o: Object.create(o, { material: { value: m } }) });
 }
+// Shadows are drawn with shaders of their own. Three.js picks one by a few traits of the material that throws the shadow, and would build it on the spot,
+// with everything waiting. So a material with the same traits goes through the gate too, and the shadow waits until that is ready
+const SHADES = [];
+const SHADE_SIDE = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+function shadeOf(o, m) {
+  if (o.customDepthMaterial) return o.customDepthMaterial;
+  const n = m.side * 8 + (m.map ? 1 : 0) + (m.alphaMap ? 2 : 0) + (m.alphaTest > 0 ? 4 : 0);
+  if (!SHADES[n]) SHADES[n] = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: SHADE_SIDE[m.side], map: m.map || null, alphaMap: m.alphaMap || null, alphaTest: m.alphaTest });
+  return SHADES[n];
+}
 const eachMaterial = (o, f) => { if (Array.isArray(o.material)) o.material.forEach(f); else if (o.material) f(o.material); };
+// every material o is drawn with, its shadow included
+const eachShader = (o, f) => { eachMaterial(o, f); if (o.castShadow && o.isMesh) eachMaterial(o, m => f(shadeOf(o, m))); };
 const drawable = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
 function gateReady(m, o) {
   const k = gateEntry(m), s = gateKind(o);
@@ -24845,7 +25046,7 @@ function gateReady(m, o) {
 // is everything in o ready to be drawn?
 function allReady(o) {
   let yes = true;
-  o.traverse(q => { if (yes && drawable(q)) eachMaterial(q, m => { if (!gateReady(m, q)) { yes = false; gateAsk(m, q, GATE.later); } }); });
+  o.traverse(q => { if (yes && drawable(q)) eachShader(q, m => { if (!gateReady(m, q)) { yes = false; gateAsk(m, q, GATE.later); } }); });
   return yes;
 }
 function gateDraws() {
@@ -24856,6 +25057,10 @@ function gateDraws() {
     if (GATE.on && own) {
       const m = sc ? mat : o.material;
       if (!gateReady(m, o)) { gateAsk(m, o, GATE.now); return; }
+      if (!sc) {
+        const d = shadeOf(o, m);
+        if (!gateReady(d, o)) { gateAsk(d, o, GATE.now); return; }
+      }
     }
     draw(cam, sc, geo, mat, o, group);
   };
@@ -24865,7 +25070,7 @@ function stepGate(ahead = GATE_MOST) {
   const G = GATE, most = G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;
   G.building = G.building.filter(p => !p.isReady());
   if (!(G.now.length + G.later.length) || G.building.length >= most) return;
-  const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget();
+  const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget(), fog = scene.fog;
   const busy = () => G.building.length + renderer.info.programs.length - had;
   // compile() only asks this for what is in it, so one call can take from the queue until there is enough
   const list = { traverseVisible() { }, traverse(f) {
@@ -24875,7 +25080,9 @@ function stepGate(ahead = GATE_MOST) {
       const k = gateEntry(q.m);
       k.queued &= ~q.s;
       k.asked |= q.s;
+      if (q.m.isMeshDepthMaterial) scene.fog = null;   // shadows are drawn without the fog, and that makes it another shader
       f(q.o);
+      scene.fog = fog;
     } while (busy() < most && performance.now() < end);
   } };
   renderer.setRenderTarget(composer.renderTarget1);
@@ -24887,7 +25094,7 @@ function stepGate(ahead = GATE_MOST) {
 function gateReset() { GATE.known = new WeakMap(); GATE.now.length = GATE.later.length = 0; }
 // at load, before anything is on screen: as many at once as the driver likes
 async function gateAll(o, say) {
-  o.traverse(q => { if (drawable(q)) eachMaterial(q, m => gateAsk(m, q, GATE.later)); });
+  o.traverse(q => { if (drawable(q)) eachShader(q, m => gateAsk(m, q, GATE.later)); });
   const n = GATE.later.length;
   while (GATE.now.length + GATE.later.length + GATE.building.length) {
     stepGate(24);
@@ -25015,7 +25222,7 @@ function stepCamera(dt) {
 }
 // the wizard shown on menu screens
 const PV = { m: null, pos: v3(), t: 0, key: '' };
-function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); stepRoom(); if (!on) { clearStage(); return; } if (stageOn()) { if (PV.m) PV.m.root.visible = false; PV.m = null; PV.key = ''; return; }   // the lobby has a stage of its own
+function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); stepRoom(); if (!on) { restStage(); return; } if (stageOn()) { if (PV.m) PV.m.root.visible = false; PV.m = null; PV.key = ''; return; }   // the lobby has a stage of its own
   const k = onStage(), key = stageKey(k); if (PV.key !== key) { if (PV.m) PV.m.root.visible = false; PV.m = stageWizard(k); scene.add(PV.m.root); PV.key = key; } PV.m.root.position.copy(PV.pos); PV.m.root.visible = true; if (cast) PV.m.cast('off'); }
 function previewFx() { if (stageOn() && me) stageFlourish(me); if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
 
@@ -25102,7 +25309,7 @@ async function boot() {
 // o is also put in a queue to be drawn once, very small and out of sight, as soon as that is done. That sends over its shapes and textures too
 const UNSEEN = [];   // { o, done: what to do once it has been drawn }
 function prime(o, done) {
-  o.traverse(q => { if (drawable(q)) eachMaterial(q, m => gateAsk(m, q, GATE.later)); });
+  o.traverse(q => { if (drawable(q)) eachShader(q, m => gateAsk(m, q, GATE.later)); });
   UNSEEN.push({ o, done });
 }
 let peekRT = null;
@@ -25184,7 +25391,7 @@ const SHOW = {
   rift: () => [new THREE.Mesh(tearGeo(), tearMat(0, false)), Object.assign(new THREE.InstancedMesh(G.rock[1], lkMat('rfBit', () => new THREE.MeshStandardMaterial({ color: '#5a5470', roughness: .8 })), 1), { castShadow: false })],
   paper: () => [new THREE.InstancedMesh(scrapGeo(), paperMat('cream'), 1)],
   paint: () => [new THREE.Mesh(pudGeo(), pudMat('red', 3))],
-  angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true })],
+  angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true }), makePike().g],
   lamp: () => [new THREE.Mesh(flameGeo(), flameMat()), new THREE.Mesh(flameGeo(), ghostMat()), bigLantern()],
   smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat()), new THREE.Mesh(anvilGeo(), copyMat())],
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]

@@ -262,7 +262,13 @@ function stageWizard(k) {
 }
 // the Chronomancer's other selves
 function takeClone() { let o = CLONES.find(q => !q.busy && q.skin === save.skin); if (!o) { o = makeWizard(save.skin, EL.time.c, false); o.skin = save.skin; o.U.uRim.value.set(EL.time.c).multiplyScalar(2.2); o.gone = o.dispose; o.dispose = () => { scene.remove(o.root); o.busy = false; }; CLONES.push(o); } o.busy = true; return o; }
-function clearStage() { for (const m of STAGE.values()) m.dispose(); STAGE.clear(); for (const o of CLONES.splice(0)) o.gone(); PV.m = null; PV.key = ''; }
+// away while the match is on, but kept: building them all again took a tenth of a second each, every time you came back to the lobby
+function restStage() {
+  if (PV.m) PV.m.root.visible = false;
+  for (const o of CLONES) if (o.busy) o.dispose();
+  PV.m = null;
+  PV.key = '';
+}
 // made ahead of time while you look round the lobby. Returns true while there is more to do
 function readyStage() {
   for (const k of ['fire', ...Object.keys(CARRIED), ...Object.keys(HELD)]) if (!STAGE.has(stageKey(k))) { const m = stageWizard(k); prime(m.root); return true; }

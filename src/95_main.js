@@ -118,7 +118,7 @@ function stepCamera(dt) {
 }
 // the wizard shown on menu screens
 const PV = { m: null, pos: v3(), t: 0, key: '' };
-function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); stepRoom(); if (!on) { clearStage(); return; } if (stageOn()) { if (PV.m) PV.m.root.visible = false; PV.m = null; PV.key = ''; return; }   // the lobby has a stage of its own
+function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].includes(screenNow); stepRoom(); if (!on) { restStage(); return; } if (stageOn()) { if (PV.m) PV.m.root.visible = false; PV.m = null; PV.key = ''; return; }   // the lobby has a stage of its own
   const k = onStage(), key = stageKey(k); if (PV.key !== key) { if (PV.m) PV.m.root.visible = false; PV.m = stageWizard(k); scene.add(PV.m.root); PV.key = key; } PV.m.root.position.copy(PV.pos); PV.m.root.visible = true; if (cast) PV.m.cast('off'); }
 function previewFx() { if (stageOn() && me) stageFlourish(me); if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
 
@@ -205,7 +205,7 @@ async function boot() {
 // o is also put in a queue to be drawn once, very small and out of sight, as soon as that is done. That sends over its shapes and textures too
 const UNSEEN = [];   // { o, done: what to do once it has been drawn }
 function prime(o, done) {
-  o.traverse(q => { if (drawable(q)) eachMaterial(q, m => gateAsk(m, q, GATE.later)); });
+  o.traverse(q => { if (drawable(q)) eachShader(q, m => gateAsk(m, q, GATE.later)); });
   UNSEEN.push({ o, done });
 }
 let peekRT = null;
@@ -287,7 +287,7 @@ const SHOW = {
   rift: () => [new THREE.Mesh(tearGeo(), tearMat(0, false)), Object.assign(new THREE.InstancedMesh(G.rock[1], lkMat('rfBit', () => new THREE.MeshStandardMaterial({ color: '#5a5470', roughness: .8 })), 1), { castShadow: false })],
   paper: () => [new THREE.InstancedMesh(scrapGeo(), paperMat('cream'), 1)],
   paint: () => [new THREE.Mesh(pudGeo(), pudMat('red', 3))],
-  angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true })],
+  angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true }), makePike().g],
   lamp: () => [new THREE.Mesh(flameGeo(), flameMat()), new THREE.Mesh(flameGeo(), ghostMat()), bigLantern()],
   smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat()), new THREE.Mesh(anvilGeo(), copyMat())],
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
