@@ -1,4 +1,6 @@
-// ============================================================ PROCEDURAL TEXTURES (painted on the GPU at load)
+// ============================================================ TEXTURES
+// The stone, cloth, metal and wood are pictures in textures/. They were painted by the shader below, which takes some Windows computers over ten seconds
+// to build. It is only used when the pictures cannot be loaded, for example when index.html is opened on its own.
 const NOISE = /* glsl */`
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n+7.1));}
@@ -46,7 +48,6 @@ vec3 H(vec2 u){
  return vec3(.8+.06*fbm(u*40.,40.)-.12*(1.-smoothstep(0.,.018,v.y)),smoothstep(.0,.3,m)*.7+.3,(1.-smoothstep(0.,.016,v.y))*.6);
 }
 void main(){
- if(kind==9){gl_FragColor=vec4(vec3(fbm(vUv*8.,8.)),1.);return;}
  vec3 h=H(vUv);vec3 o;
  if(mode==1){float s=kind==3?1.6:kind==6?1.4:kind==4?1.6:3.4;float hx=H(vUv+vec2(px,0)).x-H(vUv-vec2(px,0)).x,hy=H(vUv+vec2(0,px)).x-H(vUv-vec2(0,px)).x;
   o=normalize(vec3(-hx*s,-hy*s,px*8.+.12))*.5+.5;gl_FragColor=vec4(o,1.);return;}
@@ -64,21 +65,59 @@ void main(){
  float ao=kind==3||kind==4?1.:mix(.5,1.,smoothstep(.05,.55,h.x));
  gl_FragColor=vec4(ao,ro,kind==4?1.:0.,1.);
 }`;
-const TEX = {};
+const TEX = {}, TEX_NAMES = ['flag', 'block', 'rock', 'cloth', 'metal', 'wood', 'marble'], TEX_MAPS = ['map', 'normalMap', 'orm'];
+const FLAT_VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+async function texPicture(name) {
+  const im = new Image();
+  im.src = 'textures/' + name + '.avif';
+  await im.decode();
+  const size = Q >= 2 ? 1024 : 512;
+  return createImageBitmap(im, { colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: size, resizeHeight: size, resizeQuality: 'high' });
+}
+// asked for at once, so they arrive while the rest is being set up
+const texPictures = Promise.all(TEX_NAMES.map(n => Promise.all(TEX_MAPS.map(m => texPicture(n + '-' + m))))).catch(e => { console.info('Painting the textures instead: ' + e.message); return null; });
+async function loadTextures(r) {
+  bakeNoise(r);
+  const late = new Promise(done => setTimeout(done, 20000, null)), all = await Promise.race([texPictures, late]);
+  if (!all) { makeTextures(r); return; }
+  TEX_NAMES.forEach((n, k) => {
+    TEX[n] = {};
+    TEX_MAPS.forEach((m, i) => {
+      const t = TEX[n][m] = new THREE.Texture(all[k][i]);
+      t.flipY = false;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = i === 0 ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = Q >= 2 ? 8 : 4;
+      t.needsUpdate = true;
+      r.initTexture(t);
+    });
+  });
+}
+// the layered noise that skies, water and weathering read
+function bakeNoise(r) {
+  const mat = new THREE.ShaderMaterial({ vertexShader: FLAT_VERT, fragmentShader: `precision highp float;varying vec2 vUv;${NOISE}void main(){gl_FragColor=vec4(vec3(fbm(vUv*8.,8.)),1.);}`, depthTest: false, depthWrite: false });
+  const sc = new THREE.Scene(), cam = new THREE.Camera(), o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  o.frustumCulled = false;
+  sc.add(o);
+  const rt = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false });
+  r.setRenderTarget(rt);
+  r.render(sc, cam);
+  r.setRenderTarget(null);
+  NZ.value = rt.texture;
+  mat.dispose();
+}
 function makeTextures(r) {
   const size = Q >= 2 ? 1024 : 512;
-  const mat = new THREE.ShaderMaterial({ uniforms: { kind: { value: 0 }, mode: { value: 0 }, px: { value: 1 / size } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: TEXGEN, depthTest: false, depthWrite: false });
+  const mat = new THREE.ShaderMaterial({ uniforms: { kind: { value: 0 }, mode: { value: 0 }, px: { value: 1 / size } }, vertexShader: FLAT_VERT, fragmentShader: TEXGEN, depthTest: false, depthWrite: false });
   const sc = new THREE.Scene(), cam = new THREE.Camera(); sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat)); sc.children[0].frustumCulled = false;
-  ['flag', 'block', 'rock', 'cloth', 'metal', 'wood', 'marble'].forEach((n, k) => {
+  TEX_NAMES.forEach((n, k) => {
     TEX[n] = {};
-    ['map', 'normalMap', 'orm'].forEach((m, i) => {
+    TEX_MAPS.forEach((m, i) => {
       const rt = new THREE.WebGLRenderTarget(size, size, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, colorSpace: i === 0 ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: Q >= 2 ? 8 : 4 });
       mat.uniforms.kind.value = k; mat.uniforms.mode.value = i;
       r.setRenderTarget(rt); r.render(sc, cam); TEX[n][m] = rt.texture;
     });
   });
-  const rt = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false });
-  mat.uniforms.kind.value = 9; r.setRenderTarget(rt); r.render(sc, cam); NZ.value = rt.texture;
   r.setRenderTarget(null); mat.dispose();
 }
 function pbr(n, color, o = {}) {

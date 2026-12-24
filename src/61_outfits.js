@@ -83,8 +83,9 @@ function dress(fit, X) {
   }
 
   if (fit === 2) { // ---- bare chest, war skirt
-    mesh(bodyShape(TORSO, -.18, .58, muscle), skin, chest); mesh(bodyShape(HIPS, .7, 1.04), cloth2, body);
-    for (const s of [-1, 1]) knob(.011, X.lip, chest, s * .125, .315, .166, 1, 1, .4);
+    mesh(bodyShape(TORSO, -.18, .58, X.k.form ? toned : muscle), skin, chest); mesh(bodyShape(HIPS, .7, 1.04), cloth2, body);
+    if (X.k.form) chestWrap(X, cloth2, gold);
+    else for (const s of [-1, 1]) knob(.011, X.lip, chest, s * .125, .315, .166, 1, 1, .4);
     const sk = lathe([[.31, .46], [.285, .6], [.25, .76], [.215, .91], [.198, 1.0]], 96, .13, 16); sk.scale(1, 1, .84); mesh(X.tile(sk, 2, .6), cloth1, body);
     const hem = lathe([[.314, .448], [.322, .465], [.311, .488]], 96, .13, 16, 0, Math.PI * 2, .97); hem.scale(1, 1, .84); mesh(hem, M('metal', C('met'), { side: THREE.DoubleSide }, { sway: 1 }), body);
     const hide = M('cloth', '#5a3523', { side: THREE.DoubleSide }, { sway: 1 }), stud = M('metal', C('met'), {}, { sway: 1 });

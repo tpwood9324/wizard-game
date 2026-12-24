@@ -152,6 +152,7 @@ function openRangeWard() {
 function closeRangeWard() {
   if (!rangeWard()) return;
   sfx('ui');
+  wardTab.look = '';
   const r = row(me.id);
   if (r[4] !== save.skin) {
     r[4] = save.skin;
@@ -235,6 +236,7 @@ function spawnDummy(e) {
   e.dummy.dir = 1;
   e.dummy.away = 0;
   bcast('spawn', [e.id, x, y, z, 0, BASE_HP, 1]);
+  if (e.dummy.friend) e.hp = e.maxHp * .4;
 }
 // where a dummy should be heading. u is how far along its path it has got, and only grows while the dummy keeps up with it
 function dummySpot(q, u) {

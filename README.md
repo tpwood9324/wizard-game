@@ -13,6 +13,10 @@ A 3D multiplayer wizard arena game that runs in the browser. Pick a school of ma
 
 The host's browser runs the match, so the host needs to keep the page open. Each player's own browser draws their view and runs whatever they summon. Everyone needs the same version of the game. If a friend can't join, have them reload the page first.
 
+Between rounds, **Change class** in the shop lets you switch. It starts you over with the new class's first spells, no upgrades and the gold a match begins with (`START_GOLD` in `src/80_game.js`).
+
+The team that loses a round gets 300 extra gold to help it catch up (`ROUND_GOLD` in the same file).
+
 You can also practise alone against bots.
 
 ## Shooting range
@@ -23,9 +27,19 @@ The big board over the firing line has three buttons: change character, change a
 
 The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there to add one. The rules are in `src/92_zrange.js`.
 
+## Supports
+
+The **Lanternkeeper** and the **Runesmith** mostly help other people. A helping spell goes to the teammate you look at, who is marked with a green ring, or to yourself if nobody is in view. Healing, armour that soaks up damage and boosts all charge the helper's ultimate, and helping somebody within six seconds of their kill pays like an assist. That goes for every class that shields or heals its team.
+
+Their names and numbers are in `src/20_zzz_supports.js` and the rules are in `src/86_zzf_support.js`. The range has two hurt friends to practise on.
+
 ## Wardrobe
 
 The wardrobe has whole looks to put on in one press, and pages for building your own: 13 outfits, 24 kinds of headwear, 18 faces, 9 hairstyles, 14 backs, 8 kinds of shoulders and 20 patterns. A pattern can glow, be dyed in your other colour, or be stitched in metal.
+
+**Body** switches between male and female. Everything else you are wearing stays on. Every part is drawn once, for the male body, and `src/66_zform.js` refits it to the female one, so new parts fit both without extra work. The table `FORM` at the top of that file sets her proportions.
+
+**Weapon** lists what every class carries, your own class first. Each class remembers its own pick, and picking one shows that class holding it. A class's list is `SKIN.staff.own.<class>`; classes without one carry a staff.
 
 To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js` and its builder at the end of the matching list in `src/66_wardrobe.js` or `src/66_outfits2.js`. Only ever add to the end of a list, or saved looks will change. A new kind of part goes at the end of `SKIN` itself.
 
@@ -70,3 +84,7 @@ That joins the files in `src/`, in number order, into `index.html`. Commit both.
 To try it on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 
 Three.js and PeerJS load from public CDNs, so the game needs an internet connection.
+
+The stone, cloth, metal and wood are pictures in `textures/`, which has to sit next to `index.html`. Without that folder the game still runs, but it paints them itself, and on some Windows computers that takes over ten seconds.
+
+Nothing is drawn until the graphics driver has finished building its shader (`src/94_zgate.js`), so new effects never freeze the game. To have something ready before it is first seen, pass it to `prime()`.

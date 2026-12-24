@@ -32,7 +32,7 @@ EV.aid = d => {
   if (!e || !u || !sp || !HELP[sp.id] || sp.el !== e.school || u.team !== e.team || !alive(u)) return;
   if (sp.pull && u !== e && !canPull(u)) return;
   if (u !== e) aided(u, e.id);
-  HELP[sp.id]({ e, sp, rk: clamp(d[3], 1, 3), pw: clamp(d[4], .2, 12), own: e.local }, u);
+  HELP[sp.id]({ e, sp, rk: clamp(d[3], 1, 3), pw: clamp(d[4], .2, 4), own: e.local }, u);
 };
 // hands the spell back after a moment, because there was nobody to use it on
 function notUsed(c, why) {
@@ -330,14 +330,14 @@ function botFollow(e, A) {
 }
 
 // ---- what the player reads
-const supportStats = (s, p) => {
-  const o = [];
-  if (s.mend) o.push(Math.round(s.mend * p) + (s.count ? ' × ' + s.count : '') + ' healing to a teammate');
-  if (s.plate) o.push(Math.round(s.plate * p) + (s.count ? ' × ' + s.count : '') + ' armour to a teammate');
-  if (s.sting) o.push('up to ' + Math.round(s.sting * p) + ' damage back');
-  if (s.share) o.push(Math.round(s.share * 100) + '% carried');
-  return o;
-};
+function supportNums(s, p) {
+  const n = {};
+  if (s.mend) n.mend = String(Math.round(s.mend * p));
+  if (s.plate) n.plate = String(Math.round(s.plate * p));
+  if (s.sting) n.sting = String(Math.round(s.sting * p));
+  if (s.up) n.up = String(Math.round((s.up - 1) * 100));
+  return n;
+}
 const supportLabels = {
   burden: ['Burden shared', '#ffd9a8'], candle: ['Last candle', '#ffe6b8'], flies: ['Fireflies', '#e6ff9a'], vigil: ['In the light', '#fff0c8'], lit: ['Lit up', '#ffc27a'],
   temper: ['Tempered', '#ffb08a'], spikes: ['Spiked', '#ffb08a'], boots: ['Rocket boots', '#ffd97a'], master: ['Masterwork', '#ffd97a']

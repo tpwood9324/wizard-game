@@ -147,7 +147,7 @@ function buildComposer() {
 }
 function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * dyn; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
 addEventListener('resize', resize);
-function setQuality(q) { if (q === Q) return; Q = q; REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
+function setQuality(q) { if (q === Q) return; Q = q; gateReset(); REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
 const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0 };
 // Changing resolution costs a hitch, so in a match it only ever goes down, in one well-judged step. It comes back up between fights
 function autoScale(dt) {
@@ -166,13 +166,13 @@ function drawFrame(dt) {
   const u = grade.uniforms; FX.hurt = Math.max(0, FX.hurt - dt * 1.500); FX.chroma = Math.max(0, FX.chroma - dt * 2.500); FX.flashA = Math.max(0, FX.flashA - dt * .7); u.uE.value = FX.exposure; u.uAs.value = innerWidth / innerHeight; u.uHurt.value = FX.hurt; u.uCh.value = FX.chroma; u.uFl.value = FX.flashA; u.uFC.value.copy(FX.flashC); u.uT.value = T % 7; if (Q > 0) { wp.copy(W.sunDir).multiplyScalar(300).add(camera.position).project(camera); const f = camDirV(_n).dot(W.sunDir); u.uSun.value.set(wp.x * .5 + .5, wp.y * .5 + .5, f > 0 && !ROOM.on ? clamp(f * 1.600, 0, 1) * (1 - FX.dark * .8) : 0); u.uSC.value.copy(sun.color); const d = renderer.getDrawingBufferSize(_v2); u.uPx.value.set(1 / d.x, 1 / d.y); } else { u.uSun.value.z = 0; u.uPx.value.x = 0; } FX.blind = damp(FX.blind || 0, screenNow === 'play' && me && !me.dead && has(me, 'blind') ? 1 : 0, 9, dt); u.uBl.value = FX.blind < .01 ? 0 : FX.blind; u.uBT.value = T; u.uDk.value = FX.dark < .01 ? 0 : FX.dark; FX.lights = damp(FX.lights || 0, screenNow === 'play' && me && !me.dead && (luckHurts('dark', me) || (FX.outU || 0) > T) ? 1 : 0, 5, dt); u.uLo.value = FX.lights < .01 ? 0 : FX.lights; const ln = FX.lens; if (ln && ln.u > T) { wp.copy(ln.p).project(camera); const d = camera.position.distanceTo(ln.p); u.uLens.value.set(wp.x * .5 + .5, wp.y * .5 + .5, ln.r / d, wp.z < 1 && d > 1 ? ln.k : 0); } else u.uLens.value.w = 0;
   for (let i = FX.waves.length - 1; i >= 0; i--) { FX.waves[i].t += dt / FX.waves[i].d; if (FX.waves[i].t >= 1) FX.waves.splice(i, 1); } for (let i = 0; i < 3; i++) { const w = FX.waves[i], v = u.uW.value[i]; if (!w) { v.w = 0; continue; } wp.copy(w.p).project(camera); if (wp.z > 1) { v.w = 0; continue; } const d = camera.position.distanceTo(w.p); v.set(wp.x * .5 + .5, wp.y * .5 + .5, w.t * 5 * w.s / Math.max(3, d), (1 - w.t) * Math.min(1.500, w.s)); }
   u.uSun.value.z *= 1 - LOAD.k; const every = INTRO.on ? 6 : CUT.on ? 3 : LOAD.k > .5 ? 3 : LOAD.k > .1 || Q < 3 ? 2 : 1, sh = renderer.shadowMap; sh.autoUpdate = false; if (++LOAD.n % every === 0 || !sun.shadow.map) sh.needsUpdate = true;   // between updates a shadow is a frame or two old, which nobody sees
-  drawDoors(dt); composer.render(dt); keepShaders();
+  stepGate(); drawDoors(dt); composer.render(dt); keepShaders();
 }
 
 // ============================================================ LOOP
 function tick(dt) {
   T += dt; stepMoving(dt); if (MS) {
-    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; netSet('m', c); }
+    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; if (swapPending()) { c[1] = SWAP.want; c[7] = MS.n + 1; } netSet('m', c); }
     if (isHost()) { const s = MS.n; hostTick(dt); if (s !== MS.n) enterPhase(); if (screenNow === 'lobby' && T > (tick.l || 0)) { tick.l = T + .5; const j = JSON.stringify(MS.ps); if (j !== tick.j) { tick.j = j; drawLobby(); } } if (MS.ph !== 'shop') for (const e of ents.values()) if (e.dummy) { if (!e.dead) dummyStep(e, dt); } else if (e.bot && !e.dead) botStep(e, dt); }
     if (!introPhase()) INTRO.key = ''; warmUp();
     if (REPLAY.on) stepReplay(dt);
@@ -195,22 +195,18 @@ setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS &&
 async function boot() {
   const say = async (p, m) => { $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
   try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('loadmsg').textContent = 'This browser cannot draw 3D graphics (WebGL is off or unsupported). Try a current Chrome, Edge, Firefox or Safari.'; return; }
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
-  await say(15, 'Quarrying stone and weaving robes'); makeTextures(renderer); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
-  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); warm(); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
+  await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
+  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
-// builds the graphics-card code for everything in o, in the colour format the game really draws in.
-// The driver only starts on it here, and works in the background. The wait comes at the first draw, so o is also put in a queue to be drawn
-// once, very small and out of sight, as soon as the driver is done. That sends over its shapes and textures too
-const UNSEEN = [];   // { o, t: when it was queued, done: what to do once it has been drawn }
+// asks for the graphics-card code of everything in o: see 94_zgate.js. The driver works on it in the background.
+// o is also put in a queue to be drawn once, very small and out of sight, as soon as that is done. That sends over its shapes and textures too
+const UNSEEN = [];   // { o, done: what to do once it has been drawn }
 function prime(o, done) {
-  const t = renderer.getRenderTarget();
-  renderer.setRenderTarget(composer.renderTarget1);
-  try { renderer.compile(o, camera, o === scene ? null : scene); } finally { renderer.setRenderTarget(t); }
-  keepShaders();
-  if (o !== scene) UNSEEN.push({ o, t: performance.now(), done });
+  o.traverse(q => { if (drawable(q)) eachMaterial(q, m => gateAsk(m, q, GATE.later)); });
+  UNSEEN.push({ o, done });
 }
 let peekRT = null;
 function peek(o) {
@@ -228,11 +224,11 @@ function peek(o) {
   for (const q of hidden) q.visible = true;
   if (home !== scene) { scene.remove(o); if (home) home.add(o); }
 }
-// draws the next queued thing if the driver has finished with it. now: do not wait for the driver
-function peekNext(now) {
+// draws the next queued thing if the driver has finished with it
+function peekNext() {
   if (!UNSEEN.length) return false;
   const q = UNSEEN[0];
-  if (!now && performance.now() - q.t < 3000 && !renderer.info.programs.every(p => p.isReady())) return false;
+  if (!allReady(q.o)) return false;
   UNSEEN.shift();
   peek(q.o);
   if (q.done) q.done();
@@ -247,13 +243,13 @@ const rehearsable = q => !REHEARSED.has(q) && !SPELLS[q].hue && (REHEARSE.has(SP
 function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
 function warmUp() {
   if (!me || document.hidden) return;
-  const shop = MS.ph === 'shop', lobby = MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow) && !CUT.on, late = MS.ph === 'count' || isMode('range');   // on the range a class can change at any moment, so there it goes on quietly all the time
+  const shop = MS.ph === 'shop' && !SWAP.on, lobby = (SWAP.on || (MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow))) && !CUT.on, late = MS.ph === 'count' || isMode('range');   // on the range a class can change at any moment, so there it goes on quietly all the time
   if (!shop && !lobby && !late) return;
   if (lobby && T < (warmUp.t || 0)) return;
   // nothing holds up the countdown: a few milliseconds a frame, wizards first, since they are the first thing on screen
   const t0 = performance.now(), room = shop ? 14 : 5;
   do {
-    if (peekNext(late && phLeft < 3)) continue;
+    if (peekNext()) continue;
     if (UNSEEN.length > 5) break;   // let the driver catch up
     if (!(readyWizards() || readyArena() || readyLines() || (lobby && (readyStage() || readyCuts())) || readyWorkshop() || readyModels() || readyBeasts() || rehearse())) break;
   } while (performance.now() - t0 < room);
@@ -293,7 +289,7 @@ const SHOW = {
   paint: () => [new THREE.Mesh(pudGeo(), pudMat('red', 3))],
   angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true })],
   lamp: () => [new THREE.Mesh(flameGeo(), flameMat()), new THREE.Mesh(flameGeo(), ghostMat()), bigLantern()],
-  smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat())],
+  smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat()), new THREE.Mesh(anvilGeo(), copyMat())],
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
 };
 function rehearse() {
@@ -305,12 +301,13 @@ function rehearse() {
   if (REHEARSE.has(sp.kind)) try { KIND[sp.kind](c, o, dir, t, seeded(1)); afterShow(sp, p, t); } catch (x) { console.warn('rehearsal', id, x); }
   if (!REHEARSED.has('shared')) { REHEARSED.add('shared'); try { sharedShow(o, dir, box); } catch (x) { console.warn('rehearsal', x); } }
   if (SHOW[sp.el] && !REHEARSED.has('show ' + sp.el)) { REHEARSED.add('show ' + sp.el); for (const q of SHOW[sp.el]()) box.add(q); }
+  if (!REHEARSED.has('hold ' + sp.el)) { REHEARSED.add('hold ' + sp.el); for (const q in HOLDS) if (SPELLS[q].el === sp.el) { const h = HOLDS[q](); h.pose(1, 1); box.add(h.o); } }   // what the class holds people with
   for (const L of live.slice(was[1])) box.add(L.o); for (const s of shots.slice(ns)) { box.add(s.m); if (s.tr) box.add(s.tr.o); } prime(box, () => box.traverse(m => { if (m.geometry && m.geometry.own) m.geometry.dispose(); if (m.material && m.material.own) m.material.dispose(); }));
   renderer.initTexture(decalTex(sp.el));
   lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
 }
-function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); prime(scene); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
+async function warm(say) { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); await gateAll(scene, say); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
 window.__ley = { LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
-Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, PUDS, DOORS, zones, syncRoster });
-Object.assign(window.__ley, { stillHeld, equip, botHand, isHue, puddle, drawShop, drawBook, botShop });
+Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
+Object.assign(window.__ley, { HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });

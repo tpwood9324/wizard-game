@@ -289,6 +289,7 @@ HELP.bellows = (c, u) => {
 
 // ============================================================ MASTERWORK
 // a giant copy of whatever somebody carries. Fighters with nothing in their hands get a hammer
+const copyMat = () => lkMat('smGc', () => new THREE.MeshStandardMaterial({ color: '#c8602a', emissive: '#ff4a10', emissiveIntensity: .75, metalness: .55, roughness: .3 }));
 function giantCopy(u) {
   const st = u.model.staff, g = new THREE.Group();
   let n = 0;
@@ -299,13 +300,10 @@ function giantCopy(u) {
     q.rotation.set(0, 0, 0);
     q.scale.setScalar(1);
     q.visible = true;
-    const m = [new THREE.MeshStandardMaterial({ color: '#c8602a', emissive: '#ff4a10', emissiveIntensity: .75, metalness: .55, roughness: .3 })];
-    m.forEach(x => { x.own = true; });
     const L = [];
     q.traverse(o => { if (o.isMesh) L.push(o); });
-    for (const o of L) { o.material = m[0]; o.castShadow = false; o.userData = {}; }
+    for (const o of L) { o.material = copyMat(); o.castShadow = false; o.userData = {}; }
     g.add(q);
-    g.userData.mats = m;
   } else { const h = hammerMesh(1.7, true); h.position.y = .2; g.add(h); }
   return g;
 }
@@ -334,7 +332,7 @@ HELP.masterwork = (c, u) => {
     g.rotation.set(.12 + swing * 1.25, y, .22, 'YXZ');
     g.scale.setScalar(2.1 * easeOut(s * 2.5) * clamp((dur - s) * 4, .001, 1));
     if (Math.random() < dt * 34) { _a.set(rnd(-.15, .15), rnd(-.9, 1.1), rnd(-.15, .15)).applyEuler(g.rotation).multiplyScalar(2.1).add(g.position); P(_a.x, _a.y, _a.z, rnd(-.3, .3), rnd(.3, 1.4), rnd(-.3, .3), rnd(.4, .9), .06, .01, 14, Math.random() < .5 ? YELLOW : HOT, 1, { hdr: 3.6 }); }
-  }, () => { for (const m of g.userData.mats || []) m.dispose(); });
+  });
 };
 
 // ============================================================ THE REST

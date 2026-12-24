@@ -173,7 +173,8 @@ const SKIN = {
   hair: { n: 'Hair', o: ['Short and swept', 'Long and loose', 'Ponytail', 'Topknot', 'Mohawk', 'Twin braids', 'Afro', 'Spiky', 'Shaved'] },
   hairc: { n: 'Hair and beard colour', c: ['#e8e0d4', '#5a3420', '#cfc6ba', '#2a1f1c', '#e0d2a8', '#b9552b', '#e9f3ff', '#0f0d12', '#d9a441', '#d94f8c', '#4fa3d9', '#5da85a', '#7d4fc0', '#c4252f'] },
   sh: { n: 'Shoulders', o: ['As the outfit comes', 'Spiked plates', 'Dragon heads', 'Skulls', 'Crystals', 'Fur', 'Raven', 'Great plates'] },
-  dye: { n: 'Pattern finish', o: ['Glowing', 'Dyed', 'Metal thread'] }
+  dye: { n: 'Pattern finish', o: ['Glowing', 'Dyed', 'Metal thread'] },
+  form: { n: 'Body', o: ['Male', 'Female'] }
 };
 // what goes with each outfit when it is first put on; every part can still be changed afterwards
 const LOOKS = [null, { hat: 6, face: 2, back: 0, met: 1 }, { hat: 7, face: 5, back: 4 }, { hat: 7, face: 3, back: 4 },
@@ -206,27 +207,34 @@ const SETS = [
   { n: 'Fallen angel', o: { fit: 9, hat: 21, face: 2, back: 6, sh: 0, hair: 1, pat: 0, dye: 0, c1: 12, c2: 5, met: 3, glow: 6 } },
   { n: 'Musketeer', o: { fit: 11, hat: 23, face: 6, back: 13, sh: 0, hair: 1, pat: 19, dye: 2, c1: 1, c2: 8, met: 0, glow: 5 } }
 ];
+// The ready-made looks and outfits bring beards with them. On the female body those faces are clean instead; a beard can still be picked by hand
+const BEARDS = new Set([0, 1, 3, 6, 7, 8]);
+const suited = (o, form) => form && BEARDS.has(o.face) ? Object.assign({}, o, { face: 2 }) : o;
 // headwear that suits each outfit, for the computer's wizards and 'Surprise me'
 const HATS_FOR = [[0, 1, 2, 3, 4, 5, 17, 20, 21, 22], [6, 8, 9, 10], [3, 7, 9, 16], [7, 18, 21, 23], [4, 7, 8, 10, 23], [3, 13, 14, 17], [7, 15, 17, 22], [12, 15], [9, 11], [2, 3, 5, 21], [2, 7, 23], [18, 19, 23], [4, 8, 21]];
-const randSkin = () => {
+// form: which body, or leave it out for either
+const randSkin = form => {
   const some = L => L[Math.floor(Math.random() * L.length)];
-  const s = SKIN_KEYS.map(k => Math.floor(Math.random() * (SKIN[k].o || SKIN[k].c).length).toString(36)).join('');
-  if (Math.random() < .3) { const o = Object.assign({}, some(SETS).o); return skinWith(s, o); }
+  const s = SKIN_KEYS.map(k => Math.floor(Math.random() * (SKIN[k].o || SKIN[k].c).length).toString(36)).map((c, i) => SKIN_KEYS[i] === 'form' && form !== undefined ? String(form) : c).join('');
+  const as = o => { const q = skinWith(s, o), k = parseSkin(q); return skinWith(q, suited({ face: k.face }, k.form)); };
+  if (Math.random() < .3) { const o = Object.assign({}, some(SETS).o); return as(o); }
   const fit = Math.random() < .3 ? 0 : 1 + Math.floor(Math.random() * (SKIN.fit.o.length - 1));
   const o = { fit, hat: some(HATS_FOR[fit]) };
   if (Math.random() < .6) o.sh = 0;                  // most wizards keep the shoulders their outfit came with
   if (fit === 7) o.sh = 0;
   if (Math.random() < .35) o.pat = 0;
-  return skinWith(s, o);
+  return as(o);
 };
 const parseSkin = s => { const o = {}; SKIN_KEYS.forEach((k, i) => { const L = (SKIN[k].o || SKIN[k].c).length; const v = parseInt(String(s || '')[i], 36); o[k] = (v >= 0 && v < L) ? v : 0; }); return o; };
 // hair used to take its colour from the robe and the skin. An older saved look keeps the hair it had
 const oldHair = k => k.skin === 5 ? 6 : (k.c1 + k.skin) % 6;
 if (typeof save.skin !== 'string' || save.skin.length < 10) save.skin = '0010000000';
-if (save.skin.length < SKIN_KEYS.length) { save.skin = save.skin.padEnd(SKIN_KEYS.length, '0'); save.skin = skinWith(save.skin, { hairc: oldHair(parseSkin(save.skin)) }); }
+save.skin = save.skin.split('_')[0];   // the weapons after it are put back in 20_zzz_weapons.js
+{ const noHair = save.skin.length <= SKIN_KEYS.indexOf('hairc'); save.skin = save.skin.padEnd(SKIN_KEYS.length, '0'); if (noHair) save.skin = skinWith(save.skin, { hairc: oldHair(parseSkin(save.skin)) }); }
 save.skin = save.skin.slice(0, SKIN_KEYS.length);
 
 const BOT_NAMES = ['Aldous', 'Morwenna', 'Quillon', 'Bramble', 'Isolde', 'Thessaly', 'Corvin', 'Odalys', 'Fennick', 'Grizelda', 'Percival', 'Wilhelmina', 'Osric', 'Nettle', 'Barnaby', 'Hesper'];
+const HER_NAMES = new Set(['Morwenna', 'Isolde', 'Thessaly', 'Odalys', 'Grizelda', 'Wilhelmina', 'Nettle', 'Hesper']);   // these get the female body, the rest the male one
 
 // ---- icons (one glyph per idea, drawn on an element-coloured tile)
 const GLYPH = { flag: 'M5 2v20h2.500v-8H20l-3.500-4L20 6H7.500V2z', duck: 'M6 5l6 6 6-6 2 2-8 8-8-8zM4 18h16v3H4z',

@@ -183,7 +183,7 @@ function makeTome(style = 0) {
   g.userData.fold(0);
   return g;
 }
-const bookOf = code => parseSkin(code).staff % BOOKS.length;
+const bookOf = code => weaponIn(code, 'lore') % BOOKS.length;
 const lookOf = e => bookOf(e.skinCode || (e.id > 0 && MS && row(e.id) ? row(e.id)[4] : save.skin));
 
 // ---- riding it, always sitting cross-legged. The book floats at SEAT, which puts a seated head where a standing one would be,

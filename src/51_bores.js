@@ -120,7 +120,7 @@ function boreLining(b) {
   for (let i = 0; i <= rows; i++) {
     const u = i / rows * b.D;
     for (let j = 0; j <= across; j++) {
-      const a = (j % across) / across * Math.PI * 2, k = jag[i * across + j % across], flat = !up && Math.abs(Math.sin(a)) > .6, q = point(a, u, b.r + (flat ? .02 : .3) * k * Math.min(1, u * 2.5)), o = point(a, u, b.r + .28), dark = lerp(1, .32, Math.min(1, u / 3)) * lerp(.25, 1, Math.min(1, u * .9 + .2)) * (.75 + .5 * k);
+      const a = (j % across) / across * Math.PI * 2, k = jag[i * across + j % across], flat = !up && Math.abs(Math.sin(a)) > .6, q = point(a, u, b.r + (flat ? .02 : .3) * k * Math.min(1, u * 2.5)), o = point(a, u, b.r + .28), dark = lerp(1, .32, Math.min(1, u / 3)) * lerp(.25, 1, Math.min(1, u * .9 + .2)) * (.75 + .5 * k) * (b.dark ? 1 - Math.min(1, u / (b.thick * .75)) : 1);
       pos.push(q.x - b.p.x, q.y - b.p.y, q.z - b.p.z);
       uv.push(j / across * 3, u * .32);
       col.push(dark, dark, dark);
@@ -224,6 +224,7 @@ function openBore(p, n, r, deep, dur, force) {
   while (W.bores.length >= BORE.max) W.bores.shift();
   W.bores.push(b);
   for (const q of DEC.list) if (q.t > 0 && q.o.position.distanceTo(p) < r + q.o.scale.x * .7) { q.t = 0; q.o.visible = false; }   // marks on ground that is gone
+  b.dark = through && ax.y < 0 && groundAt(p.x, p.z, p.y - D - .05, 0) < -5;   // it goes out through the bottom of the map, so it is made to look bottomless
   if (!DRY.on) showBore(b);
   return b;
 }
@@ -232,11 +233,14 @@ function showBore(b) {
   hole.receiveShadow = plug.receiveShadow = true;
   hole.position.copy(b.p);
   grp.add(hole, plug, rub);
+  const end = b.dark ? voidFloor() : null;
+  if (end) { end.position.set(b.p.x, b.p.y - b.thick * .97, b.p.z); grp.add(end); }
   let healing = false;
   addLive(grp, life, (k, dt) => {
     const s = T - b.t0, d = boreD(b), h = clamp((b.u - T) / BORE.heal, 0, 1), open = boreR(b) / b.r;
     hole.scale.set(up ? Math.max(.01, open) : 1, 1, up ? Math.max(.01, open) : 1);
     hole.visible = open > .5;
+    if (end) end.scale.set((b.r + .3) * Math.max(.01, open), 1, (b.r + .3) * Math.max(.01, open));
     mat.emissiveIntensity = 3.2 * Math.pow(clamp(1 - s / 3.4, 0, 1), 2);
     plug.position.copy(b.p).addScaledVector(b.ax, d);
     plug.visible = !b.through || (h < 1 && d < b.thick + .1);

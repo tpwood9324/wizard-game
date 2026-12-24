@@ -38,7 +38,7 @@ const ui = {
   },
   // the arena hurt you: say what it was, and for how much
   hazHit(name, n) { this.hz = { name, n: T < (this.hz || {}).u && this.hz.name === name ? this.hz.n + n : n, u: T + 1.6 }; },
-  gold(n, why) { if (why !== 'start' && MS.ph !== 'shop') { const el = $('prompt'); el.textContent = '+' + n + ' gold' + ({ kill: ' for the takedown', assist: ' for the assist', round: ' for the round', cap: ' for the capture', team: ' for your team’s capture', ret: ' for the return', tag: ' for the tag', deny: ' for the denial' }[why] || ''); el.style.color = '#ffc857'; clearTimeout(this.gt); this.gt = setTimeout(() => { el.textContent = ''; }, 1800); } if (screenNow === 'shop') drawShop(); }
+  gold(n, why) { if (why !== 'start' && MS.ph !== 'shop') { const el = $('prompt'); el.textContent = '+' + n + ' gold' + ({ kill: ' for the takedown', assist: ' for the assist', round: ' for the round', lost: ' for the round, catch-up bonus included', cap: ' for the capture', team: ' for your team’s capture', ret: ' for the return', tag: ' for the tag', deny: ' for the denial' }[why] || ''); el.style.color = '#ffc857'; clearTimeout(this.gt); this.gt = setTimeout(() => { el.textContent = ''; }, 1800); } if (screenNow === 'shop') drawShop(); }
 };
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const setT = (id, t) => { const e = $(id); if (e.textContent !== String(t)) e.textContent = t; };
@@ -132,7 +132,7 @@ function drawBook() {
   const card = id => `<div class="card">${spellIcon(id)}<b>${SPELLS[id].name}</b><small>${start.some(q => q === id || SPELLS[q].of === id) ? 'You start with this' : (SPELLS[id].price || 0) + ' gold'}</small><p>${SPELLS[id].d}</p><small style="grid-column:1/-1">${stats(id, 1, who)}</small></div>`;
   let h = `<p class="lead">${C.blurb}</p><p class="lead dim">${traits.join(' · ')}</p>`; for (const [c, n] of [['pri', 'Main spells'], ['off', 'Attacks'], ['def', 'Defences'], ['util', 'Movement'], ['ult', 'Ultimates']]) { const L = ids.filter(i => SPELLS[i].cat === c); if (L.length) h += `<h3>${n}</h3>` + L.map(card).join(''); }
   if (any.length) h += '<h3>Open to every class</h3>' + any.map(card).join(''); h += '<h3>Passive powers</h3>' + passivesFor(k).map(id => { const q = PASSIVES[id]; return `<div class="card">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${q.price} gold, up to ${q.max}</small><p>${q.d}</p></div>`; }).join('');
-  $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; $('bookPick').textContent = save.school === k ? 'Playing ' + C.name : 'Play ' + C.name; $('bookPick').disabled = save.school === k || (MS && MS.ph !== 'lobby');
+  $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; const now = pickNow(); $('bookPick').textContent = now === k ? (SWAP.on ? 'Chosen: ' : 'Playing ') + C.name : (SWAP.on ? 'Choose ' : 'Play ') + C.name; $('bookPick').disabled = now === k || (MS && MS.ph !== 'lobby' && !SWAP.on);
 }
 $('bBook').onclick = () => { sfx('ui'); BOOK.k = save.school; drawBook(); show('book'); }; $('bookBack').onclick = () => { sfx('ui'); show('book', false); };
 $('bookTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BOOK.k = b.dataset.s; sfx('ui'); drawBook(); });
@@ -169,16 +169,16 @@ function drawLobby() {
 // the wardrobe is split into pages. close: how far in the camera moves (0 whole body, 1 the head)
 const WARD_TABS = {
   sets: { n: 'Looks', keys: [], close: 0 },
-  outfit: { n: 'Outfit', keys: ['fit', 'sh', 'back', 'staff'], close: 0 },
+  outfit: { n: 'Outfit', keys: ['form', 'fit', 'sh', 'back'], close: 0 },
+  weapon: { n: 'Weapon', keys: [], close: 0 },
   head: { n: 'Head', keys: ['hat', 'hair', 'hairc'], close: 1 },
   face: { n: 'Face', keys: ['face', 'skin'], close: 1 },
   colour: { n: 'Colours', keys: ['pat', 'dye', 'c1', 'c2', 'met', 'glow'], close: 0 }
 };
-const wardTab = { now: 'sets' };
+const wardTab = { now: 'sets', look: '' };   // look: the class on show while its weapon is being picked
 const wearing = (k, o) => Object.keys(o).every(q => k[q] === o[q]);
 function wardOption(id, k) {
-  const own = SKIN[id].own && SKIN[id].own[save.school];
-  const S = own || SKIN[id];
+  const S = SKIN[id];
   const L = S.o || S.c;
   const now = k[id] % L.length;
   const chips = L.map((o, i) => {
@@ -188,19 +188,37 @@ function wardOption(id, k) {
   });
   return `<div class="opt"><b>${S.n}</b><div class="chips">${chips.join('')}</div></div>`;
 }
+// every kind of weapon, your own class first
+function wardWeapons() {
+  const mine = weaponKind(save.school), kinds = [mine, ...WEAPONS.filter(q => q !== mine)];
+  return kinds.map(kind => {
+    const S = weaponList(kind), shared = Object.keys(SCHOOLS).filter(s => weaponKind(s) === 'staff');
+    const who = kind === 'staff' ? shared.map(s => SCHOOLS[s].name).join(', ') : SCHOOLS[kind].name;
+    const chips = S.o.map((o, i) => {
+      const on = save.arms[kind] === i;
+      return `<button data-w="${kind}" data-i="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}">${o}</button>`;
+    });
+    return `<div class="opt"><b>${S.n}${kind === mine ? ' (your class)' : ''}</b><small class="who">${who}</small><div class="chips">${chips.join('')}</div></div>`;
+  }).join('');
+}
+function pickWeapon(kind, i) {
+  save.arms[kind] = i;
+  wardTab.look = weaponKind(save.school) === kind ? save.school : kind === 'staff' ? 'fire' : kind;
+  wearSkin(save.skin);
+}
 function wardSets(k) {
   return '<div class="sets">' + SETS.map((q, i) => {
-    const on = wearing(k, q.o), c = id => SKIN[id].c[q.o[id]];
+    const on = wearing(k, suited(q.o, k.form)), c = id => SKIN[id].c[q.o[id]];
     return `<button data-set="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}"><i><u style="background:${c('c1')}"></u><u style="background:${c('c2')}"></u><u style="background:${c('met')}"></u><u style="background:${c('glow')}"></u></i>${q.n}</button>`;
   }).join('') + '</div>';
 }
 function drawWard() {
   const k = parseSkin(save.skin);
   $('wardTabs').innerHTML = Object.keys(WARD_TABS).map(t => `<button data-t="${t}" class="${wardTab.now === t ? 'on' : ''}" aria-pressed="${wardTab.now === t}">${WARD_TABS[t].n}</button>`).join('');
-  $('wardOpts').innerHTML = wardTab.now === 'sets' ? wardSets(k) : WARD_TABS[wardTab.now].keys.map(id => wardOption(id, k)).join('');
+  $('wardOpts').innerHTML = wardTab.now === 'sets' ? wardOption('form', k) + wardSets(k) : wardTab.now === 'weapon' ? wardWeapons() : WARD_TABS[wardTab.now].keys.map(id => wardOption(id, k)).join('');
 }
 function wearSkin(code) {
-  save.skin = code;
+  save.skin = withArms(code);
   persist();
   sfx('ui');
   const y = $('wardOpts').scrollTop;
@@ -212,6 +230,7 @@ $('wardTabs').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   wardTab.now = b.dataset.t;
+  if (wardTab.look) { wardTab.look = ''; setPreview(); }
   sfx('ui');
   drawWard();
   $('wardOpts').scrollTop = 0;
@@ -219,27 +238,161 @@ $('wardTabs').addEventListener('click', e => {
 $('wardOpts').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.set) { wearSkin(skinWith(save.skin, SETS[+b.dataset.set].o)); return; }
+  if (b.dataset.w) { pickWeapon(b.dataset.w, +b.dataset.i); return; }
+  if (b.dataset.set) { wearSkin(skinWith(save.skin, suited(SETS[+b.dataset.set].o, parseSkin(save.skin).form))); return; }
   const key = b.dataset.k, i = +b.dataset.i, was = parseSkin(save.skin);
+  if (key === 'form') { changeBody(i, was); return; }
   if (key !== 'fit') { wearSkin(skinWith(save.skin, { [key]: i })); return; }
   if (i === was.fit) return;
   // each outfit brings what suits it, and the robes bring back whatever was worn with them before
   if (!was.fit) save.robe = { hat: was.hat, face: was.face, back: was.back, met: was.met };
-  wearSkin(skinWith(save.skin, Object.assign({ fit: i }, i ? LOOKS[i] : save.robe || {})));
+  wearSkin(skinWith(save.skin, suited(Object.assign({ fit: i }, i ? LOOKS[i] : save.robe || {}), was.form)));
 });
-$('wRand').onclick = () => wearSkin(randSkin());
+// everything stays on except a beard. The face and hair each body had come back when you return to it
+function changeBody(i, was) {
+  if (i === was.form) return;
+  save.heads = save.heads || {};
+  save.heads[was.form] = { face: was.face, hair: was.hair };
+  const first = suited({ face: was.face, hair: i && was.hair === 0 ? 1 : was.hair }, i);
+  wearSkin(skinWith(save.skin, Object.assign({ form: i }, save.heads[i] || first)));
+}
+// a surprise for the class you are playing. The other classes keep their weapons
+$('wRand').onclick = () => {
+  const code = randSkin(parseSkin(save.skin).form);
+  wardTab.look = '';
+  save.arms[weaponKind(save.school)] = weaponIn(code, save.school);
+  wearSkin(code);
+};
 
 // ---- shop
-function stats(id, rk, who = me) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), o = []; if (s.rolls) o.push(s.rolls.map(x => Math.round(x * p)).join(' to ') + ' damage'); else if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(...supportStats(s, p)); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(who, rk)) + (SCHOOLS[who.school].helps ? ' damage dealt or help given' : ' damage dealt') : (s.cd * quick(who, rk)).toFixed(1) + ' s recharge'); if (SCHOOLS[who.school].blood) o.push(bloodCost(who, s) + ' health'); return o.join(' · '); }
+// the numbers of a spell at a rank. stats() writes them as one line, and the shop puts each in a column of its own
+function spellNums(id, rk, who = me) {
+  const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), n = {};
+  if (s.rolls) n.dmg = s.rolls.map(x => Math.round(x * p)).join(' to ');
+  else if (s.dmg) n.dmg = String(Math.round(s.dmg * p));
+  if (!s.rolls && s.dmg && s.count) n.count = s.count;
+  n.dps = !s.rolls && ((s.kind === 'zone' && !s.strikes) || !!s.dps);
+  if (s.heal) n.heal = String(Math.round(s.heal * p));
+  n.hps = s.kind === 'zone';
+  if (s.amt) n.amt = String(Math.round(s.amt * p));
+  Object.assign(n, supportNums(s, p));
+  if (s.dur && !s.amt) n.dur = String(s.dur);
+  if (s.cat === 'ult') n.charge = String(Math.round(s.cd * 10 * quick(who, rk)));
+  else n.cd = (s.cd * quick(who, rk)).toFixed(1);
+  if (SCHOOLS[who.school].blood) n.blood = String(bloodCost(who, s));
+  return n;
+}
+function stats(id, rk, who = me) {
+  const n = spellNums(id, rk, who), o = [];
+  if (n.dmg) o.push(n.dmg + (n.count ? ' × ' + n.count : '') + (n.dps ? ' damage a second' : ' damage'));
+  if (n.heal) o.push(n.heal + (n.hps ? ' healing a second' : ' healing'));
+  if (n.amt) o.push(n.amt + ' absorbed');
+  if (n.mend) o.push(n.mend + (n.count ? ' × ' + n.count : '') + ' healing to a teammate');
+  if (n.plate) o.push(n.plate + (n.count ? ' × ' + n.count : '') + ' armour to a teammate');
+  if (n.sting) o.push('up to ' + n.sting + ' damage back');
+  if (n.up) o.push(n.up + '% more damage');
+  if (n.dur) o.push(n.dur + ' s');
+  o.push(n.charge ? 'charges from ' + n.charge + (SCHOOLS[who.school].helps ? ' damage dealt or help given' : ' damage dealt') : n.cd + ' s recharge');
+  if (n.blood) o.push(n.blood + ' health');
+  return o.join(' · ');
+}
+// The shop is a list. Every row has the same columns, so numbers, prices and buttons line up all the way down
+const SHOP_PARTS = { pri: 'Main spells', off: 'Attacks', def: 'Defences', util: 'Movement', ult: 'Ultimates', pas: 'Passives' };
+// one number with what it means under it. next: what it becomes at the next rank, shown only if it changes
+function shopNum(now, next, unit, label) {
+  if (!now) return '';
+  const up = next && next !== now ? `<em>→ ${next}</em>` : '';
+  return `<span class="fig"><b>${now}${unit}${up}</b><small>${label}</small></span>`;
+}
+function shopNums(id, r) {
+  const n = spellNums(id, Math.max(1, r)), up = r && r < 3 ? spellNums(id, r + 1) : {};
+  const effect = shopNum(n.dmg, up.dmg, n.count ? ' × ' + n.count : '', n.dps ? 'damage a second' : 'damage')
+    + shopNum(n.heal, up.heal, '', n.hps ? 'healing a second' : 'healing')
+    + shopNum(n.amt, up.amt, '', 'absorbed')
+    + shopNum(n.mend, up.mend, n.count ? ' × ' + n.count : '', 'to a teammate')
+    + shopNum(n.plate, up.plate, n.count ? ' × ' + n.count : '', 'armour given')
+    + shopNum(n.sting, up.sting, '', 'most sent back')
+    + shopNum(n.up, up.up, '%', 'more damage');
+  const wait = n.charge ? shopNum(n.charge, up.charge, '', SCHOOLS[me.school].helps ? 'damage or help' : 'damage to charge') : shopNum(n.cd, up.cd, ' s', 'recharge');
+  let h = `<div>${effect}</div><div>${shopNum(n.dur, up.dur, ' s', 'lasts')}</div><div>${wait}</div>`;
+  if (n.blood) h += `<div>${shopNum(n.blood, up.blood, '', 'health cost')}</div>`;
+  return h;
+}
+function shopRank(n, max, label) {
+  let pips = '';
+  for (let i = 0; i < max; i++) pips += `<i class="${i < n ? 'on' : ''}"></i>`;
+  return `<div class="rank">${n ? `<span class="pips">${pips}</span><small>${label}</small>` : ''}</div>`;
+}
+// the price and its button. attr: which purchase the button makes
+function shopPay(attr, price, verb, done) {
+  if (done) return `<span></span><span class="done">${done}</span>`;
+  const cost = isMode('range') ? '<span class="price">Free</span>' : `<span class="price ${me.gold < price ? 'no' : ''}"><i class="coin"></i>${price}</span>`;
+  if (me.gold < price) return `${cost}<button ${attr} disabled>Need ${price - me.gold}</button>`;
+  return `${cost}<button ${attr} class="${verb === 'Upgrade' ? 'up' : 'go'}">${verb}</button>`;
+}
+function shopSpell(id) {
+  const s = SPELLS[id], r = me.build.own[id] || 0, slot = Object.keys(me.build.slots).find(k => me.build.slots[k] === id);
+  const using = s.family && brushworkOf(me) === id;
+  let tag = '';
+  if (r && s.family) tag = using ? '<small>On all three colours</small>' : '<small>Not in use</small>';
+  else if (r) tag = slot ? `<kbd>${esc(slotKey(slot))}</kbd>` : '<small>Not on a key</small>';
+  else if (s.any) tag = '<small>Any class</small>';
+  const pic = r ? `<button class="pic" aria-label="Pick up ${s.name}">${spellIcon(id)}</button>` : `<span class="pic">${spellIcon(id)}</span>`;
+  const use = s.family && r && !using ? `<button class="use" data-use="${id}">Paint with this</button>` : '';
+  return `<div class="item ${r ? 'own' : ''}" data-spell="${id}">${pic}
+    <div class="what"><div class="name"><b>${s.name}</b>${tag}</div><p>${s.d}</p></div>
+    <div class="figs">${shopNums(id, r)}${shopRank(r, 3, 'Rank ' + r)}</div>
+    <div class="pay">${shopPay(`data-buy="${id}"`, priceOf(me, id), r ? 'Upgrade' : 'Learn', r >= 3 ? 'Mastered' : '')}${use}</div></div>`;
+}
+function shopPassive(id) {
+  const q = PASSIVES[id], n = me.build.pas[id] || 0, price = isMode('range') ? 0 : q.price + n * 50;
+  const gap = '<div></div>'.repeat(SCHOOLS[me.school].blood ? 4 : 3);
+  return `<div class="item passive ${n ? 'has' : ''}"><span class="pic">${icon(q.ic, 'arcane')}</span>
+    <div class="what"><div class="name"><b>${q.name}</b></div><p>${q.d}</p></div>
+    <div class="figs">${gap}${shopRank(n, q.max, n + ' of ' + q.max)}</div>
+    <div class="pay">${shopPay(`data-pas="${id}"`, price, n ? 'Upgrade' : 'Buy', n >= q.max ? 'Full' : '')}</div></div>`;
+}
 function drawShop() {
-  if (!me || !MS) return; const y = $('cards').scrollTop, B = me.build; setT('gold', me.gold + ' gold'); setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds'); $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
-  const L = SPELL_IDS.filter(id => canLearn(me, id)); let h = '';
-  for (const c of ['pri', 'off', 'def', 'util', 'ult']) { h += `<h3>${{ pri: 'Main spells', off: 'Attacks', def: 'Defences', util: 'Movement', ult: 'Ultimates' }[c]}</h3>`; for (const id of L.filter(i => SPELLS[i].cat === c)) { const r = B.own[id] || 0, p = priceOf(me, id), s = SPELLS[id], eq = s.family ? '' : Object.keys(B.slots).find(k => B.slots[k] === id), using = s.family && brushworkOf(me) === id; h += `<div class="card ${r ? 'own' : ''}" data-spell="${id}">${r ? `<button class="pic" aria-label="Pick up ${s.name}">${spellIcon(id)}</button>` : `<span class="pic">${spellIcon(id)}</span>`}<b>${s.name}</b><small>${r ? 'Rank ' + r + (s.family ? using ? ', on all three colours' : ', not in use' : eq ? ', on ' + esc(slotKey(eq)) : ', not on a key') : CAT_NAME[c] + (s.any ? ', any school' : '')}</small><p>${s.d}</p><small style="grid-column:1/-1">${stats(id, Math.max(1, r))}</small><div class="row">${r < 3 ? `<button data-buy="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${r ? 'Rank ' + (r + 1) : 'Learn'}${isMode('range') ? '' : ' · ' + p}</button>` : '<span class="dim">Mastered</span>'}${s.family && r && !using ? `<button data-use="${id}">Paint with this</button>` : ''}</div></div>`; } }
-  h += '<h3>Passive powers</h3>' + passivesFor(me.school).map(id => { const q = PASSIVES[id], n = B.pas[id] || 0, p = isMode('range') ? 0 : q.price + n * 50; return `<div class="card ${n ? 'own' : ''}">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${n} of ${q.max}</small><p>${q.d}</p><div class="row">${n < q.max ? `<button data-pas="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${isMode('range') ? 'Add one' : 'Buy · ' + p}</button>` : '<span class="dim">Full</span>'}</div></div>`; }).join('');
-  $('cards').innerHTML = h; $('cards').scrollTop = y;
+  if (!me || !MS) return;
+  const y = $('cards').scrollTop, learnable = SPELL_IDS.filter(id => canLearn(me, id));
+  setT('gold', me.gold + ' gold');
+  setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds');
+  show('shClass', !isMode('range'));
+  $('shClass').disabled = swapPending();
+  setT('shClass', swapPending() ? 'Changing class…' : 'Change class');
+  $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
+  let h = '';
+  for (const c of Object.keys(SHOP_PARTS)) {
+    const ids = c === 'pas' ? passivesFor(me.school) : learnable.filter(id => SPELLS[id].cat === c);
+    const have = ids.filter(id => c === 'pas' ? me.build.pas[id] : me.build.own[id]).length;
+    h += `<section data-part="${c}"><h3>${SHOP_PARTS[c]}<small>${have} of ${ids.length} ${c === 'pas' ? 'bought' : 'learned'}</small></h3>`;
+    h += ids.map(c === 'pas' ? shopPassive : shopSpell).join('') + '</section>';
+  }
+  $('cards').classList.toggle('blood', !!SCHOOLS[me.school].blood);
+  $('cards').innerHTML = h;
+  $('cards').scrollTop = y;
+  markPart();
   drawRangeShop();
   drawLoadout();
 }
+// the row of buttons over the list: each goes to its part, and the part being looked at is lit
+$('shopNav').innerHTML = Object.keys(SHOP_PARTS).map(c => `<button data-part="${c}">${c === 'pri' ? 'Main' : SHOP_PARTS[c]}</button>`).join('');
+function markPart() {
+  const box = $('cards'), top = box.getBoundingClientRect().top + 60;
+  let now = 'pri';
+  for (const el of box.querySelectorAll('section')) if (el.getBoundingClientRect().top <= top) now = el.dataset.part;
+  for (const b of $('shopNav').children) b.classList.toggle('on', b.dataset.part === now);
+}
+$('cards').addEventListener('scroll', markPart, { passive: true });
+$('shopNav').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const box = $('cards'), el = box.querySelector(`section[data-part="${b.dataset.part}"]`);
+  if (!el) return;
+  sfx('ui');
+  box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop;
+  markPart();
+});
 $('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !me) return; let ok = true; if (b.dataset.use) { equip(me, b.dataset.use); say(`All three colours now use ${SPELLS[b.dataset.use].name}.`); } else if (b.dataset.buy) { const id = b.dataset.buy, had = me.build.own[id]; ok = buySpell(me, id); if (ok && !had && SPELLS[id].family) say(`All three colours now use ${SPELLS[id].name}.`); else if (ok && !had) { const k = Object.keys(me.build.slots).find(q => me.build.slots[q] === id); say(k ? `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id) : `${SPELLS[id].name} learned. Drag it onto a key to use it.`); } } else if (b.dataset.pas) ok = buyPassive(me, b.dataset.pas); else return; sfx(ok ? 'buy' : 'no'); drawShop(); });
 $('bReady').onclick = () => { if (rangeShop()) { closeRangeShop(); return; } readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
@@ -248,7 +401,7 @@ $('bReady').onclick = () => { if (rangeShop()) { closeRangeShop(); return; } rea
 function goLobby() { REC.tail = 0; endReplay(true); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('over', false); setScreen('lobby'); drawLobby(); setPreview(); }
 const lingering = () => REPLAY.on || REC.tail > 0 || !$('over').classList.contains('hide');
 function enterPhase() { if (MS && MS.ph !== 'lobby') show('book', false);
-  const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; if (MS.ph !== 'lobby') endReplay(true); if (MS.ph === 'shop' && MS.rd === 0) { resetRecord(); show('over', false); }
+  const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; if (SWAP.on) endCut(); SWAP.on = false; SWAP.want = ''; if (MS.ph !== 'lobby') endReplay(true); if (MS.ph === 'shop' && MS.rd === 0) { resetRecord(); show('over', false); }
   if (MS.ph === 'lobby') { readyFlag = false; if (!(lingering() && REC.final)) goLobby(); else show('oWatch', false); }
   if (MS.ph === 'shop') { if (MS.rd === 0 && me && !isHost()) { me.build = newBuild(me.school); me.gold = 0; } readyFlag = false; setPreview(); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('pause', false); setScreen('shop'); drawShop(); $('cards').scrollTop = 0; }
   if (MS.ph === 'count') { letGo(); clearField(); setupModes(); setPreview(); barSig = ''; setScreen('play'); tryLock(); $('feed').textContent = ''; if (MS.rd === 1) { if (!isHost()) phLeft = INTRO.len + INTRO.tail; } else { ui.banner('Round ' + MS.rd, modeOf().how(goalN()), 2.800); sfx('horn', null, .8); } }
@@ -291,7 +444,7 @@ $('bHost').onclick = async () => { begin(); busy(true); setT('netmsg', 'Opening 
 $('bJoin').onclick = async () => { const c = $('code').value.trim().toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== CODE_LEN) { setT('netmsg', 'Enter the six-letter code from your host.'); return; } begin(); busy(true); setT('netmsg', 'Looking for the match…'); try { MS = null; await netStart(false, c); netSet('m', myCard()); const h = hostPeer(); for (let i = 0; i < 80 && !h.d.r; i++) await new Promise(r => setTimeout(r, 100)); NET.rj = ''; NET.onData(h.id, h.d); setT('netmsg', ''); } catch (e) { netStop(); MS = null; setT('netmsg', why(e.message)); } busy(false); };
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('bJoin').click(); }); $('nick').value = save.name;
 $('bWard').onclick = () => { audioStart(); wardFrom.s = 'home'; setScreen('ward'); drawWard(); setPreview(); }; $('lWard').onclick = () => { wardFrom.s = 'lobby'; setScreen('ward'); drawWard(); setPreview(); };
-$('wDone').onclick = () => { if (rangeWard()) { closeRangeWard(); return; } sfx('ui'); if (MS && isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[4] = save.skin; fillBots(); } setScreen(wardFrom.s); if (wardFrom.s === 'lobby') drawLobby(); setPreview(); };
+$('wDone').onclick = () => { if (rangeWard()) { closeRangeWard(); return; } wardTab.look = ''; sfx('ui'); if (MS && isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[4] = save.skin; fillBots(); } setScreen(wardFrom.s); if (wardFrom.s === 'lobby') drawLobby(); setPreview(); };
 $('bHelp').onclick = () => { $('helpKeys').innerHTML = [['Move', TOUCH.on ? 'Drag the thumb stick' : ['fwd', 'left', 'back', 'right'].map(keyOf).join(' ')], ['Jump', (TOUCH.on ? 'The arrow button' : keyOf('jump')) + ', and again in the air to double jump'], ['Dodge', (TOUCH.on ? 'The pink button' : keyOf('dodge')) + ', a quick dash every ' + DODGE_CD + ' seconds. Spellblades hold three at once'], ['Punch', TOUCH.on ? 'The fist button' : keyOf('punch') + ', a quick left hook. Spellblades use their sword instead'], ['First spell', TOUCH.on ? 'Hold the large button' : 'Hold ' + keyOf('pri')], ['Other spells', TOUCH.on ? 'The buttons around it' : ['rmb', 'q', 'e', 'f', 'r'].map(keyOf).join(', ') + '. In the shop, drag any spell onto any of them'], ['First or third person', TOUCH.on ? 'Menu, then View' : keyOf('view')], ...(TOUCH.on ? [] : [['Scores', 'Hold ' + keyOf('board')], ['Menu', 'Esc']])].map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join(''); show('help'); }; $('hBack').onclick = () => show('help', false); $('bSet').onclick = () => openPause(false);
 $('bSwap').onclick = () => { const r = MS.ps.find(q => q[10] === NET.id); if (!r) return; const t = 1 - r[2]; if (teamCount(t, false) >= MS.cfg.size) return; wishTeam = t; wishN++; if (isHost()) { r[2] = t; fillBots(); drawLobby(); } sfx('ui'); };
 $('cfg').addEventListener('change', e => { if (!isHost()) return; const k = e.target.id.slice(2), v = e.target.value; const wasSize = MS.cfg.size; MS.cfg[k] = +v; if (k === 'size') { MS.cfg.size = clamp(+v || 1, minSize(), 4); if (MS.cfg.size < wasSize) evenTeams(1); } if (k === 'teams') { save.teams = !!+v; persist(); } if (k === 'size' && !ownMap && !!MAPS[MS.cfg.map].big !== +v >= 4) { MS.cfg.map = bestMap(MS.cfg.mode, +v); buildMap(MS.cfg.map); } fillBots(); drawLobby(); setPreview(); });
