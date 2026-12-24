@@ -379,7 +379,7 @@ function drawSwap() {
   setT('pkBack', !on ? 'Done' : other ? 'Switch to ' + SCHOOLS[SWAP.sel].name : 'Back to the shop');
   if (!on) return;
   setT('pkKeep', 'Stay ' + SCHOOLS[me.school].name);
-  setT('pkNote', `Switching starts you over: first spells, no upgrades and ${START_GOLD} gold. Next round in ${mmss(phLeft)}`);
+  setT('pkNote', `Switching starts you over: no spells, no upgrades and ${START_GOLD} gold. Next round in ${mmss(phLeft)}`);
 }
 function confirmSwap() {
   const k = SWAP.sel;

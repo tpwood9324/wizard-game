@@ -5,12 +5,13 @@ let me = null;             // my own wizard entity
 let MS = null;             // match record, owned by the host
 let phLeft = 0;            // seconds left in this phase
 let mySeen = '';           // last phase key handled by the UI
-const START_GOLD = 500;    // what everyone has to spend before round 1, and again after changing class between rounds
+const START_GOLD = 1500;   // what everyone has to spend before round 1, and again after changing class between rounds
+const FIRST_SHOP = 90;      // seconds to shop before round 1. Nobody owns a spell yet, so it takes longer than between rounds
 const ROUND_GOLD = { win: 550, lose: 450, catchUp: 300 };   // for each round. catchUp goes to the losing team on top of lose, but not in Free For All
 const PACK_CD = { hp: 18, surge: 45 };   // seconds until each comes back
 const H = { minId: 1000, packT: [], next: 1, stats: 0 };   // host-only bookkeeping
 const isHost = () => NET.host;
-const newBuild = school => { const s = SCHOOLS[school].start; const b = { school, own: {}, slots: { pri: s[0], rmb: null, q: null, e: null, f: null, r: null }, pas: {} }; s.forEach(id => { b.own[SPELLS[id].of || id] = 1; }); b.slots.rmb = s[1]; b.slots.q = s[2]; b.slots.e = s[3] || null; return b; };
+const newBuild = school => ({ school, own: {}, slots: { pri: null, rmb: null, q: null, e: null, f: null, r: null }, pas: {} });   // nobody starts with any spells
 const maxHpOf = b => BASE_HP + (SCHOOLS[b.school].hp || 0) + 20 * (b.pas.vit || 0);
 const has = (e, n) => e.st[n] && e.st[n].u > T;
 const allUnits = function* () { yield* ents.values(); yield* minions.values(); };
@@ -44,7 +45,7 @@ function syncRoster(now) {
   for (const [id, e] of ents) if (!seen.has(id)) { e.remove(); ents.delete(id); if (me === e) me = null; }
   if (mine) classChanged();
 }
-// somebody changed class between rounds: a new wizard takes their place, with the first spells of the new class and the gold a match starts with.
+// somebody changed class between rounds: a new wizard takes their place, with no spells and the gold a match starts with.
 // Making a new one means nothing of the old class (upgrades, ultimate charge, a stance) is left behind
 function startOver(old, r) {
   old.remove();
@@ -147,6 +148,8 @@ function inRadius(c, p, r, f, hy = 3) { for (const u of foes(c.e.team)) { const 
 
 // can a spell from o reach this body? The chest or, over low cover, the head
 const exposed = (o, u, q) => los(o, q) || (!u.minion && los(o, v3(q.x, u.pos.y + 1.55 - duckBy(u), q.z)));
+// a lock that only takes whoever you aimed at. With nobody there it barely leans, and a dash at the last moment shakes it off
+const leans = sp => sp.el === 'hunt' || sp.lean !== undefined;
 const KIND = {
   bolt(c, o, dir, t, R) {
     const { sp, e } = c, n = sp.count || 1, prey = sp.lock ? latch(e, o, dir, sp.lock, sp.pick) : null;
@@ -154,7 +157,7 @@ const KIND = {
       const d = dir.clone();
       if (sp.fly) { const [x, y] = sp.fly[i], r = v3(-dir.z, 0, dir.x).normalize(), up = v3().crossVectors(r, dir); d.addScaledVector(r, x).addScaledVector(up, y).normalize(); }
       if (sp.jit) { d.x += (R() - .5) * 2 * sp.jit; d.y += (R() - .5) * 2 * sp.jit; d.z += (R() - .5) * 2 * sp.jit; d.normalize(); } if (sp.fan) { const a = (i / (n - 1) - .5) * 1.7; d.applyAxisAngle(_c.set(0, 1, 0), a); d.y += .12 + R() * .25; d.normalize(); } else if (i && sp.spread) { d.x += (R() - .5) * 2 * sp.spread; d.y += (R() - .5) * 2 * sp.spread; d.z += (R() - .5) * 2 * sp.spread; d.normalize(); }
-      addShot(c, o.clone(), d.multiplyScalar(sp.speed), i); if (prey) { const s = shots[shots.length - 1]; s.prey = prey; s.life = sp.life || 2.6; } else if (sp.lock && sp.el === 'hunt') shots[shots.length - 1].home = sp.lean ?? 2.2;   // nobody near the aim: it still leans toward whoever it passes
+      addShot(c, o.clone(), d.multiplyScalar(sp.speed), i); if (prey) { const s = shots[shots.length - 1]; s.prey = prey; s.life = sp.life || 2.6; } else if (sp.lock && leans(sp)) shots[shots.length - 1].home = sp.lean ?? 2.2;   // nobody near the aim: it still leans toward whoever it passes
     }
     if (sp.el === 'tickle') throwHand(c);
     if (sp.echo && !c.again) { sign(o, 'ripple', '#6affdc', .5, .4, { grow: .8 }); for (let k = 1; k <= sp.echo; k++) after(k * .42, () => { sfx('time_c', o, .8, 1 + k * .2); sfx('tock', o, .5, 1 + k * .15); fxMuzzle('time', o, dir, 1.6); shock(o, 1, TIMEC, .25, false); KIND.bolt(Object.assign({}, c, { again: 1 }), o, dir, t, R); }); }
@@ -269,7 +272,7 @@ function stepShots(dt0) {
     const s = shots[i], sp = s.sp; if (shotHeld(s)) { if (Math.random() < dt0 * 14) P(s.p.x + rnd(-.3, .3), s.p.y + rnd(-.3, .3), s.p.z + rnd(-.3, .3), 0, 0, 0, .5, .08, .02, 14, EL.time.l, 1, { hdr: 2 }); if (sp.look) spinLook(s.m, 0, s.n); P(s.p.x, s.p.y, s.p.z, 0, 0, 0, .045, sp.r * 2.200, sp.r * 2, 0, EL[sp.el].l, .3, { hdr: 1.300 }); continue; } if (sp.fuse) { if (!stepBomb(s, dt0 * shotPace(s))) { if (s.ring) s.ring.dead = true; scene.remove(s.m); shots.splice(shots.indexOf(s), 1); } continue; } const dt = dt0 * shotPace(s); s.life -= dt; s.age += dt; let end = s.life <= 0, hitU = null; if (sp.g) s.v.y -= sp.g * dt; { const f = SHOT_STEP[sp.of || sp.id]; if (f) f(s, dt); }
     if (sp.boom && !(s.slung && s.far)) { if (!s.back && s.age > sp.boom) { s.back = true; s.hit.clear(); } if (s.back) { const e = s.c.e; _n.set(e.pos.x - s.p.x, e.pos.y + 1.1 - s.p.y, e.pos.z - s.p.z); const L = _n.length(); s.v.lerp(_n.multiplyScalar(sp.speed * 1.150 / (L || 1)), 1 - Math.exp(-9 * dt)); if (L < 1.300) { end = true; s.caught = true; } } else s.v.multiplyScalar(Math.exp(-1.200 * dt)); }
     if (sp.drag) for (const u of ents.values()) if (u.local && !has(u, 'safe') && u.team !== s.team && !u.dead) { const x = s.p.x - u.pos.x, z = s.p.z - u.pos.z, L = Math.hypot(x, z); if (L < 5 && L > .4) { u.pos.x += x / L * sp.drag * dt; u.pos.z += z / L * sp.drag * dt; } }
-    if (s.prey) { const u = s.prey; _n.set(u.pos.x - s.p.x, u.pos.y + chestY(u) - s.p.y, u.pos.z - s.p.z); const L = _n.length(); if (!alive(u) || L > sp.lock + 6 || has(u, 'hidden')) { s.prey = null; if (sp.el === 'hunt') s.home = sp.lean ?? 2.2; } else if (sp.el === 'hunt' && L < 7 && u.dashFx && u.dashFx.u > T) s.prey = null; else { const V = sp.speed; s.v.lerp(_n.multiplyScalar(V / (L || 1)), 1 - Math.exp(-sp.turn * closeTurn(s, u) * Math.min(1, s.age * (sp.snap || 3)) * dt)).setLength(V); _n.set(-s.v.z, 0, s.v.x).normalize(); s.v.addScaledVector(_n, Math.sin(s.age * 9 + s.n * 3.1) * (sp.weave ?? 14) * dt); } }   // a dash at the last moment shakes a seeking arrow off
+    if (s.prey) { const u = s.prey; _n.set(u.pos.x - s.p.x, u.pos.y + chestY(u) - s.p.y, u.pos.z - s.p.z); const L = _n.length(); if (!alive(u) || L > sp.lock + 6 || has(u, 'hidden')) { s.prey = null; if (leans(sp)) s.home = sp.lean ?? 2.2; } else if (leans(sp) && L < 7 && u.dashFx && u.dashFx.u > T) s.prey = null; else { const V = sp.speed; s.v.lerp(_n.multiplyScalar(V / (L || 1)), 1 - Math.exp(-sp.turn * closeTurn(s, u) * Math.min(1, s.age * (sp.snap || 3)) * dt)).setLength(V); _n.set(-s.v.z, 0, s.v.x).normalize(); s.v.addScaledVector(_n, Math.sin(s.age * 9 + s.n * 3.1) * (sp.weave ?? 14) * dt); } }   // a dash at the last moment shakes a seeking arrow off
     if (s.home) { s.wait -= dt; if (s.wait <= 0) { let b = null, bs = s.sp.fan ? -1.3 : .55; for (const u of foes(s.team)) { _n.set(u.pos.x - s.p.x, u.pos.y + chestY(u) - s.p.y, u.pos.z - s.p.z); const L = _n.length(); if (L > 30) continue; const q = _n.dot(s.v) / L / s.v.length() - L * .012; if (q > bs) { bs = q; b = u; } } if (b) { _n.set(b.pos.x - s.p.x, b.pos.y + chestY(b) - s.p.y, b.pos.z - s.p.z).normalize(); const V = s.v.length(); s.v.addScaledVector(_n, V * s.home * closeTurn(s, b) * dt).setLength(V); } } }
     _p.copy(s.p).addScaledVector(s.v, dt); if (sp.sway) { const w = Math.cos(s.age * (sp.el === 'gravity' ? 13 : 9) + (s.n % 2) * Math.PI) * sp.sway * dt; _p.addScaledVector(_n.set(-s.v.z, 0, s.v.x).normalize(), w); if (sp.el === 'gravity') _p.y += Math.sin(s.age * 13 + (s.n % 2) * Math.PI) * sp.sway * dt; } if (DOORS.length) doorShot(s, _p, dt); const f = ray(s.p, _p, sp.r * .35); let nrm = null; if (f < 1) { _p.lerpVectors(s.p, _p, f); nrm = RH.n.clone(); end = true; if (s.bounce > 0 && s.life > 0) { s.bounce--; end = false; const k = s.v.dot(nrm); if (k < 0) s.v.addScaledVector(nrm, -1.850 * k); if (nrm.y > .7 && sp.g) s.v.y = Math.max(s.v.y, 4.500); _p.addScaledVector(nrm, .06); s.hit.clear(); fxImpact(sp, _p.clone(), .8); sfx(sp.el + '_i', _p, .5); nrm = null; } else if (sp.boom && !s.back) { s.back = true; s.hit.clear(); s.age = 9; end = false; _p.addScaledVector(nrm, .1); fxImpact(sp, _p.clone(), .7); nrm = null; } }
     if (EATERS.length && eaten(s, s.p, _p)) { end = true; nrm = null; s.blocked = true; }
@@ -380,7 +383,7 @@ EV.die = d => {
   u.model.root.visible = false; ui.feed(by, u, d[2]); if (by === me && by && u !== me) { ui.banner('', 'You broke ' + u.name, 1.6, 1); ui.hitmark('kill'); FX.chroma = .5; } if (u === me) { ui.death(by && by !== me ? by : null, d[2], d[7] < -9); sfx('mark_death'); CAM.dead = T; CAM.killer = by; }
   if (isMode('tdm') && MS.pool[u.team] === 0 && MS.ph === 'fight' && !u.respawn) { let n = 0; for (const e of ents.values()) if (e.team === u.team && !e.dead) n++; if (n === 1 && me && me.team === u.team && !me.dead) ui.banner('Last one standing', 'Your team is counting on you', 2.500); }
 };
-EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (e === me) { ui.gold(d[1], d[2]); } };
+EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (d[2] === 'late' && MS.ph !== 'shop') basicKit(e); if (e === me) { ui.gold(d[1], d[2]); } };
 EV.spawn = d => {
   const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.g = true; e.dash = null; e.leap = null; e.warp = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null;
   if (d[6]) { e.cd = {}; if (MS.rd <= 1) e.ult = 0; } const c = TEAMS[e.team].col, p = v3(d[1], d[2], d[3]); runeCircle(p, c, 1.6, 1.3); burst(v3(p.x, p.y + .2, p.z), 24, { spd: [.1, .5], rad: 1, up: 4, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: colLin(c), hdr: 3 }); if (e === me) { CAM.yaw = e.yaw; CAM.pitch = -.08; CAM.jump = 1; sfx('arcane_c', null, .7); }
@@ -589,7 +592,7 @@ function shuffleTeams() {
   const n = [0, 0], first = Math.random() < .5 ? 0 : 1; deal(MS.ps.filter(r => !r[5])).forEach((r, i) => { r[2] = (i + first) % 2; n[r[2]]++; });
   for (const r of deal(MS.ps.filter(r => r[5]))) { r[2] = n[0] < n[1] ? 0 : n[1] < n[0] ? 1 : first; n[r[2]]++; }
 }
-function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], START_GOLD, 'start']); }
+function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', FIRST_SHOP); for (const r of MS.ps) bcast('gold', [r[0], START_GOLD, 'start']); }
 // for spells that keep something of their own: what to do every frame, and when the field is swept clean
 const EACH_FRAME = [stepWarps], ON_CLEAR = [], SHOT_STEP = {};
 // how well the floor holds everybody's boots
@@ -617,11 +620,20 @@ function backToLobby() { MS.ph = 'lobby'; MS.n++; MS.win = zeros(); readyFlag = 
 // ============================================================ BUYING
 const priceOf = (e, id) => { if (isMode('range')) return 0; const r = e.build.own[id]; return r ? (r < 3 ? RANK_PRICE[r] : 0) : SPELLS[id].price; };
 const canLearn = (e, id) => SPELLS[id].cat !== 'innate' && !SPELLS[id].hue && (SPELLS[id].any || SPELLS[id].el === e.school);
-function freeSlot(e, id) { const S = e.build.slots, K = Object.keys(SLOTS), c = SPELLS[id].cat; return K.find(k => !S[k] && SLOTS[k].home.includes(c)) || (e.bot ? K.find(k => SLOTS[k].home.includes(c) && !isHue(S[k])) : K.find(k => !S[k])); }
+function freeSlot(e, id) { const S = e.build.slots, K = Object.keys(SLOTS), c = SPELLS[id].cat; return K.find(k => !S[k] && SLOTS[k].home.includes(c)) || (e.bot ? K.find(k => SLOTS[k].home.includes(c) && !isHue(S[k])) : K.find(k => !S[k] && k !== 'pri') || (S.pri ? undefined : 'pri')); }   // the main spell's key is the last to be filled with anything else
 // one of the Painter's colours. They change places with each other or with anything else, but they never leave the keys altogether
 const isHue = id => !!id && !!SPELLS[id].hue;
 // the way of painting all three colours use from now on
-function setBrushwork(e, of) { const S = e.build.slots; for (const k of Object.keys(SLOTS)) if (isHue(S[k])) S[k] = of + '_' + SPELLS[S[k]].hue; e.cd = {}; }
+function setBrushwork(e, of) {
+  const S = e.build.slots;
+  if (!brushworkOf(e)) {   // the first one learned puts the three colours on their keys. Anything already there moves over
+    const hues = SCHOOLS.paint.start.filter(isHue), keys = ['pri', 'rmb', 'q'], moved = keys.map(k => S[k]).filter(Boolean);
+    keys.forEach((k, i) => { S[k] = hues[i]; });
+    for (const id of moved) { const k = freeSlot(e, id); if (k && !S[k]) S[k] = id; }
+  }
+  for (const k of Object.keys(SLOTS)) if (isHue(S[k])) S[k] = of + '_' + SPELLS[S[k]].hue;
+  e.cd = {};
+}
 const brushworkOf = e => { const id = Object.values(e.build.slots).find(isHue); return id ? SPELLS[id].of : ''; };
 // puts a spell in a slot. Returns false if it cannot go there. If it was already in another, the two trade places
 const isSmallTurret = id => !!id && SPELLS[id].kind === 'turret' && SPELLS[id].cat !== 'ult';
@@ -653,7 +665,15 @@ function refund(e) {
 }
 function buySpell(e, id) { const p = priceOf(e, id), r = e.build.own[id] || 0; if (r >= 3 || !canLearn(e, id) || e.gold < p) return false; openTab(e).spent += p; e.gold -= p; e.build.own[id] = r + 1; if (!r) equip(e, id); return true; }
 function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = isMode('range') ? 0 : PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; openTab(e).spent += p; e.gold -= p; e.build.pas[id] = n + 1; return true; }
-function botShop(e) { for (let k = 0; k < 8; k++) { const o = []; for (const id of SPELL_IDS) if (canLearn(e, id) && (SPELLS[id].price || e.build.own[id]) && priceOf(e, id) && priceOf(e, id) <= e.gold) o.push([id, e.build.own[id] ? 1 : SPELLS[id].cat === 'ult' ? 9 : ['lift', 'pad'].includes(SPELLS[id].kind) ? 0 : ['dome', 'hide'].includes(SPELLS[id].kind) || SPELLS[id].cat === 'pri' ? .6 : 3]); for (const id of passivesFor(e.school)) if ((e.build.pas[id] || 0) < PASSIVES[id].max && PASSIVES[id].price + 50 * (e.build.pas[id] || 0) <= e.gold) o.push(['*' + id, 1]); if (!o.length) return; if (MS.rd > 0 && e.gold < 900 && !e.build.slots.r && Math.random() < .3) return; let s = o.reduce((a, q) => a + q[1], 0) * Math.random(); const c = o.find(q => (s -= q[1]) <= 0) || o[0]; if (c[0][0] === '*') buyPassive(e, c[0].slice(1)); else buySpell(e, c[0]); } }
+const ownsMain = e => Object.keys(e.build.own).some(id => SPELLS[id].cat === 'pri');
+// the class's usual first spells, by the name they are bought under
+const firstSpells = school => [...new Set(SCHOOLS[school].start.map(id => SPELLS[id].of || id))];
+// for whoever reaches a fight with nothing learned: the usual first spells, paid for as normal. Somebody who shopped but forgot a main spell gets only that
+function basicKit(e) {
+  if (!Object.keys(e.build.own).length) for (const id of firstSpells(e.school)) buySpell(e, id);
+  else if (!ownsMain(e)) buySpell(e, firstSpells(e.school)[0]);
+}
+function botShop(e) { if (!ownsMain(e)) { const L = SPELL_IDS.filter(id => SPELLS[id].cat === 'pri' && canLearn(e, id)); buySpell(e, pick(L)); } for (let k = 0; k < 8; k++) { const o = []; for (const id of SPELL_IDS) if (canLearn(e, id) && (SPELLS[id].price || e.build.own[id]) && priceOf(e, id) && priceOf(e, id) <= e.gold) o.push([id, e.build.own[id] ? 1 : SPELLS[id].cat === 'ult' ? 9 : ['lift', 'pad'].includes(SPELLS[id].kind) ? 0 : ['dome', 'hide'].includes(SPELLS[id].kind) || SPELLS[id].cat === 'pri' ? .6 : 3]); for (const id of passivesFor(e.school)) if ((e.build.pas[id] || 0) < PASSIVES[id].max && PASSIVES[id].price + 50 * (e.build.pas[id] || 0) <= e.gold) o.push(['*' + id, 1]); if (!o.length) return; if (MS.rd > 0 && e.gold < 900 && !e.build.slots.r && Math.random() < .3) return; let s = o.reduce((a, q) => a + q[1], 0) * Math.random(); const c = o.find(q => (s -= q[1]) <= 0) || o[0]; if (c[0][0] === '*') buyPassive(e, c[0].slice(1)); else buySpell(e, c[0]); } }
 
 // ============================================================ COMPUTER WIZARDS
 // react: seconds before the first shot. err, track, settle, scat, whiff: how their aim goes wrong. lead: how badly they judge your speed.

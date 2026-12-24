@@ -101,7 +101,7 @@ const GESTURE_FOR = {
   orbit: 'circle',
   dash: 'go', rocket: 'go', leap: 'jump', lift: 'jump', light: 'jump',
   blink: 'vanish', mist: 'vanish', birdform: 'vanish', camo: 'guard', vault: 'jump', arrowrain: 'fall', keg: 'press', carpet: 'fall', sandbags: 'raise', smoke: 'drop', detonate: 'press', bigone: 'fall', cheese: 'fall', flock: 'call', moonshot: 'pull',
-  slit: 'hold', manydoors: 'circle', longarm: 'crack', swapplaces: 'turn', swallow: 'guard', elsewhere: 'vanish', riftdoors: 'spread', wrongtrain: 'shape', nowhere: 'press',
+  slit: 'hold', lance: 'hold', manydoors: 'circle', longarm: 'crack', swapplaces: 'turn', swallow: 'guard', elsewhere: 'vanish', riftdoors: 'spread', wrongtrain: 'shape', nowhere: 'press',
   canvas: 'raise', touchup: 'press', masterpiece: 'fall', stroke: 'spread',
   bigdice: 'drop', pickup52: 'spread', roulette: 'turn', cardhouse: 'raise', fold: 'vanish', jackpot: 'pull', royalflush: 'fall',
   greatblade: 'crack', spears: 'raise', paperwall: 'raise', turnflat: 'vanish', rideplane: 'jump', paperdragon: 'call', cranestorm: 'fall',

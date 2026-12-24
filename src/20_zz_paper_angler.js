@@ -21,19 +21,19 @@ SKIN.staff.own.angler = { n: 'Rod', o: ['Bamboo rod', 'Deep-sea rod', 'Coral rod
 Object.assign(SPELLS, {
   // ============ ORIGAMIST
   // ---- main spells
-  papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .82, mana: 0, dmg: 14.5, speed: 32, r: .28, count: 2, fly: [[-.12, .05], [.12, .05]], home: 7, life: 2.6, look: 'papercrane', price: 200, d: 'Two cranes. They unfold their wings and go looking for somebody.' },
-  paperstar: { name: 'Paper Star', el: 'paper', cat: 'pri', kind: 'bolt', cd: .5, mana: 0, dmg: 21, speed: 62, r: .3, look: 'paperstar', d: 'A square of paper folds itself into a throwing star over your hand, and the next sheet is folding before it lands.' },
+  papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .82, mana: 0, dmg: 14.5, speed: 32, r: .28, count: 2, fly: [[-.04, .02], [.04, .02]], lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, life: 2.6, look: 'papercrane', price: 200, d: 'Two cranes that bend a little toward the enemy you aimed at. You still have to lead a moving target, and a well-timed dash shakes them off.' },
+  paperstar: { name: 'Paper Star', el: 'paper', cat: 'pri', kind: 'bolt', cd: .5, mana: 0, dmg: 21, speed: 62, r: .3, look: 'paperstar', price: 200, d: 'A square of paper folds itself into a throwing star over your hand, and the next sheet is folding before it lands.' },
   paperdarts: { name: 'Paper Planes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 11.5, speed: 54, r: .2, count: 3, fly: [[0, 0], [-.045, .012], [.045, .012]], sway: 1.6, look: 'paperdart', price: 200, d: 'Three sharp planes in formation. They wobble a little, as paper planes do.' },
 
   // ---- attacks
-  papertiger: { name: 'Paper Tiger', el: 'paper', cat: 'off', kind: 'summon', cd: 17, mana: 0, dmg: 25, unit: 'ptiger', n: 1, dur: 19.5, price: 0, d: 'A striped sheet lands on the floor, folds up into a tiger, and goes hunting.' },
+  papertiger: { name: 'Paper Tiger', el: 'paper', cat: 'off', kind: 'summon', cd: 17, mana: 0, dmg: 25, unit: 'ptiger', n: 1, dur: 19.5, price: 300, d: 'A striped sheet lands on the floor, folds up into a tiger, and goes hunting.' },
   greatblade: { name: 'Folded Greatblade', el: 'paper', cat: 'off', kind: 'greatblade', cd: 8.5, mana: 0, dmg: 52, range: 6.4, ang: 1.25, kb: 10, price: 300, d: 'Forty layers and one edge. A sword taller than a doorway folds over your shoulder, then clears everything in front of you.' },
   spearvolley: { name: 'Spear Volley', el: 'paper', cat: 'off', kind: 'spears', cd: 9, mana: 0, dmg: 13, n: 5, speed: 66, r: .28, gap: .13, wind: .42, look: 'paperspear', price: 300, d: 'Five spears fold in a fan behind you and leave one after another, each at wherever you are looking by then.' },
   papermallet: { name: 'Paper Mallet', el: 'paper', cat: 'off', kind: 'burst', cd: 10, mana: 0, dmg: 58, r: 3, delay: .8, st: ['stun', .6, 1], price: 350, d: 'A crate-sized hammer folds in the air above them. It is only paper. There is a lot of it.' },
   giftbox: { name: 'Gift Wrap', el: 'paper', cat: 'off', kind: 'burst', cd: 11, mana: 0, dmg: 34, r: 2.6, delay: .75, st: ['stun', 1.4, 1], price: 350, d: 'The floor under them is a box that has not been folded yet. Then it is.' },
 
   // ---- defences
-  foldingwall: { name: 'Folding Wall', el: 'paper', cat: 'def', kind: 'paperwall', cd: 12.5, mana: 0, w: 8.4, h: 3.5, dur: 10, price: 0, d: 'A flat stack of paper that unfolds upward from the floor into a pleated wall. The pleats are what make it strong.' },
+  foldingwall: { name: 'Folding Wall', el: 'paper', cat: 'def', kind: 'paperwall', cd: 12.5, mana: 0, w: 8.4, h: 3.5, dur: 10, price: 300, d: 'A flat stack of paper that unfolds upward from the floor into a pleated wall. The pleats are what make it strong.' },
   paperarmour: { name: 'Paper Armour', el: 'paper', cat: 'def', kind: 'shield', cd: 13, mana: 0, amt: 62, dur: 6, burst: 26, br: 4.4, kb: 8, price: 300, d: 'Eight plates fold around you and soak up damage. When they come apart, every edge is a paper cut.' },
   turnflat: { name: 'Turn Flat', el: 'paper', cat: 'def', kind: 'turnflat', cd: 15, mana: 0, dur: 3.4, val: 1.22, price: 300, d: 'Become a sheet of paper. Seen from the front you are a line, and most shots miss it. Seen from the side you are the whole page.' },
 
@@ -47,12 +47,12 @@ Object.assign(SPELLS, {
 
   // ============ ANGLER
   // ---- main spells
-  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 16, speed: 90, life: .8, r: .28, g: 1.5, barb: 1, look: 'sinker', d: 'A barbed hook, thrown flat and fast. The third one to land is bait: a pike comes up through the floor under them, bites, and throws them toward you.' },
+  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 16, speed: 90, life: .8, r: .28, g: 1.5, barb: 1, look: 'sinker', price: 200, d: 'A barbed hook, thrown flat and fast. The third one to land is bait: a pike comes up through the floor under them, bites, and throws them toward you.' },
   flycast: { name: 'Fly Cast', el: 'angler', cat: 'pri', kind: 'flycast', cd: .5, mana: 0, dmg: 20, range: 15, tip: .5, price: 200, d: 'Crack the line like a whip. It catches whoever you are pointing at, straight away. The far end of the line cracks, and hits half again as hard.' },
   livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .9, mana: 0, dmg: 24, dmg2: 9, speed: 42, r: .28, g: 11, splash: 2.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and then the piranhas smell it. Anybody still standing there is bitten twice more.' },
 
   // ---- attacks
-  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 8, mana: 0, dmg: 20, dmg2: 24, speed: 66, life: 1.05, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 0, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a wall, one of their friends. Walls and friends hurt. Keep looking at them and they come to you.' },
+  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 8, mana: 0, dmg: 20, dmg2: 24, speed: 66, life: 1.05, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 300, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a wall, one of their friends. Walls and friends hurt. Keep looking at them and they come to you.' },
   castnet: { name: 'Cast Net', el: 'angler', cat: 'off', kind: 'bolt', cd: 9.5, mana: 0, dmg: 26, dmg2: 16, speed: 34, r: .4, g: 13, splash: 3.4, kb: .01, st: ['root', 1.5, 1], look: 'netball', price: 300, d: 'It opens in the air and comes down over all of them. Then the rope pulls tight, and they are all in the middle of it together.' },
   crabpot: { name: 'Crab Pot', el: 'angler', cat: 'off', kind: 'crabpot', cd: 7, mana: 0, dmg: 42, dur: 28, st: ['root', 1.4, 1], price: 300, d: 'Leave a trap with a crab in it. The crab has been waiting for somebody. You can have three out, but none on a spawn platform.' },
   swordfish: { name: 'Swordfish', el: 'angler', cat: 'off', kind: 'bolt', cd: 8.5, mana: 0, dmg: 46, speed: 60, r: .55, pierce: 1, kb: 24, big: 1, life: 1.1, look: 'swordfish', price: 300, d: 'Point it at somebody and let go. It carries them off their feet, and a wall behind them hurts as much as the fish did.' },
@@ -64,7 +64,7 @@ Object.assign(SPELLS, {
   fishsupper: { name: 'Fish Supper', el: 'angler', cat: 'def', kind: 'heal', cd: 14, mana: 0, heal: 44, price: 300, d: 'Fresh out of the water and hot off the stick. It mends you at once.' },
 
   // ---- movement
-  reelin: { name: 'Reel In', el: 'angler', cat: 'util', kind: 'reelin', cd: 6.5, mana: 0, range: 34, spd: 36, price: 0, d: 'Hook any wall, roof or ledge and wind yourself up to it. You keep some of the speed when you arrive.' },
+  reelin: { name: 'Reel In', el: 'angler', cat: 'util', kind: 'reelin', cd: 6.5, mana: 0, range: 34, spd: 36, price: 300, d: 'Hook any wall, roof or ledge and wind yourself up to it. You keep some of the speed when you arrive.' },
   ridekoi: { name: 'Ride the Koi', el: 'angler', cat: 'util', kind: 'dash', cd: 8, mana: 0, dmg: 28, spd: 33, time: .42, kb: 10, price: 300, d: 'A golden carp the size of a rowing boat goes past. You are standing on it.' },
 
   // ---- ultimates

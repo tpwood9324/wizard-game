@@ -43,7 +43,8 @@ function startRange() {
 function rangeBuild(e) {
   e.build = newBuild(e.school);
   const all = SPELL_IDS.filter(id => canLearn(e, id));
-  for (const id of all) e.build.own[id] = e.build.own[id] || 1;
+  for (const id of all) e.build.own[id] = 1;
+  for (const id of firstSpells(e.school)) equip(e, id);
   for (const slot in SLOTS) {
     if (e.build.slots[slot]) continue;
     const id = all.find(q => SLOTS[slot].home.includes(SPELLS[q].cat) && SPELLS[q].el === e.school && !Object.values(e.build.slots).includes(q));

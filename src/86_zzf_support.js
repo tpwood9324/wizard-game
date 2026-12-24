@@ -60,7 +60,7 @@ const wantsIt = (u, sp) => sp.mend ? u.hp < u.maxHp - 2 : sp.plate ? !(u.shieldU
 function mendShot(s, dt) {
   const { sp, c } = s, e = c.e;
   if (s.mended || s.life <= 0) return;
-  if (s.mate === undefined) { s.mate = e.bot ? (T - (e.shootAt || -9) < .15 ? e.shootU : null) : mateAt(e, s.p, s.v.clone().normalize(), 34, .985); if (s.mate) s.home = 0; }
+  if (s.mate === undefined) { s.mate = e.bot ? (T - (e.shootAt || -9) < .15 ? e.shootU : null) : mateAt(e, s.p, s.v.clone().normalize(), 34, .985); if (s.mate) { s.home = 0; s.prey = null; } }
   const m = s.mate && alive(s.mate) ? s.mate : null;
   if (m) {
     const V = s.v.length();

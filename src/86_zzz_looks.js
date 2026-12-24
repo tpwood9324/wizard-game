@@ -120,10 +120,10 @@ HIT_LOOK.choir = (p, s) => { sign(p, 'skull', '#8affab', .85 * s, .55, { roll: 0
 HIT_LOOK.corpseburst = (p, s) => { bits(p, 'bone', 22, 10, { up: 5, size: 1.2 }); drops(p, 40, 11, [.5, .04, .06], [.3, .5, .12], .22); puffs(p, 10, 5, [.16, .05, .05], .9, .5); };
 // ---- Geomancer
 HIT_LOOK.rockshards = (p, s) => { bits(p, 'stone', 5, 5, { size: .7, dur: .7 }); sparks(p, 5, 7, [1, .8, .5]); };
-HIT_LOOK.rollingstone = (p, s) => { sign(p, 'crack', '#ffcf8a', .7 * s, .35, { grow: .15 }); bits(p, 'stone', 8, 6, { size: 1.2 }); puffs(p, 4 * s, 2.5, [.42, .33, .24], .4, .5); };
+HIT_LOOK.stalagmite = (p, s) => { bits(p, 'stone', 8, 6, { size: 1.2 }); puffs(p, 4 * s, 2.5, [.42, .33, .24], .4, .5); };
 // ---- Stormcaller
 HIT_LOOK.arclash = (p, s) => { sign(p, 'bolt', '#d7b4ff', .5 * s, .2, { roll: rnd(-.8, .8) }); sparks(p, 10 * s, 11, [.85, .65, 1], [1, 1, 1]); };
-HIT_LOOK.balllightning = (p, s) => { sign(p, 'ripple', '#b4c6ff', .9 * s, .4, { grow: 1 }); for (let i = 0; i < 4; i++) lightning(p, v3(p.x + rnd(-1.8, 1.8), p.y + rnd(-.6, 1.4), p.z + rnd(-1.8, 1.8)), EL.storm.c, .09, .3, .3); };
+HIT_LOOK.thunderlance = (p, s) => { sign(p, 'ripple', '#b4c6ff', .9 * s, .3, { grow: 1 }); for (let i = 0; i < 4; i++) lightning(p, v3(p.x + rnd(-1.5, 1.5), p.y + rnd(-.8, 1.2), p.z + rnd(-1.5, 1.5)), EL.storm.c, .08, .25, .3); };
 // ---- Druid
 HIT_LOOK.razorleaf = (p, s) => { sign(p, 'slash', '#c8ff6a', .7 * s, .22, { roll: rnd(3) }); burst(p, 9 * s, { spd: [2, 7], life: [.4, .9], s0: .14, s1: .08, tile: 8, c: EL.nature.l, c2: [.7, .9, .2], hdr: 1, add: .15, grav: 4, spin: 9 }); };
 HIT_LOOK.bramblebomb = (p, s) => { bits(p, 'thorn', 26 * s, 11, { size: 1.3 }); sign(p, 'thorn', '#b6ff5a', 1.3 * s, .45, { spin: 1.5 }); puffs(p, 5 * s, 3, [.22, .3, .1], .5, .5); };
@@ -136,7 +136,7 @@ HIT_LOOK.bubbles = (p, s) => { sign(p, 'ripple', '#c8fff6', .5 * s, .28, { grow:
 HIT_LOOK.shoal = (p, s) => { sign(p, 'fish', '#9af4ff', .5 * s, .4, { roll: rnd(-.6, .6), rise: .5 }); bits(p, 'scale', 8, 4); drops(p, 9, 5, [.12, .6, .66], [.7, .95, 1]); };
 HIT_LOOK.geyser = (p, s) => { burst(p, 90, { spd: [1, 5], up: 19, life: [.6, 1.4], s0: .34, s1: .1, tile: 14, c: [.75, .95, .97], c2: [.2, .65, .7], a: .8, add: .25, grav: 16 }); puffs(v3(p.x, p.y + 2, p.z), 16, 3, [.85, .95, .97], 1, .4, .15); };
 // ---- Voidbound
-HIT_LOOK.crawlingeye = (p, s) => { sign(p, 'eye', '#ff5a6a', .9 * s, .5, { roll: 0, grow: .2 }); drops(p, 16 * s, 6, [.5, .01, .04], [.9, .75, .7]); };
+HIT_LOOK.evileye = (p, s) => { sign(p, 'eye', '#ff5a6a', .9 * s, .5, { roll: 0, grow: .2 }); drops(p, 16 * s, 6, [.5, .01, .04], [.9, .75, .7]); };
 HIT_LOOK.gaze = (p, s) => { sparks(p, 6, 6, EL.void.l, [1, .8, .5]); burst(p, 3, { spd: [.3, 1], life: [.3, .5], s0: .26, s1: .03, tile: 3, c: [1, .35, .2], hdr: 2.2, up: 1.4 }); };
 HIT_LOOK.gate = (p, s) => { sign(p, 'door', '#ff3a56', 1.6, .6, { roll: 0, grow: .3 }); puffs(p, 12, 6, [.05, .004, .014], .8, .8); };
 // ---- Lightbringer
@@ -150,7 +150,7 @@ HIT_LOOK.crescent = (p, s) => { sign(p, 'slash', '#a8caff', .85 * s, .22, { roll
 // ---- Artificer
 HIT_LOOK.rivetgun = (p, s) => { bits(p, 'rivet', 3, 4, { dur: .8 }); sparks(p, 7, 8, EL.craft.l, [1, .9, .6]); };
 HIT_LOOK.slugshot = (p, s) => { sign(p, 'star', '#ffc07a', .95 * s, .22, { roll: rnd(3), hdr: 3.4 }); bits(p, 'shell', 6, 6, { size: 1.1 }); puffs(p, 6 * s, 3.5, [.16, .13, .11], .5, .55); sparks(p, 22 * s, 16, [1, .75, .4]); };
-HIT_LOOK.sawblade = (p, s) => { sign(p, 'gear', '#ffcf9a', .75 * s, .35, { spin: 22, grow: .2 }); sparks(p, 26 * s, 13, [1, .7, .3], [1, 1, .8]); };
+HIT_LOOK.ripsaw = (p, s) => { sign(p, 'gear', '#ffcf9a', .75 * s, .35, { spin: 22, grow: .2 }); sparks(p, 26 * s, 13, [1, .7, .3], [1, 1, .8]); };
 // ---- Bloodmage
 HIT_LOOK.bloodlance = (p, s) => { sign(p, 'star', '#ff2a4a', .95 * s, .3, { roll: 0, grow: .4 }); drops(p, 26 * s, 9, EL.blood.l, [.45, .01, .04], .15); };
 HIT_LOOK.spatter = (p, s) => { sign(p, 'splat', '#c4102c', .45 * s, .35, { roll: rnd(6), hdr: 1.2 }); drops(p, 8 * s, 4, EL.blood.l, [.3, .01, .03], .09); };

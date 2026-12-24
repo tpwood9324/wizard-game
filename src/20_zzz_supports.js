@@ -23,13 +23,13 @@ SKIN.staff.own.smith = { n: 'Hammer', o: ['Rune hammer', 'Sledge', 'Thunder maul
 Object.assign(SPELLS, {
   // ============ LANTERNKEEPER
   // ---- main spells
-  guidingflame: { name: 'Guiding Flame', el: 'lamp', cat: 'pri', kind: 'bolt', cd: .56, mana: 0, dmg: 21.5, mend: 14, speed: 46, r: .3, look: 'wisp', d: 'A small flame that knows whose side it is on. It heals a teammate or burns an enemy, whichever you point it at.' },
-  twinwicks: { name: 'Twin Wicks', el: 'lamp', cat: 'pri', kind: 'bolt', cd: .84, mana: 0, dmg: 15, mend: 10, speed: 34, r: .28, count: 2, fly: [[-.09, .03], [.09, .03]], home: 6, life: 2.4, look: 'wisp', price: 200, d: 'Two flames that go looking for somebody: a hurt friend if you point at one, an enemy if you do not.' },
+  guidingflame: { name: 'Guiding Flame', el: 'lamp', cat: 'pri', kind: 'bolt', cd: .56, mana: 0, dmg: 21.5, mend: 14, speed: 46, r: .3, look: 'wisp', price: 200, d: 'A small flame that knows whose side it is on. It heals a teammate or burns an enemy, whichever you point it at.' },
+  twinwicks: { name: 'Twin Wicks', el: 'lamp', cat: 'pri', kind: 'bolt', cd: .84, mana: 0, dmg: 15, mend: 10, speed: 34, r: .28, count: 2, fly: [[-.035, .02], [.035, .02]], lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, life: 2.4, look: 'wisp', price: 200, d: 'Two flames side by side. They fly to a friend you point at and heal them. Toward an enemy they only bend a little, so aim.' },
   lamplight: { name: 'Lamplight', el: 'lamp', cat: 'pri', kind: 'lamplight', cd: .6, mana: 0, dmg: 22, mend: 14, range: 17, price: 200, d: 'Open the shutter. The light arrives at once, on friend or enemy, but it only reaches so far.' },
 
   // ---- for a teammate
-  lifeline: { name: 'Lifeline', el: 'lamp', cat: 'def', kind: 'lend', need: 'hurt', cd: 10.5, mana: 0, heal: 85, dur: 5, range: 24, price: 0, d: 'Tie a teammate to your lantern. The light heals them for as long as it holds. Walls and distance break it, so stay where you can see them.' },
-  sharedburden: { name: 'Shared Burden', el: 'lamp', cat: 'def', kind: 'lend', need: 'front', cd: 14, mana: 0, dur: 6, share: .5, range: 26, price: 0, d: 'Half of what hurts them hurts you instead, though it can never finish you off. Cast on yourself, it takes a quarter off every hit.' },
+  lifeline: { name: 'Lifeline', el: 'lamp', cat: 'def', kind: 'lend', need: 'hurt', cd: 10.5, mana: 0, heal: 85, dur: 5, range: 24, price: 300, d: 'Tie a teammate to your lantern. The light heals them for as long as it holds. Walls and distance break it, so stay where you can see them.' },
+  sharedburden: { name: 'Shared Burden', el: 'lamp', cat: 'def', kind: 'lend', need: 'front', cd: 14, mana: 0, dur: 6, share: .5, range: 26, price: 300, d: 'Half of what hurts them hurts you instead, though it can never finish you off. Cast on yourself, it takes a quarter off every hit.' },
   comelight: { name: 'Come to the Light', el: 'lamp', cat: 'def', kind: 'lend', need: 'danger', must: 1, pull: 1, cd: 12, mana: 0, amt: 35, dur: 4, range: 30, price: 300, d: 'Pull a teammate to your side, out of whatever they were in, with a little armour of light for the trip. It cannot pull a flag carrier.' },
   lastcandle: { name: 'Last Candle', el: 'lamp', cat: 'def', kind: 'lend', need: 'front', cd: 25, mana: 0, heal: 45, dur: 8, range: 26, price: 400, d: 'Light a candle over somebody. If a blow would kill them, the candle goes out instead, and they stand back up.' },
   fireflies: { name: 'Jar of Fireflies', el: 'lamp', cat: 'def', kind: 'lend', need: 'front', cd: 13, mana: 0, heal: 14, n: 4, dur: 11, range: 26, price: 300, d: 'Four fireflies circle a teammate. Each time they are hit, one bursts and closes the wound.' },
@@ -49,13 +49,13 @@ Object.assign(SPELLS, {
 
   // ============ RUNESMITH
   // ---- main spells
-  sparkhammer: { name: 'Throwing Hammer', el: 'smith', cat: 'pri', kind: 'bolt', cd: .62, mana: 0, dmg: 23.5, plate: 10, speed: 48, r: .32, g: 5, look: 'minihammer', d: 'It knocks a dent in an enemy, or knocks one out of a teammate: friends it hits get a little armour, up to 45.' },
+  sparkhammer: { name: 'Throwing Hammer', el: 'smith', cat: 'pri', kind: 'bolt', cd: .62, mana: 0, dmg: 23.5, plate: 10, speed: 48, r: .32, g: 5, look: 'minihammer', price: 200, d: 'It knocks a dent in an enemy, or knocks one out of a teammate: friends it hits get a little armour, up to 45.' },
   hotfilings: { name: 'Hot Filings', el: 'smith', cat: 'pri', kind: 'bolt', cd: .88, mana: 0, dmg: 8, plate: 4, speed: 44, r: .22, count: 5, spread: .055, life: .62, look: 'filing', price: 200, d: 'Five glowing scraps off the anvil. Strong up close. Each one that finds a teammate becomes a bit of armour.' },
   strikingrune: { name: 'Striking Rune', el: 'smith', cat: 'pri', kind: 'bolt', cd: 1, mana: 0, dmg: 33, plate: 12, speed: 33, r: .3, g: 11, splash: 2.6, look: 'smithrune', price: 200, d: 'Lob a heavy stamped rune. It bursts on enemies, and armours every teammate standing in the burst.' },
 
   // ---- for a teammate
-  runeplate: { name: 'Rune Plate', el: 'smith', cat: 'def', kind: 'lend', need: 'front', cd: 9.5, mana: 0, amt: 70, dur: 7, range: 28, price: 0, d: 'Throw a full set of plates. They clamp on in mid-air and soak up damage.' },
-  temper: { name: 'Temper', el: 'smith', cat: 'def', kind: 'lend', need: 'fight', cd: 10, mana: 0, up: 1.45, n: 1, dur: 9, range: 28, price: 0, d: 'Heat their weapon white. Their next attack or ultimate hits 45% harder.' },
+  runeplate: { name: 'Rune Plate', el: 'smith', cat: 'def', kind: 'lend', need: 'front', cd: 9.5, mana: 0, amt: 70, dur: 7, range: 28, price: 300, d: 'Throw a full set of plates. They clamp on in mid-air and soak up damage.' },
+  temper: { name: 'Temper', el: 'smith', cat: 'def', kind: 'lend', need: 'fight', cd: 10, mana: 0, up: 1.45, n: 1, dur: 9, range: 28, price: 300, d: 'Heat their weapon white. Their next attack or ultimate hits 45% harder.' },
   spikes: { name: 'Spiked Pauldrons', el: 'smith', cat: 'def', kind: 'lend', need: 'front', cd: 13, mana: 0, sting: 24, back: .4, dur: 8, range: 28, price: 300, d: 'Bolt spikes to their shoulders. Whoever hits them gets 40% of it straight back, up to 24 a hit.' },
   rocketboots: { name: 'Rocket Boots', el: 'smith', cat: 'util', kind: 'lend', need: 'far', move: 1, cd: 12, mana: 0, val: 1.22, dur: 9, range: 28, price: 300, d: 'Faster on the ground, and one more jump in the air. Flag carriers get the jump but not the speed.' },
   quench: { name: 'Quench', el: 'smith', cat: 'def', kind: 'lend', need: 'fight', cd: 16, mana: 0, skip: 5, dur: 4, range: 28, price: 350, d: 'Cool somebody down. Five seconds come off all their recharges, and their main spell fires faster for a while.' },

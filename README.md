@@ -13,7 +13,9 @@ A 3D multiplayer wizard arena game that runs in the browser. Pick a school of ma
 
 The host's browser runs the match, so the host needs to keep the page open. Each player's own browser draws their view and runs whatever they summon. Everyone needs the same version of the game. If a friend can't join, have them reload the page first.
 
-Between rounds, **Change class** in the shop lets you switch. It starts you over with the new class's first spells, no upgrades and the gold a match begins with (`START_GOLD` in `src/80_game.js`).
+Nobody starts a match with any spells. Everyone gets 1500 gold and 90 seconds to pick their own (`START_GOLD` and `FIRST_SHOP` in `src/80_game.js`), and the match starts sooner if everyone is ready. Anyone who buys nothing gets the class's usual first spells, the `start` list in `SCHOOLS`, at the normal price.
+
+Between rounds, **Change class** in the shop lets you switch. It starts you over with no spells, no upgrades and the gold a match begins with (`START_GOLD` in `src/80_game.js`).
 
 **Refund** takes back everything you bought since the shop opened, for the full price, and puts your keys back as they were. Anything bought in an earlier round stays.
 

@@ -439,7 +439,7 @@ KIND.paperdragon = (c, o, dir) => {
 // one mesh for the whole flock. The wings beat on the graphics card
 const flockMat = () => lkMat('ppFlk', () => { const m = paperMat('~cream').clone(), base = paperMat('~cream').onBeforeCompile; m.onBeforeCompile = s => { base(s); s.uniforms.wt = WIND; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{float w=max(0.,abs(position.x)-.12);float ph=0.;\n#ifdef USE_INSTANCING\nph=instanceMatrix[3].x*3.+instanceMatrix[3].z*2.+instanceMatrix[0].x*9.;\n#endif\ntransformed.y+=w*sin(wt*19.+ph)*.75;}'); }; m.customProgramCacheKey = () => 'paperflock'; return m; });
 KIND.cranestorm = (c, o, dir, t) => {
-  const { sp, e } = c, r = sp.r * (1 + .06 * (c.rk - 1)), n = Q ? 130 : 60, R = seeded(77), top = 15, big = new Pleats(12, 10, paperMat('cream'), 6), sheet = new THREE.Group(), m = new THREE.InstancedMesh(foldedGeo('crane', craneNet, 1, flyWay), flockMat(), n), A = [], D = sp.delay + sp.dur, col = new THREE.Color();
+  const { sp, e } = c, r = sp.r * (1 + .06 * (c.rk - 1)), n = Q ? 260 : 120, R = seeded(77), top = 15, big = new Pleats(12, 10, paperMat('cream'), 6), sheet = new THREE.Group(), m = new THREE.InstancedMesh(foldedGeo('crane', craneNet, 1, flyWay), flockMat(), n), A = [], D = sp.delay + sp.dur, col = new THREE.Color();
   groundZone(t, r, 'paper', D + .1);
   runeCircle(t, EL.paper.c, r, D);
   sfx('ult', t, 1);

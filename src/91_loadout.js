@@ -17,7 +17,7 @@ function markSlots() {
   for (const el of document.querySelectorAll('#slots .slot')) { const k = el.dataset.slot; el.classList.toggle('can', !!id && k !== DRAG.from); }
   for (const el of document.querySelectorAll('#cards .item')) el.classList.toggle('held', !!id && el.dataset.spell === id);
   const m = $('ldMsg'); if (!m) return;
-  m.textContent = id ? (DRAG.on ? 'Drop ' : 'Now pick a slot for ') + SPELLS[id].name + (DRAG.on ? ' on any key.' : '.') : T < DRAG.t ? DRAG.msg : TOUCH.on ? 'Drag a spell’s picture onto a slot, or tap one and then the other.' : 'Drag any spell you own onto any key.';
+  m.textContent = id ? (DRAG.on ? 'Drop ' : 'Now pick a slot for ') + SPELLS[id].name + (DRAG.on ? ' on any key.' : '.') : T < DRAG.t ? DRAG.msg : !Object.keys(me.build.own).length ? 'You have no spells yet. Learn a main spell first, then whatever you like.' : TOUCH.on ? 'Drag a spell’s picture onto a slot, or tap one and then the other.' : 'Drag any spell you own onto any key.';
 }
 const turretNote = id => isSmallTurret(id) ? ' You can only equip one small turret at a time.' : '';
 function say(msg) { DRAG.msg = msg; DRAG.t = T + 5; markSlots(); }

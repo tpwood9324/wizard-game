@@ -10,16 +10,16 @@ SCHOOLS.hunt = { name: 'Huntress', blurb: 'A bow strung with moonlight. Her arro
 // lock: how far away a seeking arrow can pick its prey, pick: how close to the aim they must be (a cosine), lean: how much an arrow with no prey turns toward whoever it passes, turn: how hard it steers, snap: how soon it starts to, weave: how much it wobbles on the way
 Object.assign(SPELLS, {
   // ---- main spells
-  moonseeker: { name: 'Moonseeker', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 18, speed: 44, r: .28, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, look: 'arrow', d: 'A glowing arrow that bends a little toward the enemy you aimed at. You still have to lead a moving target. Walls stop it, and so does a well-timed dash.' },
+  moonseeker: { name: 'Moonseeker', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 18, speed: 44, r: .28, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, look: 'arrow', price: 200, d: 'A glowing arrow that bends a little toward the enemy you aimed at. You still have to lead a moving target. Walls stop it, and so does a well-timed dash.' },
   splitshot: { name: 'Split Shot', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 11, speed: 62, r: .22, count: 3, spread: 0, fly: [[0, 0], [-.055, 0], [.055, 0]], look: 'arrow', price: 200, d: 'Three arrows off one string, side by side. They fly straight. All three hit up close.' },
   longshot: { name: 'Longshot', el: 'hunt', cat: 'pri', kind: 'bolt', cd: 1.15, mana: 9, dmg: 41, speed: 125, r: .22, pierce: 1, kb: 3, look: 'greatarrow', price: 200, d: 'One heavy arrow, drawn all the way back. Very fast, dead straight, and it goes clean through people.' },
 
   // ---- attacks
-  arrowrain: { name: 'Rain of Arrows', el: 'hunt', cat: 'off', kind: 'arrowrain', cd: 10, mana: 28, dmg: 26, dps: 1, r: 5, dur: 2.6, delay: .75, n: 90, st: ['slow', .6, .7], price: 0, d: 'Loose one arrow at the sky. A moment later ninety come down where you pointed, and anyone under them is slowed.' },
+  arrowrain: { name: 'Rain of Arrows', el: 'hunt', cat: 'off', kind: 'arrowrain', cd: 10, mana: 28, dmg: 26, dps: 1, r: 5, dur: 2.6, delay: .75, n: 90, st: ['slow', .6, .7], price: 300, d: 'Loose one arrow at the sky. A moment later ninety come down where you pointed, and anyone under them is slowed.' },
   starburst: { name: 'Starburst Arrow', el: 'hunt', cat: 'off', kind: 'bolt', cd: 8, mana: 24, dmg: 46, speed: 58, r: .3, g: 4, splash: 3.4, kb: 10, look: 'greatarrow', price: 300, d: 'The arrowhead is a small star. It does not stay small.' },
   snarearrow: { name: 'Snare Arrow', el: 'hunt', cat: 'off', kind: 'bolt', cd: 10, mana: 22, dmg: 26, speed: 60, r: .3, splash: 2.4, st: ['root', 1.7, 1], look: 'arrow', price: 300, d: 'Bursts into silver cord and ties everyone close to the spot.' },
   ricochet: { name: 'Ricochet', el: 'hunt', cat: 'off', kind: 'bolt', cd: 8.5, mana: 24, dmg: 24, speed: 56, r: .3, bounce: 5, pierce: 1, home: 2.6, look: 'arrow', price: 350, d: 'Skips off five walls, leans toward enemies between them, and passes through everyone it finds.' },
-  falcon: { name: 'Loose the Falcon', el: 'hunt', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 44, speed: 28, r: .55, lock: 50, turn: 10, snap: 5, weave: 6, life: 3.4, st: ['bleed', 3, 6], look: 'hawk', price: 350, d: 'A spirit falcon leaves your wrist and hunts down whoever you were looking at. The talons leave a bleeding wound.' },
+  falcon: { name: 'Loose the Falcon', el: 'hunt', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 44, speed: 38, r: .55, lock: 50, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, life: 2.6, st: ['bleed', 3, 6], look: 'hawk', price: 350, d: 'A spirit falcon leaves your wrist and bends a little toward the enemy you aimed at. You still have to lead a moving target, and a well-timed dash shakes it off. The talons leave a bleeding wound.' },
 
   // ---- defences
   feathercloak: { name: 'Feather Cloak', el: 'hunt', cat: 'def', kind: 'shield', cd: 12.5, mana: 20, amt: 58, dur: 6, regen: 5, price: 300, d: 'Silver feathers circle you. They soak up damage and mend you a little while they last.' },
@@ -27,7 +27,7 @@ Object.assign(SPELLS, {
   moonwell: { name: 'Moonwell', el: 'hunt', cat: 'def', kind: 'zone', cd: 15, mana: 30, heal: 21, r: 4.8, dur: 6, delay: .2, price: 300, d: 'A pool of still moonlight that heals you and every ally who stands in it.' },
 
   // ---- movement
-  hawkform: { name: 'Hawk Form', el: 'hunt', cat: 'util', kind: 'birdform', cd: 14, mana: 22, dur: 6, spd: 15.5, price: 0, d: 'Become a hawk and fly wherever you look. Jump climbs, crouch dives, and you are a smaller target. Attacking turns you back where you are, so you can shoot from the air.' },
+  hawkform: { name: 'Hawk Form', el: 'hunt', cat: 'util', kind: 'birdform', cd: 14, mana: 22, dur: 6, spd: 15.5, price: 300, d: 'Become a hawk and fly wherever you look. Jump climbs, crouch dives, and you are a smaller target. Attacking turns you back where you are, so you can shoot from the air.' },
   vaultshot: { name: 'Vaulting Shot', el: 'hunt', cat: 'util', kind: 'vault', cd: 8.5, mana: 18, dmg: 11, count: 5, speed: 64, r: .24, look: 'arrow', price: 300, d: 'Leap backward and leave five arrows where you were standing. Good for people who get too close.' },
 
   // ---- ultimates
