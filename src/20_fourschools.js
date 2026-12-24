@@ -40,7 +40,7 @@ Object.assign(SPELLS, {
 
   // ---- music
   // swell: how much harder it hits for each note of the crescendo. It never spends them
-  resonance: { name: 'Resonance', el: 'music', cat: 'pri', kind: 'resonate', cd: .28, mana: 3, dmg: 9, range: 7, swell: .06, d: 'Hold to fill the air around you with sound. It keeps hurting every enemy you can see within 7 metres, with no aiming. Each hit builds your crescendo, and the louder that is, the harder this hits.' },
+  resonance: { name: 'Resonance', el: 'music', cat: 'pri', kind: 'resonate', cd: .28, mana: 3, dmg: 8, range: 7, swell: .06, d: 'Hold to fill the air around you with sound. It keeps hurting every enemy you can see within 7 metres, with no aiming. Each hit builds your crescendo, and the louder that is, the harder this hits.' },
   arpeggio: { name: 'Arpeggio', el: 'music', cat: 'pri', kind: 'bolt', cd: .78, mana: 7, dmg: 10.5, speed: 50, r: .28, count: 3, spread: .07, home: 2.4, look: 'note', price: 200, d: 'Three notes at once that lean toward whoever is listening.' },
   cymbal: { name: 'Crash Cymbal', el: 'music', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 19, speed: 50, r: .5, bounce: 3, pierce: 1, look: 'cymbal', price: 200, d: 'A spinning cymbal that slices through people and rings off three walls.' },
   bassdrop: { name: 'Bass Line', el: 'music', cat: 'off', kind: 'bassline', cd: 7.5, mana: 24, dmg: 50, r: 2, n: 6, gap: 2.5, delay: .3, beat: .12, launch: 12, price: 0, d: 'Speakers punch up out of the floor in a line in front of you, one beat after another. Each one throws enemies into the air.' },

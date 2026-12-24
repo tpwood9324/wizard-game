@@ -268,7 +268,7 @@ $('wRand').onclick = () => {
 // the numbers of a spell at a rank. stats() writes them as one line, and the shop puts each in a column of its own
 function spellNums(id, rk, who = me) {
   const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), n = {};
-  if (s.rolls) n.dmg = s.rolls.map(x => Math.round(x * p)).join(' to ');
+  if (s.rolls) n.dmg = s.rolls.map(x => Math.min(s.cap, Math.round(x * p))).join(' to ');
   else if (s.dmg) n.dmg = String(Math.round(s.dmg * p));
   if (!s.rolls && s.dmg && s.count) n.count = s.count;
   n.dps = !s.rolls && ((s.kind === 'zone' && !s.strikes) || !!s.dps);

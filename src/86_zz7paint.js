@@ -129,7 +129,7 @@ function wetGrip(e) {
   return k;
 }
 function workPuddle(S) {
-  const own = S.c.own, hurt = (u, a, st, kb) => { if (own) ctxHurt(S.c, u, a, { st, kb, zone: 1 }); };
+  const own = S.c.own, hurt = (u, a, st, kb) => { if (!own) return; (u.puddleT = u.puddleT || {})[S.c.e.id] = T + .48; ctxHurt(S.c, u, a, { st, kb, zone: 1 }); };
   S.hop++;
   // friends
   for (const u of ents.values()) {
@@ -141,6 +141,7 @@ function workPuddle(S) {
   if (S.col === 'green') return;
   for (const u of foes(S.team)) {
     if (!onPaint(u, S)) continue;
+    if (u.puddleT && T < (u.puddleT[S.c.e.id] || 0)) continue;   // puddles of one Painter that overlap do not all hurt at once
     if (S.col === 'red') hurt(u, 7, ['burn', 1.2, 5]);
     if (S.col === 'orange') hurt(u, 9, ['burn', 1.5, 6]);
     if (S.col === 'blue') hurt(u, 4, ['slow', .7, .68]);

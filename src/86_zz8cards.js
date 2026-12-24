@@ -264,7 +264,7 @@ KIND.bigdice = (c, o, dir, t, R) => {
     shock(t, r * 1.2, EL.card.c, .45);
     decal(t, r * .8, 'card', 9);
     shakeAt(t, big ? .7 : .35, 34);
-    const amt = (20 + sp.dmg * sum) * (twin ? 1.3 : 1);
+    const amt = Math.min((20 + sp.dmg * sum) * (twin ? 1.3 : 1), sp.cap / c.pw);   // c.pw is multiplied in later, so ranks, cards and power-ups cannot push one roll past the cap
     inRadius(c, t, r, u => ctxHurt(c, u, amt, { kb: away(u, t, 4 + sum * .8, 3 + sum * .35) }));
   });
 };

@@ -45,7 +45,7 @@ const SCHOOLS = {
 // cat: pri | off | def | util | ult      kind: how the spell behaves in the simulation
 const SPELLS = {
   // ---- fire
-  fireball: { name: 'Fireball', el: 'fire', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 24, speed: 47, r: .34, g: 3, splash: 2.8, st: ['burn', 3, 6], d: 'A bursting ball of flame that sets its target alight.' },
+  fireball: { name: 'Fireball', el: 'fire', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 21, speed: 47, r: .34, g: 3, splash: 2.8, st: ['burn', 3, 6], d: 'A bursting ball of flame that sets its target alight.' },
   flamewave: { name: 'Flame Wave', el: 'fire', cat: 'off', kind: 'cone', cd: 7, mana: 24, dmg: 44, range: 11, ang: .62, kb: 9, st: ['burn', 3, 8], price: 0, d: 'A roaring fan of fire that throws enemies back.' },
   scorched: { name: 'Scorched Earth', el: 'fire', cat: 'off', kind: 'zone', cd: 11, mana: 28, dmg: 20, r: 4.2, dur: 6, delay: .4, st: ['burn', 1.5, 5], price: 350, d: 'The ground you point at burns for six seconds.' },
   cindercloak: { name: 'Cinder Cloak', el: 'fire', cat: 'def', kind: 'shield', cd: 12, mana: 20, amt: 55, dur: 5, burst: 30, br: 4.6, price: 0, d: 'A shell of embers absorbs damage, then bursts outward when it ends.' },
