@@ -120,3 +120,5 @@ Three.js and PeerJS load from public CDNs, so the game needs an internet connect
 The stone, cloth, metal and wood are pictures in `textures/`, which has to sit next to `index.html`. Without that folder the game still runs, but it paints simpler ones itself, and on some Windows computers that takes over ten seconds.
 
 Nothing is drawn until the graphics driver has finished building its shader (`src/94_zgate.js`), so new effects never freeze the game. To have something ready before it is first seen, pass it to `prime()`.
+
+On some Windows computers Chrome takes about a quarter of a second for each half of every new shader, and stops all drawing now and then while it does. `gaugeDriver()` measures that at the start. There the title screen comes up with only what it shows, the rest is built behind the menus, and whatever is left when somebody goes in to play is finished behind a bar (`startHold`). Shaders are kept by the browser, so this happens once for each new version. Add `?cold` to the address to see what a first visit is like.

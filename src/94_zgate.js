@@ -175,7 +175,11 @@ const GATEHOLD = { on: false, passes: false, t0: 0, most: 1, calm: 0, n: 0 };
 const holdMost = () => NET.mode === 'solo' ? 150 : 40;   // seconds. Other players do not wait for this one
 function askAll(o) { o.traverse(q => { if (drawable(q)) eachShader(q, m => gateAsk(m, q, GATE.later)); }); }
 function startHold() {
-  if (!GATE.stage || GATE.cold < 5 || GATEHOLD.on) return;   // everything was kept from an earlier visit
+  if (!GATE.stage || GATEHOLD.on) return;
+  if (GATE.cold < 5) {   // everything was kept from an earlier visit
+    if (!GATEHOLD.passes) { GATEHOLD.passes = true; warmPasses(); }
+    return;
+  }
   GATEHOLD.on = true;
   GATEHOLD.t0 = performance.now();
   GATEHOLD.most = 1;
