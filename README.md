@@ -78,3 +78,7 @@ That joins the files in `src/`, in number order, into `index.html`. Commit both.
 To try it on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 
 Three.js and PeerJS load from public CDNs, so the game needs an internet connection.
+
+The stone, cloth, metal and wood are pictures in `textures/`, which has to sit next to `index.html`. Without that folder the game still runs, but it paints them itself, and on some Windows computers that takes over ten seconds.
+
+Nothing is drawn until the graphics driver has finished building its shader (`src/94_zgate.js`), so new effects never freeze the game. To have something ready before it is first seen, pass it to `prime()`.

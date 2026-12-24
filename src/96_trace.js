@@ -158,6 +158,7 @@ function trSpike(raw, own, at) {
   if (own > raw * .5) why = TR.names[at];
   else if (made.programs > 0) why = 'new shaders';
   else if (TR.gpu > raw * .6) why = 'graphics card';
+  if (own < raw * .5 && !document.hasFocus()) why = 'the game was not the window in use, so the browser slowed it down';
   trWrite({ k: 'spike', ms: trRound(raw), own: trRound(own), gpu: trRound(TR.gpu), why, parts, made, n: trCounts(), recent: TR.recent.slice(-12) }, true);
 }
 function trCounts() {

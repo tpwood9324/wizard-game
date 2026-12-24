@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-TNRfOOOduLg2uMERfrY86JSYjhYgAPk+RZRspRgqqd0=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-eCulrFCOUvvt6ZWC60NayPIL7SGv9euDWUdcpwciOkc=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -503,7 +503,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 79';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 80';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1566,7 +1566,9 @@ Object.assign(GLYPH, {
   poke: 'M2 9h13a2 2 0 0 1 0 4H9M2 9v11h9a3 3 0 0 0 3-3v-4M10 17h4M20 7l2-2M21 11h2M20 15l2 2', grabhand: 'M12 22v-5M6 17h12v-6a2 2 0 0 0-4 0V7a2 2 0 0 0-4 0v4a2 2 0 0 0-4 0zM6 8L4 5M12 4V1M18 8l2-3', tickle: 'M3 9c2-3 4 3 6 0M3 14c2-3 4 3 6 0M15 9c2-3 4 3 6 0M15 14c2-3 4 3 6 0M12 3v3M12 18v3M10 12a2 2 0 1 0 4 0', clap: 'M4 20L10 6l2 1v14zM20 20L14 6l-2 1v14zM12 4V1M6 5L4 3M18 5l2-2', bigslap: 'M4 6h16v7H4zM5 13v5M9 13v7M13 13v7M17 13v5M8 3l1 2M16 3l-1 2M2 22h20'
 });
 Object.assign(ICON, { swat: 'palm', poke: 'poke', featherdarts: 'feather', tickleattack: 'tickle', grab: 'grabhand', thunderclap: 'clap', tickletrap: 'mine', handsup: 'spikes', cupped: 'shield', palm: 'curtain', swataway: 'whirl', handspring: 'leap', carried: 'dash', ticklemonster: 'crown', bigslap: 'bigslap' });
-// ============================================================ PROCEDURAL TEXTURES (painted on the GPU at load)
+// ============================================================ TEXTURES
+// The stone, cloth, metal and wood are pictures in textures/. They were painted by the shader below, which takes some Windows computers over ten seconds
+// to build. It is only used when the pictures cannot be loaded, for example when index.html is opened on its own.
 const NOISE = /* glsl */`
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n+7.1));}
@@ -1614,7 +1616,6 @@ vec3 H(vec2 u){
  return vec3(.8+.06*fbm(u*40.,40.)-.12*(1.-smoothstep(0.,.018,v.y)),smoothstep(.0,.3,m)*.7+.3,(1.-smoothstep(0.,.016,v.y))*.6);
 }
 void main(){
- if(kind==9){gl_FragColor=vec4(vec3(fbm(vUv*8.,8.)),1.);return;}
  vec3 h=H(vUv);vec3 o;
  if(mode==1){float s=kind==3?1.6:kind==6?1.4:kind==4?1.6:3.4;float hx=H(vUv+vec2(px,0)).x-H(vUv-vec2(px,0)).x,hy=H(vUv+vec2(0,px)).x-H(vUv-vec2(0,px)).x;
   o=normalize(vec3(-hx*s,-hy*s,px*8.+.12))*.5+.5;gl_FragColor=vec4(o,1.);return;}
@@ -1632,21 +1633,59 @@ void main(){
  float ao=kind==3||kind==4?1.:mix(.5,1.,smoothstep(.05,.55,h.x));
  gl_FragColor=vec4(ao,ro,kind==4?1.:0.,1.);
 }`;
-const TEX = {};
+const TEX = {}, TEX_NAMES = ['flag', 'block', 'rock', 'cloth', 'metal', 'wood', 'marble'], TEX_MAPS = ['map', 'normalMap', 'orm'];
+const FLAT_VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+async function texPicture(name) {
+  const im = new Image();
+  im.src = 'textures/' + name + '.avif';
+  await im.decode();
+  const size = Q >= 2 ? 1024 : 512;
+  return createImageBitmap(im, { colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: size, resizeHeight: size, resizeQuality: 'high' });
+}
+// asked for at once, so they arrive while the rest is being set up
+const texPictures = Promise.all(TEX_NAMES.map(n => Promise.all(TEX_MAPS.map(m => texPicture(n + '-' + m))))).catch(e => { console.info('Painting the textures instead: ' + e.message); return null; });
+async function loadTextures(r) {
+  bakeNoise(r);
+  const late = new Promise(done => setTimeout(done, 20000, null)), all = await Promise.race([texPictures, late]);
+  if (!all) { makeTextures(r); return; }
+  TEX_NAMES.forEach((n, k) => {
+    TEX[n] = {};
+    TEX_MAPS.forEach((m, i) => {
+      const t = TEX[n][m] = new THREE.Texture(all[k][i]);
+      t.flipY = false;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = i === 0 ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = Q >= 2 ? 8 : 4;
+      t.needsUpdate = true;
+      r.initTexture(t);
+    });
+  });
+}
+// the layered noise that skies, water and weathering read
+function bakeNoise(r) {
+  const mat = new THREE.ShaderMaterial({ vertexShader: FLAT_VERT, fragmentShader: `precision highp float;varying vec2 vUv;${NOISE}void main(){gl_FragColor=vec4(vec3(fbm(vUv*8.,8.)),1.);}`, depthTest: false, depthWrite: false });
+  const sc = new THREE.Scene(), cam = new THREE.Camera(), o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  o.frustumCulled = false;
+  sc.add(o);
+  const rt = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false });
+  r.setRenderTarget(rt);
+  r.render(sc, cam);
+  r.setRenderTarget(null);
+  NZ.value = rt.texture;
+  mat.dispose();
+}
 function makeTextures(r) {
   const size = Q >= 2 ? 1024 : 512;
-  const mat = new THREE.ShaderMaterial({ uniforms: { kind: { value: 0 }, mode: { value: 0 }, px: { value: 1 / size } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: TEXGEN, depthTest: false, depthWrite: false });
+  const mat = new THREE.ShaderMaterial({ uniforms: { kind: { value: 0 }, mode: { value: 0 }, px: { value: 1 / size } }, vertexShader: FLAT_VERT, fragmentShader: TEXGEN, depthTest: false, depthWrite: false });
   const sc = new THREE.Scene(), cam = new THREE.Camera(); sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat)); sc.children[0].frustumCulled = false;
-  ['flag', 'block', 'rock', 'cloth', 'metal', 'wood', 'marble'].forEach((n, k) => {
+  TEX_NAMES.forEach((n, k) => {
     TEX[n] = {};
-    ['map', 'normalMap', 'orm'].forEach((m, i) => {
+    TEX_MAPS.forEach((m, i) => {
       const rt = new THREE.WebGLRenderTarget(size, size, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, colorSpace: i === 0 ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: Q >= 2 ? 8 : 4 });
       mat.uniforms.kind.value = k; mat.uniforms.mode.value = i;
       r.setRenderTarget(rt); r.render(sc, cam); TEX[n][m] = rt.texture;
     });
   });
-  const rt = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false });
-  mat.uniforms.kind.value = 9; r.setRenderTarget(rt); r.render(sc, cam); NZ.value = rt.texture;
   r.setRenderTarget(null); mat.dispose();
 }
 function pbr(n, color, o = {}) {
@@ -23111,6 +23150,91 @@ function placeTags() {
     if (q) d.style.transform = `translate(-50%,0) translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`;
   }
 }
+// ============================================================ NOTHING WAITS FOR A SHADER
+// A shader takes the graphics driver about a seventh of a second to build, and drawing with one that is not ready stops the whole game until it is.
+// So nothing is drawn with it until then: the thing is left out for a moment, and everything else carries on.
+// The driver builds several at once, but too many together stop the picture as well, so they are handed over a few at a time.
+const GATE = { on: true, known: new WeakMap(), now: [], later: [], building: [] };   // now: something on screen is waiting for it. later: got ready ahead of time
+const GATE_MOST = 5;   // how many are being built at once, when it is only getting ready
+const GATE_RUSH = clamp((navigator.hardwareConcurrency || 4) - 2, GATE_MOST, 12);   // and when something on screen is waiting
+// one material needs a shader for each of these
+const gateKind = o => 1 << ((o.isInstancedMesh ? 1 : 0) + (o.instanceColor ? 2 : 0) + (o.isSkinnedMesh ? 4 : 0));
+function gateEntry(m) {
+  let k = GATE.known.get(m);
+  if (!k) GATE.known.set(m, k = { queued: 0, asked: 0, ok: 0 });
+  return k;
+}
+function gateAsk(m, o, list) {
+  const k = gateEntry(m), s = gateKind(o);
+  if ((k.queued | k.asked | k.ok) & s) return;
+  k.queued |= s;
+  list.push({ m, s, o: Object.create(o, { material: { value: m } }) });
+}
+const eachMaterial = (o, f) => { if (Array.isArray(o.material)) o.material.forEach(f); else if (o.material) f(o.material); };
+const drawable = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+function gateReady(m, o) {
+  const k = gateEntry(m), s = gateKind(o);
+  if (k.ok & s) return true;
+  if (!(k.asked & s)) return false;
+  const all = renderer.properties.get(m).programs;
+  if (!all) { k.asked &= ~s; return false; }   // it was thrown away, and is now used again
+  for (const p of all.values()) if (!p.isReady()) return false;
+  k.ok |= s;
+  return true;
+}
+// is everything in o ready to be drawn?
+function allReady(o) {
+  let yes = true;
+  o.traverse(q => { if (yes && drawable(q)) eachMaterial(q, m => { if (!gateReady(m, q)) { yes = false; gateAsk(m, q, GATE.later); } }); });
+  return yes;
+}
+function gateDraws() {
+  const draw = renderer.renderBufferDirect;
+  renderer.renderBufferDirect = (cam, sc, geo, mat, o, group) => {
+    // sc is null while shadows are drawn: a thing that is left out throws no shadow either
+    const own = sc === scene ? (o.material === mat || Array.isArray(o.material)) : sc === null && !Array.isArray(o.material);
+    if (GATE.on && own) {
+      const m = sc ? mat : o.material;
+      if (!gateReady(m, o)) { gateAsk(m, o, GATE.now); return; }
+    }
+    draw(cam, sc, geo, mat, o, group);
+  };
+}
+// once a frame: hands the next few to the driver, what is on screen first
+function stepGate(ahead = GATE_MOST) {
+  const G = GATE, most = G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;
+  G.building = G.building.filter(p => !p.isReady());
+  if (!(G.now.length + G.later.length) || G.building.length >= most) return;
+  const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget();
+  const busy = () => G.building.length + renderer.info.programs.length - had;
+  // compile() only asks this for what is in it, so one call can take from the queue until there is enough
+  const list = { traverseVisible() { }, traverse(f) {
+    do {
+      const q = G.now.shift() || (busy() < ahead ? G.later.shift() : null);
+      if (!q) return;
+      const k = gateEntry(q.m);
+      k.queued &= ~q.s;
+      k.asked |= q.s;
+      f(q.o);
+    } while (busy() < most && performance.now() < end);
+  } };
+  renderer.setRenderTarget(composer.renderTarget1);
+  try { renderer.compile(list, camera, scene); } finally { renderer.setRenderTarget(target); }
+  G.building.push(...renderer.info.programs.slice(had));
+  keepShaders();
+}
+// everything changes when the number of lights does
+function gateReset() { GATE.known = new WeakMap(); GATE.now.length = GATE.later.length = 0; }
+// at load, before anything is on screen: as many at once as the driver likes
+async function gateAll(o, say) {
+  o.traverse(q => { if (drawable(q)) eachMaterial(q, m => gateAsk(m, q, GATE.later)); });
+  const n = GATE.later.length;
+  while (GATE.now.length + GATE.later.length + GATE.building.length) {
+    stepGate(24);
+    say(1 - (GATE.later.length + GATE.building.length) / Math.max(1, n));
+    await new Promise(r => setTimeout(r, 8));
+  }
+}
 // ============================================================ INPUT
 const CAM = { yaw: 0, pitch: 0, jump: 1, dead: 0, killer: null, spec: null, d: 4 };
 const INPUT = { keys: {}, fire: false, jump: false, duck: false, soft: 0, cast: {} };
@@ -23260,7 +23384,7 @@ function buildComposer() {
 }
 function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * dyn; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
 addEventListener('resize', resize);
-function setQuality(q) { if (q === Q) return; Q = q; REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
+function setQuality(q) { if (q === Q) return; Q = q; gateReset(); REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
 const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0 };
 // Changing resolution costs a hitch, so in a match it only ever goes down, in one well-judged step. It comes back up between fights
 function autoScale(dt) {
@@ -23279,7 +23403,7 @@ function drawFrame(dt) {
   const u = grade.uniforms; FX.hurt = Math.max(0, FX.hurt - dt * 1.500); FX.chroma = Math.max(0, FX.chroma - dt * 2.500); FX.flashA = Math.max(0, FX.flashA - dt * .7); u.uE.value = FX.exposure; u.uAs.value = innerWidth / innerHeight; u.uHurt.value = FX.hurt; u.uCh.value = FX.chroma; u.uFl.value = FX.flashA; u.uFC.value.copy(FX.flashC); u.uT.value = T % 7; if (Q > 0) { wp.copy(W.sunDir).multiplyScalar(300).add(camera.position).project(camera); const f = camDirV(_n).dot(W.sunDir); u.uSun.value.set(wp.x * .5 + .5, wp.y * .5 + .5, f > 0 && !ROOM.on ? clamp(f * 1.600, 0, 1) * (1 - FX.dark * .8) : 0); u.uSC.value.copy(sun.color); const d = renderer.getDrawingBufferSize(_v2); u.uPx.value.set(1 / d.x, 1 / d.y); } else { u.uSun.value.z = 0; u.uPx.value.x = 0; } FX.blind = damp(FX.blind || 0, screenNow === 'play' && me && !me.dead && has(me, 'blind') ? 1 : 0, 9, dt); u.uBl.value = FX.blind < .01 ? 0 : FX.blind; u.uBT.value = T; u.uDk.value = FX.dark < .01 ? 0 : FX.dark; FX.lights = damp(FX.lights || 0, screenNow === 'play' && me && !me.dead && luckHurts('dark', me) ? 1 : 0, 5, dt); u.uLo.value = FX.lights < .01 ? 0 : FX.lights; const ln = FX.lens; if (ln && ln.u > T) { wp.copy(ln.p).project(camera); const d = camera.position.distanceTo(ln.p); u.uLens.value.set(wp.x * .5 + .5, wp.y * .5 + .5, ln.r / d, wp.z < 1 && d > 1 ? ln.k : 0); } else u.uLens.value.w = 0;
   for (let i = FX.waves.length - 1; i >= 0; i--) { FX.waves[i].t += dt / FX.waves[i].d; if (FX.waves[i].t >= 1) FX.waves.splice(i, 1); } for (let i = 0; i < 3; i++) { const w = FX.waves[i], v = u.uW.value[i]; if (!w) { v.w = 0; continue; } wp.copy(w.p).project(camera); if (wp.z > 1) { v.w = 0; continue; } const d = camera.position.distanceTo(w.p); v.set(wp.x * .5 + .5, wp.y * .5 + .5, w.t * 5 * w.s / Math.max(3, d), (1 - w.t) * Math.min(1.500, w.s)); }
   u.uSun.value.z *= 1 - LOAD.k; const every = INTRO.on ? 6 : CUT.on ? 3 : LOAD.k > .5 ? 3 : LOAD.k > .1 || Q < 3 ? 2 : 1, sh = renderer.shadowMap; sh.autoUpdate = false; if (++LOAD.n % every === 0 || !sun.shadow.map) sh.needsUpdate = true;   // between updates a shadow is a frame or two old, which nobody sees
-  drawDoors(dt); composer.render(dt); keepShaders();
+  stepGate(); drawDoors(dt); composer.render(dt); keepShaders();
 }
 
 // ============================================================ LOOP
@@ -23308,22 +23432,18 @@ setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS &&
 async function boot() {
   const say = async (p, m) => { $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
   try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('loadmsg').textContent = 'This browser cannot draw 3D graphics (WebGL is off or unsupported). Try a current Chrome, Edge, Firefox or Safari.'; return; }
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
-  await say(15, 'Quarrying stone and weaving robes'); makeTextures(renderer); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
-  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); warm(); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
+  await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
+  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
-// builds the graphics-card code for everything in o, in the colour format the game really draws in.
-// The driver only starts on it here, and works in the background. The wait comes at the first draw, so o is also put in a queue to be drawn
-// once, very small and out of sight, as soon as the driver is done. That sends over its shapes and textures too
-const UNSEEN = [];   // { o, t: when it was queued, done: what to do once it has been drawn }
+// asks for the graphics-card code of everything in o: see 94_zgate.js. The driver works on it in the background.
+// o is also put in a queue to be drawn once, very small and out of sight, as soon as that is done. That sends over its shapes and textures too
+const UNSEEN = [];   // { o, done: what to do once it has been drawn }
 function prime(o, done) {
-  const t = renderer.getRenderTarget();
-  renderer.setRenderTarget(composer.renderTarget1);
-  try { renderer.compile(o, camera, o === scene ? null : scene); } finally { renderer.setRenderTarget(t); }
-  keepShaders();
-  if (o !== scene) UNSEEN.push({ o, t: performance.now(), done });
+  o.traverse(q => { if (drawable(q)) eachMaterial(q, m => gateAsk(m, q, GATE.later)); });
+  UNSEEN.push({ o, done });
 }
 let peekRT = null;
 function peek(o) {
@@ -23341,11 +23461,11 @@ function peek(o) {
   for (const q of hidden) q.visible = true;
   if (home !== scene) { scene.remove(o); if (home) home.add(o); }
 }
-// draws the next queued thing if the driver has finished with it. now: do not wait for the driver
-function peekNext(now) {
+// draws the next queued thing if the driver has finished with it
+function peekNext() {
   if (!UNSEEN.length) return false;
   const q = UNSEEN[0];
-  if (!now && performance.now() - q.t < 3000 && !renderer.info.programs.every(p => p.isReady())) return false;
+  if (!allReady(q.o)) return false;
   UNSEEN.shift();
   peek(q.o);
   if (q.done) q.done();
@@ -23366,7 +23486,7 @@ function warmUp() {
   // nothing holds up the countdown: a few milliseconds a frame, wizards first, since they are the first thing on screen
   const t0 = performance.now(), room = shop ? 14 : 5;
   do {
-    if (peekNext(late && phLeft < 3)) continue;
+    if (peekNext()) continue;
     if (UNSEEN.length > 5) break;   // let the driver catch up
     if (!(readyWizards() || readyArena() || readyLines() || (lobby && (readyStage() || readyCuts())) || readyWorkshop() || readyModels() || readyBeasts() || rehearse())) break;
   } while (performance.now() - t0 < room);
@@ -23421,9 +23541,9 @@ function rehearse() {
   renderer.initTexture(decalTex(sp.el));
   lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
 }
-function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); prime(scene); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
+async function warm(say) { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); await gateAll(scene, say); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
 window.__ley = { LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
-Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, PUDS, DOORS, zones, syncRoster });
+Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
 Object.assign(window.__ley, { HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
 // ============================================================ PLAYTEST TRACING (temporary)
@@ -23586,6 +23706,7 @@ function trSpike(raw, own, at) {
   if (own > raw * .5) why = TR.names[at];
   else if (made.programs > 0) why = 'new shaders';
   else if (TR.gpu > raw * .6) why = 'graphics card';
+  if (own < raw * .5 && !document.hasFocus()) why = 'the game was not the window in use, so the browser slowed it down';
   trWrite({ k: 'spike', ms: trRound(raw), own: trRound(own), gpu: trRound(TR.gpu), why, parts, made, n: trCounts(), recent: TR.recent.slice(-12) }, true);
 }
 function trCounts() {
