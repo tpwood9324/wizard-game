@@ -39,6 +39,10 @@ function settled(p) {
   if (!p.isReady()) return false;
   if (!GATE.stage || !GATE.born.has(p)) return true;
   const now = performance.now();
+  if (GATEHOLD.on || !G_BOOTED.on) {   // behind the bar nobody sees it stop, so there is no need to wait
+    if (!GATE.rested.has(p)) { GATE.rested.set(p, 0); if (now - GATE.born.get(p) > 120) GATE.cold++; }
+    return true;
+  }
   if (!GATE.rested.has(p)) {
     if (now - GATE.born.get(p) < 120) GATE.rested.set(p, 0);   // it was kept from an earlier visit
     else { GATE.clock = Math.max(GATE.clock, now) + turnOf(p); GATE.rested.set(p, GATE.clock + 80); GATE.cold++; }
@@ -121,7 +125,7 @@ function gateDraws() {
 }
 // once a frame: hands the next few to the driver, what is on screen first
 function stepGate(ahead = GATE_MOST) {
-  const G = GATE, slow = G.stage > 0 && ahead <= GATE_MOST, most = slow ? (G.now.length ? 6 : 2) : G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;   // where they are built one by one, what is on screen should not stand in a long line
+  const G = GATE, slow = G.stage > 0 && ahead <= GATE_MOST && !GATEHOLD.on, most = slow ? (G.now.length ? (G_BOOTED.on ? 6 : 12) : 2) : G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;   // where they are built one by one, what is on screen should not stand in a long line
   if (slow && ahead) ahead = 2;
   G.building = G.building.filter(p => !settled(p));
   if (!(G.now.length + G.later.length) || G.building.length >= most) return;
@@ -168,7 +172,7 @@ async function gateTitle(say) {
     most = Math.max(most, left);
     quiet = left ? 0 : quiet + 1;
     say(1 - left / most);
-    for (let i = 0; i < 12; i++) { stepGate(0); await new Promise(r => setTimeout(r, 16)); }
+    for (let i = 0; i < 12; i++) { stepGate(0); await new Promise(r => setTimeout(r, 8)); }
   }
 }
 const GATEHOLD = { on: false, passes: false, t0: 0, most: 1, calm: 0 };
