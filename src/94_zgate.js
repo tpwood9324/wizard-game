@@ -27,11 +27,11 @@ function gaugeDriver() {
 // what a program costs there: each half that has not been seen before takes its turn, and the ones that work out stone and reflections are three times as long
 const HALF = { cost: new WeakMap(), seen: new Set() };
 function watchHalves() {
-  const gl = renderer.getContext(), give = gl.shaderSource;
+  const gl = renderer.getContext(), its = Object.getPrototypeOf(gl);
   gl.shaderSource = (s, text) => {
     HALF.cost.set(s, HALF.seen.has(text) ? 0 : text.includes('uniform vec4 uProbe') ? 3 : 1);
     HALF.seen.add(text);
-    give.call(gl, s, text);
+    its.shaderSource.call(gl, s, text);   // looked up each time, since ?cold changes it later
   };
 }
 const turnOf = p => GATE.stage * GATE.slack * ((HALF.cost.get(p.vertexShader) ?? 1) + (HALF.cost.get(p.fragmentShader) ?? 1));
@@ -40,7 +40,7 @@ function settled(p) {
   if (!GATE.stage || !GATE.born.has(p)) return true;
   const now = performance.now();
   if (!GATE.rested.has(p)) {
-    if (now - GATE.born.get(p) < 45) GATE.rested.set(p, 0);   // it was kept from an earlier visit
+    if (now - GATE.born.get(p) < 120) GATE.rested.set(p, 0);   // it was kept from an earlier visit
     else { GATE.clock = Math.max(GATE.clock, now) + turnOf(p); GATE.rested.set(p, GATE.clock + 80); GATE.cold++; }
   }
   return now >= GATE.rested.get(p);
@@ -180,6 +180,7 @@ function startHold() {
   GATEHOLD.t0 = performance.now();
   GATEHOLD.most = 1;
   GATEHOLD.calm = 0;
+  warmUp.more = true;
   askAll(scene);
 }
 function stepHold() {

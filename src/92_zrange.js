@@ -65,6 +65,7 @@ function rangeClass(k) {
   persist();
   row(me.id)[3] = k;
   rangeRemake(null);
+  startHold();
   sfx(k + '_c', null, .7);
 }
 // makes your wizard again from its row in the match record. build: the spells to keep, or nothing for a fresh set
