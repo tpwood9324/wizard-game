@@ -72,7 +72,8 @@ const punchK = q => q < .1 ? -q * 3 : q < .28 ? lerp(-.3, 1, Math.sin((q - .1) /
 // school decides what is in the right hand: see CARRIED in 64_props.js
 function makeWizard(code, teamCol, school) {
   const blade = school === 'blade', bow = school === 'hunt';
-  const k = parseSkin(code), C = (key) => SKIN[key].c[k[key]];
+  const k = parseSkin(code); k.staff = weaponIn(code, school);
+  const C = (key) => SKIN[key].c[k[key]];
   const U = { uSw: { value: v3() }, wt: WIND, uRim: { value: new THREE.Color(teamCol || '#ffffff').multiplyScalar(teamCol ? 1 : .3) }, uHit: { value: 0 }, uTint: { value: new THREE.Color('#fff') }, uTA: { value: 0 } };
   const glowC = new THREE.Color(C('glow')), mats = [];
   const M = (n, col, o = {}, ud = {}) => { const m = pbr(n, col, o); Object.assign(m.userData, ud); mats.push(m); return charMat(m, U); };
@@ -112,7 +113,9 @@ function makeWizard(code, teamCol, school) {
   // head
   const head = new THREE.Group(); head.position.y = .62; chest.add(head); mesh(new THREE.CylinderGeometry(.06, .075, .12, 12), skin, head, 0, -.04, 0);
   const helmed = HIDES_FACE.has(k.hat), masked = MASKS.has(k.face) && !helmed; const dark = k.face === 4, fm = dark ? plain('#07060a', { roughness: 1 }) : skin; const hg = new THREE.SphereGeometry(.145, 32, 24); { const p = hg.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y < 0) { x *= 1 + y * 1.6; z *= 1 + y * .9; } if (z > .05 && y > -.01 && y < .05) z -= .012 * (1 - Math.abs(y - .02) / .03); p.setXYZ(i, x * .93, y * 1.2, z); } hg.computeVertexNormals(); } mesh(hg, fm, head, 0, .12, 0);
-  if (!dark && !helmed && !masked) { const nz = mesh(new THREE.ConeGeometry(.026, .085, 8).rotateX(-.35), skin, head, 0, .12, .148); [-1, 1].forEach(s => { mesh(new THREE.SphereGeometry(.03, 10, 8).scale(.5, 1.3, .8), skin, head, s * .135, .12, 0); const b = mesh(new THREE.CapsuleGeometry(.011, .05, 3, 6), hair, head, s * .053, .172, .13); b.rotation.z = Math.PI / 2 - s * .22; }); }
+  const bare = !dark && !helmed && !masked;
+  if (bare && k.form) femaleFace(X, head);
+  if (bare) { const nz = mesh(new THREE.ConeGeometry(k.form ? .019 : .026, k.form ? .066 : .085, 8).rotateX(-.35), skin, head, 0, k.form ? .108 : .12, k.form ? .144 : .148); [-1, 1].forEach(s => { mesh(new THREE.SphereGeometry(.03, 10, 8).scale(.5, 1.3, .8), skin, head, s * .135, .12, 0); if (k.form) return; const b = mesh(new THREE.CapsuleGeometry(.011, .05, 3, 6), hair, head, s * .053, .172, .13); b.rotation.z = Math.PI / 2 - s * .22; }); }
   const eyes = [-1, 1].map(s => mesh(new THREE.SphereGeometry(dark ? .022 : .016, 10, 8).scale(1.25, .8, .7), glow, head, s * .05, .142, dark ? .138 : .131)); eyes.forEach(e => e.castShadow = false);
   if (k.face <= 1 && !helmed) { const bd = lathe(k.face ? [[.0, -.42], [.03, -.38], [.055, -.22], [.11, -.07], [.135, .03], [.12, .07]] : [[0, -.52], [.05, -.4], [.12, -.2], [.15, -.04], [.142, .05], [.12, .08]], 26, .22, 13); bd.scale(.86, 1, .55); mesh(bd, hair, head, 0, .07, .075).rotation.x = -.13; const ms = curveTube([[0, .09, .165], [.06, .075, .17], [.11, .02, .14], [.12, -.06, .12]], .024, .006, 14, 6); mesh(ms, hair, head); mesh(mirrored(ms), hair, head); if (k.face) [-.28, -.17].forEach(y => mesh(new THREE.TorusGeometry(.04 + (y + .3) * .25, .012, 6, 16).rotateX(Math.PI / 2), gold, head, 0, .06 + y, .1)); }
   if (k.face === 3 && !helmed) { const ms = curveTube([[0, .085, .16], [.07, .08, .165], [.14, .1, .13], [.17, .15, .11]], .022, .004, 14, 6); mesh(ms, hair, head); mesh(mirrored(ms), hair, head); }
@@ -144,6 +147,7 @@ function makeWizard(code, teamCol, school) {
   if (school === 'drake') gem.position.y = SPEAR_TIP;
   const moveStaff = makeHeld(CARRIED[school] || STAFFS, k.staff, X, staff, U, mats);
   if (FITTINGS[school]) FITTINGS[school](X, arms, chest, head, body);
+  if (k.form) femaleForm({ body, chest, head, legs, arms }, fit, [staff, spin, ...(wings || [])]);
   bake(root);
   // status and shield shells
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);

@@ -252,7 +252,8 @@ function clearView(D) {
 
 // ---- the wizards on stage: one with a staff, one with a sword and one empty-handed, made once and then only swapped, so changing class costs nothing
 const STAGE = new Map(), CLONES = [];
-const onStage = () => screenNow === 'pick' && SCHOOLS[PICK.look] ? PICK.look : save.school;   // on the class screen, whoever you are pointing at
+// on the class screen, whoever you are pointing at. On the weapon page of the wardrobe, whoever carries the weapon you just picked
+const onStage = () => screenNow === 'pick' && SCHOOLS[PICK.look] ? PICK.look : screenNow === 'ward' && SCHOOLS[wardTab.look] ? wardTab.look : save.school;
 const stageKey = k => save.skin + (CARRIED[k] || HELD[k] ? ' ' + k : ' staff');
 function stageWizard(k) {
   const key = stageKey(k); if (STAGE.has(key)) return STAGE.get(key);

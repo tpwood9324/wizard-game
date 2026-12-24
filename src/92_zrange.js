@@ -152,6 +152,7 @@ function openRangeWard() {
 function closeRangeWard() {
   if (!rangeWard()) return;
   sfx('ui');
+  wardTab.look = '';
   const r = row(me.id);
   if (r[4] !== save.skin) {
     r[4] = save.skin;

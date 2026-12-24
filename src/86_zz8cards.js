@@ -124,7 +124,7 @@ const cardGeo = (k, b = 0) => lkGeo('cd' + k + ':' + b, () => {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   return g;
 });
-const deckOf = e => { const r = e && e.id > 0 && MS ? row(e.id) : null; return parseSkin(r ? r[4] : save.skin).staff % BACKS.length; };
+const deckOf = e => { const r = e && e.id > 0 && MS ? row(e.id) : null; return weaponIn(r ? r[4] : save.skin, 'card') % BACKS.length; };
 const cardMesh = (k, b = 0) => { const o = new THREE.Mesh(cardGeo(k, b), cardMat()); o.castShadow = true; return o; };
 const anyCard = () => Math.floor(rnd(52));
 

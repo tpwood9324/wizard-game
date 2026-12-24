@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-8WGm7et1Z0kVh1JGD4xr7LOMvLRUwrLxQhqaRlIO6bc=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-TNRfOOOduLg2uMERfrY86JSYjhYgAPk+RZRspRgqqd0=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -74,7 +74,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .chips button.on,.sch.on,.seg button.on{border-color:var(--ink);background:rgba(247,234,214,.2)}
 .sw{width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important}
 .sw.on{outline:2px solid var(--ink);outline-offset:2px}
-#wardTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#wardTabs button{background:rgba(38,20,28,.86);min-height:42px;padding:4px 2px;font-size:15px}#wardTabs button.on{border-color:var(--ink);background:#6d4a50}.sets button.on{border-color:var(--ink);background:rgba(247,234,214,.2)}
+#wardTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}@media(max-width:420px){#wardTabs{grid-template-columns:repeat(3,minmax(0,1fr))}}.opt .who{display:block;margin:-4px 0 7px;font-size:13.5px;opacity:.75}#wardTabs button{background:rgba(38,20,28,.86);min-height:42px;padding:4px 2px;font-size:15px}#wardTabs button.on{border-color:var(--ink);background:#6d4a50}.sets button.on{border-color:var(--ink);background:rgba(247,234,214,.2)}
 .sets{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sets button{min-height:58px;padding:8px 10px;text-align:left;font-size:16px}.sets i{display:flex;gap:4px;margin-bottom:5px}.sets u{width:18px;height:10px;border-radius:3px;box-shadow:0 0 0 1px rgba(247,234,214,.35)}
 .sch{display:grid;justify-items:center;gap:4px;padding:8px 1px;font-size:12.5px;line-height:1.1}
 .sch svg{width:34px;height:34px}
@@ -503,7 +503,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 78';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 79';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -692,7 +692,8 @@ const SKIN = {
   hair: { n: 'Hair', o: ['Short and swept', 'Long and loose', 'Ponytail', 'Topknot', 'Mohawk', 'Twin braids', 'Afro', 'Spiky', 'Shaved'] },
   hairc: { n: 'Hair and beard colour', c: ['#e8e0d4', '#5a3420', '#cfc6ba', '#2a1f1c', '#e0d2a8', '#b9552b', '#e9f3ff', '#0f0d12', '#d9a441', '#d94f8c', '#4fa3d9', '#5da85a', '#7d4fc0', '#c4252f'] },
   sh: { n: 'Shoulders', o: ['As the outfit comes', 'Spiked plates', 'Dragon heads', 'Skulls', 'Crystals', 'Fur', 'Raven', 'Great plates'] },
-  dye: { n: 'Pattern finish', o: ['Glowing', 'Dyed', 'Metal thread'] }
+  dye: { n: 'Pattern finish', o: ['Glowing', 'Dyed', 'Metal thread'] },
+  form: { n: 'Body', o: ['Male', 'Female'] }
 };
 // what goes with each outfit when it is first put on; every part can still be changed afterwards
 const LOOKS = [null, { hat: 6, face: 2, back: 0, met: 1 }, { hat: 7, face: 5, back: 4 }, { hat: 7, face: 3, back: 4 },
@@ -725,27 +726,34 @@ const SETS = [
   { n: 'Fallen angel', o: { fit: 9, hat: 21, face: 2, back: 6, sh: 0, hair: 1, pat: 0, dye: 0, c1: 12, c2: 5, met: 3, glow: 6 } },
   { n: 'Musketeer', o: { fit: 11, hat: 23, face: 6, back: 13, sh: 0, hair: 1, pat: 19, dye: 2, c1: 1, c2: 8, met: 0, glow: 5 } }
 ];
+// The ready-made looks and outfits bring beards with them. On the female body those faces are clean instead; a beard can still be picked by hand
+const BEARDS = new Set([0, 1, 3, 6, 7, 8]);
+const suited = (o, form) => form && BEARDS.has(o.face) ? Object.assign({}, o, { face: 2 }) : o;
 // headwear that suits each outfit, for the computer's wizards and 'Surprise me'
 const HATS_FOR = [[0, 1, 2, 3, 4, 5, 17, 20, 21, 22], [6, 8, 9, 10], [3, 7, 9, 16], [7, 18, 21, 23], [4, 7, 8, 10, 23], [3, 13, 14, 17], [7, 15, 17, 22], [12, 15], [9, 11], [2, 3, 5, 21], [2, 7, 23], [18, 19, 23], [4, 8, 21]];
-const randSkin = () => {
+// form: which body, or leave it out for either
+const randSkin = form => {
   const some = L => L[Math.floor(Math.random() * L.length)];
-  const s = SKIN_KEYS.map(k => Math.floor(Math.random() * (SKIN[k].o || SKIN[k].c).length).toString(36)).join('');
-  if (Math.random() < .3) { const o = Object.assign({}, some(SETS).o); return skinWith(s, o); }
+  const s = SKIN_KEYS.map(k => Math.floor(Math.random() * (SKIN[k].o || SKIN[k].c).length).toString(36)).map((c, i) => SKIN_KEYS[i] === 'form' && form !== undefined ? String(form) : c).join('');
+  const as = o => { const q = skinWith(s, o), k = parseSkin(q); return skinWith(q, suited({ face: k.face }, k.form)); };
+  if (Math.random() < .3) { const o = Object.assign({}, some(SETS).o); return as(o); }
   const fit = Math.random() < .3 ? 0 : 1 + Math.floor(Math.random() * (SKIN.fit.o.length - 1));
   const o = { fit, hat: some(HATS_FOR[fit]) };
   if (Math.random() < .6) o.sh = 0;                  // most wizards keep the shoulders their outfit came with
   if (fit === 7) o.sh = 0;
   if (Math.random() < .35) o.pat = 0;
-  return skinWith(s, o);
+  return as(o);
 };
 const parseSkin = s => { const o = {}; SKIN_KEYS.forEach((k, i) => { const L = (SKIN[k].o || SKIN[k].c).length; const v = parseInt(String(s || '')[i], 36); o[k] = (v >= 0 && v < L) ? v : 0; }); return o; };
 // hair used to take its colour from the robe and the skin. An older saved look keeps the hair it had
 const oldHair = k => k.skin === 5 ? 6 : (k.c1 + k.skin) % 6;
 if (typeof save.skin !== 'string' || save.skin.length < 10) save.skin = '0010000000';
-if (save.skin.length < SKIN_KEYS.length) { save.skin = save.skin.padEnd(SKIN_KEYS.length, '0'); save.skin = skinWith(save.skin, { hairc: oldHair(parseSkin(save.skin)) }); }
+save.skin = save.skin.split('_')[0];   // the weapons after it are put back in 20_zzz_weapons.js
+{ const noHair = save.skin.length <= SKIN_KEYS.indexOf('hairc'); save.skin = save.skin.padEnd(SKIN_KEYS.length, '0'); if (noHair) save.skin = skinWith(save.skin, { hairc: oldHair(parseSkin(save.skin)) }); }
 save.skin = save.skin.slice(0, SKIN_KEYS.length);
 
 const BOT_NAMES = ['Aldous', 'Morwenna', 'Quillon', 'Bramble', 'Isolde', 'Thessaly', 'Corvin', 'Odalys', 'Fennick', 'Grizelda', 'Percival', 'Wilhelmina', 'Osric', 'Nettle', 'Barnaby', 'Hesper'];
+const HER_NAMES = new Set(['Morwenna', 'Isolde', 'Thessaly', 'Odalys', 'Grizelda', 'Wilhelmina', 'Nettle', 'Hesper']);   // these get the female body, the rest the male one
 
 // ---- icons (one glyph per idea, drawn on an element-coloured tile)
 const GLYPH = { flag: 'M5 2v20h2.500v-8H20l-3.500-4L20 6H7.500V2z', duck: 'M6 5l6 6 6-6 2 2-8 8-8-8zM4 18h16v3H4z',
@@ -1307,6 +1315,30 @@ Object.assign(ICON, {
   paperstar: 'ppStar', papercranes: 'ppCrane', paperdarts: 'ppPlane', papertiger: 'ppTiger', greatblade: 'ppBlade', spearvolley: 'ppSpears', papermallet: 'ppMallet', giftbox: 'ppBox', foldingwall: 'ppWall', paperarmour: 'ppArmour', turnflat: 'ppFlat', rideplane: 'ppPlane', leapfrog: 'ppFrog', paperdragon: 'ppDragon', thousandcranes: 'ppFlock',
   hooksinker: 'agHook', flycast: 'agWhip', livebait: 'agTin', sethook: 'agBig', castnet: 'agNet', crabpot: 'agPot', swordfish: 'agSword', piranharun: 'agTeeth', netfence: 'agFence', shellback: 'agShell', fishsupper: 'agMeal', reelin: 'agReel', ridekoi: 'agKoi', leviathan: 'agWhale', deeplure: 'agLure'
 });
+// ============================================================ WEAPONS: every class remembers its own
+// A look code is one letter for each part in SKIN, then _ and one letter for each kind of weapon, in the order of WEAPONS.
+// All of them travel together, so a change of class in the middle of a match already knows what to put in the hands.
+// save.arms keeps the picks by name, so new classes can be added anywhere without mixing them up
+const WEAPONS = ['staff', ...Object.keys(SKIN.staff.own)];
+const weaponKind = school => SKIN.staff.own[school] ? school : 'staff';   // a class with nothing of its own carries a staff
+const weaponList = kind => kind === 'staff' ? SKIN.staff : SKIN.staff.own[kind];
+// what a class carries in this look. A code without weapons, as computer wizards have, uses its staff number for whatever they carry
+function weaponIn(code, school) {
+  const kind = weaponKind(school), picks = String(code || '').split('_')[1] || '';
+  const n = parseInt(picks[WEAPONS.indexOf(kind)], 36);
+  return (n >= 0 ? n : parseSkin(code).staff) % weaponList(kind).o.length;
+}
+const withArms = code => code.split('_')[0] + '_' + WEAPONS.map(kind => save.arms[kind].toString(36)).join('');
+// an older save had one number for every class: each keeps what that gave it
+{
+  const old = save.arms && typeof save.arms === 'object' ? save.arms : {}, was = parseSkin(save.skin).staff;
+  save.arms = {};
+  for (const kind of WEAPONS) {
+    const n = weaponList(kind).o.length;
+    save.arms[kind] = Number.isInteger(old[kind]) && old[kind] >= 0 && old[kind] < n ? old[kind] : was % n;
+  }
+  save.skin = withArms(save.skin);
+}
 // ============================================================ SPELLS, PART TWO: brings every school to fifteen
 // three main spells, five attacks, three defences, two movement spells and two ultimates each
 Object.assign(SPELLS, {
@@ -3784,7 +3816,8 @@ const punchK = q => q < .1 ? -q * 3 : q < .28 ? lerp(-.3, 1, Math.sin((q - .1) /
 // school decides what is in the right hand: see CARRIED in 64_props.js
 function makeWizard(code, teamCol, school) {
   const blade = school === 'blade', bow = school === 'hunt';
-  const k = parseSkin(code), C = (key) => SKIN[key].c[k[key]];
+  const k = parseSkin(code); k.staff = weaponIn(code, school);
+  const C = (key) => SKIN[key].c[k[key]];
   const U = { uSw: { value: v3() }, wt: WIND, uRim: { value: new THREE.Color(teamCol || '#ffffff').multiplyScalar(teamCol ? 1 : .3) }, uHit: { value: 0 }, uTint: { value: new THREE.Color('#fff') }, uTA: { value: 0 } };
   const glowC = new THREE.Color(C('glow')), mats = [];
   const M = (n, col, o = {}, ud = {}) => { const m = pbr(n, col, o); Object.assign(m.userData, ud); mats.push(m); return charMat(m, U); };
@@ -3824,7 +3857,9 @@ function makeWizard(code, teamCol, school) {
   // head
   const head = new THREE.Group(); head.position.y = .62; chest.add(head); mesh(new THREE.CylinderGeometry(.06, .075, .12, 12), skin, head, 0, -.04, 0);
   const helmed = HIDES_FACE.has(k.hat), masked = MASKS.has(k.face) && !helmed; const dark = k.face === 4, fm = dark ? plain('#07060a', { roughness: 1 }) : skin; const hg = new THREE.SphereGeometry(.145, 32, 24); { const p = hg.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y < 0) { x *= 1 + y * 1.6; z *= 1 + y * .9; } if (z > .05 && y > -.01 && y < .05) z -= .012 * (1 - Math.abs(y - .02) / .03); p.setXYZ(i, x * .93, y * 1.2, z); } hg.computeVertexNormals(); } mesh(hg, fm, head, 0, .12, 0);
-  if (!dark && !helmed && !masked) { const nz = mesh(new THREE.ConeGeometry(.026, .085, 8).rotateX(-.35), skin, head, 0, .12, .148); [-1, 1].forEach(s => { mesh(new THREE.SphereGeometry(.03, 10, 8).scale(.5, 1.3, .8), skin, head, s * .135, .12, 0); const b = mesh(new THREE.CapsuleGeometry(.011, .05, 3, 6), hair, head, s * .053, .172, .13); b.rotation.z = Math.PI / 2 - s * .22; }); }
+  const bare = !dark && !helmed && !masked;
+  if (bare && k.form) femaleFace(X, head);
+  if (bare) { const nz = mesh(new THREE.ConeGeometry(k.form ? .019 : .026, k.form ? .066 : .085, 8).rotateX(-.35), skin, head, 0, k.form ? .108 : .12, k.form ? .144 : .148); [-1, 1].forEach(s => { mesh(new THREE.SphereGeometry(.03, 10, 8).scale(.5, 1.3, .8), skin, head, s * .135, .12, 0); if (k.form) return; const b = mesh(new THREE.CapsuleGeometry(.011, .05, 3, 6), hair, head, s * .053, .172, .13); b.rotation.z = Math.PI / 2 - s * .22; }); }
   const eyes = [-1, 1].map(s => mesh(new THREE.SphereGeometry(dark ? .022 : .016, 10, 8).scale(1.25, .8, .7), glow, head, s * .05, .142, dark ? .138 : .131)); eyes.forEach(e => e.castShadow = false);
   if (k.face <= 1 && !helmed) { const bd = lathe(k.face ? [[.0, -.42], [.03, -.38], [.055, -.22], [.11, -.07], [.135, .03], [.12, .07]] : [[0, -.52], [.05, -.4], [.12, -.2], [.15, -.04], [.142, .05], [.12, .08]], 26, .22, 13); bd.scale(.86, 1, .55); mesh(bd, hair, head, 0, .07, .075).rotation.x = -.13; const ms = curveTube([[0, .09, .165], [.06, .075, .17], [.11, .02, .14], [.12, -.06, .12]], .024, .006, 14, 6); mesh(ms, hair, head); mesh(mirrored(ms), hair, head); if (k.face) [-.28, -.17].forEach(y => mesh(new THREE.TorusGeometry(.04 + (y + .3) * .25, .012, 6, 16).rotateX(Math.PI / 2), gold, head, 0, .06 + y, .1)); }
   if (k.face === 3 && !helmed) { const ms = curveTube([[0, .085, .16], [.07, .08, .165], [.14, .1, .13], [.17, .15, .11]], .022, .004, 14, 6); mesh(ms, hair, head); mesh(mirrored(ms), hair, head); }
@@ -3856,6 +3891,7 @@ function makeWizard(code, teamCol, school) {
   if (school === 'drake') gem.position.y = SPEAR_TIP;
   const moveStaff = makeHeld(CARRIED[school] || STAFFS, k.staff, X, staff, U, mats);
   if (FITTINGS[school]) FITTINGS[school](X, arms, chest, head, body);
+  if (k.form) femaleForm({ body, chest, head, legs, arms }, fit, [staff, spin, ...(wings || [])]);
   bake(root);
   // status and shield shells
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
@@ -4009,8 +4045,9 @@ function dress(fit, X) {
   }
 
   if (fit === 2) { // ---- bare chest, war skirt
-    mesh(bodyShape(TORSO, -.18, .58, muscle), skin, chest); mesh(bodyShape(HIPS, .7, 1.04), cloth2, body);
-    for (const s of [-1, 1]) knob(.011, X.lip, chest, s * .125, .315, .166, 1, 1, .4);
+    mesh(bodyShape(TORSO, -.18, .58, X.k.form ? toned : muscle), skin, chest); mesh(bodyShape(HIPS, .7, 1.04), cloth2, body);
+    if (X.k.form) chestWrap(X, cloth2, gold);
+    else for (const s of [-1, 1]) knob(.011, X.lip, chest, s * .125, .315, .166, 1, 1, .4);
     const sk = lathe([[.31, .46], [.285, .6], [.25, .76], [.215, .91], [.198, 1.0]], 96, .13, 16); sk.scale(1, 1, .84); mesh(X.tile(sk, 2, .6), cloth1, body);
     const hem = lathe([[.314, .448], [.322, .465], [.311, .488]], 96, .13, 16, 0, Math.PI * 2, .97); hem.scale(1, 1, .84); mesh(hem, M('metal', C('met'), { side: THREE.DoubleSide }, { sway: 1 }), body);
     const hide = M('cloth', '#5a3523', { side: THREE.DoubleSide }, { sway: 1 }), stud = M('metal', C('met'), {}, { sway: 1 });
@@ -6605,13 +6642,13 @@ const MORE_OUTFITS = [
   },
   function monkWraps(X) {
     const { mesh, chest, body, gold, glow, leather, skin, plain, leg, arm, M, C } = X, silk = patCloth(X, 'c1'), sash = M('cloth', C('c2'), { side: THREE.DoubleSide }), tail = M('cloth', C('c2'), { side: THREE.DoubleSide }, { sway: 1 }), wrap = plain('#d9cdb4', { roughness: .95 }), wood = plain('#5b3320', { roughness: .4 });
-    mesh(bodyShape(TORSO, -.18, .58, muscle), skin, chest); onHips(X, silk, .012);
+    mesh(bodyShape(TORSO, -.18, .58, X.k.form ? toned : muscle), skin, chest); onHips(X, silk, .012); if (X.k.form) chestWrap(X, wrap, sash);
     // cloth over the left shoulder and across to the right hip, front and back
     const g = bodyShape(TORSO, -.04, .53, (x, y, z) => .012 * Math.max(0, Math.sin((x * .8 + y) * 42)), .022, [1, 1]), keep = []; { const p = g.attributes.position, I = g.index; for (let i = 0; i < I.count; i += 3) { const q = [0, 1, 2].map(k => I.getX(i + k)), x = (p.getX(q[0]) + p.getX(q[1]) + p.getX(q[2])) / 3, y = (p.getY(q[0]) + p.getY(q[1]) + p.getY(q[2])) / 3; if (x > (y - .12) * .62 - .05) keep.push(...q); } g.setIndex(keep); } mesh(X.tile(g, 1.4, .7), silk, chest);
     for (const side of [1, -1]) mesh(strap([-.02, .08, .18, .28, .38, .46, .515].map(y => onBody(TORSO, clamp((y - .12) * .62 - .05, -.16, .2), y, side, .034)), .045, .008), sash, chest);
     const w = lathe([[.196, .95], [.216, .965], [.21, .99], [.22, 1.01], [.212, 1.035], [.218, 1.06], [.2, 1.085]], 44); w.scale(1, 1, .8); mesh(w, sash, body); mesh(new THREE.SphereGeometry(.042, 14, 10).scale(1.2, .9, .7), sash, body, .11, 1.01, .165);
     for (const [x, y1, r] of [[.09, .52, .1], [.15, .6, -.12]]) { const t = new THREE.PlaneGeometry(.075, 1.0 - y1, 2, 10); mesh(bent(t, (a, b) => { const y = b + (1 + y1) / 2, k = (1 - y) / (1 - y1); return [x + a * (1 + k * .4) + r * k, y, .175 + k * .07 + .01 * Math.sin(k * 9)]; }), tail, body); }
-    for (let i = 0; i < 27; i++) { const a = i / 27 * Math.PI * 2, y = .475 - .1 * Math.pow(Math.max(0, Math.cos(a)), 1.6) + .02 * Math.max(0, -Math.cos(a)), big = i === 0; mesh(new THREE.SphereGeometry(big ? .024 : .0155, 10, 8), big ? glow : wood, chest, Math.sin(a) * .155, y, Math.cos(a) * (.125 + (Math.cos(a) > 0 ? .075 * Math.cos(a) : 0))); }
+    for (let i = 0; i < 27; i++) { const a = i / 27 * Math.PI * 2, y = .475 - .1 * Math.pow(Math.max(0, Math.cos(a)), 1.6) + .02 * Math.max(0, -Math.cos(a)), big = i === 0; mesh(new THREE.SphereGeometry(big ? .024 : .0155, 10, 8), big ? glow : wood, chest, Math.sin(a) * .155, y, Math.cos(a) * (.125 + (Math.cos(a) > 0 ? (X.k.form ? .098 : .075) * Math.cos(a) : 0))); }
     const legs = leg((L, K, s) => { mesh(X.tile(lathe([[.125, -.4], [.135, -.28], [.125, -.08], [.1, .06]], 30, .07, 8, 0, Math.PI * 2, .7), 1.2, .6), silk, L); X.knob(.128, silk, K, 0, .0, .0, 1, .9, 1); mesh(X.tile(lathe([[.058, -.2], [.1, -.175], [.13, -.1], [.128, 0]], 30, .08, 8), 1.2, .5), silk, K); mesh(lathe([[.046, -.37], [.052, -.3], [.066, -.18], [.06, -.16]], 20), wrap, K); for (let i = 0; i < 5; i++) { const t = mesh(new THREE.TorusGeometry(.05 + i * .0045, .006, 5, 20).rotateX(Math.PI / 2), wrap, K, 0, -.35 + i * .036, 0); t.rotation.z = (i % 2 ? 1 : -1) * .2; } X.knob(.068, skin, K, 0, -.385, .06, .72, .5, 1.55); mesh(new RoundedBoxGeometry(.112, .022, .265, 2, .008), leather, K, 0, -.417, .05); for (const z of [.04, .1]) mesh(new THREE.TorusGeometry(.053, .008, 6, 18, Math.PI).scale(1, .75, 1), leather, K, 0, -.4, z); });
     const arms = arm((A, E, s) => { X.knob(.08, skin, A, -s * .012, -.03, 0, 1, 1.35, 1.02); mesh(lathe([[.05, -.3], [.06, -.24], [.073, -.14], [.07, -.05], [.055, .02]], 26), skin, A); if (s > 0) mesh(X.tile(lathe([[.105, -.2], [.1, -.14], [.094, -.04], [.07, .045], [0, .06]], 26, .06, 6), 1, .5), silk, A); X.knob(.052, skin, E, 0, 0, 0); mesh(lathe([[.036, -.36], [.042, -.28], [.062, -.1], [.052, 0]], 20), skin, E); mesh(lathe([[.042, -.35], [.05, -.32], [.066, -.12], [.06, -.1]], 20), wrap, E); for (let i = 0; i < 6; i++) { const t = mesh(new THREE.TorusGeometry(.047 + i * .0034, .0055, 5, 20).rotateX(Math.PI / 2), i === 5 ? sash : wrap, E, 0, -.325 + i * .037, 0); t.rotation.z = (i % 2 ? 1 : -1) * .22; } return skin; });
     return { legs, arms };
@@ -7071,6 +7108,139 @@ const MORE_PATTERNS = [
   function peacock(g, w, h) { dots(w, h, 128, 100, (x, y) => { g.lineWidth = 2.5; for (let i = -7; i <= 7; i++) { g.globalAlpha = .55; g.beginPath(); g.moveTo(x, y + 48); g.quadraticCurveTo(x + i * 7, y + 10, x + i * 6.5, y - 34 + Math.abs(i) * 5); g.stroke(); } g.globalAlpha = 1; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, 24, 28, 0, 0, 7); g.fill(); g.lineWidth = 5; g.beginPath(); g.ellipse(x, y, 20, 24, 0, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y + 4, 10, 13, 0, 0, 7); g.fill(); }); },
   function knotwork(g, w, h) { const strand = (y0, amp, per, ph) => { const pass = (c, t) => { g.strokeStyle = c; g.lineWidth = t; g.beginPath(); for (let x = -8; x <= w + 8; x += 4) g.lineTo(x, y0 + Math.sin(x / per * Math.PI * 2 + ph) * amp); g.stroke(); }; pass('#000', 22); pass('#fff', 13); pass('#000', 4); }; for (const y of [h - 70, h - 300]) { for (const p of [0, 2.094, 4.189]) strand(y, 34, 128, p); g.fillStyle = '#fff'; g.fillRect(0, y - 58, w, 6); g.fillRect(0, y + 52, w, 6); } }
 ];
+// ============================================================ THE FEMALE BODY
+// Every outfit, shoulder, cloak, hat and gauntlet is drawn once, for the male body. For the female one, the finished pieces are refitted:
+// each point is moved the same way as the body underneath it, so layers keep their order and everything still fits. A new outfit needs nothing extra.
+// Joints keep their heights and arms and legs their lengths, so poses, reach and hit boxes are the same for both.
+
+// how wide each part is beside the male one, as rows of [height, width, depth], smoothed between rows
+const FORM = {
+  // heights from the floor: hem, hips, waist, ribs, shoulders, neck
+  torso: [[0, .98, .98], [.5, 1, 1], [.8, 1.06, 1.04], [.92, 1.03, 1.03], [1, .94, .96], [1.07, .86, .89], [1.17, .82, .87], [1.3, .87, .9], [1.42, .86, .88], [1.52, .84, .88], [1.62, .86, .9], [1.8, .9, .92]],
+  // from the hip and from the knee
+  thigh: [[-.42, .85, .87], [-.3, .9, .9], [-.1, 1.02, 1], [.1, 1.05, 1.03]],
+  shin: [[-.45, .88, .9], [-.34, .82, .84], [-.16, .9, .93], [0, .85, .87]],
+  // from the shoulder and from the elbow
+  upper: [[-.32, .8, .8], [-.15, .8, .81], [0, .84, .85], [.15, .86, .87]],
+  fore: [[-.4, .8, .8], [-.15, .82, .82], [0, .8, .8]],
+  hand: [[-.2, .86, .86], [.1, .84, .84]],
+  // from the bottom of the neck
+  head: [[-.12, .82, .84], [-.02, .84, .88], [.05, .88, .95], [.14, .95, .97], [.35, .96, .97]]
+};
+const FORM_SHOULDER = .85;   // how far out the shoulder joints sit, beside the male ones
+const HARD_FITS = new Set([1, 4, 7, 8, 9, 12]);   // plates and shells curve once across the chest, cloth and skin follow the body
+
+// the rows as a table of 129 steps: width, its slope, depth, its slope
+const formTables = {};
+function formTable(name) {
+  if (formTables[name]) return formTables[name];
+  const P = FORM[name], n = 128, lo = P[0][0], hi = P[P.length - 1][0], step = (hi - lo) / n, t = new Float32Array((n + 1) * 4);
+  for (let i = 0; i <= n; i++) { const q = profAt(P, lo + i * step); t[i * 4] = q[0]; t[i * 4 + 2] = q[1]; }
+  for (let i = 0; i <= n; i++) {
+    const a = Math.max(0, i - 1), b = Math.min(n, i + 1), d = (b - a) * step;
+    t[i * 4 + 1] = (t[b * 4] - t[a * 4]) / d;
+    t[i * 4 + 3] = (t[b * 4 + 2] - t[a * 4 + 2]) / d;
+  }
+  return formTables[name] = { t, lo, step, n };
+}
+// moves one mesh. M: from the mesh to its joint. up: how high the joint's 0 is in the table.
+// rx, rz: past this far from the middle nothing is squeezed any more, only carried along, so wings and wide brims keep their size
+const _fm = new THREE.Matrix4(), _fp = v3(), _fn = v3();
+function refitMesh(o, M, F) {
+  const g = o.geometry.clone(), p = g.attributes.position, n = g.attributes.normal, { t, lo, step, n: last } = F.table, back = _fm.copy(M).invert().elements, m = M.elements;
+  for (let i = 0; i < p.count; i++) {
+    _fp.fromBufferAttribute(p, i).applyMatrix4(M);
+    const x = _fp.x, z = _fp.z, y = _fp.y + F.up, at = clamp((y - lo) / step, 0, last - .001), j = Math.floor(at), k = at - j, q = j * 4, flat = at <= 0 || at >= last - .001;
+    const w = lerp(t[q], t[q + 4], k), d = lerp(t[q + 2], t[q + 6], k), dw = flat ? 0 : lerp(t[q + 1], t[q + 5], k), dd = flat ? 0 : lerp(t[q + 3], t[q + 7], k);
+    const cx = clamp(x, -F.rx, F.rx), cz = clamp(z, -F.rz, F.rz);
+    let Xx = cx === x ? w : 1, Xy = dw * cx, Zx = 0, Zy = dd * cz, Zz = cz === z ? d : 1, out = 0;
+    if (F.bust) {
+      if (z > 0) { // the chest
+        const B = F.bust, u = Math.abs(x) - B.x, v = y - 1.315, h = v < 0 ? .062 : .1, s = Math.min(1, z / .1), S = s * s * (3 - 2 * s), b = B.d * Math.exp(-u * u / (B.w * B.w) - v * v / (h * h));
+        out = b * S;
+        Zx += -2 * u / (B.w * B.w) * Math.sign(x) * out;
+        Zy += -2 * v / (h * h) * out;
+        Zz += b * 6 * s * (1 - s) / .1;
+      } else { // and the seat
+        const v = y - .87, s = Math.min(1, -z / .1), S = s * s * (3 - 2 * s), b = .02 * Math.exp(-x * x / .03 - v * v / .012);
+        out = -b * S;
+        Zx += -2 * x / .03 * out;
+        Zy += -2 * v / .012 * out;
+        Zz += b * 6 * s * (1 - s) / .1;
+      }
+    }
+    _fp.x = x + (w - 1) * cx;
+    _fp.z = z + (d - 1) * cz + out;
+    const X = _fp.x, Y = _fp.y, Z = _fp.z;
+    p.setXYZ(i, back[0] * X + back[4] * Y + back[8] * Z + back[12], back[1] * X + back[5] * Y + back[9] * Z + back[13], back[2] * X + back[6] * Y + back[10] * Z + back[14]);
+    if (!n) continue;
+    // the surface tilts with it. A normal goes there by the inverse, turned over, and comes back by the matrix turned over
+    const a = n.getX(i), b = n.getY(i), c = n.getZ(i), nx = back[0] * a + back[1] * b + back[2] * c, ny = back[4] * a + back[5] * b + back[6] * c, nz = back[8] * a + back[9] * b + back[10] * c;
+    const qz = nz / Zz, qx = (nx - Zx * qz) / Xx, qy = ny - Xy * qx - Zy * qz;
+    _fn.set(m[0] * qx + m[1] * qy + m[2] * qz, m[4] * qx + m[5] * qy + m[6] * qz, m[8] * qx + m[9] * qy + m[10] * qz).normalize();
+    n.setXYZ(i, _fn.x, _fn.y, _fn.z);
+  }
+  g.boundingBox = g.boundingSphere = null;
+  o.geometry = g;
+}
+// every mesh that hangs from one joint, down to the next joint
+function refitJoint(joint, name, up, stop, rx, rz, bust = null) {
+  const F = { table: formTable(name), up, rx, rz, bust };
+  const walk = (o, M) => {
+    for (const c of o.children) {
+      if (stop.has(c)) continue;
+      c.updateMatrix();
+      const Q = M.clone().multiply(c.matrix);
+      if (c.isMesh && !c.isInstancedMesh) refitMesh(c, Q, F);
+      walk(c, Q);
+    }
+  };
+  walk(joint, new THREE.Matrix4());
+}
+// B: the joints of a finished wizard. still: groups that turn or flap by themselves, or are held, and keep their shape
+function femaleForm(B, fit, still) {
+  const stop = new Set(still.filter(Boolean)), hard = HARD_FITS.has(fit), bust = hard ? { x: .06, w: .105, d: .04 } : { x: .082, w: .074, d: .05 };
+  stop.add(B.chest).add(B.head);
+  for (const L of B.legs) { stop.add(L); if (L.userData.K) stop.add(L.userData.K); }
+  for (const a of B.arms) stop.add(a.A).add(a.E).add(a.H);
+  refitJoint(B.body, 'torso', 0, stop, .3, .2, bust);
+  refitJoint(B.chest, 'torso', 1, stop, .3, .2, bust);
+  refitJoint(B.head, 'head', 0, stop, .17, .17);
+  for (const L of B.legs) {
+    refitJoint(L, 'thigh', 0, stop, .2, .2);
+    if (L.userData.K) refitJoint(L.userData.K, 'shin', 0, stop, .2, .3);
+  }
+  for (const a of B.arms) {
+    refitJoint(a.A, 'upper', 0, stop, .25, .25);
+    refitJoint(a.E, 'fore', 0, stop, .25, .25);
+    refitJoint(a.H, 'hand', 0, stop, .25, .25);
+    a.A.position.x *= FORM_SHOULDER;
+  }
+}
+
+// ---- what only she has
+// a softer stomach and back than muscle()
+const toned = (x, y, z) => {
+  const u = Math.abs(x);
+  if (z > 0) return .006 * hill(u, y, .045, .13, .032, .09) - .006 * hill(u, y, 0, .12, .012, .13) - .008 * hill(x, y, 0, .005, .012, .014);
+  return .006 * hill(u, y, .09, .4, .06, .08) - .012 * hill(u, y, 0, .2, .024, .2);
+};
+// worn with the outfits that leave the chest bare: a wrapped band of cloth, edged above and below
+function chestWrap(X, cloth, edge) {
+  const { mesh, chest } = X, folds = (x, y) => .0035 * Math.sin(y * 150 + x * 9);
+  mesh(X.tile(bodyShape(TORSO, .205, .425, folds, .013, [1, 1]), 1.4, .4), cloth, chest);
+  for (const y of [.207, .423]) mesh(bodyShape(TORSO, y - .011, y + .011, null, .019, [4, .2]), edge, chest);
+}
+// lips, lashes and finer brows, on a face that shows
+function femaleFace(X, head) {
+  const { mesh, plain, hair } = X, lip = plain(new THREE.Color(X.C('skin')).lerp(new THREE.Color('#a8323e'), .45), { roughness: .42 }), lash = plain('#150e10', { roughness: .8 });
+  mesh(bent(new THREE.SphereGeometry(1, 18, 10), (x, y, z) => [x * .031, y * .0068 * (1 - .35 * Math.exp(-x * x * 40)) - x * x * .002, z * .012]), lip, head, 0, .0555, .133);
+  mesh(bent(new THREE.SphereGeometry(1, 18, 10), (x, y, z) => [x * .026, y * .0085 + x * x * .004, z * .013]), lip, head, 0, .0445, .13);
+  for (const s of [-1, 1]) {
+    mesh(faceLine([[s * .03, .147], [s * .04, .1535], [s * .053, .156], [s * .067, .1525], [s * .078, .154]], .0036), lash, head).castShadow = false;
+    mesh(faceLine([[s * .026, .182], [s * .056, .195], [s * .09, .182]], .0042), hair, head).castShadow = false;
+  }
+}
 // ============================================================ WHAT THE ORIGAMIST AND THE ANGLER CARRY
 // Built like the staffs: the hand is at 0, the foot at -1, and spells leave from TIP_Y
 
@@ -8726,7 +8896,7 @@ const bestMap = (mode, size) => { const L = mapsFor(mode), fit = L.filter(m => !
 const mapsFor = k => Object.keys(MAPS).filter(m => !MAPS[m].hidden && (k === 'ffa' || (MAPS[m].made || 'tdm') === k));
 const myCard = () => [save.name || 'Wizard', save.school, save.skin, -1, me ? maxHpOf(me.build) : BASE_HP, readyFlag && MS ? MS.n + 1 : 0];   // ready is tied to the phase it was pressed in, so a lobby 'ready' never counts in the shop
 let readyFlag = false;
-const cleanSkin = s => String(s || '').slice(0, 24).replace(/[^0-9a-z]/g, '');
+const cleanSkin = s => String(s || '').slice(0, 80).replace(/[^0-9a-z_]/g, '');
 const cleanCard = m => [String(m[0] || 'Wizard').slice(0, 14), Object.hasOwn(SCHOOLS, m[1]) ? m[1] : 'fire', cleanSkin(m[2]), m[3], clamp(+m[4] || BASE_HP, BASE_HP, BASE_HP + 105), m[5]];
 const teamCount = (t, bots = true) => MS.ps.filter(r => r[2] === t && (bots || !r[5])).length;
 function addPlayer(peer, card) { card = cleanCard(card); const a = teamCount(0, false), b = teamCount(1, false), t = card[3] === 0 || card[3] === 1 ? card[3] : a <= b ? 0 : 1; const bi = MS.ps.findIndex(r => r[5] && r[2] === t); if (bi >= 0 && teamCount(t) >= MS.cfg.size) MS.ps.splice(bi, 1); const r = [H.next++, card[0], t, card[1], card[2], 0, 0, 0, 0, 0, peer, 0]; MS.ps.push(r); return r; }
@@ -8738,7 +8908,7 @@ const minSize = () => clamp(Math.ceil(MS.ps.filter(r => !r[5]).length / 2), 1, 4
 function evenTeams(gap) { for (let i = 0; i < 8; i++) { const a = teamCount(0, false), b = teamCount(1, false), t = a > b ? 0 : 1; if (Math.max(a, b) <= MS.cfg.size && Math.abs(a - b) <= gap) return; const L = MS.ps.filter(r => !r[5] && r[2] === t); if (!L.length) return; L[L.length - 1][2] = 1 - t; } }
 function fillBots() {
   if (MS.ph === 'lobby') { MS.cfg.size = Math.max(MS.cfg.size, minSize()); evenTeams(9); }
-  for (const t of [0, 1]) { while (teamCount(t) > MS.cfg.size) { const i = MS.ps.findIndex(r => r[5] && r[2] === t); if (i < 0) break; MS.ps.splice(i, 1); } while (MS.cfg.diff >= 0 && teamCount(t) < MS.cfg.size) { const used = MS.ps.map(r => r[1]); MS.ps.push([H.next++, pick(BOT_NAMES.filter(n => !used.includes(n))) || 'Wizard', t, botSchool(t), randSkin(), 1, 0, 0, 0, 0, '', 0]); } if (MS.cfg.diff < 0) MS.ps = MS.ps.filter(r => !r[5]); }
+  for (const t of [0, 1]) { while (teamCount(t) > MS.cfg.size) { const i = MS.ps.findIndex(r => r[5] && r[2] === t); if (i < 0) break; MS.ps.splice(i, 1); } while (MS.cfg.diff >= 0 && teamCount(t) < MS.cfg.size) { const used = MS.ps.map(r => r[1]); const name = pick(BOT_NAMES.filter(n => !used.includes(n))) || 'Wizard'; MS.ps.push([H.next++, name, t, botSchool(t), randSkin(HER_NAMES.has(name) ? 1 : 0), 1, 0, 0, 0, 0, '', 0]); } if (MS.cfg.diff < 0) MS.ps = MS.ps.filter(r => !r[5]); }
   if (MS.ph === 'lobby') for (const r of MS.ps) if (r[5] && MS.ps.some(q => !q[5] && q[3] === r[3])) r[3] = botSchool(r[2]);   // someone real just took that class
   { const used = new Set(); for (const r of MS.ps) { let c = r[13]; if (!(c >= 0) || used.has(c)) { c = 0; while (used.has(c) || MS.ps.some(q => q !== r && q[13] === c)) c++; r[13] = c % 8; } used.add(r[13]); } }   // a colour each, kept for as long as they stay
   syncRoster(); pushRoster();
@@ -10909,7 +11079,7 @@ const HAND_STYLES = [
   }
 ];
 // which style a wizard wears. The menu's own wizard uses the look in the wardrobe
-const handStyle = e => parseSkin(e && e.skinCode ? e.skinCode : save.skin).staff % HAND_STYLES.length;
+const handStyle = e => weaponIn(e && e.skinCode ? e.skinCode : save.skin, 'tickle') % HAND_STYLES.length;
 
 // wear: one material for the whole hand, as a plain glove without its trimmings
 function makeHand(side, style = 0, wear = null) {
@@ -13005,7 +13175,7 @@ function makeTome(style = 0) {
   g.userData.fold(0);
   return g;
 }
-const bookOf = code => parseSkin(code).staff % BOOKS.length;
+const bookOf = code => weaponIn(code, 'lore') % BOOKS.length;
 const lookOf = e => bookOf(e.skinCode || (e.id > 0 && MS && row(e.id) ? row(e.id)[4] : save.skin));
 
 // ---- riding it, always sitting cross-legged. The book floats at SEAT, which puts a seated head where a standing one would be,
@@ -17266,7 +17436,7 @@ const cardGeo = (k, b = 0) => lkGeo('cd' + k + ':' + b, () => {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   return g;
 });
-const deckOf = e => { const r = e && e.id > 0 && MS ? row(e.id) : null; return parseSkin(r ? r[4] : save.skin).staff % BACKS.length; };
+const deckOf = e => { const r = e && e.id > 0 && MS ? row(e.id) : null; return weaponIn(r ? r[4] : save.skin, 'card') % BACKS.length; };
 const cardMesh = (k, b = 0) => { const o = new THREE.Mesh(cardGeo(k, b), cardMat()); o.castShadow = true; return o; };
 const anyCard = () => Math.floor(rnd(52));
 
@@ -20951,16 +21121,16 @@ function drawLobby() {
 // the wardrobe is split into pages. close: how far in the camera moves (0 whole body, 1 the head)
 const WARD_TABS = {
   sets: { n: 'Looks', keys: [], close: 0 },
-  outfit: { n: 'Outfit', keys: ['fit', 'sh', 'back', 'staff'], close: 0 },
+  outfit: { n: 'Outfit', keys: ['form', 'fit', 'sh', 'back'], close: 0 },
+  weapon: { n: 'Weapon', keys: [], close: 0 },
   head: { n: 'Head', keys: ['hat', 'hair', 'hairc'], close: 1 },
   face: { n: 'Face', keys: ['face', 'skin'], close: 1 },
   colour: { n: 'Colours', keys: ['pat', 'dye', 'c1', 'c2', 'met', 'glow'], close: 0 }
 };
-const wardTab = { now: 'sets' };
+const wardTab = { now: 'sets', look: '' };   // look: the class on show while its weapon is being picked
 const wearing = (k, o) => Object.keys(o).every(q => k[q] === o[q]);
 function wardOption(id, k) {
-  const own = SKIN[id].own && SKIN[id].own[save.school];
-  const S = own || SKIN[id];
+  const S = SKIN[id];
   const L = S.o || S.c;
   const now = k[id] % L.length;
   const chips = L.map((o, i) => {
@@ -20970,19 +21140,37 @@ function wardOption(id, k) {
   });
   return `<div class="opt"><b>${S.n}</b><div class="chips">${chips.join('')}</div></div>`;
 }
+// every kind of weapon, your own class first
+function wardWeapons() {
+  const mine = weaponKind(save.school), kinds = [mine, ...WEAPONS.filter(q => q !== mine)];
+  return kinds.map(kind => {
+    const S = weaponList(kind), shared = Object.keys(SCHOOLS).filter(s => weaponKind(s) === 'staff');
+    const who = kind === 'staff' ? shared.map(s => SCHOOLS[s].name).join(', ') : SCHOOLS[kind].name;
+    const chips = S.o.map((o, i) => {
+      const on = save.arms[kind] === i;
+      return `<button data-w="${kind}" data-i="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}">${o}</button>`;
+    });
+    return `<div class="opt"><b>${S.n}${kind === mine ? ' (your class)' : ''}</b><small class="who">${who}</small><div class="chips">${chips.join('')}</div></div>`;
+  }).join('');
+}
+function pickWeapon(kind, i) {
+  save.arms[kind] = i;
+  wardTab.look = weaponKind(save.school) === kind ? save.school : kind === 'staff' ? 'fire' : kind;
+  wearSkin(save.skin);
+}
 function wardSets(k) {
   return '<div class="sets">' + SETS.map((q, i) => {
-    const on = wearing(k, q.o), c = id => SKIN[id].c[q.o[id]];
+    const on = wearing(k, suited(q.o, k.form)), c = id => SKIN[id].c[q.o[id]];
     return `<button data-set="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}"><i><u style="background:${c('c1')}"></u><u style="background:${c('c2')}"></u><u style="background:${c('met')}"></u><u style="background:${c('glow')}"></u></i>${q.n}</button>`;
   }).join('') + '</div>';
 }
 function drawWard() {
   const k = parseSkin(save.skin);
   $('wardTabs').innerHTML = Object.keys(WARD_TABS).map(t => `<button data-t="${t}" class="${wardTab.now === t ? 'on' : ''}" aria-pressed="${wardTab.now === t}">${WARD_TABS[t].n}</button>`).join('');
-  $('wardOpts').innerHTML = wardTab.now === 'sets' ? wardSets(k) : WARD_TABS[wardTab.now].keys.map(id => wardOption(id, k)).join('');
+  $('wardOpts').innerHTML = wardTab.now === 'sets' ? wardOption('form', k) + wardSets(k) : wardTab.now === 'weapon' ? wardWeapons() : WARD_TABS[wardTab.now].keys.map(id => wardOption(id, k)).join('');
 }
 function wearSkin(code) {
-  save.skin = code;
+  save.skin = withArms(code);
   persist();
   sfx('ui');
   const y = $('wardOpts').scrollTop;
@@ -20994,6 +21182,7 @@ $('wardTabs').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   wardTab.now = b.dataset.t;
+  if (wardTab.look) { wardTab.look = ''; setPreview(); }
   sfx('ui');
   drawWard();
   $('wardOpts').scrollTop = 0;
@@ -21001,15 +21190,31 @@ $('wardTabs').addEventListener('click', e => {
 $('wardOpts').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.set) { wearSkin(skinWith(save.skin, SETS[+b.dataset.set].o)); return; }
+  if (b.dataset.w) { pickWeapon(b.dataset.w, +b.dataset.i); return; }
+  if (b.dataset.set) { wearSkin(skinWith(save.skin, suited(SETS[+b.dataset.set].o, parseSkin(save.skin).form))); return; }
   const key = b.dataset.k, i = +b.dataset.i, was = parseSkin(save.skin);
+  if (key === 'form') { changeBody(i, was); return; }
   if (key !== 'fit') { wearSkin(skinWith(save.skin, { [key]: i })); return; }
   if (i === was.fit) return;
   // each outfit brings what suits it, and the robes bring back whatever was worn with them before
   if (!was.fit) save.robe = { hat: was.hat, face: was.face, back: was.back, met: was.met };
-  wearSkin(skinWith(save.skin, Object.assign({ fit: i }, i ? LOOKS[i] : save.robe || {})));
+  wearSkin(skinWith(save.skin, suited(Object.assign({ fit: i }, i ? LOOKS[i] : save.robe || {}), was.form)));
 });
-$('wRand').onclick = () => wearSkin(randSkin());
+// everything stays on except a beard. The face and hair each body had come back when you return to it
+function changeBody(i, was) {
+  if (i === was.form) return;
+  save.heads = save.heads || {};
+  save.heads[was.form] = { face: was.face, hair: was.hair };
+  const first = suited({ face: was.face, hair: i && was.hair === 0 ? 1 : was.hair }, i);
+  wearSkin(skinWith(save.skin, Object.assign({ form: i }, save.heads[i] || first)));
+}
+// a surprise for the class you are playing. The other classes keep their weapons
+$('wRand').onclick = () => {
+  const code = randSkin(parseSkin(save.skin).form);
+  wardTab.look = '';
+  save.arms[weaponKind(save.school)] = weaponIn(code, save.school);
+  wearSkin(code);
+};
 
 // ---- shop
 // the numbers of a spell at a rank. stats() writes them as one line, and the shop puts each in a column of its own
@@ -21182,7 +21387,7 @@ $('bHost').onclick = async () => { begin(); busy(true); setT('netmsg', 'Opening 
 $('bJoin').onclick = async () => { const c = $('code').value.trim().toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== CODE_LEN) { setT('netmsg', 'Enter the six-letter code from your host.'); return; } begin(); busy(true); setT('netmsg', 'Looking for the match…'); try { MS = null; await netStart(false, c); netSet('m', myCard()); const h = hostPeer(); for (let i = 0; i < 80 && !h.d.r; i++) await new Promise(r => setTimeout(r, 100)); NET.rj = ''; NET.onData(h.id, h.d); setT('netmsg', ''); } catch (e) { netStop(); MS = null; setT('netmsg', why(e.message)); } busy(false); };
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('bJoin').click(); }); $('nick').value = save.name;
 $('bWard').onclick = () => { audioStart(); wardFrom.s = 'home'; setScreen('ward'); drawWard(); setPreview(); }; $('lWard').onclick = () => { wardFrom.s = 'lobby'; setScreen('ward'); drawWard(); setPreview(); };
-$('wDone').onclick = () => { if (rangeWard()) { closeRangeWard(); return; } sfx('ui'); if (MS && isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[4] = save.skin; fillBots(); } setScreen(wardFrom.s); if (wardFrom.s === 'lobby') drawLobby(); setPreview(); };
+$('wDone').onclick = () => { if (rangeWard()) { closeRangeWard(); return; } wardTab.look = ''; sfx('ui'); if (MS && isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[4] = save.skin; fillBots(); } setScreen(wardFrom.s); if (wardFrom.s === 'lobby') drawLobby(); setPreview(); };
 $('bHelp').onclick = () => { $('helpKeys').innerHTML = [['Move', TOUCH.on ? 'Drag the thumb stick' : ['fwd', 'left', 'back', 'right'].map(keyOf).join(' ')], ['Jump', (TOUCH.on ? 'The arrow button' : keyOf('jump')) + ', and again in the air to double jump'], ['Dodge', (TOUCH.on ? 'The pink button' : keyOf('dodge')) + ', a quick dash every ' + DODGE_CD + ' seconds. Spellblades hold three at once'], ['Punch', TOUCH.on ? 'The fist button' : keyOf('punch') + ', a quick left hook. Spellblades use their sword instead'], ['First spell', TOUCH.on ? 'Hold the large button' : 'Hold ' + keyOf('pri')], ['Other spells', TOUCH.on ? 'The buttons around it' : ['rmb', 'q', 'e', 'f', 'r'].map(keyOf).join(', ') + '. In the shop, drag any spell onto any of them'], ['First or third person', TOUCH.on ? 'Menu, then View' : keyOf('view')], ...(TOUCH.on ? [] : [['Scores', 'Hold ' + keyOf('board')], ['Menu', 'Esc']])].map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join(''); show('help'); }; $('hBack').onclick = () => show('help', false); $('bSet').onclick = () => openPause(false);
 $('bSwap').onclick = () => { const r = MS.ps.find(q => q[10] === NET.id); if (!r) return; const t = 1 - r[2]; if (teamCount(t, false) >= MS.cfg.size) return; wishTeam = t; wishN++; if (isHost()) { r[2] = t; fillBots(); drawLobby(); } sfx('ui'); };
 $('cfg').addEventListener('change', e => { if (!isHost()) return; const k = e.target.id.slice(2), v = e.target.value; const wasSize = MS.cfg.size; MS.cfg[k] = +v; if (k === 'size') { MS.cfg.size = clamp(+v || 1, minSize(), 4); if (MS.cfg.size < wasSize) evenTeams(1); } if (k === 'teams') { save.teams = !!+v; persist(); } if (k === 'size' && !ownMap && !!MAPS[MS.cfg.map].big !== +v >= 4) { MS.cfg.map = bestMap(MS.cfg.mode, +v); buildMap(MS.cfg.map); } fillBots(); drawLobby(); setPreview(); });
@@ -21630,7 +21835,8 @@ function clearView(D) {
 
 // ---- the wizards on stage: one with a staff, one with a sword and one empty-handed, made once and then only swapped, so changing class costs nothing
 const STAGE = new Map(), CLONES = [];
-const onStage = () => screenNow === 'pick' && SCHOOLS[PICK.look] ? PICK.look : save.school;   // on the class screen, whoever you are pointing at
+// on the class screen, whoever you are pointing at. On the weapon page of the wardrobe, whoever carries the weapon you just picked
+const onStage = () => screenNow === 'pick' && SCHOOLS[PICK.look] ? PICK.look : screenNow === 'ward' && SCHOOLS[wardTab.look] ? wardTab.look : save.school;
 const stageKey = k => save.skin + (CARRIED[k] || HELD[k] ? ' ' + k : ' staff');
 function stageWizard(k) {
   const key = stageKey(k); if (STAGE.has(key)) return STAGE.get(key);
@@ -21981,6 +22187,7 @@ function openRangeWard() {
 function closeRangeWard() {
   if (!rangeWard()) return;
   sfx('ui');
+  wardTab.look = '';
   const r = row(me.id);
   if (r[4] !== save.skin) {
     r[4] = save.skin;

@@ -31,6 +31,10 @@ The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there
 
 The wardrobe has whole looks to put on in one press, and pages for building your own: 13 outfits, 24 kinds of headwear, 18 faces, 9 hairstyles, 14 backs, 8 kinds of shoulders and 20 patterns. A pattern can glow, be dyed in your other colour, or be stitched in metal.
 
+**Body** switches between male and female. Everything else you are wearing stays on. Every part is drawn once, for the male body, and `src/66_zform.js` refits it to the female one, so new parts fit both without extra work. The table `FORM` at the top of that file sets her proportions.
+
+**Weapon** lists what every class carries, your own class first. Each class remembers its own pick, and picking one shows that class holding it. A class's list is `SKIN.staff.own.<class>`; classes without one carry a staff.
+
 To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js` and its builder at the end of the matching list in `src/66_wardrobe.js` or `src/66_outfits2.js`. Only ever add to the end of a list, or saved looks will change. A new kind of part goes at the end of `SKIN` itself.
 
 ## Modes

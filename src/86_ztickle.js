@@ -78,7 +78,7 @@ const HAND_STYLES = [
   }
 ];
 // which style a wizard wears. The menu's own wizard uses the look in the wardrobe
-const handStyle = e => parseSkin(e && e.skinCode ? e.skinCode : save.skin).staff % HAND_STYLES.length;
+const handStyle = e => weaponIn(e && e.skinCode ? e.skinCode : save.skin, 'tickle') % HAND_STYLES.length;
 
 // wear: one material for the whole hand, as a plain glove without its trimmings
 function makeHand(side, style = 0, wear = null) {
