@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-XLIY7D5h0NyFs/DkT7HCHjAQDMWMO0vgkVOHu0EtM1A=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-ggEIg3bKyAq96Dsw0PXc2ywD29OOuqzEjAYVPXFKCu4=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -120,7 +120,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #shop{background:rgba(35,16,22,.72);display:flex;flex-direction:column;gap:12px}
 #shopTop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #shopTop h2{font-size:clamp(28px,4vw,44px)}
-#gold{margin-left:auto;margin-right:10px;font-size:28px;font-weight:800;color:var(--sol)}#shClass{min-width:148px}#bReady{min-width:172px}
+#gold{margin-left:auto;margin-right:10px;font-size:28px;font-weight:800;color:var(--sol)}#shClass{min-width:148px}#shRefund{min-width:124px}#bReady{min-width:172px}
 .teams.solo .team h3{color:var(--ink)}
 #rdyBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#rdyBar.hide{display:none}#rdyBar>b{margin-right:6px;font-size:17px}
 .rc{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-left:4px solid;border-radius:6px;background:rgba(20,9,14,.6);font-size:15.5px;line-height:1.1}.rc svg{width:24px;height:24px;border-radius:5px}.rc em{font-style:normal;font-weight:700;color:#ffc857}.rc.ok{background:rgba(40,96,54,.6)}.rc.ok em{color:#9dffb8}
@@ -401,7 +401,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><span id="gold"></span><div class="row"><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><span id="gold"></span><div class="row"><button id="shRefund" title="Take back everything you bought since this shop opened">Refund</button><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
   <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button></div></div>
   <div id="shopBody"><div class="panel" id="shopMain"><div id="shopNav" role="group" aria-label="Parts of the shop"></div><div id="cards"></div></div><div class="panel" id="loadout"></div></div>
@@ -505,7 +505,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 84';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 85';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -9019,8 +9019,27 @@ function dropOtherTurrets(e, id) {
   for (const k of Object.keys(SLOTS)) if (S[k] !== id && isSmallTurret(S[k])) S[k] = null;
 }
 function equip(e, id, slot) { if (SPELLS[id].family) { setBrushwork(e, id); return true; } dropOtherTurrets(e, id); const S = e.build.slots; slot = slot || freeSlot(e, id); if (!slot) return false; const from = Object.keys(SLOTS).find(k => S[k] === id); if (!from && isHue(S[slot])) return false; if (from && from !== slot) S[from] = S[slot] || null; S[slot] = id; e.cd = {}; return true; }
-function buySpell(e, id) { const p = priceOf(e, id), r = e.build.own[id] || 0; if (r >= 3 || !canLearn(e, id) || e.gold < p) return false; e.gold -= p; e.build.own[id] = r + 1; if (!r) equip(e, id); return true; }
-function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = isMode('range') ? 0 : PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; e.gold -= p; e.build.pas[id] = n + 1; return true; }
+// ---- the refund. A tab is opened by the first thing bought in a visit to the shop: what was spent since, and what the wizard had before it
+function openTab(e) {
+  if (e.tab && e.tab.n === MS.n) return e.tab;   // MS.n is different for every visit
+  e.tab = { n: MS.n, spent: 0, own: { ...e.build.own }, pas: { ...e.build.pas }, slots: { ...e.build.slots } };
+  return e.tab;
+}
+const spentHere = e => MS.ph === 'shop' && e.tab && e.tab.n === MS.n ? e.tab.spent : 0;
+// gives back everything bought in this visit, and puts the keys back as they were. Earlier purchases stay
+function refund(e) {
+  const back = spentHere(e);
+  if (!back) return 0;
+  e.gold += back;
+  e.build.own = e.tab.own;
+  e.build.pas = e.tab.pas;
+  e.build.slots = e.tab.slots;
+  e.cd = {};
+  e.tab = null;
+  return back;
+}
+function buySpell(e, id) { const p = priceOf(e, id), r = e.build.own[id] || 0; if (r >= 3 || !canLearn(e, id) || e.gold < p) return false; openTab(e).spent += p; e.gold -= p; e.build.own[id] = r + 1; if (!r) equip(e, id); return true; }
+function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = isMode('range') ? 0 : PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; openTab(e).spent += p; e.gold -= p; e.build.pas[id] = n + 1; return true; }
 function botShop(e) { for (let k = 0; k < 8; k++) { const o = []; for (const id of SPELL_IDS) if (canLearn(e, id) && (SPELLS[id].price || e.build.own[id]) && priceOf(e, id) && priceOf(e, id) <= e.gold) o.push([id, e.build.own[id] ? 1 : SPELLS[id].cat === 'ult' ? 9 : ['lift', 'pad'].includes(SPELLS[id].kind) ? 0 : ['dome', 'hide'].includes(SPELLS[id].kind) || SPELLS[id].cat === 'pri' ? .6 : 3]); for (const id of passivesFor(e.school)) if ((e.build.pas[id] || 0) < PASSIVES[id].max && PASSIVES[id].price + 50 * (e.build.pas[id] || 0) <= e.gold) o.push(['*' + id, 1]); if (!o.length) return; if (MS.rd > 0 && e.gold < 900 && !e.build.slots.r && Math.random() < .3) return; let s = o.reduce((a, q) => a + q[1], 0) * Math.random(); const c = o.find(q => (s -= q[1]) <= 0) || o[0]; if (c[0][0] === '*') buyPassive(e, c[0].slice(1)); else buySpell(e, c[0]); } }
 
 // ============================================================ COMPUTER WIZARDS
@@ -21401,6 +21420,9 @@ function drawShop() {
   show('shClass', !isMode('range'));
   $('shClass').disabled = swapPending();
   setT('shClass', swapPending() ? 'Changing class…' : 'Change class');
+  show('shRefund', !isMode('range'));
+  $('shRefund').disabled = !spentHere(me);
+  setT('shRefund', spentHere(me) ? 'Refund ' + spentHere(me) : 'Refund');
   $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
   let h = '';
   for (const c of Object.keys(SHOP_PARTS)) {
@@ -21435,6 +21457,15 @@ $('shopNav').addEventListener('click', e => {
   markPart();
 });
 $('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !me) return; let ok = true; if (b.dataset.use) { equip(me, b.dataset.use); say(`All three colours now use ${SPELLS[b.dataset.use].name}.`); } else if (b.dataset.buy) { const id = b.dataset.buy, had = me.build.own[id]; ok = buySpell(me, id); if (ok && !had && SPELLS[id].family) say(`All three colours now use ${SPELLS[id].name}.`); else if (ok && !had) { const k = Object.keys(me.build.slots).find(q => me.build.slots[q] === id); say(k ? `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id) : `${SPELLS[id].name} learned. Drag it onto a key to use it.`); } } else if (b.dataset.pas) ok = buyPassive(me, b.dataset.pas); else return; sfx(ok ? 'buy' : 'no'); drawShop(); });
+$('shRefund').onclick = () => {
+  if (!me) return;
+  letGo();
+  const back = refund(me);
+  if (!back) return;
+  say(`${back} gold back. Your spells and keys are as they were before you bought anything.`);
+  sfx('buy');
+  drawShop();
+};
 $('bReady').onclick = () => { if (rangeShop()) { closeRangeShop(); return; } readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
 // ---- phase changes, on every machine

@@ -120,7 +120,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #shop{background:rgba(35,16,22,.72);display:flex;flex-direction:column;gap:12px}
 #shopTop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #shopTop h2{font-size:clamp(28px,4vw,44px)}
-#gold{margin-left:auto;margin-right:10px;font-size:28px;font-weight:800;color:var(--sol)}#shClass{min-width:148px}#bReady{min-width:172px}
+#gold{margin-left:auto;margin-right:10px;font-size:28px;font-weight:800;color:var(--sol)}#shClass{min-width:148px}#shRefund{min-width:124px}#bReady{min-width:172px}
 .teams.solo .team h3{color:var(--ink)}
 #rdyBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#rdyBar.hide{display:none}#rdyBar>b{margin-right:6px;font-size:17px}
 .rc{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-left:4px solid;border-radius:6px;background:rgba(20,9,14,.6);font-size:15.5px;line-height:1.1}.rc svg{width:24px;height:24px;border-radius:5px}.rc em{font-style:normal;font-weight:700;color:#ffc857}.rc.ok{background:rgba(40,96,54,.6)}.rc.ok em{color:#9dffb8}
@@ -401,7 +401,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><span id="gold"></span><div class="row"><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><span id="gold"></span><div class="row"><button id="shRefund" title="Take back everything you bought since this shop opened">Refund</button><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
   <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button></div></div>
   <div id="shopBody"><div class="panel" id="shopMain"><div id="shopNav" role="group" aria-label="Parts of the shop"></div><div id="cards"></div></div><div class="panel" id="loadout"></div></div>

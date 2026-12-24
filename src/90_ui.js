@@ -351,6 +351,9 @@ function drawShop() {
   show('shClass', !isMode('range'));
   $('shClass').disabled = swapPending();
   setT('shClass', swapPending() ? 'Changing class…' : 'Change class');
+  show('shRefund', !isMode('range'));
+  $('shRefund').disabled = !spentHere(me);
+  setT('shRefund', spentHere(me) ? 'Refund ' + spentHere(me) : 'Refund');
   $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
   let h = '';
   for (const c of Object.keys(SHOP_PARTS)) {
@@ -385,6 +388,15 @@ $('shopNav').addEventListener('click', e => {
   markPart();
 });
 $('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !me) return; let ok = true; if (b.dataset.use) { equip(me, b.dataset.use); say(`All three colours now use ${SPELLS[b.dataset.use].name}.`); } else if (b.dataset.buy) { const id = b.dataset.buy, had = me.build.own[id]; ok = buySpell(me, id); if (ok && !had && SPELLS[id].family) say(`All three colours now use ${SPELLS[id].name}.`); else if (ok && !had) { const k = Object.keys(me.build.slots).find(q => me.build.slots[q] === id); say(k ? `${SPELLS[id].name} is on ${slotKey(k)}.` + turretNote(id) : `${SPELLS[id].name} learned. Drag it onto a key to use it.`); } } else if (b.dataset.pas) ok = buyPassive(me, b.dataset.pas); else return; sfx(ok ? 'buy' : 'no'); drawShop(); });
+$('shRefund').onclick = () => {
+  if (!me) return;
+  letGo();
+  const back = refund(me);
+  if (!back) return;
+  say(`${back} gold back. Your spells and keys are as they were before you bought anything.`);
+  sfx('buy');
+  drawShop();
+};
 $('bReady').onclick = () => { if (rangeShop()) { closeRangeShop(); return; } readyFlag = !readyFlag; sfx('ui'); drawShop(); };
 
 // ---- phase changes, on every machine

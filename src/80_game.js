@@ -629,8 +629,27 @@ function dropOtherTurrets(e, id) {
   for (const k of Object.keys(SLOTS)) if (S[k] !== id && isSmallTurret(S[k])) S[k] = null;
 }
 function equip(e, id, slot) { if (SPELLS[id].family) { setBrushwork(e, id); return true; } dropOtherTurrets(e, id); const S = e.build.slots; slot = slot || freeSlot(e, id); if (!slot) return false; const from = Object.keys(SLOTS).find(k => S[k] === id); if (!from && isHue(S[slot])) return false; if (from && from !== slot) S[from] = S[slot] || null; S[slot] = id; e.cd = {}; return true; }
-function buySpell(e, id) { const p = priceOf(e, id), r = e.build.own[id] || 0; if (r >= 3 || !canLearn(e, id) || e.gold < p) return false; e.gold -= p; e.build.own[id] = r + 1; if (!r) equip(e, id); return true; }
-function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = isMode('range') ? 0 : PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; e.gold -= p; e.build.pas[id] = n + 1; return true; }
+// ---- the refund. A tab is opened by the first thing bought in a visit to the shop: what was spent since, and what the wizard had before it
+function openTab(e) {
+  if (e.tab && e.tab.n === MS.n) return e.tab;   // MS.n is different for every visit
+  e.tab = { n: MS.n, spent: 0, own: { ...e.build.own }, pas: { ...e.build.pas }, slots: { ...e.build.slots } };
+  return e.tab;
+}
+const spentHere = e => MS.ph === 'shop' && e.tab && e.tab.n === MS.n ? e.tab.spent : 0;
+// gives back everything bought in this visit, and puts the keys back as they were. Earlier purchases stay
+function refund(e) {
+  const back = spentHere(e);
+  if (!back) return 0;
+  e.gold += back;
+  e.build.own = e.tab.own;
+  e.build.pas = e.tab.pas;
+  e.build.slots = e.tab.slots;
+  e.cd = {};
+  e.tab = null;
+  return back;
+}
+function buySpell(e, id) { const p = priceOf(e, id), r = e.build.own[id] || 0; if (r >= 3 || !canLearn(e, id) || e.gold < p) return false; openTab(e).spent += p; e.gold -= p; e.build.own[id] = r + 1; if (!r) equip(e, id); return true; }
+function buyPassive(e, id) { const n = e.build.pas[id] || 0, p = isMode('range') ? 0 : PASSIVES[id].price + n * 50; if (n >= PASSIVES[id].max || e.gold < p) return false; openTab(e).spent += p; e.gold -= p; e.build.pas[id] = n + 1; return true; }
 function botShop(e) { for (let k = 0; k < 8; k++) { const o = []; for (const id of SPELL_IDS) if (canLearn(e, id) && (SPELLS[id].price || e.build.own[id]) && priceOf(e, id) && priceOf(e, id) <= e.gold) o.push([id, e.build.own[id] ? 1 : SPELLS[id].cat === 'ult' ? 9 : ['lift', 'pad'].includes(SPELLS[id].kind) ? 0 : ['dome', 'hide'].includes(SPELLS[id].kind) || SPELLS[id].cat === 'pri' ? .6 : 3]); for (const id of passivesFor(e.school)) if ((e.build.pas[id] || 0) < PASSIVES[id].max && PASSIVES[id].price + 50 * (e.build.pas[id] || 0) <= e.gold) o.push(['*' + id, 1]); if (!o.length) return; if (MS.rd > 0 && e.gold < 900 && !e.build.slots.r && Math.random() < .3) return; let s = o.reduce((a, q) => a + q[1], 0) * Math.random(); const c = o.find(q => (s -= q[1]) <= 0) || o[0]; if (c[0][0] === '*') buyPassive(e, c[0].slice(1)); else buySpell(e, c[0]); } }
 
 // ============================================================ COMPUTER WIZARDS

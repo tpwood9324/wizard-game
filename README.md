@@ -15,6 +15,8 @@ The host's browser runs the match, so the host needs to keep the page open. Each
 
 Between rounds, **Change class** in the shop lets you switch. It starts you over with the new class's first spells, no upgrades and the gold a match begins with (`START_GOLD` in `src/80_game.js`).
 
+**Refund** takes back everything you bought since the shop opened, for the full price, and puts your keys back as they were. Anything bought in an earlier round stays.
+
 The team that loses a round gets 300 extra gold to help it catch up (`ROUND_GOLD` in the same file).
 
 You can also practise alone against bots.
