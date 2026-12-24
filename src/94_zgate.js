@@ -48,6 +48,17 @@ function allReady(o) {
   o.traverse(q => { if (yes && drawable(q)) eachShader(q, m => { if (!gateReady(m, q)) { yes = false; gateAsk(m, q, GATE.later); } }); });
   return yes;
 }
+// Buttons, buckles and gems on somebody far away cover less than a dot. Each would still cost a whole draw, so they are left out
+const TINY = { px: .9, usual: .9, skipped: 0 };
+function tiny(cam, o, geo) {
+  if (!cam.isPerspectiveCamera || o.isInstancedMesh || !o.isMesh || !geo.boundingSphere || !o.frustumCulled) return false;
+  const m = o.matrixWorld.elements, c = cam.matrixWorld.elements, x = m[12] - c[12], y = m[13] - c[13], z = m[14] - c[14], d2 = x * x + y * y + z * z;
+  if (d2 < 64) return false;
+  const r = (geo.boundingSphere.radius + geo.boundingSphere.center.length()) * o.matrixWorld.getMaxScaleOnAxis(), size = r * cam.projectionMatrix.elements[5] * innerHeight * .5;
+  if (size * size > d2 * TINY.px * TINY.px) return false;
+  TINY.skipped++;
+  return true;
+}
 function gateDraws() {
   const draw = renderer.renderBufferDirect;
   renderer.renderBufferDirect = (cam, sc, geo, mat, o, group) => {
@@ -61,6 +72,7 @@ function gateDraws() {
         if (!gateReady(d, o)) { gateAsk(d, o, GATE.now); return; }
       }
     }
+    if (sc === scene && tiny(cam, o, geo)) return;
     draw(cam, sc, geo, mat, o, group);
   };
 }

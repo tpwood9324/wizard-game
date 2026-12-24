@@ -79,9 +79,13 @@ To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_k
 
 ## Lighting
 
-Soft shadows, light through skin and cloth, rim light, water, mirrors, caustics, mist and corner shading are in `src/45_lighting.js`. The grain on stone is in `weathered`, in `src/30_tex.js`. The final colours (ACES) are in `GRADE`, in `src/95_main.js`.
+Soft shadows, bounced light, light through skin and cloth, rim light, water and waves, mirrors, caustics, mist, corner shading and motion blur are in `src/45_lighting.js`. Moss, grain, depth in the joints of stone (`weathered`) and rust (`RUST`) are in `src/30_tex.js`. The final colours (ACES), vignette and the old TV screen are in `GRADE`, in `src/95_main.js`. `SWELLS` in `src/45_lighting.js` sets the waves of the open sea.
 
-`QUAL` in `src/10_core.js` sets what each graphics setting gets. Low has the soft shadows, skin and rim light. Medium adds grain, corner shading, mist and caustics. High and Ultra add mirrors, which draw the arena a second time and are dropped first when a machine struggles.
+Hit-stop, squash and stretch, and the ring around your feet (health outside, ultimate inside) are in `src/87_zjuice.js`. They are only for the eye and change nothing about the match.
+
+The textures are photo scans from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), which both give them away under CC0. `tools/make-textures.py` lists which ones and turns them into the files in `textures/`. The files in `textures/hi/` are only loaded on Ultra.
+
+`QUAL` in `src/10_core.js` sets what each graphics setting gets. Low has the soft shadows, skin and rim light. Medium adds grain, corner shading, mist and caustics. High and Ultra add depth in stone, light bouncing between things nearby, motion blur, and mirrors, which draw the arena a second time and are dropped first when a machine struggles.
 
 A sky can have `mist`: 0 for none, 1 for the usual amount, 2 for twice that. New water needs `addPool`, so that light plays on the stone around it and it can be a mirror.
 
@@ -107,6 +111,6 @@ To try it on your own computer, run `python3 -m http.server` in this folder and 
 
 Three.js and PeerJS load from public CDNs, so the game needs an internet connection.
 
-The stone, cloth, metal and wood are pictures in `textures/`, which has to sit next to `index.html`. Without that folder the game still runs, but it paints them itself, and on some Windows computers that takes over ten seconds.
+The stone, cloth, metal and wood are pictures in `textures/`, which has to sit next to `index.html`. Without that folder the game still runs, but it paints simpler ones itself, and on some Windows computers that takes over ten seconds.
 
 Nothing is drawn until the graphics driver has finished building its shader (`src/94_zgate.js`), so new effects never freeze the game. To have something ready before it is first seen, pass it to `prime()`.

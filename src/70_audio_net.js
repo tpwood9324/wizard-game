@@ -73,7 +73,7 @@ async function netStart(host, code) {
 const hostPeer = () => { const p = NET.hostId && NET.peers.get(NET.hostId); return p && p.d.h ? p : null; };
 function netStop() { try { NET.unsub && NET.unsub(); NET.room && NET.room.leave && NET.room.leave(); NET.peer && NET.peer.destroy(); } catch (e) { } Object.assign(NET, { mode: 'solo', id: 'me', host: true, room: null, peer: null, unsub: null, conns: null, peers: new Map(), out: {}, ev: [], hostId: null }); }
 // direct link through PeerJS: guests connect to the host, the host passes everything on
-const P2P_PREFIX = 'leybreak-arena-v3-';
+const P2P_PREFIX = 'leybreak-arena-v3-gfx-';
 function loadPeer() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.integrity = 'sha256-rV2IcNHjiZFPnLqNNb4xPEMnxp7goiHkgum/diETb+U='; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('The connection library did not load')); document.head.append(s); }); }
 // host: whom to let in, and what to pass on. A guest is always known by the address of their own link, whatever they claim to be
 function welcome(c) { return !!NET.conns && c.serialization === 'json' && !NET.conns.has(c.peer) && c.peer !== NET.id && NET.conns.size < LIMIT.conns; }

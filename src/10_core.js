@@ -21,18 +21,19 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 95 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 96 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
-const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
+const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, blur: true, crt: false, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch (e) { } };
 
 // quality levels: 0 low, 1 medium, 2 high, 3 ultra.
-// air: samples for corner shading (0: no corner shading or mist). mist: steps through the mist. mir: size of the mirrored picture (0: none). fine: close-up grain on stone
+// air: samples for corner shading (0: no corner shading or mist). mist: steps through the mist. mir: size of the mirrored picture (0: none). fine: close-up grain on stone.
+// gi: samples for light bouncing between things nearby. deep: joints and gaps in stone have real depth. blur: motion blur
 let Q = save.q === 'auto' ? (IS_TOUCH ? 1 : 2) : +save.q;
 const QUAL = [
-  { pr: .8, shadow: 1024, bloom: false, msaa: 0, parts: 1200, lights: 2, grass: 500, air: 0, mist: 0, mir: 0, fine: false },
-  { pr: 1.25, shadow: 1024, bloom: true, msaa: 2, parts: 2200, lights: 3, grass: 1200, air: 8, mist: 8, mir: 0, fine: true },
-  { pr: 1.5, shadow: 2048, bloom: true, msaa: 4, parts: 4500, lights: 5, grass: 3000, air: 10, mist: 14, mir: .5, fine: true },
-  { pr: 2, shadow: 4096, bloom: true, msaa: 4, parts: 7000, lights: 7, grass: 5000, air: 16, mist: 24, mir: .75, fine: true }];
+  { pr: .8, shadow: 1024, bloom: false, msaa: 0, parts: 1200, lights: 2, grass: 500, air: 0, mist: 0, mir: 0, fine: false, gi: 0, deep: false, blur: false },
+  { pr: 1.25, shadow: 1024, bloom: true, msaa: 2, parts: 2200, lights: 3, grass: 1200, air: 8, mist: 8, mir: 0, fine: true, gi: 0, deep: false, blur: false },
+  { pr: 1.5, shadow: 2048, bloom: true, msaa: 4, parts: 4500, lights: 5, grass: 3000, air: 10, mist: 14, mir: .5, fine: true, gi: 8, deep: true, blur: true },
+  { pr: 2, shadow: 4096, bloom: true, msaa: 4, parts: 7000, lights: 7, grass: 5000, air: 16, mist: 24, mir: .75, fine: true, gi: 12, deep: true, blur: true }];
 const DRY = { on: false };   // true while a spell is only being rehearsed: no sparks, sounds, lights or marks
