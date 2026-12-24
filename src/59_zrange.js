@@ -17,7 +17,10 @@ const RANGE_DUMMIES = [
   { name: 'Sprinter', at: [0, 0, -5], walk: { kind: 'line', to: [25, 0, -5], speed: 6.6 } },
   { name: 'Circler', at: [17, 0, -11.5], walk: { kind: 'ring', mid: [17, 0, -16], r: 4.5, speed: 4.5 } },
   { name: 'Hopper', at: [2, 0, -14], walk: { kind: 'hop', every: 1.4 } },
-  { name: 'Rampart', at: [-9, 3.2, -27], walk: { kind: 'line', to: [9, 3.2, -27], speed: 3 } }
+  { name: 'Rampart', at: [-9, 3.2, -27], walk: { kind: 'line', to: [9, 3.2, -27], speed: 3 } },
+  // on your side, and never quite well, to try healing and armour on
+  { name: 'Hurt friend', at: [-6, 0, 5], friend: 1 },
+  { name: 'Friend on patrol', at: [-7, 0, -8], walk: { kind: 'line', to: [-1, 0, -8], speed: 2.6 }, friend: 1 }
 ];
 
 // a wooden sign on a post, facing the firing line

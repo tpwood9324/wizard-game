@@ -15,7 +15,7 @@ function startRange() {
   H.next = 1;
   H.minId = 1000;
   addPlayer(NET.id, myCard());
-  for (const q of RANGE_DUMMIES) MS.ps.push([H.next++, q.name, 1, 'fire', '', 1, 0, 0, 0, 0, '', 0, 0, 0]);
+  for (const q of RANGE_DUMMIES) MS.ps.push([H.next++, q.name, q.friend ? 0 : 1, 'fire', '', 1, 0, 0, 0, 0, '', 0, 0, 0]);
   buildMap('range');
   H.packT = W.packs.map(() => 0);
   resetRecord();
@@ -223,6 +223,7 @@ function rangeTick(E, dt) {
   for (const e of E) {
     if (e.dead) continue;
     delete e.st.safe;   // nobody needs protecting here, and it would swallow the first shots
+    if (e.dummy && e.dummy.friend) { if (e.hp > e.maxHp * .4) e.hp = Math.max(e.maxHp * .4, e.hp - 9 * dt); continue; }
     if (T - (e.hurtT || -9) > 3 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + 70 * dt);
   }
   if (!me) return;
@@ -235,6 +236,7 @@ function spawnDummy(e) {
   e.dummy.dir = 1;
   e.dummy.away = 0;
   bcast('spawn', [e.id, x, y, z, 0, BASE_HP, 1]);
+  if (e.dummy.friend) e.hp = e.maxHp * .4;
 }
 // where a dummy should be heading. u is how far along its path it has got, and only grows while the dummy keeps up with it
 function dummySpot(q, u) {

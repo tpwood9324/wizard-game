@@ -234,7 +234,7 @@ function hazardTick(E) {
   for (const h of W.haz) for (const e of E) {
     if (h.note && !e.dead && h.note(e)) e.arena = { code: h.code, t: T };
     if (e.dead || has(e, 'safe') || has(e, 'encase') || (h.last.get(e.id) || -9) > T - h.every) continue; const q = h.hit(e); if (!q) continue; h.last.set(e.id, T); if (q[1] || q[3]) e.arena = { code: h.code, t: T };
-    const ab = e.shield > 0 && e.shieldU > T ? Math.min(e.shield, q[0]) : 0, a = q[0] - ab; e.shield -= ab; e.hp -= a; if (e.hp < .5) e.hp = 0;
+    const ab = e.shield > 0 && e.shieldU > T ? Math.min(e.shield, q[0]) : 0, a = q[0] - ab; e.shield -= ab; e.hp -= a; if (e.hp < .5) e.hp = 0; if (e.hp <= 0) spared(e);
     bcast('dmg', [e.id, 0, h.code, Math.round(a), Math.round(ab), r2(q[1]), r2(q[2]), r2(q[3]), 0, 0, 0, Math.max(0, Math.round(e.hp)), 1]);
     if (e.hp <= 0) killEnt(e, { by: e.lastHit && T - e.lastHit.t < 7 ? e.lastHit.by : 0, si: h.code, t: T });   // knocked into it: whoever hit you last gets the kill
   }

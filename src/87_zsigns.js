@@ -42,6 +42,9 @@ const SIGN = {
   // the origamist folds once, folds twice, and lets it go. The angler casts overarm and lets the line run
   paper: [['flat', [-.5, .2, .9], SKYW, [-.08, -.04, .04]], ['pinch', [-.6, .5, .6], DOWNW, [-.04, .03, .04]], ['open', [0, .5, .9], SKYW, [0, .04, .16]]],
   angler: [['fist', UPW, INW, [.04, .1, -.06]], ['fist', [0, .5, .9], INW, [.02, .02, .08]], ['point', AWAY, DOWNW, [0, .02, .16]]],
+  // the lanternkeeper shields a flame and lifts it, the smith grips, turns the work and strikes
+  lamp: [['cup', [-.4, .3, .9], INW, [-.1, -.02, .04]], ['cup', [-.2, .5, .8], SKYW, [0, .06, .04]], ['open', [0, .5, .9], SKYW, [0, .05, .15]]],
+  smith: [['fist', UPW, INW, [.04, .1, -.02]], ['fist', AWAY, INW, [0, -.06, .06], .6], ['flat', AWAY, DOWNW, [0, .02, .16]]],
   // fighters, for as long as they have hands to spare: a fist, a grip, a set of claws
   fist: [['fist', UPW, INW, [0, 0, .02]], ['fist', AWAY, DOWNW, [0, .02, .06]], ['fist', AWAY, DOWNW, [0, .03, .18]]],
   drake: [['fist', ACROSS, DOWNW, [.04, 0, .02]], ['claw', UPW, AWAY, [0, .05, .04]], ['open', AWAY, DOWNW, [0, .03, .16]]],
@@ -102,7 +105,8 @@ const GESTURE_FOR = {
   canvas: 'raise', touchup: 'press', masterpiece: 'fall', stroke: 'spread',
   bigdice: 'drop', pickup52: 'spread', roulette: 'turn', cardhouse: 'raise', fold: 'vanish', jackpot: 'pull', royalflush: 'fall',
   greatblade: 'crack', spears: 'raise', paperwall: 'raise', turnflat: 'vanish', rideplane: 'jump', paperdragon: 'call', cranestorm: 'fall',
-  flycast: 'pull', sethook: 'pull', crabpot: 'drop', netfence: 'raise', reelin: 'pull', leviathan: 'call', deeplure: 'press'
+  flycast: 'pull', sethook: 'pull', crabpot: 'drop', netfence: 'raise', reelin: 'pull', leviathan: 'call', deeplure: 'press',
+  lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', masterwork: 'spread'
 };
 const SIGN_GATHER = [
   [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],

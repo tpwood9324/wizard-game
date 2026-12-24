@@ -29,6 +29,12 @@ The big board over the firing line has three buttons: change character, change a
 
 The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there to add one. The rules are in `src/92_zrange.js`.
 
+## Supports
+
+The **Lanternkeeper** and the **Runesmith** mostly help other people. A helping spell goes to the teammate you look at, who is marked with a green ring, or to yourself if nobody is in view. Healing, armour that soaks up damage and boosts all charge the helper's ultimate, and helping somebody within six seconds of their kill pays like an assist. That goes for every class that shields or heals its team.
+
+Their names and numbers are in `src/20_zzz_supports.js` and the rules are in `src/86_zzf_support.js`. The range has two hurt friends to practise on.
+
 ## Wardrobe
 
 The wardrobe has whole looks to put on in one press, and pages for building your own: 13 outfits, 24 kinds of headwear, 18 faces, 9 hairstyles, 14 backs, 8 kinds of shoulders and 20 patterns. A pattern can glow, be dyed in your other colour, or be stitched in metal.
