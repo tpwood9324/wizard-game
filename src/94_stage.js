@@ -24,12 +24,13 @@ function stageLayout(size, rows) {
   }
   return L;
 }
-// the part of the window the menus leave free
+const EMOBAR_GAP = 20;   // the room kept under and over the emote buttons, in pixels
+// the part of the window the menus leave free. The emote buttons sit just under it
 function stageGap() {
   const side = document.querySelector('#lobby .side').getBoundingClientRect(), left = $('lobLeft').getBoundingClientRect(), W0 = innerWidth, H0 = innerHeight;
-  if (side.width > W0 * .8) return { x: 0, y: 0, w: W0, h: Math.max(80, side.top) };
+  if (side.width > W0 * .8) return { x: 0, y: 0, w: W0, h: Math.max(80, side.top - EMOBAR_GAP - $('emoBar').offsetHeight) };
   const x = left.width ? left.right : 0;
-  return { x, y: 0, w: Math.max(80, side.left - x), h: H0 };
+  return { x, y: 0, w: Math.max(80, side.left - x), h: Math.max(80, H0 - EMOBAR_GAP - $('emoBar').offsetHeight) };
 }
 // how far back the camera has to be for a layout to fit in the gap
 function stageFit(L, gap) {
@@ -58,7 +59,8 @@ function buildStage(L) {
 }
 // picks the layout that shows the wizards largest and keeps their names (about 96 pixels) from overlapping, and builds it again when the team size or the window calls for another
 function fitStage() {
-  const gap = stageGap(), size = clamp(MS.cfg.size, 1, 4), one = stageLayout(size, 1), two = stageLayout(size, 2), d1 = stageFit(one, gap), d2 = stageFit(two, gap), apart = 1.5 / d1 / (2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight), rows = size > 2 && (d2 * 1.4 < d1 || apart < 96) ? 2 : 1, key = size + ' ' + rows;
+  const gap = stageGap(); placeEmoteBar(gap);
+  const size = clamp(MS.cfg.size, 1, 4), one = stageLayout(size, 1), two = stageLayout(size, 2), d1 = stageFit(one, gap), d2 = stageFit(two, gap), apart = 1.5 / d1 / (2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight), rows = size > 2 && (d2 * 1.4 < d1 || apart < 96) ? 2 : 1, key = size + ' ' + rows;
   if (LSTAGE.key !== key) { LSTAGE.key = key; buildStage(rows === 1 ? one : two); }
   LSTAGE.D = rows === 1 ? d1 : d2;
   LSTAGE.high = rows === 1 ? .75 : 1.45;
@@ -70,7 +72,64 @@ function stageRow(s) {
   const L = MS.ps.filter(r => r[2] === s.team).sort((a, b) => (b[10] === NET.id) - (a[10] === NET.id) || a[5] - b[5] || a[0] - b[0]);
   return L[s.i] || null;
 }
-const STAGE_EMOTES = [1, 2, 3, 6, 7];
+const STAGE_EMOTES = [1, 2, 3, 6, 7];   // what the computer's wizards do by themselves. Players only do what they ask for
+// ---- emotes in the lobby. n: the one playing, from and end: when it started and stops, s: when its sound is next due, next: what follows it, at: when a bot does its next one
+const lobbyEmo = e => e.lob || (e.lob = { n: 0, from: 0, end: 0, s: 0, next: 0, at: T + rnd(2, 14) });
+function beginEmote(q, n) {
+  q.n = n;
+  q.next = 0;
+  q.from = T;
+  q.end = T + EMOTES[n].d;
+  q.s = T;
+}
+function endEmote(q) {
+  q.n = 0;
+  q.next = 0;
+  q.at = T + rnd(8, 22);
+}
+// n: 0 stops whatever is playing. One already playing eases out first, so the body never jumps from pose to pose
+function stageEmote(e, n) {
+  if (n !== 0 && !EMOTES[n]) return;
+  const q = lobbyEmo(e);
+  if (!q.n) { if (n) beginEmote(q, n); return; }
+  q.end = Math.min(q.end, T + .2);
+  q.next = n;
+}
+// your own, from a button or a number key. Asking again for one that goes on and on (dance, meditate) stops it
+function lobbyEmote(n) {
+  if (!me || !stageOn() || T < (me.emoT || 0)) return;
+  me.emoT = T + .5;
+  const q = lobbyEmo(me);
+  bcast('emo', [me.id, q.n === n && EMOTES[n].every ? 0 : n]);
+}
+// the pose for this frame, or null
+function stepStageEmote(e, p, dt) {
+  const q = lobbyEmo(e);
+  if (q.n && T >= q.end) { if (q.next) beginEmote(q, q.next); else endEmote(q); }
+  if (!q.n && e.bot && T > q.at) { beginEmote(q, pick(STAGE_EMOTES)); q.s = Infinity; }   // bots keep quiet
+  if (!q.n) return null;
+  const E = EMOTES[q.n];
+  if (T >= q.s) { q.s = E.every ? T + E.every : Infinity; sfx(E.s, null, .5); }
+  if (q.n === 9) emoteMotes(e, p, dt);
+  return { n: q.n, t: T - q.from, v: clamp(Math.min((T - q.from) * 5, (q.end - T) * 5), 0, 1) };
+}
+$('emoBar').innerHTML = EMOTES.map((E, n) => E ? `<button data-n="${n}"><kbd>${n}</kbd>${E.n}</button>` : '').join('');
+$('emoBar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audioStart(); lobbyEmote(+b.dataset.n); });
+addEventListener('keydown', e => {
+  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+  if (!m || e.repeat || e.ctrlKey || e.altKey || e.metaKey || !stageOn()) return;
+  if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if (['pause', 'keys', 'book', 'maps', 'help', 'over', 'replay'].some(id => !$(id).classList.contains('hide'))) return;
+  audioStart();
+  lobbyEmote(+m[1]);
+});
+// in the middle of the space between the menus, along its lower edge
+function placeEmoteBar(gap) {
+  const b = $('emoBar');
+  b.style.left = gap.x + 10 + 'px';
+  b.style.width = gap.w - 20 + 'px';
+  b.style.top = gap.y + gap.h + EMOBAR_GAP / 2 + 'px';
+}
 function stepStage(dt) {
   const on = stageOn();
   if (on !== LSTAGE.on) { LSTAGE.on = on; show('lobTags', on); LSTAGE.t = 0; LSTAGE.was.clear(); if (!on && LSTAGE.g) LSTAGE.g.visible = false; }
@@ -87,9 +146,7 @@ function stepStage(dt) {
     m.root.position.set(s.p.x, y, s.p.z); m.root.visible = true; m.shield.visible = false;
     // somebody new, or a new class or skin: a flourish in their own colours
     if (was !== look) { LSTAGE.was.set(e.id, look); if (was) stageFlourish(e); }
-    if (!e.lob) e.lob = { n: 0, t: 0, at: T + rnd(2, 14) };
-    const q = e.lob; if (!q.n && T > q.at) { q.n = pick(STAGE_EMOTES); q.t = 0; }
-    let emo = null; if (q.n) { const d = EMOTES[q.n].d; q.t += dt; if (q.t > d) { q.n = 0; q.at = T + rnd(8, 22); } else emo = { n: q.n, t: q.t, v: Math.min(1, q.t * 5, (d - q.t) * 5) }; }
+    const emo = stepStageEmote(e, m.root.position, dt);
     m.update(dt, _a.set(0, 0, 0), s.yaw, 0, true, { emo });
     if (r[3] === 'tickle') { if (e.hands && e.hands.style !== handStyle(e)) dropPair(e); if (!e.hands) e.hands = newPair(e); e.hands.L.forEach(h => { h.g.visible = true; }); placePair(e.hands, m.root.position, s.yaw, 0, dt); e.hands.L.forEach(h => { h.g.position.lerp(_a.set(s.p.x, y + 1.2, s.p.z), .3); h.g.scale.multiplyScalar(.6); }); }   // smaller and closer in than in a fight, so they do not cover the neighbours
     else if (!m.A.bare) { m.tip(_p); const c = m.glowC; P(_p.x, _p.y, _p.z, 0, 0, 0, .05, .3 + m.A.cast * .4, .26, 0, [c.r, c.g, c.b], .3, { hdr: 1.3 }); }
@@ -101,7 +158,7 @@ function stepStage(dt) {
 }
 function stageFlourish(e) {
   const p = e.model.root.position, c = EL[e.school];
-  e.model.cast('ult'); if (e.lob) { e.lob.n = 0; e.lob.at = T + rnd(8, 22); }
+  e.model.cast('ult'); if (e.lob) endEmote(e.lob);
   runeCircle(v3(p.x, p.y + .02, p.z), c.c, .75, 1.2);
   burst(v3(p.x, p.y + .2, p.z), 20, { spd: [.2, .8], rad: .5, up: 2.6, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: c.l2, c2: c.l, hdr: 2.5 });
 }

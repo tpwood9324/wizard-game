@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-eCulrFCOUvvt6ZWC60NayPIL7SGv9euDWUdcpwciOkc=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-ppElf2XVJthqUC6YefrdgG9VVlt1lid/L0KH24dHwqQ=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -255,6 +255,8 @@ body.touch #c21{bottom:auto;top:calc(150px + var(--sat));transform:translateX(-5
 #rpCard{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) scale(1.35);transition:all .6s cubic-bezier(.3,.9,.3,1);background:rgba(30,10,16,.86);border:1px solid var(--line);border-radius:12px;padding:12px 24px 12px 16px;white-space:nowrap}#rpCard small{display:block;font:700 26px/1.1 "Grenze Gotisch",serif;color:#ffe27a;margin-bottom:6px}#rpCard>div{display:flex;gap:12px;align-items:center}#rpCard b{display:block;font-size:26px;line-height:1.1}#rpWhat{font-size:17px}#rpIc svg{width:52px;height:52px;border-radius:8px;display:block}
 #replay.run #rpCard{left:calc(28px + var(--sal));top:calc(9vh + 18px);transform:none}#rpSkip{position:absolute;right:calc(28px + var(--sar));bottom:calc(9vh + 14px);font-weight:700;text-shadow:0 1px 6px #1a060c}
 #lobTags{position:fixed;inset:0;z-index:9;overflow:hidden;pointer-events:none}#lobTags>div{position:absolute;left:0;top:0;text-align:center;line-height:1.1;white-space:nowrap;padding:3px 7px 4px;border-radius:6px;background:rgba(24,9,15,.72);border:1px solid transparent}#lobTags .me{border-color:#ffe27a}#lobTags b{display:block;font-size:15px}#lobTags small{display:block;font-size:12.5px;color:var(--dim)}#lobTags em{display:block;font-style:normal;font-size:12px;color:var(--dim)}#lobTags em.ok{color:#8fe08a}@media(max-width:1500px){#lobTags b{font-size:13px}#lobTags small{font-size:11px}#lobTags>div{padding:2px 4px 3px}}@media(max-width:1119px){#lobTags>div{padding:1px 3px}#lobTags b{font-size:11.5px}#lobTags small,#lobTags em{font-size:10px}}
+#emoBar{position:absolute;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:auto}#emoBar button{min-height:36px;padding:3px 8px 3px 5px;font-size:14px;white-space:nowrap;background:var(--panel)}#emoBar button:hover{background:rgba(120,66,76,.9)}#emoBar kbd{margin-right:4px}
+@media(max-width:1119px),(max-height:559px){#emoBar{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#emoBar button{flex:none}}
 @media(min-width:1120px){#lobby .side{width:410px}#lobby .side>.row:last-child button{flex:1}#lStart{flex:1 0 100%!important}}
 #maps{z-index:31;background:rgba(30,12,18,.94);display:grid;place-items:center}#maps.hide{display:none}#maps .panel{width:min(1320px,100%);height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;overflow:hidden}
 .mhead{justify-content:space-between;flex-wrap:nowrap}#mpFilters{display:flex;flex-wrap:wrap;gap:10px 28px}#mpFilters>div>span{display:block;font-size:15px;color:var(--dim);margin-bottom:4px}#mpFilters small{color:var(--dim);font-weight:500}
@@ -361,7 +363,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 </div></div>
 
 <div id="lobTags" class="hide"></div>
-<div id="lobby" class="scr hide" style="pointer-events:none"><div id="lobLeft" class="panel"><h3>Match settings</h3></div><div class="side" style="pointer-events:auto">
+<div id="lobby" class="scr hide" style="pointer-events:none"><div id="lobLeft" class="panel"><h3>Match settings</h3></div><div id="emoBar" role="group" aria-label="Emotes"></div><div class="side" style="pointer-events:auto">
   <div class="row" style="justify-content:space-between"><h2 id="lobT">Match lobby</h2><div id="codeWrap" class="row"><span class="codebox" id="codeShow"></span><button id="bCopy">Copy</button></div></div>
   <div class="panel" style="flex:1;display:grid;gap:14px;align-content:start">
     <div id="lobMode"><div class="chips seg" id="modeRow"></div><p id="modeInfo" class="dim" style="margin:8px 0 0;font-size:15.5px"></p></div>
@@ -429,7 +431,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div class="seg row"><button id="handR" style="flex:1">Right-handed</button><button id="handL" style="flex:1">Left-handed</button></div>
   <div id="keyMsg" class="dim" role="status"></div>
   <div id="keyList"></div>
-  <div class="dim">Emotes: 1 Wave, 2 Bow, 3 Cheer, 4 Laugh, 5 Dance, 6 Come at me, 7 Flex, 8 Facepalm, 9 Meditate</div>
+  <div class="dim">Emotes, in the lobby and in a match: 1 Wave, 2 Bow, 3 Cheer, 4 Laugh, 5 Dance, 6 Come at me, 7 Flex, 8 Facepalm, 9 Meditate</div>
   <div class="row"><button id="keySwap">Swap mouse buttons</button><button id="keyReset">Reset</button><button class="go" id="keyBack" style="flex:1">Done</button></div>
 </div></div>
 <div id="book" class="scr hide"><div class="panel"><div id="bookTabs"></div><div id="bookBody"></div><div class="row"><button id="bookBack">Back</button><button class="go" id="bookPick" style="flex:1"></button></div></div></div>
@@ -503,7 +505,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 80';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 81';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -9372,11 +9374,17 @@ const EMOTES = [null,
 const canEmote = e => !e.dead && !has(e, 'laugh') && !has(e, 'grab') && !e.rig && e.g && !e.dash && !e.low && Math.hypot(e.vel.x, e.vel.z) < 1.5 && !has(e, 'float') && !has(e, 'freeze') && !has(e, 'stun');
 function emote(n) { if (!me || !EMOTES[n] || T < (me.emoT || 0) || INPUT.fire || !canEmote(me)) return; me.emoT = T + .5; bcast('emo', [me.id, n]); }
 SHAPE.emo = [0, 1];
-EV.emo = (d, from) => { const e = ents.get(d[0]), E = EMOTES[d[1]]; if (!e || !E || e.dead || (from !== NET.id && e.peer !== from)) return; e.emo = { n: d[1], t: 0, s: 0 }; e.model.A.cast = 0; };
+EV.emo = (d, from) => { const e = ents.get(d[0]), E = EMOTES[d[1]]; if (MS.ph === 'lobby') { if (e && (from === NET.id || e.peer === from)) stageEmote(e, d[1]); return; } if (!e || !E || e.dead || (from !== NET.id && e.peer !== from)) return; e.emo = { n: d[1], t: 0, s: 0 }; e.model.A.cast = 0; };
+// the sparks that rise around somebody meditating
+function emoteMotes(e, p, dt) {
+  if (Math.random() >= dt * 14) return;
+  const a = rnd(6.28), c = e.model.glowC;
+  P(p.x + Math.cos(a) * .7, p.y + .1, p.z + Math.sin(a) * .7, 0, rnd(.4, .9), 0, rnd(1, 1.8), .07, .01, 14, [c.r, c.g, c.b], .9, { hdr: 2 });
+}
 function stepEmote(e, dt) {
   const m = e.emo; if (m) {
     const E = EMOTES[m.n]; m.t += dt; if (T - (e.hurtT || 0) < .1 || e.model.A.cast > .02 || (m.t > .15 && !canEmote(e)) || m.t > E.d) e.emo = null;
-    else { e.emoN = m.n; e.emoS = m.t; if (m.t >= m.s) { m.s = E.every ? m.s + E.every : 1e9; sfx(E.s, e.pos, .8); } if (m.n === 9 && Math.random() < dt * 14) { const a = rnd(6.28), c = e.model.glowC; P(e.pos.x + Math.cos(a) * .7, e.pos.y + .1, e.pos.z + Math.sin(a) * .7, 0, rnd(.4, .9), 0, rnd(1, 1.8), .07, .01, 14, [c.r, c.g, c.b], .9, { hdr: 2 }); } }
+    else { e.emoN = m.n; e.emoS = m.t; if (m.t >= m.s) { m.s = E.every ? m.s + E.every : 1e9; sfx(E.s, e.pos, .8); } if (m.n === 9) emoteMotes(e, e.pos, dt); }
   }
   e.emoV = damp(e.emoV || 0, e.emo ? 1 : 0, 11, dt); if (e.emoV < .004) e.emoV = 0;
   if (e.jig > .01) return { n: 4, t: T - (e.laughT || 0), v: e.jig };   // tickled: the same belly laugh, whether they like it or not
@@ -23056,12 +23064,13 @@ function stageLayout(size, rows) {
   }
   return L;
 }
-// the part of the window the menus leave free
+const EMOBAR_GAP = 20;   // the room kept under and over the emote buttons, in pixels
+// the part of the window the menus leave free. The emote buttons sit just under it
 function stageGap() {
   const side = document.querySelector('#lobby .side').getBoundingClientRect(), left = $('lobLeft').getBoundingClientRect(), W0 = innerWidth, H0 = innerHeight;
-  if (side.width > W0 * .8) return { x: 0, y: 0, w: W0, h: Math.max(80, side.top) };
+  if (side.width > W0 * .8) return { x: 0, y: 0, w: W0, h: Math.max(80, side.top - EMOBAR_GAP - $('emoBar').offsetHeight) };
   const x = left.width ? left.right : 0;
-  return { x, y: 0, w: Math.max(80, side.left - x), h: H0 };
+  return { x, y: 0, w: Math.max(80, side.left - x), h: Math.max(80, H0 - EMOBAR_GAP - $('emoBar').offsetHeight) };
 }
 // how far back the camera has to be for a layout to fit in the gap
 function stageFit(L, gap) {
@@ -23090,7 +23099,8 @@ function buildStage(L) {
 }
 // picks the layout that shows the wizards largest and keeps their names (about 96 pixels) from overlapping, and builds it again when the team size or the window calls for another
 function fitStage() {
-  const gap = stageGap(), size = clamp(MS.cfg.size, 1, 4), one = stageLayout(size, 1), two = stageLayout(size, 2), d1 = stageFit(one, gap), d2 = stageFit(two, gap), apart = 1.5 / d1 / (2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight), rows = size > 2 && (d2 * 1.4 < d1 || apart < 96) ? 2 : 1, key = size + ' ' + rows;
+  const gap = stageGap(); placeEmoteBar(gap);
+  const size = clamp(MS.cfg.size, 1, 4), one = stageLayout(size, 1), two = stageLayout(size, 2), d1 = stageFit(one, gap), d2 = stageFit(two, gap), apart = 1.5 / d1 / (2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight), rows = size > 2 && (d2 * 1.4 < d1 || apart < 96) ? 2 : 1, key = size + ' ' + rows;
   if (LSTAGE.key !== key) { LSTAGE.key = key; buildStage(rows === 1 ? one : two); }
   LSTAGE.D = rows === 1 ? d1 : d2;
   LSTAGE.high = rows === 1 ? .75 : 1.45;
@@ -23102,7 +23112,64 @@ function stageRow(s) {
   const L = MS.ps.filter(r => r[2] === s.team).sort((a, b) => (b[10] === NET.id) - (a[10] === NET.id) || a[5] - b[5] || a[0] - b[0]);
   return L[s.i] || null;
 }
-const STAGE_EMOTES = [1, 2, 3, 6, 7];
+const STAGE_EMOTES = [1, 2, 3, 6, 7];   // what the computer's wizards do by themselves. Players only do what they ask for
+// ---- emotes in the lobby. n: the one playing, from and end: when it started and stops, s: when its sound is next due, next: what follows it, at: when a bot does its next one
+const lobbyEmo = e => e.lob || (e.lob = { n: 0, from: 0, end: 0, s: 0, next: 0, at: T + rnd(2, 14) });
+function beginEmote(q, n) {
+  q.n = n;
+  q.next = 0;
+  q.from = T;
+  q.end = T + EMOTES[n].d;
+  q.s = T;
+}
+function endEmote(q) {
+  q.n = 0;
+  q.next = 0;
+  q.at = T + rnd(8, 22);
+}
+// n: 0 stops whatever is playing. One already playing eases out first, so the body never jumps from pose to pose
+function stageEmote(e, n) {
+  if (n !== 0 && !EMOTES[n]) return;
+  const q = lobbyEmo(e);
+  if (!q.n) { if (n) beginEmote(q, n); return; }
+  q.end = Math.min(q.end, T + .2);
+  q.next = n;
+}
+// your own, from a button or a number key. Asking again for one that goes on and on (dance, meditate) stops it
+function lobbyEmote(n) {
+  if (!me || !stageOn() || T < (me.emoT || 0)) return;
+  me.emoT = T + .5;
+  const q = lobbyEmo(me);
+  bcast('emo', [me.id, q.n === n && EMOTES[n].every ? 0 : n]);
+}
+// the pose for this frame, or null
+function stepStageEmote(e, p, dt) {
+  const q = lobbyEmo(e);
+  if (q.n && T >= q.end) { if (q.next) beginEmote(q, q.next); else endEmote(q); }
+  if (!q.n && e.bot && T > q.at) { beginEmote(q, pick(STAGE_EMOTES)); q.s = Infinity; }   // bots keep quiet
+  if (!q.n) return null;
+  const E = EMOTES[q.n];
+  if (T >= q.s) { q.s = E.every ? T + E.every : Infinity; sfx(E.s, null, .5); }
+  if (q.n === 9) emoteMotes(e, p, dt);
+  return { n: q.n, t: T - q.from, v: clamp(Math.min((T - q.from) * 5, (q.end - T) * 5), 0, 1) };
+}
+$('emoBar').innerHTML = EMOTES.map((E, n) => E ? `<button data-n="${n}"><kbd>${n}</kbd>${E.n}</button>` : '').join('');
+$('emoBar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audioStart(); lobbyEmote(+b.dataset.n); });
+addEventListener('keydown', e => {
+  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+  if (!m || e.repeat || e.ctrlKey || e.altKey || e.metaKey || !stageOn()) return;
+  if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if (['pause', 'keys', 'book', 'maps', 'help', 'over', 'replay'].some(id => !$(id).classList.contains('hide'))) return;
+  audioStart();
+  lobbyEmote(+m[1]);
+});
+// in the middle of the space between the menus, along its lower edge
+function placeEmoteBar(gap) {
+  const b = $('emoBar');
+  b.style.left = gap.x + 10 + 'px';
+  b.style.width = gap.w - 20 + 'px';
+  b.style.top = gap.y + gap.h + EMOBAR_GAP / 2 + 'px';
+}
 function stepStage(dt) {
   const on = stageOn();
   if (on !== LSTAGE.on) { LSTAGE.on = on; show('lobTags', on); LSTAGE.t = 0; LSTAGE.was.clear(); if (!on && LSTAGE.g) LSTAGE.g.visible = false; }
@@ -23119,9 +23186,7 @@ function stepStage(dt) {
     m.root.position.set(s.p.x, y, s.p.z); m.root.visible = true; m.shield.visible = false;
     // somebody new, or a new class or skin: a flourish in their own colours
     if (was !== look) { LSTAGE.was.set(e.id, look); if (was) stageFlourish(e); }
-    if (!e.lob) e.lob = { n: 0, t: 0, at: T + rnd(2, 14) };
-    const q = e.lob; if (!q.n && T > q.at) { q.n = pick(STAGE_EMOTES); q.t = 0; }
-    let emo = null; if (q.n) { const d = EMOTES[q.n].d; q.t += dt; if (q.t > d) { q.n = 0; q.at = T + rnd(8, 22); } else emo = { n: q.n, t: q.t, v: Math.min(1, q.t * 5, (d - q.t) * 5) }; }
+    const emo = stepStageEmote(e, m.root.position, dt);
     m.update(dt, _a.set(0, 0, 0), s.yaw, 0, true, { emo });
     if (r[3] === 'tickle') { if (e.hands && e.hands.style !== handStyle(e)) dropPair(e); if (!e.hands) e.hands = newPair(e); e.hands.L.forEach(h => { h.g.visible = true; }); placePair(e.hands, m.root.position, s.yaw, 0, dt); e.hands.L.forEach(h => { h.g.position.lerp(_a.set(s.p.x, y + 1.2, s.p.z), .3); h.g.scale.multiplyScalar(.6); }); }   // smaller and closer in than in a fight, so they do not cover the neighbours
     else if (!m.A.bare) { m.tip(_p); const c = m.glowC; P(_p.x, _p.y, _p.z, 0, 0, 0, .05, .3 + m.A.cast * .4, .26, 0, [c.r, c.g, c.b], .3, { hdr: 1.3 }); }
@@ -23133,7 +23198,7 @@ function stepStage(dt) {
 }
 function stageFlourish(e) {
   const p = e.model.root.position, c = EL[e.school];
-  e.model.cast('ult'); if (e.lob) { e.lob.n = 0; e.lob.at = T + rnd(8, 22); }
+  e.model.cast('ult'); if (e.lob) endEmote(e.lob);
   runeCircle(v3(p.x, p.y + .02, p.z), c.c, .75, 1.2);
   burst(v3(p.x, p.y + .2, p.z), 20, { spd: [.2, .8], rad: .5, up: 2.6, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: c.l2, c2: c.l, hdr: 2.5 });
 }

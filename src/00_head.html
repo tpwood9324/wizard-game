@@ -255,6 +255,8 @@ body.touch #c21{bottom:auto;top:calc(150px + var(--sat));transform:translateX(-5
 #rpCard{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) scale(1.35);transition:all .6s cubic-bezier(.3,.9,.3,1);background:rgba(30,10,16,.86);border:1px solid var(--line);border-radius:12px;padding:12px 24px 12px 16px;white-space:nowrap}#rpCard small{display:block;font:700 26px/1.1 "Grenze Gotisch",serif;color:#ffe27a;margin-bottom:6px}#rpCard>div{display:flex;gap:12px;align-items:center}#rpCard b{display:block;font-size:26px;line-height:1.1}#rpWhat{font-size:17px}#rpIc svg{width:52px;height:52px;border-radius:8px;display:block}
 #replay.run #rpCard{left:calc(28px + var(--sal));top:calc(9vh + 18px);transform:none}#rpSkip{position:absolute;right:calc(28px + var(--sar));bottom:calc(9vh + 14px);font-weight:700;text-shadow:0 1px 6px #1a060c}
 #lobTags{position:fixed;inset:0;z-index:9;overflow:hidden;pointer-events:none}#lobTags>div{position:absolute;left:0;top:0;text-align:center;line-height:1.1;white-space:nowrap;padding:3px 7px 4px;border-radius:6px;background:rgba(24,9,15,.72);border:1px solid transparent}#lobTags .me{border-color:#ffe27a}#lobTags b{display:block;font-size:15px}#lobTags small{display:block;font-size:12.5px;color:var(--dim)}#lobTags em{display:block;font-style:normal;font-size:12px;color:var(--dim)}#lobTags em.ok{color:#8fe08a}@media(max-width:1500px){#lobTags b{font-size:13px}#lobTags small{font-size:11px}#lobTags>div{padding:2px 4px 3px}}@media(max-width:1119px){#lobTags>div{padding:1px 3px}#lobTags b{font-size:11.5px}#lobTags small,#lobTags em{font-size:10px}}
+#emoBar{position:absolute;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:auto}#emoBar button{min-height:36px;padding:3px 8px 3px 5px;font-size:14px;white-space:nowrap;background:var(--panel)}#emoBar button:hover{background:rgba(120,66,76,.9)}#emoBar kbd{margin-right:4px}
+@media(max-width:1119px),(max-height:559px){#emoBar{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#emoBar button{flex:none}}
 @media(min-width:1120px){#lobby .side{width:410px}#lobby .side>.row:last-child button{flex:1}#lStart{flex:1 0 100%!important}}
 #maps{z-index:31;background:rgba(30,12,18,.94);display:grid;place-items:center}#maps.hide{display:none}#maps .panel{width:min(1320px,100%);height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;overflow:hidden}
 .mhead{justify-content:space-between;flex-wrap:nowrap}#mpFilters{display:flex;flex-wrap:wrap;gap:10px 28px}#mpFilters>div>span{display:block;font-size:15px;color:var(--dim);margin-bottom:4px}#mpFilters small{color:var(--dim);font-weight:500}
@@ -361,7 +363,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 </div></div>
 
 <div id="lobTags" class="hide"></div>
-<div id="lobby" class="scr hide" style="pointer-events:none"><div id="lobLeft" class="panel"><h3>Match settings</h3></div><div class="side" style="pointer-events:auto">
+<div id="lobby" class="scr hide" style="pointer-events:none"><div id="lobLeft" class="panel"><h3>Match settings</h3></div><div id="emoBar" role="group" aria-label="Emotes"></div><div class="side" style="pointer-events:auto">
   <div class="row" style="justify-content:space-between"><h2 id="lobT">Match lobby</h2><div id="codeWrap" class="row"><span class="codebox" id="codeShow"></span><button id="bCopy">Copy</button></div></div>
   <div class="panel" style="flex:1;display:grid;gap:14px;align-content:start">
     <div id="lobMode"><div class="chips seg" id="modeRow"></div><p id="modeInfo" class="dim" style="margin:8px 0 0;font-size:15.5px"></p></div>
@@ -429,7 +431,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div class="seg row"><button id="handR" style="flex:1">Right-handed</button><button id="handL" style="flex:1">Left-handed</button></div>
   <div id="keyMsg" class="dim" role="status"></div>
   <div id="keyList"></div>
-  <div class="dim">Emotes: 1 Wave, 2 Bow, 3 Cheer, 4 Laugh, 5 Dance, 6 Come at me, 7 Flex, 8 Facepalm, 9 Meditate</div>
+  <div class="dim">Emotes, in the lobby and in a match: 1 Wave, 2 Bow, 3 Cheer, 4 Laugh, 5 Dance, 6 Come at me, 7 Flex, 8 Facepalm, 9 Meditate</div>
   <div class="row"><button id="keySwap">Swap mouse buttons</button><button id="keyReset">Reset</button><button class="go" id="keyBack" style="flex:1">Done</button></div>
 </div></div>
 <div id="book" class="scr hide"><div class="panel"><div id="bookTabs"></div><div id="bookBody"></div><div class="row"><button id="bookBack">Back</button><button class="go" id="bookPick" style="flex:1"></button></div></div></div>
