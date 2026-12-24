@@ -20,6 +20,21 @@ function indexCols() {
 }
 const NONE = [], colsAt = (x, z) => W.sq ? W.sq.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)) || NONE : W.cols;
 const nearCols = (x, z, f) => { for (const c of colsAt(x, z)) f(c); for (const c of W.rot) f(c); for (const c of W.temp) f(c); };
+// what is down a pit: sides that fade to black, and a black bottom, so nobody sees out through the underside of the map.
+// top radius 1, bottom radius k, one unit deep. Scale it to fit
+const VOID_M = Object.assign(new THREE.MeshBasicMaterial({ color: 0, fog: false }), { keep: true });
+const VOID_FADE = Object.assign(new THREE.MeshBasicMaterial({ color: 0, fog: false, transparent: true, depthWrite: false, vertexColors: true, side: THREE.BackSide }), { keep: true });
+const VOID_WALL = Object.assign(new THREE.MeshBasicMaterial({ color: '#4a3a36', fog: false, vertexColors: true, side: THREE.BackSide }), { keep: true });   // for pits whose own wall is cut away along with the floor
+const voidFloor = () => { const o = new THREE.Mesh(voidFloor.g || (voidFloor.g = Object.assign(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), { keep: true })), VOID_M); return o; };
+function voidPit(k = .93, wall = false) {
+  const id = k + (wall ? 'w' : ''), g = voidPit[id] || (voidPit[id] = voidSides(k, wall)), o = new THREE.Group(), side = new THREE.Mesh(g, wall ? VOID_WALL : VOID_FADE), end = voidFloor(); side.position.y = -.5; end.position.y = -.98; end.scale.set(k * 1.01, 1, k * 1.01); o.add(side, end); return o;
+}
+function voidSides(k, wall) {
+  const g = new THREE.CylinderGeometry(.995, k * .995, 1, 48, 4, true), p = g.attributes.position, c = new Float32Array(p.count * 4); g.keep = true;
+  for (let i = 0; i < p.count; i++) { const d = clamp((.5 - p.getY(i)) * 1.7, 0, 1); if (wall) { c[i * 4] = c[i * 4 + 1] = c[i * 4 + 2] = Math.pow(1 - d, 1.5); c[i * 4 + 3] = 1; } else c[i * 4 + 3] = d; }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 4));
+  return g;
+}
 function groundAt(x, z, top, pad = .25) { let g = -99; const cut = W.bores.length > 0, f = c => { if (cut && c.still) { if (c.y0 >= top || !inside(c, x, z, pad) || (c.floor && inHole(x, z))) return; const h = boredTop(c, x, z, top); if (h > g) g = h; return; } if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
 // every collider near the line from a to b, each just once: walks the 4 m squares the line crosses
 let lineN = 0;
@@ -45,7 +60,9 @@ function pushOut(p, R, y0, y1) {
       const lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c; const qx = clamp(lx, -c.hx, c.hx), qz = clamp(lz, -c.hz, c.hz); let ex = lx - qx, ez = lz - qz; const d = Math.hypot(ex, ez); if (d >= R) return; let nx, nz;
       if (d > 1e-5) { nx = lx + ex / d * (R - d); nz = lz + ez / d * (R - d); } else { const ox = c.hx - Math.abs(lx), oz = c.hz - Math.abs(lz); nx = lx; nz = lz; if (ox < oz) nx = Math.sign(lx || 1) * (c.hx + R); else nz = Math.sign(lz || 1) * (c.hz + R); }
       p.x = c.x + nx * c.c + nz * c.s; p.z = c.z - nx * c.s + nz * c.c; hit = true;
-    } else { const d = Math.hypot(dx, dz); if (c.t === 1) { if (d >= c.r + R) return; const k = (c.r + R) / (d || 1e-5); p.x = c.x + dx * k; p.z = c.z + dz * k; hit = true; } }
+    } else { const d = Math.hypot(dx, dz); if (c.t === 1) { if (d >= c.r + R) return; const k = (c.r + R) / (d || 1e-5); p.x = c.x + dx * k; p.z = c.z + dz * k; hit = true; } else if (d < c.r + R && d > c.ri - R) {   // the edge of a ring: only someone at the edge is moved, never someone deep inside it
+      const out = c.r - d, inn = d - c.ri; if (Math.min(out, inn) > .6) return; if (inn < out && c.ri <= R) return;
+      const k = (out <= inn ? c.r + R : c.ri - R) / (d || 1e-5); p.x = c.x + dx * k; p.z = c.z + dz * k; hit = true; } }
   }); return hit;
 }
 // segment a->b; returns distance fraction 0..1 (1 = clear) and fills RH.n
@@ -139,7 +156,7 @@ function buildMap(id) {
   } else {
     // ring floor around an open shaft
     const ringG = new THREE.RingGeometry(9, 35, 96, 6).rotateX(-Math.PI / 2); boxUV(ringG); put('stone', ringG, 0, 0, 0); W.cols.push(Object.assign(cylCol(0, -3, 0, 35, 3, 9), { floor: true })); put('rock', new THREE.CylinderGeometry(35, 33, 3, 96, 1, true), 0, -1.5, 0); const inn = new THREE.CylinderGeometry(9, 8.6, 9, 64, 3, true); inn.scale(-1, 1, 1); inn.computeVertexNormals(); put('block', inn, 0, -4.500, 0); W.fallR = 35;
-    cyl(0, -14, 0, 3.6, 15.2, 'marble'); cyl(0, 1.2, 0, 2.2, .4, 'marble'); pack(0, 1.6, 0, 'surge');
+    { const o = voidPit(.96); o.scale.set(9, 8.9, 9); W.root.add(o); } cyl(0, -14, 0, 3.6, 15.2, 'marble'); cyl(0, 1.2, 0, 2.2, .4, 'marble'); pack(0, 1.6, 0, 'surge');
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; if (i % 3 === 0) continue; box(Math.cos(a) * 9.500, 0, Math.sin(a) * 9.500, .7, 1.1, 3.4, -a, 'marble'); }
     mirror(m => {
       // bridges, one each axis, arched by steps

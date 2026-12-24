@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-WVq5l05ENTaxoUOE4p6a2SWL+7rZFl4VszYjDL+l/0g=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-zO57Qh3L1sG/qCmsUiLRaLWoxzWbrz2q2M+mP42O0HA=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -97,14 +97,15 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .pt .face{position:absolute;inset:0;display:grid;place-items:center}.pt.any .face{font:700 74px/1 "Grenze Gotisch",serif;padding-bottom:18px}
 .pt b{position:absolute;left:0;right:0;bottom:0;padding:12px 1px 3px;font-size:13px;line-height:1.1;font-weight:800;background:linear-gradient(0deg,rgba(18,6,11,.92) 45%,transparent)}
 .pt .who{position:absolute;left:4px;top:4px;right:4px;display:flex;flex-wrap:wrap;gap:3px}.pt .who i{font:800 12.5px/1 "Alegreya Sans",sans-serif;padding:3px 6px;border-radius:3px;background:rgba(20,6,10,.88);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt .who .me{background:#ffe27a;color:#2a0f0a}
-#pkBar{justify-content:center}
+#pkBar{justify-content:center}#pkNote{margin:10px 0 0;text-align:center;font-weight:700;color:#ffc857;text-shadow:0 1px 6px rgba(20,6,10,.9)}
 #cut{position:fixed;inset:0;z-index:12;overflow:hidden;cursor:pointer}
 #cut::before,#cut::after{content:"";position:absolute;left:0;right:0;height:8vh;background:#0d0508;animation:bar .3s ease-out}#cut::before{top:0}#cut::after{bottom:0}
 #cutName{position:absolute;left:0;right:0;bottom:calc(9vh + 34px);text-align:center;font-size:clamp(58px,12.5vw,190px);line-height:.85;opacity:0;text-shadow:0 0 50px var(--el),0 0 14px var(--el),0 5px 0 rgba(20,6,10,.75)}
 #cut.named #cutName{opacity:1;animation:slam .38s cubic-bezier(.2,1.25,.4,1)}@keyframes slam{from{opacity:0;transform:scale(2.3)}}
 #cutSkip{position:absolute;right:calc(20px + var(--sar));bottom:0;height:8vh;z-index:1;display:grid;place-items:center;font-size:15px;color:var(--dim)}
 @media(max-width:760px){#pkGrid{grid-template-columns:repeat(5,minmax(0,1fr))}#pick{--gap:5px;background:linear-gradient(0deg,rgba(24,9,15,.95) 0,rgba(24,9,15,.7) 46%,transparent 62%),linear-gradient(180deg,rgba(24,9,15,.75),transparent 34%)}#pkInfo{max-width:none}#pkInfo p{font-size:16px;margin-top:6px}#pkStart{display:none}.pt{height:clamp(64px,9.6vh,96px)}.pt b{font-size:clamp(7.5px,2.15vw,13px);padding-left:0;padding-right:0}#pkBar{gap:6px}#pkBar button{flex:1;padding:6px 8px;font-size:15px}}
-@media(max-height:560px) and (min-width:761px){#pick{gap:6px}#pkInfo h2{font-size:38px}#pkInfo p{font-size:14.5px;margin-top:4px}#pkStart{display:none}.pt{height:76px}#pkBar button{min-height:38px;padding:4px 12px}}
+@media(max-width:760px){#pick.swap :is(#pkBlurb,#pkAgain){display:none}#pkNote{margin-top:4px;font-size:13px;line-height:1.25}#pick.swap #pkBar{margin-top:6px!important}}
+@media(max-height:560px) and (min-width:761px){#pkNote{margin-top:4px;font-size:13px}#pick{gap:6px}#pkInfo h2{font-size:38px}#pkInfo p{font-size:14.5px;margin-top:4px}#pkStart,#pick.swap #pkBlurb{display:none}.pt{height:60px}#pick.swap #pkBar{margin-top:6px!important}#pkBar button{min-height:38px;padding:4px 12px}}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .team{border:1px solid var(--line);border-radius:8px;padding:10px;background:rgba(20,9,14,.4)}
 .team h3{font-size:24px;margin-bottom:6px}
@@ -336,7 +337,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 
 <div id="pick" class="scr hide">
   <div id="pkInfo"><h2 id="pkName"></h2><p id="pkBlurb"></p><p id="pkTraits"></p><div id="pkStart"></div></div>
-  <div><div id="pkGrid" role="group" aria-label="Classes"></div><div class="row" id="pkBar" style="margin-top:12px"><button id="pkBook">See its spells</button><button id="pkAgain">Replay scene</button><button class="go" id="pkBack">Done</button></div></div>
+  <div><div id="pkGrid" role="group" aria-label="Classes"></div><p id="pkNote" class="hide"></p><div class="row" id="pkBar" style="margin-top:12px"><button id="pkBook">See its spells</button><button id="pkAgain">Replay scene</button><button id="pkKeep" class="hide"></button><button class="go" id="pkBack">Done</button></div></div>
 </div>
 <div id="cut" class="hide"><h2 id="cutName"></h2><div id="cutSkip"></div></div>
 
@@ -360,7 +361,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row"><span id="gold"></span><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
   <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button></div></div>
   <div id="shopBody"><div class="panel" id="cards"></div><div class="panel" id="loadout"></div></div>
@@ -464,7 +465,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 75';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 77';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1939,6 +1940,21 @@ function indexCols() {
 }
 const NONE = [], colsAt = (x, z) => W.sq ? W.sq.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)) || NONE : W.cols;
 const nearCols = (x, z, f) => { for (const c of colsAt(x, z)) f(c); for (const c of W.rot) f(c); for (const c of W.temp) f(c); };
+// what is down a pit: sides that fade to black, and a black bottom, so nobody sees out through the underside of the map.
+// top radius 1, bottom radius k, one unit deep. Scale it to fit
+const VOID_M = Object.assign(new THREE.MeshBasicMaterial({ color: 0, fog: false }), { keep: true });
+const VOID_FADE = Object.assign(new THREE.MeshBasicMaterial({ color: 0, fog: false, transparent: true, depthWrite: false, vertexColors: true, side: THREE.BackSide }), { keep: true });
+const VOID_WALL = Object.assign(new THREE.MeshBasicMaterial({ color: '#4a3a36', fog: false, vertexColors: true, side: THREE.BackSide }), { keep: true });   // for pits whose own wall is cut away along with the floor
+const voidFloor = () => { const o = new THREE.Mesh(voidFloor.g || (voidFloor.g = Object.assign(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), { keep: true })), VOID_M); return o; };
+function voidPit(k = .93, wall = false) {
+  const id = k + (wall ? 'w' : ''), g = voidPit[id] || (voidPit[id] = voidSides(k, wall)), o = new THREE.Group(), side = new THREE.Mesh(g, wall ? VOID_WALL : VOID_FADE), end = voidFloor(); side.position.y = -.5; end.position.y = -.98; end.scale.set(k * 1.01, 1, k * 1.01); o.add(side, end); return o;
+}
+function voidSides(k, wall) {
+  const g = new THREE.CylinderGeometry(.995, k * .995, 1, 48, 4, true), p = g.attributes.position, c = new Float32Array(p.count * 4); g.keep = true;
+  for (let i = 0; i < p.count; i++) { const d = clamp((.5 - p.getY(i)) * 1.7, 0, 1); if (wall) { c[i * 4] = c[i * 4 + 1] = c[i * 4 + 2] = Math.pow(1 - d, 1.5); c[i * 4 + 3] = 1; } else c[i * 4 + 3] = d; }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 4));
+  return g;
+}
 function groundAt(x, z, top, pad = .25) { let g = -99; const cut = W.bores.length > 0, f = c => { if (cut && c.still) { if (c.y0 >= top || !inside(c, x, z, pad) || (c.floor && inHole(x, z))) return; const h = boredTop(c, x, z, top); if (h > g) g = h; return; } if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
 // every collider near the line from a to b, each just once: walks the 4 m squares the line crosses
 let lineN = 0;
@@ -1964,7 +1980,9 @@ function pushOut(p, R, y0, y1) {
       const lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c; const qx = clamp(lx, -c.hx, c.hx), qz = clamp(lz, -c.hz, c.hz); let ex = lx - qx, ez = lz - qz; const d = Math.hypot(ex, ez); if (d >= R) return; let nx, nz;
       if (d > 1e-5) { nx = lx + ex / d * (R - d); nz = lz + ez / d * (R - d); } else { const ox = c.hx - Math.abs(lx), oz = c.hz - Math.abs(lz); nx = lx; nz = lz; if (ox < oz) nx = Math.sign(lx || 1) * (c.hx + R); else nz = Math.sign(lz || 1) * (c.hz + R); }
       p.x = c.x + nx * c.c + nz * c.s; p.z = c.z - nx * c.s + nz * c.c; hit = true;
-    } else { const d = Math.hypot(dx, dz); if (c.t === 1) { if (d >= c.r + R) return; const k = (c.r + R) / (d || 1e-5); p.x = c.x + dx * k; p.z = c.z + dz * k; hit = true; } }
+    } else { const d = Math.hypot(dx, dz); if (c.t === 1) { if (d >= c.r + R) return; const k = (c.r + R) / (d || 1e-5); p.x = c.x + dx * k; p.z = c.z + dz * k; hit = true; } else if (d < c.r + R && d > c.ri - R) {   // the edge of a ring: only someone at the edge is moved, never someone deep inside it
+      const out = c.r - d, inn = d - c.ri; if (Math.min(out, inn) > .6) return; if (inn < out && c.ri <= R) return;
+      const k = (out <= inn ? c.r + R : c.ri - R) / (d || 1e-5); p.x = c.x + dx * k; p.z = c.z + dz * k; hit = true; } }
   }); return hit;
 }
 // segment a->b; returns distance fraction 0..1 (1 = clear) and fills RH.n
@@ -2058,7 +2076,7 @@ function buildMap(id) {
   } else {
     // ring floor around an open shaft
     const ringG = new THREE.RingGeometry(9, 35, 96, 6).rotateX(-Math.PI / 2); boxUV(ringG); put('stone', ringG, 0, 0, 0); W.cols.push(Object.assign(cylCol(0, -3, 0, 35, 3, 9), { floor: true })); put('rock', new THREE.CylinderGeometry(35, 33, 3, 96, 1, true), 0, -1.5, 0); const inn = new THREE.CylinderGeometry(9, 8.6, 9, 64, 3, true); inn.scale(-1, 1, 1); inn.computeVertexNormals(); put('block', inn, 0, -4.500, 0); W.fallR = 35;
-    cyl(0, -14, 0, 3.6, 15.2, 'marble'); cyl(0, 1.2, 0, 2.2, .4, 'marble'); pack(0, 1.6, 0, 'surge');
+    { const o = voidPit(.96); o.scale.set(9, 8.9, 9); W.root.add(o); } cyl(0, -14, 0, 3.6, 15.2, 'marble'); cyl(0, 1.2, 0, 2.2, .4, 'marble'); pack(0, 1.6, 0, 'surge');
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; if (i % 3 === 0) continue; box(Math.cos(a) * 9.500, 0, Math.sin(a) * 9.500, .7, 1.1, 3.4, -a, 'marble'); }
     mirror(m => {
       // bridges, one each axis, arched by steps
@@ -2326,7 +2344,7 @@ function boreLining(b) {
   for (let i = 0; i <= rows; i++) {
     const u = i / rows * b.D;
     for (let j = 0; j <= across; j++) {
-      const a = (j % across) / across * Math.PI * 2, k = jag[i * across + j % across], flat = !up && Math.abs(Math.sin(a)) > .6, q = point(a, u, b.r + (flat ? .02 : .3) * k * Math.min(1, u * 2.5)), o = point(a, u, b.r + .28), dark = lerp(1, .32, Math.min(1, u / 3)) * lerp(.25, 1, Math.min(1, u * .9 + .2)) * (.75 + .5 * k);
+      const a = (j % across) / across * Math.PI * 2, k = jag[i * across + j % across], flat = !up && Math.abs(Math.sin(a)) > .6, q = point(a, u, b.r + (flat ? .02 : .3) * k * Math.min(1, u * 2.5)), o = point(a, u, b.r + .28), dark = lerp(1, .32, Math.min(1, u / 3)) * lerp(.25, 1, Math.min(1, u * .9 + .2)) * (.75 + .5 * k) * (b.dark ? 1 - Math.min(1, u / (b.thick * .75)) : 1);
       pos.push(q.x - b.p.x, q.y - b.p.y, q.z - b.p.z);
       uv.push(j / across * 3, u * .32);
       col.push(dark, dark, dark);
@@ -2430,6 +2448,7 @@ function openBore(p, n, r, deep, dur, force) {
   while (W.bores.length >= BORE.max) W.bores.shift();
   W.bores.push(b);
   for (const q of DEC.list) if (q.t > 0 && q.o.position.distanceTo(p) < r + q.o.scale.x * .7) { q.t = 0; q.o.visible = false; }   // marks on ground that is gone
+  b.dark = through && ax.y < 0 && groundAt(p.x, p.z, p.y - D - .05, 0) < -5;   // it goes out through the bottom of the map, so it is made to look bottomless
   if (!DRY.on) showBore(b);
   return b;
 }
@@ -2438,11 +2457,14 @@ function showBore(b) {
   hole.receiveShadow = plug.receiveShadow = true;
   hole.position.copy(b.p);
   grp.add(hole, plug, rub);
+  const end = b.dark ? voidFloor() : null;
+  if (end) { end.position.set(b.p.x, b.p.y - b.thick * .97, b.p.z); grp.add(end); }
   let healing = false;
   addLive(grp, life, (k, dt) => {
     const s = T - b.t0, d = boreD(b), h = clamp((b.u - T) / BORE.heal, 0, 1), open = boreR(b) / b.r;
     hole.scale.set(up ? Math.max(.01, open) : 1, 1, up ? Math.max(.01, open) : 1);
     hole.visible = open > .5;
+    if (end) end.scale.set((b.r + .3) * Math.max(.01, open), 1, (b.r + .3) * Math.max(.01, open));
     mat.emissiveIntensity = 3.2 * Math.pow(clamp(1 - s / 3.4, 0, 1), 2);
     plug.position.copy(b.p).addScaledVector(b.ax, d);
     plug.visible = !b.through || (h < 1 && d < b.thick + .1);
@@ -2482,7 +2504,7 @@ const ARENAS = {};
 const slab = (K, x, z, w, d) => { K.box(x, -3, z, w, 3, d, 0, 'stone'); W.cols[W.cols.length - 1].floor = true; };
 const underside = (K, x, z, w, d, h) => { const g = new THREE.CylinderGeometry(1, .2, h, 56, 12, true), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), r = Math.hypot(p.getX(i), p.getZ(i)), t = .5 - p.getY(i) / h, sq = lerp(1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), 1, Math.min(1, t * 1.600)), k = r * sq * (1 + (t > .02 ? .1 * Math.sin(a * 6 + t * 9) + .08 * Math.sin(a * 13 - t * 14) : 0)); p.setX(i, Math.cos(a) * k * w / 2); p.setZ(i, Math.sin(a) * k * d / 2); if (t > .1) p.setY(i, p.getY(i) - 3 * Math.abs(Math.sin(a * 5))); u.setXY(i, u.getX(i) * 22, u.getY(i) * 4); } g.computeVertexNormals(); K.put('rock', g, x, -2.900 - h / 2, z); };
 // a permanent pit, and a vent that throws anyone upward
-const fixedPit = (x, z, r) => { W.pits.push({ x, z, r }); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .92, 3.300, 40, 3, true), Object.assign(weathered(pbr('rock', '#8a5a48'), .2), { side: THREE.BackSide })); o.position.set(x, -1.660, z); W.root.add(o); const t = new THREE.Mesh(new THREE.TorusGeometry(r + .12, .16, 8, 48).rotateX(Math.PI / 2), pbr('metal', '#b0733a')); t.position.set(x, .05, z); t.receiveShadow = true; W.root.add(t); };
+const fixedPit = (x, z, r) => { W.pits.push({ x, z, r }); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .92, 3.300, 40, 3, true), Object.assign(weathered(pbr('rock', '#8a5a48'), .2), { side: THREE.BackSide })); o.position.set(x, -1.660, z); W.root.add(o); const dark = voidPit(.92, true); dark.scale.set(r, 3.3, r); dark.position.set(x, 0, z); W.root.add(dark); const t = new THREE.Mesh(new THREE.TorusGeometry(r + .12, .16, 8, 48).rotateX(Math.PI / 2), pbr('metal', '#b0733a')); t.position.set(x, .05, z); t.receiveShadow = true; W.root.add(t); };
 // Jump pads are always this green, and no hazard is. The arrows on one point to where it can take you
 const PAD_C = '#2fffb0', PAD_L = [.18, 1, .6];
 let padTex = null;
@@ -2508,7 +2530,7 @@ ARENAS.keeps = K => {
     for (const s of [-1, 1]) {
       box(s * 5.750, 0, m * 30, 5.500, 4, 2.400, 0, 'block'); box(s * 14.750, 0, m * 30, 4.500, 4, 2.400, 0, 'block'); box(s * 10.500, 3.600, m * 30, 4.200, .4, 2.400, 0, 'marble'); trim(s * 5.750, 4, m * 30, 5.500, 2.400); trim(s * 14.750, 4, m * 30, 4.500, 2.400);
       for (let i = 0; i < 6; i++) box(s * (3.700 + i * 2.500), 4, m * 29.050, 1.300, .95, .5, 0, 'block');
-      stairs(s * 14.750, 0, m * 38.200, fwd, 2.600, 10); box(s * 19.400, 0, m * 37, 1.2, 3.600, 12, 0, 'block'); cyl(s * 18.600, 0, m * 30, 1.750, 6.600, 'block', { seg: 28 }); cyl(s * 18.600, 6.600, m * 30, 2.050, .5, 'marble', { seg: 28 }); const cone = new THREE.ConeGeometry(2.200, 3, 28); K.put('metal', cone, s * 18.600, 8.600, m * 30);
+      stairs(s * 14.750, 0, m * 38.200, fwd, 2.600, 10); box(s * 19.400, 0, m * 37, 1.2, 3.600, 12, 0, 'block'); cyl(s * 18.600, 0, m * 30, 1.750, 6.600, 'block', { seg: 28 }); cyl(s * 18.600, 6.600, m * 30, 2.050, .5, 'marble', { seg: 28 }); const cone = new THREE.ConeGeometry(2.200, 3, 28); K.put('metal', cone, s * 18.600, 8.600, m * 30); coneCols(s * 18.600, 7.1, m * 30, 2.2, 3);
       box(s * 9, 0, m * 41, 9, 1.600, 3.600, 0, 'block'); stairs(s * 9, 0, m * 36.400, back, 5, 4); for (const x of [6.500, 9, 11.500]) W.spawns[m > 0 ? 0 : 1].push(v3(s * x, 1.600, m * 41));
       banner(s * 5.750, 3.700, m * 28.700, fwd, m > 0 ? 0 : 1, 3.200); brazier(s * 4.200, 0, m * 27.300);
     }
@@ -2569,7 +2591,7 @@ ARENAS.gardens = K => {
   const hedges = [], trees = []; const hedge = (x, z, w, d, h) => { box(x, 0, z, w, h, d, 0, 'hedge'); hedges.push([x, z, w, d, h]); }; const tree = (x, z, s) => { trees.push([x, 0, z, s]); W.cols.push(cylCol(x, 0, z, .42 * s, 3.200 * s)); };
   mirror(m => {
     for (const s of [-1, 1]) { // corner pavilions
-      const x = s * 18.500, z = m * 18.500; box(x, 0, z, 9, 3.200, 9, 0, 'block'); trim(x, 3.200, z, 9, 9); stairs(s * 8.400, 0, z, s > 0 ? Math.PI / 2 : -Math.PI / 2, 4, 8); for (const a of [-1, 1]) for (const b of [-1, 1]) column(x + a * 3.800, 3.200, z + b * 3.800, 3.600, false); box(x, 7.300, z, 10, .5, 10, 0, 'marble'); K.put('metal', K.boxUV(new THREE.ConeGeometry(6.600, 2.600, 4, 1).rotateY(Math.PI / 4).toNonIndexed()), x, 9.100, z); box(x + s * 0, 3.200, z - m * 0 + m * 3.900, 4.600, 1.050, .5, 0, 'marble'); }
+      const x = s * 18.500, z = m * 18.500; box(x, 0, z, 9, 3.200, 9, 0, 'block'); trim(x, 3.200, z, 9, 9); stairs(s * 8.400, 0, z, s > 0 ? Math.PI / 2 : -Math.PI / 2, 4, 8); for (const a of [-1, 1]) for (const b of [-1, 1]) column(x + a * 3.800, 3.200, z + b * 3.800, 3.600, false); box(x, 7.300, z, 10, .5, 10, 0, 'marble'); K.put('metal', K.boxUV(new THREE.ConeGeometry(6.600, 2.600, 4, 1).rotateY(Math.PI / 4).toNonIndexed()), x, 9.100, z); pyramidCols(x, 7.8, z, 6.6, 2.6); box(x + s * 0, 3.200, z - m * 0 + m * 3.900, 4.600, 1.050, .5, 0, 'marble'); }
     box(m * 18.500, 2.800, 0, 3.200, .4, 28, 0, 'marble'); for (const z of [-7, 7]) column(m * 18.500, 0, z, 2.300, false); box(m * 17.150, 3.200, m * 4, .4, 1, 5, 0, 'marble'); box(m * 19.850, 3.200, -m * 4, .4, 1, 5, 0, 'marble'); pack(m * 18.500, 3.200, 0); pack(m * 18.500, 3.200, m * 18.500); pack(-m * 12, 0, m * 8.500);
     hedge(m * 9, m * 6.500, 7, 1.400, 2.500); hedge(-m * 7.500, m * 9.500, 1.400, 6, 2.500); hedge(m * 13, m * 1.500, 1.400, 5, 1.300); hedge(-m * 11.500, m * 3.500, 5, 1.400, 2.500); hedge(m * 4, m * 13.500, 1.400, 5, 2.500); hedge(-m * 2.500, m * 17.500, 5.500, 1.400, 1.300); hedge(m * 23, m * 8, 1.400, 6, 2.500); hedge(0, m * 26.300, 24, 1.200, 3);
     tree(m * 7, m * 22.500, 1.150); tree(-m * 7.500, m * 23.500, 1); tree(m * 23.500, -m * 5.500, 1.100); tree(-m * 13.500, m * 12, .9); tree(m * 11, m * 10.500, 1);
@@ -3042,11 +3064,18 @@ function ringDeck(K, y, ri, r, mat = 'marble', cx = 0, cz = 0) {
 function rootRock(K, x, y, z, r, h) {
   const g = new THREE.CylinderGeometry(r * .99, r * .16, h, 40, 9, true), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const t = .5 - p.getY(i) / h, a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + (t > .02 ? .11 * Math.sin(a * 5 + t * 8 + x) + .08 * Math.sin(a * 11 - t * 13) : 0); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); if (t > .1) p.setY(i, p.getY(i) - 2.4 * Math.abs(Math.sin(a * 4 + x))); u.setXY(i, u.getX(i) * Math.max(6, Math.round(r)), u.getY(i) * 3); } g.computeVertexNormals(); K.put('rock', g, x, y - 2.9 - h / 2, z);
 }
+// ---- solid parts for shapes that are not a plain box or cylinder, built from a few slices each
+// a cone roof standing on y. hollow: a thin shell, open underneath
+function coneCols(x, y, z, r, h, hollow = false) { const n = Math.ceil(h / .9), s = h / n; for (let i = 0; i < n; i++) { const R = r * (1 - (i + .5) / n), ri = R - r / n - .3; W.cols.push(cylCol(x, y + i * s, z, R, s, hollow && ri > .5 ? ri : 0)); } }
+// a four-sided roof, square to the map. r is the radius the cone was drawn with
+function pyramidCols(x, y, z, r, h) { const n = Math.ceil(h / .9), s = h / n; for (let i = 0; i < n; i++) { const w = r * 1.4142 * (1 - (i + .5) / n); W.cols.push(boxCol(x, y + i * s, z, w, s, w)); } }
+// a leaning pole from (x0, y0, z0) up to (x1, y1, z1)
+function leanCols(x0, y0, z0, x1, y1, z1, r) { const n = Math.ceil(Math.max((y1 - y0) / .7, Math.hypot(x1 - x0, z1 - z0) / .5, 1)), s = (y1 - y0) / n; for (let i = 0; i < n; i++) { const t = (i + .5) / n; W.cols.push(cylCol(lerp(x0, x1, t), y0 + i * s, lerp(z0, z1, t), r, s)); } }
 // ---- scenery
 // a clump of crystals
-function crystals(K, x, y, z, s, n = 5, solid = true) { const R = seeded(Math.round(x * 31 + z * 17 + 400)); for (let i = 0; i < n; i++) { const a = R() * 6.283, d = i ? s * (.35 + R() * .5) : 0, h = s * (i ? .8 + R() * 1.1 : 2.6), w = s * (i ? .2 + R() * .14 : .42), g = mergeGeometries([new THREE.CylinderGeometry(w * .82, w, h, 6, 1).toNonIndexed(), new THREE.ConeGeometry(w * .82, h * .34, 6, 1).toNonIndexed().translate(0, h * .67, 0)]); g.translate(0, h / 2, 0); if (i) { g.rotateZ(-.25 - R() * .5); g.rotateY(-a); } g.computeVertexNormals(); K.put('gem', g, x + Math.cos(a) * d, y - .15, z + Math.sin(a) * d); } if (solid) W.cols.push(cylCol(x, y, z, s * .55, s * 2.6)); }
+function crystals(K, x, y, z, s, n = 5, solid = true) { const R = seeded(Math.round(x * 31 + z * 17 + 400)); for (let i = 0; i < n; i++) { const a = R() * 6.283, d = i ? s * (.35 + R() * .5) : 0, h = s * (i ? .8 + R() * 1.1 : 2.6), w = s * (i ? .2 + R() * .14 : .42), g = mergeGeometries([new THREE.CylinderGeometry(w * .82, w, h, 6, 1).toNonIndexed(), new THREE.ConeGeometry(w * .82, h * .34, 6, 1).toNonIndexed().translate(0, h * .67, 0)]); g.translate(0, h / 2, 0); if (i) { const lean = .25 + R() * .5, L = h * 1.15, o = Math.sin(lean) * L; g.rotateZ(-lean); g.rotateY(-a); if (solid) leanCols(x + Math.cos(a) * d, y - .15, z + Math.sin(a) * d, x + Math.cos(a) * (d + o), y - .15 + Math.cos(lean) * L, z + Math.sin(a) * (d + o), w * .85); } g.computeVertexNormals(); K.put('gem', g, x + Math.cos(a) * d, y - .15, z + Math.sin(a) * d); } if (solid) W.cols.push(cylCol(x, y, z, s * .55, s * 2.6), cylCol(x, y + s * 2.6, z, s * .22, s * .6)); }
 // a snow-topped pine
-function pine(K, x, y, z, s) { K.put('wood', new THREE.CylinderGeometry(.16 * s, .3 * s, 2 * s, 8), x, y + s, z); for (let i = 0; i < 4; i++) K.put('hedge', new THREE.ConeGeometry((1.7 - i * .36) * s, 1.9 * s, 11, 1), x, y + (2 + i * 1.05) * s, z, i); W.cols.push(cylCol(x, y, z, .4 * s, 3 * s)); }
+function pine(K, x, y, z, s) { K.put('wood', new THREE.CylinderGeometry(.16 * s, .3 * s, 2 * s, 8), x, y + s, z); for (let i = 0; i < 4; i++) K.put('hedge', new THREE.ConeGeometry((1.7 - i * .36) * s, 1.9 * s, 11, 1), x, y + (2 + i * 1.05) * s, z, i); W.cols.push(cylCol(x, y, z, .4 * s, 3 * s)); for (let i = 0; i < 4; i++) W.cols.push(cylCol(x, y + (1.05 + i * 1.05) * s, z, (1.7 - i * .36) * s * .78, 1.05 * s)); }
 // a mushroom you can stand on. The solid part follows the drawing: the stem, the thick of the cap right out to its rim, and the flat top
 function shroom(K, x, y, z, r, h, mat = 'marble') { K.put('marble', new THREE.CylinderGeometry(r * .2, r * .32, h, 18, 4), x, y + h / 2, z); W.cols.push(cylCol(x, y, z, r * .3, h - .6)); const pts = [[.02, .3], [.5, .27], [.86, .1], [1, -.16], [.93, -.32], [.6, -.24], [.24, -.3]].map(([a, b]) => new THREE.Vector2(a * r, b * Math.min(r, 3))); K.put(mat, K.boxUV(new THREE.LatheGeometry(pts, 40).toNonIndexed()), x, y + h - .27 * Math.min(r, 3), z); for (let i = 0; i < 9; i++) { const a = i * 2.4, d = r * (.25 + .5 * ((i * 7) % 5) / 5); K.put('glow', new THREE.SphereGeometry(.16 + .06 * (i % 3), 10, 6).scale(1, .4, 1), x + Math.cos(a) * d, y + h - .02 - .12 * (d / r) * (d / r) * 2, z + Math.sin(a) * d); } const thick = .59 * Math.min(r, 3); W.cols.push(cylCol(x, y + h - thick, z, r * .98, thick - .5)); W.cols.push(cylCol(x, y + h - .5, z, r * .88, .5)); }
 // a toothed wheel, flat on the ground or standing up
@@ -3120,15 +3149,15 @@ ARENAS.pyramid = K => {
   W.fallR = 68; W.pv = v3(0, 0, 31); W.drop = 9; slab(K, 0, 0, 100, 104); underside(K, 0, 0, 98, 102, 32);
   for (const a of [-1, 1]) for (const b of [-1, 1]) K.box(a * 7.75, 0, b * 7.75, 10.5, 3.6, 10.5, 0, 'block');
   for (const b of [-1, 1]) { K.box(0, 3.6, b * 7.75, 26.3, .4, 10.5, 0, 'marble'); K.box(b * 10.25, 3.6, 0, 5.5, .4, 5, 0, 'marble'); K.box(0, 4, b * 5.5, 17, 4, 6, 0, 'block'); K.box(0, 7.7, b * 5.5, 17.3, .22, 6.3, 0, 'marble', { ghost: 1 }); K.box(b * 8, 4, 0, 1, 4, 5, 0, 'block'); } K.box(0, 3.6, 0, 7.4, .4, 5, 0, 'marble'); K.box(0, 4, 0, 7.4, 4, 5, 0, 'block');
-  K.cyl(0, 8, 0, 1.6, .4, 'metal'); K.pack(0, 8.4, 0, 'surge'); for (const a of [-1, 1]) for (const b of [-1, 1]) K.column(a * 6.6, 8, b * 6.6, 3.6, false); K.box(0, 12.1, 0, 15.4, .6, 15.4, 0, 'marble'); K.put('metal', K.boxUV(new THREE.ConeGeometry(9.6, 6, 4, 1).rotateY(Math.PI / 4).toNonIndexed()), 0, 15.7, 0); W.anim.push(['armillary', 0, 25, 0]);
+  K.cyl(0, 8, 0, 1.6, .4, 'metal'); K.pack(0, 8.4, 0, 'surge'); for (const a of [-1, 1]) for (const b of [-1, 1]) K.column(a * 6.6, 8, b * 6.6, 3.6, false); K.box(0, 12.1, 0, 15.4, .6, 15.4, 0, 'marble'); K.put('metal', K.boxUV(new THREE.ConeGeometry(9.6, 6, 4, 1).rotateY(Math.PI / 4).toNonIndexed()), 0, 15.7, 0); pyramidCols(0, 12.7, 0, 9.6, 6); W.anim.push(['armillary', 0, 25, 0]);
   for (const o of [0, Math.PI]) boulder(K, 1.65, t => { const a = o + t * .4; return { x: Math.sin(a) * 23.6, y: 0, z: Math.cos(a) * 23.6, yaw: a + Math.PI / 2, vx: Math.cos(a) * 9.4, vz: -Math.sin(a) * 9.4 }; });
   for (const r of [21.7, 25.5]) tapeRing(0, 0, r, 0); for (const r of [21.7, 25.5]) K.put('metal', new THREE.TorusGeometry(r, .07, 5, 120).rotateX(Math.PI / 2), 0, .02, 0);
-  const obelisk = (S, x, z, h) => { S.box(x, 0, z, 2.6, .6, 2.6, 0, 'marble'); S.box(x, .6, z, 1.6, h, 1.6); S.box(x, h * .5, z, 1.66, .3, 1.66, 0, 'glow', { ghost: 1 }); S.put('metal', new THREE.ConeGeometry(1.15, 1.6, 4, 1).rotateY(Math.PI / 4), x, h + 1.4, z); };
+  const obelisk = (S, x, z, h) => { S.box(x, 0, z, 2.6, .6, 2.6, 0, 'marble'); S.box(x, .6, z, 1.6, h, 1.6); S.box(x, h * .5, z, 1.66, .3, 1.66, 0, 'glow', { ghost: 1 }); S.put('metal', new THREE.ConeGeometry(1.15, 1.6, 4, 1).rotateY(Math.PI / 4), x, h + 1.4, z); pyramidCols(S.m * x, h + .6, S.m * z, 1.15, 1.6); };
   halves(K, S => {
     S.stairs(0, 0, 20, Math.PI, 7, 10); S.stairs(13.1, 4, 0, -Math.PI / 2, 3.6, 9, .51); S.lift(5.6, 0, .45, 8, 3.7, 4.8, 14, 0, 'metal'); for (const s of [-1, 1]) { S.low(s * 8.5, 11.8, 3.6, 1, 0, 4); S.fire(s * 4.4, 4, 12.2); S.fire(s * 4.5, 0, 20.4, 1.1); } S.pack(11, 4, 9.5); S.pack(-7.4, 8, 5.4);
     S.jet(0, 0, 9, 1.7, 5, 0, 'spikes'); S.jet(0, 0, 4.4, 1.6, 5, 2.4, 'spikes'); S.jet(11, 0, 0, 1.7, 5, 1.2, 'spikes'); S.pack(0, 0, 1.3);
     // a side temple with a causeway to the first step
-    S.plat(38.4, 0, 0, 10, 4, 18); S.stairs(38.4, 0, 16, Math.PI, 5, 10); S.stairs(38.4, 0, -16, 0, 5, 10); S.deck(23.2, 4, 0, 21, 4); S.rail(20, 4, 1.8, 6, .4); S.rail(27, 4, -1.8, 6, .4); for (const z of [-7.4, 7.4]) for (const x of [34.8, 42]) S.col(x, 4, z, 4); S.box(38.4, 8.5, 7.4, 9.4, .5, 1.8, 0, 'marble', { ghost: 1 }); S.box(38.4, 8.5, -7.4, 9.4, .5, 1.8, 0, 'marble', { ghost: 1 }); S.low(36, 3.6, 1.2, 3.4, 0, 4); S.wall(39.5, -2.6, 1.2, 4, 0, 4, 2.2); S.pack(41.4, 4, 1);
+    S.plat(38.4, 0, 0, 10, 4, 18); S.stairs(38.4, 0, 16, Math.PI, 5, 10); S.stairs(38.4, 0, -16, 0, 5, 10); S.deck(23.2, 4, 0, 21, 4); S.rail(20, 4, 1.8, 6, .4); S.rail(27, 4, -1.8, 6, .4); for (const z of [-7.4, 7.4]) for (const x of [34.8, 42]) S.col(x, 4, z, 4); S.box(38.4, 8.5, 7.4, 9.4, .5, 1.8, 0, 'marble'); S.box(38.4, 8.5, -7.4, 9.4, .5, 1.8, 0, 'marble'); S.low(36, 3.6, 1.2, 3.4, 0, 4); S.wall(39.5, -2.6, 1.2, 4, 0, 4, 2.2); S.pack(41.4, 4, 1);
     S.home(43, 0, { w: 26, wall: 6 });
     obelisk(S, 10, 29.6, 7); obelisk(S, -10, 29.6, 7); obelisk(S, 30, 30, 6); obelisk(S, -31, 20.6, 6);
     // half-buried streets
@@ -3147,12 +3176,13 @@ ARENAS.armada = K => {
     const g = new THREE.ExtrudeGeometry(sh, { depth: 9, steps: 7, bevelEnabled: false, curveSegments: 10 }).rotateX(Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = clamp(-p.getY(i) / 9, 0, 1), k = Math.cos(t * 1.35); p.setZ(i, p.getZ(i) * k); p.setX(i, p.getX(i) * (1 - .22 * t)); } g.computeVertexNormals(); K.put(wood, K.boxUV(g, 4), 0, -.06, z);
     for (const s of [-1, 1]) { K.box(s * (a + 3), -1, z, 6, 1, w * .78, 0, wood); K.box(s * (a + 5.7), 0, z, .5, 1, w * .7, 0, 'marble'); K.put('metal', new THREE.CylinderGeometry(.16, .4, 9, 10).rotateZ(-s * 1.25), s * (a + 14), 1.6, z); for (const q of [-1, 1]) K.put('metal', new THREE.TorusGeometry(b * .5, .2, 6, 30), s * (a - 6), -3.4, z + q * (b + .3)); }
   };
-  const mast = (x, z, h, sw) => { K.put(wood, new THREE.CylinderGeometry(.28, .46, h, 14), x, h / 2, z); W.cols.push(cylCol(x, 0, z, .46, h)); K.put(wood, new THREE.CylinderGeometry(.15, .15, sw + 1, 8).rotateX(Math.PI / 2), x, h - .6, z); K.put(wood, new THREE.CylinderGeometry(.15, .15, sw + 1, 8).rotateX(Math.PI / 2), x, h - 6.6, z); W.root.add(Object.assign(new THREE.Mesh(sailGeo(sw, 5.6), clothMat({ color: MAPS.armada.cloth }, .25)), { castShadow: true })); const s = W.root.children[W.root.children.length - 1]; s.position.set(x + .5, h - 3.6, z); s.rotation.y = Math.PI / 2; };
+  const mast = (x, z, h, sw) => { K.put(wood, new THREE.CylinderGeometry(.28, .46, h, 14), x, h / 2, z); W.cols.push(cylCol(x, 0, z, .46, h)); for (const y of [h - .6, h - 6.6]) W.cols.push(boxCol(x, y - .15, z, .3, .3, sw + 1)); K.put(wood, new THREE.CylinderGeometry(.15, .15, sw + 1, 8).rotateX(Math.PI / 2), x, h - .6, z); K.put(wood, new THREE.CylinderGeometry(.15, .15, sw + 1, 8).rotateX(Math.PI / 2), x, h - 6.6, z); W.root.add(Object.assign(new THREE.Mesh(sailGeo(sw, 5.6), clothMat({ color: MAPS.armada.cloth }, .25)), { castShadow: true })); const s = W.root.children[W.root.children.length - 1]; s.position.set(x + .5, h - 3.6, z); s.rotation.y = Math.PI / 2; };
   ship(0, 60, 18); K.cyl(0, 0, 0, 2.2, .4, 'marble'); K.pack(0, .4, 0, 'surge'); K.box(0, 8.6, 0, 15, .4, 2.4, 0, wood); skyfall(K, 'bomb', { n: 5, per: 7.5 });
   halves(K, S => {
-    const nest = (x, z) => { S.cyl(x, 8.5, z, 2.9, .5, wood, { seg: 28 }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + .35; if (i % 3 === 1) continue; S.put(wood, new THREE.BoxGeometry(1.7, .8, .14).rotateY(a), x + Math.sin(a) * 2.75, 9.4, z + Math.cos(a) * 2.75); } };
+    const nest = (x, z, turn = .35) => { S.cyl(x, 8.5, z, 2.9, .5, wood, { seg: 28 }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + turn; if (i % 3 === 1) continue; const X = x + Math.sin(a) * 2.75, Z = z + Math.cos(a) * 2.75; W.cols.push(boxCol(S.m * X, 9, S.m * Z, 1.7, .8, .14, a)); S.put(wood, new THREE.BoxGeometry(1.7, .8, .14).rotateY(a), x + Math.sin(a) * 2.75, 9.4, z + Math.cos(a) * 2.75); } };
     // the flagship's castles, masts and walk between the crow's nests
-    S.plat(24, 0, 0, 12, 4, 18, wood); S.stairs(11, 0, 5.4, Math.PI / 2, 4, 10); S.stairs(11, 0, -5.4, Math.PI / 2, 4, 10); S.vent(32.8, 0, 0, 15.6); S.low(19.4, 0, 1, 5, 0, 4, wood); S.wall(25, 4, 1.2, 4.6, 0, 4, 2.2, wood); S.pack(27.6, 4, -4); mast(S.m * 9, 0, 19, 13); nest(9, 0); S.vent(9, 0, 4.7, 21.6); S.pack(9, 9, 1.8 * S.m); S.low(5.5, 5.8, 3.6, 1.2, .3, 0, wood); S.wall(-5, 6, 1.2, 3.6, .2, 0, 2.4, wood); S.fire(13.5, 0, 8);
+    S.plat(24, 0, 0, 12, 4, 18, wood); S.stairs(11, 0, 5.4, Math.PI / 2, 4, 10); S.stairs(11, 0, -5.4, Math.PI / 2, 4, 10); S.vent(32.8, 0, 0, 15.6); S.low(19.4, 0, 1, 5, 0, 4, wood); S.wall(25, 4, 1.2, 4.6, 0, 4, 2.2, wood); S.pack(27.6, 4, -4); mast(S.m * 9, 0, 19, 13); nest(9, 0, -.175);   // a gap in the rail where the walk between the nests arrives
+     S.vent(9, 0, 4.7, 21.6); S.pack(9, 9, 1.8 * S.m); S.low(5.5, 5.8, 3.6, 1.2, .3, 0, wood); S.wall(-5, 6, 1.2, 3.6, .2, 0, 2.4, wood); S.fire(13.5, 0, 8);
     ship(S.m * 30, 64, 20); S.home(35.2, 0, { w: 22, d: 6, mat: wood, lip: 'marble', wall: 5 });
     for (const s of [-1, 1]) { S.vent(s * 34.8, 0, 30, 15.6); S.plat(s * 26, 0, 30, 12, 4, 13, wood); S.stairs(s * 13, 0, 26, s * Math.PI / 2, 4, 10); S.low(s * 24, 24.4, 6, .8, 0, 4, wood); S.fire(s * 30.8, 4, 35.4); mast(S.m * s * 15.6, S.m * 32, 20, 14); }
     nest(15.6, 32); S.vent(11.6, 0, 29.9, 21.6); S.pack(15.6, 9, 33.6); S.pack(-28, 4, 31); S.pack(29, 4, 31); S.wall(20.6, 31.5, .8, 3.6, 0, 4, 2.2, wood);
@@ -3172,7 +3202,7 @@ ARENAS.blades = K => {
   const pane = cvTex(128, 512, g => { g.fillStyle = '#120612'; g.fillRect(0, 0, 128, 512); const R = seeded(8), C = ['#ff3a5a', '#ffb03a', '#7a4aff', '#3ab0ff', '#ff7ad0']; for (let y = 0; y < 16; y++) for (let x = 0; x < 4; x++) { g.fillStyle = C[Math.floor(R() * 5)]; g.globalAlpha = .55 + R() * .45; g.beginPath(); g.moveTo(x * 32 + 3, y * 32 + 3 + R() * 6); g.lineTo(x * 32 + 29, y * 32 + 3); g.lineTo(x * 32 + 29 - R() * 5, y * 32 + 29); g.lineTo(x * 32 + 3, y * 32 + 29); g.fill(); } g.globalAlpha = 1; g.strokeStyle = '#1a0a14'; g.lineWidth = 7; g.beginPath(); g.arc(64, 130, 44, 0, 7); g.stroke(); }), glass = new THREE.MeshStandardMaterial({ map: pane, emissiveMap: pane, emissive: '#ffffff', emissiveIntensity: .75, side: THREE.DoubleSide, roughness: .3 });
   halves(K, S => {
     // side aisles with a gallery over each
-    S.deck(24.4, 4.4, 0, 9.6, 66); for (let i = -4; i <= 4; i++) { S.col(20.6, 0, i * 8, 3.5); S.box(29.2, 0, i * 11, 1.4, 13, 2.6); S.box(30.4, 0, i * 11, 1.6, 7, 1.8, 0, 'rock', { ghost: 1 }); if (i < 4) { S.box(29.2, 0, i * 11 + 5.5, .8, 1.2, 8.6); const w = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 9.4), glass); w.position.set(S.m * 29.3, 7.6, S.m * (i * 11 + 5.5)); w.rotation.y = Math.PI / 2; if (i !== -1) W.root.add(w); } }
+    S.deck(24.4, 4.4, 0, 9.6, 66); for (let i = -4; i <= 4; i++) { S.col(20.6, 0, i * 8, 3.5); S.box(29.2, 0, i * 11, 1.4, 13, 2.6); S.box(30.4, 0, i * 11, 1.6, 7, 1.8, 0, 'rock', { ghost: 1 }); if (i < 4) { S.box(29.2, 0, i * 11 + 5.5, .8, 1.2, 8.6); const w = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 9.4), glass); w.position.set(S.m * 29.3, 7.6, S.m * (i * 11 + 5.5)); w.rotation.y = Math.PI / 2; if (i !== -1) { W.root.add(w); W.cols.push(boxCol(S.m * 29.3, 2.9, S.m * (i * 11 + 5.5), .16, 9.4, 6.6)); } } }
     S.stairs(24.6, 0, 40.7, Math.PI, 5, 11); S.stairs(24.6, 0, -40.7, 0, 5, 11); for (const z of [-26, -17, 17, 26]) S.rail(19.9, 4.4, z, .5, 5); S.wall(24.6, 8.4, 3.4, 1.1, 0, 4.4, 2.3); S.low(25.6, -6, 1.1, 4, 0, 4.4); S.pack(26.6, 4.4, 2); S.pack(25, 0, -14); S.low(25, 6, 3.6, 1.2); S.wall(24, -22, 1.2, 4);
     // the bridges, and up to the high altar
     S.deck(0, 4.4, 13, 40, 4.6); S.rail(12, 4.4, 15.1, 8, .4); S.rail(-12, 4.4, 15.1, 8, .4); for (const x of [-12, 12]) S.col(x, 0, 13, 3.5); S.vent(3, 4.4, 11.3, 16.4); S.lift(-3.2, 13, 4.42, 8.8, 3, 3, 12, 0, 'metal'); S.deck(-3.2, 8.8, 9.8, 3, 3.2); S.low(3.6, 4.6, 3.6, .8, 0, 8.8); S.low(-5.2, 2.5, .8, 4, 0, 8.8); for (const x of [-5.2, 5.2]) S.col(x, 0, 7.6, 7.5);
@@ -3196,7 +3226,7 @@ Object.assign(MAPS, {
 // ---- two quays across a strait, with ferries, high gantries and a tide that swallows the lower docks
 ARENAS.tidegate = K => {
   W.fallR = 66; W.pv = v3(3, 1.6, 38); W.seaY = -3.6; W.drop = 10;
-  const isle = side(K, 1); isle.isle(0, 0, 11, 14); K.cyl(0, 0, 0, 6.2, 4, 'block'); K.cyl(0, 3.7, 0, 6.4, .22, 'marble', { ghost: 1 }); K.cyl(0, 4, 0, 2.5, 5, 'marble'); K.cyl(0, 9, 0, 4.2, .4, 'marble'); K.cyl(0, 12.4, 0, 1.3, 2.2, 'glow'); K.put('metal', new THREE.ConeGeometry(2.6, 2.4, 24), 0, 15.8, 0); K.pack(0, 9.4, 0, 'surge'); for (let i = 0; i < 4; i++) K.box(Math.sin(i * 1.571 + .785) * 2, 9.4, Math.cos(i * 1.571 + .785) * 2, .3, 5.2, .3, 0, 'metal');
+  const isle = side(K, 1); isle.isle(0, 0, 11, 14); K.cyl(0, 0, 0, 6.2, 4, 'block'); K.cyl(0, 3.7, 0, 6.4, .22, 'marble', { ghost: 1 }); K.cyl(0, 4, 0, 2.5, 5, 'marble'); K.cyl(0, 9, 0, 4.2, .4, 'marble'); K.cyl(0, 12.4, 0, 1.3, 2.2, 'glow'); K.put('metal', new THREE.ConeGeometry(2.6, 2.4, 24), 0, 15.8, 0); coneCols(0, 14.6, 0, 2.6, 2.4); K.pack(0, 9.4, 0, 'surge'); for (let i = 0; i < 4; i++) K.box(Math.sin(i * 1.571 + .785) * 2, 9.4, Math.cos(i * 1.571 + .785) * 2, .3, 5.2, .3, 0, 'metal');
   spinning([['glow', new THREE.BoxGeometry(.5, .5, 5).translate(0, 0, 2.6)]], 0, 13.5, 0, g => { g.rotation.y = W.clk * .8; });
   halves(K, S => {
     slab(K, 0, S.m * 37, 78, 34); for (let i = -4; i <= 4; i++) for (const z of [20.6, 34]) S.put('plank', new THREE.CylinderGeometry(.5, .5, 9, 10), i * 9, -4.4, z + (z > 30 ? 0 : -.2)); underside(K, 0, S.m * 38, 74, 32, 16);
@@ -3219,7 +3249,7 @@ ARENAS.tidegate = K => {
 // ---- five high islands in a thunderstorm: lightning picks a spot, and the wind picks a direction
 ARENAS.stormspires = K => {
   W.fallR = 66; W.pv = v3(0, 0, 36); W.drop = 6; const E = side(K, 1); E.isle(0, 0, 12.4, 22); K.cyl(0, 0, 0, 7, 4, 'block'); K.cyl(0, 3.7, 0, 7.2, .22, 'marble', { ghost: 1 }); K.cyl(0, 9, 0, 3.4, .4, 'marble'); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5; K.column(Math.sin(a) * 2.4, 4, Math.cos(a) * 2.4, 4.5, false); } K.pack(0, 9.4, 0, 'surge'); K.pack(0, 4, 0);
-  K.put('metal', new THREE.CylinderGeometry(.08, .3, 12, 10), 0, 15.4, 0); for (const y of [13, 16, 19]) K.put('glow', new THREE.TorusGeometry(.9 - (y - 13) * .1, .1, 8, 24).rotateX(Math.PI / 2), 0, y, 0);
+  K.put('metal', new THREE.CylinderGeometry(.08, .3, 12, 10), 0, 15.4, 0); W.cols.push(cylCol(0, 9.4, 0, .25, 12)); for (const y of [13, 16, 19]) K.put('glow', new THREE.TorusGeometry(.9 - (y - 13) * .1, .1, 8, 24).rotateX(Math.PI / 2), 0, y, 0);
   skyfall(K, 'bolt', { n: 5, per: 6.5, r: 2.8 });
   halves(K, S => {
     S.stairs(0, 0, 11.7, Math.PI, 4, 9, .51); S.vent(5, 4, 1.4, 17.2); S.low(-9.4, 4.6, 1.2, 3.4, -.4); S.wall(8.6, 6.4, 3.2, 1.1, .8, 0, 2.6); S.low(-4, 4.6, 3, .9, -.6, 4);
@@ -3227,7 +3257,7 @@ ARENAS.stormspires = K => {
     // straight over the middle: a bridge the wind blows across
     S.span(0, 12, 0, 28, 0, 5, 'marble'); S.gust(0, 0, 20, 7, 5, 15, 5.2, 0, 9, 3.6, S.m > 0 ? 0 : 4.5);
     // flank islands, a level higher, reached by long steps and joined to the middle terrace
-    for (const s of [-1, 1]) { S.cyl(s * 31, -3, 14, 8.8, 7, 'block'); S.cyl(s * 31, 3.7, 14, 9, .22, 'marble', { ghost: 1 }); rootRock(K, S.m * s * 31, 0, S.m * 14, 8.8, 20); S.ramp(s * 11.6, 33, s * 25.4, 20.4, 0, 4, 4.2); S.span(s * 6.3, 2.8, s * 23, 10.4, 4, 3.6); S.low(s * 31, 10, 4, 1.2, s * .3, 4); S.col(s * 36, 4, 17, 6); S.col(s * 27, 4, 20, 3, s > 0); S.fire(s * 33, 4, 19.6); S.put('metal', new THREE.CylinderGeometry(.06, .22, 9, 8), s * 36.6, 8.4, 11); S.put('glow', new THREE.SphereGeometry(.34, 14, 10), s * 36.6, 13, 11); }
+    for (const s of [-1, 1]) { S.cyl(s * 31, -3, 14, 8.8, 7, 'block'); S.cyl(s * 31, 3.7, 14, 9, .22, 'marble', { ghost: 1 }); rootRock(K, S.m * s * 31, 0, S.m * 14, 8.8, 20); S.ramp(s * 11.6, 33, s * 25.4, 20.4, 0, 4, 4.2); S.span(s * 6.3, 2.8, s * 23, 10.4, 4, 3.6); S.low(s * 31, 10, 4, 1.2, s * .3, 4); S.col(s * 36, 4, 17, 6); S.col(s * 27, 4, 20, 3, s > 0); S.fire(s * 33, 4, 19.6); S.put('metal', new THREE.CylinderGeometry(.06, .22, 9, 8), s * 36.6, 8.4, 11); W.cols.push(cylCol(S.m * s * 36.6, 4, S.m * 11, .18, 9)); S.put('glow', new THREE.SphereGeometry(.34, 14, 10), s * 36.6, 13, 11); }
     S.wall(31, 15.6, 1.2, 4, .2, 4, 2.4); S.wall(-32, 14.6, 4, 1.2, .3, 4, 2.4); S.pack(34.4, 4, 13); S.pack(-28.4, 4, 13.4); S.gust(16, 4, 7, 12, 5, 9, 0, -4.4, 11, 3.4, 2);
     // gondolas along each flank, and one that climbs to the top
     S.ferry([31, 4, 3.2], [31, 4, -3.2], 4.6, 4.4, 9, 0, 'metal', [['metal', 1.9, 0, 0, .2, 1, 3.6], ['metal', -1.9, 0, 0, .2, 1, 3.6]]); S.ferry([12.4, 4, 19], [5.4, 9.4, 3.4], 3.4, 3.4, 15, 4, 'metal');
@@ -3272,7 +3302,7 @@ ARENAS.astral = K => {
     [29.4, 25.4, 21.4, 17.4].forEach((z, i) => S.tile(i % 2 ? 1.4 : -1.4, 0, z, 5.4, 3.6, 13, i * 2.6, 'marble', 5)); S.tile(0, 0, 14.4, 4, 2.6, 13, 9, 'marble', 4);
     S.ferry([26.6, 0, 26], [33, 4, 15], 3.8, 3.8, 12, 2, 'metal'); S.ferry([-26.6, 0, 26], [-33, 4, 15], 3.8, 3.8, 12, 8, 'metal');
     S.wall(7.4, 40, 4.4, 1.3, .4); S.low(-7, 40.4, 4, 1.3, -.4); S.low(1.6, 37, 3.6, 1.2, .1); S.wall(-12.4, 45, 1.3, 4); S.low(12.6, 46, 1.3, 3.6); S.pack(-10.6, 0, 40.6);
-    for (let i = 0; i < 9; i++) { const R = seeded(i * 7 + S.t), a = R() * 6.283, r = 48 + R() * 26; crystals(K, Math.sin(a) * r, -12 + R() * 26, Math.cos(a) * r, 2 + R() * 2.4, 4, false); }
+    for (let i = 0; i < 9; i++) { const R = seeded(i * 7 + S.t), a = R() * 6.283, r = 48 + R() * 26; if (Math.hypot(Math.sin(a) * r, Math.abs(Math.cos(a) * r) - 49) < 22) continue; crystals(K, Math.sin(a) * r, -12 + R() * 26, Math.cos(a) * r, 2 + R() * 2.4, 4, false); }
   });
 };
 
@@ -3285,7 +3315,7 @@ ARENAS.skyrail = K => {
     const car = (x, eng) => [['block', x, .5, 0, 8.6, 2.2, 3], ['metal', x, .3, 0, 9, .4, 3.2, 0, 1], ['metal', x, 2.7, 0, 9, .3, 3.3], ['glow', x, 1.6, 0, 7.4, .5, 3.06, 0, 1], ...(eng ? [['metal', x + 5.2, .3, 0, 1.8, 1.7, 2.6], ['glow', x + 6.14, 1, 0, .12, .5, .9, 0, 1]] : [])]; const wheels = []; for (const x of [-13.4, -9.4, -4, 0, 5.4, 9.4]) for (const s of [-1, 1]) wheels.push(['metal', new THREE.CylinderGeometry(.5, .5, .2, 16).rotateX(Math.PI / 2).translate(x, .5, s * 1.3)]);
     mover(K, [...car(-9.6), ...car(0), ...car(9.6, true)], t => { const x = at(t); return [S.m * x, away(x) ? -60 : 0, S.m * z0, S.flip]; }, wheels);
     runner('Runaway train', t => { const x = at(t); return away(x) ? null : { x: S.m * x, y: 0, z: S.m * z0, yaw: S.flip, vx: S.m * V, vz: 0 }; }, [15.8, 1.6, 1.55], 90, new THREE.Group(), null, 2.4); let horn = -1; tapeLine(-46, S.m * (z0 - 2), 46, S.m * (z0 - 2), 0); tapeLine(-46, S.m * (z0 + 2), 46, S.m * (z0 + 2), 0); const track = warnMark('#ff3a2a', 92, 3.4), lamp = [glowMat('#ff2a1a', 0), glowMat('#ff2a1a', 0)];
-    for (const x of [-20, 0, 20]) { S.put('metal', new THREE.CylinderGeometry(.09, .12, 3, 8), x + 2.6, 1.5, z0 + 2.7); for (const i of [0, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.24, 14, 10), lamp[i]); o.position.set(S.m * (x + 2.6 + (i ? .35 : -.35)), 3, S.m * (z0 + 2.7)); W.root.add(o); } }
+    for (const x of [-20, 0, 20]) { S.put('metal', new THREE.CylinderGeometry(.09, .12, 3, 8), x + 2.6, 1.5, z0 + 2.7); W.cols.push(cylCol(S.m * (x + 2.6), 0, S.m * (z0 + 2.7), .12, 3.2)); for (const i of [0, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.24, 14, 10), lamp[i]); o.position.set(S.m * (x + 2.6 + (i ? .35 : -.35)), 3, S.m * (z0 + 2.7)); W.root.add(o); } }
     W.vis.push(() => { const [c, p] = cycleOf(W.clk, P, S.t * 7.5 + 1.2), on = p < 7.5; track.set(on ? 1 : 0, 0, .02, S.m * z0); lamp.forEach((m, i) => { m.emissiveIntensity = on && Math.sin(T * 12 + i * Math.PI) > 0 ? 6 : .1; }); if (on && horn !== c) { horn = c; if (p < .8) sfx('horn', v3(S.m * -30, 2, S.m * z0), 2.2, .8); } });
     // the station: a hall, a concourse over the tracks, and a roof
     S.plat(0, 0, 18.6, 30, 4.8, 9, 'block'); S.box(0, 0, 14.2, 8, 4.4, .3, 0, 'glow', { ghost: 1 }); for (const s of [-1, 1]) { S.stairs(s * 23.4, 0, 20, -s * Math.PI / 2, 4.6, 12); S.deck(s * 11, 4.8, 7.2, 4.2, 14.4, 'plank'); S.rail(s * 13, 4.8, 9, .3, 9, 'metal'); S.rail(s * 9, 4.8, 5, .3, 7, 'metal'); for (const z of [2]) S.box(s * 11, 1.2, z, .7, 3.2, .7, 0, 'metal'); S.col(s * 13.4, 4.8, 21.6, 3.8); S.col(s * 13.4, 4.8, 15.6, 3.8); S.vent(s * 6.6, 4.8, 20.8, 17); S.low(s * 7, 14.8, 4, .8, 0, 4.8); } S.deck(0, 9.6, 17, 28, 5, 'plank'); S.low(0, 15.2, 6, .8, 0, 9.6, 'plank'); S.pack(0, 4.8, 21); S.pack(9.4, 9.6, 17); S.lift(-16.8, 16.4, .35, 9.6, 3, 3.6, 15, 3, 'metal');
@@ -3328,7 +3358,7 @@ ARENAS.mill = K => {
     { const w = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 43.6).rotateX(-Math.PI / 2), poolMat(1, S.m * 3)); w.position.set(0, -.45, S.m * 23.2); w.renderOrder = 4; W.root.add(w); } W.flow.push((e, F) => { const p = e.pos; if (Math.abs(p.x) < 5 && p.z * S.m > 1.6 && p.y < -.4) F.z += S.m * 5.4; }); fallSheet(0, -.5, S.m * 45.1, 9.6, 22, 0);
     for (const s of [-1, 1]) S.stairs(s * 3.3, -1, 13.6, s * Math.PI / 2, 5, 3, .7); for (const z of [9.6, 22, 36]) { S.deck(0, .4, z, 9, 4.4, 'plank'); for (const s of [-1, 1]) S.deck(s * 5, .2, z, 1.6, 4.4, 'plank'); } S.rail(0, .4, 24, 7, .3, 'plank'); S.rail(0, .4, 7.6, 7, .3, 'plank');
     // the mill house: saw floor below, loft above, galleries to the wheel
-    for (const x of [11, 25]) for (const z of [-5.4, 5.4]) S.box(x, 0, z, 1.2, 4.4, 1.2, 0, 'plank'); S.deck(18, 4.8, 0, 17, 14, 'plank'); S.wall(25.6, 0, .6, 6, 0, 0, 4.4, 'plank'); S.wall(18, 6.6, 6, .6, 0, 0, 4.4, 'plank'); S.stairs(18, 0, -15.4, 0, 4.4, 12); S.stairs(34.9, 0, 0, -Math.PI / 2, 4.4, 12); S.deck(18, 9.6, 1, 15, 9, 'plank'); for (const x of [12, 24]) for (const z of [-2.6, 4.6]) S.box(x, 4.8, z, .7, 4.4, .7, 0, 'plank'); S.vent(20, 4.8, -5.2, 17); S.put('metal', K.boxUV(new THREE.CylinderGeometry(5.8, 5.8, 15.6, 3, 1).rotateZ(Math.PI / 2).scale(1, .6, 1).toNonIndexed()), 18, 15.6, 1); for (const x of [11.4, 24.6]) for (const z of [-2.6, 4.6]) S.box(x, 9.6, z, .5, 4, .5, 0, 'plank'); S.deck(8.6, 9.6, 1, 4, 3.4, 'plank'); S.low(14, 2.6, .8, 3, 0, 9.6, 'plank'); S.low(12, 5.4, 4, .8, 0, 4.8, 'plank'); S.wall(22, -.4, 3.6, .8, 0, 4.8, 2.2, 'plank'); S.pack(20, 9.6, 2.4); S.pack(23.4, 4.8, 3.6); K.pack(0, .4, S.m * 9.6, 'surge');
+    for (const x of [11, 25]) for (const z of [-5.4, 5.4]) S.box(x, 0, z, 1.2, 4.4, 1.2, 0, 'plank'); S.deck(18, 4.8, 0, 17, 14, 'plank'); S.wall(25.6, 0, .6, 6, 0, 0, 4.4, 'plank'); S.wall(18, 6.6, 6, .6, 0, 0, 4.4, 'plank'); S.stairs(18, 0, -15.4, 0, 4.4, 12); S.stairs(34.9, 0, 0, -Math.PI / 2, 4.4, 12); S.deck(18, 9.6, 1, 15, 9, 'plank'); for (const x of [12, 24]) for (const z of [-2.6, 4.6]) S.box(x, 4.8, z, .7, 4.4, .7, 0, 'plank'); S.vent(20, 4.8, -5.2, 17); S.put('metal', K.boxUV(new THREE.CylinderGeometry(5.8, 5.8, 15.6, 3, 1).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).scale(1, .6, 1).toNonIndexed()), 18, 15.34, 1); for (let i = 0; i < 6; i++) W.cols.push(boxCol(S.m * 18, 13.6 + i * .87, S.m, 15.6, .87, 10 * (1 - (i + .5) / 6))); for (const x of [11.4, 24.6]) for (const z of [-2.6, 4.6]) S.box(x, 9.6, z, .5, 4, .5, 0, 'plank'); S.deck(8.6, 9.6, 1, 4, 3.4, 'plank'); S.low(14, 2.6, .8, 3, 0, 9.6, 'plank'); S.low(12, 5.4, 4, .8, 0, 4.8, 'plank'); S.wall(22, -.4, 3.6, .8, 0, 4.8, 2.2, 'plank'); S.pack(20, 9.6, 2.4); S.pack(23.4, 4.8, 3.6); K.pack(0, .4, S.m * 9.6, 'surge');
     S.saw([14, 0, -4.4], [14, 0, 4.4], 4.4, 0); S.saw([20.6, 0, 4.4], [20.6, 0, -4.4], 4.4, 1.2); S.belt(17.3, 0, 0, 3.4, 11, 0, 3.2);
     // the log yard, with stacks to climb and a drop hammer
     const logs = (x, z, yaw, n) => { for (let r = 0; r < n; r++) for (let i = 0; i < n - r; i++) { const o = (i - (n - r - 1) / 2) * 1.24; S.put('wood', new THREE.CylinderGeometry(.6, .62, 6, 12).rotateX(Math.PI / 2), x + Math.cos(yaw) * o, .6 + r * 1.06, z - Math.sin(yaw) * o, yaw); } for (let r = 0; r < n; r++) S.box(x, r * 1.06, z, (n - r) * 1.24, 1.1, 5.9, yaw, 'wood'); };
@@ -3356,8 +3386,8 @@ Object.assign(MAPS, {
 
 // ---- a round pit fight: beams that sweep the floor, lava underneath, and a gallery to look down from
 ARENAS.crucible = K => {
-  W.fallR = 33; W.pv = v3(1, 0, 19.3); W.seaY = -13; W.drop = 9; ringLand(K, 0, -3, 6, 33); W.cols.find(c => c.t === 2).floor = true; K.cyl(0, -3.5, 0, 2.6, 3.9, 'marble', { r1: 1.6 }); K.pack(0, .4, 0, 'surge');
-  sweeper(K, 0, 0, 0, 6.6, 14.4, 2, .62); sweeper(K, 0, 0, 0, 6.6, 14.4, 1, -.4, { y: 1.45, col: '#ffd05a' }); K.cyl(0, .8, 0, .3, 1, 'metal', { ghost: 1 }); for (const r of [6.4, 14.7]) K.put('glow', new THREE.TorusGeometry(r, .07, 6, 96).rotateX(Math.PI / 2), 0, .02, 0);
+  W.fallR = 33; W.pv = v3(1, 0, 19.3); W.seaY = -13; W.drop = 9; ringLand(K, 0, -3, 6, 33); { const o = voidPit(1); o.scale.set(6, 2.98, 6); W.root.add(o); } W.cols.find(c => c.t === 2).floor = true; K.cyl(0, -3.5, 0, 2.6, 3.9, 'marble', { r1: 1.6 }); K.pack(0, .4, 0, 'surge');
+  sweeper(K, 0, 0, 0, 6.6, 14.4, 2, .62); sweeper(K, 0, 0, 0, 6.6, 14.4, 1, -.4, { y: 1.45, col: '#ffd05a' }); K.cyl(0, .8, 0, .3, 1, 'metal'); for (const r of [6.4, 14.7]) K.put('glow', new THREE.TorusGeometry(r, .07, 6, 96).rotateX(Math.PI / 2), 0, .02, 0);
   ringDeck(K, 4, 19, 23.4); for (let i = 0; i < 12; i++) { const a = (i + .5) * Math.PI / 6; K.column(Math.sin(a) * 21.2, 0, Math.cos(a) * 21.2, 3.1, false); if (i % 3 !== 1) K.box(Math.sin(a) * 19.5, 4, Math.cos(a) * 19.5, 4, 1, .4, a, 'block'); }
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; K.stairs(Math.sin(a) * 30.2, 0, Math.cos(a) * 30.2, a + Math.PI, 4, 10, .69); crumble(K, Math.sin(a) * 4.3, 0, Math.cos(a) * 4.3, 2.6, 2.6, 11, i * 2.75, 'marble', 4); jet(K, Math.sin(a + .42) * 27.5, 0, Math.cos(a + .42) * 27.5, 1.8, 6, i * 1.5); }
   halves(K, S => {
@@ -3378,7 +3408,7 @@ ARENAS.geode = K => {
     S.box(29.4, 0, 0, 12, 4, 15, 0, 'rock'); S.box(29.4, 3.7, 0, 12.3, .32, 15.3, 0, 'marble'); S.stairs(28.4, 0, 14.5, Math.PI, 4.4, 10); S.stairs(28.4, 0, -14.5, 0, 4.4, 10); S.deck(14.3, 4.02, 0, 18.6, 3.6); S.rail(17, 4.02, 1.6, 6, .35); S.vent(12.2, 4.02, .4, 16.8); S.low(25.6, 3.4, 1, 3.6, 0, 4, 'rock'); S.wall(29.4, -3, 1.2, 4, 0, 4, 2.2, 'rock'); S.pack(31, 4.02, 2.4); crystals(K, S.m * 32, 4, S.m * -5, 1.1, 5);
     S.lift(0, 11.9, .4, 8, 3, 2.8, 12, S.t * 6, 'metal'); S.low(0, 9.4, 3, .5, 0, 8); S.pack(7.6, 8, 3.4);
     S.wall(8.6, 19.4, 4.6, 1.3, .3, 0, 2.7, 'rock'); S.low(-6, 17, 3.6, 1.3, -.4, 0, 'rock'); S.wall(-15, 15.4, 1.3, 4.6, .7, 0, 2.7, 'rock'); S.low(17, 12, 1.3, 3.6, -.8, 0, 'rock'); S.wall(19.4, 23, 4.4, 1.3, .6, 0, 2.7, 'rock'); S.low(-21, 21.6, 1.3, 3.6, .7, 0, 'rock'); S.pack(-24, 0, 14); S.pack(13, 0, 24.4); crystals(K, S.m * -11, 0, S.m * 23.4, 1.5, 6); crystals(K, S.m * 24, 0, S.m * 19, 1.3, 5); crystals(K, S.m * -29.6, 0, S.m * 13, 1.8, 6); S.fire(-9.6, 0, 28); S.rubble(12, 0, 16, 12, 5);
-    for (let i = 0; i < 7; i++) { const a = -1.35 + i * .45, r = 41 + (i % 2) * 5; crystals(K, S.m * Math.sin(a) * r, -5, S.m * Math.cos(a) * r, 5 + (i % 3) * 1.6, 5, false); }
+    for (let i = 0; i < 7; i++) { const a = -1.35 + i * .45, r = 41 + (i % 2) * 5; crystals(K, S.m * Math.sin(a) * r, -5, S.m * Math.cos(a) * r, 5 + (i % 3) * 1.6, 5, true); }
   });
   for (let i = 0; i < 34; i++) { const a = i / 34 * 6.2832 + .09; if (i % 5 === 2) continue; K.box(Math.sin(a) * 35.3, 0, Math.cos(a) * 35.3, 5, i % 3 ? 1.3 : .7, 1, a, 'rock'); }
 };
@@ -3423,7 +3453,7 @@ ARENAS.blackwall = K => {
   W.fallR = 56; W.pv = v3(0, 0, 14.4); W.drop = 9; slab(K, 0, 0, 68, 88); underside(K, 0, 0, 66, 86, 28); K.cyl(0, 0, 0, 3, .4, 'marble'); K.pack(0, .4, 0, 'surge'); skyfall(K, 'bomb', { n: 4, per: 7, area: q => Math.abs(q.z) < 24 });
   halves(K, S => {
     // the wall: a walk on top, three gates below
-    for (const [x, w] of [[-28.5, 11], [-10.5, 15], [10.5, 15], [28.5, 11]]) S.box(x, 0, 24.6, w, 4.8, 5); S.deck(0, 4.8, 24.6, 68, 5); for (let i = 0; i < 14; i++) if (i % 7 !== 3) S.box(-31 + i * 4.8, 4.8, 22.4, 2.4, 1.15, .6); for (const s of [-1, 1]) { S.cyl(s * 32, 0, 24.6, 3.4, 8.4, 'block', { seg: 28 }); S.cyl(s * 32, 8.4, 24.6, 3.8, .5, 'marble', { seg: 28 }); S.put('metal', new THREE.ConeGeometry(4, 4, 28), s * 32, 10.9, 24.6); S.stairs(s * 12, 0, 35.5, Math.PI, 4.4, 12); S.banner(s * 10.5, 4.5, 22, 3.4); S.fire(s * 4, 0, 20.8, 1.1); }
+    for (const [x, w] of [[-28.5, 11], [-10.5, 15], [10.5, 15], [28.5, 11]]) S.box(x, 0, 24.6, w, 4.8, 5); S.deck(0, 4.8, 24.6, 68, 5); for (let i = 0; i < 14; i++) if (i % 7 !== 3) S.box(-31 + i * 4.8, 4.8, 22.4, 2.4, 1.15, .6); for (const s of [-1, 1]) { S.cyl(s * 32, 0, 24.6, 3.4, 8.4, 'block', { seg: 28 }); S.cyl(s * 32, 8.4, 24.6, 3.8, .5, 'marble', { seg: 28 }); S.put('metal', new THREE.ConeGeometry(4, 4, 28), s * 32, 10.9, 24.6); coneCols(S.m * s * 32, 8.9, S.m * 24.6, 4, 4); S.stairs(s * 12, 0, 35.5, Math.PI, 4.4, 12); S.banner(s * 10.5, 4.5, 22, 3.4); S.fire(s * 4, 0, 20.8, 1.1); }
     // portcullises rise and fall. The middle one is open more than it is shut
     for (const [x, o] of [[0, 0], [20.5, 4], [-20.5, 8]]) { const p = []; for (let i = -2; i <= 2; i++) p.push(['metal', i * .95, 0, 0, .22, 4.2, .22]); for (const y of [.5, 1.7, 2.9, 4]) p.push(['metal', 0, y, 0, 4.6, .2, .16, 0, 1]); mover(K, [['metal', 0, 0, 0, 5, 4.2, .1, 0, 0], ...p.map(q => [...q.slice(0, 7), 0, 1])].slice(1), t => { const q = cycleOf(t, 12, o + S.t * 6)[1]; return [S.m * x, 4.3 * (q < 8 ? 1 : q < 8.6 ? 1 - (q - 8) / .6 : q < 11 ? 0 : (q - 11)), S.m * 24.6]; }); const m = W.movers[W.movers.length - 1], c = boxCol(S.m * x, 0, S.m * 24.6, 5, 4.2, .3); m.cols.push({ c, x: 0, y: 0, z: 0, h: 4.2, yaw: 0 }); W.rot.push(c); }
     // a siege tower on rails: stairs in its back, a ramp at its top. It meets the wall and rolls away again
@@ -3457,16 +3487,16 @@ ARENAS.spores = K => {
 ARENAS.carnival = K => {
   const M = MAPS.carnival; W.fallR = 54; W.pv = v3(-.9, 0, 20.5); W.drop = 11; slab(K, 0, 0, 74, 78); underside(K, 0, 0, 72, 76, 26);
   // the carousel in the middle, its horses still galloping
-  rotor(K, .4, 0, 10.4, .42, .4, [0, 1, 2, 3, 4, 5].map(i => [i * 1.0472, 4.4, 1.6, i % 2 ? 2.4 : 1.2, .9, i % 2 ? 'block' : 'marble']), Object.assign({}, M, { stone: '#e8b8b0' })); K.cyl(0, .4, 0, 1.6, 5.6, 'metal'); K.put('cloth', K.boxUV(new THREE.ConeGeometry(11.4, 4, 16, 1, true).toNonIndexed()), 0, 11, 0); K.cyl(0, 5.8, 0, 10.8, .4, 'marble'); K.pack(0, 6.2, 0, 'surge'); for (let i = 0; i < 8; i++) { const a = i * .7854 + .39; K.box(Math.sin(a) * 10.2, 6.2, Math.cos(a) * 10.2, .3, 3, .3, a, 'metal'); } for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; K.put('glow', new THREE.SphereGeometry(.24, 12, 8), Math.sin(a) * 10.9, 5.6, Math.cos(a) * 10.9); }
+  rotor(K, .4, 0, 10.4, .42, .4, [0, 1, 2, 3, 4, 5].map(i => [i * 1.0472, 4.4, 1.6, i % 2 ? 2.4 : 1.2, .9, i % 2 ? 'block' : 'marble']), Object.assign({}, M, { stone: '#e8b8b0' })); K.cyl(0, .4, 0, 1.6, 5.6, 'metal'); K.put('cloth', K.boxUV(new THREE.ConeGeometry(11.4, 4, 16, 1, true).toNonIndexed()), 0, 11, 0); coneCols(0, 9, 0, 11.4, 4, true); K.cyl(0, 5.8, 0, 10.8, .4, 'marble'); K.pack(0, 6.2, 0, 'surge'); for (let i = 0; i < 8; i++) { const a = i * .7854 + .39; K.box(Math.sin(a) * 10.2, 6.2, Math.cos(a) * 10.2, .3, 3, .3, a, 'metal'); } for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; K.put('glow', new THREE.SphereGeometry(.24, 12, 8), Math.sin(a) * 10.9, 5.6, Math.cos(a) * 10.9); }
   for (let i = 0; i < 6; i++) { const a0 = i * 1.0472 + .52; mover(K, [['marble', 0, .75, 0, .6, .75, 1.7], ['marble', 0, 1.3, .8, .4, .8, .5, 0, 1], ['metal', 0, 0, 0, .1, 5, .1, 0, 1]], t => { const a = a0 + .42 * t; return [Math.sin(a) * 8, .5 + .35 * Math.sin(t * 3 + i * 2), Math.cos(a) * 8, a + Math.PI / 2]; }); }
   halves(K, S => {
     // the great wheel: ride it to the high walk
-    wheel(K, S.m * 25, 7.4, S.m * -2, 6.8, 8, .36 * S.m, 0, 2.6, 3.4, 'z'); for (const s of [-1, 1]) for (const q of [-1, 1]) S.put('metal', new THREE.CylinderGeometry(.18, .24, 9, 8).rotateX(q * .5), 25 + s * 2.4, 3.6, -2 + q * 2);
+    wheel(K, S.m * 25, 7.4, S.m * -2, 6.8, 8, .36 * S.m, 0, 2.6, 3.4, 'z'); for (const s of [-1, 1]) for (const q of [-1, 1]) { S.put('metal', new THREE.CylinderGeometry(.18, .24, 9, 8).rotateX(-q * .5), 25 + s * 2.4, 3.6, -2 + q * 2); leanCols(S.m * (25 + s * 2.4), 0, S.m * (-2 + q * 3.97), S.m * (25 + s * 2.4), 7.5, S.m * (-2 - q * .13), .21); }
     S.deck(25, 9.6, 12.4, 5, 13, 'plank'); for (const z of [8, 17]) for (const x of [23, 27]) S.box(x, 0, z, .6, 9.2, .6, 0, 'plank'); S.deck(25, 4.8, 15.6, 7, 9, 'plank'); S.stairs(25, 0, 28.6, Math.PI, 4, 12); S.deck(20.4, 4.8, 13, 2.6, 4, 'plank'); S.box(19.6, 0, 13, .5, 4.4, .5, 0, 'plank'); S.vent(20.5, 4.8, 13, 17); S.pack(25, 9.6, 16); S.pack(24.6, 4.8, 18.6); S.low(25, 7.4, 3, .6, 0, 9.6, 'plank');
     // booths: striped roofs, with a walk along the top
-    for (const [x, z] of [[-14, 20], [-23, 20]]) { S.plat(x, 0, z, 7, 3.2, 5, 'block'); if (x < -20) S.put('cloth', K.boxUV(new THREE.ConeGeometry(4.6, 2, 4, 1).rotateY(.785).toNonIndexed()), x - 1.4, 7.8, z); } S.deck(-18.5, 3.2, 20, 3, 3, 'plank'); S.stairs(-4.9, 0, 20, -Math.PI / 2, 3.6, 8); S.low(-14, 18, 4, .7, 0, 3.2); for (const s of [-1, 1]) for (const q of [-1, 1]) S.box(-24.4 + s * 1.9, 3.2, 20 + q * 1.9, .24, 3.7, .24, 0, 'plank'); S.pack(-24.4, 3.2, 20); S.span(-13.2, 17.4, -8.6, 10, 3.2, 2.6, 'plank', false);
+    for (const [x, z] of [[-14, 20], [-23, 20]]) { S.plat(x, 0, z, 7, 3.2, 5, 'block'); if (x < -20) { S.put('cloth', K.boxUV(new THREE.ConeGeometry(4.6, 2, 4, 1).rotateY(.785).toNonIndexed()), x - 1.4, 7.8, z); pyramidCols(S.m * (x - 1.4), 6.8, S.m * z, 4.6, 2); } } S.deck(-18.5, 3.2, 20, 3, 3, 'plank'); S.stairs(-4.9, 0, 20, -Math.PI / 2, 3.6, 8); S.low(-14, 18, 4, .7, 0, 3.2); for (const s of [-1, 1]) for (const q of [-1, 1]) S.box(-24.4 + s * 1.9, 3.2, 20 + q * 1.9, .24, 3.7, .24, 0, 'plank'); S.pack(-24.4, 3.2, 20); S.span(-13.2, 17.4, -8.6, 10, 3.2, 2.6, 'plank', false);
     // the swinging ship
-    pendulum(K, S.m * -31.6, 11.6, S.m * 6.4, 9.6, .95, 5, Math.PI / 2, S.t * Math.PI, 1.9); for (const s of [-1, 1]) for (const q of [-1, 1]) S.put('metal', new THREE.CylinderGeometry(.16, .24, 12.4, 8).rotateX(q * .36), -31.6 + s * 1.8, 5.8, 6.4 + q * 2.2);
+    pendulum(K, S.m * -31.6, 11.6, S.m * 6.4, 9.6, .95, 5, Math.PI / 2, S.t * Math.PI, 1.9); for (const s of [-1, 1]) for (const q of [-1, 1]) { S.put('metal', new THREE.CylinderGeometry(.16, .24, 12.4, 8).rotateX(-q * .36), -31.6 + s * 1.8, 5.8, 6.4 + q * 2.2); leanCols(S.m * (-31.6 + s * 1.8), 0, S.m * (6.4 + q * 4.38), S.m * (-31.6 + s * 1.8), 11.6, S.m * (6.4 + q * .02), .2); }
     S.crusher(13.4, 22, 3.6, 3.6, 6, 6, S.t * 3); S.put('glow', new THREE.SphereGeometry(.7, 16, 12), 13.4, 11, 22); S.jet(7, 0, 17.6, 1.6, 6, 0); S.jet(-24, 0, 12, 1.7, 6, 3); S.jet(18, 0, -13, 1.7, 6, 1.5);
     S.home(33.4, 0, { w: 20, d: 6, wall: 5 }); S.wall(-6, 25.4, 4, 1.2, .2); S.low(5, 26, 4, 1.2, -.2); S.wall(17.4, 11, 1.2, 4, .2); S.low(-15, 9, 1.2, 3.6, -.4); S.low(-31, 25, 1.2, 4); S.wall(32.4, 24, 1.2, 4.6); S.low(32, 10, 1.2, 4); S.wall(-18, 27.4, 4, 1.2); S.pack(-21.4, 0, 8.6); S.pack(33.6, 0, 3); S.pack(0, 6.2, 5); S.fire(-9, 0, 28.6); S.fire(10, 0, 28.6); S.stairs(17.4, 0, 3.6, -Math.PI / 2, 2.6, 15, .5);
     for (let i = 0; i < 9; i++) { const q = -32 + i * 8; if (i % 4 !== 1) S.box(36.6, 0, q, .8, i % 3 ? 1.25 : .7, 6); if (Math.abs(q) > 12) S.box(q, 0, 38.4, 6, 1.2, .8); } for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const x = s * (12 + i * 2), y = 7 - Math.sin(i / 11 * Math.PI) * 1.4; S.put('glow', new THREE.SphereGeometry(.13, 8, 6), x, y, 28.2 - i * .4); }
@@ -8115,6 +8145,8 @@ let me = null;             // my own wizard entity
 let MS = null;             // match record, owned by the host
 let phLeft = 0;            // seconds left in this phase
 let mySeen = '';           // last phase key handled by the UI
+const START_GOLD = 500;    // what everyone has to spend before round 1, and again after changing class between rounds
+const ROUND_GOLD = { win: 550, lose: 450, catchUp: 300 };   // for each round. catchUp goes to the losing team on top of lose, but not in Free For All
 const PACK_CD = { hp: 18, surge: 45 };   // seconds until each comes back
 const H = { minId: 1000, packT: [], next: 1, stats: 0 };   // host-only bookkeeping
 const isHost = () => NET.host;
@@ -8147,8 +8179,19 @@ let rosterLate = false;   // on the class screen nobody in the match is on show,
 function syncRoster(now) {
   if (!now && screenNow === 'pick' && MS.ph === 'lobby' && me) { rosterLate = true; return; }
   rosterLate = false;
-  const seen = new Set(); for (const r of MS.ps) { seen.add(r[0]); let e = ents.get(r[0]); if (!e) ents.set(r[0], e = new Ent(r)); else e.set(r); if (e.peer === NET.id) me = e; }
+  let mine = false;
+  const seen = new Set(); for (const r of MS.ps) { seen.add(r[0]); let e = ents.get(r[0]); if (e && MS.ph === 'shop' && e.school !== r[3]) { mine = mine || e === me; e = startOver(e, r); } if (!e) ents.set(r[0], e = new Ent(r)); else e.set(r); if (e.peer === NET.id) me = e; }
   for (const [id, e] of ents) if (!seen.has(id)) { e.remove(); ents.delete(id); if (me === e) me = null; }
+  if (mine) classChanged();
+}
+// somebody changed class between rounds: a new wizard takes their place, with the first spells of the new class and the gold a match starts with.
+// Making a new one means nothing of the old class (upgrades, ultimate charge, a stance) is left behind
+function startOver(old, r) {
+  old.remove();
+  const e = new Ent(r);
+  e.gold = START_GOLD;
+  ents.set(r[0], e);
+  return e;
 }
 const row = id => MS.ps.find(r => r[0] === id);
 function pushRoster() { netSet('r', MS); }
@@ -8665,8 +8708,10 @@ function fillBots() {
 function hostPeers() { // react to what guests publish about themselves
   let ch = false; for (const p of NET.peers.values()) {
     const m = p.d.m; if (!Array.isArray(m)) continue; let r = MS.ps.find(q => q[10] === p.id); const c = cleanCard(m);
-    if (!r) { if (teamCount(0, false) + teamCount(1, false) >= 8) continue; r = addPlayer(p.id, m); ch = true; if (MS.ph !== 'lobby') { syncRoster(); const e = ents.get(r[0]); e.dead = true; if (MS.ph === 'fight' || MS.ph === 'count') e.respawn = T + 2; bcast('gold', [r[0], 500 + 550 * MS.rd, 'late']); } }
-    if (r[1] !== c[0]) { r[1] = c[0]; ch = true; } if (MS.ph === 'lobby') { if (r[3] !== c[1] || r[4] !== c[2]) { r[3] = c[1]; r[4] = c[2]; ch = true; } if ((m[3] === 0 || m[3] === 1) && r[2] !== m[3] && p.tw !== m[6] && teamCount(m[3], false) < MS.cfg.size) { r[2] = m[3]; ch = true; } p.tw = m[6]; } if (MS.ph === 'lobby' || MS.ph === 'shop') { const ok = c[5] === MS.n + 1 ? 1 : 0; if ((r[12] || 0) !== ok) { r[12] = ok; ch = true; if (ok) sfx('ui'); } } const e = ents.get(r[0]); if (e) { e.wantHp = c[4]; e.ready = c[5] === MS.n + 1; }
+    if (!r) { if (teamCount(0, false) + teamCount(1, false) >= 8) continue; r = addPlayer(p.id, m); ch = true; if (MS.ph !== 'lobby') { syncRoster(); const e = ents.get(r[0]); e.dead = true; if (MS.ph === 'fight' || MS.ph === 'count') e.respawn = T + 2; bcast('gold', [r[0], START_GOLD + 550 * MS.rd, 'late']); } }
+    if (r[1] !== c[0]) { r[1] = c[0]; ch = true; } if (MS.ph === 'lobby') { if (r[3] !== c[1] || r[4] !== c[2]) { r[3] = c[1]; r[4] = c[2]; ch = true; } if ((m[3] === 0 || m[3] === 1) && r[2] !== m[3] && p.tw !== m[6] && teamCount(m[3], false) < MS.cfg.size) { r[2] = m[3]; ch = true; } p.tw = m[6]; }
+    if (MS.ph === 'shop' && m[7] === MS.n + 1 && phLeft > 1 && r[3] !== c[1]) { r[3] = c[1]; ch = true; }   // a change of class between rounds. Like ready, it only counts in the phase it was asked for in
+    if (MS.ph === 'lobby' || MS.ph === 'shop') { const ok = c[5] === MS.n + 1 ? 1 : 0; if ((r[12] || 0) !== ok) { r[12] = ok; ch = true; if (ok) sfx('ui'); } } const e = ents.get(r[0]); if (e) { e.wantHp = c[4]; e.ready = c[5] === MS.n + 1; }
   } if (ch) fillBots();
 }
 NET.onLeave = id => { if (!MS) return; if (isHost()) { const i = MS.ps.findIndex(r => r[10] === id); if (i >= 0) { ui.banner('', MS.ps[i][1] + ' left', 2); MS.ps.splice(i, 1); fillBots(); if (MS.ph === 'fight') for (const e of ents.values()) if (e.bot && e.dead && !e.respawn && e.hp === BASE_HP) e.respawn = T + 1; } } else if (!hostPeer()) lostHost(); };
@@ -8681,7 +8726,7 @@ function shuffleTeams() {
   const n = [0, 0], first = Math.random() < .5 ? 0 : 1; deal(MS.ps.filter(r => !r[5])).forEach((r, i) => { r[2] = (i + first) % 2; n[r[2]]++; });
   for (const r of deal(MS.ps.filter(r => r[5]))) { r[2] = n[0] < n[1] ? 0 : n[1] < n[0] ? 1 : first; n[r[2]]++; }
 }
-function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], 500, 'start']); }
+function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', 40); for (const r of MS.ps) bcast('gold', [r[0], START_GOLD, 'start']); }
 // for spells that keep something of their own: what to do every frame, and when the field is swept clean
 const EACH_FRAME = [stepWarps], ON_CLEAR = [], SHOT_STEP = {};
 // how well the floor holds everybody's boots
@@ -8701,7 +8746,7 @@ function hostTick(dt) {
     W.packs.forEach((p, i) => { if (!p.up) { if (H.packT[i] && T > H.packT[i]) { H.packT[i] = 0; bcast('pu', [i]); } return; } for (const e of E) if (!e.dead && (p.k === 'surge' || e.hp < e.maxHp - 1) && Math.hypot(e.pos.x - p.p.x, e.pos.z - p.p.z) < 1.35 && Math.abs(e.pos.y - p.p.y) < 1.8) { H.packT[i] = T + PACK_CD[p.k]; bcast('pk', [i, e.id]); if (p.k === 'surge') e.st.surge = { u: T + 12, v: 1 }; else EV.hl([e.id, e.id, 60, 1]); break; } });
     if (isMode('range')) { rangeTick(E, dt); return; }
     modeTick(E); const left = t => E.filter(e => e.team === t && (!e.dead || e.respawn)).length; const a = left(0), b = left(1); let w = -1; if (!isMode('tdm')) w = modeWinner(); else if (!a && !b) w = pick([0, 1]); else if (!a) w = 1; else if (!b) w = 0; else if (phLeft <= 0) { const sc = t => (MS.pool[t] + left(t)) * 1000 + E.filter(e => e.team === t && !e.dead).reduce((s, e) => s + e.hp, 0); w = sc(0) >= sc(1) ? 0 : 1; }
-    if (w >= 0) { MS.win[w]++; MS.last = w; for (const e of E) bcast('gold', [e.id, e.team === w ? 550 : 450, 'round']); setPhase(MS.win[w] >= MS.cfg.rounds ? 'over' : 'rend', 5.5); }
+    if (w >= 0) { MS.win[w]++; MS.last = w; for (const e of E) { if (e.team === w) bcast('gold', [e.id, ROUND_GOLD.win, 'round']); else if (isMode('ffa')) bcast('gold', [e.id, ROUND_GOLD.lose, 'round']); else bcast('gold', [e.id, ROUND_GOLD.lose + ROUND_GOLD.catchUp, 'lost']); } setPhase(MS.win[w] >= MS.cfg.rounds ? 'over' : 'rend', 5.5); }
   } else if (MS.ph === 'rend' && phLeft <= 0) { setPhase('shop', 35); }
 }
 function backToLobby() { MS.ph = 'lobby'; MS.n++; MS.win = zeros(); readyFlag = false; for (const r of MS.ps) r[12] = 0; fillBots(); }
@@ -9380,8 +9425,8 @@ KIND.unmake = (c, o, dir, t, R) => {
 function pit(x, z, r, t0, end) {
   const p = v3(x, 0, z); W.holes.push({ x, z, r, t0, in: .55, u: end }); const h = W.holes[W.holes.length - 1]; groundZone(p, r, 'void', t0 - T + .2); runeCircle(p, EL.void.c, r, t0 - T + .2);
   zones.push({ custom: true, step() {
-    if (T < t0) { shakeAt(p, .02, 20); return true; } if (!W.holes.includes(h)) return false; const D = end - T, g = new THREE.Group(); const wall = new THREE.Mesh(pit.g || (pit.g = new THREE.CylinderGeometry(1, .93, 3.300, 40, 3, true)), pitRock()); wall.position.y = -1.660; g.add(wall); g.position.copy(p); const fang = []; for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283, q = new THREE.Group(), s = new THREE.Mesh(G.shard, voidRock()); s.scale.set(.5, .9 + (i % 4) * .28, .5); s.rotation.z = .55; s.position.y = -.25; q.position.set(Math.cos(a) * 1.040, 0, Math.sin(a) * 1.040); q.rotation.y = -a; s.castShadow = true; q.add(s); g.add(q); fang.push(q); }
-    addLive(g, D, () => { const k = Math.max(.001, openK(h)); wall.scale.set(r * k, 1, r * k); fang.forEach((q, i) => { const a = i / 15 * 6.283; q.position.set(Math.cos(a) * r * k * 1.060, 0, Math.sin(a) * r * k * 1.060); q.scale.setScalar(Math.max(.001, Math.min(1, k * 1.200))); }); });
+    if (T < t0) { shakeAt(p, .02, 20); return true; } if (!W.holes.includes(h)) return false; const D = end - T, g = new THREE.Group(); const wall = new THREE.Mesh(pit.g || (pit.g = new THREE.CylinderGeometry(1, .93, 3.300, 40, 3, true)), pitRock()); wall.position.y = -1.660; const dark = voidPit(.93, true); g.add(wall, dark); g.position.copy(p); const fang = []; for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283, q = new THREE.Group(), s = new THREE.Mesh(G.shard, voidRock()); s.scale.set(.5, .9 + (i % 4) * .28, .5); s.rotation.z = .55; s.position.y = -.25; q.position.set(Math.cos(a) * 1.040, 0, Math.sin(a) * 1.040); q.rotation.y = -a; s.castShadow = true; q.add(s); g.add(q); fang.push(q); }
+    addLive(g, D, () => { const k = Math.max(.001, openK(h)); wall.scale.set(r * k, 1, r * k); dark.scale.set(r * k, 3.3, r * k); fang.forEach((q, i) => { const a = i / 15 * 6.283; q.position.set(Math.cos(a) * r * k * 1.060, 0, Math.sin(a) * r * k * 1.060); q.scale.setScalar(Math.max(.001, Math.min(1, k * 1.200))); }); });
     for (let i = 0; i < 2; i++) { const a = x + i * 3.300; makeTentacle('void', v3(x + Math.cos(a) * r * .8, -2.200, z + Math.sin(a) * r * .8), 6, D, a * 3); } fxImpact('void', v3(x, .4, z), 2.200, true); debris(p, 16, 7, .28, '#4a3438'); shakeAt(p, .6); sfx('boom', p, .8, .8); return false;
   } });
 }
@@ -20737,7 +20782,7 @@ const ui = {
   },
   // the arena hurt you: say what it was, and for how much
   hazHit(name, n) { this.hz = { name, n: T < (this.hz || {}).u && this.hz.name === name ? this.hz.n + n : n, u: T + 1.6 }; },
-  gold(n, why) { if (why !== 'start' && MS.ph !== 'shop') { const el = $('prompt'); el.textContent = '+' + n + ' gold' + ({ kill: ' for the takedown', assist: ' for the assist', round: ' for the round', cap: ' for the capture', team: ' for your team’s capture', ret: ' for the return', tag: ' for the tag', deny: ' for the denial' }[why] || ''); el.style.color = '#ffc857'; clearTimeout(this.gt); this.gt = setTimeout(() => { el.textContent = ''; }, 1800); } if (screenNow === 'shop') drawShop(); }
+  gold(n, why) { if (why !== 'start' && MS.ph !== 'shop') { const el = $('prompt'); el.textContent = '+' + n + ' gold' + ({ kill: ' for the takedown', assist: ' for the assist', round: ' for the round', lost: ' for the round, catch-up bonus included', cap: ' for the capture', team: ' for your team’s capture', ret: ' for the return', tag: ' for the tag', deny: ' for the denial' }[why] || ''); el.style.color = '#ffc857'; clearTimeout(this.gt); this.gt = setTimeout(() => { el.textContent = ''; }, 1800); } if (screenNow === 'shop') drawShop(); }
 };
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const setT = (id, t) => { const e = $(id); if (e.textContent !== String(t)) e.textContent = t; };
@@ -20831,7 +20876,7 @@ function drawBook() {
   const card = id => `<div class="card">${spellIcon(id)}<b>${SPELLS[id].name}</b><small>${start.some(q => q === id || SPELLS[q].of === id) ? 'You start with this' : (SPELLS[id].price || 0) + ' gold'}</small><p>${SPELLS[id].d}</p><small style="grid-column:1/-1">${stats(id, 1, who)}</small></div>`;
   let h = `<p class="lead">${C.blurb}</p><p class="lead dim">${traits.join(' · ')}</p>`; for (const [c, n] of [['pri', 'Main spells'], ['off', 'Attacks'], ['def', 'Defences'], ['util', 'Movement'], ['ult', 'Ultimates']]) { const L = ids.filter(i => SPELLS[i].cat === c); if (L.length) h += `<h3>${n}</h3>` + L.map(card).join(''); }
   if (any.length) h += '<h3>Open to every class</h3>' + any.map(card).join(''); h += '<h3>Passive powers</h3>' + passivesFor(k).map(id => { const q = PASSIVES[id]; return `<div class="card">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${q.price} gold, up to ${q.max}</small><p>${q.d}</p></div>`; }).join('');
-  $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; $('bookPick').textContent = save.school === k ? 'Playing ' + C.name : 'Play ' + C.name; $('bookPick').disabled = save.school === k || (MS && MS.ph !== 'lobby');
+  $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; const now = pickNow(); $('bookPick').textContent = now === k ? (SWAP.on ? 'Chosen: ' : 'Playing ') + C.name : (SWAP.on ? 'Choose ' : 'Play ') + C.name; $('bookPick').disabled = now === k || (MS && MS.ph !== 'lobby' && !SWAP.on);
 }
 $('bBook').onclick = () => { sfx('ui'); BOOK.k = save.school; drawBook(); show('book'); }; $('bookBack').onclick = () => { sfx('ui'); show('book', false); };
 $('bookTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BOOK.k = b.dataset.s; sfx('ui'); drawBook(); });
@@ -20931,7 +20976,7 @@ $('wRand').onclick = () => wearSkin(randSkin());
 // ---- shop
 function stats(id, rk, who = me) { const s = SPELLS[id], p = (1 + .2 * (rk - 1)) * (1 + .07 * (who.build.pas.pow || 0)), o = []; if (s.rolls) o.push(s.rolls.map(x => Math.round(x * p)).join(' to ') + ' damage'); else if (s.dmg) o.push(Math.round(s.dmg * p) + (s.count ? ' × ' + s.count : '') + ((s.kind === 'zone' && !s.strikes) || s.dps ? ' damage a second' : ' damage')); if (s.heal) o.push(Math.round(s.heal * p) + (s.kind === 'zone' ? ' healing a second' : ' healing')); if (s.amt) o.push(Math.round(s.amt * p) + ' absorbed'); if (s.dur && !s.amt) o.push(s.dur + ' s'); o.push(s.cat === 'ult' ? 'charges from ' + Math.round(s.cd * 10 * quick(who, rk)) + ' damage dealt' : (s.cd * quick(who, rk)).toFixed(1) + ' s recharge'); if (SCHOOLS[who.school].blood) o.push(bloodCost(who, s) + ' health'); return o.join(' · '); }
 function drawShop() {
-  if (!me || !MS) return; const y = $('cards').scrollTop, B = me.build; setT('gold', me.gold + ' gold'); setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds'); $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
+  if (!me || !MS) return; const y = $('cards').scrollTop, B = me.build; setT('gold', me.gold + ' gold'); setT('shopT', MS.rd === 0 ? 'Prepare for battle' : 'Between rounds'); show('shClass', !isMode('range')); $('shClass').disabled = swapPending(); setT('shClass', swapPending() ? 'Changing class…' : 'Change class'); $('bReady').textContent = readyFlag ? 'Waiting for others' : 'Ready';
   const L = SPELL_IDS.filter(id => canLearn(me, id)); let h = '';
   for (const c of ['pri', 'off', 'def', 'util', 'ult']) { h += `<h3>${{ pri: 'Main spells', off: 'Attacks', def: 'Defences', util: 'Movement', ult: 'Ultimates' }[c]}</h3>`; for (const id of L.filter(i => SPELLS[i].cat === c)) { const r = B.own[id] || 0, p = priceOf(me, id), s = SPELLS[id], eq = s.family ? '' : Object.keys(B.slots).find(k => B.slots[k] === id), using = s.family && brushworkOf(me) === id; h += `<div class="card ${r ? 'own' : ''}" data-spell="${id}">${r ? `<button class="pic" aria-label="Pick up ${s.name}">${spellIcon(id)}</button>` : `<span class="pic">${spellIcon(id)}</span>`}<b>${s.name}</b><small>${r ? 'Rank ' + r + (s.family ? using ? ', on all three colours' : ', not in use' : eq ? ', on ' + esc(slotKey(eq)) : ', not on a key') : CAT_NAME[c] + (s.any ? ', any school' : '')}</small><p>${s.d}</p><small style="grid-column:1/-1">${stats(id, Math.max(1, r))}</small><div class="row">${r < 3 ? `<button data-buy="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${r ? 'Rank ' + (r + 1) : 'Learn'}${isMode('range') ? '' : ' · ' + p}</button>` : '<span class="dim">Mastered</span>'}${s.family && r && !using ? `<button data-use="${id}">Paint with this</button>` : ''}</div></div>`; } }
   h += '<h3>Passive powers</h3>' + passivesFor(me.school).map(id => { const q = PASSIVES[id], n = B.pas[id] || 0, p = isMode('range') ? 0 : q.price + n * 50; return `<div class="card ${n ? 'own' : ''}">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${n} of ${q.max}</small><p>${q.d}</p><div class="row">${n < q.max ? `<button data-pas="${id}" class="${me.gold >= p ? 'go' : ''}" ${me.gold >= p ? '' : 'disabled'}>${isMode('range') ? 'Add one' : 'Buy · ' + p}</button>` : '<span class="dim">Full</span>'}</div></div>`; }).join('');
@@ -20947,7 +20992,7 @@ $('bReady').onclick = () => { if (rangeShop()) { closeRangeShop(); return; } rea
 function goLobby() { REC.tail = 0; endReplay(true); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('over', false); setScreen('lobby'); drawLobby(); setPreview(); }
 const lingering = () => REPLAY.on || REC.tail > 0 || !$('over').classList.contains('hide');
 function enterPhase() { if (MS && MS.ph !== 'lobby') show('book', false);
-  const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; if (MS.ph !== 'lobby') endReplay(true); if (MS.ph === 'shop' && MS.rd === 0) { resetRecord(); show('over', false); }
+  const key = MS.ph + MS.n; if (key === mySeen) return; const seen = !mySeen; mySeen = key; const w = MS.last; if (SWAP.on) endCut(); SWAP.on = false; SWAP.want = ''; if (MS.ph !== 'lobby') endReplay(true); if (MS.ph === 'shop' && MS.rd === 0) { resetRecord(); show('over', false); }
   if (MS.ph === 'lobby') { readyFlag = false; if (!(lingering() && REC.final)) goLobby(); else show('oWatch', false); }
   if (MS.ph === 'shop') { if (MS.rd === 0 && me && !isHost()) { me.build = newBuild(me.school); me.gold = 0; } readyFlag = false; setPreview(); clearField(); for (const e of ents.values()) { e.dead = true; e.model.root.visible = false; } show('pause', false); setScreen('shop'); drawShop(); $('cards').scrollTop = 0; }
   if (MS.ph === 'count') { letGo(); clearField(); setupModes(); setPreview(); barSig = ''; setScreen('play'); tryLock(); $('feed').textContent = ''; if (MS.rd === 1) { if (!isHost()) phLeft = INTRO.len + INTRO.tail; } else { ui.banner('Round ' + MS.rd, modeOf().how(goalN()), 2.800); sfx('horn', null, .8); } }
@@ -21538,8 +21583,59 @@ const portrait = k => PORTRAIT[k] ? `<img src="${PORTRAIT[k]}" alt="" draggable=
 function buildPick() {
   $('pkGrid').innerHTML = pickKeys().map(k => `<button class="pt" data-s="${k}" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><b>${SCHOOLS[k].name}</b><span class="who"></span></button>`).join('') + '<button class="pt any" data-s="?" style="--el:#ff8fd0;--dk:#5a2145"><span class="face">?</span><b>Random</b><span class="who"></span></button>';
 }
-function openPick() { audioStart(); sfx('ui'); setScreen('pick'); setPreview(); PICK.look = PICK.sig = ''; lookAt(save.school); drawPick(); const b = $('pkGrid').querySelector(`[data-s=${save.school}]`); if (b) b.focus({ preventScroll: true }); }
-function closePick() { READY.want = ''; endCut(); sfx('ui'); setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview(); }
+// changing class between rounds, from the shop. on: this screen is open for that. sel: the class picked so far, which changes nothing until it is confirmed.
+// want, n: what a guest has asked the host for, and in which phase
+const SWAP = { on: false, sel: '', want: '', n: -1 };
+const pickNow = () => SWAP.on ? SWAP.sel : save.school;
+const swapPending = () => !!SWAP.want && !!MS && SWAP.n === MS.n;
+function openSwap() {
+  if (!me || !MS || MS.ph !== 'shop' || swapPending() || phLeft < 2) return;
+  letGo();
+  readyFlag = false;
+  SWAP.sel = me.school;
+  openPick(true);
+}
+function drawSwap() {
+  const on = SWAP.on, other = on && SWAP.sel !== me.school;
+  $('pick').classList.toggle('swap', on);
+  show('pkNote', on);
+  show('pkKeep', other);
+  setT('pkBack', !on ? 'Done' : other ? 'Switch to ' + SCHOOLS[SWAP.sel].name : 'Back to the shop');
+  if (!on) return;
+  setT('pkKeep', 'Stay ' + SCHOOLS[me.school].name);
+  setT('pkNote', `Switching starts you over: first spells, no upgrades and ${START_GOLD} gold. Next round in ${mmss(phLeft)}`);
+}
+function confirmSwap() {
+  const k = SWAP.sel;
+  if (k === me.school) { closePick(); return; }
+  closePick();
+  if (isHost()) {
+    row(me.id)[3] = k;
+    syncRoster();
+    pushRoster();
+    return;
+  }
+  SWAP.want = k;
+  SWAP.n = MS.n;
+  drawShop();
+}
+// my new wizard is here
+function classChanged() {
+  SWAP.want = '';
+  save.school = me.school;
+  persist();
+  barSig = '';
+  if (screenNow !== 'shop') return;
+  drawShop();
+  $('cards').scrollTop = 0;
+  sfx(me.school + '_c', null, .7);
+}
+function openPick(swap) { SWAP.on = swap === true; audioStart(); sfx('ui'); setScreen('pick'); setPreview(); PICK.look = PICK.sig = ''; lookAt(pickNow()); drawPick(); drawSwap(); const b = $('pkGrid').querySelector(`[data-s=${pickNow()}]`); if (b) b.focus({ preventScroll: true }); }
+function closePick() {
+  READY.want = ''; endCut(); sfx('ui');
+  if (SWAP.on) { SWAP.on = false; show('book', false); setScreen('shop'); setPreview(); drawShop(); return; }
+  setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview();
+}
 // the words on the left follow whichever portrait you are pointing at
 function lookAt(k) {
   if (PICK.look === k) return; PICK.look = k; if (screenNow === 'pick' && !CUT.on && k !== '?') { setPreview(); if (T > (PICK.fx || 0)) { PICK.fx = T + .2; PV.m.cast('off'); runeCircle(PV.pos, EL[k].c, 1.7, .8); } } const any = k === '?', C = SCHOOLS[k], P = $('pick'); P.style.setProperty('--el', any ? '#ff8fd0' : EL[k].c);
@@ -21549,27 +21645,30 @@ function lookAt(k) {
 }
 // who has chosen what, kept up to date as friends change their minds
 function drawPick() {
-  const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? save.school : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
-  for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === save.school; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
+  const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? pickNow() : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
+  for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
 }
 function stepPick(dt) {
   if (screenNow !== 'pick') { READY.want = ''; return; }
-  if (T > PICK.t) { PICK.t = T + .25; drawPick(); }
+  if (SWAP.on && phLeft < 1.5) { closePick(); return; }   // out of time: you stay as you are
+  if (T > PICK.t) { PICK.t = T + .25; drawPick(); if (SWAP.on) drawSwap(); }
   if (READY.want) { waitForCut(); return; }
   if (CUT.on) PICK.quiet = T + .8; else if (rosterLate && T > (PICK.quiet || 0)) syncRoster(true);
 }
 function chooseClass(k) {
-  if (!SCHOOLS[k] || (MS && MS.ph !== 'lobby')) return;
+  if (!SCHOOLS[k]) return;
+  if (SWAP.on) { SWAP.sel = k; lookAt(k); setPreview(); drawPick(); drawSwap(); sfx('ui'); playCut(k); return; }
+  if (MS && MS.ph !== 'lobby') return;
   save.school = k; persist(); if (isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[3] = k; fillBots(); }
   if (screenNow === 'pick') { lookAt(k); setPreview(); drawPick(); sfx('ui'); PICK.quiet = T + .8; playCut(k); } else { setPreview(); sfx(k + '_c', null, .7); drawLobby(); previewFx(); }
 }
 buildPick(); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
 $('schools').addEventListener('click', e => { if (e.target.closest('button')) openPick(); });
-$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== save.school)) : k); });
+$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== pickNow())) : k); });
 $('pkGrid').addEventListener('pointerover', e => { const b = e.target.closest('.pt'); if (b && e.pointerType === 'mouse') lookAt(b.dataset.s); });
-$('pkGrid').addEventListener('pointerleave', () => lookAt(save.school));
+$('pkGrid').addEventListener('pointerleave', () => lookAt(pickNow()));
 $('pkGrid').addEventListener('focusin', e => { const b = e.target.closest('.pt'); if (b) lookAt(b.dataset.s); });
-$('pkBack').onclick = closePick; $('pkAgain').onclick = () => playCut(save.school); $('pkBook').onclick = () => { sfx('ui'); BOOK.k = SCHOOLS[PICK.look] ? PICK.look : save.school; drawBook(); show('book'); };
+$('pkBack').onclick = () => { if (SWAP.on) confirmSwap(); else closePick(); }; $('pkKeep').onclick = closePick; $('shClass').onclick = openSwap; $('pkAgain').onclick = () => { lookAt(pickNow()); setPreview(); playCut(pickNow()); }; $('pkBook').onclick = () => { sfx('ui'); BOOK.k = SCHOOLS[PICK.look] ? PICK.look : pickNow(); drawBook(); show('book'); };
 $('cut').addEventListener('pointerdown', e => { e.preventDefault(); endCut(); });
 addEventListener('keydown', e => {
   if (screenNow !== 'pick' || !$('book').classList.contains('hide') || !$('pause').classList.contains('hide')) return;
@@ -22832,7 +22931,7 @@ function drawFrame(dt) {
 // ============================================================ LOOP
 function tick(dt) {
   T += dt; stepMoving(dt); if (MS) {
-    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; netSet('m', c); }
+    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; if (swapPending()) { c[1] = SWAP.want; c[7] = MS.n + 1; } netSet('m', c); }
     if (isHost()) { const s = MS.n; hostTick(dt); if (s !== MS.n) enterPhase(); if (screenNow === 'lobby' && T > (tick.l || 0)) { tick.l = T + .5; const j = JSON.stringify(MS.ps); if (j !== tick.j) { tick.j = j; drawLobby(); } } if (MS.ph !== 'shop') for (const e of ents.values()) if (e.dummy) { if (!e.dead) dummyStep(e, dt); } else if (e.bot && !e.dead) botStep(e, dt); }
     if (!introPhase()) INTRO.key = ''; warmUp();
     if (REPLAY.on) stepReplay(dt);
@@ -22907,7 +23006,7 @@ const rehearsable = q => !REHEARSED.has(q) && !SPELLS[q].hue && (REHEARSE.has(SP
 function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
 function warmUp() {
   if (!me || document.hidden) return;
-  const shop = MS.ph === 'shop', lobby = MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow) && !CUT.on, late = MS.ph === 'count' || isMode('range');   // on the range a class can change at any moment, so there it goes on quietly all the time
+  const shop = MS.ph === 'shop' && !SWAP.on, lobby = (SWAP.on || (MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow))) && !CUT.on, late = MS.ph === 'count' || isMode('range');   // on the range a class can change at any moment, so there it goes on quietly all the time
   if (!shop && !lobby && !late) return;
   if (lobby && T < (warmUp.t || 0)) return;
   // nothing holds up the countdown: a few milliseconds a frame, wizards first, since they are the first thing on screen
@@ -22971,7 +23070,7 @@ function rehearse() {
 function warm() { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); prime(scene); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
 window.__ley = { LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, PUDS, DOORS, zones, syncRoster });
-Object.assign(window.__ley, { HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, drawShop, drawBook, botShop });
+Object.assign(window.__ley, { HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
 // ============================================================ PLAYTEST TRACING (temporary)
 // Writes what the game was doing to files in a folder the host picks, so that bugs and lag can be traced afterwards.
