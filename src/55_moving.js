@@ -171,9 +171,15 @@ function pendulum(K, x, y, z, L, amp, per, yaw, off = 0, r = 1.7) {
 }
 
 // beams that turn about a post. low ones are jumped, high ones are ducked under
+// a beam that is white hot in the middle and keeps its colour toward the edges
+function sweepMat(col) {
+  return new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(col) }, t: WIND },
+    vertexShader: 'varying vec3 n,v,p;void main(){vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-q.xyz;p=position;gl_Position=projectionMatrix*q;}',
+    fragmentShader: 'varying vec3 n,v,p;uniform vec3 c;uniform float t;void main(){float f=max(0.,dot(normalize(n),normalize(v)));f*=f;f*=.85+.15*sin(t*14.+(p.x+p.y+p.z)*5.);gl_FragColor=vec4(c*(.55+2.2*f)+vec3(1.,.75,.5)*pow(f,4.)*3.,1.);}' });
+}
 function sweeper(K, x, y, z, ri, R, n, w, o = {}) {
-  const col = o.col || '#ff5a3a', hgt = o.y ?? .55, m = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(3) }), m2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(col), transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false }), g = new THREE.Group();
-  for (let i = 0; i < n; i++) { const a = i / n * 6.2832; for (const [q, mm] of [[.07, m], [.26, m2]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(q, q, R - ri, 10).rotateX(Math.PI / 2).translate(0, 0, (R + ri) / 2), mm); b.rotation.y = a; g.add(b); } const e = new THREE.Mesh(new THREE.OctahedronGeometry(.34), m); e.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.add(e); } g.position.set(x, y + hgt, z); W.root.add(g); if (hgt < 1) tapeRing(x, z, R + .3, y);
+  const col = o.col || '#ff5a3a', hgt = o.y ?? .55, m = sweepMat(col), m2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(col), transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false }), g = new THREE.Group();
+  for (let i = 0; i < n; i++) { const a = i / n * 6.2832; for (const [q, mm] of [[.07, m], [.26, m2]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(q, q, R - ri, 10).rotateX(Math.PI / 2).translate(0, 0, (R + ri) / 2), mm); b.rotation.y = a; g.add(b); } const e = new THREE.Mesh(new THREE.SphereGeometry(.24, 18, 12), m); e.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.add(e); } g.position.set(x, y + hgt, z); W.root.add(g); if (hgt < 1) tapeRing(x, z, R + .3, y);
   const near = (e, t, pad) => { const dx = e.pos.x - x, dz = e.pos.z - z, d = Math.hypot(dx, dz); if (d < ri - .3 || d > R + .5 || e.pos.y > y + hgt + .12 || bodyTop(e) < y + hgt || e.pos.y < y - 2) return false; const a = Math.atan2(dx, dz) - w * t; for (let i = 0; i < n; i++) { const q = angDiff(i / n * 6.2832, a); if (Math.abs(q) < 1.5 && Math.abs(Math.sin(q) * d) < pad) return true; } return false; };
   haz({ code: hazCode('Energy beam'), every: .8, foot: () => false, beam: true, tell: e => soon(.6, k => near(e, W.clk + k, .6)) ? hgt > 1 ? 'Crouch under it' : 'Jump over it' : null, high: hgt > 1, near: (e, k) => near(e, W.clk + k, .8),
     hit: e => { if (!near(e, W.clk, .5)) return null; const dx = e.pos.x - x, dz = e.pos.z - z, d = Math.hypot(dx, dz) || 1, s = Math.sign(w); return [20, dz / d * 7 * s, 6, -dx / d * 7 * s]; }, bad: () => null, step: () => { g.rotation.y = w * W.clk; m2.opacity = .22 + .1 * Math.sin(T * 9); } });

@@ -12,12 +12,13 @@ const TAA = { n: 0, jx: 0, jy: 0, ph: 0, reset: true, was: new THREE.Matrix4(), 
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 // Things that move on their own would leave a ghost behind. The shader is told where the nearest wizards and creatures stand and how far each has come since the last frame
 const TAA_MOVERS = 10;
+const SHELLS = { n: 4 };   // how many bubbles have the movement of their rim followed
 function makeUpscaler() {
   const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: {
     tCur: { value: null }, tHist: { value: null }, tDepth: { value: null }, uPI: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uWas: { value: new THREE.Matrix4() },
-    uJ: { value: new THREE.Vector2() }, uIn: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uNew: { value: 1 }, uHand: { value: 0 }, uHandWas: { value: [new THREE.Matrix4(), new THREE.Matrix4()] },
-    uMv: { value: Array.from({ length: TAA_MOVERS }, () => new THREE.Vector4()) }, uMd: { value: Array.from({ length: TAA_MOVERS }, () => new THREE.Vector4()) }
-  }, vertexShader: FLAT_VERT, fragmentShader: `precision highp float;varying vec2 vUv;uniform sampler2D tCur,tHist,tDepth;uniform mat4 uPI,uCW,uWas;uniform vec2 uJ,uIn,uOut;uniform float uNew,uHand;uniform mat4 uHandWas[2];uniform vec4 uMv[${TAA_MOVERS}],uMd[${TAA_MOVERS}];
+    uJ: { value: new THREE.Vector2() }, uIn: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uNew: { value: 1 }, uShells: { value: 0 }, uShIn: { value: Array.from({ length: SHELLS.n }, () => new THREE.Matrix4()) }, uShWas: { value: Array.from({ length: SHELLS.n }, () => new THREE.Matrix4()) }, uRing: { value: new THREE.Vector4() }, uRingD: { value: v3() }, uHand: { value: 0 }, uHandWas: { value: [new THREE.Matrix4(), new THREE.Matrix4()] },
+    uMm: { value: Array.from({ length: TAA_MOVERS }, () => new THREE.Matrix4()) }, uMv: { value: Array.from({ length: TAA_MOVERS }, () => new THREE.Vector4()) }, uMd: { value: Array.from({ length: TAA_MOVERS }, () => new THREE.Vector2()) }
+  }, vertexShader: FLAT_VERT, fragmentShader: `precision highp float;varying vec2 vUv;uniform sampler2D tCur,tHist,tDepth;uniform mat4 uPI,uCW,uWas;uniform vec2 uJ,uIn,uOut;uniform float uNew,uHand;uniform int uShells;uniform mat4 uShIn[${SHELLS.n}],uShWas[${SHELLS.n}];uniform vec4 uRing;uniform vec3 uRingD;uniform mat4 uHandWas[2];uniform vec4 uMv[${TAA_MOVERS}];uniform vec2 uMd[${TAA_MOVERS}];uniform mat4 uMm[${TAA_MOVERS}];
    vec3 soft(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 hard(vec3 c){return c/max(1e-3,1.-max(c.r,max(c.g,c.b)));}
    vec3 yc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 rgb(vec3 c){return vec3(c.x+c.y-c.z,c.x+c.z,c.x-c.y-c.z);}
    // the picture so far, read with a filter that stays sharp however often it is moved
@@ -25,20 +26,28 @@ function makeUpscaler() {
     vec4 s=vec4(texture2D(tHist,o).rgb,1.)*w.x*w.y+vec4(texture2D(tHist,vec2(o.x,a.y)).rgb,1.)*w.x*w0.y+vec4(texture2D(tHist,vec2(o.x,b.y)).rgb,1.)*w.x*w3.y+vec4(texture2D(tHist,vec2(a.x,o.y)).rgb,1.)*w0.x*w.y+vec4(texture2D(tHist,vec2(b.x,o.y)).rgb,1.)*w3.x*w.y;
     return max(s.rgb/s.a,vec3(0.));}
    void main(){vec2 p=(vUv+uJ)*uIn;ivec2 i=ivec2(floor(p)),top=ivec2(uIn)-1;
-    vec3 sum=vec3(0.),m1=vec3(0.),m2=vec3(0.);float ws=0.,best=0.,near=2.;ivec2 ni=i;
+    vec3 sum=vec3(0.),wide=vec3(0.),m1=vec3(0.),m2=vec3(0.);float ws=0.,wws=0.,moves=0.,hem=0.,best=0.,near=2.;ivec2 ni=i;
     for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ivec2 q=clamp(i+ivec2(x,y),ivec2(0),top);vec3 c=texelFetch(tCur,q,0).rgb;if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=vec3(0.);c=soft(min(c,vec3(60.)));
-     vec2 d=vec2(q)+.5-p;float w=exp(-2.6*dot(d,d));sum+=c*w;ws+=w;best=max(best,w);vec3 k=yc(c);m1+=k;m2+=k*k;float z=texelFetch(tDepth,q,0).r;if(z<near){near=z;ni=q;}}
-    vec3 cur=sum/ws;m1/=9.;vec3 sd=sqrt(max(m2/9.-m1*m1,vec3(0.)));
+     vec2 d=vec2(q)+.5-p;float w=exp(-2.6*dot(d,d));sum+=c*w;ws+=w;float w2=exp(-1.05*dot(d,d));wide+=c*w2;wws+=w2;best=max(best,w);vec3 k=yc(c);m1+=k;m2+=k*k;float z=texelFetch(tDepth,q,0).r;if(z<near){near=z;ni=q;}}
+    vec3 cur=sum/ws;wide/=wws;m1/=9.;vec3 sd=sqrt(max(m2/9.-m1*m1,vec3(0.)));
     vec2 su=(vec2(ni)+.5)/uIn;vec4 v=uPI*vec4(vec3(su,near)*2.-1.,1.);v/=v.w;vec3 w=(uCW*v).xyz;
     vec2 back;
     if(uHand>0.&&-v.z<1.5){vec4 q=v.x>0.?uHandWas[0]*vec4(v.xyz,1.):uHandWas[1]*vec4(v.xyz,1.);back=vUv-((su-uJ)-(q.xy/q.w*.5+.5));}   // what I hold goes wherever I look, and moves in front of me too
-    else{for(int k=0;k<${TAA_MOVERS};k++){vec4 o=uMv[k];if(o.w<=0.)break;vec3 d=w-o.xyz;if(dot(d.xz,d.xz)<o.w*o.w&&d.y>-.3&&d.y<uMd[k].w){w-=uMd[k].xyz;break;}}
+    else{bool rim=false;
+     // the rim of a bubble moves with the wizard in it, though what is seen through it does not
+     for(int k=0;k<uShells;k++){vec3 a=(uShIn[k]*vec4(uCW[3].xyz,1.)).xyz,b=(uShIn[k]*vec4(w,1.)).xyz-a;float t=-dot(a,b)/dot(b,b);if(t<=0.||t>1.3)continue;vec3 c=a+b*t;float e=length(c);if(e>.86&&e<1.03){w=(uShWas[k]*vec4(c,1.)).xyz;rim=true;break;}}
+     vec3 rd=w-uRing.xyz;float rl=length(rd.xz)/max(uRing.w,.01);
+     if(rim){}
+     else if(uRing.w>0.&&abs(rd.y)<.1&&rl>.76&&rl<.98)w-=uRingD;   // the ring at my feet goes with me, the floor inside and around it does not
+     else for(int k=0;k<${TAA_MOVERS};k++){vec4 o=uMv[k];if(o.w<=0.)break;vec3 d=w-o.xyz;if(dot(d.xz,d.xz)<o.w*o.w&&d.y>.07&&d.y<uMd[k].x){w=(uMm[k]*vec4(w,1.)).xyz;moves=uMd[k].y;hem=moves*(1.-smoothstep(.45,1.,d.y));break;}}
      vec4 q=uWas*vec4(w,1.);back=vUv-((su-uJ)-(q.xy/q.w*.5+.5));}
     float fresh=mix(.05,.16,best);
-    if(uNew>0.||back.x<0.||back.x>1.||back.y<0.||back.y>1.){gl_FragColor=vec4(hard(cur),1.);return;}
+    if(uNew>0.||back.x<0.||back.x>1.||back.y<0.||back.y>1.){gl_FragColor=vec4(hard(wide),1.);return;}
     vec3 h=yc(soft(past(back)));float run=length((back-vUv)*uOut);
-    vec3 box=sd*mix(1.35,.9,clamp(run*.08,0.,1.))+.004,d=h-m1,r=abs(d)/box;float far=max(r.x,max(r.y,r.z));if(far>1.)h=m1+d/far;   // older colours may only be what is around here now
-    fresh=mix(fresh,.3,clamp((far-1.)*.25,0.,1.));
+    vec3 box=sd*mix(1.35,1.05,clamp(run*.08,0.,1.))*(1.-.35*moves)+.004,d=h-m1,r=abs(d)/box;float far=max(r.x,max(r.y,r.z));if(far>1.)h=m1+d/far;   // older colours may only be what is around here now
+    float lost=clamp((far-1.)*.25,0.,1.);
+    fresh=mix(max(fresh,.13*moves+.15*hem),.3,lost);
+    cur=mix(cur,wide,max(lost,hem*.6));   // with nothing older to go by, soft edges rather than coarse dots
     gl_FragColor=vec4(hard(clamp(mix(rgb(h),cur,fresh),vec3(0.),vec3(.985))),1.);}` });
   const hist = [0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }));
   const copy = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null } }, vertexShader: FLAT_VERT, fragmentShader: 'varying vec2 vUv;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,vUv);}' });
@@ -80,17 +89,47 @@ function unshiftCamera() {
 }
 function findMovers(u) {
   let n = 0;
-  const put = (o, r, h) => {
-    const p = o.position, w = o.userData.drawnAt || (o.userData.drawnAt = p.clone()), moved = w.distanceTo(p);
-    if (n < TAA_MOVERS && o.visible && p.distanceToSquared(camera.position) < 3600) { u.uMv.value[n].set(p.x, p.y, p.z, r); u.uMd.value[n++].set(moved > 5 ? 0 : p.x - w.x, moved > 5 ? 0 : p.y - w.y, moved > 5 ? 0 : p.z - w.z, h); }
-    w.copy(p);
+  // o: what moves. body: the part of it that also leans, if it has one. The floor under it, just below .07 m, stays where it is
+  const put = (o, body, r, h) => {
+    const p = o.position, D = o.userData.drawn || (o.userData.drawn = { at: p.clone(), was: null, now: new THREE.Matrix4() });
+    body.updateWorldMatrix(true, false);
+    D.now.copy(body.matrixWorld);
+    if (!D.was || D.at.distanceTo(p) > 5) D.was = D.now.clone();
+    if (n < TAA_MOVERS && o.visible && p.distanceToSquared(camera.position) < 3600) {
+      u.uMv.value[n].set(p.x, p.y, p.z, r);
+      u.uMm.value[n].copy(D.now).invert().premultiply(D.was);
+      const a = D.was.elements, b = D.now.elements;
+      u.uMd.value[n].set(h, clamp((Math.hypot(a[12] - b[12], a[13] - b[13], a[14] - b[14]) + Math.hypot(a[8] - b[8], a[10] - b[10])) * 30, 0, 1));
+      n++;
+    }
+    D.at.copy(p);
+    D.was.copy(D.now);
   };
   if (!ROOM.on) {
-    if (me && me.model) put(me.model.root, 1.5, 3.2);
-    for (const e of ents.values()) if (e !== me && e.model && !e.dead) put(e.model.root, 1.5, 3.2);
-    for (const m of minions.values()) if (m.model && m.model.root) put(m.model.root, (m.r || .6) + .9, (m.h || 2) + .9);
+    if (me && me.model) put(me.model.root, me.model.body, 1.15, 3.2);
+    for (const e of ents.values()) if (e !== me && e.model && !e.dead) put(e.model.root, e.model.body, 1.15, 3.2);
+    for (const m of minions.values()) if (m.model && m.model.root) put(m.model.root, m.model.root, (m.r || .6) + .6, (m.h || 2) + .9);
   }
   if (n < TAA_MOVERS) u.uMv.value[n].w = 0;
+  let k = 0;
+  if (!ROOM.on) for (const e of ents.values()) {
+    const o = !e.dead && e.model && e.model.shield;
+    if (!o) continue;
+    const was = o.userData.was;
+    if (!o.visible || !e.model.root.visible) { o.userData.was = null; continue; }
+    o.updateWorldMatrix(true, false);
+    if (was && k < SHELLS.n && e.pos.distanceToSquared(camera.position) < 900) {
+      u.uShIn.value[k].copy(o.matrixWorld).invert();
+      u.uShWas.value[k].copy(was);
+      k++;
+    }
+    o.userData.was = (was || new THREE.Matrix4()).copy(o.matrixWorld);
+  }
+  u.uShells.value = k;
+  const ring = FEET.o, on = !ROOM.on && ring && ring.visible, at = ring && (ring.userData.at || (ring.userData.at = ring.position.clone()));
+  u.uRing.value.set(0, 0, 0, 0);
+  if (on) { u.uRing.value.set(ring.position.x, ring.position.y, ring.position.z, ring.scale.x); u.uRingD.value.copy(ring.position).sub(at); }
+  if (ring) at.copy(ring.position);
   findHands(u);
 }
 // my staff and my free hand in first person: where each was in front of the camera a frame ago, from where it is now

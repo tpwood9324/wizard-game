@@ -387,8 +387,8 @@ function makeAir(w, h) {
 function makeBlur(cam, far) {
   const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tDiffuse: { value: null }, tFar: { value: far }, uPI: cam.uPI, uCW: cam.uCW, uWas: { value: new THREE.Matrix4() }, uK: { value: 0 } }, vertexShader: FLAT_VERT, fragmentShader: `precision highp float;varying vec2 vUv;uniform sampler2D tDiffuse,tFar;uniform mat4 uPI,uCW,uWas;uniform float uK;
    void main(){float z=texture2D(tFar,vUv).g,k=smoothstep(6.,10.,z);vec4 c=texture2D(tDiffuse,vUv);
-    if(k>0.){vec4 p=uPI*vec4(vUv*2.-1.,1.,1.);vec3 v=p.xyz/p.w;v*=min(z,400.)/-v.z;vec4 q=uWas*(uCW*vec4(v,1.));vec2 d=(vUv-(q.xy/q.w*.5+.5))*uK*k;float l=length(d);d*=min(1.,.03/max(l,1e-6));
-     if(l>.0008){float n=1.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<7;i++){vec2 u=vUv+d*((float(i)+j)/7.-.5);float w=step(6.,texture2D(tFar,u).g);c+=texture2D(tDiffuse,u)*w;n+=w;}c/=n;}}
+    if(k>0.){vec4 p=uPI*vec4(vUv*2.-1.,1.,1.);vec3 v=p.xyz/p.w;v*=min(z,400.)/-v.z;vec4 q=uWas*(uCW*vec4(v,1.));vec2 d=(vUv-(q.xy/q.w*.5+.5))*uK*k;float l=length(d);d*=min(1.,.02/max(l,1e-6));
+     if(l>.0008){float n=1.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<11;i++){vec2 u=vUv+d*((float(i)+j)/11.-.5);float w=step(6.,texture2D(tFar,u).g);c+=texture2D(tDiffuse,u)*w;n+=w;}c/=n;}}
     gl_FragColor=c;}` });
   const now = new THREE.Matrix4(), was = v3();
   return {
