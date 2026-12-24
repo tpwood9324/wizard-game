@@ -74,7 +74,7 @@ Object.assign(SPELLS, {
   toxicflood: { name: 'Black Tide', el: 'venom', cat: 'ult', kind: 'zone', cd: 40, mana: 45, dmg: 17, r: 11, dur: 6, delay: .7, ven: .5, st: ['slow', .7, .6], price: 900, d: 'The floor fills with poison. Get to high ground or get eight doses.' },
 
   // ---- thread
-  needle: { name: 'Threaded Needle', el: 'thread', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 21, speed: 74, life: .9, r: .26, stitch: 1, look: 'needle', d: 'A needle as long as your arm. Every hit leaves a stitch tied back to you, up to four.' },
+  needle: { name: 'Threaded Needle', el: 'thread', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 19, speed: 74, life: .9, r: .26, stitch: 1, look: 'needle', d: 'A needle as long as your arm. Every hit leaves a stitch tied back to you, up to four.' },
   pincushion: { name: 'Pincushion', el: 'thread', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 6.4, speed: 60, r: .18, count: 6, spread: .06, stitch: .34, look: 'pin', price: 200, d: 'A handful of pins thrown all at once. Best at arm\'s length.' },
   buttons: { name: 'Button Toss', el: 'thread', cat: 'pri', kind: 'bolt', cd: .7, mana: 6, dmg: 25, speed: 44, r: .4, bounce: 4, stitch: 1, look: 'button', price: 200, d: 'A heavy brass button that skips off walls and floors until it finds a coat to sit on.' },
   pullthread: { name: 'Pull the Thread', el: 'thread', cat: 'off', kind: 'yank', cd: 7.5, mana: 22, dmg: 6, r: 32, unpick: 6.5, price: 0, d: 'Yank every thread at once. Everyone you have stitched is torn off their feet and dragged toward you. More stitches, more damage.' },
