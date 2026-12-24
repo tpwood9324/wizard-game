@@ -279,12 +279,28 @@ BURST_IN.corpseburst = (c, t, r, D) => {
   addLive(g, D + .1, k => { const up = easeOut(k * 1.6); for (const o of L) { o.position.y = -2.2 * (1 - up); o.rotation.z = .5 * (1 - k); } });
 };
 BURST_OUT.corpseburst = (c, t, r) => { sign(v3(t.x, t.y + 1.8, t.z), 'skull', '#8affab', 1.3, .8, { roll: 0, rise: 1.6, grow: .6 }); };
-// ---- Stasis: three hoops turn round each other and lock
-BURST_IN.stasis = (c, t, r, D, mid) => {
-  const dur = D + (c.sp.st ? c.sp.st[1] : 1), g = new THREE.Group(), m = gm(EL.gravity.c, 3.2, { transparent: true, opacity: .9 }), L = [0, 1, 2].map(() => { const o = new THREE.Mesh(lkGeo('gvHoop', () => new THREE.TorusGeometry(1, .018, 8, 72)), m); g.add(o); return o; });
+// ---- Stasis: an orb inside turning hoops. The hoops open round whoever it catches, and hold on to them until they come down
+const hoopGeo = () => lkGeo('gvHoop', () => new THREE.TorusGeometry(1, .018, 8, 72));
+LOOK.lifter = () => {
+  const core = LOOK.dense(), hoops = [0, 1].map(i => { const o = new THREE.Mesh(hoopGeo(), lkMat('gvHoopM', () => gm(EL.gravity.c, 3.2))); o.scale.setScalar(.62); o.rotation.set(i * 1.2, i * 1.5, 0); return o; });
+  return inGroup([4, 6, 0], core, ...hoops);
+};
+function holdHoops(u, dur) {
+  const g = new THREE.Group(), m = gm(EL.gravity.c, 3.2, { transparent: true, opacity: .9 }), L = [0, 1, 2].map(() => { const o = new THREE.Mesh(hoopGeo(), m); g.add(o); return o; });
   m.own = true;
-  g.position.copy(mid);
-  addLive(g, dur, k => { const s = k * dur, a = clamp(s / D, 0, 1), left = 1 - a; L.forEach((o, i) => { o.rotation.set(i * 1.047 + left * (4 + i), i * 1.3 + left * (5 - i) + s * .25, 0); o.scale.setScalar(Math.max(.01, r * (.4 + .6 * easeOut(a)))); }); m.opacity = .9 * Math.min(1, (dur - s) * 3); });
+  addLive(g, dur, k => {
+    const s = k * dur, a = clamp(s / .3, 0, 1), left = 1 - a, on = !u.dead && (s < .4 || has(u, 'float'));   // the first moment is the time a hit takes to come back from the host
+    g.visible = on;
+    g.position.copy(midOf(u));
+    L.forEach((o, i) => { o.rotation.set(i * 1.047 + left * (4 + i), i * 1.3 + left * (5 - i) + s * .25, 0); o.scale.setScalar(.5 + .8 * easeOut(a)); });
+    m.opacity = .9 * Math.min(1, (dur - s) * 3);
+  });
+}
+SHOT_END.stasis = s => {
+  const r = s.sp.splash * (1 + .06 * (s.c.rk - 1));
+  sfx('gravity_i', s.p, 1.4);
+  shock(s.p, r * 1.6, EL.gravity.c, .4, false);
+  inRadius(s.c, s.p, r, u => holdHoops(u, s.sp.st[1]));
 };
 // ---- Smite and Judgement both come from above. One is a cross of light, the other a seal that opens under a pillar
 BURST_IN.smite = (c, t, r, D) => { sign(t, 'cross', '#fff2c8', r, D + .2, { flat: 1, roll: .4, grow: 0 }); };

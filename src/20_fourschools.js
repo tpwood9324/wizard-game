@@ -22,7 +22,7 @@ Object.assign(SCHOOLS, {
 // stuff: helpings added, ven: venom added, stitch: stitches added. rupture and unpick: extra damage for each one used up
 Object.assign(SPELLS, {
   // ---- food
-  meatball: { name: 'Meatball Mortar', el: 'food', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 32, speed: 40, r: .4, g: 9, zero: 16, lob: 1, splash: 2.7, kb: 4, stuff: 1, look: 'meatball', d: 'Lob a meatball the size of a head. It splats, and everyone it hits gets a helping.' },
+  meatball: { name: 'Meatball Mortar', el: 'food', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 29, speed: 40, r: .4, g: 9, zero: 16, lob: 1, splash: 2.7, kb: 4, stuff: 1, look: 'meatball', d: 'Lob a meatball the size of a head. It splats, and everyone it hits gets a helping.' },
   peas: { name: 'Pea Shooter', el: 'food', cat: 'pri', kind: 'bolt', cd: .15, mana: 1.9, dmg: 6.8, speed: 72, r: .18, jit: .028, stuff: .13, look: 'pea', price: 200, d: 'Hold for a stream of peas. Everybody has to eat their greens.' },
   baguette: { name: 'Boomerang Baguette', el: 'food', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 25, speed: 47, r: .7, boom: .5, pierce: 1, kb: 4, stuff: .5, look: 'baguette', price: 200, d: 'Stale enough to fly. It hits on the way out and again on the way back.' },
   ghostpepper: { name: 'Ghost Pepper Burp', el: 'food', cat: 'off', kind: 'gust', cd: 8, mana: 24, dmg: 44, range: 11, ang: .6, kb: 13, stuff: 1, st: ['burn', 3, 7], price: 0, d: 'Eat the pepper. Regret the pepper. Everyone in front of you is thrown back and set alight.' },
