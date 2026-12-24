@@ -7,10 +7,10 @@ EL.hunt.ld = colLin(EL.hunt.dk);
 
 SCHOOLS.hunt = { name: 'Huntress', blurb: 'A bow strung with moonlight. Her arrows turn to follow whoever she aimed at, her volleys fall out of the sky, and when the ground gets dangerous she leaves it as a hawk.', start: ['moonseeker', 'arrowrain', 'hawkform'], spd: 1.05 };
 
-// lock: how far away a seeking arrow can pick its prey, turn: how hard it steers, snap: how soon it starts to, weave: how much it wobbles on the way
+// lock: how far away a seeking arrow can pick its prey, pick: how close to the aim they must be (a cosine), lean: how much an arrow with no prey turns toward whoever it passes, turn: how hard it steers, snap: how soon it starts to, weave: how much it wobbles on the way
 Object.assign(SPELLS, {
   // ---- main spells
-  moonseeker: { name: 'Moonseeker', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 18, speed: 44, r: .28, lock: 40, turn: 15, snap: 10, weave: 2, look: 'arrow', d: 'A glowing arrow that picks the enemy nearest your aim and bends through the air after them. Walls stop it, and so does a well-timed dash.' },
+  moonseeker: { name: 'Moonseeker', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 18, speed: 44, r: .28, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, look: 'arrow', d: 'A glowing arrow that bends a little toward the enemy you aimed at. You still have to lead a moving target. Walls stop it, and so does a well-timed dash.' },
   splitshot: { name: 'Split Shot', el: 'hunt', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 11, speed: 62, r: .22, count: 3, spread: 0, fly: [[0, 0], [-.055, 0], [.055, 0]], look: 'arrow', price: 200, d: 'Three arrows off one string, side by side. They fly straight. All three hit up close.' },
   longshot: { name: 'Longshot', el: 'hunt', cat: 'pri', kind: 'bolt', cd: 1.15, mana: 9, dmg: 41, speed: 125, r: .22, pierce: 1, kb: 3, look: 'greatarrow', price: 200, d: 'One heavy arrow, drawn all the way back. Very fast, dead straight, and it goes clean through people.' },
 
@@ -31,7 +31,7 @@ Object.assign(SPELLS, {
   vaultshot: { name: 'Vaulting Shot', el: 'hunt', cat: 'util', kind: 'vault', cd: 8.5, mana: 18, dmg: 11, count: 5, speed: 64, r: .24, look: 'arrow', price: 300, d: 'Leap backward and leave five arrows where you were standing. Good for people who get too close.' },
 
   // ---- ultimates
-  moonpiercer: { name: 'Moonpiercer', el: 'hunt', cat: 'ult', kind: 'moonshot', cd: 40, mana: 45, dmg: 112, range: 95, w: 2.2, delay: .7, price: 900, d: 'The moon rises over your head and you put it on the string. One enormous shot through everyone in its way.' },
+  moonpiercer: { name: 'Moonpiercer', el: 'hunt', cat: 'ult', kind: 'moonshot', cd: 40, mana: 45, dmg: 85, range: 95, w: 2.2, delay: .7, price: 900, d: 'The moon rises over your head and you put it on the string. One enormous shot through everyone in its way.' },
   wildflock: { name: 'The Wild Hunt', el: 'hunt', cat: 'ult', kind: 'flock', cd: 40, mana: 45, dmg: 11, count: 12, speed: 25, r: .5, lock: 60, turn: 9, snap: 4, weave: 6, life: 4, near: 1, look: 'hawk', price: 900, d: 'Twelve spirit hawks sweep in from behind you and share out the enemy between them.' }
 });
 
