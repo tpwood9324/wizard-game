@@ -146,8 +146,9 @@ function borable(m) {
   return m;
 }
 function weathered(m, amt = 1) {
+  const fine = QUAL[Q].fine;   // close up, noise adds grain that the pictures are too coarse for: small bumps, and patches that shine more or less
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, WEATHER);
+    Object.assign(s.uniforms, WEATHER, LIT);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;varying vec3 vWn;').replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
       vWp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);
@@ -155,7 +156,8 @@ function weathered(m, amt = 1) {
       vWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*normal);
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vWp;varying vec3 vWn;uniform float uSnow,uMossA,uWet;uniform vec3 uMossC;uniform vec3 uHole[10];uniform vec4 uCor[4];uniform float uCT,uAS;uniform sampler2D uAO;float wetM,covM,corM,corV,borH;${RNOISE}${BORE_GLSL}`)
+      varying vec3 vWp;varying vec3 vWn;uniform float uSnow,uMossA,uWet;uniform vec3 uMossC;uniform vec3 uHole[10];uniform vec4 uCor[4];uniform float uCT,uAS;uniform sampler2D uAO;float wetM,covM,corM,corV,borH;${RNOISE}${BORE_GLSL}
+      uniform sampler2D uMir,uCaus;uniform mat4 uMirVP;uniform float uMirY,uMirOn;uniform vec4 uPool[4];uniform vec2 uPoolY[4];uniform vec3 uSunW;vec3 fineN;float fineK;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       if(vWp.y<.02&&vWp.y>-3.06)for(int i=0;i<10;i++)if(uHole[i].z>0.&&length(vWp.xz-uHole[i].xy)<uHole[i].z)discard;
       float borQ=boreAt(vWp,borH);if(borQ<1.)discard;borQ=1.-smoothstep(1.,1.5,borQ);borH*=borQ*borQ*borQ;
@@ -171,11 +173,22 @@ function weathered(m, amt = 1) {
        diffuseColor.rgb*=mix(1.,.5,wetM);
        corM=corV=0.;for(int i=0;i<4;i++)if(uCor[i].w>0.){float d=length(vWp.xz-uCor[i].xy)+(fbm(q*.35+3.,999.)-.5)*5.;corM=max(corM,(1.-smoothstep(uCor[i].z-1.2,uCor[i].z,d))*uCor[i].w);}
        if(corM>0.){vec2 z=q*.42+fbm(q*.3,999.)*1.4;float v1=pow(max(0.,1.-abs(2.*fbm(z,999.)-1.)),13.),v2=pow(max(0.,1.-abs(2.*fbm(z*2.3+5.,999.)-1.)),11.);float pu=.55+.45*sin(uCT*2.4+n*9.);corV=(v1+v2*.45)*pu*corM;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022,.012,.018)*(1.+lum),corM*.95);wetM=mix(wetM,.35*up,corM);covM*=1.-corM;}
-       diffuseColor.rgb*=1.-.82*borQ;wetM*=1.-borQ;covM*=1.-borQ;}`)
+       diffuseColor.rgb*=1.-.82*borQ;wetM*=1.-borQ;covM*=1.-borQ;}
+      fineN=vec3(0.);fineK=.5;
+      ${fine ? `{vec2 q=vMapUv*20.;float a=fbm(q,999.),b=fbm(q*.31+5.,999.),near=1.-smoothstep(12.,30.,length(vViewPosition));
+       fineN=vec3(vec2(fbm(q+vec2(.04,0.),999.)-a,fbm(q+vec2(0.,.04),999.)-a)*5.+vec2(fbm(q*.31+vec2(5.04,5.),999.)-b,fbm(q*.31+vec2(5.,5.04),999.)-b)*4.,0.)*near;
+       fineK=mix(.5,a*.5+b*.5,near);diffuseColor.rgb*=mix(1.,${(1 - .24 * amt).toFixed(2)}+${(.44 * amt).toFixed(2)}*smoothstep(.25,.7,fineK),near);}` : ''}`)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.95,.025,.05)*corV+vec3(2.6,.62,.07)*borH;')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.07,wetM);roughnessFactor=mix(roughnessFactor,.95,covM);')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,max(wetM*.96,covM*uSnow*.7)));');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(fineK-.5)*.7,.12,1.);roughnessFactor=mix(roughnessFactor,.07,wetM);roughnessFactor=mix(roughnessFactor,.95,covM);')
+      .replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
+      {vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mapN.xy=mapN.xy*normalScale-fineN.xy;normal=normalize(tbn*mapN);}
+      #endif
+      normal=normalize(mix(normal,nonPerturbedNormal,max(wetM*.96,covM*uSnow*.7)));`)
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+      {float k=wetM*uMirOn*(1.-smoothstep(.1,.2,abs(vWp.y-uMirY)));if(k>.01){vec4 q=uMirVP*vec4(vWp,1.);radiance=mix(radiance,min(texture2D(uMir,clamp(q.xy/q.w*.5+.5,.002,.998)).rgb,vec3(12.)),k);}
+       material.specularColor=mix(material.specularColor,vec3(.11),wetM);}`)
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + (Q > 0 ? CAUSTICS : ''));
   };
-  m.customProgramCacheKey = () => 'weather' + amt;
+  m.customProgramCacheKey = () => 'weather' + amt + (fine ? 'f' : '') + (Q > 0 ? 'c' : '');
   return m;
 }

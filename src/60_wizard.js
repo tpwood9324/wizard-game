@@ -26,19 +26,22 @@ const UNSEEN_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: 
 // team-coloured rim light and hit flash, added to every character material
 function charMat(m, U) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U); const dye = m.userData.dye; if (dye) s.uniforms.uDye = { value: dye };
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform vec3 uSw;uniform float wt;\n${m.userData.sway ? '#define SWAY' : ''}\n${m.userData.cape ? '#define CAPE' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>
+    Object.assign(s.uniforms, U, { uGrain: NZ }); const dye = m.userData.dye; if (dye) s.uniforms.uDye = { value: dye };
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vCp;uniform vec3 uSw;uniform float wt;\n${m.userData.sway ? '#define SWAY' : ''}\n${m.userData.cape ? '#define CAPE' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>
+     vCp=position;
      #ifdef SWAY
      {float k=clamp((1.02-position.y)/.92,0.,1.);float q=k*k;transformed.x-=uSw.x*q;transformed.z-=uSw.z*q;transformed.y+=length(uSw.xz)*q*.25;float a=atan(position.z,position.x);float f=sin(a*3.+wt*3.)*.018*q+sin(a*5.-wt*7.)*.05*q*min(1.,length(uSw.xz)*3.);transformed.xz*=1.+f*2.;}
      #endif
      #ifdef CAPE
      {float k=clamp(.5-position.y/1.22,0.,1.);float q=k*k;transformed.z-=q*(.1+uSw.y)+k*.05*sin(wt*5.+k*6.+position.x*3.)*(1.+uSw.y*3.);transformed.x-=uSw.x*q*.8;transformed.y+=uSw.y*q*.55;}
      #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;uniform float uHit;uniform vec3 uTint;uniform float uTA;' + (dye ? 'uniform vec3 uDye;float dyeK;' : ''))
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCp;uniform sampler2D uGrain;uniform vec3 uRim;uniform float uHit;uniform vec3 uTint;uniform float uTA;' + (dye ? 'uniform vec3 uDye;float dyeK;' : ''))
       .replace('#include <map_fragment>', '#include <map_fragment>' + (dye ? '\ndyeK=texture2D(emissiveMap,vEmissiveMapUv).r;diffuseColor.rgb=mix(diffuseColor.rgb,uDye,dyeK);' : ''))
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(.45+1.1*texture2D(uGrain,vCp.xy*.9+vCp.z*.5).r),.05,1.);')   // worn and polished in patches
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>' + (m.userData.thread ? '\nmetalnessFactor=mix(metalnessFactor,.9,dyeK);roughnessFactor=mix(roughnessFactor,.34,dyeK);' : ''))
       .replace('#include <opaque_fragment>', `{float fr=pow(max(0.,1.-saturate(dot(normal,normalize(vViewPosition)))),3.);outgoingLight=mix(outgoingLight,uTint*(.25+dot(outgoingLight,vec3(.5))),uTA);outgoingLight+=uRim*fr*.85+vec3(uHit)*(.35+fr*1.5);}\n#include <opaque_fragment>`);
   };
+  const before = m.onBeforeCompile; m.onBeforeCompile = s => { before(s); scatter(s, scatterOf(m)); };
   m.customProgramCacheKey = () => 'char' + (m.userData.sway ? 1 : 0) + (m.userData.cape ? 1 : 0) + (m.userData.dye ? m.userData.thread ? 2 : 1 : 0);
   return m;
 }
@@ -82,7 +85,7 @@ function makeWizard(code, teamCol, school) {
   // what a material needs to know to show the pattern dyed or stitched. on: which colour the cloth itself is, so the pattern takes the other one
   const dyed = on => !pat || !k.dye ? {} : { dye: new THREE.Color(k.dye === 2 ? C('met') : on === 'c1' ? C('c2') : C('c1')), thread: k.dye === 2 };
   const CL = 3; const tile = (g, a, b) => { a *= CL; b *= CL; const u = g.attributes.uv; if (!g.attributes.uv1) g.setAttribute('uv1', u.clone()); for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * a, u.getY(i) * b); return g; };
-  const robe = M('cloth', C('c1'), { side: THREE.DoubleSide }), skirtM = M('cloth', C('c1'), Object.assign({ side: THREE.DoubleSide }, em), Object.assign({ sway: 1 }, dyed('c1'))), tabM = M('cloth', C('c2'), { side: THREE.DoubleSide }, { sway: 1 }), man = M('cloth', C('c2'), { side: THREE.DoubleSide }), gold = M('metal', C('met'), { envMapIntensity: 1.5 }), goldS = M('metal', C('met'), { envMapIntensity: 1.5, side: THREE.DoubleSide }, { sway: 1 }), leather = plain('#3a231a', { roughness: .7 }), skin = plain(C('skin'), { roughness: .62 }), hair = plain(C('hairc'), { roughness: .85 }), glow = new THREE.MeshStandardMaterial({ color: '#111', emissive: glowC, emissiveIntensity: 3.4 }), wood = M('wood', '#c9a184');
+  const robe = M('cloth', C('c1'), { side: THREE.DoubleSide }), skirtM = M('cloth', C('c1'), Object.assign({ side: THREE.DoubleSide }, em), Object.assign({ sway: 1 }, dyed('c1'))), tabM = M('cloth', C('c2'), { side: THREE.DoubleSide }, { sway: 1 }), man = M('cloth', C('c2'), { side: THREE.DoubleSide }), gold = M('metal', C('met'), { envMapIntensity: 1.5 }), goldS = M('metal', C('met'), { envMapIntensity: 1.5, side: THREE.DoubleSide }, { sway: 1 }), leather = plain('#3a231a', { roughness: .7 }), skin = Object.assign(plain(C('skin'), { roughness: .55 }), { userData: { scat: [1.1, .42, .3] } }), hair = plain(C('hairc'), { roughness: .85 }), glow = new THREE.MeshStandardMaterial({ color: '#111', emissive: glowC, emissiveIntensity: 3.4 }), wood = M('wood', '#c9a184');
   [robe, man, tabM, skirtM].forEach(m => m.normalScale.setScalar(.38));
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const mesh = (g, m, p, x = 0, y = 0, z = 0) => { if (m.emissiveMap && !g.attributes.uv1) g.setAttribute('uv1', g.attributes.uv.clone()); if (m.emissiveMap && k.fit > 3) fitPattern(g); const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };

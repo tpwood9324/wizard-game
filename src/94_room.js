@@ -66,6 +66,7 @@ function lightRoom(on) {
   c.left = c.bottom = -e;
   c.right = c.top = e;
   c.updateProjectionMatrix();
+  fitSun();
 }
 // puts up the room or the arena, whichever the screen calls for. Safe to call at any time: it does nothing unless something changed
 function stepRoom() {
