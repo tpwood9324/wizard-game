@@ -36,7 +36,7 @@ const PLAY_NAME = (n, flag) => flag ? (n ? 'Flag capture and ' + n + (n > 1 ? ' 
 function startReplay(done) {
   const C = REC.clip, e = C && ents.get(C.id); if (!C || !e || document.hidden) return done(); clearField(); if (isMode('ctf')) setupModes();
   for (const u of ents.values()) { u.buf.length = 0; u.st = {}; u.shieldU = u.shield = 0; u.shieldCtx = null; u.emo = null; u.leap = u.dash = null; }
-  Object.assign(REPLAY, { on: true, C, i: 0, k: 0, clock: C.fr[0].t, hold: 1.5, done, yaw: e.yaw, pitch: -.1, turn: 0, cut: true, star: e, rate: 1 }); for (const m of C.fr[0].m) puppet(m);
+  Object.assign(REPLAY, { on: true, C, i: 0, k: 0, clock: C.fr[0].t, hold: 1.5, done, yaw: e.yaw, pitch: -.1, turn: 0, cut: true, star: e, rate: 1 }); for (const m of C.fr[0].m) { const M = puppet(m).model; if (M.ready) M.ready(); }
   const c = TEAMS[e.team].col; $('rpName').textContent = e.name; $('rpName').style.color = c; $('rpWhat').textContent = PLAY_NAME(C.n, C.flag) + ' · ' + SCHOOLS[e.school].name; $('rpIc').innerHTML = icon(SCH_ICON[e.school], e.school); $('replay').classList.remove('run'); show('replay'); sfx('horn', null, .9, 1.2);
 }
 function endReplay(quiet) { if (quiet) REC.tail = 0; if (!REPLAY.on) return; REPLAY.on = false; REPLAY.rate = 1; show('replay', false); clearField(); for (const u of ents.values()) { u.dead = true; u.st = {}; u.model.root.visible = false; } if (!quiet) REPLAY.done(); }

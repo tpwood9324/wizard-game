@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-4TdO0Dqb2xpQnrWUPKEgUf7QT676XeYmVDoGY30mV5A=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-X6p15n4zFWc+Qdi+gcFRlW7/v0YPX+chhd1VAkTMEPI=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -454,7 +454,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 71';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 72';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -754,7 +754,7 @@ Object.assign(SPELLS, {
   creampie: { name: 'Pie in the Face', el: 'food', cat: 'off', kind: 'bolt', cd: 8, mana: 22, dmg: 40, speed: 42, r: .5, g: 3, splash: 2.4, stuff: 2, st: ['blind', 1.7, 1], look: 'pie', price: 300, d: 'Custard. Whoever it lands on cannot see for a while and has eaten twice.' },
   syrup: { name: 'Syrup Slick', el: 'food', cat: 'off', kind: 'zone', cd: 11, mana: 24, dmg: 15, r: 5.4, dur: 6, delay: .3, stuff: .35, st: ['slow', .8, .42], price: 300, d: 'A spreading pool of syrup. Very slow going, and it fills you up as you wade.' },
   spaghetti: { name: 'Spaghetti Lasso', el: 'food', cat: 'off', kind: 'bolt', cd: 10, mana: 22, dmg: 30, speed: 62, r: .5, hook: 1, stuff: 1, look: 'noodle', price: 350, d: 'One long noodle with a fork on the end. It brings dinner back to the table.' },
-  popcorn: { name: 'Popcorn Grenade', el: 'food', cat: 'off', kind: 'bolt', cd: 9, mana: 26, dmg: 34, speed: 28, r: .4, g: 14, splash: 3, split: 6, kb: 7, stuff: .7, look: 'kernel', price: 350, d: 'One enormous kernel. It pops, and then all of the pieces pop.' },
+  popcorn: { name: 'Popcorn Grenade', el: 'food', cat: 'off', kind: 'bolt', cd: 9, mana: 26, dmg: 34, speed: 28, r: .4, g: 14, splash: 3, split: 6, bits: { dmg: 10, splash: 2.6, kb: 2.5 }, kb: 7, stuff: .7, look: 'kernel', price: 350, d: 'One enormous kernel. It pops, and then all of the pieces pop, a little, wherever they land.' },
   pancakes: { name: 'Pancake Stack', el: 'food', cat: 'def', kind: 'shield', cd: 12, mana: 20, amt: 60, dur: 6, regen: 7, price: 0, d: 'Hot pancakes circle you, soak up damage and heal you while they last.' },
   waffle: { name: 'Waffle Wall', el: 'food', cat: 'def', kind: 'waffle', cd: 12, mana: 22, w: 7.5, h: 3.3, dur: 9, price: 300, d: 'Drop a row of giant waffles, crisp enough to stop a fireball.' },
   soup: { name: 'Comfort Soup', el: 'food', cat: 'def', kind: 'zone', cd: 15, mana: 30, heal: 22, r: 5, dur: 6, delay: .2, price: 300, d: 'A steaming bowl for the whole team. Stand in it.' },
@@ -1184,7 +1184,7 @@ Object.assign(SPELLS, {
   paperdarts: { name: 'Paper Planes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 11.5, speed: 54, r: .2, count: 3, fly: [[0, 0], [-.045, .012], [.045, .012]], sway: 1.6, look: 'paperdart', price: 200, d: 'Three sharp planes in formation. They wobble a little, as paper planes do.' },
 
   // ---- attacks
-  papertiger: { name: 'Paper Tiger', el: 'paper', cat: 'off', kind: 'summon', cd: 17, mana: 0, dmg: 25, unit: 'ptiger', n: 1, dur: 18, price: 0, d: 'A striped sheet lands on the floor, folds up into a tiger, and goes hunting.' },
+  papertiger: { name: 'Paper Tiger', el: 'paper', cat: 'off', kind: 'summon', cd: 17, mana: 0, dmg: 25, unit: 'ptiger', n: 1, dur: 19.5, price: 0, d: 'A striped sheet lands on the floor, folds up into a tiger, and goes hunting.' },
   greatblade: { name: 'Folded Greatblade', el: 'paper', cat: 'off', kind: 'greatblade', cd: 8.5, mana: 0, dmg: 52, range: 6.4, ang: 1.25, kb: 10, price: 300, d: 'Forty layers and one edge. A sword taller than a doorway folds over your shoulder, then clears everything in front of you.' },
   spearvolley: { name: 'Spear Volley', el: 'paper', cat: 'off', kind: 'spears', cd: 9, mana: 0, dmg: 13, n: 5, speed: 66, r: .28, gap: .13, wind: .42, look: 'paperspear', price: 300, d: 'Five spears fold in a fan behind you and leave one after another, each at wherever you are looking by then.' },
   papermallet: { name: 'Paper Mallet', el: 'paper', cat: 'off', kind: 'burst', cd: 10, mana: 0, dmg: 58, r: 3, delay: .8, st: ['stun', .6, 1], price: 350, d: 'A crate-sized hammer folds in the air above them. It is only paper. There is a lot of it.' },
@@ -8289,9 +8289,9 @@ const KIND = {
     else { zones.push({ c, custom: true, t: 0, step(dt) { this.t += dt; if (Math.random() < dt * 40) { const a = rnd(6.28), r = Math.sqrt(Math.random()) * sp.r; P(t.x + Math.cos(a) * r, t.y + .1, t.z + Math.sin(a) * r, 0, rnd(1, 4), 0, .6, .12, .06, 10, [.45, .35, .25], 1, { add: 0, grav: 6, spin: 5 }); } shakeAt(t, dt * 2.200, 30); return this.t < sp.delay; } }); }
   },
   summon(c, o, dir, t) {
-    const { sp, e } = c; const n = sp.n + (sp.unit === 'skel' && c.rk > 2 ? 1 : 0); for (let i = 0; i < n; i++) { const a = e.yaw + (n > 1 ? (i / (n - 1) - .5) * 1.800 : 0), far = UNIT[sp.unit].aim ? clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), UNIT[sp.unit].ahead, UNIT[sp.unit].aim) : UNIT[sp.unit].ahead, q = v3(e.pos.x + Math.sin(a) * far, e.pos.y, e.pos.z + Math.cos(a) * far), g = groundAt(q.x, q.z, (UNIT[sp.unit].aim ? Math.max(t.y, e.pos.y) : e.pos.y) + 1.500); if (g < -5) q.copy(e.pos); else q.y = g; if (UNIT[sp.unit].fixed) pushOut(q, 1.1, q.y + STEP, q.y + 3); const big = sp.unit !== 'skel'; runeCircle(q, EL[sp.el].c, big ? 2.6 : 1.3, 1.300); decal(q, big ? 2.600 : 1.300, sp.el, 10); fxImpact(sp, q, big ? 1.800 : 1.2, big); if (sp.unit === 'tower') { lightPillar(q, 3, 1.400); flash(v3(q.x, q.y + 3, q.z), EL.holy.c, 160, 1.2, 26); wave(v3(q.x, q.y + 2, q.z), 1.600, .7); } debris(q, 6, 5, .15, '#6a5a48');
+    const { sp, e } = c; const n = sp.n + (sp.unit === 'skel' && c.rk > 2 ? 1 : 0); for (let i = 0; i < n; i++) { const a = e.yaw + (n > 1 ? (i / (n - 1) - .5) * 1.800 : 0), far = UNIT[sp.unit].aim ? clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), UNIT[sp.unit].ahead, UNIT[sp.unit].aim) : UNIT[sp.unit].ahead, q = v3(e.pos.x + Math.sin(a) * far, e.pos.y, e.pos.z + Math.cos(a) * far), g = groundAt(q.x, q.z, (UNIT[sp.unit].aim ? Math.max(t.y, e.pos.y) : e.pos.y) + 1.500); if (g < -5) q.copy(e.pos); else q.y = g; if (UNIT[sp.unit].fixed) pushOut(q, 1.1, q.y + STEP, q.y + 3); const big = sp.unit !== 'skel'; runeCircle(q, EL[sp.el].c, big ? 2.6 : 1.3, 1.300); decal(q, big ? 2.600 : 1.300, sp.el, 10); fxImpact(sp, q, UNIT[sp.unit].folds ? .4 : big ? 1.800 : 1.2, big && !UNIT[sp.unit].folds); if (sp.unit === 'tower') { lightPillar(q, 3, 1.400); flash(v3(q.x, q.y + 3, q.z), EL.holy.c, 160, 1.2, 26); wave(v3(q.x, q.y + 2, q.z), 1.600, .7); } if (!UNIT[sp.unit].folds) debris(q, 6, 5, .15, '#6a5a48');   // paper folds up on the floor, it does not break out of it
       if (isHost() && !REPLAY.on) { const id = H.minId++; const hp = UNIT[sp.unit].hp * c.pw; minions.set(id, new Minion(id, sp.unit, e.team, q, a, { hp, by: e.id, dmg: sp.dmg * c.pw, u: T + sp.dur, sp })); } }
-    sfx(sp.unit === 'skel' ? 'necro_i' : 'boom', e.pos, 1.2);
+    if (!UNIT[sp.unit].folds) sfx(sp.unit === 'skel' ? 'necro_i' : 'boom', e.pos, 1.2);
   }
 };
 function healFx(u) { const p = v3(u.pos.x, u.pos.y + .3, u.pos.z); burst(p, 14, { spd: [.2, .8], rad: .7, up: 2, life: [.6, 1.1], s0: .15, s1: .05, tile: 13, c: [.35, 1, .5], c2: [.8, 1, .8], hdr: 1.7, rot: 0 }); flash(v3(p.x, p.y + 1, p.z), '#7dffa0', 30, .5, 7); sfx('heal', p, .8); }
@@ -8340,7 +8340,7 @@ function stepShots(dt0) {
     if (!sp.look || sp.look === 'ember') P(s.p.x, s.p.y, s.p.z, 0, 0, 0, .045, sp.r * 2.600, sp.r * 2.200, 0, EL[sp.el].l, .34, { hdr: 1.500 });
     s.fx += dt * (sp.big ? 160 : sp.cd < .3 ? 45 : sp.count > 2 ? 50 : 90); while (s.fx > 1) { s.fx--; const k = Math.random(); fxTrail(sp.el, _n.copy(s.p).addScaledVector(s.v, -dt * k), s.v, sp.big ? 2 : sp.splash ? 1.3 : 1); }
     if (end) {
-      if (sp.split && !s.blocked) { const cs = Object.assign({}, s.c, { sp: Object.assign({}, sp, { split: 0, splash: 1.500, dmg: sp.dmg * .4, r: .2, g: 16 }) }); for (let k = 0; k < sp.split; k++) { const a = k / sp.split * 6.283 + .4; addShot(cs, s.p.clone().addScaledVector(nrm || _n.set(0, 1, 0), .35), v3(Math.cos(a) * 5, 7.500, Math.sin(a) * 5), k); } }
+      if (sp.split && !s.blocked) { const cs = Object.assign({}, s.c, { sp: Object.assign({}, sp, { split: 0, splash: 1.500, dmg: sp.dmg * .4, r: .2, g: 16 }, sp.bits) }); for (let k = 0; k < sp.split; k++) { const a = k / sp.split * 6.283 + .4; addShot(cs, s.p.clone().addScaledVector(nrm || _n.set(0, 1, 0), .35), v3(Math.cos(a) * 5, 7.500, Math.sin(a) * 5), k); } }
       const big = !!(sp.splash || sp.fan); if ((s.life > 0 || big) && !s.caught) { fxImpact(sp, s.p.clone(), s.blocked ? .7 : sp.splash ? 1.300 : .85, !!sp.splash); sfx(sp.el + '_i', s.p, sp.splash ? 1 : .6); if (nrm && nrm.y > .7) decal(s.p, sp.splash ? sp.splash * .75 : .6, sp.el, 10); }
       if (flavour(SHOT_END, sp) && !s.blocked) flavour(SHOT_END, sp)(s, nrm);
       if (sp.splash && !s.blocked) { const R = sp.splash * (1 + .06 * (s.c.rk - 1)); if (sp.id === 'entangle') for (let k = 0; k < 8; k++) rootFx(s.p, R); inRadius(s.c, s.p, R, (u, D) => { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z); if (u !== hitU && !los(s.p.clone().addScaledVector(nrm || _n.set(0, 1, 0), .2), q)) return; ctxHurt(s.c, u, sp.dmg * (u === hitU ? 1 : lerp(.85, .4, clamp(D / R, 0, 1))), { st: sp.st, kb: sp.kb ? away(u, s.p, sp.kb, 3) : away(u, s.p, 2.500, 1.2) }); }); }
@@ -8507,7 +8507,7 @@ function goneMinion(m) { const p = v3(m.pos.x, m.pos.y + m.h * .5, m.pos.z); if 
 const padNear = p => W.pads.find(d => Math.abs(d.p.y - p.y) < 1 && Math.hypot(d.p.x - p.x, d.p.z - p.z) < 2.500);
 EV.padup = d => { if (isHost()) return; const p = v3(d[0], d[1], d[2]); sfx('jump', p, 1.500, .7); shock(p, 2, PAD_C, .35); };   // guests hear and see it too
 function minionAI(m, dt) {
-  if (m.kind === 'echo') { m.local = true; botStep(m, dt); return; } if (T - m.born < .9) return; if (UNIT[m.kind].fixed) { const o = floorCarry(m.pos); if (o) m.yaw += o.da; return UNIT[m.kind].turn ? turretAI(m) : m.kind === 'treant' ? treantAI(m, dt) : towerAI(m); } let t = null, bd = 1e9; const Y = UNIT[m.kind]; for (const u of foes(m.team)) { if (Y.area && (Math.hypot(u.pos.x - m.home.x, u.pos.z - m.home.z) > Y.area || Math.abs(u.pos.y - m.home.y) > 5)) continue; const d = u.pos.distanceTo(m.pos) + (Y.shoot && !(m.seen && m.seen.has(u)) ? 26 : 0); if (d < bd) { bd = d; t = u; } }
+  if (m.kind === 'echo') { m.local = true; botStep(m, dt); return; } if (T - m.born < .9) return; if (UNIT[m.kind].fixed) { const o = floorCarry(m.pos); if (o) m.yaw += o.da; return UNIT[m.kind].turn ? turretAI(m) : m.kind === 'treant' ? treantAI(m, dt) : towerAI(m); } if (T - m.born < (UNIT[m.kind].wake || 0)) return; let t = null, bd = 1e9; const Y = UNIT[m.kind]; for (const u of foes(m.team)) { if (Y.area && (Math.hypot(u.pos.x - m.home.x, u.pos.z - m.home.z) > Y.area || Math.abs(u.pos.y - m.home.y) > 5)) continue; const d = u.pos.distanceTo(m.pos) + (Y.shoot && !(m.seen && m.seen.has(u)) ? 26 : 0); if (d < bd) { bd = d; t = u; } }
   if (Y.shoot) { if (T > (m.seenT || 0)) { m.seenT = T + .2; m.seen = new Set(); const a = v3(m.pos.x, m.pos.y + 1.35, m.pos.z); for (const u of foes(m.team)) if (!has(u, 'hidden') && u.pos.distanceTo(m.pos) < Y.shoot && los(a, v3(u.pos.x, u.pos.y + chestY(u), u.pos.z))) m.seen.add(u); } }
   if (!t && Y.area && Math.hypot(m.home.x - m.pos.x, m.home.z - m.pos.z) > 1.500) { t = { pos: m.home }; bd = 99; } const stop = has(m, 'freeze') || has(m, 'stun') || has(m, 'root') || has(m, 'float') || has(m, 'laugh') || has(m, 'blind'); m.sp2 = 0; let mx = 0, mz = 0;
   if (m.lift && !stop) { const n = m.lift; if (m.g && T > n.t + .15) { m.lift = null; m.rp = 0; } else { const up = m.pos.y > n.y + .3, gx = up ? n.x : n.px, gz = up ? n.z : n.pz, dx = gx - m.pos.x, dz = gz - m.pos.z, L = Math.hypot(dx, dz), v = Math.min(Math.max(Y.spd, 6), L * 8); if (L > .05) { mx = dx / L * v; mz = dz / L * v; } } }   // thrown up by a pad: straight up first, then across
@@ -8574,7 +8574,7 @@ function stepUnits(dt) {
     if (hz('surge', 40)) { const a = rnd(6.28); P(p.x + Math.cos(a) * .7, p.y + .1, p.z + Math.sin(a) * .7, -Math.sin(a) * 2, rnd(1.500, 3.500), Math.cos(a) * 2, .7, .1, .02, 14, EL.arcane.l, 1, { hdr: 3.500 }); }
   }
   for (const m of minions.values()) {
-    const mine = drives(m); if (isHost() && MS.ph === 'fight' && (T > m.u || m.pos.y < -14)) { killMinion(m); continue; } if (mine) { if (MS.ph === 'fight') minionAI(m, dt); if (!minions.has(m.id)) continue; } else if (m.kind !== 'echo') follow(m, dt); statusFx(m, dt); if (m.kind === 'echo') { stepEcho(m, dt); continue; } const k = clamp((T - m.born) / .9, 0, 1); m.model.root.position.set(m.pos.x, m.pos.y - (UNIT[m.kind].folds ? 0 : (1 - k) * m.h), m.pos.z); m.model.root.rotation.y = m.yaw; if (m.kind === 'tower') towerBeams(m); if (m.kind === 'shade') m.h = m.model.tall; if (UNIT[m.kind].turn) turretLook(m, dt); if (m.ring && UNIT[m.kind].fixed) m.ring.o.position.set(m.pos.x, m.pos.y + .1, m.pos.z); m.model.update(dt, mine ? m.sp2 : Math.hypot(m.vel.x, m.vel.z)); if (k < 1 && Math.random() < dt * 40) P(m.pos.x + rnd(-.6, .6), m.pos.y + .1, m.pos.z + rnd(-.6, .6), 0, rnd(1, 3), 0, .6, .3, .7, 2, [.3, .26, .2], .5, { add: 0 });
+    const mine = drives(m); if (isHost() && MS.ph === 'fight' && (T > m.u || m.pos.y < -14)) { killMinion(m); continue; } if (mine) { if (MS.ph === 'fight') minionAI(m, dt); if (!minions.has(m.id)) continue; } else if (m.kind !== 'echo') follow(m, dt); statusFx(m, dt); if (m.kind === 'echo') { stepEcho(m, dt); continue; } const k = clamp((T - m.born) / .9, 0, 1); m.model.root.position.set(m.pos.x, m.pos.y - (UNIT[m.kind].folds ? 0 : (1 - k) * m.h), m.pos.z); m.model.root.rotation.y = m.yaw; if (m.kind === 'tower') towerBeams(m); if (m.kind === 'shade') m.h = m.model.tall; if (UNIT[m.kind].turn) turretLook(m, dt); if (m.ring && UNIT[m.kind].fixed) m.ring.o.position.set(m.pos.x, m.pos.y + .1, m.pos.z); m.model.update(dt, mine ? m.sp2 : Math.hypot(m.vel.x, m.vel.z)); if (k < 1 && !UNIT[m.kind].folds && Math.random() < dt * 40) P(m.pos.x + rnd(-.6, .6), m.pos.y + .1, m.pos.z + rnd(-.6, .6), 0, rnd(1, 3), 0, .6, .3, .7, 2, [.3, .26, .2], .5, { add: 0 });
   }
 }
 // smooth another player's motion between network updates
@@ -17882,23 +17882,72 @@ const frogNet = () => {
   N.j('hip', null, [[-1, -.2], [1, -.2]], [0, -1], 0).p('z1', 'hip', [[-.5, -.2], [-.72, -.72], [.72, -.72], [.5, -.2]], [[-1, -.2], [1, -.2]], -62, [.45, .8]).p('z2', 'z1', [[-.72, -.72], [-.82, -1.2], [.82, -1.2], [.72, -.72]], [[-1, -.72], [1, -.72]], 128, [.45, .85]).p('z3', 'z2', [[-.82, -1.2], [-.9, -1.6], [.9, -1.6], [.82, -1.2]], [[-1, -1.2], [1, -1.2]], -112, [.55, .95]);
   return N;
 };
-// the tiger. Flat, it is a rug
+// the tiger. Flat, it is a rug. It folds in steps that follow one another, so that each can be seen:
+//   .10 - .26  the legs are tucked in over the back        .24 - .40  the back is creased and the flanks drop
+//   .38 - .62  the legs swing out, one after another       .60 - .78  the neck lifts and the head takes shape
+//   .74 - .97  ears, cheek fur, whiskers and chin          .62 - .95  the tail curls up, a length at a time
 const tigerNet = () => {
   const N = net();
-  N.p2('back', null, [[0, -.75], [.2, -.75], [.24, .5], [0, .5]], [[0, -1], [0, 1]], -24, [.05, .35]);
-  N.p2('side', 'back', [[.2, -.75], [.56, -.7], [.6, .5], [.24, .5]], [[.2, -.75], [.24, .5]], -58, [.15, .5]);
-  // legs: they swing in the plane of the flank, from the hip
-  for (const [n, y0, y1, s] of [['fore', .2, .5, .6], ['hind', -.7, -.36, .57]]) {
-    N.p2(n, 'side', [[s - .04, y0], [s + .3, y0 + .05], [s + .3, y1 - .06], [s - .04, y1]], [[s - .04, y0], [s - .04, y1]], -4, [.3, .55]);
-    N.p2(n + 'k', n, [[s + .3, y0 + .05], [s + .62, y0 + .07], [s + .62, y1 - .1], [s + .3, y1 - .06]], [[s + .3, y0 + .05], [s + .3, y1 - .06]], 6, [.4, .6]);
-    N.p2(n + 'p', n + 'k', [[s + .62, y0 + .07], [s + .78, y0 + .08], [s + .78, y1 - .1], [s + .62, y1 - .1]], [[s + .62, y0 + .07], [s + .62, y1 - .1]], 88, [.5, .7]);
+  N.p2('back', null, [[0, -.75], [.2, -.75], [.24, .5], [0, .5]], [[0, -1], [0, 1]], -24, [.24, .36]);
+  N.p2('side', 'back', [[.2, -.75], [.56, -.7], [.6, .5], [.24, .5]], [[.2, -.75], [.24, .5]], -58, [.27, .4]);
+  // shoulder and haunch: a second layer that stands a little off the flank
+  N.p2('shoulder', 'side', [[.27, .2], [.4, .1], [.57, .18], [.59, .47], [.42, .49], [.28, .4]], [[.27, .2], [.28, .4]], [[0, 1.5], [.5, 1.5], [.62, 11]]);
+  N.p2('haunch', 'side', [[.25, -.62], [.38, -.7], [.55, -.68], [.57, -.38], [.42, -.26], [.27, -.36]], [[.25, -.62], [.27, -.36]], [[0, 1.5], [.54, 1.5], [.66, 13]]);
+  // legs: tucked in first, then let out. After that they swing in the plane of the flank, from the hip
+  for (const [n, y0, y1, s, at] of [['fore', .2, .5, .6, .38], ['hind', -.7, -.36, .57, .45]]) {
+    N.p2(n, 'side', [[s - .04, y0], [s + .3, y0 + .05], [s + .3, y1 - .06], [s - .04, y1]], [[s - .04, y0], [s - .04, y1]], [[0, 0], [.1, 0], [.24, 168], [at, 168], [at + .12, -4]]);
+    N.p2(n + 'k', n, [[s + .3, y0 + .05], [s + .62, y0 + .07], [s + .62, y1 - .1], [s + .3, y1 - .06]], [[s + .3, y0 + .05], [s + .3, y1 - .06]], [[0, 0], [.12, 0], [.26, -150], [at + .03, -150], [at + .14, 6]]);
+    N.p2(n + 'p', n + 'k', [[s + .62, y0 + .07], [s + .78, y0 + .06], [s + .81, y0 + .11], [s + .78, (y0 + y1) / 2 - .06], [s + .82, (y0 + y1) / 2 - .01], [s + .78, (y0 + y1) / 2 + .04], [s + .81, y1 - .12], [s + .78, y1 - .08], [s + .62, y1 - .1]], [[s + .62, y0 + .07], [s + .62, y1 - .1]], [[0, 0], [at + .1, 0], [at + .16, 88]]);
   }
-  N.j('neck', null, [[-1, .5], [1, .5]], [0, 1], 24, [.45, .7]).p2('nape', 'neck', [[0, .5], [.24, .5], [.24, .72], [0, .72]], [[0, 0], [0, 1]], -28, [.05, .35]).p2('ruff', 'nape', [[.24, .5], [.56, .5], [.5, .78], [.24, .72]], [[.24, .5], [.24, .72]], -62, [.15, .5]);
-  N.j('hd', 'neck', [[-1, .72], [1, .72]], [0, 1], -30, [.55, .8]).p2('brow', 'hd', [[0, .72], [.27, .72], [.2, 1.02], [0, 1.06]], [[0, 0], [0, 1]], -16, [.05, .35]).p2('cheek', 'brow', [[.27, .72], [.62, .8], [.48, 1.12], [.2, 1.02]], [[.27, .72], [.2, 1.02]], -72, [.2, .5]).p2('ear', 'brow', [[.12, .76], [.27, .74], [.22, .94]], [[.1, .76], [.28, .74]], [[0, 2], [.7, 2], [.95, 84]]);
-  N.j('nose', 'hd', [[-1, 1.04], [1, 1.04]], [0, 2], -26, [.6, .85]).p2('muz', 'nose', [[0, 1.06], [.2, 1.02], [.15, 1.3], [0, 1.34]], [[0, 0], [0, 1]], -20, [.05, .35]).p2('lip', 'muz', [[.2, 1.02], [.4, 1.08], [.3, 1.32], [.15, 1.3]], [[.2, 1.02], [.15, 1.3]], -66, [.25, .55]).p2('fang', 'lip', [[.37, 1.13], [.52, 1.2], [.33, 1.24]], [[.37, 1.13], [.33, 1.24]], 0);
-  let p = null; for (let i = 0; i < 5; i++) { const y = -.75 - i * .24, w = .1 - i * .014; N.j('tj' + i, p, [[-1, y], [1, y]], [0, -9], [10, 30, 34, 26, -34][i], [.5 + i * .06, .75 + i * .05]); N.p2('tl' + i, 'tj' + i, [[0, y], [w, y], [w - .014, y - .24], [0, y - .24]], [[0, -1], [0, 1]], -38, [.1, .4]); p = 'tj' + i; }
+  N.j('neck', null, [[-1, .5], [1, .5]], [0, 1], 24, [.6, .7]).p2('nape', 'neck', [[0, .5], [.24, .5], [.24, .72], [0, .72]], [[0, 0], [0, 1]], -28, [.24, .36]).p2('ruff', 'nape', [[.24, .5], [.56, .5], [.5, .78], [.24, .72]], [[.24, .5], [.24, .72]], -62, [.3, .42]);
+  N.j('hd', 'neck', [[-1, .72], [1, .72]], [0, 1], -30, [.64, .75]).p2('brow', 'hd', [[0, .72], [.27, .72], [.2, 1.02], [0, 1.06]], [[0, 0], [0, 1]], -16, [.6, .7]).p2('cheek', 'brow', [[.27, .72], [.62, .8], [.48, 1.12], [.2, 1.02]], [[.27, .72], [.2, 1.02]], -72, [.62, .74]);
+  N.p2('ear', 'brow', [[.1, .76], [.28, .74], [.25, .92], [.19, .97], [.13, .92]], [[.1, .76], [.28, .74]], [[0, 2], [.76, 2], [.86, 96], [.92, 84]]);
+  N.p2('fur', 'cheek', [[.62, .8], [.76, .8], [.66, .88], [.76, .93], [.6, .97], [.66, 1.05], [.48, 1.12]], [[.62, .8], [.48, 1.12]], [[0, 0], [.76, 0], [.88, 52]]);
+  N.j('nose', 'hd', [[-1, 1.04], [1, 1.04]], [0, 2], -20, [.67, .78]).p2('muz', 'nose', [[0, 1.06], [.2, 1.02], [.15, 1.3], [0, 1.34]], [[0, 0], [0, 1]], -20, [.62, .72]).p2('lip', 'muz', [[.2, 1.02], [.4, 1.08], [.3, 1.32], [.15, 1.3]], [[.2, 1.02], [.15, 1.3]], -66, [.65, .77]).p2('fang', 'lip', [[.37, 1.13], [.52, 1.2], [.33, 1.24]], [[.37, 1.13], [.33, 1.24]], 0);
+  N.p2('chin', 'muz', [[0, 1.34], [.15, 1.3], [.13, 1.52], [0, 1.56]], [[0, 1.34], [.15, 1.3]], [[0, 0], [.74, 0], [.86, -112]]);
+  for (let i = 0; i < 3; i++) { const y = 1.12 + i * .055, x = .27 - i * .012; N.p2('wh' + i, 'lip', [[x, y - .009], [x + .4, y + .02 + i * .05], [x, y + .009]], [[x, y - .02], [x, y + .02]], [[0, 1.5], [.8 + i * .03, 1.5], [.9 + i * .03, 84 + i * 7]]); }
+  let p = null; for (let i = 0; i < 5; i++) { const y = -.75 - i * .24, w = .1 - i * .012; N.j('tj' + i, p, [[-1, y], [1, y]], [0, -9], [10, 30, 34, 26, -34][i], [.62 + i * .055, .74 + i * .052]); N.p2('tl' + i, 'tj' + i, i < 4 ? [[0, y], [w, y], [w - .012, y - .24], [0, y - .24]] : [[0, y], [w, y], [w + .025, y - .13], [0, y - .3]], [[0, -1], [0, 1]], -38, [.28, .4]); p = 'tj' + i; }
+  // the left legs a moment after the right ones
+  for (const q of N.L) if (/^(fore|hind)[kp]?L$/.test(q.n)) q.keys = q.keys.map(([k, a], i) => [i > 2 || (q.n.includes('pL') && i) ? k + .035 : k, a]);
   return N;
 };
+// its print is painted on this very sheet, so that every marking ends up where it belongs
+const TIGER_EXT = 4;
+const tigerHide = () => lkMat('ppTtigerhide', () => cvTex(1024, 1024, g => {
+  const ink = '#241410', cream = '#fff0d6', poly = (c, L) => { g.fillStyle = c; g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); };
+  // a stripe from a to b, w thick in the middle and pointed at both ends, bent by k
+  const stripe = (ax, ay, bx, by, w, k = 0) => { const mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L; g.fillStyle = ink; g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo(mx + nx * (k + w), my + ny * (k + w), bx, by); g.quadraticCurveTo(mx + nx * (k - w), my + ny * (k - w), ax, ay); g.fill(); };
+  g.fillStyle = '#ee8420'; g.fillRect(0, 0, 1024, 1024);
+  g.save();
+  g.translate(512, 512);
+  for (const m of [1, -1]) {
+    g.save();
+    g.scale(m * 1024 / TIGER_EXT, -1024 / TIGER_EXT);
+    poly('#d96a14', [[0, -.76], [.1, -.76], [.12, .72], [0, .72]]);
+    poly(cream, [[.5, -.75], [.62, -.75], [.66, .52], [.54, .52]]);
+    for (let i = 0; i < 11; i++) { const y = -.68 + i * .112; stripe(i % 2 ? .02 : .1, y, i % 2 ? .4 : .55, y - .035, .026, .03); if (i % 2) stripe(.44, y + .02, .6, y - .02, .016); }
+    for (const [y0, y1, s] of [[.2, .5, .6], [-.7, -.36, .57]]) {
+      poly(cream, [[s + .56, y0], [s + .9, y0], [s + .9, y1], [s + .56, y1]]);
+      for (let i = 0; i < 5; i++) { const x = s + .06 + i * .105; stripe(x, i % 2 ? y0 + .02 : y1 - .02, x + .03, i % 2 ? y1 - .13 : y0 + .13, .02, .015); }
+      for (const q of [.33, .66]) stripe(s + .68, lerp(y0 + .07, y1 - .1, q), s + .84, lerp(y0 + .07, y1 - .1, q), .009);
+    }
+    // the face
+    poly(cream, [[.5, .5], [.8, .5], [.8, 1.14], [.44, 1.14]]);
+    poly(cream, [[.09, .9], [.2, .93], [.2, 1.04], [.09, 1.05]]);
+    poly(cream, [[.05, 1.1], [.5, 1.02], [.5, 1.62], [0, 1.62], [0, 1.3]]);
+    stripe(0, .76, .09, .8, .016, .01); stripe(0, .84, .08, .88, .016, .01); stripe(0, .92, .06, .96, .014, .01);
+    stripe(.08, 1.06, .23, 1.0, .018, .015); stripe(.3, .78, .55, .86, .022, .02); stripe(.26, .88, .5, .97, .02, .02); stripe(.25, .98, .44, 1.06, .016, .015);
+    stripe(.26, .56, .54, .55, .022, .02); stripe(.26, .67, .5, .69, .02, .02);
+    poly('#e5677a', [[0, 1.24], [.075, 1.26], [.05, 1.32], [0, 1.35]]);
+    for (let i = 0; i < 6; i++) { g.fillStyle = ink; g.beginPath(); g.arc(.22 + (i % 3) * .05, 1.13 + (i >> 1) * .05, .008, 0, 7); g.fill(); }
+    // the tail: rings, and a dark tip
+    for (let i = 0; i < 6; i++) poly(ink, [[0, -.86 - i * .15], [.14, -.86 - i * .15], [.14, -.91 - i * .15], [0, -.92 - i * .15]]);
+    poly(ink, [[0, -1.78], [.2, -1.78], [.2, -2], [0, -2]]);
+    g.restore();
+  }
+  g.restore();
+  const R = seeded(3); g.globalAlpha = .06; g.fillStyle = '#fff'; for (let i = 0; i < 900; i++) g.fillRect(R() * 1024, R() * 1024, 10 + R() * 40, 1.5);
+}));
 // one length of the dragon: a roof, two flanks, and a red fin standing along the ridge. Laid end to end and flat, they are one long scroll
 const dragonNet = i => {
   const N = net(), t = [.1, .55];
@@ -17927,22 +17976,30 @@ function heldNose(f, s = 1) { const g = new THREE.Group(); f.o.quaternion.copy(_
 // which main spell each comes from
 const HAND_OF = { star: 'paperstar', crane: 'papercranes', dart: 'paperdarts' };
 // flying things that were not folded in the hand first fold themselves in the first moments of flight
-const foldingLook = (key, N, print, n, size, sec, live, spin) => (sp, by) => {
+// tilt: how far it leans back toward whoever threw it, so that its shape can be seen from behind and not only its edge
+const foldingLook = (key, N, print, n, size, sec, live, spin, tilt = 0) => (sp, by) => {
   const i = foldingLook.n = (foldingLook.n || 0) + 1, f = pooled(key, n, () => new Folded(N(), paperMat(typeof print === 'function' ? print(i) : print), 2, true)), h = heldNose(f, size), g = inGroup(spin || null, h), t0 = T - (thrown(f, HAND_OF[key], by) ? sec : 0);
+  g.userData.q.rotation.x = -tilt;
   g.userData.beat = k => { const s = T - t0; f.step(s / sec, .016, live && s > sec * .7); if (live) live(f, s, k); };
   return g;
 };
 const colourful = i => '~' + PRINT_NAMES[i % PRINT_NAMES.length];
-LOOK.paperstar = foldingLook('star', starNet, colourful, 26, .42, .16, null, [0, 26, 0]);
-LOOK.papercrane = foldingLook('crane', craneNet, colourful, 18, .52, .34, (f, s, k) => { const a = Math.sin(s * 17 + k * 2) * 34; f.live.wingR = f.live.wingL = -a; });
+LOOK.paperstar = foldingLook('star', starNet, colourful, 26, .5, .16, null, [0, 26, 0], .95);
+LOOK.papercrane = foldingLook('crane', craneNet, i => '=' + PRINT_NAMES[i % PRINT_NAMES.length], 18, .6, .34, (f, s, k) => { const a = Math.sin(s * 17 + k * 2) * 34; f.live.wingR = f.live.wingL = -a; }, null, .6);
 LOOK.paperdart = foldingLook('dart', planeNet, i => ['cream', 'indigo', 'vermilion'][i % 3], 26, .4, .2, null);
 LOOK.paperspear = foldingLook('spear', spearNet, i => ['indigo', 'vermilion'][i % 2], 14, .95, .001, null, [0, 0, 7]);
 // for the ring round your wizard in the menu, where nothing should ever run out
 LOOK.menucrane = () => { const i = LOOK.menucrane.n = (LOOK.menucrane.n || 0) + 1, o = new THREE.Mesh(i % 2 ? foldedGeo('crane', craneNet, 1, flyWay) : foldedGeo('star', starNet, 1, flyWay), paperMat(colourful(i))); o.scale.setScalar(i % 2 ? .24 : .17); o.castShadow = true; const g = inGroup(i % 2 ? null : [0, 5, 0], o); return g; };
 
 // ============================================================ THE PAPER TIGER
+const TIGER_FOLD = 2.3;
+// [when, sound, pitch, and the place on the sheet: which piece, x, y]
+const TIGER_STEPS = [[0, 'scroll', 1.5, 'back', .2, 0], [.1, 'foldup', .8, 'side', .56, 0], [.25, 'foldup', .95, 'side', .24, 0], [.4, 'foldup', 1.1, 'fore', .6, .35], [.47, 'foldup', 1.2, 'hind', .57, -.5], [.61, 'foldup', 1.35, 'nape', .2, .6], [.76, 'foldup', 1.55, 'ear', .2, .8], [1, 'dragonroar', 1.9, 'back', .1, .4]];
+// the places that can touch the floor before the paws do
+const TIGER_LOW = [['back', 0, 0], ['side', .56, -.7], ['side', .6, .5], ['ruff', .5, .78], ['cheek', .62, .8], ['cheek', .48, 1.12], ['fur', .76, .93], ['lip', .4, 1.08], ['fang', .52, 1.2], ['chin', .13, 1.52], ['forek', 1.22, .3], ['hindk', 1.19, -.5], ['fore', .9, .3], ['hind', .87, -.5]];
 function makePaperTiger(col) {
-  const U = creatureU(col, .5), root = new THREE.Group(), hold = new THREE.Group(), f = new Folded(tigerNet(), paperMat('=tiger', U), 1.24, false), eyes = new THREE.Group(), S = 1.32;
+  const U = creatureU(col, .5), root = new THREE.Group(), hold = new THREE.Group(), f = new Folded(tigerNet(), paperMat('=tiger', U), TIGER_EXT, false), eyes = new THREE.Group(), S = 1.32, rim = U.uRim.value.clone();
+  f.o.material.map = tigerHide();
   hold.add(f.o);
   f.o.quaternion.copy(_fold90);
   hold.scale.setScalar(S);
@@ -17950,47 +18007,62 @@ function makePaperTiger(col) {
   const eM = lkMat('ppEye', () => gm('#ffe27a', 4));
   for (const s of [-1, 1]) { const e = new THREE.Mesh(G.sphL, eM); e.scale.set(.035, .024, .035); e.userData.s = s; eyes.add(e); }
   f.o.add(eyes);
-  let ph = 0, at = 0, hit = 0, last = -9, age = 9, lx = null, side = 0;
+  let ph = 0, at = 0, hit = 0, last = -9, age = 9, side = 0, step = 0, stood = 9;
   const legs = { foreR: 0, hindL: .3, foreL: Math.PI, hindR: Math.PI + .3 };
   return {
     root, h: 1.75, r: .8,
+    sec: TIGER_FOLD,   // how long the folding takes
+    ready() { last = T; age = 99; step = 99; stood = 9; },   // it was already standing there
     attack() { at = 1; side = 1 - side; },
     hit() { hit = 1; },
     update(dt, sp) {
-      if (T - last > .35) { age = 0; at = 0; lx = null; sfx('foldup', root.position, 1.2); }   // called up again: start from the sheet
+      if (T - last > .35) { age = 0; at = 0; step = 0; stood = 0; }   // called up again: start from the sheet
       last = T;
       age += dt;
       ph += dt * (3 + sp * 1.55);
       at = Math.max(0, at - dt * 2.1);
       hit = Math.max(0, hit - dt * 6);
       U.uHit.value = hit * .5;
-      const k = clamp(age / .85, 0, 1), go = Math.min(1, sp / 3) * (k >= 1 ? 1 : 0), p = 1 - at, busy = at > 0, crouch = busy ? smoothRise(p, 0, .22) * (1 - smoothRise(p, .24, .36)) : 0, pounce = busy ? smoothRise(p, .24, .4) * (1 - smoothRise(p, .55, 1)) : 0, L = f.live, W2 = f.spin;
+      U.uRim.value.copy(rim).multiplyScalar(.12 + .88 * ss(age / this.sec, .75, 1));   // flat paper is seen edge-on, where the coloured rim would drown the print
+      const k = clamp(age / this.sec, 0, 1), go = Math.min(1, sp / 3) * (k >= 1 ? 1 : 0), p = 1 - at, busy = at > 0, crouch = busy ? smoothRise(p, 0, .22) * (1 - smoothRise(p, .24, .36)) : 0, pounce = busy ? smoothRise(p, .24, .4) * (1 - smoothRise(p, .55, 1)) : 0, L = f.live, W2 = f.spin;
+      // every step of the folding has a sound of its own, higher each time, and a few sparks where it happens
+      while (step < TIGER_STEPS.length && k >= TIGER_STEPS[step][0]) {
+        const [, name, pitch, n, x, y] = TIGER_STEPS[step++];
+        sfx(name, root.position, .9, pitch);
+        root.updateWorldMatrix(true, true);
+        for (const s of [-1, 1]) { f.point(n + (s > 0 ? 'R' : 'L'), x * s, y, _a).applyMatrix4(f.o.matrixWorld); burst(_a, 6, { spd: [.6, 2.4], life: [.25, .55], s0: .06, s1: .01, tile: 14, c: EL.paper.l, hdr: 3, drag: 2 }); }
+      }
+      if (k >= 1) stood += dt;
+      const shake = stood < .5 ? Math.sin(stood * 46) * (1 - stood / .5) : 0;   // it shakes itself once it is up
       for (const n in legs) {
         const w = Math.sin(ph + legs[n]), up = Math.max(0, Math.cos(ph + legs[n])), sg = n.endsWith('R') ? 1 : -1, fore = n.startsWith('fore'), key = n.slice(0, 4), S2 = n.slice(4);
         const reach = fore && (side ? S2 === 'R' : S2 === 'L') ? pounce : 0;
-        W2[n] = sg * (w * 27 * go + crouch * (fore ? 24 : -30) + reach * 74 + pounce * (fore ? 26 : -24)) * k;
-        W2[key + 'k' + S2] = sg * ((fore ? -1 : 1) * (8 + up * 46 * go) - crouch * (fore ? 40 : -48)) * k;
+        W2[n] = sg * (w * 27 * go + crouch * (fore ? 24 : -30) + reach * 74 + pounce * (fore ? 26 : -24)) * ss(k, .6, 1);
+        W2[key + 'k' + S2] = sg * ((fore ? -1 : 1) * (8 + up * 46 * go) - crouch * (fore ? 40 : -48)) * ss(k, .6, 1);
       }
-      L.neck = k * (Math.sin(ph * 2) * 4 * go - crouch * 14 + pounce * 16 + Math.sin(T * 1.7) * 3);
-      L.hd = k * (Math.sin(ph * 2 + 1) * 4 * go + Math.sin(T * 1.1) * 4);
+      L.neck = ss(k, .75, 1) * (Math.sin(ph * 2) * 4 * go - crouch * 14 + pounce * 16 + Math.sin(T * 1.7) * 3);
+      L.hd = ss(k, .8, 1) * (Math.sin(ph * 2 + 1) * 4 * go + Math.sin(T * 1.1) * 4);
       L.nose = k * pounce * 24;
-      for (let i = 0; i < 5; i++) { L['tj' + i] = k * Math.sin(T * 3.1 - i * .7) * 9; W2['tj' + i] = 0; }
-      L.earR = L.earL = k * (Math.sin(T * 7) > .96 ? 26 : 0) - 30 * pounce;
+      for (let i = 0; i < 5; i++) { L['tj' + i] = ss(k, .8, 1) * Math.sin(T * 3.1 - i * .7) * 9; W2['tj' + i] = 0; }
+      L.furR = L.furL = shake * 16;
+      L.earR = L.earL = shake * 20 + ss(k, .9, 1) * (Math.sin(T * 7) > .96 ? 26 : 0) - 30 * pounce;
       f.step(k, dt, true);
       // it stands on its paws, however far the folding has got
       let low = 9;
       for (const n in legs) { const q = f.point(n.slice(0, 4) + 'p' + n.slice(4), (n.startsWith('fore') ? 1.22 : 1.19) * (n.endsWith('R') ? 1 : -1), n.startsWith('fore') ? .33 : -.55, _a); low = Math.min(low, q.z); }
-      hold.position.y = (k < .12 ? lerp(1.2, .05, k / .12) : -low * S + .02) + Math.abs(Math.sin(ph)) * .05 * go + pounce * .34;
+      if (k < 1) for (const [n, x, y] of TIGER_LOW) for (const s of [-1, 1]) low = Math.min(low, f.point(n + (s > 0 ? 'R' : 'L'), x * s, y, _a).z);   // until then it lies on whatever is lowest
+      hold.position.y = -low * S + .03 + 1.1 * (1 - ss(k, 0, .08)) + Math.abs(Math.sin(ph)) * .05 * go + pounce * .34;
       hold.rotation.x = -crouch * .12 - pounce * .3;
+      hold.rotation.z = shake * .09;
       hold.position.z = pounce * .7 - crouch * .15;
-      for (const e of eyes.children) { f.point('brow' + (e.userData.s > 0 ? 'R' : 'L'), .15 * e.userData.s, 1.0, e.position); e.position.z += .02; e.visible = k > .8; }
-      if (k < 1 && Math.random() < dt * 40) P(root.position.x + rnd(-.7, .7), root.position.y + rnd(.1, 1.3), root.position.z + rnd(-.7, .7), 0, rnd(.4, 1.4), 0, .5, .05, .01, 14, EL.paper.l, 1, { hdr: 2.6 });
+      for (const e of eyes.children) { f.point('brow' + (e.userData.s > 0 ? 'R' : 'L'), .15 * e.userData.s, 1.0, e.position); e.position.z += .02; e.visible = k > .84; e.scale.y = .024 * ss(k, .84, .92) + .001; }
+      if (k < 1 && Math.random() < dt * 14) P(root.position.x + rnd(-.7, .7), root.position.y + rnd(.1, 1.1), root.position.z + rnd(-.7, .7), 0, rnd(.4, 1.4), 0, .5, .05, .01, 14, EL.paper.l, 1, { hdr: 2.6 });
     },
     dispose() { takeAway(root); }
   };
 }
 // folds: it is made where it stands, so it does not rise out of the floor like the others
-UNIT.ptiger = { make: makePaperTiger, folds: true, el: 'paper', hp: 190, spd: 8.4, reach: 1.7, cd: 1, wind: .24, kb: 5, up: 2.5, ahead: 2.8 };
+UNIT.ptiger = { make: makePaperTiger, folds: true, el: 'paper', hp: 190, spd: 8.4, reach: 1.7, cd: 1, wind: .24, kb: 5, up: 2.5, ahead: 2.8, wake: TIGER_FOLD + .15 };
 UNIT_IDS.push('ptiger');
 // ============================================================ THE ORIGAMIST: it was a flat sheet a moment ago
 TRAIL.paper = (x, y, z, v, big) => {
@@ -18020,18 +18092,27 @@ const _hA = v3(), _hFace = new THREE.Quaternion().setFromEuler(new THREE.Euler(.
 function nextSheet(e) {
   const h = e.sheet, print = ['vermilion', 'indigo', 'gold', 'jade', 'plum'][h.n++ % 5];
   h.t = T;
-  h.mat = paperMat(h.id === 'paperdarts' ? print : '~' + print);
+  h.mat = paperMat((h.id === 'paperdarts' ? '' : h.id === 'papercranes' ? '=' : '~') + print);   // cranes are seen from both sides
   h.f.o.material = h.mat;
   h.f.set(0);
 }
+// which one is in the hand: the last main spell thrown, for as long as it is on a key. Before the first throw, the one on the first key that has one.
+// Only your own machine knows what is on your keys, so everybody else goes by what they saw you throw
+function handSpell(e) {
+  const slots = e.build && e.build.slots;
+  if (!slots) return e.threw || 'paperstar';
+  if (e.threw && (!e.local || Object.values(slots).includes(e.threw))) return e.threw;
+  return Object.values(slots).find(id => IN_HAND[id]) || '';
+}
+function takeSheet(e, id) {
+  if (e.sheet) { e.sheet.f.o.removeFromParent(); e.sheet.f.g.dispose(); }
+  e.sheet = { id, f: new Folded(IN_HAND[id][0](), paperMat('~vermilion'), 2), n: Math.abs(e.id) % 5, t: T };
+  nextSheet(e);
+}
 function stepSheet(e, dt) {
-  const build = e.build && e.build.slots, id = build && IN_HAND[build.pri] ? build.pri : e.threw || (build && build.pri ? '' : 'paperstar');
-  if (!e.model || e.school !== 'paper' || !id) { if (e.sheet) e.sheet.f.o.visible = false; return; }
-  if (!e.sheet || e.sheet.id !== id) {
-    if (e.sheet) { e.sheet.f.o.removeFromParent(); e.sheet.f.g.dispose(); }
-    e.sheet = { id, f: new Folded(IN_HAND[id][0](), paperMat('~vermilion'), 2), n: Math.abs(e.id) % 5, t: T };
-    nextSheet(e);
-  }
+  const id = e.school === 'paper' ? handSpell(e) : '';
+  if (!e.model || !id) { if (e.sheet) e.sheet.f.o.visible = false; return; }
+  if (!e.sheet || e.sheet.id !== id) takeSheet(e, id);
   const h = e.sheet, o = h.f.o, fp = seeFp(e), m = fp ? FPV.m : e.model, A = e.model.A, busy = A.cast > .05 && A.castK !== 'pri';
   if (o.parent !== m.root) { m.root.add(o); o.castShadow = o.receiveShadow = !fp; }
   o.visible = !e.dead && !busy && !e.emo && !has(e, 'flat') && !has(e, 'glide') && !has(e, 'hidden');
@@ -18049,8 +18130,11 @@ function stepSheet(e, dt) {
 EACH_FRAME.push(dt => { for (const e of ents.values()) stepSheet(e, dt); });
 // what leaves the hand is the one that was folded there. All the shots of one throw share its paper
 function thrown(f, id, by) {
-  const h = by && by.sheet;
-  if (!h || h.id !== id || DRY.on) { if (by) by.threw = id; return false; }
+  if (!by || DRY.on) return false;
+  by.threw = id;
+  if (!by.sheet) return false;
+  if (by.sheet.id !== id) takeSheet(by, id);   // another main spell than last time: the hand changes over with this very throw
+  const h = by.sheet;
   if (h.sent !== T) { h.sent = T; h.last = h.mat; nextSheet(by); }
   f.o.material = h.last;
   f.set(1);
@@ -19319,7 +19403,7 @@ HIT_LOOK.pendulum = (p, s) => { sign(p, 'brass', '#ffc878', .75 * s, .4, { grow:
 HIT_LOOK.peas = (p, s) => { bits(p, 'pea', 3, 4, { dur: .8 }); drops(p, 3, 3, [.35, .7, .1], [.6, .9, .3], .07); };
 HIT_LOOK.baguette = (p, s) => { bits(p, 'crumb', 10, 5); puffs(p, 3 * s, 2, [.9, .8, .6], .35, .35); };
 HIT_LOOK.creampie = (p, s) => { sign(p, 'splat', '#fff4e0', .95 * s, .5, { hdr: 1.1, grow: .4 }); drops(p, 30 * s, 6, [1, .97, .9], [1, .9, .75], .2); bits(p, 'crumb', 7, 5); };
-HIT_LOOK.popcorn = (p, s) => { sign(p, 'star', '#ffe9a0', .35 * s, .18, { hdr: 1.6 }); burst(p, 8, { spd: [2, 6], up: 2, life: [.5, .9], s0: .13, s1: .11, tile: 10, c: [1, .95, .75], add: 0, grav: 13, spin: 10 }); };
+HIT_LOOK.popcorn = (p, s) => { shock(p, 2 * s, '#ffe9a0', .28); sign(p, 'star', '#ffe9a0', .35 * s, .18, { hdr: 1.6 }); burst(p, 8, { spd: [2, 6], up: 2, life: [.5, .9], s0: .13, s1: .11, tile: 10, c: [1, .95, .75], add: 0, grav: 13, spin: 10 }); };
 // ---- Maestro
 HIT_LOOK.arpeggio = (p, s) => { sign(p, 'ripple', '#7ff0ff', .4 * s, .3, { grow: 1.1 }); musicBit(p, 1.5); sparks(p, 5, 6, EL.music.l); };
 HIT_LOOK.cymbal = (p, s) => { sign(p, 'brass', '#ffd766', .95 * s, .45, { spin: 9, grow: .3 }); sparks(p, 24 * s, 13, [1, .8, .35], [1, 1, .85]); };
@@ -19622,7 +19706,7 @@ const PLAY_NAME = (n, flag) => flag ? (n ? 'Flag capture and ' + n + (n > 1 ? ' 
 function startReplay(done) {
   const C = REC.clip, e = C && ents.get(C.id); if (!C || !e || document.hidden) return done(); clearField(); if (isMode('ctf')) setupModes();
   for (const u of ents.values()) { u.buf.length = 0; u.st = {}; u.shieldU = u.shield = 0; u.shieldCtx = null; u.emo = null; u.leap = u.dash = null; }
-  Object.assign(REPLAY, { on: true, C, i: 0, k: 0, clock: C.fr[0].t, hold: 1.5, done, yaw: e.yaw, pitch: -.1, turn: 0, cut: true, star: e, rate: 1 }); for (const m of C.fr[0].m) puppet(m);
+  Object.assign(REPLAY, { on: true, C, i: 0, k: 0, clock: C.fr[0].t, hold: 1.5, done, yaw: e.yaw, pitch: -.1, turn: 0, cut: true, star: e, rate: 1 }); for (const m of C.fr[0].m) { const M = puppet(m).model; if (M.ready) M.ready(); }
   const c = TEAMS[e.team].col; $('rpName').textContent = e.name; $('rpName').style.color = c; $('rpWhat').textContent = PLAY_NAME(C.n, C.flag) + ' · ' + SCHOOLS[e.school].name; $('rpIc').innerHTML = icon(SCH_ICON[e.school], e.school); $('replay').classList.remove('run'); show('replay'); sfx('horn', null, .9, 1.2);
 }
 function endReplay(quiet) { if (quiet) REC.tail = 0; if (!REPLAY.on) return; REPLAY.on = false; REPLAY.rate = 1; show('replay', false); clearField(); for (const u of ents.values()) { u.dead = true; u.st = {}; u.model.root.visible = false; } if (!quiet) REPLAY.done(); }
@@ -21561,7 +21645,7 @@ CUTS.paper = { D: 5.3, hit: 2.75,
   // four cranes that were in there too
   [2.8, () => { for (let i = 0; i < 4; i++) { const f = new Folded(craneNet(), paperMat('~' + PRINT_NAMES[i]), 2), h = heldNose(f, .55), a0 = i * 1.571; addProp({ root: h, update() { }, dispose() { scene.remove(h); f.g.dispose(); } }, spot(0, 0, 1), (o, dt) => { const k = easeOut(o.t / 1), a = a0 + o.t * 2.1, at = u => spot(lerp(.3, 1.75, k), u, lerp(.8, 1.7 + (i % 2) * .6, k) + Math.sin(o.t * 3 + i) * .12); h.position.copy(at(a)); h.lookAt(at(a + .12)); h.rotateZ(.35); f.live.wingR = f.live.wingL = Math.sin(o.t * 15 + i) * 32; f.step(o.t / .45, dt, true); h.scale.setScalar(.55 * Math.min(1, o.t * 5) * clamp((CUTS.paper.D - CUT.t) * 5, .001, 1)); }); } }],
   // and a tiger, from a rug
-  [3.35, () => { const m = makePaperTiger(EL.paper.c2), q = spot(1.95, 1.5); m.root.rotation.y = FACE + .35; m.root.traverse(o => { o.frustumCulled = false; }); addProp(m, q, (o, dt) => { o.m.root.position.copy(q); o.m.root.rotation.y = FACE + .35 - .2 * ss(o.t, .9, 1.3); if (o.t > 1.15 && !o.roar) { o.roar = 1; sfx('dragonroar', null, .4, 1.9); } o.m.update(dt, 0); }); }]],
+  [2.9, () => { const m = makePaperTiger(EL.paper.c2), q = spot(1.95, 1.5); m.sec = 1.85; m.root.rotation.y = FACE + .35; m.root.traverse(o => { o.frustumCulled = false; }); addProp(m, q, (o, dt) => { o.m.root.position.copy(q); o.m.root.rotation.y = FACE + .35 - .2 * ss(o.t, 1.85, 2.2); o.m.update(dt, 0); }); }]],
   flow(t, dt) {
     PV.m.root.visible = t >= 2.72;
     if (t > 2.75) often(dt, 22, () => swirl(Math.random() < .6 ? EL.paper.l : EL.paper.l2, 1.4, 14, .045));

@@ -26,18 +26,27 @@ const _hA = v3(), _hFace = new THREE.Quaternion().setFromEuler(new THREE.Euler(.
 function nextSheet(e) {
   const h = e.sheet, print = ['vermilion', 'indigo', 'gold', 'jade', 'plum'][h.n++ % 5];
   h.t = T;
-  h.mat = paperMat(h.id === 'paperdarts' ? print : '~' + print);
+  h.mat = paperMat((h.id === 'paperdarts' ? '' : h.id === 'papercranes' ? '=' : '~') + print);   // cranes are seen from both sides
   h.f.o.material = h.mat;
   h.f.set(0);
 }
+// which one is in the hand: the last main spell thrown, for as long as it is on a key. Before the first throw, the one on the first key that has one.
+// Only your own machine knows what is on your keys, so everybody else goes by what they saw you throw
+function handSpell(e) {
+  const slots = e.build && e.build.slots;
+  if (!slots) return e.threw || 'paperstar';
+  if (e.threw && (!e.local || Object.values(slots).includes(e.threw))) return e.threw;
+  return Object.values(slots).find(id => IN_HAND[id]) || '';
+}
+function takeSheet(e, id) {
+  if (e.sheet) { e.sheet.f.o.removeFromParent(); e.sheet.f.g.dispose(); }
+  e.sheet = { id, f: new Folded(IN_HAND[id][0](), paperMat('~vermilion'), 2), n: Math.abs(e.id) % 5, t: T };
+  nextSheet(e);
+}
 function stepSheet(e, dt) {
-  const build = e.build && e.build.slots, id = build && IN_HAND[build.pri] ? build.pri : e.threw || (build && build.pri ? '' : 'paperstar');
-  if (!e.model || e.school !== 'paper' || !id) { if (e.sheet) e.sheet.f.o.visible = false; return; }
-  if (!e.sheet || e.sheet.id !== id) {
-    if (e.sheet) { e.sheet.f.o.removeFromParent(); e.sheet.f.g.dispose(); }
-    e.sheet = { id, f: new Folded(IN_HAND[id][0](), paperMat('~vermilion'), 2), n: Math.abs(e.id) % 5, t: T };
-    nextSheet(e);
-  }
+  const id = e.school === 'paper' ? handSpell(e) : '';
+  if (!e.model || !id) { if (e.sheet) e.sheet.f.o.visible = false; return; }
+  if (!e.sheet || e.sheet.id !== id) takeSheet(e, id);
   const h = e.sheet, o = h.f.o, fp = seeFp(e), m = fp ? FPV.m : e.model, A = e.model.A, busy = A.cast > .05 && A.castK !== 'pri';
   if (o.parent !== m.root) { m.root.add(o); o.castShadow = o.receiveShadow = !fp; }
   o.visible = !e.dead && !busy && !e.emo && !has(e, 'flat') && !has(e, 'glide') && !has(e, 'hidden');
@@ -55,8 +64,11 @@ function stepSheet(e, dt) {
 EACH_FRAME.push(dt => { for (const e of ents.values()) stepSheet(e, dt); });
 // what leaves the hand is the one that was folded there. All the shots of one throw share its paper
 function thrown(f, id, by) {
-  const h = by && by.sheet;
-  if (!h || h.id !== id || DRY.on) { if (by) by.threw = id; return false; }
+  if (!by || DRY.on) return false;
+  by.threw = id;
+  if (!by.sheet) return false;
+  if (by.sheet.id !== id) takeSheet(by, id);   // another main spell than last time: the hand changes over with this very throw
+  const h = by.sheet;
   if (h.sent !== T) { h.sent = T; h.last = h.mat; nextSheet(by); }
   f.o.material = h.last;
   f.set(1);

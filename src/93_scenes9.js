@@ -30,7 +30,7 @@ CUTS.paper = { D: 5.3, hit: 2.75,
   // four cranes that were in there too
   [2.8, () => { for (let i = 0; i < 4; i++) { const f = new Folded(craneNet(), paperMat('~' + PRINT_NAMES[i]), 2), h = heldNose(f, .55), a0 = i * 1.571; addProp({ root: h, update() { }, dispose() { scene.remove(h); f.g.dispose(); } }, spot(0, 0, 1), (o, dt) => { const k = easeOut(o.t / 1), a = a0 + o.t * 2.1, at = u => spot(lerp(.3, 1.75, k), u, lerp(.8, 1.7 + (i % 2) * .6, k) + Math.sin(o.t * 3 + i) * .12); h.position.copy(at(a)); h.lookAt(at(a + .12)); h.rotateZ(.35); f.live.wingR = f.live.wingL = Math.sin(o.t * 15 + i) * 32; f.step(o.t / .45, dt, true); h.scale.setScalar(.55 * Math.min(1, o.t * 5) * clamp((CUTS.paper.D - CUT.t) * 5, .001, 1)); }); } }],
   // and a tiger, from a rug
-  [3.35, () => { const m = makePaperTiger(EL.paper.c2), q = spot(1.95, 1.5); m.root.rotation.y = FACE + .35; m.root.traverse(o => { o.frustumCulled = false; }); addProp(m, q, (o, dt) => { o.m.root.position.copy(q); o.m.root.rotation.y = FACE + .35 - .2 * ss(o.t, .9, 1.3); if (o.t > 1.15 && !o.roar) { o.roar = 1; sfx('dragonroar', null, .4, 1.9); } o.m.update(dt, 0); }); }]],
+  [2.9, () => { const m = makePaperTiger(EL.paper.c2), q = spot(1.95, 1.5); m.sec = 1.85; m.root.rotation.y = FACE + .35; m.root.traverse(o => { o.frustumCulled = false; }); addProp(m, q, (o, dt) => { o.m.root.position.copy(q); o.m.root.rotation.y = FACE + .35 - .2 * ss(o.t, 1.85, 2.2); o.m.update(dt, 0); }); }]],
   flow(t, dt) {
     PV.m.root.visible = t >= 2.72;
     if (t > 2.75) often(dt, 22, () => swirl(Math.random() < .6 ? EL.paper.l : EL.paper.l2, 1.4, 14, .045));
