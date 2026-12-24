@@ -189,7 +189,8 @@ function tick(dt) {
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); const t1 = performance.now(); step(dt); perf.cpu += (performance.now() - t1) / 1000; }
-function step(dt) { dt *= REPLAY.rate; stepHold(); if (GATEHOLD.on && NET.mode === 'solo') warmUp(); else tick(dt); stepRoom(); HAVEN.thru = !(me && me.sanc); stepCamera(dt); HAVEN.thru = false; stepWorld(dt); stepLive(dt); const hush = T < FX.stopU ? .1 : 1; stepDebris(dt * hush); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace * hush); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFrame(dt); }
+function step(dt) { dt *= REPLAY.rate; stepHold(); if (GATEHOLD.on && NET.mode === 'solo') { warmUp(); if (++GATEHOLD.n % 12) { stepGate(); return; } } else tick(dt);   // behind the bar the picture is drawn only now and then, to find out what else it needs
+  stepRoom(); HAVEN.thru = !(me && me.sanc); stepCamera(dt); HAVEN.thru = false; stepWorld(dt); stepLive(dt); const hush = T < FX.stopU ? .1 : 1; stepDebris(dt * hush); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace * hush); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFrame(dt); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }

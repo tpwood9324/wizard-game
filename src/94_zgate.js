@@ -2,7 +2,7 @@
 // A shader takes the graphics driver about a seventh of a second to build, and drawing with one that is not ready stops the whole game until it is.
 // So nothing is drawn with it until then: the thing is left out for a moment, and everything else carries on.
 // The driver builds several at once, but too many together stop the picture as well, so they are handed over a few at a time.
-const GATE = { on: true, known: new WeakMap(), now: [], later: [], building: [], stage: 0, clock: 0, born: new WeakMap(), rested: new WeakMap(), leaks: [], cold: 0, slack: 1.2 };   // now: something on screen is waiting for it. later: got ready ahead of time
+const GATE = { on: true, known: new WeakMap(), now: [], later: [], building: [], stage: 0, clock: 0, born: new WeakMap(), rested: new WeakMap(), leaks: [], cold: 0, slack: 1.1 };   // now: something on screen is waiting for it. later: got ready ahead of time
 const GATE_MOST = 5;   // how many are being built at once, when it is only getting ready
 const GATE_RUSH = clamp((navigator.hardwareConcurrency || 4) - 2, GATE_MOST, 12);   // and when something on screen is waiting
 // On some Windows computers Chrome takes a fixed quarter of a second over every new shader, one after another, and says one is ready before that has happened.
@@ -20,7 +20,7 @@ function gaugeDriver() {
   gl.linkProgram(p);
   gl.getProgramParameter(p, gl.LINK_STATUS);
   const each = (performance.now() - t0) / 2;
-  GATE.stage = each > 50 || /[?&]cold\b/.test(location.search) ? clamp(each, 256, 400) : 0;
+  GATE.stage = each > 50 || /[?&]cold\b/.test(location.search) ? clamp(each, 256, 290) : 0;
   gl.deleteProgram(p);
   for (const s of made) gl.deleteShader(s);
 }
@@ -39,10 +39,6 @@ function settled(p) {
   if (!p.isReady()) return false;
   if (!GATE.stage || !GATE.born.has(p)) return true;
   const now = performance.now();
-  if (GATEHOLD.on || !G_BOOTED.on) {   // behind the bar nobody sees it stop, so there is no need to wait
-    if (!GATE.rested.has(p)) { GATE.rested.set(p, 0); if (now - GATE.born.get(p) > 120) GATE.cold++; }
-    return true;
-  }
   if (!GATE.rested.has(p)) {
     if (now - GATE.born.get(p) < 120) GATE.rested.set(p, 0);   // it was kept from an earlier visit
     else { GATE.clock = Math.max(GATE.clock, now) + turnOf(p); GATE.rested.set(p, GATE.clock + 80); GATE.cold++; }
@@ -167,15 +163,15 @@ async function gateAll(o, say) {
 async function gateTitle(say) {
   let quiet = 0, most = 1;
   while (quiet < 2) {
-    drawFrame(.016);
+    drawFrame(.016);   // seldom: whatever is drawn meanwhile only gets in the driver's way
     const left = GATE.now.length + GATE.building.length;
     most = Math.max(most, left);
     quiet = left ? 0 : quiet + 1;
     say(1 - left / most);
-    for (let i = 0; i < 12; i++) { stepGate(0); await new Promise(r => setTimeout(r, 8)); }
+    for (let i = 0; i < 30; i++) { stepGate(0); await new Promise(r => setTimeout(r, 8)); if (!left && i > 4) break; }
   }
 }
-const GATEHOLD = { on: false, passes: false, t0: 0, most: 1, calm: 0 };
+const GATEHOLD = { on: false, passes: false, t0: 0, most: 1, calm: 0, n: 0 };
 const holdMost = () => NET.mode === 'solo' ? 150 : 40;   // seconds. Other players do not wait for this one
 function askAll(o) { o.traverse(q => { if (drawable(q)) eachShader(q, m => gateAsk(m, q, GATE.later)); }); }
 function startHold() {
@@ -183,7 +179,7 @@ function startHold() {
   GATEHOLD.on = true;
   GATEHOLD.t0 = performance.now();
   GATEHOLD.most = 1;
-  GATEHOLD.calm = 0;
+  GATEHOLD.calm = GATEHOLD.n = 0;
   warmUp.more = true;
   askAll(scene);
 }
@@ -200,7 +196,7 @@ function stepHold() {
     $('loadmsg').textContent = 'Getting the graphics ready. This happens once on this computer';
     $('bar').firstChild.style.width = Math.max(4, 100 * (1 - left / GATEHOLD.most)) + '%';
   }
-  if (GATEHOLD.calm > 3 || secs > holdMost()) endHold();
+  if (GATEHOLD.calm > 24 || secs > holdMost()) endHold();
 }
 function endHold() {
   if (!GATEHOLD.passes) { GATEHOLD.passes = true; warmPasses(); }
