@@ -356,25 +356,27 @@ function holdPoint(e) {
 KIND.swat = (c, o, dir) => {
   const { sp, e } = c, i = e.swatN = e.swatN ? 0 : 1, s = i ? 1 : -1, reach = sp.range * (1 + .03 * (c.rk - 1)), up = v3(0, 1, 0);
   const at = v3(e.pos.x, e.pos.y + 1.15, e.pos.z);
-  handMove(e, i, .42, (k, D, W) => {
-    const a = s * (1.35 - 2.4 * smooth(k, .08, .55)), d = dir.clone().applyAxisAngle(up, a);
-    D.p.copy(W.chest).addScaledVector(d, reach * .68);
-    D.f = d;
-    D.n = v3(d.z, 0, -d.x).multiplyScalar(-s);
-    D.s = 1.75 * seen(e);
-    D.pose = 'flat';
+  // The hand stands upright with its back to its owner, so its whole shape shows all the way across. It is in the middle when the blow lands
+  handMove(e, i, .54, (k, D, W) => {
+    const a = s * (1.1 - 2.05 * smooth(k, .1, .52)), d = dir.clone().applyAxisAngle(up, a), along = v3(d.z, 0, -d.x).multiplyScalar(-s);
+    D.p.copy(W.chest).addScaledVector(d, reach * .62);
+    D.p.y += seeFp(e) ? .1 : .55;
+    D.f = v3(0, 1, 0).addScaledVector(d, .35).addScaledVector(along, -.35);
+    D.n = dir.clone().addScaledVector(along, .7);
+    D.s = 2.4 * seen(e);
+    D.pose = 'open';
     D.wig = 0;
   });
-  sweep(at, dir, reach * .9, 0, s, .28, PINK, .5 * seen(e));
+  sweep(at, dir, reach * .9, 0, s, .28, PINK, .25 * seen(e));
   sfx('blade_c', e.pos, .7, .6);
-  after(.13, () => {
+  after(.16, () => {
     if (e.dead) return;
     const side = v3(dir.z, 0, -dir.x).multiplyScalar(-s);
     let any = false;
     for (const u of foes(e.team)) {
       if (!inReach(e, u, dir, reach, Math.cos(sp.ang))) continue;
       any = true;
-      fxImpact('tickle', v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), .8);
+      fxImpact('tickle', v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), .5);
       if (c.own) ctxHurt(c, u, sp.dmg, { kb: away(u, e.pos, sp.kb * .5, 2.2).addScaledVector(side, sp.kb) });
     }
     if (!any) return;

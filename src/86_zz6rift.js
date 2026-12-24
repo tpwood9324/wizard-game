@@ -251,7 +251,7 @@ function doorShot(s, to, dt) {
     s.v.copy(turned(D, M, s.v));
     s.hit.clear();
     s.doorT = T + .08;
-    if (s.sp.lock) s.prey = latch(s.c.e, s.p, s.v.clone().normalize(), s.sp.lock);   // a seeking shot looks again on this side
+    if (s.sp.lock) s.prey = latch(s.c.e, s.p, s.v.clone().normalize(), s.sp.lock, s.sp.pick);   // a seeking shot looks again on this side
     if (!s.sp.fuse) s.life = Math.max(s.life, .7);
     if (s.tr) s.tr.p = null;
     to.copy(s.p).addScaledVector(s.v, dt * (1 - k));
