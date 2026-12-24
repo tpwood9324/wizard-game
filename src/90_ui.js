@@ -70,7 +70,7 @@ function drawHud(dt) {
     if (me.dead && (MS.ph === 'fight')) { if (T > ui.banT - .4) { $('ban').style.opacity = 1; ui.banT = T + .4; const h = $('ban').children; h[0].textContent = me.respawn ? Math.max(1, Math.ceil(me.respawn - T)) : 'Out this round'; h[1].textContent = me.respawn ? 'until you return' : 'Your team has no respawns left. Watching ' + ((CAM.spec && CAM.spec.name) || 'the arena'); } }
   }
   // nameplates
-  const Lk = new Set(); for (const u of allUnits()) { if (u === me || !alive(u)) continue; const ally = me && u.team === me.team, d = camera.position.distanceTo(u.pos); if (!ally && T > (u.lT || 0)) { u.lT = T + .15; u.lv = d < 60 && los(camera.position, eye(u)); } if (!ally && (!u.lv || (me && (has(me, 'blind') || luckHurts('dark', me))) || has(u, 'hidden'))) continue; const q = project(u.pos.x, u.pos.y + (u.minion ? u.h + .25 : 2.75 - duckBy(u)), u.pos.z); if (!q) continue; Lk.add(u.id); let p = plates.get(u.id); if (!p) { p = document.createElement('div'); p.className = 'np'; p.append(document.createElement('span'), document.createElement('i')); $('plates').append(p); plates.set(u.id, p); } const nm = (u.name || '') + markText(u); if (p.firstChild.textContent !== nm) p.firstChild.textContent = nm; p.style.setProperty('--h', clamp(u.hp / u.maxHp, 0, 1).toFixed(3)); p.style.setProperty('--c', ally ? '#8be08b' : '#ff5a44'); p.classList.toggle('lk', LOCK.u === u); p.style.color = u.minion ? sideCol(u.team) : TEAMS[u.team].col; const s = clamp(16 / d, .62, 1); p.style.transform = `translate(${q[0].toFixed(1)}px,${(q[1] - 20).toFixed(1)}px) scale(${s.toFixed(2)})`; }
+  const Lk = new Set(); for (const u of allUnits()) { if (u === me || !alive(u)) continue; const ally = me && u.team === me.team, d = camera.position.distanceTo(u.pos); if (!ally && T > (u.lT || 0)) { u.lT = T + .15; u.lv = d < 60 && los(camera.position, eye(u)); } if (!ally && !(has(u, 'lit') && d < 60) && (!u.lv || (me && (has(me, 'blind') || luckHurts('dark', me) || (FX.outU || 0) > T)) || has(u, 'hidden'))) continue; const q = project(u.pos.x, u.pos.y + (u.minion ? u.h + .25 : 2.75 - duckBy(u)), u.pos.z); if (!q) continue; Lk.add(u.id); let p = plates.get(u.id); if (!p) { p = document.createElement('div'); p.className = 'np'; p.append(document.createElement('span'), document.createElement('i')); $('plates').append(p); plates.set(u.id, p); } const nm = (u.name || '') + markText(u); if (p.firstChild.textContent !== nm) p.firstChild.textContent = nm; p.style.setProperty('--h', clamp(u.hp / u.maxHp, 0, 1).toFixed(3)); p.style.setProperty('--c', ally ? '#8be08b' : '#ff5a44'); p.classList.toggle('lk', LOCK.u === u); p.style.color = u.minion ? sideCol(u.team) : TEAMS[u.team].col; const s = clamp(16 / d, .62, 1); p.style.transform = `translate(${q[0].toFixed(1)}px,${(q[1] - 20).toFixed(1)}px) scale(${s.toFixed(2)})`; }
   for (const [id, p] of plates) if (!Lk.has(id)) { p.remove(); plates.delete(id); }
   for (let i = nums.length - 1; i >= 0; i--) { const n = nums[i]; n.t += dt; const q = n.t < .85 && project(n.x, n.y, n.z); if (n.t >= .85) { n.el.remove(); nums.splice(i, 1); continue; } if (!q) { n.el.style.opacity = 0; continue; } const k = n.t / .85; n.el.style.opacity = k > .6 ? (1 - k) * 2.500 : 1; n.el.style.transform = `translate(-50%,-50%) translate(${(q[0] + n.dx * k).toFixed(1)}px,${(q[1] - 60 * Math.sqrt(k) + 26 * k * k).toFixed(1)}px) scale(${(1 + .7 * Math.max(0, 1 - n.t * 9)).toFixed(2)})`; }
   for (const o of ui.dirs) { const a = Math.atan2(o.p.x - camera.position.x, o.p.z - camera.position.z); o.el.style.transform = `rotate(${CAM.yaw - a}rad)`; }
@@ -275,6 +275,7 @@ function spellNums(id, rk, who = me) {
   if (s.heal) n.heal = String(Math.round(s.heal * p));
   n.hps = s.kind === 'zone';
   if (s.amt) n.amt = String(Math.round(s.amt * p));
+  Object.assign(n, supportNums(s, p));
   if (s.dur && !s.amt) n.dur = String(s.dur);
   if (s.cat === 'ult') n.charge = String(Math.round(s.cd * 10 * quick(who, rk)));
   else n.cd = (s.cd * quick(who, rk)).toFixed(1);
@@ -286,8 +287,12 @@ function stats(id, rk, who = me) {
   if (n.dmg) o.push(n.dmg + (n.count ? ' × ' + n.count : '') + (n.dps ? ' damage a second' : ' damage'));
   if (n.heal) o.push(n.heal + (n.hps ? ' healing a second' : ' healing'));
   if (n.amt) o.push(n.amt + ' absorbed');
+  if (n.mend) o.push(n.mend + (n.count ? ' × ' + n.count : '') + ' healing to a teammate');
+  if (n.plate) o.push(n.plate + (n.count ? ' × ' + n.count : '') + ' armour to a teammate');
+  if (n.sting) o.push('up to ' + n.sting + ' damage back');
+  if (n.up) o.push(n.up + '% more damage');
   if (n.dur) o.push(n.dur + ' s');
-  o.push(n.charge ? 'charges from ' + n.charge + ' damage dealt' : n.cd + ' s recharge');
+  o.push(n.charge ? 'charges from ' + n.charge + (SCHOOLS[who.school].helps ? ' damage dealt or help given' : ' damage dealt') : n.cd + ' s recharge');
   if (n.blood) o.push(n.blood + ' health');
   return o.join(' · ');
 }
@@ -303,8 +308,12 @@ function shopNums(id, r) {
   const n = spellNums(id, Math.max(1, r)), up = r && r < 3 ? spellNums(id, r + 1) : {};
   const effect = shopNum(n.dmg, up.dmg, n.count ? ' × ' + n.count : '', n.dps ? 'damage a second' : 'damage')
     + shopNum(n.heal, up.heal, '', n.hps ? 'healing a second' : 'healing')
-    + shopNum(n.amt, up.amt, '', 'absorbed');
-  const wait = n.charge ? shopNum(n.charge, up.charge, '', 'damage to charge') : shopNum(n.cd, up.cd, ' s', 'recharge');
+    + shopNum(n.amt, up.amt, '', 'absorbed')
+    + shopNum(n.mend, up.mend, n.count ? ' × ' + n.count : '', 'to a teammate')
+    + shopNum(n.plate, up.plate, n.count ? ' × ' + n.count : '', 'armour given')
+    + shopNum(n.sting, up.sting, '', 'most sent back')
+    + shopNum(n.up, up.up, '%', 'more damage');
+  const wait = n.charge ? shopNum(n.charge, up.charge, '', SCHOOLS[me.school].helps ? 'damage or help' : 'damage to charge') : shopNum(n.cd, up.cd, ' s', 'recharge');
   let h = `<div>${effect}</div><div>${shopNum(n.dur, up.dur, ' s', 'lasts')}</div><div>${wait}</div>`;
   if (n.blood) h += `<div>${shopNum(n.blood, up.blood, '', 'health cost')}</div>`;
   return h;
