@@ -192,7 +192,7 @@ function boreRubble(b) {
 // ---- making one
 // The platform a team appears on, or anywhere within 6 m of a spot where they do: no holes there and no traps, so nobody is killed as they come back
 function onSpawn(p) {
-  if (havenAt(p, 1.5)) return true;
+  if (havenAt(p, 1.5) || onRoof(p)) return true;
   for (const s of [...W.spawns[0], ...W.spawns[1]]) {
     if (Math.hypot(s.x - p.x, s.z - p.z) < 6 && Math.abs(s.y - p.y) < 6) return true;
     for (const c of colsAt(s.x, s.z)) if (!c.floor && c.br < 24 && Math.abs(c.y1 - s.y) < .3 && inside(c, s.x, s.z, 0) && inside(c, p.x, p.z, .3) && p.y > c.y0 - .3 && p.y < c.y1 + 1.5) return true;

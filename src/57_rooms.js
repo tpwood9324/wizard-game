@@ -4,6 +4,8 @@
 // stay: seconds before somebody is walked out. after: seconds of protection outside, or until they attack
 const HAVEN = { stay: 10, after: 1.5, thru: false, told: false };
 const VEIL_FRONT = 6.4, VEIL_SIDE = 3.2, VEIL_H = 3.3;
+// the hatch in the roof, over a jump pad. half: half its width. up: how fast the pad throws. air: the longest the protection lasts on the way down
+const HATCH = { half: 1.4, up: 22, air: 2.5 };
 
 // S: one team's half, see 56_kit.js. The room stands on a platform made by S.home, whose middle is at z and whose top is at y
 function havenRoom(S, z, y, w, d) {
@@ -21,28 +23,37 @@ function havenRoom(S, z, y, w, d) {
     S.box(s * side, y + VEIL_H, doorZ, thick, h - VEIL_H, VEIL_SIDE);
   }
   // the roof: steep, and sloping to the front, so nobody can wait on top for whoever walks out below. See offRoof
-  S.box(0, y + h, z - .3, w + .6, .4, d + .6);
-  const rz = z - .3, rd = d + .6, steps = 6, rise = 2.4;
-  for (let i = 0; i < steps - 1; i++) W.cols.push(boxCol(0, y + h + .4, S.m * (rz + (i + 1) * rd / steps / 2), w + .6, (i + .5) * rise / steps, rd - (i + 1) * rd / steps));
-  const slope = new THREE.Shape([[0, 0], [rd, 0], [rd, rise]].map(q => new THREE.Vector2(...q)));
-  S.slab(new THREE.ExtrudeGeometry(slope, { depth: w + .6, bevelEnabled: false }).rotateY(-Math.PI / 2).translate((w + .6) / 2, 0, -rd / 2), y + h + .4, rz);
+  const rd = d + .6, rz = z - .3 - rd / 2, steps = 6, rise = 2.4, W2 = w / 2 + .3, hz = z + 1.4, a = hz - HATCH.half - rz, b = hz + HATCH.half - rz;   // a and b: how far back the hatch begins and ends
+  // left of the hatch, right of it, in front and behind: x from, x to, depth from, depth to
+  const parts = [[-W2, -HATCH.half, 0, rd], [HATCH.half, W2, 0, rd], [-HATCH.half, HATCH.half, 0, a], [-HATCH.half, HATCH.half, b, rd]];
+  for (const [x0, x1, d0, d1] of parts) {
+    S.box((x0 + x1) / 2, y + h, rz + (d0 + d1) / 2, x1 - x0, .4, d1 - d0);
+    for (let i = 0; i < steps - 1; i++) {
+      const from = Math.max(d0, (i + 1) * rd / steps);
+      if (from < d1) W.cols.push(boxCol(S.m * (x0 + x1) / 2, y + h + .4, S.m * (rz + (from + d1) / 2), x1 - x0, (i + .5) * rise / steps, d1 - from));
+    }
+    const side = new THREE.Shape([[d0, 0], [d1, 0], [d1, rise * d1 / rd], [d0, rise * d0 / rd]].map(q => new THREE.Vector2(...q)));
+    S.slab(new THREE.ExtrudeGeometry(side, { depth: x1 - x0, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(x1, 0, 0), y + h + .4, rz);
+  }
+  S.vent(0, y, hz, HATCH.up);
+  W.pads[W.pads.length - 1].aim = v3(0, 0, -S.m);   // its arrows point to the front, over the gallery
   // a line of light over each doorway
   S.put('glow', new THREE.BoxGeometry(VEIL_FRONT, .1, .1), 0, y + VEIL_H + .12, front - .33);
   for (const s of [-1, 1]) S.put('glow', new THREE.BoxGeometry(.1, .1, VEIL_SIDE), s * (side + .33), y + VEIL_H + .12, doorZ);
 
-  const H = { team: S.t, x: 0, z: S.m * (front + back) / 2, hx: side, hz: (back - front) / 2, y0: y, y1: y + h, doors: [], m: S.m };
+  const H = { team: S.t, x: 0, z: S.m * (front + back) / 2, hx: side, hz: (back - front) / 2, y0: y, y1: y + h, doors: [], m: S.m, rz, slope: rise / rd };
   addVeil(H, 0, S.m * front, 0, -S.m, VEIL_FRONT);
   addVeil(H, S.m * side, S.m * doorZ, S.m, 0, VEIL_SIDE);
   addVeil(H, -S.m * side, S.m * doorZ, -S.m, 0, VEIL_SIDE);
+  addHatch(H, hz);
   W.havens.push(H);
   W.spawns[S.t] = [];
   for (let i = 0; i < 5; i++) W.spawns[S.t].push(v3(S.m * (i - 2) * 1.7, y, S.m * (z - 1.3)));   // near the front, so the camera has room behind
   if (S.t === 0) W.out = v3(0, 0, S.m * (front - 4));
 }
 
-// nx, nz: the way out
-function addVeil(H, x, z, nx, nz, w) {
-  const u = { t: WIND, nz: NZ, c: { value: new THREE.Color(TEAMS[H.team].col) }, size: { value: new THREE.Vector2(w, VEIL_H) }, hits: { value: [v3(0, 0, -9), v3(0, 0, -9), v3(0, 0, -9)] } };
+function veilMat(H, w, h) {
+  const u = { t: WIND, nz: NZ, c: { value: new THREE.Color(TEAMS[H.team].col) }, size: { value: new THREE.Vector2(w, h) }, hits: { value: [v3(0, 0, -9), v3(0, 0, -9), v3(0, 0, -9)] } };
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: u,
     vertexShader: 'varying vec2 q;uniform vec2 size;void main(){q=(uv-vec2(.5,0.))*size;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 q;uniform vec2 size;uniform vec3 c,hits[3];uniform float t;${RNOISE}
@@ -57,6 +68,11 @@ function addVeil(H, x, z, nx, nz, w) {
       vec3 k=c*(gl_FrontFacing?.16+.5*n*n+.5*line:.7)+c*(rim*.9+wave*1.6);
       gl_FragColor=vec4(k,clamp(a+rim*.35+wave*.5,0.,.95));
     }` });
+  return m;
+}
+// nx, nz: the way out
+function addVeil(H, x, z, nx, nz, w) {
+  const m = veilMat(H, w, VEIL_H), u = m.uniforms;
   const o = new THREE.Mesh(new THREE.PlaneGeometry(w, VEIL_H).translate(0, VEIL_H / 2, 0), m);
   o.position.set(x, H.y0, z);
   o.rotation.y = Math.atan2(nx, nz);
@@ -66,15 +82,33 @@ function addVeil(H, x, z, nx, nz, w) {
   H.doors.push(D);
   W.veils.push(Object.assign(boxCol(x, H.y0, z, nx ? .16 : w, VEIL_H, nx ? w : .16), { veil: D }));
 }
+// how high the roof is at this z
+const roofY = (H, z) => H.y1 + .4 + (H.m * z - H.rz) * H.slope;
+// the barrier in the roof lies along its slope
+function addHatch(H, hz) {
+  const w = HATCH.half * 2, k = Math.hypot(1, H.slope), z0 = hz - HATCH.half, m = veilMat(H, w, w * k), Y = v3(0, H.slope / k, H.m / k), N = v3(0, 1 / k, -H.m * H.slope / k);
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w * k).translate(0, w * k / 2, 0), m);
+  o.position.set(0, roofY(H, H.m * z0), H.m * z0);
+  o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3().crossVectors(Y, N), Y, N));
+  o.renderOrder = 5;
+  W.root.add(o);
+  H.hatch = { hatch: true, m: H.m, k, z0, z: H.m * hz, u: m.uniforms, next: 0 };
+  for (let i = 0; i < 5; i++) {   // for spells, in five steps
+    const z = z0 + (i + .5) * w / 5;
+    W.veils.push(Object.assign(boxCol(0, roofY(H, H.m * z) - .3, H.m * z, w, .3, w / 5), { veil: H.hatch }));
+  }
+}
+const overHatch = (H, p) => Math.abs(p.x) < HATCH.half && Math.abs(p.z - H.hatch.z) < HATCH.half;
 // a ring runs out over the barrier from where it was touched
 function veilHit(D, p) {
-  const x = (p.x - D.x) * D.nz - (p.z - D.z) * D.nx;
-  D.u.hits.value[D.next].set(x, p.y - D.y0, WIND.value);
+  if (D.hatch) D.u.hits.value[D.next].set(-D.m * p.x, (D.m * p.z - D.z0) * D.k, WIND.value);
+  else D.u.hits.value[D.next].set((p.x - D.x) * D.nz - (p.z - D.z) * D.nx, p.y - D.y0, WIND.value);
   D.next = (D.next + 1) % 3;
 }
 
 const inHaven = (H, p, pad) => Math.abs(p.x - H.x) < H.hx + pad && Math.abs(p.z - H.z) < H.hz + pad && p.y > H.y0 - .7 && p.y < H.y1;
 const havenAt = (p, pad = 0) => W.havens.find(H => inHaven(H, p, pad)) || null;
+const onRoof = p => W.havens.some(H => p.y >= H.y1 && p.y < H.y1 + 3.5 && Math.abs(p.x - H.x) < H.hx + 1 && Math.abs(p.z - H.z) < H.hz + 1.5);
 // how far beyond the plane of this doorway p is. Below 0 is inside the room
 const veilOut = (D, p) => (p.x - D.x) * D.nx + (p.z - D.z) * D.nz;
 const nearDoor = (H, p) => H.doors.reduce((a, b) => Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a);
@@ -85,11 +119,17 @@ function enterHaven(e) {
   const H = havenAt(e.pos);
   e.sanc = !!H && H.team === e.team && !isMode('ffa');
   e.sancU = 0;
+  e.skyU = 0;
 }
 // everybody's protection, worked out on every machine from where they stand. For players on other machines the position is enough,
 // since their own machine keeps them out
-function stepHavens() {
+function stepHavens(dt) {
   if (!W.havens.length || REPLAY.on) return;
+  for (const m of minions.values()) if (drives(m)) {   // summoned creatures stay out too
+    offRoof(m, dt);
+    const H = havenAt(m.pos);
+    if (H) putOutside(m, nearDoor(H, m.pos));
+  }
   for (const H of W.havens) if (havenAt(camera.position, 6) === H) holdLight(H, v3(H.x, H.y1 - .9, H.z), '#ffd9a8', 60, 16);
   for (const e of ents.values()) {
     if (e.dead) { e.sanc = false; continue; }
@@ -100,10 +140,16 @@ function stepHavens() {
       if (!e.sancU) e.sancU = T + HAVEN.stay;
       e.st.safe = { u: T + HAVEN.after, v: 1 };
     } else if (was) {
-      const h = W.havens.find(q => q.team === e.team);
-      veilHit(nearDoor(h, e.pos), v3(e.pos.x, e.pos.y + 1, e.pos.z));
+      const h = W.havens.find(q => q.team === e.team), up = e.pos.y >= h.y1;
+      if (up) e.skyU = T + HATCH.air;
+      veilHit(up ? h.hatch : nearDoor(h, e.pos), v3(e.pos.x, e.pos.y + 1, e.pos.z));
       sfx('dodge', e.pos, .5, .7);
       if (e === me && !HAVEN.told) { HAVEN.told = true; ui.banner('', 'The barrier has closed behind you', 1.6); }
+    }
+    // thrown out through the roof: the time outside starts on landing. Attacking on the way still ends it
+    if (e.skyU) {
+      if (!has(e, 'safe') || T > e.skyU) e.skyU = 0;
+      else { e.st.safe.u = T + HAVEN.after; if (e.g) e.skyU = 0; }
     }
   }
 }
@@ -127,6 +173,15 @@ function putOutside(e, D) {
 }
 // the roof is too steep to stand on
 function offRoof(e, dt) {
+  // coming down on the hatch: it holds, like the rest of the roof
+  const U = !e.sanc && e.vel.y <= 0 && W.havens.find(q => overHatch(q, e.pos) && e.pos.y > q.y1 - .3 && e.pos.y < roofY(q, e.pos.z));
+  if (U) {
+    if (e.vel.y < -3) veilHit(U.hatch, e.pos);
+    e.pos.y = roofY(U, e.pos.z);
+    e.vel.y = 0;
+    e.g = true;
+    e.jumps = 0;
+  }
   if (!e.g) return;
   const H = W.havens.find(q => e.pos.y > q.y1 && Math.abs(e.pos.x - q.x) < q.hx + .8 && Math.abs(e.pos.z - q.z) < q.hz + 1.2);
   if (H) e.pos.z -= H.m * 11 * dt;
@@ -140,7 +195,8 @@ function botOut(e, A) {
   }
   const H = havenAt(e.pos);
   if (!H) return null;
-  if (!A.door) A.door = H.doors[pick([0, 0, 1, 2])];   // the big doorway half of the time
+  if (!A.door) A.door = pick([H.doors[0], H.doors[0], H.doors[1], H.doors[2], H.hatch]);   // the big doorway most often
+  if (A.door.hatch) return v3(0, roofY(H, A.door.z), A.door.z);
   return v3(A.door.x + A.door.nx * 2.5, H.y0, A.door.z + A.door.nz * 2.5);
 }
 // the barrier is a wall to anybody who has already left, however they got there: on foot, by a dash, a teleport or somebody else's spell

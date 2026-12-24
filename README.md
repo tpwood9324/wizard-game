@@ -73,7 +73,7 @@ There are 30 arenas. The host picks one from a screen of pictures, which can be 
 - **Warnings:** black and yellow tape marks ground that is always dangerous. A shape on the floor fills before something hits it, and what it covers is what gets hit. If you are in danger, the screen says from what and what to do. The death card names whatever killed you.
 - **Jump pads:** always green, and their arrows point to where they can take you.
 
-**Spawn rooms (being tried out in The Crucible):** a team comes back inside a walled room with three doorways. A barrier in each stops every spell from both sides. You are safe inside, cannot cast there, and are walked out after 10 seconds. Outside you have 1.5 seconds of protection, or until you attack, and you cannot go back in. It is all in `src/57_rooms.js`, with the times in `HAVEN`. To give another arena one, call `havenRoom` right after `S.home`, and put `W.bases` outside the room. Free For All leaves the rooms shut.
+**Spawn rooms (being tried out in The Crucible):** a team comes back inside a walled room with three doorways and a hatch in the roof. A barrier in each stops every spell from both sides. You are safe inside, cannot cast there, and are walked out after 10 seconds. Outside you have 1.5 seconds of protection, or until you attack, and you cannot go back in. A jump pad at the back throws you out through a fourth barrier in the roof, and that time only starts once you land. The roof is too steep to stand on. It is all in `src/57_rooms.js`, with the times in `HAVEN`. To give another arena one, call `havenRoom` right after `S.home`, and put `W.bases` outside the room. Free For All leaves the rooms shut.
 
 Everything that moves follows the round clock, so all players see it in the same place.
 
