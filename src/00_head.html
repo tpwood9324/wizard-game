@@ -55,6 +55,14 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #load h1{font-size:clamp(54px,12vw,110px)}
 #bar{height:6px;width:min(420px,76vw);background:rgba(247,234,214,.15);border-radius:3px;overflow:hidden;margin:auto}
 #bar i{display:block;height:100%;width:4%;background:var(--hot);transition:width .25s}
+#loadwhy{width:min(460px,84vw);margin:6px auto 0}
+#loadwhy.hide{display:none}
+#loadwhy p{margin:0;line-height:1.5}
+#loadtally{display:grid;grid-template-columns:1fr auto;gap:5px 18px;width:min(260px,70vw);margin:18px auto;text-align:left}
+#loadtally dt{color:var(--dim)}
+#loadtally dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#loadtally .real{color:var(--hot);font-weight:700}
+@media(max-height:640px){#load{gap:8px}#load h1{font-size:44px}#loadwhy{width:min(600px,90vw);font-size:13px}#loadtally{grid-template-columns:1fr auto 1fr auto;width:min(500px,86vw);margin:10px auto;gap:2px 16px}}
 /* home */
 #home{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #home>*{pointer-events:auto}
@@ -395,7 +403,8 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
 </head>
 <body>
 <canvas id="gl" tabindex="-1"></canvas>
-<div id="load" class="scr"><h1>Leybreak</h1><div id="bar"><i></i></div><div id="loadmsg" class="dim">Waking the leylines</div></div>
+<div id="load" class="scr"><h1>Leybreak</h1><div id="bar"><i></i></div><div id="loadmsg" class="dim">Waking the leylines</div>
+<div id="loadwhy" class="hide"><p><b>Setting everything up for future play.</b> Your browser is building the game's graphics and saving them. The first time on a new version can take a minute or so. After that it starts much faster.</p><dl id="loadtally"></dl><p id="loadquip" class="dim"></p></div></div>
 
 <div id="home" class="scr hide"><div id="build"></div>
   <div><h1>Leybreak</h1><p class="tag">Pick a school of magic, bring your friends, and break the other team before your respawns run dry.</p></div>

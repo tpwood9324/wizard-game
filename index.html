@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-mIIP1dTi1b3rPl+YBGykusugUe8bzZJEUPcUh4gvAKs=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-z8ruJTRyIETZKEZ+atH5mgu8v8hlylkz8Odb5y3j1M8=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -55,6 +55,14 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #load h1{font-size:clamp(54px,12vw,110px)}
 #bar{height:6px;width:min(420px,76vw);background:rgba(247,234,214,.15);border-radius:3px;overflow:hidden;margin:auto}
 #bar i{display:block;height:100%;width:4%;background:var(--hot);transition:width .25s}
+#loadwhy{width:min(460px,84vw);margin:6px auto 0}
+#loadwhy.hide{display:none}
+#loadwhy p{margin:0;line-height:1.5}
+#loadtally{display:grid;grid-template-columns:1fr auto;gap:5px 18px;width:min(260px,70vw);margin:18px auto;text-align:left}
+#loadtally dt{color:var(--dim)}
+#loadtally dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#loadtally .real{color:var(--hot);font-weight:700}
+@media(max-height:640px){#load{gap:8px}#load h1{font-size:44px}#loadwhy{width:min(600px,90vw);font-size:13px}#loadtally{grid-template-columns:1fr auto 1fr auto;width:min(500px,86vw);margin:10px auto;gap:2px 16px}}
 /* home */
 #home{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #home>*{pointer-events:auto}
@@ -395,7 +403,8 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
 </head>
 <body>
 <canvas id="gl" tabindex="-1"></canvas>
-<div id="load" class="scr"><h1>Leybreak</h1><div id="bar"><i></i></div><div id="loadmsg" class="dim">Waking the leylines</div></div>
+<div id="load" class="scr"><h1>Leybreak</h1><div id="bar"><i></i></div><div id="loadmsg" class="dim">Waking the leylines</div>
+<div id="loadwhy" class="hide"><p><b>Setting everything up for future play.</b> Your browser is building the game's graphics and saving them. The first time on a new version can take a minute or so. After that it starts much faster.</p><dl id="loadtally"></dl><p id="loadquip" class="dim"></p></div></div>
 
 <div id="home" class="scr hide"><div id="build"></div>
   <div><h1>Leybreak</h1><p class="tag">Pick a school of magic, bring your friends, and break the other team before your respawns run dry.</p></div>
@@ -567,7 +576,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 109 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 110 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -27284,7 +27293,7 @@ function stepHold() {
   GATEHOLD.calm = left ? 0 : GATEHOLD.calm + 1;
   if (secs > .3) {
     show('load', true);
-    $('loadmsg').textContent = 'Getting the graphics ready. This happens once on this computer';
+    $('loadmsg').textContent = 'Getting the arena ready';
     $('bar').firstChild.style.width = Math.max(4, 100 * (1 - left / GATEHOLD.most)) + '%';
   }
   if (GATEHOLD.calm > 24 || secs > holdMost()) endHold();
@@ -27301,6 +27310,41 @@ function endHold() {
   show('load', false);
   if (screenNow === 'play') tryLock();
 }
+
+// ---- why the wait is so long, on both loading bars. The first number is real. The others are only there for fun, and grow along with it
+const LOADTALLY = { on: false, off: false, t0: 0, rows: null };
+const LOAD_JOKES = [
+  ['Spells cast', (n, s) => n * 7 + s * 3],
+  ['Potions brewed', (n, s) => n * 2 + Math.floor(s / 2)],
+  ['Hats straightened', (n, s) => n + Math.floor(s / 3)],
+  ['Staffs polished', (n, s) => Math.floor(n / 2) + Math.floor(s / 4)],
+  ['Eyebrows singed', (n, s) => Math.floor(n / 6) + Math.floor(s / 7)],
+  ['Apprentices misplaced', (n, s) => Math.floor(n / 15) + Math.floor(s / 13)]
+];
+const LOAD_QUIPS = ['Teaching the fireballs to come back', 'Asking the kraken to wait its turn', 'Untangling the lightning', 'Checking the potions for apprentices', 'Convincing the skeletons to stand up straight', 'Sweeping up after the meteor', 'Reading the small print on the scrolls', 'Feeding the piranhas'];
+function tellLoad() {
+  const L = LOADTALLY, wait = !L.off && GATE.stage > 0 && GATE.cold >= 5 && !$('load').classList.contains('hide');
+  if (wait !== L.on) {
+    L.on = wait;
+    show('loadwhy', wait);
+    if (wait && !L.t0) L.t0 = performance.now();
+  }
+  if (!wait) return;
+  if (!L.rows) {
+    L.rows = ['Shaders built', ...LOAD_JOKES.map(j => j[0])].map((name, i) => {
+      const dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = name;
+      if (!i) dt.className = dd.className = 'real';
+      $('loadtally').append(dt, dd);
+      return dd;
+    });
+  }
+  const built = renderer.info.programs.length - GATE.building.length, secs = Math.floor((performance.now() - L.t0) / 1000);
+  L.rows[0].textContent = built;
+  LOAD_JOKES.forEach((j, i) => { L.rows[i + 1].textContent = j[1](built, secs).toLocaleString(); });
+  $('loadquip').textContent = LOAD_QUIPS[Math.floor(secs / 4) % LOAD_QUIPS.length];
+}
+setInterval(tellLoad, 200);
 // ============================================================ INPUT
 const CAM = { yaw: 0, pitch: 0, jump: 1, dead: 0, killer: null, spec: null, d: 4 };
 const INPUT = { keys: {}, fire: false, jump: false, duck: false, soft: 0, cast: {} };
@@ -27504,10 +27548,9 @@ async function boot() {
   const say = async (p, m) => { BOOTED.push([m, Math.round(performance.now()), renderer ? renderer.info.programs.length : 0]); $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
   try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('loadmsg').textContent = 'This browser cannot draw 3D graphics (WebGL is off or unsupported). Try a current Chrome, Edge, Firefox or Safari.'; return; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; gaugeDriver(); watchHalves(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
-  $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
-  const first = GATE.stage ? '. The first time on this computer can take a little longer' : '';
+  $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); LOADTALLY.off = true; show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
   await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); readyCaustics(); readyBounce(); LIT.uMir.value = noMirror(); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
-  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells' + first); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
+  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
 // asks for the graphics-card code of everything in o: see 94_zgate.js. The driver works on it in the background.
@@ -27652,7 +27695,7 @@ async function warm(say) { if (GATE.stage) await gateTitle(say); const p = PV.po
 window.__ley = { GATEHOLD, BOOTED, HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
 Object.assign(window.__ley, { SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
-boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
+boot().catch(e => { console.error(e); LOADTALLY.off = true; $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
 // ============================================================ PLAYTEST TRACING (temporary)
 // Writes what the game was doing to files in a folder the host picks, so that bugs and lag can be traced afterwards.
 // To take it out: delete this file and tools/trace-report.mjs, cut the README section, and run build.sh. Nothing else refers to it.

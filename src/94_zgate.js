@@ -197,7 +197,7 @@ function stepHold() {
   GATEHOLD.calm = left ? 0 : GATEHOLD.calm + 1;
   if (secs > .3) {
     show('load', true);
-    $('loadmsg').textContent = 'Getting the graphics ready. This happens once on this computer';
+    $('loadmsg').textContent = 'Getting the arena ready';
     $('bar').firstChild.style.width = Math.max(4, 100 * (1 - left / GATEHOLD.most)) + '%';
   }
   if (GATEHOLD.calm > 24 || secs > holdMost()) endHold();
@@ -214,3 +214,38 @@ function endHold() {
   show('load', false);
   if (screenNow === 'play') tryLock();
 }
+
+// ---- why the wait is so long, on both loading bars. The first number is real. The others are only there for fun, and grow along with it
+const LOADTALLY = { on: false, off: false, t0: 0, rows: null };
+const LOAD_JOKES = [
+  ['Spells cast', (n, s) => n * 7 + s * 3],
+  ['Potions brewed', (n, s) => n * 2 + Math.floor(s / 2)],
+  ['Hats straightened', (n, s) => n + Math.floor(s / 3)],
+  ['Staffs polished', (n, s) => Math.floor(n / 2) + Math.floor(s / 4)],
+  ['Eyebrows singed', (n, s) => Math.floor(n / 6) + Math.floor(s / 7)],
+  ['Apprentices misplaced', (n, s) => Math.floor(n / 15) + Math.floor(s / 13)]
+];
+const LOAD_QUIPS = ['Teaching the fireballs to come back', 'Asking the kraken to wait its turn', 'Untangling the lightning', 'Checking the potions for apprentices', 'Convincing the skeletons to stand up straight', 'Sweeping up after the meteor', 'Reading the small print on the scrolls', 'Feeding the piranhas'];
+function tellLoad() {
+  const L = LOADTALLY, wait = !L.off && GATE.stage > 0 && GATE.cold >= 5 && !$('load').classList.contains('hide');
+  if (wait !== L.on) {
+    L.on = wait;
+    show('loadwhy', wait);
+    if (wait && !L.t0) L.t0 = performance.now();
+  }
+  if (!wait) return;
+  if (!L.rows) {
+    L.rows = ['Shaders built', ...LOAD_JOKES.map(j => j[0])].map((name, i) => {
+      const dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = name;
+      if (!i) dt.className = dd.className = 'real';
+      $('loadtally').append(dt, dd);
+      return dd;
+    });
+  }
+  const built = renderer.info.programs.length - GATE.building.length, secs = Math.floor((performance.now() - L.t0) / 1000);
+  L.rows[0].textContent = built;
+  LOAD_JOKES.forEach((j, i) => { L.rows[i + 1].textContent = j[1](built, secs).toLocaleString(); });
+  $('loadquip').textContent = LOAD_QUIPS[Math.floor(secs / 4) % LOAD_QUIPS.length];
+}
+setInterval(tellLoad, 200);
