@@ -18,7 +18,19 @@ function gateAsk(m, o, list) {
   k.queued |= s;
   list.push({ m, s, o: Object.create(o, { material: { value: m } }) });
 }
+// Shadows are drawn with shaders of their own. Three.js picks one by a few traits of the material that throws the shadow, and would build it on the spot,
+// with everything waiting. So a material with the same traits goes through the gate too, and the shadow waits until that is ready
+const SHADES = [];
+const SHADE_SIDE = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+function shadeOf(o, m) {
+  if (o.customDepthMaterial) return o.customDepthMaterial;
+  const n = m.side * 8 + (m.map ? 1 : 0) + (m.alphaMap ? 2 : 0) + (m.alphaTest > 0 ? 4 : 0);
+  if (!SHADES[n]) SHADES[n] = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: SHADE_SIDE[m.side], map: m.map || null, alphaMap: m.alphaMap || null, alphaTest: m.alphaTest });
+  return SHADES[n];
+}
 const eachMaterial = (o, f) => { if (Array.isArray(o.material)) o.material.forEach(f); else if (o.material) f(o.material); };
+// every material o is drawn with, its shadow included
+const eachShader = (o, f) => { eachMaterial(o, f); if (o.castShadow && o.isMesh) eachMaterial(o, m => f(shadeOf(o, m))); };
 const drawable = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
 function gateReady(m, o) {
   const k = gateEntry(m), s = gateKind(o);
@@ -33,7 +45,7 @@ function gateReady(m, o) {
 // is everything in o ready to be drawn?
 function allReady(o) {
   let yes = true;
-  o.traverse(q => { if (yes && drawable(q)) eachMaterial(q, m => { if (!gateReady(m, q)) { yes = false; gateAsk(m, q, GATE.later); } }); });
+  o.traverse(q => { if (yes && drawable(q)) eachShader(q, m => { if (!gateReady(m, q)) { yes = false; gateAsk(m, q, GATE.later); } }); });
   return yes;
 }
 function gateDraws() {
@@ -44,6 +56,10 @@ function gateDraws() {
     if (GATE.on && own) {
       const m = sc ? mat : o.material;
       if (!gateReady(m, o)) { gateAsk(m, o, GATE.now); return; }
+      if (!sc) {
+        const d = shadeOf(o, m);
+        if (!gateReady(d, o)) { gateAsk(d, o, GATE.now); return; }
+      }
     }
     draw(cam, sc, geo, mat, o, group);
   };
@@ -53,7 +69,7 @@ function stepGate(ahead = GATE_MOST) {
   const G = GATE, most = G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;
   G.building = G.building.filter(p => !p.isReady());
   if (!(G.now.length + G.later.length) || G.building.length >= most) return;
-  const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget();
+  const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget(), fog = scene.fog;
   const busy = () => G.building.length + renderer.info.programs.length - had;
   // compile() only asks this for what is in it, so one call can take from the queue until there is enough
   const list = { traverseVisible() { }, traverse(f) {
@@ -63,7 +79,9 @@ function stepGate(ahead = GATE_MOST) {
       const k = gateEntry(q.m);
       k.queued &= ~q.s;
       k.asked |= q.s;
+      if (q.m.isMeshDepthMaterial) scene.fog = null;   // shadows are drawn without the fog, and that makes it another shader
       f(q.o);
+      scene.fog = fog;
     } while (busy() < most && performance.now() < end);
   } };
   renderer.setRenderTarget(composer.renderTarget1);
@@ -75,7 +93,7 @@ function stepGate(ahead = GATE_MOST) {
 function gateReset() { GATE.known = new WeakMap(); GATE.now.length = GATE.later.length = 0; }
 // at load, before anything is on screen: as many at once as the driver likes
 async function gateAll(o, say) {
-  o.traverse(q => { if (drawable(q)) eachMaterial(q, m => gateAsk(m, q, GATE.later)); });
+  o.traverse(q => { if (drawable(q)) eachShader(q, m => gateAsk(m, q, GATE.later)); });
   const n = GATE.later.length;
   while (GATE.now.length + GATE.later.length + GATE.building.length) {
     stepGate(24);
