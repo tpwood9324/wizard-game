@@ -15,6 +15,16 @@ const TR_PART = 400000, TR_KEEP = 6000;   // bytes in one file, and lines held w
 const trRound = (x, n = 10) => Math.round(x * n) / n;
 const trTime = () => trRound(performance.now() / 1000, 100);
 
+// ?cold at the end of the address: every shader is made a little different, so that nothing the browser kept from earlier visits is used
+if (/[?&]cold\b/.test(location.search)) {
+  const P = WebGL2RenderingContext.prototype, was = P.shaderSource, n = (Math.random() * 9 + 1).toFixed(6);
+  P.shaderSource = function (s, src) {
+    const end = src.lastIndexOf('}'), out = src.match(/out\s+(?:highp\s+|mediump\s+)?vec4\s+(\w+)\s*;/), vert = this.getShaderParameter(s, this.SHADER_TYPE) === this.VERTEX_SHADER;
+    if (end > 0 && (vert || out)) src = src.slice(0, end) + (vert ? 'gl_Position.x+=gl_Position.w*' + n + 'e-9;' : out[1] + '.r+=' + n + 'e-9;') + src.slice(end);
+    return was.call(this, s, src);
+  };
+}
+
 // ---- putting timers around the game's functions. Each one counts only its own time, not that of a timed function inside it
 function trTimed(name, fn) {
   const i = TR.names.push(name) - 1;

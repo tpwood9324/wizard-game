@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-K9D841A22obCUf29Cy0VwybXOVblG7xnsMvRFVkvysg=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-hglxLRpGJ5QnTXSXyGWEHm5Un1RQdBZgdKYoCs22JHE=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -567,7 +567,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 102 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 103 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -2801,7 +2801,7 @@ const PRE = { scene: new THREE.Scene(), m: null };
 function depthFirst(meshes) {
   for (const o of [...PRE.scene.children]) PRE.scene.remove(o);
   if (!PRE.m) PRE.m = new THREE.ShaderMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4, uniforms: { uHole: WEATHER.uHole, uBA: WEATHER.uBA, uBB: WEATHER.uBB, uBC: WEATHER.uBC },
-    vertexShader: 'varying vec3 vWp;void main(){vWp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    vertexShader: 'varying vec3 vWp;void main(){vWp=(modelMatrix*vec4(position,1.)).xyz;vec4 mvPosition=vec4(position,1.);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}',   // in the same steps as Three.js, so that both come to the same depth
     fragmentShader: `varying vec3 vWp;uniform vec3 uHole[10];${BORE_GLSL}void main(){if(vWp.y<.02&&vWp.y>-3.06)for(int i=0;i<10;i++)if(uHole[i].z>0.&&length(vWp.xz-uHole[i].xy)<uHole[i].z)discard;float h;if(boreAt(vWp,h)<1.)discard;gl_FragColor=vec4(0.);}` });
   for (const q of meshes) { const o = new THREE.Mesh(q.geometry, PRE.m); o.frustumCulled = q.frustumCulled; PRE.scene.add(o); }
 }
@@ -23923,10 +23923,10 @@ function springy(e, dt) {
   const d = Math.min(dt, .033);
   e.sqV += (-300 * (e.sq || 0) - 17 * e.sqV) * d;
   e.sq = clamp((e.sq || 0) + e.sqV * d, -.16, .24);
-  if (Math.abs(e.sq) < .001 && Math.abs(e.sqV) < .02) { e.sq = e.sqV = 0; return; }
-  const r = m.root, w = 1 + e.sq * .55;
-  r.scale.set(r.scale.x * w, r.scale.y * (1 - e.sq), r.scale.z * w);
-  if (T < (e.stopU || 0)) r.position.x += Math.sin(T * 190) * .035;
+  if (Math.abs(e.sq) < .001 && Math.abs(e.sqV) < .02) { e.sq = e.sqV = 0; m.body.scale.set(1, 1, 1); return; }
+  const w = 1 + e.sq * .55;
+  m.body.scale.set(w, 1 - e.sq, w);   // always worked out from scratch, never from the size it already has
+  if (T < (e.stopU || 0)) m.root.position.x += Math.sin(T * 190) * .035;
 }
 
 // ---- the HUD that lives in the arena: a ring around your feet. Outside, your health. Inside, how full your ultimate is; it burns when it is ready
@@ -27087,9 +27087,38 @@ function placeTags() {
 // A shader takes the graphics driver about a seventh of a second to build, and drawing with one that is not ready stops the whole game until it is.
 // So nothing is drawn with it until then: the thing is left out for a moment, and everything else carries on.
 // The driver builds several at once, but too many together stop the picture as well, so they are handed over a few at a time.
-const GATE = { on: true, known: new WeakMap(), now: [], later: [], building: [] };   // now: something on screen is waiting for it. later: got ready ahead of time
+const GATE = { on: true, known: new WeakMap(), now: [], later: [], building: [], stage: 0, clock: 0, born: new WeakMap(), rested: new WeakMap(), leaks: [] };   // now: something on screen is waiting for it. later: got ready ahead of time
 const GATE_MOST = 5;   // how many are being built at once, when it is only getting ready
 const GATE_RUSH = clamp((navigator.hardwareConcurrency || 4) - 2, GATE_MOST, 12);   // and when something on screen is waiting
+// On some Windows computers Chrome takes a fixed quarter of a second over every new shader, one after another, and says one is ready before that has happened.
+// Drawing with it in that time stops the game for seconds. There, a shader is left to settle for as long as its place in that line needs.
+// GATE.stage: how long that is for one shader, in ms. 0 where there is no such wait
+function gaugeDriver() {
+  const gl = renderer.getContext(), n = Math.random().toFixed(7), t0 = performance.now(), p = gl.createProgram(), made = [];
+  for (const [type, src] of [[gl.VERTEX_SHADER, `void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.${n.slice(2)}-1.,0.,1.);}`], [gl.FRAGMENT_SHADER, `precision highp float;out vec4 c;void main(){c=vec4(gl_FragCoord.x+${n});}`]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, '#version 300 es\n' + src);
+    gl.compileShader(s);
+    gl.attachShader(p, s);
+    made.push(s);
+  }
+  gl.linkProgram(p);
+  gl.getProgramParameter(p, gl.LINK_STATUS);
+  const each = (performance.now() - t0) / 2;
+  GATE.stage = each > 50 ? Math.min(each, 400) : 0;
+  gl.deleteProgram(p);
+  for (const s of made) gl.deleteShader(s);
+}
+function settled(p) {
+  if (!p.isReady()) return false;
+  if (!GATE.stage || !GATE.born.has(p)) return true;
+  const now = performance.now();
+  if (!GATE.rested.has(p)) {
+    if (now - GATE.born.get(p) < 45) GATE.rested.set(p, 0);   // it was kept from an earlier visit
+    else { GATE.clock = Math.max(GATE.clock, now) + GATE.stage * 1.25; GATE.rested.set(p, GATE.clock + 80); }
+  }
+  return now >= GATE.rested.get(p);
+}
 // one material needs a shader for each of these
 const gateKind = o => 1 << ((o.isInstancedMesh ? 1 : 0) + (o.instanceColor ? 2 : 0) + (o.isSkinnedMesh ? 4 : 0));
 function gateEntry(m) {
@@ -27123,7 +27152,7 @@ function gateReady(m, o) {
   if (!(k.asked & s)) return false;
   const all = renderer.properties.get(m).programs;
   if (!all) { k.asked &= ~s; return false; }   // it was thrown away, and is now used again
-  for (const p of all.values()) if (!p.isReady()) return false;
+  for (const p of all.values()) if (!settled(p)) return false;
   k.ok |= s;
   return true;
 }
@@ -27144,6 +27173,7 @@ function tiny(cam, o, geo) {
   TINY.skipped++;
   return true;
 }
+const G_BOOTED = { on: false };
 function gateDraws() {
   const draw = renderer.renderBufferDirect;
   renderer.renderBufferDirect = (cam, sc, geo, mat, o, group) => {
@@ -27158,13 +27188,16 @@ function gateDraws() {
       }
     }
     if (sc === scene && tiny(cam, o, geo)) return;
+    const had = renderer.info.programs.length;
     draw(cam, sc, geo, mat, o, group);
+    if (renderer.info.programs.length > had && G_BOOTED.on) GATE.leaks.push([mat.type, mat.name || o.name || geo.type, (mat.fragmentShader || '').replace(/\s+/g, ' ').slice(0, 90), sc === scene ? 'scene' : sc ? 'pass' : 'shadow']);   // one that was built on the spot, which should never happen in play
   };
 }
 // once a frame: hands the next few to the driver, what is on screen first
 function stepGate(ahead = GATE_MOST) {
-  const G = GATE, most = G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;
-  G.building = G.building.filter(p => !p.isReady());
+  const G = GATE, slow = G.stage > 0 && ahead <= GATE_MOST, most = slow ? (G.now.length ? 6 : 2) : G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;   // where they are built one by one, what is on screen should not stand in a long line
+  if (slow) ahead = 2;
+  G.building = G.building.filter(p => !settled(p));
   if (!(G.now.length + G.later.length) || G.building.length >= most) return;
   const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget(), fog = scene.fog;
   const busy = () => G.building.length + renderer.info.programs.length - had;
@@ -27183,7 +27216,7 @@ function stepGate(ahead = GATE_MOST) {
   } };
   renderer.setRenderTarget(composer.renderTarget1);
   try { renderer.compile(list, camera, scene); } finally { renderer.setRenderTarget(target); }
-  G.building.push(...renderer.info.programs.slice(had));
+  for (const p of renderer.info.programs.slice(had)) { G.born.set(p, performance.now()); G.building.push(p); }
   keepShaders();
 }
 // everything changes when the number of lights does
@@ -27398,10 +27431,11 @@ setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS &&
 async function boot() {
   const say = async (p, m) => { $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
   try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('loadmsg').textContent = 'This browser cannot draw 3D graphics (WebGL is off or unsupported). Try a current Chrome, Edge, Firefox or Safari.'; return; }
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; gaugeDriver(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
+  const first = GATE.stage ? '. The first time on this computer can take a minute' : '';
   await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); readyCaustics(); readyBounce(); LIT.uMir.value = noMirror(); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
-  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
+  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells' + first); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
 // asks for the graphics-card code of everything in o: see 94_zgate.js. The driver works on it in the background.
@@ -27509,7 +27543,34 @@ function rehearse() {
   renderer.initTexture(decalTex(sp.el));
   lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
 }
-async function warm(say) { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); await gateAll(scene, say); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
+// the effects laid over the whole picture that only come on later, such as the smear of a fast turn, built now
+function warmPasses() {
+  if (!airPass) return;
+  airPass.blurry.enabled = true;
+  composer.render(.016);
+  // the menu room has no use for these two: depth first, and the shadows that are kept. See 46_fast.js
+  const spare = new THREE.WebGLRenderTarget(4, 4), old = renderer.getRenderTarget(), sh = renderer.shadowMap, gated = GATE.on;
+  renderer.setRenderTarget(composer.renderTarget1);
+  const shown = PRE.scene.children.map(o => o.frustumCulled);
+  for (const o of PRE.scene.children) o.frustumCulled = false;
+  renderer.render(PRE.scene, camera);
+  PRE.scene.children.forEach((o, i) => { o.frustumCulled = shown[i]; });
+  if (!STILL.quad) makeStill();
+  paintFlat(STILL.copy, spare);
+  STILL.lay.uniforms.t.value = spare.texture;
+  STILL.quad.visible = true;
+  GATE.on = false;
+  sh.needsUpdate = true;
+  renderer.setRenderTarget(composer.renderTarget1);
+  renderer.render(scene, camera);
+  GATE.on = gated;
+  STILL.quad.visible = false;
+  STILL.lay.uniforms.t.value = null;
+  sh.needsUpdate = true;
+  renderer.setRenderTarget(old);
+  spare.dispose();
+}
+async function warm(say) { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); await gateAll(scene, say); drawFrame(.016); warmPasses(); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
 window.__ley = { HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
 Object.assign(window.__ley, { SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
@@ -27530,6 +27591,16 @@ const TR = {
 const TR_PART = 400000, TR_KEEP = 6000;   // bytes in one file, and lines held while there is nowhere to save them
 const trRound = (x, n = 10) => Math.round(x * n) / n;
 const trTime = () => trRound(performance.now() / 1000, 100);
+
+// ?cold at the end of the address: every shader is made a little different, so that nothing the browser kept from earlier visits is used
+if (/[?&]cold\b/.test(location.search)) {
+  const P = WebGL2RenderingContext.prototype, was = P.shaderSource, n = (Math.random() * 9 + 1).toFixed(6);
+  P.shaderSource = function (s, src) {
+    const end = src.lastIndexOf('}'), out = src.match(/out\s+(?:highp\s+|mediump\s+)?vec4\s+(\w+)\s*;/), vert = this.getShaderParameter(s, this.SHADER_TYPE) === this.VERTEX_SHADER;
+    if (end > 0 && (vert || out)) src = src.slice(0, end) + (vert ? 'gl_Position.x+=gl_Position.w*' + n + 'e-9;' : out[1] + '.r+=' + n + 'e-9;') + src.slice(end);
+    return was.call(this, s, src);
+  };
+}
 
 // ---- putting timers around the game's functions. Each one counts only its own time, not that of a timed function inside it
 function trTimed(name, fn) {

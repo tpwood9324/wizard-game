@@ -156,7 +156,7 @@ const PRE = { scene: new THREE.Scene(), m: null };
 function depthFirst(meshes) {
   for (const o of [...PRE.scene.children]) PRE.scene.remove(o);
   if (!PRE.m) PRE.m = new THREE.ShaderMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4, uniforms: { uHole: WEATHER.uHole, uBA: WEATHER.uBA, uBB: WEATHER.uBB, uBC: WEATHER.uBC },
-    vertexShader: 'varying vec3 vWp;void main(){vWp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    vertexShader: 'varying vec3 vWp;void main(){vWp=(modelMatrix*vec4(position,1.)).xyz;vec4 mvPosition=vec4(position,1.);mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;}',   // in the same steps as Three.js, so that both come to the same depth
     fragmentShader: `varying vec3 vWp;uniform vec3 uHole[10];${BORE_GLSL}void main(){if(vWp.y<.02&&vWp.y>-3.06)for(int i=0;i<10;i++)if(uHole[i].z>0.&&length(vWp.xz-uHole[i].xy)<uHole[i].z)discard;float h;if(boreAt(vWp,h)<1.)discard;gl_FragColor=vec4(0.);}` });
   for (const q of meshes) { const o = new THREE.Mesh(q.geometry, PRE.m); o.frustumCulled = q.frustumCulled; PRE.scene.add(o); }
 }

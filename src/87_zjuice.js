@@ -27,10 +27,10 @@ function springy(e, dt) {
   const d = Math.min(dt, .033);
   e.sqV += (-300 * (e.sq || 0) - 17 * e.sqV) * d;
   e.sq = clamp((e.sq || 0) + e.sqV * d, -.16, .24);
-  if (Math.abs(e.sq) < .001 && Math.abs(e.sqV) < .02) { e.sq = e.sqV = 0; return; }
-  const r = m.root, w = 1 + e.sq * .55;
-  r.scale.set(r.scale.x * w, r.scale.y * (1 - e.sq), r.scale.z * w);
-  if (T < (e.stopU || 0)) r.position.x += Math.sin(T * 190) * .035;
+  if (Math.abs(e.sq) < .001 && Math.abs(e.sqV) < .02) { e.sq = e.sqV = 0; m.body.scale.set(1, 1, 1); return; }
+  const w = 1 + e.sq * .55;
+  m.body.scale.set(w, 1 - e.sq, w);   // always worked out from scratch, never from the size it already has
+  if (T < (e.stopU || 0)) m.root.position.x += Math.sin(T * 190) * .035;
 }
 
 // ---- the HUD that lives in the arena: a ring around your feet. Outside, your health. Inside, how full your ultimate is; it burns when it is ready

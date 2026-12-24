@@ -2,9 +2,38 @@
 // A shader takes the graphics driver about a seventh of a second to build, and drawing with one that is not ready stops the whole game until it is.
 // So nothing is drawn with it until then: the thing is left out for a moment, and everything else carries on.
 // The driver builds several at once, but too many together stop the picture as well, so they are handed over a few at a time.
-const GATE = { on: true, known: new WeakMap(), now: [], later: [], building: [] };   // now: something on screen is waiting for it. later: got ready ahead of time
+const GATE = { on: true, known: new WeakMap(), now: [], later: [], building: [], stage: 0, clock: 0, born: new WeakMap(), rested: new WeakMap(), leaks: [] };   // now: something on screen is waiting for it. later: got ready ahead of time
 const GATE_MOST = 5;   // how many are being built at once, when it is only getting ready
 const GATE_RUSH = clamp((navigator.hardwareConcurrency || 4) - 2, GATE_MOST, 12);   // and when something on screen is waiting
+// On some Windows computers Chrome takes a fixed quarter of a second over every new shader, one after another, and says one is ready before that has happened.
+// Drawing with it in that time stops the game for seconds. There, a shader is left to settle for as long as its place in that line needs.
+// GATE.stage: how long that is for one shader, in ms. 0 where there is no such wait
+function gaugeDriver() {
+  const gl = renderer.getContext(), n = Math.random().toFixed(7), t0 = performance.now(), p = gl.createProgram(), made = [];
+  for (const [type, src] of [[gl.VERTEX_SHADER, `void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.${n.slice(2)}-1.,0.,1.);}`], [gl.FRAGMENT_SHADER, `precision highp float;out vec4 c;void main(){c=vec4(gl_FragCoord.x+${n});}`]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, '#version 300 es\n' + src);
+    gl.compileShader(s);
+    gl.attachShader(p, s);
+    made.push(s);
+  }
+  gl.linkProgram(p);
+  gl.getProgramParameter(p, gl.LINK_STATUS);
+  const each = (performance.now() - t0) / 2;
+  GATE.stage = each > 50 ? Math.min(each, 400) : 0;
+  gl.deleteProgram(p);
+  for (const s of made) gl.deleteShader(s);
+}
+function settled(p) {
+  if (!p.isReady()) return false;
+  if (!GATE.stage || !GATE.born.has(p)) return true;
+  const now = performance.now();
+  if (!GATE.rested.has(p)) {
+    if (now - GATE.born.get(p) < 45) GATE.rested.set(p, 0);   // it was kept from an earlier visit
+    else { GATE.clock = Math.max(GATE.clock, now) + GATE.stage * 1.25; GATE.rested.set(p, GATE.clock + 80); }
+  }
+  return now >= GATE.rested.get(p);
+}
 // one material needs a shader for each of these
 const gateKind = o => 1 << ((o.isInstancedMesh ? 1 : 0) + (o.instanceColor ? 2 : 0) + (o.isSkinnedMesh ? 4 : 0));
 function gateEntry(m) {
@@ -38,7 +67,7 @@ function gateReady(m, o) {
   if (!(k.asked & s)) return false;
   const all = renderer.properties.get(m).programs;
   if (!all) { k.asked &= ~s; return false; }   // it was thrown away, and is now used again
-  for (const p of all.values()) if (!p.isReady()) return false;
+  for (const p of all.values()) if (!settled(p)) return false;
   k.ok |= s;
   return true;
 }
@@ -59,6 +88,7 @@ function tiny(cam, o, geo) {
   TINY.skipped++;
   return true;
 }
+const G_BOOTED = { on: false };
 function gateDraws() {
   const draw = renderer.renderBufferDirect;
   renderer.renderBufferDirect = (cam, sc, geo, mat, o, group) => {
@@ -73,13 +103,16 @@ function gateDraws() {
       }
     }
     if (sc === scene && tiny(cam, o, geo)) return;
+    const had = renderer.info.programs.length;
     draw(cam, sc, geo, mat, o, group);
+    if (renderer.info.programs.length > had && G_BOOTED.on) GATE.leaks.push([mat.type, mat.name || o.name || geo.type, (mat.fragmentShader || '').replace(/\s+/g, ' ').slice(0, 90), sc === scene ? 'scene' : sc ? 'pass' : 'shadow']);   // one that was built on the spot, which should never happen in play
   };
 }
 // once a frame: hands the next few to the driver, what is on screen first
 function stepGate(ahead = GATE_MOST) {
-  const G = GATE, most = G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;
-  G.building = G.building.filter(p => !p.isReady());
+  const G = GATE, slow = G.stage > 0 && ahead <= GATE_MOST, most = slow ? (G.now.length ? 6 : 2) : G.now.length ? Math.max(ahead, GATE_RUSH) : ahead;   // where they are built one by one, what is on screen should not stand in a long line
+  if (slow) ahead = 2;
+  G.building = G.building.filter(p => !settled(p));
   if (!(G.now.length + G.later.length) || G.building.length >= most) return;
   const had = renderer.info.programs.length, end = performance.now() + 4, target = renderer.getRenderTarget(), fog = scene.fog;
   const busy = () => G.building.length + renderer.info.programs.length - had;
@@ -98,7 +131,7 @@ function stepGate(ahead = GATE_MOST) {
   } };
   renderer.setRenderTarget(composer.renderTarget1);
   try { renderer.compile(list, camera, scene); } finally { renderer.setRenderTarget(target); }
-  G.building.push(...renderer.info.programs.slice(had));
+  for (const p of renderer.info.programs.slice(had)) { G.born.set(p, performance.now()); G.building.push(p); }
   keepShaders();
 }
 // everything changes when the number of lights does
