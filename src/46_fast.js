@@ -15,9 +15,9 @@ const TAA_MOVERS = 10;
 function makeUpscaler() {
   const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: {
     tCur: { value: null }, tHist: { value: null }, tDepth: { value: null }, uPI: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uWas: { value: new THREE.Matrix4() },
-    uJ: { value: new THREE.Vector2() }, uIn: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uNew: { value: 1 }, uHand: { value: 0 },
+    uJ: { value: new THREE.Vector2() }, uIn: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uNew: { value: 1 }, uHand: { value: 0 }, uHandWas: { value: [new THREE.Matrix4(), new THREE.Matrix4()] },
     uMv: { value: Array.from({ length: TAA_MOVERS }, () => new THREE.Vector4()) }, uMd: { value: Array.from({ length: TAA_MOVERS }, () => new THREE.Vector4()) }
-  }, vertexShader: FLAT_VERT, fragmentShader: `precision highp float;varying vec2 vUv;uniform sampler2D tCur,tHist,tDepth;uniform mat4 uPI,uCW,uWas;uniform vec2 uJ,uIn,uOut;uniform float uNew,uHand;uniform vec4 uMv[${TAA_MOVERS}],uMd[${TAA_MOVERS}];
+  }, vertexShader: FLAT_VERT, fragmentShader: `precision highp float;varying vec2 vUv;uniform sampler2D tCur,tHist,tDepth;uniform mat4 uPI,uCW,uWas;uniform vec2 uJ,uIn,uOut;uniform float uNew,uHand;uniform mat4 uHandWas[2];uniform vec4 uMv[${TAA_MOVERS}],uMd[${TAA_MOVERS}];
    vec3 soft(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 hard(vec3 c){return c/max(1e-3,1.-max(c.r,max(c.g,c.b)));}
    vec3 yc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 rgb(vec3 c){return vec3(c.x+c.y-c.z,c.x+c.z,c.x-c.y-c.z);}
    // the picture so far, read with a filter that stays sharp however often it is moved
@@ -31,7 +31,7 @@ function makeUpscaler() {
     vec3 cur=sum/ws;m1/=9.;vec3 sd=sqrt(max(m2/9.-m1*m1,vec3(0.)));
     vec2 su=(vec2(ni)+.5)/uIn;vec4 v=uPI*vec4(vec3(su,near)*2.-1.,1.);v/=v.w;vec3 w=(uCW*v).xyz;
     vec2 back;
-    if(uHand>0.&&-v.z<1.5)back=vUv;   // what I hold goes wherever I look
+    if(uHand>0.&&-v.z<1.5){vec4 q=v.x>0.?uHandWas[0]*vec4(v.xyz,1.):uHandWas[1]*vec4(v.xyz,1.);back=vUv-((su-uJ)-(q.xy/q.w*.5+.5));}   // what I hold goes wherever I look, and moves in front of me too
     else{for(int k=0;k<${TAA_MOVERS};k++){vec4 o=uMv[k];if(o.w<=0.)break;vec3 d=w-o.xyz;if(dot(d.xz,d.xz)<o.w*o.w&&d.y>-.3&&d.y<uMd[k].w){w-=uMd[k].xyz;break;}}
      vec4 q=uWas*vec4(w,1.);back=vUv-((su-uJ)-(q.xy/q.w*.5+.5));}
     float fresh=mix(.05,.16,best);
@@ -91,6 +91,24 @@ function findMovers(u) {
     for (const m of minions.values()) if (m.model && m.model.root) put(m.model.root, (m.r || .6) + .9, (m.h || 2) + .9);
   }
   if (n < TAA_MOVERS) u.uMv.value[n].w = 0;
+  findHands(u);
+}
+// my staff and my free hand in first person: where each was in front of the camera a frame ago, from where it is now
+const HANDS = { was: [new THREE.Matrix4(), new THREE.Matrix4()], now: new THREE.Matrix4(), flat: new THREE.Matrix4(), on: null };
+function findHands(u) {
+  if (!FPV.on || !FPV.m) { HANDS.on = null; return; }
+  HANDS.flat.copy(camera.projectionMatrix);   // without this frame's small shift
+  HANDS.flat.elements[8] += TAA.jx;
+  HANDS.flat.elements[9] += TAA.jy;
+  [FPV.m.staff, FPV.m.arms[1].E].forEach((o, i) => {
+    HANDS.now.multiplyMatrices(camera.matrixWorldInverse, o.matrixWorld);
+    if (HANDS.on !== FPV.m) HANDS.was[i].copy(HANDS.now);
+    const M = u.uHandWas.value[i];
+    M.copy(HANDS.now).invert();
+    M.premultiply(HANDS.was[i]).premultiply(HANDS.flat);
+    HANDS.was[i].copy(HANDS.now);
+  });
+  HANDS.on = FPV.m;
 }
 
 // ---- 2. depth first. The arena's stone is drawn once without any colour, so that afterwards only what can be seen is shaded.
