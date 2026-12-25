@@ -23,6 +23,12 @@ The team that loses a round gets 300 extra gold to help it catch up (`ROUND_GOLD
 
 You can also practise alone against bots.
 
+## Computer wizards
+
+They play with a person's limits. They only go after somebody they can see in front of them, hear close by or have just been hit by, and otherwise search where they last saw someone. They see your movements slightly late, so a quick change of direction throws off their aim. They let go of the main spell now and then, and think about one other spell at a time.
+
+Each difficulty is one line of numbers in `DIFF` in `src/80_game.js`, with a note above it saying what each number does. The rules are in `src/82_people.js`. To make a difficulty easier, raise `lag` and `err` first.
+
 ## Shooting range
 
 **Shooting range** on the title screen is a place to try things out alone. Nothing there goes over the network. Some dummies stand still and some move, and they come back two seconds after they break. Press **B** (or **Class and spells** on screen) to change class, put any spell on any key and raise its rank, all for free. The top of the screen shows your damage a second.

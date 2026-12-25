@@ -30,10 +30,10 @@ function wayOut(e, t, vel, hold) {
 }
 // picks the ground for a placed spell, the way this difficulty would. Null means it is not worth casting
 function chooseGround(e, t, s, D, A) {
-  const vel = A.tv, r = spotR(s), off = q => { const a = rnd(6.283), k = Math.sqrt(Math.random()) * D.spot; return v3(q.x + Math.cos(a) * k, q.y + .2, q.z + Math.sin(a) * k); };
+  if (!A.vis) A.at.copy(t.pos); const vel = A.tv, r = spotR(s), off = q => { const a = rnd(6.283), k = Math.sqrt(Math.random()) * D.spot; return v3(q.x + Math.cos(a) * k, q.y + .2, q.z + Math.sin(a) * k); };
   if (A.hold && T < A.hold.u && A.hold.t === t && !LINGERS(s) && Math.random() < D.follow) { const q = wayOut(e, t, vel, A.hold); if (q) { A.did = 'follow'; return off(q); } }
   if (LINGERS(s) && Math.random() < D.deny) { const q = groundToDeny(e, t, vel, s); if (q) { A.hold = { x: q.x, z: q.z, r, u: T + Math.min(5, s.dur || 3), t }; A.did = q.why; return off(q); } }
-  const q = foresee(t.pos, vel, D.ahead * (landsIn(s) + .12) * (1 + rnd(-D.lead, D.lead))); A.did = 'lead'; const p = off(q); if (seesGround(e, p.x, p.z, p.y)) return p; const g = off(t.pos); return seesGround(e, g.x, g.z, g.y) ? g : null;
+  const q = foresee(A.at, vel, D.ahead * (landsIn(s) + .12) * (1 + rnd(-D.lead, D.lead))); A.did = 'lead'; const p = off(q); if (seesGround(e, p.x, p.z, p.y)) return p; const g = off(A.at); return seesGround(e, g.x, g.z, g.y) ? g : null;
 }
 // just lost sight of someone: hold the way they are most likely to come out. Works from where they were last seen, never from where they are
 function denyBlind(e, A, D) {
