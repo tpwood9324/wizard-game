@@ -32,7 +32,7 @@ Object.assign(SPELLS, {
   drift: { name: 'Drift', el: 'marrow', cat: 'util', kind: 'drift', cd: 11, mana: 0, heal: 20, val: 1.4, dur: 3, price: 300, d: 'Let go of the ground. For three seconds you are fast and nearly weightless, and every teammate you pass is healed.' },
 
   // ---- ultimates
-  loom: { name: 'Looming', el: 'marrow', cat: 'ult', kind: 'loom', cd: 44, mana: 0, dmg: 30, dps: 1, heal: 30, hps: 1, r: 5, spd: 6.5, dur: 8, price: 900, d: 'Become a giant and bend down over the arena, where nothing can touch you. Your movement keys slide the left hand, which pours down healing light. The mouse slides the right hand, which pours down darkness.' },
+  loom: { name: 'Looming', el: 'marrow', cat: 'ult', kind: 'loom', cd: 44, mana: 0, dmg: 30, dps: 1, heal: 30, hps: 1, r: 5, spd: 6.5, dur: 9, price: 900, d: 'Become a giant, climb up from below and bend down over the arena, where nothing can touch you. Your movement keys slide the left hand, which pours down healing light. The mouse slides the right hand, which pours down darkness.' },
   thousandhands: { name: 'A Thousand Mercies', el: 'marrow', cat: 'ult', kind: 'thousandhands', cd: 38, mana: 0, dmg: 14, dps: 1, heal: 15, hps: 1, r: 8.5, dur: 6, price: 900, d: 'Slashes fill the air all around you and move where you move. For six seconds they mend your team and cut everybody else.' }
 });
 

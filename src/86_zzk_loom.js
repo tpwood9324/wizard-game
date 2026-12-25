@@ -4,8 +4,10 @@
 // It tells the others where they are a few times a second (the 'loomat' message)
 const LOOMS = new Map();                                  // id -> what is going on for that wizard
 const looming = e => !!(e && e.st && has(e, 'loom'));
-const LOOM_IN = 1.05, LOOM_OUT = .75, LOOM_LEAD = 11;     // seconds to bend down, seconds to leave, and how far ahead of the dark hand the mouse can point
+const LOOM_IN = 2.1, LOOM_OUT = .75, LOOM_LEAD = 11;     // seconds to climb up and bend down, seconds to leave, and how far ahead of the dark hand the mouse can point
 const LOOM_HIGH = .4;                                     // how high the hands are, beside the size of the arena
+const LOOM_SLAM = [.6, 1];                              // when each hand lands on the edge as he climbs up: the right, then the left
+const LOOM_FLY = 1;                                       // how long his own camera takes to get up into the air
 const loomR = () => clamp(W.fallR || 36, 24, 76);
 MOVERS.add('loom');                                       // never with a flag: nothing could stop him
 OWN.add('loomat');
@@ -63,19 +65,55 @@ function loomLift(o, chest, hy, cross, S, dt) {
   o.lift = o.lift === undefined ? want : damp(o.lift, want, 7, dt);
   return o.lift;
 }
+// where he takes hold of the edge: the outermost solid ground on his side, a hand to the left and a hand to the right
+function loomRim(d, sg) {
+  const R = W.fallR || 36, S = loomR() * .92, w = sg * .34 * S;
+  for (let k = 1.04; k > .6; k -= .02) {
+    const x = d.x * R * k - d.z * w, z = d.z * R * k + d.x * w, y = groundAt(x, z, R * .3, .1);
+    if (y > -5) return v3(x, y, z);
+  }
+  return v3(d.x * R - d.z * w, 0, d.z * R + d.x * w);
+}
+// how far below his place he still is, beside his size. He hangs under the edge, heaves himself up halfway, then all the way
+const loomDeep = s => 2.7 - .7 * smooth01(s, .1, .8) - .9 * smooth01(s, .85, 1.25) - 1.1 * smooth01(s, 1.35, 1.85);
+// what happens at the edge while he climbs. Everybody's own machine does this for itself
+function loomClimb(L, s) {
+  if (!L.dust && s > .05) { L.dust = 1; for (const p of L.rim) loomDust(p, .5); }
+  for (let i = 0; i < 2; i++) if (!(L.slam & 1 << i) && s >= LOOM_SLAM[i]) {
+    L.slam |= 1 << i;
+    const p = L.rim[i];
+    loomDust(p, 1);
+    shock(_a.set(p.x, p.y + .3, p.z), 13, EL.marrow.c, .6);
+    debris(p, 16, 13, .5, '#8d8171');
+    shakeAt(p, 1, 130);
+    sfx('loomslam', p, 2.2);
+  }
+  if (s > .9 && s < 1.9 && Math.random() < .5) { const p = L.rim[Math.random() < .5 ? 0 : 1]; P(p.x + rnd(-5, 5), p.y, p.z + rnd(-5, 5), rnd(-1, 1), rnd(-3, 1), rnd(-1, 1), rnd(.8, 1.5), rnd(1, 2), rnd(3, 5), 2, [.3, .26, .21], .35, { add: 0, fin: .2 }); }
+}
+function loomDust(p, k) {
+  for (let i = 0; i < (Q ? 34 : 16) * k; i++) { const a = rnd(6.283), v = rnd(5, 15) * k; P(p.x + Math.cos(a) * 2, p.y + rnd(0, 1), p.z + Math.sin(a) * 2, Math.cos(a) * v, rnd(1, 7) * k, Math.sin(a) * v, rnd(.8, 1.7), rnd(1, 2), rnd(3.5, 6.5), 2, [.34, .29, .23], .45, { add: 0, drag: 2.2, fin: .1 }); }
+}
 const _ls = v3(), _lh = v3(), _le = v3(), _lp = v3(), _lm = new THREE.Matrix4(), _lx = v3(), _ly = v3(), _lz = v3();
 const DOWNV = v3(0, -1, 0);
 function loomBone(o, a, b, long, S) { o.position.copy(a); _lp.subVectors(b, a); const L = _lp.length() || 1; o.quaternion.setFromUnitVectors(DOWNV, _lp.divideScalar(L)); o.scale.set(S, L / long, S); }
+// one hand while he climbs: up past the edge, down onto it, and at last off it and out over the arena. 'to' comes in as where it will work
+function climbHand(o, i, s, S, F, to) {
+  const p = o.rim[i], g = clamp((s - LOOM_SLAM[i] + .6) / .6, 0, 1), hit = clamp((g - .68) / .32, 0, 1), k = smooth01(s, 1.45 + i * .1, LOOM_IN);
+  _lp.set(p.x, p.y + .1 * S + (g < .68 ? lerp(-1.6, .62, easeOut(g / .68)) : .62 * (1 - hit * hit)) * S, p.z).addScaledVector(F, (.06 - .2 * (1 - smooth01(g, .4, .9))) * S);
+  to.lerpVectors(_lp, to, k);
+  to.y += Math.sin(k * Math.PI) * .16 * S;
+  return 1.35 * (1 - hit) + Math.sin(k * Math.PI) * -.35;
+}
 function poseLoom(o, dt) {
-  const { e } = o, q = growLoom(e), s = T - o.t0, up = easeOut(s / LOOM_IN), out = clamp((s - o.dur + LOOM_OUT) / LOOM_OUT, 0, 1), stand = up * (1 - out * out), R = loomR(), S = R * .92, d = o.side, B = q.b, own = e === me && !REPLAY.on && !KC.on;
+  const { e } = o, q = growLoom(e), s = T - o.t0, out = clamp((s - o.dur + LOOM_OUT) / LOOM_OUT, 0, 1), deep = Math.max(loomDeep(s), out * out * 2.3), climb = 1 - smooth01(s, 1.5, LOOM_IN), R = loomR(), S = R * .92, d = o.side, B = q.b, own = e === me && !REPLAY.on && !KC.on;
   if (q.own !== own) {   // his own body and arms cast their shadow for him, but he does not see them
     q.own = own;
     for (const [p, m] of q.shell) p.material = own ? UNSEEN_MAT : m;
   }
   q.b.root.visible = q.g.visible = true;
-  const bend = smooth01(s, .15, LOOM_IN + .25) * (1 - out), mx = (o.l.x + o.r.x) / 2, mz = (o.l.z + o.r.z) / 2, side = (mz * d.x - mx * d.z) / R, far = -(mx * d.x + mz * d.z) / R, cross = o.cross = loomCross(o, S) * bend;   // side: his left is +
+  const bend = smooth01(s, 1.4, LOOM_IN + .3) * (1 - out), mx = (o.l.x + o.r.x) / 2, mz = (o.l.z + o.r.z) / 2, side = (mz * d.x - mx * d.z) / R, far = -(mx * d.x + mz * d.z) / R, cross = o.cross = loomCross(o, S) * bend;   // side: his left is +
   const back = R + .3 * S + Math.max(0, -far) * .75 * S;   // he drifts back when both hands come close to him, so that his arms always reach forward
-  B.root.position.set(d.x * back, -.12 * S - (1 - stand) * S * 2.3, d.z * back);
+  B.root.position.set(d.x * back, -.12 * S - deep * S, d.z * back);
   B.root.rotation.y = Math.atan2(-d.x, -d.z);
   B.root.scale.setScalar(S);
   B.body.position.set(0, Math.sin(T * .8) * .008, 0);
@@ -83,7 +121,11 @@ function poseLoom(o, dt) {
   // bent this far forward, turning to a side is mostly a roll of the chest, and lifting the left shoulder is mostly a twist of it
   const cx = clamp(.82 + (far < 0 ? .62 : .16) * far, .4, 1) * bend * (1 - .3 * cross), lean = .34 * bend + cx, turn = side * .3, roll = cross * .34 * o.over;
   B.chest.rotation.set(cx, turn * Math.cos(lean) + roll * Math.sin(lean), roll * Math.cos(lean) - turn * Math.sin(lean));
-  B.head.rotation.set(-.1 + .12 * bend + .12 * Math.sin(T * .5), side * .3 - roll * .8 + Math.sin(T * .37) * .06, side * -.4);
+  if (climb > 0) {   // pulling himself up: hunched, one shoulder first and then the other, his face turned up to the arena
+    const pull = smooth01(s, .85, 1.1) * climb, sway = Math.sin((s - .9) * 6.5) * .16 * pull;
+    B.chest.rotation.x += .5 * pull; B.chest.rotation.z += sway; B.chest.rotation.y -= sway * .7;
+  }
+  B.head.rotation.set(-.1 - .55 * climb + .12 * bend + .12 * Math.sin(T * .5), side * .3 - roll * .8 + Math.sin(T * .37) * .06, side * -.4);
   // the same legs as when he hovers
   B.legs[0].rotation.set(-.1 * bend, 0, .03); B.legs[0].userData.K.rotation.set(.12, 0, 0); B.legs[0].userData.F.rotation.set(1.05, 0, 0);
   B.legs[1].rotation.set(-.5, 0, -.1); B.legs[1].userData.K.rotation.set(1.3, 0, 0); B.legs[1].userData.F.rotation.set(.85, 0, 0);
@@ -100,10 +142,12 @@ function poseLoom(o, dt) {
     const h = i ? o.l : o.r, sg = i ? 1 : -1;
     _ls.set(sg * .2, .432, 0).applyMatrix4(B.chest.matrixWorld);
     _lh.set(h.x, (i ? o.yl : o.yr) + Math.sin(T * 1.1 + i * 2) * .25, h.z).addScaledVector(F, -.1 * hs);
-    if (stand < 1 || bend < 1) { const k = bend * bend; _lp.copy(_ls).addScaledVector(UPV, -.6 * S).addScaledVector(F, .1 * S); _lh.lerpVectors(_lp, _lh, k); }
+    let tip = 0;                                          // how far the fingers point up
+    if (climb > 0) tip = climbHand(o, i, s, S, F, _lh);
+    else if (out > 0) { const k = (1 - out) * (1 - out); _lp.copy(_ls).addScaledVector(UPV, -.6 * S).addScaledVector(F, .1 * S); _lh.lerpVectors(_lp, _lh, k); }
     a.H.position.copy(_lh);
     a.H.quaternion.setFromRotationMatrix(_lm);
-    a.H.rotateX(-.12 + Math.sin(T * .9 + i) * .05);
+    a.H.rotateX(-.12 + Math.sin(T * .9 + i) * .05 + tip);
     a.H.rotateY(sg * .05);
     a.H.scale.setScalar(hs);
     // the arm is as long as it has to be and stays straight, all but a slight bend up and out at the elbow
@@ -160,7 +204,7 @@ KIND.loom = (c, o, dir, t) => {
   if (h.lengthSq() < .01) h.set(0, 0, 1);
   h.normalize();
   for (const n of ['burn', 'poison', 'bleed', 'slow', 'root', 'heavy', 'blind', 'laugh', 'grab', 'float', 'light', ...NEW_AILS]) delete e.st[n];
-  const L = { e, c, sp, t0: T, dur: sp.dur, side: h, l: keepIn(e.pos.clone()), r: keepIn(t.clone()), tl: null, tr: null, y: loomR() * LOOM_HIGH, tick: T + LOOM_IN, said: 0, hum: 0, light: makePillar(false), dark: makePillar(true), marks: [] };
+  const L = { e, c, sp, t0: T, dur: sp.dur, side: h, l: keepIn(e.pos.clone()), r: keepIn(t.clone()), tl: null, tr: null, y: loomR() * LOOM_HIGH, tick: T + LOOM_IN, said: 0, hum: 0, rim: [loomRim(h, -1), loomRim(h, 1)], slam: 0, dust: 0, light: makePillar(false), dark: makePillar(true), marks: [] };
   L.tl = L.l.clone(); L.tr = L.r.clone();
   e.st.loom = { u: T + sp.dur, v: 1, t0: T };
   LOOMS.set(e.id, L);
@@ -192,6 +236,7 @@ function stepLoom(L, dt) {
     if (on) { slide(L.l, L.tl, V); slide(L.r, L.tr, V); }
     if (T > L.said) { L.said = T + .09; bcast('loomat', [e.id, r2(L.l.x), r2(L.l.z), r2(L.r.x), r2(L.r.z)]); }
   } else { L.l.x = damp(L.l.x, L.tl.x, 9, dt); L.l.z = damp(L.l.z, L.tl.z, 9, dt); L.r.x = damp(L.r.x, L.tr.x, 9, dt); L.r.z = damp(L.r.z, L.tr.z, 9, dt); }
+  if (s < LOOM_IN) loomClimb(L, s);
   poseLoom(L, dt);
   const a = smooth01(s, LOOM_IN - .35, LOOM_IN) * (1 - smooth01(s, L.dur - LOOM_OUT, L.dur - LOOM_OUT + .3)), r = sp.r * (1 + .05 * (c.rk - 1)), y1 = placePillar(L, L.light, L.l, a, r, L.yl), y2 = placePillar(L, L.dark, L.r, a, r * (1 + .012 * Math.sin(T * 5)), L.yr);
   if (a > .3) {
@@ -236,7 +281,7 @@ function loomView(asp) {
   LCAM.at.set(d.x * Math.cos(tilt), Math.sin(tilt), d.z * Math.cos(tilt)).multiplyScalar(LCAM.dist);
   LCAM.at.y += Math.sin(T * .6) * .5;
   LCAM.q.setFromRotationMatrix(LCAM.m.lookAt(LCAM.at, LCAM.to, UPV));
-  const k = ease(clamp(s / (LOOM_IN * .95), 0, 1)), back = ease(clamp((s - L.dur + .5) / .5, 0, 1));
+  const k = ease(clamp(s / LOOM_FLY, 0, 1)), back = ease(clamp((s - L.dur + .5) / .5, 0, 1));
   camera.position.lerpVectors(L.from, LCAM.at, k);
   camera.quaternion.copy(L.fromQ).slerp(LCAM.q, k);
   if (back > 0) camera.position.lerp(_a.set(me.pos.x, me.pos.y + 4, me.pos.z), back);

@@ -285,6 +285,7 @@ addLayers({
   sunbeam: [['o', .5, 'sine', 880, 1320, 0, .22], ['n', .25, 'bandpass', 3000, 5200, 2, .3]],
   ribs: [['n', .05, 'bandpass', 1400, 600, 2, 1], ['n', .05, 'bandpass', 1100, 500, 2, 1, .07], ['n', .06, 'bandpass', 900, 400, 2, 1, .13], ['o', .16, 'sine', 160, 60, 0, .8, .13]],
   handrise: [['n', 1, 'lowpass', 240, 900, 1, 1.2], ['o', .8, 'sine', 60, 38, 0, 1], ['n', .3, 'bandpass', 700, 300, 2, .5, .2]],
+  loomslam: [['n', .5, 'lowpass', 900, 70, 0, 2.2], ['o', .9, 'sine', 82, 26, 0, 2], ['n', 1.3, 'lowpass', 240, 90, .05, .8]],
   loomrise: [['o', 3, 'sine', 48, 36, 0, 1.1], ['o', 3, 'triangle', 73, 72, 0, .5, .2], ['o', 2.6, 'sine', 147, 146, 0, .3, .5], ['n', 2.6, 'lowpass', 160, 620, 1, 1.2], ['o', 2, 'sine', 220, 208, 0, .16, 1]],
   loomhum: [['o', 1.3, 'sine', 294, 294, 0, .2], ['o', 1.3, 'sine', 58, 56, 0, .5], ['n', 1.2, 'lowpass', 420, 300, 1, .35]]
-}, { mendtone: -18, sunopen: -13, sunbeam: -20, ribs: -13, handrise: -11, loomrise: -8, loomhum: -17 });
+}, { mendtone: -18, sunopen: -13, sunbeam: -20, ribs: -13, handrise: -11, loomrise: -8, loomslam: -5, loomhum: -17 });
