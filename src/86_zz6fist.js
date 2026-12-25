@@ -24,9 +24,14 @@ function nextPunch(e) { const n = T - (e.jabT || -9) < .95 ? ((e.jabN ?? 2) + 1)
 // ---- the lock, for the Runefist and the Dragoon. It only helps to stay on somebody: the player has to put the crosshair on them first,
 // the view then turns after them slowly enough to be outrun, and every blow still goes where the crosshair points
 const LOCK = { u: null, wait: 0 };
-const LOCK_FIND = .9, LOCK_KEEP = 1.5;   // how many metres the crosshair may pass from their middle to start it, and to keep it
-const LOCK_EASY = .4;                    // the crosshair is on them, so there is nothing to correct
-const LOCK_PULL = 3, LOCK_MOST = .8;   // how briskly the view follows, and the most it ever turns in a second (radians)
+// find, keep: how many metres the crosshair may pass from their middle to start it, and to keep it
+// pull, most: how briskly the view follows, and the most it ever turns in a second (radians)
+// The Dragoon fights from further off, where the same miss is a much smaller turn, so his is firmer
+const LOCK_HOLD = {
+  fist: { find: .9, keep: 1.5, pull: 3, most: .8 },
+  drake: { find: 1.5, keep: 2, pull: 5, most: 1.2 },
+};
+const LOCK_EASY = .4;   // the crosshair is on them, so there is nothing to correct
 function lockSpell() {
   if (!me || me.dead || me.poise || me.rig || MS.ph !== 'fight') return null;
   if (has(me, 'blind') || has(me, 'stun') || has(me, 'freeze') || has(me, 'rig')) return null;
@@ -47,7 +52,7 @@ function canLock(u, reach) {
   return q.distanceTo(from) < reach && exposed(from, u, q);
 }
 function findLock(sp) {
-  let best = null, least = LOCK_FIND;
+  let best = null, least = LOCK_HOLD[sp.el].find;
   for (const u of foes(me.team)) {
     const miss = aimMiss(u);
     if (miss < least && canLock(u, sp.closeLock)) { least = miss; best = u; }
@@ -57,7 +62,8 @@ function findLock(sp) {
 function stepLock(dt) {
   const sp = lockSpell();
   if (!sp) { LOCK.u = null; return; }
-  if (LOCK.u && (aimMiss(LOCK.u) > LOCK_KEEP || !canLock(LOCK.u, sp.closeLock + 1))) { LOCK.u = null; LOCK.wait = T + .25; }
+  const hold = LOCK_HOLD[sp.el];
+  if (LOCK.u && (aimMiss(LOCK.u) > hold.keep || !canLock(LOCK.u, sp.closeLock + 1))) { LOCK.u = null; LOCK.wait = T + .25; }
   if (!LOCK.u && T > LOCK.wait) LOCK.u = findLock(sp);
   if (!LOCK.u || aimMiss(LOCK.u) < LOCK_EASY) return;
   const q = midOf(LOCK.u), x = q.x - me.pos.x, z = q.z - me.pos.z, L = Math.hypot(x, z);
@@ -65,7 +71,7 @@ function stepLock(dt) {
   if (L < .7 + side * 1.1) return;   // too close for a turn to help
   const yaw = Math.atan2(x, z) + Math.asin(side / L);
   const pitch = clamp(Math.atan2(q.y - me.pos.y - 1.75, Math.max(L, 2.2)), -.6, .9);
-  const k = 1 - Math.exp(-LOCK_PULL * dt), most = LOCK_MOST * dt;
+  const k = 1 - Math.exp(-hold.pull * dt), most = hold.most * dt;
   CAM.yaw += clamp(angDiff(CAM.yaw, yaw) * k, -most, most);
   CAM.pitch += clamp((pitch - CAM.pitch) * k, -most, most);
 }
