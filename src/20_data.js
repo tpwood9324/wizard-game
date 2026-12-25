@@ -66,7 +66,7 @@ const SPELLS = {
   shadowstep: { name: 'Shadowstep', el: 'necro', cat: 'util', kind: 'blink', cd: 9, mana: 18, dist: 11, price: 300, d: 'Fall into your own shadow and step out of another.' },
   choir: { name: "Reaper's Choir", el: 'necro', cat: 'ult', kind: 'bolt', cd: 38, mana: 45, dmg: 15, speed: 24, r: .5, home: 8, leech: .3, count: 9, fan: 1, price: 900, near: 1, d: 'Nine screaming skulls that choose their own victims.' },
   // ---- earth
-  boulder: { name: 'Boulder', el: 'earth', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 35, speed: 48, r: .42, g: 7, zero: 24, splash: 2.3, kb: 7, price: 200, d: 'A heavy stone that flies the same path every time. Aim up to lob it over cover.' },
+  boulder: { name: 'Boulder', el: 'earth', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 32, speed: 48, r: .42, g: 7, zero: 24, splash: 2.3, kb: 7, price: 200, d: 'A heavy stone that flies the same path every time. Aim up to lob it over cover.' },
   quake: { name: 'Fissure', el: 'earth', cat: 'off', kind: 'fissure', cd: 9, mana: 26, dmg: 48, len: 18, w: 1.7, launch: 9, price: 300, d: 'Spikes tear along the ground and throw enemies upward.' },
   landslide: { name: 'Landslide', el: 'earth', cat: 'off', kind: 'bolt', cd: 10, mana: 30, dmg: 21.1, speed: 40, r: .5, g: 7, zero: 24, splash: 2.4, kb: 9, count: 4, spread: 0, fly: [[-.09, 0], [-.03, 0], [.03, 0], [.09, 0]], price: 350, d: 'Four boulders side by side. All four hit up close, the middle two hit further out.' },
   stonewall: { name: 'Stone Wall', el: 'earth', cat: 'def', kind: 'wall', cd: 13, mana: 22, w: 7.5, h: 3.2, dur: 10, price: 300, d: 'A rampart of living rock, exactly where you need it.' },
