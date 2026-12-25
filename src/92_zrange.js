@@ -11,7 +11,7 @@ const rangeFree = e => e === me && RANGE.free && inRange() && !SPAR.on && !TRIAL
 function startRange() {
   begin();
   netStop();
-  MS = { ph: 'fight', rd: 1, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: 'range', map: 'range', size: 4, diff: 0, pool: 0, rounds: 1, teams: 0 }, ps: [], n: 1 };
+  MS = { ph: 'fight', rd: 1, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: 'range', map: 'range', size: 4, diff: 0, pool: 0, rounds: 1, teams: 0 }, ps: [], n: 1, song: drawSong() };
   H.next = 1;
   H.minId = 1000;
   addPlayer(NET.id, myCard());

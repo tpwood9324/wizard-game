@@ -84,8 +84,6 @@ function audioStart() {
       for (let i = 0; i < 480; i++) q[q.length - 1 - i] *= i / 480;
     }
     AU.rev = c.createConvolver(); AU.rev.buffer = ir; const low = c.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 130; AU.rev.connect(low).connect(gain(.9, AU.world));   // no echo on the deepest bass, which would only blur the next hit
-    // the music keeps the hall it was written in
-    const hall = AU.hall = c.createBuffer(2, c.sampleRate * 1.8, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const q = hall.getChannelData(ch); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.4); }
     // wind bed
     const w = c.createBufferSource(); w.buffer = b; w.loop = true; const wf = c.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 320; wf.Q.value = .6; w.connect(wf).connect(gain(.05, AU.bed)); w.start(); const lfo = c.createOscillator(), lg = gain(170, wf.frequency); lfo.frequency.value = .08; lfo.connect(lg); lfo.start();
     musicStart();

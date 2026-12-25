@@ -1,68 +1,104 @@
-// ============================================================ MUSIC: original pieces, played live by a small synthesiser
-// Notes are written as scale steps, so each song is a few lines: chords, a melody, a bass line and a drum pattern.
-const MU = { song: null, next: 0, step: 0, bar: 0, gain: null, want: null, fade: 0 };
-const SONGS = {
-  // menu: slow, hopeful, harp and flute over a warm pad. D dorian, 3/4
-  menu: { bpm: 84, beats: 12, root: 50, scale: [0, 2, 3, 5, 7, 9, 10], chords: [[0, 2, 4], [3, 5, 7], [6, 8, 10], [4, 6, 8], [0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8]], harp: [0, 1, 2, 3, 2, 1], pad: .05, lead: 'flute',
-    tune: ['7 . . . 9 . 11 . . . 9 .', '10 . . . 7 . 5 . . . . .', '8 . . . 10 . 13 . . . 12 .', '11 . . . . . 8 . 6 . . .', '7 . . . 9 . 11 . . . 14 .', '12 . . . 9 . 7 . . . . .', '10 . 9 . 7 . 5 . 7 . 9 .', '8 . . . . . . . . . . .'], drums: null },
-  // the coliseum: fast, brassy, driving. D minor, 4/4
-  coliseum: { bpm: 138, beats: 16, root: 38, scale: [0, 2, 3, 5, 7, 8, 10], chords: [[0, 2, 4], [0, 2, 4], [5, 7, 9], [6, 8, 10], [0, 2, 4], [3, 5, 7], [5, 7, 9], [4, 6.5, 8]], ost: [0, 0, 4, 0, 2, 0, 4, 0, 0, 0, 4, 0, 7, 4, 2, 4], pad: .035, lead: 'brass',
-    tune: ['14 . . . . . 16 . 18 . . . . . 16 .', '14 . . . 11 . . . . . . . . . . .', '12 . . . . . 14 . 16 . . . 19 . . .', '17 . . . . . 15 . 13 . . . . . . .', '14 . . 14 . . 16 . 18 . . . 21 . . .', '20 . . . 18 . . . 17 . . . 16 . . .', '19 . . . . . 18 . 16 . . . 14 . . .', '15 . . . . . . . 18 . . . 13 . . .'],
-    drums: { k: 'x..x..x.x..x..x.', s: '....x.......x..x', h: 'x.xxx.xxx.xxx.xx', t: 'x.....x...x.....' } },
-  // the observatory: cold, tense, bells and pulse. E phrygian-minor, 4/4
-  spire: { bpm: 122, beats: 16, root: 40, scale: [0, 1, 3, 5, 7, 8, 10], chords: [[0, 2, 4], [1, 3, 5], [0, 2, 4], [6, 8, 10], [5, 7, 9], [1, 3, 5], [3, 5, 7], [0, 2, 4]], ost: [0, 7, 4, 7, 2, 7, 4, 7, 0, 7, 4, 8, 2, 7, 4, 1], pad: .045, lead: 'bell',
-    tune: ['14 . . . . . . . 18 . . . . . 16 .', '15 . . . . . . . . . . . 14 . . .', '16 . . . . . 14 . 11 . . . . . . .', '13 . . . . . . . . . . . . . . .', '19 . . . . . . . 18 . . . . . 16 .', '17 . . . . . 15 . . . . . 14 . . .', '16 . . . 17 . . . 18 . . . 21 . . .', '14 . . . . . . . . . . . . . . .'],
-    drums: { k: 'x.....x.x.....x.', s: '....x.......x...', h: '..x...x...x...xx', t: 'x..x..x.....x.x.' } }
+// ============================================================ MUSIC: finished recordings, kept in the music folder
+// A file holds one full pass of its song, then the first second of it again, so the join can sit half a second in and never be heard.
+const TRACKS = {
+  lobby: { file: 'lobby.mp3', len: 122.553197, vol: .8 },       // title screen and lobby
+  select: { file: 'select.mp3', len: 125.217392, vol: .8 },    // choosing a class, the wardrobe and the shop
+  arena1: { file: 'arena-1.mp3', len: 108.169025, vol: 1 },
+  arena2: { file: 'arena-2.mp3', len: 130.909093, vol: 1 },
+  arena3: { file: 'arena-3.mp3', len: 120.0, vol: 1 }
 };
-for (const k in SONGS) SONGS[k].tune = SONGS[k].tune.map(l => l.split(' ').map(n => n === '.' ? null : +n));
-function musicStart() { const c = AU.ctx; if (!c || MU.gain) return; MU.gain = c.createGain(); MU.gain.gain.value = 0; MU.out = c.createGain(); MU.out.gain.value = save.mus; const lp = MU.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; MU.gain.connect(lp).connect(MU.out).connect(AU.master); const send = c.createGain(); send.gain.value = .55; MU.gain.connect(send); const r2 = c.createConvolver(); r2.buffer = AU.hall; send.connect(r2).connect(MU.out); setInterval(musicTick, 60); }
-const songFor = () => (screenNow === 'play' || rangeShop() || rangeWard() || sparScreen()) && MS && (MS.ph === 'fight' || MS.ph === 'count' || MS.ph === 'rend') ? songOf(W.map) : 'menu';
-// an arena without a song of its own borrows one, in another key and at another pace: song: [which, semitones up, speed]
-const songOf = id => { if (SONGS[id]) return id; const [k, up, sp] = MAPS[id].song || ['coliseum', 0, 1], S = SONGS[k]; SONGS[id] = Object.assign({}, S, { root: S.root + up, bpm: Math.round(S.bpm * sp) }); return id; };
-const hz = (S, deg, oct = 0) => { const n = S.scale.length, f = Math.floor(deg), o = Math.floor(f / n), st = S.scale[((f % n) + n) % n] + (deg % 1 ? 1 : 0); return 440 * Math.pow(2, (S.root + st + 12 * (o + oct) - 69) / 12); };
-function note(type, f, t, d, v, o = {}) { const c = AU.ctx, s = c.createOscillator(), g = c.createGain(); s.type = type; s.frequency.setValueAtTime(f, t); if (o.det) s.detune.value = o.det; if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.200; lg.gain.value = f * .006; l.connect(lg).connect(s.frequency); l.start(t + .15); l.stop(t + d + .1); } const a = o.att || .006; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); if (o.sus) { g.gain.setValueAtTime(v, t + Math.max(a, d * .7)); g.gain.linearRampToValueAtTime(0, t + d); } else g.gain.exponentialRampToValueAtTime(.0004, t + d); let e = s; if (o.lp) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(o.lp, t); if (o.lpe) q.frequency.exponentialRampToValueAtTime(o.lpe, t + d); q.Q.value = o.q || .7; s.connect(q); e = q; } e.connect(g).connect(MU.gain); s.start(t); s.stop(t + d + .05); }
-function hitNoise(t, d, type, f, v, q = .8) { const c = AU.ctx, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = AU.noise; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0004, t + d); s.connect(b).connect(g).connect(MU.gain); s.start(t, Math.random()); s.stop(t + d + .02); }
-function thump(t, f0, f1, d, v) { const c = AU.ctx, s = c.createOscillator(), g = c.createGain(); s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(f1, t + d * .6); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); s.connect(g).connect(MU.gain); s.start(t); s.stop(t + d + .02); }
-const LEAD = {
-  flute: (f, t, d) => { note('sine', f, t, d, .085, { att: .07, sus: 1, vib: 1 }); note('triangle', f * 2, t, d, .012, { att: .09, sus: 1 }); hitNoise(t, .1, 'bandpass', f * 3, .008, 3); },
-  brass: (f, t, d) => { for (const x of [-7, 6]) note('sawtooth', f, t, d, .034, { att: .04, sus: 1, lp: 700, lpe: 2300, det: x }); note('sawtooth', f / 2, t, d, .03, { att: .05, sus: 1, lp: 900 }); },
-  bell: (f, t, d) => { note('sine', f * 2, t, Math.max(1.600, d), .055); note('sine', f * 5.420, t, .7, .014); note('triangle', f, t, Math.max(1.200, d), .03); }
-};
-function musicTick() {
-  const c = AU.ctx; if (!c || c.state !== 'running' || !MU.gain) return; const w = songFor(), t = c.currentTime;
-  if (w !== MU.want) { MU.want = w; MU.gain.gain.cancelScheduledValues(t); MU.gain.gain.setTargetAtTime(0, t, MU.song ? .3 : .01); MU.fade = t + (MU.song ? 1 : .05); }
-  if (MU.fade) { if (t < MU.fade) return; MU.fade = 0; MU.song = SONGS[MU.want]; MU.bar = MU.step = 0; MU.next = t + .08; MU.gain.gain.cancelScheduledValues(t); MU.gain.gain.setTargetAtTime(1, t, .25); }
-  MU.lp.frequency.setTargetAtTime(me && screenNow === 'play' && (me.dead || has(me, 'blind')) ? 900 : 12000, t, .3); if (MU.next < t - .5) MU.next = t + .05; const S = MU.song;
-  while (MU.next < t + .25) { const eighth = S.drums ? 60 / S.bpm / 4 : 60 / S.bpm / 2, n = MU.next, st = MU.step, ch = S.chords[MU.bar % S.chords.length], tight = S.drums && me && me.hp < me.maxHp * .3 && !me.dead, cyc = Math.floor(MU.bar / S.chords.length);
-    if (st === 0) for (const d of ch) for (const x of [-6, 5]) note('sawtooth', hz(S, d, S.drums ? 1 : 0), n, eighth * S.beats * 1.050, S.pad * .32, { att: S.drums ? .12 : .6, sus: 1, lp: S.drums ? 900 : 620, det: x });
-    if (S.harp) { const k = S.harp[st % S.harp.length], d = k < 3 ? ch[k] : ch[0] + 7; note('triangle', hz(S, d, 1), n, 1.300, .05); note('sine', hz(S, d, 2), n, .7, .016); if (st === 0) note('sine', hz(S, ch[0], -1), n, eighth * 11, .1, { att: .03, sus: 1 }); }
-    if (S.ost) { const d = ch[0] + S.ost[st]; note('sawtooth', hz(S, d, 1), n, eighth * .95, .03, { lp: 1500, lpe: 420, q: 2 }); note('square', hz(S, ch[0], 0), n, eighth * .9, st % 2 ? .016 : .034, { lp: 420 }); if (st % 8 === 0) note('sine', hz(S, ch[0], 0), n, eighth * 7, .13, { sus: 1 }); }
-    if (S.drums) { const D = S.drums; if (D.k[st] === 'x') thump(n, 125, 42, .3, .42); if (D.s[st] === 'x') { hitNoise(n, .16, 'bandpass', 1800, .16); thump(n, 210, 130, .12, .14); } if (D.h[st] === 'x' || tight) hitNoise(n, .045, 'highpass', 7500, .035); if (D.t[st] === 'x') thump(n, 92, 58, .5, .22); if (MU.bar % 8 === 7 && st > 9) thump(n, 150 - st * 4, 64, .3, .26); if (MU.bar % 8 === 0 && st === 0) hitNoise(n, 1.600, 'highpass', 4200, .07); }
-    if (!S.drums || cyc % 4 !== 3) { const L = S.tune[MU.bar % S.tune.length], m = L[st]; if (m !== null && m !== undefined && (cyc > 0 || !S.drums || MU.bar > 3)) { let len = 1; while (st + len < L.length && L[st + len] === null) len++; LEAD[S.lead](hz(S, m, S.drums ? 0 : 1), n, Math.min(3, len * eighth * .96)); } }
-    MU.next += eighth; if (++MU.step >= S.beats) { MU.step = 0; MU.bar++; }
-  }
+const ARENA_SONGS = ['arena1', 'arena2', 'arena3'];
+const SELECT_SCREENS = ['pick', 'ward', 'shop'];
+// next to the page first. A copy of the page opened straight from a disk cannot read its own folder, so it asks the live site
+const MUSIC_FROM = ['music/', 'https://tpwood9324.github.io/wizard-game/music/'];
+const MUSIC_KEEP = 3;   // songs held ready at once. An unpacked song is about 45 MB
+const MU = { gain: null, lp: null, out: null, now: null, at: {}, last: -1 };
+
+function musicStart() {
+  const c = AU.ctx;
+  if (!c || MU.gain) return;
+  MU.gain = c.createGain();
+  MU.lp = c.createBiquadFilter();
+  MU.lp.type = 'lowpass';
+  MU.lp.frequency.value = 20000;
+  MU.out = c.createGain();
+  MU.out.gain.value = save.mus;
+  MU.gain.connect(MU.lp).connect(MU.out).connect(AU.master);
+  setInterval(musicTick, 100);
 }
-// ---- songs for the later arenas
-const songLines = (o, tune) => Object.assign(o, { tune: tune.map(l => l.split(' ').map(n => n === '.' ? null : +n)) });
-// Twin Keeps: a bright marching tune in D mixolydian
-SONGS.keeps = songLines({ bpm: 126, beats: 16, root: 50, scale: [0, 2, 4, 5, 7, 9, 10], chords: [[0, 2, 4], [6, 8, 10], [3, 5, 7], [0, 2, 4], [0, 2, 4], [4, 6, 8], [6, 8, 10], [3, 5, 7]], ost: [0, 4, 7, 4, 0, 4, 7, 4, 0, 4, 7, 4, 2, 4, 7, 9], pad: .03, lead: 'brass', drums: { k: 'x.......x.....x.', s: '....x..x....x.xx', h: 'x...x...x...x...', t: 'x..x......x.....' } },
-  ['7 . . 7 . . 9 . 11 . . . 9 . 7 .', '6 . . . . . 8 . 10 . . . . . . .', '10 . . 10 . . 9 . 8 . . . 7 . 5 .', '7 . . . . . . . 4 . . . . . . .', '11 . . 11 . . 12 . 14 . . . 12 . 11 .', '8 . . . 11 . . . 13 . . . . . . .', '13 . . 12 . . 10 . 12 . . . 10 . 8 .', '10 . . . 9 . . . 7 . . . . . . .']);
-// Drowned Basilica: slow, heavy, an organ-like pulse in B minor
-SONGS.basilica = songLines({ bpm: 112, beats: 16, root: 47, scale: [0, 2, 3, 5, 7, 8, 11], chords: [[0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8], [0, 2, 4], [2, 4, 6], [5, 7, 9], [4, 6, 8]], ost: [0, 2, 4, 7, 4, 2, 0, 2, 4, 7, 9, 7, 4, 2, 4, 2], pad: .06, lead: 'flute', drums: { k: 'x.........x.....', s: '........x.......', h: '....x.......x..x', t: 'x...x.x...x...x.' } },
-  ['7 . . . . . . . 9 . . . 11 . . .', '12 . . . . . 11 . 9 . . . . . . .', '10 . . . . . . . 12 . . . 14 . . .', '13 . . . . . . . . . . . 11 . . .', '14 . . . . . 16 . 14 . . . 11 . . .', '9 . . . . . . . 13 . . . 11 . . .', '12 . . . 14 . . . 16 . . . 14 . . .', '13 . . . . . . . 6 . . . . . . .']);
-// Ember Foundry: fast hammering in E minor
-SONGS.foundry = songLines({ bpm: 148, beats: 16, root: 40, scale: [0, 2, 3, 5, 7, 8, 10], chords: [[0, 2, 4], [0, 2, 4], [6, 8, 10], [5, 7, 9], [0, 2, 4], [0, 2, 4], [3, 5, 7], [1, 3, 5]], ost: [0, 0, 0, 7, 0, 0, 6, 0, 0, 0, 4, 0, 0, 5, 4, 2], pad: .028, lead: 'brass', drums: { k: 'x.x...x.x.x...x.', s: '....x.......x...', h: 'xxxxxxxxxxxxxxxx', t: '......x..x....xx' } },
-  ['14 . 14 . . . 13 . 14 . . . 11 . . .', '14 . 14 . . . 16 . 17 . 16 . 14 . . .', '13 . 13 . . . 12 . 13 . . . 15 . . .', '12 . . . 14 . . . 16 . . . . . . .', '18 . 18 . . . 17 . 18 . . . 14 . . .', '21 . . . 20 . 18 . 17 . 16 . 14 . . .', '17 . . . 16 . . . 17 . . . 19 . . .', '15 . . . . . 17 . 15 . . . . . . .']);
-// Moonlit Gardens: a quick, playful dance with bells, F sharp pentatonic
-SONGS.gardens = songLines({ bpm: 132, beats: 16, root: 54, scale: [0, 2, 4, 7, 9], chords: [[0, 2, 3], [3, 4, 6], [1, 3, 4], [4, 5, 7], [0, 2, 3], [3, 4, 6], [4, 5, 7], [1, 3, 5]], ost: [0, 3, 5, 3, 1, 3, 5, 6, 0, 3, 5, 3, 1, 3, 6, 5], pad: .035, lead: 'bell', drums: { k: 'x.....x...x.....', s: '....x.......x.x.', h: 'x.x.x.x.x.x.x.x.', t: '...x......x..x..' } },
-  ['5 . 7 . 8 . . 7 . 5 . . 3 . . .', '6 . . . 8 . . . 10 . . . . . . .', '9 . 8 . 6 . . 8 . 9 . . 11 . . .', '10 . . . . . . . 7 . . . . . . .', '10 . 12 . 13 . . 12 . 10 . . 8 . . .', '11 . . . 10 . . . 8 . . . 6 . . .', '7 . 9 . 10 . . 9 . 7 . . 5 . . .', '6 . . . 8 . . . 5 . . . . . . .']);
-// the three large arenas: a desert march, an airy reel, a woodland walk in G lydian
-SONGS.citadel = songLines({ bpm: 134, beats: 16, root: 38, scale: [0, 1, 4, 5, 7, 8, 10], chords: [[0, 2, 4], [1, 3, 5], [0, 2, 4], [6, 8, 10], [3, 5, 7], [1, 3, 5], [6, 8, 10], [0, 2, 4]], ost: [0, 4, 7, 4, 1, 4, 7, 4, 0, 4, 7, 8, 7, 4, 2, 1], pad: .032, lead: 'brass', drums: { k: 'x..x..x...x.x...', s: '....x..x....x...', h: 'x.xxx.x.x.xxx.x.', t: 'x.x...x.x..x.x.x' } },
-  ['14 . 15 . 16 . . . 15 . 14 . . . . .', '15 . . . 17 . . . 18 . . . . . . .', '18 . 17 . 16 . . . 15 . 16 . . . . .', '13 . . . . . . . 14 . . . . . . .', '17 . 18 . 19 . . . 18 . 17 . . . . .', '15 . . . 17 . . . 19 . . . 18 . . .', '20 . . . 19 . 18 . 17 . . . 16 . 15 .', '14 . . . . . . . . . . . . . . .']);
-// The Orrery: a turning clockwork waltz in E dorian, all bells and ticking
-SONGS.orrery = songLines({ bpm: 138, beats: 16, root: 52, scale: [0, 2, 3, 5, 7, 9, 10], chords: [[0, 2, 4], [3, 5, 7], [0, 2, 4], [6, 8, 10], [5, 7, 9], [3, 5, 7], [4, 6, 8], [0, 2, 4]], ost: [0, 4, 7, 0, 4, 7, 0, 4, 9, 7, 4, 2, 4, 7, 4, 2], pad: .04, lead: 'bell', drums: { k: 'x..x..x.....x...', s: '......x.......x.', h: 'x.xx.xx.x.xx.xx.', t: '...x.....x.x..x.' } },
-  ['7 . . 9 . . 11 . 9 . 7 . 4 . . .', '10 . . . 12 . . 11 . . 10 . . . . .', '11 . . 13 . . 14 . 13 . 11 . 9 . . .', '13 . . . . . 12 . 10 . . . . . . .', '12 . . 14 . . 16 . 14 . 12 . 11 . . .', '10 . . . 12 . . . 14 . . . 13 . . .', '11 . 13 . 11 . 8 . 11 . . . 13 . . .', '14 . . . . . 11 . 7 . . . . . . .']);
-SONGS.isles = songLines({ bpm: 128, beats: 16, root: 45, scale: [0, 2, 3, 5, 7, 9, 10], chords: [[0, 2, 4], [2, 4, 6], [6, 8, 10], [3, 5, 7], [0, 2, 4], [4, 6, 8], [6, 8, 10], [3, 5, 7]], ost: [0, 4, 7, 9, 7, 4, 2, 4, 0, 4, 7, 11, 9, 7, 4, 2], pad: .042, lead: 'flute', drums: { k: 'x.....x.x.......', s: '....x.......x..x', h: 'x.x.x.xxx.x.x.x.', t: 'x..x..x..x..x...' } },
-  ['7 . . 9 . . 11 . . . 12 . 11 . 9 .', '11 . . . . . 13 . 9 . . . . . . .', '10 . . 12 . . 13 . . . 15 . 13 . 12 .', '14 . . . . . . . 12 . . . . . . .', '14 . . 16 . . 14 . . . 11 . 9 . 11 .', '15 . . . . . 13 . 11 . . . . . . .', '13 . . 12 . . 10 . . . 12 . 13 . 15 .', '14 . . . 12 . . . 10 . . . . . . .']);
-SONGS.wilds = songLines({ bpm: 120, beats: 16, root: 43, scale: [0, 2, 4, 6, 7, 9, 11], chords: [[0, 2, 4], [1, 3, 5], [0, 2, 4], [4, 6, 8], [5, 7, 9], [1, 3, 5], [2, 4, 6], [4, 6, 8]], ost: [0, 2, 4, 7, 4, 2, 4, 7, 0, 2, 4, 9, 7, 4, 2, 4], pad: .045, lead: 'flute', drums: { k: 'x...x.....x.x...', s: '......x.......x.', h: '..x...x...x...x.', t: 'x..x.x..x..x.x..' } },
-  ['7 . . . 9 . 11 . 10 . 9 . 7 . . .', '8 . . . 10 . 12 . . . . . . . . .', '11 . . . 14 . 13 . 11 . 9 . 11 . . .', '11 . . . . . . . 8 . . . . . . .', '12 . . . 14 . 16 . 14 . 12 . 11 . . .', '10 . . . 12 . 15 . . . . . 12 . . .', '13 . . . 11 . 9 . 11 . 13 . 16 . . .', '15 . . . 13 . . . 11 . . . . . . .']);
+
+// the host draws one for each match and sends it with the match, so everyone hears the same song. Never the same one twice running
+function drawSong() {
+  let i = Math.floor(Math.random() * ARENA_SONGS.length);
+  if (i === MU.last) i = (i + 1 + Math.floor(Math.random() * (ARENA_SONGS.length - 1))) % ARENA_SONGS.length;
+  MU.last = i;
+  return i;
+}
+const arenaSong = () => ARENA_SONGS[MS.song] || ARENA_SONGS[0];
+function songFor() {
+  const inArena = (screenNow === 'play' || rangeShop() || rangeWard() || sparScreen()) && MS && ['count', 'fight', 'rend'].includes(MS.ph);
+  if (inArena) return arenaSong();
+  return SELECT_SCREENS.includes(screenNow) ? 'select' : 'lobby';
+}
+
+async function fetchSong(file) {
+  for (const from of MUSIC_FROM) {
+    try {
+      const r = await fetch(from + file);
+      if (r.ok) return await r.arrayBuffer();
+    } catch (e) { }
+  }
+  throw new Error('no music: ' + file);
+}
+// gets a song ready. Until it is, whatever is asking simply finds nothing to play yet
+function loadSong(k) {
+  const S = TRACKS[k];
+  S.used = performance.now();
+  if (S.buf || S.busy || S.used < (S.retry || 0)) return;
+  S.busy = true;
+  fetchSong(S.file)
+    .then(d => AU.ctx.decodeAudioData(d))
+    .then(b => { S.buf = b; dropOldSongs(); })
+    .catch(() => { S.retry = performance.now() + 20000; })
+    .finally(() => { S.busy = false; });
+}
+function dropOldSongs() {
+  const held = Object.values(TRACKS).filter(S => S.buf).sort((a, b) => b.used - a.used);
+  for (const S of held.slice(MUSIC_KEEP)) S.buf = null;
+}
+
+function stopSong(t, fade) {
+  const P = MU.now;
+  if (!P) return;
+  MU.now = null;
+  MU.at[P.k] = (P.from + t - P.t0) % TRACKS[P.k].len;
+  P.g.gain.cancelScheduledValues(t);
+  P.g.gain.setTargetAtTime(0, t, fade / 4);
+  P.s.stop(t + fade * 1.5);
+}
+function playSong(k, t) {
+  const S = TRACKS[k], c = AU.ctx, s = c.createBufferSource(), g = c.createGain();
+  const from = ARENA_SONGS.includes(k) ? 0 : MU.at[k] || 0;   // a battle starts its song from the top, a menu picks up where it left off
+  s.buffer = S.buf;
+  s.loop = true;
+  s.loopStart = .5;
+  s.loopEnd = .5 + S.len;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(S.vol, t + (from ? .5 : .06));
+  s.connect(g).connect(MU.gain);
+  s.start(t, from);
+  s.onended = () => g.disconnect();
+  MU.now = { k, s, g, from, t0: t };
+}
+
+function musicTick() {
+  const c = AU.ctx;
+  if (!c || c.state !== 'running') return;
+  const k = songFor(), t = c.currentTime;
+  if (MS && MS.ph === 'shop') loadSong(arenaSong());   // ready before the round starts
+  loadSong(k);
+  if (MU.now && MU.now.k !== k) stopSong(t, .8);
+  if (!MU.now && TRACKS[k].buf) playSong(k, t + .05);
+  const muffled = me && screenNow === 'play' && (me.dead || has(me, 'blind'));
+  MU.lp.frequency.setTargetAtTime(muffled ? 900 : 20000, t, .3);
+}

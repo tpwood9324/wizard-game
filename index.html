@@ -9,11 +9,11 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-LYNJ08JApPZFN4hPzBrMgR1GiRqxlxl7WFh7E0MDSTs=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-+UgIQmTHFGLuBbYLs3EqakXy9EAVe9JY6Ai3S1hbuSc=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
-    "connect-src https://0.peerjs.com wss://0.peerjs.com",
+    "connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://tpwood9324.github.io/wizard-game/music/",
     "base-uri 'none'",
     "form-action 'none'"
   ].join('; ');
@@ -548,7 +548,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 95';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 96';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -3347,11 +3347,11 @@ function wheel(K, x, y, z, R, n, w, spd, pw, pd, along = 'x', depth = 3.4) {
 const sailGeo = (w, h, belly = 1.6) => { const g = new THREE.PlaneGeometry(w, h, 10, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, belly * Math.cos(p.getX(i) / w * Math.PI) * Math.cos(p.getY(i) / h * Math.PI * .8)); g.computeVertexNormals(); return g; };
 // ============================================================ ARENAS, PART FOUR: large grounds for full teams, for Team Deathmatch
 Object.assign(MAPS, {
-  caldera: { name: 'Caldera Crown', made: 'tdm', big: true, ext: 48, song: ['foundry', -2, .94], sky: { top: '#1c0f1c', mid: '#7a2a22', low: '#e8703a', sun: '#ffd0a0', sunI: 6, dir: [.45, .72, .5], amb: 1.3, env: .8, fog: '#5a2c26', cloud: '#d8684a', cloudD: '#331418', stars: 0 }, sea: 'lava', stone: '#c0aca6', block: '#b09a94', rock: '#8a7472', marble: '#e0c4ac', snow: 0, moss: '#5a3a2a', glow: '#ff7a2a', exp: 1.35, weather: 'ember' },
-  clockwork: { name: 'Grand Clockworks', made: 'tdm', big: true, ext: 54, song: ['orrery', -3, 1.04], sky: { top: '#2a4a5c', mid: '#8fb0a4', low: '#f4dca0', sun: '#ffe8b8', sunI: 4.6, dir: [-.5, .6, .42], amb: .9, fog: '#b8b494', cloud: '#fff0cc', cloudD: '#8c8a70', stars: 0 }, stone: '#b9ab90', block: '#a08a6c', rock: '#77654e', marble: '#e6d8b8', metal: '#d69a4a', snow: 0, moss: '#8a7a50', glow: '#ffc04a', exp: .95, weather: 'motes', island: false },
-  pyramid: { name: 'Tomb of the Sun King', made: 'tdm', big: true, ext: 58, song: ['citadel', 3, .96], sky: { top: '#1f3f86', mid: '#d98a5a', low: '#ffd58a', sun: '#ffc070', sunI: 5, dir: [.62, .42, .4], amb: .85, fog: '#d3a272', cloud: '#ffd9a0', cloudD: '#a06a58', stars: 0 }, stone: '#e0c08c', block: '#d6b070', rock: '#a87f4c', marble: '#f2dca8', metal: '#e6b04a', snow: 0, moss: '#c89c52', glow: '#4ad8e0', exp: .88, weather: 'motes', island: false },
-  armada: { name: 'Skyship Armada', made: 'tdm', big: true, ext: 58, song: ['isles', 2, 1.06], sky: { top: '#1a4a9a', mid: '#6fa8dc', low: '#ffe2c0', sun: '#fff0d0', sunI: 4.8, dir: [-.5, .62, -.35], amb: 1, fog: '#b8cfe0', cloud: '#ffffff', cloudD: '#8aa4c8', stars: 0 }, stone: '#c8b08c', block: '#8a6a4c', rock: '#6a4e38', marble: '#c9a26c', plank: '#b8b4a8', cloth: '#e8dcc0', snow: 0, moss: '#8a7a50', glow: '#ffb44a', exp: .86, weather: 'motes', island: false, bare: true },
-  blades: { name: 'Cathedral of Blades', made: 'tdm', big: true, ext: 54, song: ['basilica', -2, 1.12], sky: { top: '#180c26', mid: '#5a2a5c', low: '#e08a7a', sun: '#ffd8c8', sunI: 4.2, dir: [.55, .66, .3], amb: .95, fog: '#6a4a68', cloud: '#d894a8', cloudD: '#341c3c', stars: 1, noAurora: 1 }, stone: '#a79aa6', block: '#8d7f90', rock: '#665a6c', marble: '#dccdd8', metal: '#d8a850', snow: 0, moss: '#5a4a5c', glow: '#ff5a7a', gem: '#c05aff', exp: 1.2, weather: 'petals', island: false }
+  caldera: { name: 'Caldera Crown', made: 'tdm', big: true, ext: 48, sky: { top: '#1c0f1c', mid: '#7a2a22', low: '#e8703a', sun: '#ffd0a0', sunI: 6, dir: [.45, .72, .5], amb: 1.3, env: .8, fog: '#5a2c26', cloud: '#d8684a', cloudD: '#331418', stars: 0 }, sea: 'lava', stone: '#c0aca6', block: '#b09a94', rock: '#8a7472', marble: '#e0c4ac', snow: 0, moss: '#5a3a2a', glow: '#ff7a2a', exp: 1.35, weather: 'ember' },
+  clockwork: { name: 'Grand Clockworks', made: 'tdm', big: true, ext: 54, sky: { top: '#2a4a5c', mid: '#8fb0a4', low: '#f4dca0', sun: '#ffe8b8', sunI: 4.6, dir: [-.5, .6, .42], amb: .9, fog: '#b8b494', cloud: '#fff0cc', cloudD: '#8c8a70', stars: 0 }, stone: '#b9ab90', block: '#a08a6c', rock: '#77654e', marble: '#e6d8b8', metal: '#d69a4a', snow: 0, moss: '#8a7a50', glow: '#ffc04a', exp: .95, weather: 'motes', island: false },
+  pyramid: { name: 'Tomb of the Sun King', made: 'tdm', big: true, ext: 58, sky: { top: '#1f3f86', mid: '#d98a5a', low: '#ffd58a', sun: '#ffc070', sunI: 5, dir: [.62, .42, .4], amb: .85, fog: '#d3a272', cloud: '#ffd9a0', cloudD: '#a06a58', stars: 0 }, stone: '#e0c08c', block: '#d6b070', rock: '#a87f4c', marble: '#f2dca8', metal: '#e6b04a', snow: 0, moss: '#c89c52', glow: '#4ad8e0', exp: .88, weather: 'motes', island: false },
+  armada: { name: 'Skyship Armada', made: 'tdm', big: true, ext: 58, sky: { top: '#1a4a9a', mid: '#6fa8dc', low: '#ffe2c0', sun: '#fff0d0', sunI: 4.8, dir: [-.5, .62, -.35], amb: 1, fog: '#b8cfe0', cloud: '#ffffff', cloudD: '#8aa4c8', stars: 0 }, stone: '#c8b08c', block: '#8a6a4c', rock: '#6a4e38', marble: '#c9a26c', plank: '#b8b4a8', cloth: '#e8dcc0', snow: 0, moss: '#8a7a50', glow: '#ffb44a', exp: .86, weather: 'motes', island: false, bare: true },
+  blades: { name: 'Cathedral of Blades', made: 'tdm', big: true, ext: 54, sky: { top: '#180c26', mid: '#5a2a5c', low: '#e08a7a', sun: '#ffd8c8', sunI: 4.2, dir: [.55, .66, .3], amb: .95, fog: '#6a4a68', cloud: '#d894a8', cloudD: '#341c3c', stars: 1, noAurora: 1 }, stone: '#a79aa6', block: '#8d7f90', rock: '#665a6c', marble: '#dccdd8', metal: '#d8a850', snow: 0, moss: '#5a4a5c', glow: '#ff5a7a', gem: '#c05aff', exp: 1.2, weather: 'petals', island: false }
 });
 
 // ---- a volcano's crown: a crater that fills with lava, a mound in the middle, and a ring of stone high over both
@@ -3470,13 +3470,13 @@ ARENAS.blades = K => {
 };
 // ============================================================ ARENAS, PART FIVE: large grounds for Capture the Flag and Kill Confirmed
 Object.assign(MAPS, {
-  tidegate: { name: 'Tidegate Harbour', made: 'ctf', big: true, ext: 62, song: ['isles', -3, 1], sky: { top: '#2a5a8c', mid: '#8fc0d4', low: '#f6e4c4', sun: '#fff0cc', sunI: 4.8, dir: [.5, .58, .45], amb: .95, fog: '#b8d0d4', cloud: '#fff8ec', cloudD: '#6a94ac', stars: 0 }, sea: 'water', stone: '#c4bca6', block: '#b0a68e', rock: '#7c7c70', marble: '#e8e2cc', plank: '#b8c0c0', cloth: '#c8553a', snow: 0, moss: '#4f8a6a', glow: '#5ae0e8', exp: .88, weather: 'motes', island: false, bare: true },
-  stormspires: { name: 'Stormspire Reach', made: 'ctf', big: true, ext: 60, song: ['basilica', 3, 1.2], sky: { top: '#0e1430', mid: '#34406e', low: '#8a94b8', sun: '#dfe6ff', sunI: 3.9, dir: [-.42, .7, .4], amb: 1.15, fog: '#59658c', cloud: '#8e9cc8', cloudD: '#1c2444', stars: 0 }, stone: '#a8aec2', block: '#98a0b8', rock: '#666e88', marble: '#dfe4f2', metal: '#c8a45a', snow: 0, moss: '#4c6a5c', glow: '#8fb4ff', gem: '#6f8cff', exp: 1.35, weather: 'rain', island: false },
-  glacier: { name: 'Glacier Rift', made: 'ctf', big: true, ext: 60, song: ['spire', 2, 1.08], sky: { top: '#123a6a', mid: '#5aa0c8', low: '#d8f0f4', sun: '#fff4e4', sunI: 4.4, dir: [.55, .55, -.4], amb: .95, fog: '#a8cddc', cloud: '#f4fcff', cloudD: '#6a9cbc', stars: 0 }, stone: '#c4d2de', block: '#a8bccc', rock: '#8ca6bc', marble: '#eaf4fa', snow: 1, moss: '#56602c', glow: '#6fe0ff', gem: '#7ad8ff', exp: .95, weather: 'snow', island: false },
-  astral: { name: 'Astral Causeway', made: 'ctf', big: true, ext: 60, song: ['gardens', -5, 1.06], sky: { top: '#0a0620', mid: '#3a1c6a', low: '#c05aa0', sun: '#ffe0ff', sunI: 4, dir: [-.5, .66, .38], amb: 1.15, fog: '#4a2c74', cloud: '#c078d8', cloudD: '#241048', stars: 1 }, stone: '#a89cc8', block: '#8c80b4', rock: '#5c5084', marble: '#e4dcf8', metal: '#d8b0e8', snow: 0, moss: '#5a4a8c', glow: '#5af0ff', gem: '#b05aff', exp: 1.2, weather: 'motes', island: false, bare: true },
-  skyrail: { name: 'Skyrail Junction', made: 'kc', big: true, ext: 54, song: ['keeps', -4, 1.12], sky: { top: '#33507c', mid: '#a4a0b8', low: '#ffcf98', sun: '#ffdcaa', sunI: 5, dir: [-.6, .5, .3], amb: .95, fog: '#c4ac9c', cloud: '#ffe4c8', cloudD: '#8a7c94', stars: 0 }, stone: '#b8aea4', block: '#a8705a', rock: '#746460', marble: '#e4dccc', metal: '#8c9098', plank: '#a8acac', snow: 0, moss: '#7c8450', glow: '#ffb84a', exp: .9, weather: 'motes', island: false },
-  titanforge: { name: 'Titan Forge', made: 'kc', big: true, ext: 50, song: ['foundry', 3, 1], sky: { top: '#141420', mid: '#4a2c34', low: '#d0683a', sun: '#ffe0c4', sunI: 5, dir: [.4, .74, .42], amb: 1.15, env: .7, fog: '#5c3c38', cloud: '#c8684c', cloudD: '#2c1c24', stars: 0 }, sea: 'lava', stone: '#b4aaa8', block: '#9c8c88', rock: '#7c6a68', marble: '#cfc0b4', metal: '#c8b8a8', snow: 0, moss: '#5a4a3c', glow: '#ff8a2a', exp: 1.28, weather: 'ember', island: false, bare: true },
-  mill: { name: 'Ironwood Mill', made: 'kc', big: true, ext: 52, song: ['wilds', 3, 1.12], sky: { top: '#2c6a9c', mid: '#98ccd0', low: '#f8e8b4', sun: '#fff0b8', sunI: 4.8, dir: [.48, .62, .48], amb: .95, fog: '#bcd0ac', cloud: '#ffffff', cloudD: '#8cb0a8', stars: 0 }, stone: '#b4ac90', block: '#9c8c70', rock: '#78725c', marble: '#d8ccac', plank: '#c4c4b4', snow: 0, moss: '#5a9434', glow: '#ffc85a', exp: .88, weather: 'motes', island: false }
+  tidegate: { name: 'Tidegate Harbour', made: 'ctf', big: true, ext: 62, sky: { top: '#2a5a8c', mid: '#8fc0d4', low: '#f6e4c4', sun: '#fff0cc', sunI: 4.8, dir: [.5, .58, .45], amb: .95, fog: '#b8d0d4', cloud: '#fff8ec', cloudD: '#6a94ac', stars: 0 }, sea: 'water', stone: '#c4bca6', block: '#b0a68e', rock: '#7c7c70', marble: '#e8e2cc', plank: '#b8c0c0', cloth: '#c8553a', snow: 0, moss: '#4f8a6a', glow: '#5ae0e8', exp: .88, weather: 'motes', island: false, bare: true },
+  stormspires: { name: 'Stormspire Reach', made: 'ctf', big: true, ext: 60, sky: { top: '#0e1430', mid: '#34406e', low: '#8a94b8', sun: '#dfe6ff', sunI: 3.9, dir: [-.42, .7, .4], amb: 1.15, fog: '#59658c', cloud: '#8e9cc8', cloudD: '#1c2444', stars: 0 }, stone: '#a8aec2', block: '#98a0b8', rock: '#666e88', marble: '#dfe4f2', metal: '#c8a45a', snow: 0, moss: '#4c6a5c', glow: '#8fb4ff', gem: '#6f8cff', exp: 1.35, weather: 'rain', island: false },
+  glacier: { name: 'Glacier Rift', made: 'ctf', big: true, ext: 60, sky: { top: '#123a6a', mid: '#5aa0c8', low: '#d8f0f4', sun: '#fff4e4', sunI: 4.4, dir: [.55, .55, -.4], amb: .95, fog: '#a8cddc', cloud: '#f4fcff', cloudD: '#6a9cbc', stars: 0 }, stone: '#c4d2de', block: '#a8bccc', rock: '#8ca6bc', marble: '#eaf4fa', snow: 1, moss: '#56602c', glow: '#6fe0ff', gem: '#7ad8ff', exp: .95, weather: 'snow', island: false },
+  astral: { name: 'Astral Causeway', made: 'ctf', big: true, ext: 60, sky: { top: '#0a0620', mid: '#3a1c6a', low: '#c05aa0', sun: '#ffe0ff', sunI: 4, dir: [-.5, .66, .38], amb: 1.15, fog: '#4a2c74', cloud: '#c078d8', cloudD: '#241048', stars: 1 }, stone: '#a89cc8', block: '#8c80b4', rock: '#5c5084', marble: '#e4dcf8', metal: '#d8b0e8', snow: 0, moss: '#5a4a8c', glow: '#5af0ff', gem: '#b05aff', exp: 1.2, weather: 'motes', island: false, bare: true },
+  skyrail: { name: 'Skyrail Junction', made: 'kc', big: true, ext: 54, sky: { top: '#33507c', mid: '#a4a0b8', low: '#ffcf98', sun: '#ffdcaa', sunI: 5, dir: [-.6, .5, .3], amb: .95, fog: '#c4ac9c', cloud: '#ffe4c8', cloudD: '#8a7c94', stars: 0 }, stone: '#b8aea4', block: '#a8705a', rock: '#746460', marble: '#e4dccc', metal: '#8c9098', plank: '#a8acac', snow: 0, moss: '#7c8450', glow: '#ffb84a', exp: .9, weather: 'motes', island: false },
+  titanforge: { name: 'Titan Forge', made: 'kc', big: true, ext: 50, sky: { top: '#141420', mid: '#4a2c34', low: '#d0683a', sun: '#ffe0c4', sunI: 5, dir: [.4, .74, .42], amb: 1.15, env: .7, fog: '#5c3c38', cloud: '#c8684c', cloudD: '#2c1c24', stars: 0 }, sea: 'lava', stone: '#b4aaa8', block: '#9c8c88', rock: '#7c6a68', marble: '#cfc0b4', metal: '#c8b8a8', snow: 0, moss: '#5a4a3c', glow: '#ff8a2a', exp: 1.28, weather: 'ember', island: false, bare: true },
+  mill: { name: 'Ironwood Mill', made: 'kc', big: true, ext: 52, sky: { top: '#2c6a9c', mid: '#98ccd0', low: '#f8e8b4', sun: '#fff0b8', sunI: 4.8, dir: [.48, .62, .48], amb: .95, fog: '#bcd0ac', cloud: '#ffffff', cloudD: '#8cb0a8', stars: 0 }, stone: '#b4ac90', block: '#9c8c70', rock: '#78725c', marble: '#d8ccac', plank: '#c4c4b4', snow: 0, moss: '#5a9434', glow: '#ffc85a', exp: .88, weather: 'motes', island: false }
 });
 
 // ---- two quays across a strait, with ferries, high gantries and a tide that swallows the lower docks
@@ -3630,14 +3630,14 @@ ARENAS.mill = K => {
 };
 // ============================================================ ARENAS, PART SIX: tighter grounds, where the machinery does half the fighting
 Object.assign(MAPS, {
-  crucible: { name: 'The Crucible', made: 'tdm', ext: 36, song: ['foundry', 5, 1.03], sky: { top: '#20101c', mid: '#8a3424', low: '#ffa04a', sun: '#ffe0b8', sunI: 5.4, dir: [.5, .7, .4], amb: 1.2, env: .7, fog: '#7a3c2c', cloud: '#e8805a', cloudD: '#3c1820', stars: 0 }, sea: 'lava', stone: '#c8b0a0', block: '#a88c80', rock: '#84685e', marble: '#ecd4bc', metal: '#d89a50', snow: 0, moss: '#6a4a34', glow: '#ff6a2a', exp: 1.2, weather: 'ember', bare: true },
-  geode: { name: 'Geode Depths', made: 'tdm', ext: 40, song: ['spire', 5, 1.02], sky: { top: '#120a2c', mid: '#3c2470', low: '#7a5ac0', sun: '#e8dcff', sunI: 4, dir: [-.35, .82, .3], amb: 1.3, fog: '#4a3888', cloud: '#7a5ac8', cloudD: '#1c1040', stars: 1, noAurora: 1 }, stone: '#9c94bc', block: '#847aa8', rock: '#645a8c', marble: '#d8d0f0', metal: '#b8a0e0', snow: 0, moss: '#4a6a9c', glow: '#6af0e0', gem: '#8a6aff', exp: 1.25, weather: 'motes' },
-  hourglass: { name: 'Hourglass Court', made: 'tdm', ext: 38, song: ['citadel', -4, 1.08], sky: { top: '#2c4a7c', mid: '#e0a878', low: '#ffe4b4', sun: '#ffdca0', sunI: 5, dir: [.58, .5, -.42], amb: .95, fog: '#dcb48c', cloud: '#fff0d4', cloudD: '#b0846c', stars: 0 }, stone: '#e4cc9c', block: '#cfae78', rock: '#a4845c', marble: '#f6e6c4', metal: '#e0b050', snow: 0, moss: '#c0a060', glow: '#ffc84a', exp: .86, weather: 'motes', island: false, bare: true },
-  aqueduct: { name: 'Broken Aqueduct', made: 'ctf', ext: 50, song: ['keeps', 3, 1.02], sky: { top: '#2a6ab0', mid: '#94c8dc', low: '#f0f0d8', sun: '#fff4d4', sunI: 4.8, dir: [-.52, .62, .44], amb: .95, fog: '#c0d4cc', cloud: '#ffffff', cloudD: '#90b0b8', stars: 0 }, sea: 'water', stone: '#d0c8b0', block: '#c0b498', rock: '#908870', marble: '#f0e8d4', snow: 0, moss: '#5c9a4a', glow: '#5ad8e8', exp: .84, weather: 'motes', island: false },
-  blackwall: { name: 'Siege of Blackwall', made: 'ctf', ext: 48, song: ['coliseum', -2, 1.02], sky: { top: '#1c2230', mid: '#6a5450', low: '#e8986a', sun: '#ffd4a8', sunI: 4.6, dir: [.6, .45, .4], amb: 1.35, fog: '#8c6c60', cloud: '#e0a080', cloudD: '#3c3438', stars: 0 }, stone: '#a8a098', block: '#7c7880', rock: '#605c60', marble: '#c8c0b8', metal: '#a8a4a0', plank: '#a8a8a0', snow: 0, moss: '#6a6440', glow: '#ff8a3a', exp: 1.32, weather: 'ember', island: false },
-  spores: { name: 'Spore Hollow', made: 'kc', ext: 42, song: ['gardens', 3, .94], sky: { top: '#0c2430', mid: '#1f6a64', low: '#b8e88a', sun: '#e8ffd0', sunI: 4, dir: [-.42, .7, -.36], amb: 1.15, fog: '#4c8a74', cloud: '#8ad8a8', cloudD: '#123c40', stars: 0 }, stone: '#94a890', block: '#7c9480', rock: '#5c7468', marble: '#e4dcc8', metal: '#b8a060', cloth: '#c85a8a', snow: 0, moss: '#5ab43a', glow: '#8affd0', gem: '#ff6ab0', exp: 1.15, weather: 'motes' },
-  carnival: { name: 'Midnight Carnival', made: 'kc', ext: 44, song: ['orrery', 4, 1.12], sky: { top: '#0a0a28', mid: '#2c2460', low: '#b85a8c', sun: '#d8dcff', sunI: 3.6, dir: [.45, .66, .45], amb: 1.25, fog: '#443868', cloud: '#a868b0', cloudD: '#1c1840', stars: 1, noAurora: 1 }, stone: '#9c8ca8', block: '#a85a68', rock: '#5c4c74', marble: '#f0e0d0', metal: '#e8b84a', plank: '#b8b0a8', cloth: '#d83a5a', snow: 0, moss: '#5a5a7c', glow: '#ffd05a', exp: 1.3, weather: 'motes', island: false, bare: true },
-  eventide: { name: 'Eventide Shrine', made: 'kc', ext: 38, song: ['basilica', 5, 1.15], sky: { top: '#0a1230', mid: '#2c4a8c', low: '#ff9a7a', sun: '#ffc8a8', sunI: 4.4, dir: [-.62, .42, -.36], amb: 1.1, fog: '#5c5c94', cloud: '#ffa88c', cloudD: '#28305c', stars: 1, noAurora: 1 }, stone: '#a8acc8', block: '#8c90b4', rock: '#5c6088', marble: '#ece8f8', metal: '#d8c0a0', snow: 0, moss: '#5a6a9c', glow: '#c88aff', gem: '#ff8a6a', exp: 1.15, weather: 'petals', island: false, bare: true }
+  crucible: { name: 'The Crucible', made: 'tdm', ext: 36, sky: { top: '#20101c', mid: '#8a3424', low: '#ffa04a', sun: '#ffe0b8', sunI: 5.4, dir: [.5, .7, .4], amb: 1.2, env: .7, fog: '#7a3c2c', cloud: '#e8805a', cloudD: '#3c1820', stars: 0 }, sea: 'lava', stone: '#c8b0a0', block: '#a88c80', rock: '#84685e', marble: '#ecd4bc', metal: '#d89a50', snow: 0, moss: '#6a4a34', glow: '#ff6a2a', exp: 1.2, weather: 'ember', bare: true },
+  geode: { name: 'Geode Depths', made: 'tdm', ext: 40, sky: { top: '#120a2c', mid: '#3c2470', low: '#7a5ac0', sun: '#e8dcff', sunI: 4, dir: [-.35, .82, .3], amb: 1.3, fog: '#4a3888', cloud: '#7a5ac8', cloudD: '#1c1040', stars: 1, noAurora: 1 }, stone: '#9c94bc', block: '#847aa8', rock: '#645a8c', marble: '#d8d0f0', metal: '#b8a0e0', snow: 0, moss: '#4a6a9c', glow: '#6af0e0', gem: '#8a6aff', exp: 1.25, weather: 'motes' },
+  hourglass: { name: 'Hourglass Court', made: 'tdm', ext: 38, sky: { top: '#2c4a7c', mid: '#e0a878', low: '#ffe4b4', sun: '#ffdca0', sunI: 5, dir: [.58, .5, -.42], amb: .95, fog: '#dcb48c', cloud: '#fff0d4', cloudD: '#b0846c', stars: 0 }, stone: '#e4cc9c', block: '#cfae78', rock: '#a4845c', marble: '#f6e6c4', metal: '#e0b050', snow: 0, moss: '#c0a060', glow: '#ffc84a', exp: .86, weather: 'motes', island: false, bare: true },
+  aqueduct: { name: 'Broken Aqueduct', made: 'ctf', ext: 50, sky: { top: '#2a6ab0', mid: '#94c8dc', low: '#f0f0d8', sun: '#fff4d4', sunI: 4.8, dir: [-.52, .62, .44], amb: .95, fog: '#c0d4cc', cloud: '#ffffff', cloudD: '#90b0b8', stars: 0 }, sea: 'water', stone: '#d0c8b0', block: '#c0b498', rock: '#908870', marble: '#f0e8d4', snow: 0, moss: '#5c9a4a', glow: '#5ad8e8', exp: .84, weather: 'motes', island: false },
+  blackwall: { name: 'Siege of Blackwall', made: 'ctf', ext: 48, sky: { top: '#1c2230', mid: '#6a5450', low: '#e8986a', sun: '#ffd4a8', sunI: 4.6, dir: [.6, .45, .4], amb: 1.35, fog: '#8c6c60', cloud: '#e0a080', cloudD: '#3c3438', stars: 0 }, stone: '#a8a098', block: '#7c7880', rock: '#605c60', marble: '#c8c0b8', metal: '#a8a4a0', plank: '#a8a8a0', snow: 0, moss: '#6a6440', glow: '#ff8a3a', exp: 1.32, weather: 'ember', island: false },
+  spores: { name: 'Spore Hollow', made: 'kc', ext: 42, sky: { top: '#0c2430', mid: '#1f6a64', low: '#b8e88a', sun: '#e8ffd0', sunI: 4, dir: [-.42, .7, -.36], amb: 1.15, fog: '#4c8a74', cloud: '#8ad8a8', cloudD: '#123c40', stars: 0 }, stone: '#94a890', block: '#7c9480', rock: '#5c7468', marble: '#e4dcc8', metal: '#b8a060', cloth: '#c85a8a', snow: 0, moss: '#5ab43a', glow: '#8affd0', gem: '#ff6ab0', exp: 1.15, weather: 'motes' },
+  carnival: { name: 'Midnight Carnival', made: 'kc', ext: 44, sky: { top: '#0a0a28', mid: '#2c2460', low: '#b85a8c', sun: '#d8dcff', sunI: 3.6, dir: [.45, .66, .45], amb: 1.25, fog: '#443868', cloud: '#a868b0', cloudD: '#1c1840', stars: 1, noAurora: 1 }, stone: '#9c8ca8', block: '#a85a68', rock: '#5c4c74', marble: '#f0e0d0', metal: '#e8b84a', plank: '#b8b0a8', cloth: '#d83a5a', snow: 0, moss: '#5a5a7c', glow: '#ffd05a', exp: 1.3, weather: 'motes', island: false, bare: true },
+  eventide: { name: 'Eventide Shrine', made: 'kc', ext: 38, sky: { top: '#0a1230', mid: '#2c4a8c', low: '#ff9a7a', sun: '#ffc8a8', sunI: 4.4, dir: [-.62, .42, -.36], amb: 1.1, fog: '#5c5c94', cloud: '#ffa88c', cloudD: '#28305c', stars: 1, noAurora: 1 }, stone: '#a8acc8', block: '#8c90b4', rock: '#5c6088', marble: '#ece8f8', metal: '#d8c0a0', snow: 0, moss: '#5a6a9c', glow: '#c88aff', gem: '#ff8a6a', exp: 1.15, weather: 'petals', island: false, bare: true }
 });
 
 // ---- a round pit fight: beams that sweep the floor, lava underneath, and a gallery to look down from
@@ -3776,7 +3776,7 @@ ARENAS.eventide = K => {
   });
 };
 // ============================================================ THE SHOOTING RANGE'S OWN ARENA. Never offered for a match: hidden keeps it off every list
-MAPS.range = { name: 'The Proving Yard', hidden: true, ext: 78, song: ['coliseum', 2, .94], sky: { top: '#2f6aa8', mid: '#a8c8d8', low: '#ffe8c0', sun: '#fff0cc', sunI: 4.8, dir: [.45, .62, .5], amb: 1, fog: '#c8ccc0', cloud: '#ffffff', cloudD: '#98a8b8', stars: 0 }, stone: '#cdbfa4', block: '#b8a88c', rock: '#8c8070', marble: '#efe6d2', metal: '#d9ab58', snow: 0, moss: '#6a8a3c', glow: '#ffb84a', exp: .9, weather: 'motes', island: false };
+MAPS.range = { name: 'The Proving Yard', hidden: true, ext: 78, sky: { top: '#2f6aa8', mid: '#a8c8d8', low: '#ffe8c0', sun: '#fff0cc', sunI: 4.8, dir: [.45, .62, .5], amb: 1, fog: '#c8ccc0', cloud: '#ffffff', cloudD: '#98a8b8', stars: 0 }, stone: '#cdbfa4', block: '#b8a88c', rock: '#8c8070', marble: '#efe6d2', metal: '#d9ab58', snow: 0, moss: '#6a8a3c', glow: '#ffb84a', exp: .9, weather: 'motes', island: false };
 
 const RANGE_LINE = 18;   // z of the firing line. Distances on the signs are measured from here
 
@@ -8631,8 +8631,6 @@ function audioStart() {
       for (let i = 0; i < 480; i++) q[q.length - 1 - i] *= i / 480;
     }
     AU.rev = c.createConvolver(); AU.rev.buffer = ir; const low = c.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 130; AU.rev.connect(low).connect(gain(.9, AU.world));   // no echo on the deepest bass, which would only blur the next hit
-    // the music keeps the hall it was written in
-    const hall = AU.hall = c.createBuffer(2, c.sampleRate * 1.8, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const q = hall.getChannelData(ch); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.4); }
     // wind bed
     const w = c.createBufferSource(); w.buffer = b; w.loop = true; const wf = c.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 320; wf.Q.value = .6; w.connect(wf).connect(gain(.05, AU.bed)); w.start(); const lfo = c.createOscillator(), lg = gain(170, wf.frequency); lfo.frequency.value = .08; lfo.connect(lg); lfo.start();
     musicStart();
@@ -8805,74 +8803,110 @@ async function p2pStart(host, code) {
   if (host) peer.on('connection', c => { if (welcome(c)) wire(c); else c.close(); }); else { const c = peer.connect(P2P_PREFIX + code, { reliable: true, serialization: 'json' }); wire(c); await new Promise((ok, no) => { c.on('open', ok); peer.on('error', e => no(new Error(e.type === 'peer-unavailable' ? 'nohost' : e.type))); setTimeout(() => no(new Error('timeout')), 15000); }); }
 }
 function p2pSend(from, m) { if (NET.conns) for (const c of NET.conns.values()) if (c.open) { if (c.dataChannel && c.dataChannel.bufferedAmount > 200000 && !m.e && !m.r) continue; c.send([from, m]); } }
-// ============================================================ MUSIC: original pieces, played live by a small synthesiser
-// Notes are written as scale steps, so each song is a few lines: chords, a melody, a bass line and a drum pattern.
-const MU = { song: null, next: 0, step: 0, bar: 0, gain: null, want: null, fade: 0 };
-const SONGS = {
-  // menu: slow, hopeful, harp and flute over a warm pad. D dorian, 3/4
-  menu: { bpm: 84, beats: 12, root: 50, scale: [0, 2, 3, 5, 7, 9, 10], chords: [[0, 2, 4], [3, 5, 7], [6, 8, 10], [4, 6, 8], [0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8]], harp: [0, 1, 2, 3, 2, 1], pad: .05, lead: 'flute',
-    tune: ['7 . . . 9 . 11 . . . 9 .', '10 . . . 7 . 5 . . . . .', '8 . . . 10 . 13 . . . 12 .', '11 . . . . . 8 . 6 . . .', '7 . . . 9 . 11 . . . 14 .', '12 . . . 9 . 7 . . . . .', '10 . 9 . 7 . 5 . 7 . 9 .', '8 . . . . . . . . . . .'], drums: null },
-  // the coliseum: fast, brassy, driving. D minor, 4/4
-  coliseum: { bpm: 138, beats: 16, root: 38, scale: [0, 2, 3, 5, 7, 8, 10], chords: [[0, 2, 4], [0, 2, 4], [5, 7, 9], [6, 8, 10], [0, 2, 4], [3, 5, 7], [5, 7, 9], [4, 6.5, 8]], ost: [0, 0, 4, 0, 2, 0, 4, 0, 0, 0, 4, 0, 7, 4, 2, 4], pad: .035, lead: 'brass',
-    tune: ['14 . . . . . 16 . 18 . . . . . 16 .', '14 . . . 11 . . . . . . . . . . .', '12 . . . . . 14 . 16 . . . 19 . . .', '17 . . . . . 15 . 13 . . . . . . .', '14 . . 14 . . 16 . 18 . . . 21 . . .', '20 . . . 18 . . . 17 . . . 16 . . .', '19 . . . . . 18 . 16 . . . 14 . . .', '15 . . . . . . . 18 . . . 13 . . .'],
-    drums: { k: 'x..x..x.x..x..x.', s: '....x.......x..x', h: 'x.xxx.xxx.xxx.xx', t: 'x.....x...x.....' } },
-  // the observatory: cold, tense, bells and pulse. E phrygian-minor, 4/4
-  spire: { bpm: 122, beats: 16, root: 40, scale: [0, 1, 3, 5, 7, 8, 10], chords: [[0, 2, 4], [1, 3, 5], [0, 2, 4], [6, 8, 10], [5, 7, 9], [1, 3, 5], [3, 5, 7], [0, 2, 4]], ost: [0, 7, 4, 7, 2, 7, 4, 7, 0, 7, 4, 8, 2, 7, 4, 1], pad: .045, lead: 'bell',
-    tune: ['14 . . . . . . . 18 . . . . . 16 .', '15 . . . . . . . . . . . 14 . . .', '16 . . . . . 14 . 11 . . . . . . .', '13 . . . . . . . . . . . . . . .', '19 . . . . . . . 18 . . . . . 16 .', '17 . . . . . 15 . . . . . 14 . . .', '16 . . . 17 . . . 18 . . . 21 . . .', '14 . . . . . . . . . . . . . . .'],
-    drums: { k: 'x.....x.x.....x.', s: '....x.......x...', h: '..x...x...x...xx', t: 'x..x..x.....x.x.' } }
+// ============================================================ MUSIC: finished recordings, kept in the music folder
+// A file holds one full pass of its song, then the first second of it again, so the join can sit half a second in and never be heard.
+const TRACKS = {
+  lobby: { file: 'lobby.mp3', len: 122.553197, vol: .8 },       // title screen and lobby
+  select: { file: 'select.mp3', len: 125.217392, vol: .8 },    // choosing a class, the wardrobe and the shop
+  arena1: { file: 'arena-1.mp3', len: 108.169025, vol: 1 },
+  arena2: { file: 'arena-2.mp3', len: 130.909093, vol: 1 },
+  arena3: { file: 'arena-3.mp3', len: 120.0, vol: 1 }
 };
-for (const k in SONGS) SONGS[k].tune = SONGS[k].tune.map(l => l.split(' ').map(n => n === '.' ? null : +n));
-function musicStart() { const c = AU.ctx; if (!c || MU.gain) return; MU.gain = c.createGain(); MU.gain.gain.value = 0; MU.out = c.createGain(); MU.out.gain.value = save.mus; const lp = MU.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; MU.gain.connect(lp).connect(MU.out).connect(AU.master); const send = c.createGain(); send.gain.value = .55; MU.gain.connect(send); const r2 = c.createConvolver(); r2.buffer = AU.hall; send.connect(r2).connect(MU.out); setInterval(musicTick, 60); }
-const songFor = () => (screenNow === 'play' || rangeShop() || rangeWard() || sparScreen()) && MS && (MS.ph === 'fight' || MS.ph === 'count' || MS.ph === 'rend') ? songOf(W.map) : 'menu';
-// an arena without a song of its own borrows one, in another key and at another pace: song: [which, semitones up, speed]
-const songOf = id => { if (SONGS[id]) return id; const [k, up, sp] = MAPS[id].song || ['coliseum', 0, 1], S = SONGS[k]; SONGS[id] = Object.assign({}, S, { root: S.root + up, bpm: Math.round(S.bpm * sp) }); return id; };
-const hz = (S, deg, oct = 0) => { const n = S.scale.length, f = Math.floor(deg), o = Math.floor(f / n), st = S.scale[((f % n) + n) % n] + (deg % 1 ? 1 : 0); return 440 * Math.pow(2, (S.root + st + 12 * (o + oct) - 69) / 12); };
-function note(type, f, t, d, v, o = {}) { const c = AU.ctx, s = c.createOscillator(), g = c.createGain(); s.type = type; s.frequency.setValueAtTime(f, t); if (o.det) s.detune.value = o.det; if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.200; lg.gain.value = f * .006; l.connect(lg).connect(s.frequency); l.start(t + .15); l.stop(t + d + .1); } const a = o.att || .006; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); if (o.sus) { g.gain.setValueAtTime(v, t + Math.max(a, d * .7)); g.gain.linearRampToValueAtTime(0, t + d); } else g.gain.exponentialRampToValueAtTime(.0004, t + d); let e = s; if (o.lp) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(o.lp, t); if (o.lpe) q.frequency.exponentialRampToValueAtTime(o.lpe, t + d); q.Q.value = o.q || .7; s.connect(q); e = q; } e.connect(g).connect(MU.gain); s.start(t); s.stop(t + d + .05); }
-function hitNoise(t, d, type, f, v, q = .8) { const c = AU.ctx, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = AU.noise; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0004, t + d); s.connect(b).connect(g).connect(MU.gain); s.start(t, Math.random()); s.stop(t + d + .02); }
-function thump(t, f0, f1, d, v) { const c = AU.ctx, s = c.createOscillator(), g = c.createGain(); s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(f1, t + d * .6); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); s.connect(g).connect(MU.gain); s.start(t); s.stop(t + d + .02); }
-const LEAD = {
-  flute: (f, t, d) => { note('sine', f, t, d, .085, { att: .07, sus: 1, vib: 1 }); note('triangle', f * 2, t, d, .012, { att: .09, sus: 1 }); hitNoise(t, .1, 'bandpass', f * 3, .008, 3); },
-  brass: (f, t, d) => { for (const x of [-7, 6]) note('sawtooth', f, t, d, .034, { att: .04, sus: 1, lp: 700, lpe: 2300, det: x }); note('sawtooth', f / 2, t, d, .03, { att: .05, sus: 1, lp: 900 }); },
-  bell: (f, t, d) => { note('sine', f * 2, t, Math.max(1.600, d), .055); note('sine', f * 5.420, t, .7, .014); note('triangle', f, t, Math.max(1.200, d), .03); }
-};
-function musicTick() {
-  const c = AU.ctx; if (!c || c.state !== 'running' || !MU.gain) return; const w = songFor(), t = c.currentTime;
-  if (w !== MU.want) { MU.want = w; MU.gain.gain.cancelScheduledValues(t); MU.gain.gain.setTargetAtTime(0, t, MU.song ? .3 : .01); MU.fade = t + (MU.song ? 1 : .05); }
-  if (MU.fade) { if (t < MU.fade) return; MU.fade = 0; MU.song = SONGS[MU.want]; MU.bar = MU.step = 0; MU.next = t + .08; MU.gain.gain.cancelScheduledValues(t); MU.gain.gain.setTargetAtTime(1, t, .25); }
-  MU.lp.frequency.setTargetAtTime(me && screenNow === 'play' && (me.dead || has(me, 'blind')) ? 900 : 12000, t, .3); if (MU.next < t - .5) MU.next = t + .05; const S = MU.song;
-  while (MU.next < t + .25) { const eighth = S.drums ? 60 / S.bpm / 4 : 60 / S.bpm / 2, n = MU.next, st = MU.step, ch = S.chords[MU.bar % S.chords.length], tight = S.drums && me && me.hp < me.maxHp * .3 && !me.dead, cyc = Math.floor(MU.bar / S.chords.length);
-    if (st === 0) for (const d of ch) for (const x of [-6, 5]) note('sawtooth', hz(S, d, S.drums ? 1 : 0), n, eighth * S.beats * 1.050, S.pad * .32, { att: S.drums ? .12 : .6, sus: 1, lp: S.drums ? 900 : 620, det: x });
-    if (S.harp) { const k = S.harp[st % S.harp.length], d = k < 3 ? ch[k] : ch[0] + 7; note('triangle', hz(S, d, 1), n, 1.300, .05); note('sine', hz(S, d, 2), n, .7, .016); if (st === 0) note('sine', hz(S, ch[0], -1), n, eighth * 11, .1, { att: .03, sus: 1 }); }
-    if (S.ost) { const d = ch[0] + S.ost[st]; note('sawtooth', hz(S, d, 1), n, eighth * .95, .03, { lp: 1500, lpe: 420, q: 2 }); note('square', hz(S, ch[0], 0), n, eighth * .9, st % 2 ? .016 : .034, { lp: 420 }); if (st % 8 === 0) note('sine', hz(S, ch[0], 0), n, eighth * 7, .13, { sus: 1 }); }
-    if (S.drums) { const D = S.drums; if (D.k[st] === 'x') thump(n, 125, 42, .3, .42); if (D.s[st] === 'x') { hitNoise(n, .16, 'bandpass', 1800, .16); thump(n, 210, 130, .12, .14); } if (D.h[st] === 'x' || tight) hitNoise(n, .045, 'highpass', 7500, .035); if (D.t[st] === 'x') thump(n, 92, 58, .5, .22); if (MU.bar % 8 === 7 && st > 9) thump(n, 150 - st * 4, 64, .3, .26); if (MU.bar % 8 === 0 && st === 0) hitNoise(n, 1.600, 'highpass', 4200, .07); }
-    if (!S.drums || cyc % 4 !== 3) { const L = S.tune[MU.bar % S.tune.length], m = L[st]; if (m !== null && m !== undefined && (cyc > 0 || !S.drums || MU.bar > 3)) { let len = 1; while (st + len < L.length && L[st + len] === null) len++; LEAD[S.lead](hz(S, m, S.drums ? 0 : 1), n, Math.min(3, len * eighth * .96)); } }
-    MU.next += eighth; if (++MU.step >= S.beats) { MU.step = 0; MU.bar++; }
-  }
+const ARENA_SONGS = ['arena1', 'arena2', 'arena3'];
+const SELECT_SCREENS = ['pick', 'ward', 'shop'];
+// next to the page first. A copy of the page opened straight from a disk cannot read its own folder, so it asks the live site
+const MUSIC_FROM = ['music/', 'https://tpwood9324.github.io/wizard-game/music/'];
+const MUSIC_KEEP = 3;   // songs held ready at once. An unpacked song is about 45 MB
+const MU = { gain: null, lp: null, out: null, now: null, at: {}, last: -1 };
+
+function musicStart() {
+  const c = AU.ctx;
+  if (!c || MU.gain) return;
+  MU.gain = c.createGain();
+  MU.lp = c.createBiquadFilter();
+  MU.lp.type = 'lowpass';
+  MU.lp.frequency.value = 20000;
+  MU.out = c.createGain();
+  MU.out.gain.value = save.mus;
+  MU.gain.connect(MU.lp).connect(MU.out).connect(AU.master);
+  setInterval(musicTick, 100);
 }
-// ---- songs for the later arenas
-const songLines = (o, tune) => Object.assign(o, { tune: tune.map(l => l.split(' ').map(n => n === '.' ? null : +n)) });
-// Twin Keeps: a bright marching tune in D mixolydian
-SONGS.keeps = songLines({ bpm: 126, beats: 16, root: 50, scale: [0, 2, 4, 5, 7, 9, 10], chords: [[0, 2, 4], [6, 8, 10], [3, 5, 7], [0, 2, 4], [0, 2, 4], [4, 6, 8], [6, 8, 10], [3, 5, 7]], ost: [0, 4, 7, 4, 0, 4, 7, 4, 0, 4, 7, 4, 2, 4, 7, 9], pad: .03, lead: 'brass', drums: { k: 'x.......x.....x.', s: '....x..x....x.xx', h: 'x...x...x...x...', t: 'x..x......x.....' } },
-  ['7 . . 7 . . 9 . 11 . . . 9 . 7 .', '6 . . . . . 8 . 10 . . . . . . .', '10 . . 10 . . 9 . 8 . . . 7 . 5 .', '7 . . . . . . . 4 . . . . . . .', '11 . . 11 . . 12 . 14 . . . 12 . 11 .', '8 . . . 11 . . . 13 . . . . . . .', '13 . . 12 . . 10 . 12 . . . 10 . 8 .', '10 . . . 9 . . . 7 . . . . . . .']);
-// Drowned Basilica: slow, heavy, an organ-like pulse in B minor
-SONGS.basilica = songLines({ bpm: 112, beats: 16, root: 47, scale: [0, 2, 3, 5, 7, 8, 11], chords: [[0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8], [0, 2, 4], [2, 4, 6], [5, 7, 9], [4, 6, 8]], ost: [0, 2, 4, 7, 4, 2, 0, 2, 4, 7, 9, 7, 4, 2, 4, 2], pad: .06, lead: 'flute', drums: { k: 'x.........x.....', s: '........x.......', h: '....x.......x..x', t: 'x...x.x...x...x.' } },
-  ['7 . . . . . . . 9 . . . 11 . . .', '12 . . . . . 11 . 9 . . . . . . .', '10 . . . . . . . 12 . . . 14 . . .', '13 . . . . . . . . . . . 11 . . .', '14 . . . . . 16 . 14 . . . 11 . . .', '9 . . . . . . . 13 . . . 11 . . .', '12 . . . 14 . . . 16 . . . 14 . . .', '13 . . . . . . . 6 . . . . . . .']);
-// Ember Foundry: fast hammering in E minor
-SONGS.foundry = songLines({ bpm: 148, beats: 16, root: 40, scale: [0, 2, 3, 5, 7, 8, 10], chords: [[0, 2, 4], [0, 2, 4], [6, 8, 10], [5, 7, 9], [0, 2, 4], [0, 2, 4], [3, 5, 7], [1, 3, 5]], ost: [0, 0, 0, 7, 0, 0, 6, 0, 0, 0, 4, 0, 0, 5, 4, 2], pad: .028, lead: 'brass', drums: { k: 'x.x...x.x.x...x.', s: '....x.......x...', h: 'xxxxxxxxxxxxxxxx', t: '......x..x....xx' } },
-  ['14 . 14 . . . 13 . 14 . . . 11 . . .', '14 . 14 . . . 16 . 17 . 16 . 14 . . .', '13 . 13 . . . 12 . 13 . . . 15 . . .', '12 . . . 14 . . . 16 . . . . . . .', '18 . 18 . . . 17 . 18 . . . 14 . . .', '21 . . . 20 . 18 . 17 . 16 . 14 . . .', '17 . . . 16 . . . 17 . . . 19 . . .', '15 . . . . . 17 . 15 . . . . . . .']);
-// Moonlit Gardens: a quick, playful dance with bells, F sharp pentatonic
-SONGS.gardens = songLines({ bpm: 132, beats: 16, root: 54, scale: [0, 2, 4, 7, 9], chords: [[0, 2, 3], [3, 4, 6], [1, 3, 4], [4, 5, 7], [0, 2, 3], [3, 4, 6], [4, 5, 7], [1, 3, 5]], ost: [0, 3, 5, 3, 1, 3, 5, 6, 0, 3, 5, 3, 1, 3, 6, 5], pad: .035, lead: 'bell', drums: { k: 'x.....x...x.....', s: '....x.......x.x.', h: 'x.x.x.x.x.x.x.x.', t: '...x......x..x..' } },
-  ['5 . 7 . 8 . . 7 . 5 . . 3 . . .', '6 . . . 8 . . . 10 . . . . . . .', '9 . 8 . 6 . . 8 . 9 . . 11 . . .', '10 . . . . . . . 7 . . . . . . .', '10 . 12 . 13 . . 12 . 10 . . 8 . . .', '11 . . . 10 . . . 8 . . . 6 . . .', '7 . 9 . 10 . . 9 . 7 . . 5 . . .', '6 . . . 8 . . . 5 . . . . . . .']);
-// the three large arenas: a desert march, an airy reel, a woodland walk in G lydian
-SONGS.citadel = songLines({ bpm: 134, beats: 16, root: 38, scale: [0, 1, 4, 5, 7, 8, 10], chords: [[0, 2, 4], [1, 3, 5], [0, 2, 4], [6, 8, 10], [3, 5, 7], [1, 3, 5], [6, 8, 10], [0, 2, 4]], ost: [0, 4, 7, 4, 1, 4, 7, 4, 0, 4, 7, 8, 7, 4, 2, 1], pad: .032, lead: 'brass', drums: { k: 'x..x..x...x.x...', s: '....x..x....x...', h: 'x.xxx.x.x.xxx.x.', t: 'x.x...x.x..x.x.x' } },
-  ['14 . 15 . 16 . . . 15 . 14 . . . . .', '15 . . . 17 . . . 18 . . . . . . .', '18 . 17 . 16 . . . 15 . 16 . . . . .', '13 . . . . . . . 14 . . . . . . .', '17 . 18 . 19 . . . 18 . 17 . . . . .', '15 . . . 17 . . . 19 . . . 18 . . .', '20 . . . 19 . 18 . 17 . . . 16 . 15 .', '14 . . . . . . . . . . . . . . .']);
-// The Orrery: a turning clockwork waltz in E dorian, all bells and ticking
-SONGS.orrery = songLines({ bpm: 138, beats: 16, root: 52, scale: [0, 2, 3, 5, 7, 9, 10], chords: [[0, 2, 4], [3, 5, 7], [0, 2, 4], [6, 8, 10], [5, 7, 9], [3, 5, 7], [4, 6, 8], [0, 2, 4]], ost: [0, 4, 7, 0, 4, 7, 0, 4, 9, 7, 4, 2, 4, 7, 4, 2], pad: .04, lead: 'bell', drums: { k: 'x..x..x.....x...', s: '......x.......x.', h: 'x.xx.xx.x.xx.xx.', t: '...x.....x.x..x.' } },
-  ['7 . . 9 . . 11 . 9 . 7 . 4 . . .', '10 . . . 12 . . 11 . . 10 . . . . .', '11 . . 13 . . 14 . 13 . 11 . 9 . . .', '13 . . . . . 12 . 10 . . . . . . .', '12 . . 14 . . 16 . 14 . 12 . 11 . . .', '10 . . . 12 . . . 14 . . . 13 . . .', '11 . 13 . 11 . 8 . 11 . . . 13 . . .', '14 . . . . . 11 . 7 . . . . . . .']);
-SONGS.isles = songLines({ bpm: 128, beats: 16, root: 45, scale: [0, 2, 3, 5, 7, 9, 10], chords: [[0, 2, 4], [2, 4, 6], [6, 8, 10], [3, 5, 7], [0, 2, 4], [4, 6, 8], [6, 8, 10], [3, 5, 7]], ost: [0, 4, 7, 9, 7, 4, 2, 4, 0, 4, 7, 11, 9, 7, 4, 2], pad: .042, lead: 'flute', drums: { k: 'x.....x.x.......', s: '....x.......x..x', h: 'x.x.x.xxx.x.x.x.', t: 'x..x..x..x..x...' } },
-  ['7 . . 9 . . 11 . . . 12 . 11 . 9 .', '11 . . . . . 13 . 9 . . . . . . .', '10 . . 12 . . 13 . . . 15 . 13 . 12 .', '14 . . . . . . . 12 . . . . . . .', '14 . . 16 . . 14 . . . 11 . 9 . 11 .', '15 . . . . . 13 . 11 . . . . . . .', '13 . . 12 . . 10 . . . 12 . 13 . 15 .', '14 . . . 12 . . . 10 . . . . . . .']);
-SONGS.wilds = songLines({ bpm: 120, beats: 16, root: 43, scale: [0, 2, 4, 6, 7, 9, 11], chords: [[0, 2, 4], [1, 3, 5], [0, 2, 4], [4, 6, 8], [5, 7, 9], [1, 3, 5], [2, 4, 6], [4, 6, 8]], ost: [0, 2, 4, 7, 4, 2, 4, 7, 0, 2, 4, 9, 7, 4, 2, 4], pad: .045, lead: 'flute', drums: { k: 'x...x.....x.x...', s: '......x.......x.', h: '..x...x...x...x.', t: 'x..x.x..x..x.x..' } },
-  ['7 . . . 9 . 11 . 10 . 9 . 7 . . .', '8 . . . 10 . 12 . . . . . . . . .', '11 . . . 14 . 13 . 11 . 9 . 11 . . .', '11 . . . . . . . 8 . . . . . . .', '12 . . . 14 . 16 . 14 . 12 . 11 . . .', '10 . . . 12 . 15 . . . . . 12 . . .', '13 . . . 11 . 9 . 11 . 13 . 16 . . .', '15 . . . 13 . . . 11 . . . . . . .']);
+
+// the host draws one for each match and sends it with the match, so everyone hears the same song. Never the same one twice running
+function drawSong() {
+  let i = Math.floor(Math.random() * ARENA_SONGS.length);
+  if (i === MU.last) i = (i + 1 + Math.floor(Math.random() * (ARENA_SONGS.length - 1))) % ARENA_SONGS.length;
+  MU.last = i;
+  return i;
+}
+const arenaSong = () => ARENA_SONGS[MS.song] || ARENA_SONGS[0];
+function songFor() {
+  const inArena = (screenNow === 'play' || rangeShop() || rangeWard() || sparScreen()) && MS && ['count', 'fight', 'rend'].includes(MS.ph);
+  if (inArena) return arenaSong();
+  return SELECT_SCREENS.includes(screenNow) ? 'select' : 'lobby';
+}
+
+async function fetchSong(file) {
+  for (const from of MUSIC_FROM) {
+    try {
+      const r = await fetch(from + file);
+      if (r.ok) return await r.arrayBuffer();
+    } catch (e) { }
+  }
+  throw new Error('no music: ' + file);
+}
+// gets a song ready. Until it is, whatever is asking simply finds nothing to play yet
+function loadSong(k) {
+  const S = TRACKS[k];
+  S.used = performance.now();
+  if (S.buf || S.busy || S.used < (S.retry || 0)) return;
+  S.busy = true;
+  fetchSong(S.file)
+    .then(d => AU.ctx.decodeAudioData(d))
+    .then(b => { S.buf = b; dropOldSongs(); })
+    .catch(() => { S.retry = performance.now() + 20000; })
+    .finally(() => { S.busy = false; });
+}
+function dropOldSongs() {
+  const held = Object.values(TRACKS).filter(S => S.buf).sort((a, b) => b.used - a.used);
+  for (const S of held.slice(MUSIC_KEEP)) S.buf = null;
+}
+
+function stopSong(t, fade) {
+  const P = MU.now;
+  if (!P) return;
+  MU.now = null;
+  MU.at[P.k] = (P.from + t - P.t0) % TRACKS[P.k].len;
+  P.g.gain.cancelScheduledValues(t);
+  P.g.gain.setTargetAtTime(0, t, fade / 4);
+  P.s.stop(t + fade * 1.5);
+}
+function playSong(k, t) {
+  const S = TRACKS[k], c = AU.ctx, s = c.createBufferSource(), g = c.createGain();
+  const from = ARENA_SONGS.includes(k) ? 0 : MU.at[k] || 0;   // a battle starts its song from the top, a menu picks up where it left off
+  s.buffer = S.buf;
+  s.loop = true;
+  s.loopStart = .5;
+  s.loopEnd = .5 + S.len;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(S.vol, t + (from ? .5 : .06));
+  s.connect(g).connect(MU.gain);
+  s.start(t, from);
+  s.onended = () => g.disconnect();
+  MU.now = { k, s, g, from, t0: t };
+}
+
+function musicTick() {
+  const c = AU.ctx;
+  if (!c || c.state !== 'running') return;
+  const k = songFor(), t = c.currentTime;
+  if (MS && MS.ph === 'shop') loadSong(arenaSong());   // ready before the round starts
+  loadSong(k);
+  if (MU.now && MU.now.k !== k) stopSong(t, .8);
+  if (!MU.now && TRACKS[k].buf) playSong(k, t + .05);
+  const muffled = me && screenNow === 'play' && (me.dead || has(me, 'blind'));
+  MU.lp.frequency.setTargetAtTime(muffled ? 900 : 20000, t, .3);
+}
 // ============================================================ GAME STATE
 const BASE_HP = 150, GRAV = 23, SPEED = 7.4, JUMP = 9;
 const ents = new Map(), minions = new Map(), shots = [], zones = [], domes = [], guards = [];
@@ -9469,7 +9503,7 @@ function shuffleTeams() {
   const n = [0, 0], first = Math.random() < .5 ? 0 : 1; deal(MS.ps.filter(r => !r[5])).forEach((r, i) => { r[2] = (i + first) % 2; n[r[2]]++; });
   for (const r of deal(MS.ps.filter(r => r[5]))) { r[2] = n[0] < n[1] ? 0 : n[1] < n[0] ? 1 : first; n[r[2]]++; }
 }
-function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', FIRST_SHOP); for (const r of MS.ps) bcast('gold', [r[0], START_GOLD, 'start']); }
+function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.song = drawSong(); MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', FIRST_SHOP); for (const r of MS.ps) bcast('gold', [r[0], START_GOLD, 'start']); }
 // for spells that keep something of their own: what to do every frame, and when the field is swept clean
 const EACH_FRAME = [stepWarps], ON_CLEAR = [], SHOT_STEP = {};
 // how well the floor holds everybody's boots
@@ -24404,7 +24438,7 @@ const rangeFree = e => e === me && RANGE.free && inRange() && !SPAR.on && !TRIAL
 function startRange() {
   begin();
   netStop();
-  MS = { ph: 'fight', rd: 1, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: 'range', map: 'range', size: 4, diff: 0, pool: 0, rounds: 1, teams: 0 }, ps: [], n: 1 };
+  MS = { ph: 'fight', rd: 1, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: 'range', map: 'range', size: 4, diff: 0, pool: 0, rounds: 1, teams: 0 }, ps: [], n: 1, song: drawSong() };
   H.next = 1;
   H.minId = 1000;
   addPlayer(NET.id, myCard());

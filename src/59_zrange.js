@@ -1,5 +1,5 @@
 // ============================================================ THE SHOOTING RANGE'S OWN ARENA. Never offered for a match: hidden keeps it off every list
-MAPS.range = { name: 'The Proving Yard', hidden: true, ext: 78, song: ['coliseum', 2, .94], sky: { top: '#2f6aa8', mid: '#a8c8d8', low: '#ffe8c0', sun: '#fff0cc', sunI: 4.8, dir: [.45, .62, .5], amb: 1, fog: '#c8ccc0', cloud: '#ffffff', cloudD: '#98a8b8', stars: 0 }, stone: '#cdbfa4', block: '#b8a88c', rock: '#8c8070', marble: '#efe6d2', metal: '#d9ab58', snow: 0, moss: '#6a8a3c', glow: '#ffb84a', exp: .9, weather: 'motes', island: false };
+MAPS.range = { name: 'The Proving Yard', hidden: true, ext: 78, sky: { top: '#2f6aa8', mid: '#a8c8d8', low: '#ffe8c0', sun: '#fff0cc', sunI: 4.8, dir: [.45, .62, .5], amb: 1, fog: '#c8ccc0', cloud: '#ffffff', cloudD: '#98a8b8', stars: 0 }, stone: '#cdbfa4', block: '#b8a88c', rock: '#8c8070', marble: '#efe6d2', metal: '#d9ab58', snow: 0, moss: '#6a8a3c', glow: '#ffb84a', exp: .9, weather: 'motes', island: false };
 
 const RANGE_LINE = 18;   // z of the firing line. Distances on the signs are measured from here
 

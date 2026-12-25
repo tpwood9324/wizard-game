@@ -77,6 +77,14 @@ Everything that moves follows the round clock, so all players see it in the same
 
 To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts and hazards. `W.pv` is where the wizard stands on the menu screens: pick a spot with about 6 m of clear ground toward +x, +z. Give a new hazard a `tell(e)`, so it can warn the player it is about to hurt. `side(K, m)` builds one team's half and mirrors it for the other. Everything solid that stands still can have a hole blown in it (`src/51_bores.js`), with nothing extra to set up. Holes and traps are refused on the platform a team appears on, which is found from `W.spawns`. Its picture on the arena screen goes in `MAP_PIC` in `src/91_mappics.js` (400 by 225 WebP). Until it has one, its card shows the colours of its sky.
 
+## Music
+
+Five recordings in `music/`: `lobby` for the title screen and lobby, `select` for choosing a class, the wardrobe and the shop, and `arena-1` to `arena-3` for battles. The host draws one battle song for each match, never the same one twice running, and everyone hears that one. The player is `src/71_music.js`.
+
+To add a battle song, put the file in `music/`, add it to `TRACKS` with its length in seconds, and add its name to `ARENA_SONGS`. For a clean loop, the file needs one full pass followed by the first second of the song again.
+
+The orchestra and percussion are recordings from Versilian Studios' VSCO 2 Community Edition (public domain, CC0). The choir, electric piano, guitars and drum kit are from GeneralUser GS by S. Christian Collins.
+
 ## Playtest tracing (temporary)
 
 On the title screen or in the lobby, the host can press **Tracing off. Click to choose a folder** (Chrome or Edge on a computer). From then on the game saves what it is doing to `leybreak-<date>-<part>.jsonl` files in that folder: frame times and what used them, lag between players, errors with their line in `index.html`, and spells, deaths and phases. Guests on the same version send their own timings to the host, so one folder covers everyone. **F8** marks the moment, for something that looked wrong but gave no error.
