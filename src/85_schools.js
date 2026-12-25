@@ -71,7 +71,7 @@ function waveMesh(w, h, dur) {
      float fo=smoothstep(.5,.66,a*.6+b*.4+.42*smoothstep(.42,.6,cr)*(1.-smoothstep(.72,.86,cr))+.4*smoothstep(.93,1.,cr)+.18*smoothstep(.08,.0,cr));c=mix(c,vec3(.82,.95,.96)*(.45+lit*.9),fo);gl_FragColor=vec4(c,mix(.9,1.,max(fo,f)));}` }); m.own = true;
   const g = waveMesh.g || (waveMesh.g = new THREE.PlaneGeometry(1, 1, 56, 34)), o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 6; const L = addLive(o, dur, () => { m.uniforms.t.value = T; }); return { o, m, L };
 }
-// A wave that walls and shields can stop. It is followed in strips about a metre wide, each running along the ground at just over head height, so it still rolls over low steps and off ledges.
+// A wave that walls and shields can stop. It is followed in strips about a metre wide, each running along the ground at just over head height. It rolls up stairs and off ledges, but anything taller than a step breaks it, low cover included.
 // A strip that meets something solid ends there, and the others go on
 const WAVE_EYE = 2;
 function waveStrips(team, start, f, w, ahead) {
@@ -81,14 +81,32 @@ function waveStrips(team, start, f, w, ahead) {
     S.push({ x, at, d: 0, stop: los(from, at) ? 1e5 : -1e5, splashed: false });
   }
   const intoDome = (a, b) => domes.some(D => D.team !== team && D.u > T && a.distanceTo(D.p) > D.r && b.distanceTo(D.p) <= D.r);
+  // how far along the next half metre the ground rises by more than a step, or -1. Looked at every 10 cm, so that stairs count one step at a time
+  const lowCover = (at, f) => {
+    let foot = at.y - WAVE_EYE;
+    for (let q = .1; q < .55; q += .1) {
+      const g = groundAt(at.x + f.x * q, at.z + f.z * q, at.y, .1);
+      if (g > foot + STEP) return q - .1;
+      if (g > foot) foot = g;
+    }
+    return -1;
+  };
   return {
     n, S,
+    // the strip nearest the middle that is still going: the wave stands on the ground there, and does not climb what it broke on
+    lane(d) {
+      let x = 0, best = 1e9;
+      for (const s of S) if (s.stop > d + .2 && Math.abs(s.x) < best) { best = Math.abs(s.x); x = s.x; }
+      return x;
+    },
     // look ahead of the wave, because it touches people a little before it gets to them
     grow(d) {
       for (const s of S) while (s.stop === 1e5 && s.d < d + ahead) {
         const to = s.at.clone().addScaledVector(f, .5), k = ray(s.at, to, .05);
         if (k < .999) { s.stop = s.d + .5 * k; break; }
         if (intoDome(s.at, to)) { s.stop = s.d; break; }
+        const low = lowCover(s.at, f);
+        if (low >= 0) { s.stop = s.d + low; break; }
         const g = groundAt(to.x, to.z, to.y, .1);
         to.y = Math.max(g + WAVE_EYE, to.y - .5);
         s.at = to;
@@ -115,7 +133,7 @@ KIND.wave = (c, o, dir) => {
     has(u) { const x = u.pos.x - p.x, z = u.pos.z - p.z, a = x * f.x + z * f.z, b = x * sx + z * sz; if (strips && this.d + a > strips.limit(b)) return false; return a > -sp.h * .7 && a < sp.h * .75 + .6 && Math.abs(b) < w / 2 && u.pos.y < this.y + sp.h * .95 && u.pos.y > this.y - 3.500; },
     force(u, F) { if (!inTeam(c, u) && !shielded.has(u) && this.up > .4 && this.has(u)) { F.x += f.x * sp.speed * .94; F.z += f.z * sp.speed * .94; } },
     step(dt) {
-      this.d += sp.speed * dt; p.addScaledVector(f, sp.speed * dt); const g = groundAt(p.x, p.z, this.y + Math.min(2.600, sp.h * .8), .1); this.y = g > -5 ? damp(this.y, g, 7, dt) : this.y - 7 * dt * (this.off = (this.off || 0) + dt * 3); this.up = Math.min(1, this.d / (big ? 7 : 3)) * clamp((sp.len - this.d) / 5, 0, 1); if (strips) this.meet(); M.o.position.set(p.x, this.y - .1, p.z); M.o.scale.y = Math.max(.01, this.up);
+      this.d += sp.speed * dt; p.addScaledVector(f, sp.speed * dt); const lane = strips ? strips.lane(this.d) : 0, g = groundAt(p.x + sx * lane, p.z + sz * lane, this.y + Math.min(2.600, sp.h * .8), .1); this.y = g > -5 ? damp(this.y, g, 7, dt) : this.y - 7 * dt * (this.off = (this.off || 0) + dt * 3); this.up = Math.min(1, this.d / (big ? 7 : 3)) * clamp((sp.len - this.d) / 5, 0, 1); if (strips) this.meet(); M.o.position.set(p.x, this.y - .1, p.z); M.o.scale.y = Math.max(.01, this.up);
       const n = Math.ceil(w * (Q ? .55 : .25) * dt * 60 / 2); for (let i = 0; i < n; i++) { const b = rnd(-.5, .5) * w; if (strips && this.d + sp.h * .5 > strips.limit(b)) continue; const x = p.x + sx * b, z = p.z + sz * b, top = this.y + sp.h * this.up; P(x + f.x * sp.h * .35, top - rnd(0, .3) * sp.h, z + f.z * sp.h * .35, f.x * sp.speed * rnd(.8, 1.250), rnd(0, 4), f.z * sp.speed * rnd(.8, 1.250), rnd(.4, .9), rnd(.1, .24), .06, 14, [.6, .88, .9], .75, { add: .25, grav: 13 }); if (i % 2) P(x + f.x * sp.h * .6, this.y + .3, z + f.z * sp.h * .6, f.x * sp.speed * .8, rnd(.5, 2), f.z * sp.speed * .8, rnd(.5, 1), .5, rnd(1.2, 2.200) * (big ? 1.500 : 1), 2, [.6, .82, .85], .34, { add: .1, drag: .8 }); }
       if (this.up > .3) { for (const u of foes(e.team)) if (!hit.has(u) && this.has(u)) { hit.add(u); fxImpact('water', v3(u.pos.x, u.pos.y + 1, u.pos.z), 1.500); ctxHurt(c, u, sp.dmg, { kb: v3(f.x * 5, big ? 7 : 4.500, f.z * 5) }); } }
       if (big) shakeAt(p, dt * 2.200, 40); if (Math.floor(this.d / 3) !== this.dc) { this.dc = Math.floor(this.d / 3); if (g > -5 && !(strips && this.d > strips.limit(0))) decal(v3(p.x, g, p.z), Math.min(6, w * .5), 'water', 7); } return this.d < sp.len && !(strips && this.d > strips.end() + sp.h * 1.6);

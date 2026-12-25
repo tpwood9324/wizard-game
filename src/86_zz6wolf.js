@@ -175,7 +175,7 @@ LOOK.packwolf = () => {
   return g;
 };
 KIND.pack = (c, o, dir) => {
-  const { sp, e } = c, side = v3(-dir.z, 0, dir.x).normalize(), f = flatDir(dir), mine = [], prey = aimedAt(e, o, dir, sp.lock, .8);
+  const { sp, e } = c, side = v3(-dir.z, 0, dir.x).normalize(), f = flatDir(dir), mine = [], prey = aimedAt(e, o, dir, sp.lock, sp.pick);
   setAct(e, 'howl', .9);
   sfx('howl', e.pos, 1, 1.2);
   for (let i = 0; i < sp.count; i++) after(.1 + i * .12, () => {
@@ -183,10 +183,10 @@ KIND.pack = (c, o, dir) => {
     const b = (i - 1) * 1.1, p = v3(e.pos.x, e.pos.y + .7, e.pos.z).addScaledVector(side, b).addScaledVector(f, -.4), from = v3(e.pos.x, e.pos.y + .9, e.pos.z), k = ray(from, p, .3);
     if (k < 1) p.lerpVectors(from, p, Math.max(0, k - .1));
     furPuff(p, 12, { c: [.3, .45, .75], add: .5 });
-    addShot(Object.assign({}, c, { sp: Object.assign({}, sp, { turn: 7, snap: 6, weave: 3 }) }), p, f.clone().addScaledVector(side, b * .2).normalize().multiplyScalar(sp.speed), i);
+    addShot(c, p, f.clone().addScaledVector(side, b * .2).normalize().multiplyScalar(sp.speed), i);
     const s = shots[shots.length - 1];
     s.prey = prey;
-    if (!prey) s.home = 2.6;
+    if (!prey) s.home = sp.lean;
     mine.push(s);
   });
   // they keep their feet on the floor, and jump at anyone above it

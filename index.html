@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-77zUghLLOjE++h7DVPaKBlyDAv+sB2wtVFqXvRU5xAU=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-XbicPhsw+TgDhG6u8pgSUwTk2x0VpPjiH4MCsSPFvFo=' 'sha256-LYNJ08JApPZFN4hPzBrMgR1GiRqxlxl7WFh7E0MDSTs=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -195,6 +195,10 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #dcard{position:absolute;left:50%;top:calc(24% + 150px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:12px 20px 12px 12px;border-radius:12px;background:rgba(44,10,16,.94);border:2px solid #ff5a50;max-width:92vw}#dcard.hide{display:none}#dcard svg{width:66px;height:66px;border-radius:9px;flex:none}#dcard div{display:grid;gap:1px}#dcard b{font-size:26px;line-height:1.1}#dcard span{font-size:18px;font-weight:700}#dcard small{font-size:14.5px;color:var(--dim)}#dcard.in{animation:dc .35s cubic-bezier(.2,1.3,.4,1)}@keyframes dc{from{opacity:0;transform:translateX(-50%) scale(.8)}}
 @media(max-height:480px){#dcard{top:calc(16% + 84px);padding:7px 14px 7px 8px}#dcard svg{width:44px;height:44px}#dcard b{font-size:20px}#dcard span{font-size:15px}}
 @media(max-width:620px){#modeRow{grid-template-columns:repeat(2,1fr)}}
+#fullBack{position:fixed;left:calc(12px + var(--sal));top:calc(64px + var(--sat));z-index:32;padding:6px 14px;background:#7a4a1c;border-color:#ffe27a;color:#ffe27a}
+#fullBack.pick{left:50%;top:calc(8px + var(--sat));transform:translateX(-50%)}
+#fullBack.shop{position:static}
+@media(max-width:900px),(max-height:620px){#fullBack{top:calc(104px + var(--sat))}}
 #loose{position:fixed;left:50%;top:calc(92px + var(--sat));transform:translateX(-50%);z-index:7;max-width:92vw;padding:9px 16px;border-radius:8px;background:rgba(120,28,24,.94);text-align:center;font-size:17px;pointer-events:none}#loose a{pointer-events:auto;color:#ffe27a;font-weight:700}
 #build{position:fixed;right:calc(12px + var(--sar));bottom:calc(8px + var(--sab));font-size:14px;color:var(--dim);text-shadow:0 1px 4px #000}
 #intro{position:fixed;inset:0;z-index:6;overflow:hidden;cursor:pointer}
@@ -426,6 +430,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 </div>
 <div id="touch" class="hide"><div id="stick"><i></i></div></div>
 
+<button id="fullBack" class="hide">Back to full screen</button>
 <div id="loose" class="hide"><b id="looseA"></b> <a id="looseB" href="https://tpwood9324.github.io/wizard-game/" target="_blank" rel="noopener">Open the game in its own tab</a></div>
 <div id="intro" class="hide"><div id="inTitle"><h2 id="inA"></h2><p id="inB"></p></div><div id="inCards"></div><div id="inSkip"></div></div>
 
@@ -543,7 +548,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 94';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 95';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, shake: true, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -618,7 +623,7 @@ const SPELLS = {
   glide: { name: 'Frost Glide', el: 'ice', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 18, spd: 27, time: .4, st: ['slow', 2, .5], price: 300, d: 'Slide forward on a ribbon of ice, slowing anyone in your path.' },
   blizzard: { name: 'Blizzard', el: 'ice', cat: 'ult', kind: 'zone', cd: 40, mana: 45, dmg: 27, r: 8, dur: 6, delay: .6, st: ['slow', .8, .5], price: 900, d: 'A killing storm that hides, slows and shreds.' },
   // ---- necromancy
-  soulbolt: { name: 'Soul Bolt', el: 'necro', cat: 'pri', kind: 'bolt', cd: .58, mana: 6, dmg: 21.2, speed: 36, r: .34, home: 2.6, leech: .3, price: 200, d: 'A hungry spirit that bends toward enemies and feeds you.' },
+  soulbolt: { name: 'Soul Bolt', el: 'necro', cat: 'pri', kind: 'bolt', cd: .58, mana: 6, dmg: 21.2, speed: 36, r: .34, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, leech: .3, price: 200, d: 'A hungry spirit that bends a little toward the enemy you aimed at, and feeds you.' },
   raisedead: { name: 'Raise Dead', el: 'necro', cat: 'off', kind: 'summon', cd: 16, mana: 34, dmg: 13, unit: 'skel', n: 2, dur: 20, price: 300, d: 'Two skeleton archers claw out of the ground and shoot at anyone they can see. Every third shot is a spread of three arrows.' },
   drain: { name: 'Life Drain', el: 'necro', cat: 'off', kind: 'beam', cd: 9, mana: 26, dmg: 38.2, range: 24, leech: 1, chain: 0, price: 350, d: 'Rip life from one enemy and keep all of it.' },
   boneshield: { name: 'Bone Shield', el: 'necro', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 65, dur: 6, price: 300, d: 'Circling bones take the hits for you.' },
@@ -657,14 +662,14 @@ const SPELLS = {
   singularity: { name: 'Singularity', el: 'gravity', cat: 'ult', kind: 'blackhole', cd: 40, mana: 45, dmg: 60, tick: 11, r: 10, dur: 3.2, pull: 6.4, price: 900, d: 'A black hole drags enemies in, then collapses on them.' },
   // ---- water
   tidebolt: { name: 'Tide Bolt', el: 'water', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 20.5, speed: 54, r: .32, g: 2, kb: 4.5, price: 200, d: 'A hard slug of water that shoves whoever it hits.' },
-  tidalwave: { name: 'Tidal Wave', el: 'water', cat: 'off', kind: 'wave', cd: 10, mana: 28, dmg: 22, w: 9, h: 3, speed: 16, len: 26, stops: 1, price: 300, d: 'A rolling wall of water that sweeps enemies along with it. Any part that hits a wall or a shield ends there.' },
+  tidalwave: { name: 'Tidal Wave', el: 'water', cat: 'off', kind: 'wave', cd: 10, mana: 28, dmg: 22, w: 9, h: 3, speed: 16, len: 26, stops: 1, price: 300, d: 'A rolling wall of water that sweeps enemies along with it. Any part that hits a wall, cover of any height or a shield breaks there.' },
   whirlpool: { name: 'Whirlpool', el: 'water', cat: 'off', kind: 'zone', cd: 11, mana: 26, dmg: 19, r: 5, dur: 6, delay: .4, pull: 3.8, price: 350, d: 'Spinning water that drags enemies to its middle and holds them there.' },
   krakenguard: { name: 'Kraken Guard', el: 'water', cat: 'def', kind: 'tentacles', cd: 15, mana: 28, dmg: 18, r: 6.4, dur: 8, n: 5, kb: 9, price: 300, d: 'Five tentacles rise around you. They lash enemies who come near and swat spells out of the air.' },
   tidalshell: { name: 'Tidal Shell', el: 'water', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 58, dur: 6, regen: 7, price: 300, d: 'A skin of living water that absorbs damage and heals you.' },
   riptide: { name: 'Riptide', el: 'water', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 24, spd: 30, time: .38, kb: 9, price: 300, d: 'Ride a surge of water straight through the enemy.' },
   tsunami: { name: 'Tsunami', el: 'water', cat: 'ult', kind: 'wave', cd: 40, mana: 45, dmg: 95, w: 24, h: 7, speed: 19, len: 52, price: 900, d: 'A wave as tall as the galleries crosses the arena and takes everyone with it.' },
   // ---- black magic
-  blackbolt: { name: 'Black Bolt', el: 'void', cat: 'pri', kind: 'bolt', cd: .56, mana: 6, dmg: 23.5, speed: 52, r: .32, home: 1.1, price: 200, d: 'A splinter of the dark that leans toward its victim.' },
+  blackbolt: { name: 'Black Bolt', el: 'void', cat: 'pri', kind: 'bolt', cd: .56, mana: 6, dmg: 23.5, speed: 52, r: .32, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, price: 200, d: 'A splinter of the dark that bends a little toward the enemy you aimed at.' },
   blindingdark: { name: 'Blinding Dark', el: 'void', cat: 'off', kind: 'cone', cd: 10, mana: 24, dmg: 26, range: 12, ang: .6, kb: 2, st: ['blind', 2.6, 1], price: 300, d: 'Breathe out the dark. Enemies caught in it are blinded.' },
   maw: { name: 'Hungering Maw', el: 'void', cat: 'off', kind: 'burst', cd: 11, mana: 28, dmg: 46, r: 3.5, delay: .75, st: ['root', 1.5, 1], price: 350, d: 'A mouth opens in the floor and holds on to what it bites.' },
   veil: { name: 'Veil of the Watcher', el: 'void', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 55, dur: 5.5, blind: 1.3, price: 300, d: 'Absorbs damage. Anyone who strikes it is briefly blinded.' },
@@ -863,7 +868,7 @@ Object.assign(SPELLS, {
   // ---- music
   // swell: how much harder it hits for each note of the crescendo. It never spends them
   resonance: { name: 'Resonance', el: 'music', cat: 'pri', kind: 'resonate', cd: .28, mana: 3, dmg: 10.8, range: 7, swell: .06, price: 200, d: 'Hold to fill the air around you with sound. It keeps hurting every enemy you can see within 7 metres, with no aiming. Each hit builds your crescendo, and the louder that is, the harder this hits.' },
-  arpeggio: { name: 'Arpeggio', el: 'music', cat: 'pri', kind: 'bolt', cd: .78, mana: 7, dmg: 10.5, speed: 50, r: .28, count: 3, spread: .07, home: 2.4, look: 'note', price: 200, d: 'Three notes at once that lean toward whoever is listening.' },
+  arpeggio: { name: 'Arpeggio', el: 'music', cat: 'pri', kind: 'bolt', cd: .78, mana: 7, dmg: 10.5, speed: 50, r: .28, count: 3, spread: .07, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, look: 'note', price: 200, d: 'Three notes at once that bend a little toward the enemy you aimed at.' },
   cymbal: { name: 'Crash Cymbal', el: 'music', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 25, speed: 56, r: .42, splash: 3, kb: 3, look: 'cymbal', price: 200, d: 'A cymbal thrown flat and fast. It crashes on the first thing it meets, and the ring of sound hurts everyone within 3 metres.' },
   bassdrop: { name: 'Bass Line', el: 'music', cat: 'off', kind: 'bassline', cd: 7.5, mana: 24, dmg: 50, r: 2, n: 6, gap: 2.5, delay: .3, beat: .12, launch: 12, price: 300, d: 'Speakers punch up out of the floor in a line in front of you, one beat after another. Each one throws enemies into the air.' },
   piano: { name: 'Falling Piano', el: 'music', cat: 'off', kind: 'burst', cd: 11, mana: 30, dmg: 70, r: 3.4, delay: 1, st: ['stun', .8, 1], price: 350, d: 'It is always a piano. Anyone under it is flattened and stunned.' },
@@ -884,7 +889,7 @@ Object.assign(SPELLS, {
   sprayer: { name: 'Acid Sprayer', el: 'venom', cat: 'pri', kind: 'breath', cd: .18, mana: 2.8, dmg: 5.8, range: 9.5, ang: .3, ven: .34, price: 200, d: 'Hold to soak everything in front of you.' },
   toxicflask: { name: 'Toxic Flask', el: 'venom', cat: 'off', kind: 'bolt', cd: 9, mana: 26, dmg: 26, speed: 27, r: .34, g: 13, splash: 3, ven: 2, look: 'flask', pool: 'acidpool', price: 300, d: 'Throw it, let it break, and leave a puddle that nobody wants to stand in.' },
   rupture: { name: 'Rupture', el: 'venom', cat: 'off', kind: 'rupture', cd: 7, mana: 22, dmg: 10, r: 30, rupture: 8.5, price: 300, d: 'Snap your fingers. All the venom in every enemy you can see goes off at once. The more they carry, the worse it is.' },
-  snakes: { name: 'Bag of Snakes', el: 'venom', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 11, speed: 21, r: .3, g: 12, count: 5, spread: .22, bounce: 9, home: 4.5, ven: 1, look: 'snake', price: 350, d: 'Five snakes, all of them annoyed. They slither along the floor after whoever is closest.' },
+  snakes: { name: 'Bag of Snakes', el: 'venom', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 11, speed: 21, r: .3, g: 12, count: 5, spread: .12, bounce: 9, home: .5, ven: 1, look: 'snake', price: 350, d: 'Five snakes, all of them annoyed. They slither along the floor the way you threw them, and lean a little toward anyone they pass.' },
   scorpion: { name: 'Scorpion Sting', el: 'venom', cat: 'off', kind: 'burst', cd: 9, mana: 26, dmg: 48, r: 2.7, delay: .6, ven: 3, st: ['stun', .6, 1], price: 300, d: 'A tail as tall as a tree breaks the floor and stabs down where you point.' },
   plaguebloom: { name: 'Wandering Plague', el: 'venom', cat: 'off', kind: 'orb', cd: 12, mana: 28, dmg: 8, r: 5.2, speed: 7, dur: 4.2, tick: .4, ven: .5, price: 350, d: 'A sick little cloud goes for a walk. Everyone it passes catches something.' },
   shedskin: { name: 'Shed Skin', el: 'venom', cat: 'def', kind: 'shed', cd: 15, mana: 22, heal: 38, dur: 1.5, price: 300, d: 'Slip out of your own skin. Every affliction stays behind with it, you heal, and for a moment nobody can see you.' },
@@ -896,10 +901,10 @@ Object.assign(SPELLS, {
   toxicflood: { name: 'Black Tide', el: 'venom', cat: 'ult', kind: 'zone', cd: 40, mana: 45, dmg: 17, r: 11, dur: 6, delay: .7, ven: .5, st: ['slow', .7, .6], price: 900, d: 'The floor fills with poison. Get to high ground or get eight doses.' },
 
   // ---- thread
-  needle: { name: 'Threaded Needle', el: 'thread', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 19, speed: 74, life: .9, r: .26, stitch: 1, look: 'needle', price: 200, d: 'A needle as long as your arm. Every hit leaves a stitch tied back to you, up to four.' },
+  needle: { name: 'Threaded Needle', el: 'thread', cat: 'pri', kind: 'bolt', cd: .5, mana: 5, dmg: 19, speed: 74, life: .9, r: .26, stitch: 1, look: 'needle', price: 200, d: 'A needle as long as your arm. Every hit leaves a stitch tied back to you, up to four. The thread snaps if you look away for a second, or if they spend one behind cover, a wall or a shield.' },
   pincushion: { name: 'Pincushion', el: 'thread', cat: 'pri', kind: 'bolt', cd: .72, mana: 7, dmg: 6.4, speed: 60, r: .18, count: 6, spread: .06, stitch: .34, look: 'pin', price: 200, d: 'A handful of pins thrown all at once. Best at arm\'s length.' },
   bobbin: { name: 'Flying Bobbin', el: 'thread', cat: 'pri', kind: 'bolt', cd: .85, mana: 6, dmg: 17, speed: 47, r: .5, boom: .45, pierce: 1, stitch: 1, look: 'bobbin', price: 200, d: 'A spool on a long thread. It goes through everyone on the way out and again as you reel it in, and leaves a stitch both times.' },
-  pullthread: { name: 'Pull the Thread', el: 'thread', cat: 'off', kind: 'yank', cd: 7.5, mana: 22, dmg: 6, r: 32, unpick: 6.5, price: 300, d: 'Yank every thread at once. Everyone you have stitched is torn off their feet and dragged toward you. More stitches, more damage.' },
+  pullthread: { name: 'Pull the Thread', el: 'thread', cat: 'off', kind: 'yank', cd: 7.5, mana: 22, dmg: 6, r: 32, unpick: 6.5, price: 300, d: 'Yank every thread at once. Everyone still on a thread is torn off their feet and dragged toward you. More stitches, more damage.' },
   sewtogether: { name: 'Sew Together', el: 'thread', cat: 'off', kind: 'sew', cd: 11, mana: 26, dmg: 22, range: 30, dur: 5, share: .4, price: 350, d: 'Stitch the enemy you aim at to the one nearest them. They cannot get far apart, and each feels 40% of what the other takes. Someone standing alone is sewn to the floor.' },
   shears: { name: 'Giant Shears', el: 'thread', cat: 'off', kind: 'snip', cd: 8, mana: 24, dmg: 56, range: 7.5, unpick: 9, price: 300, d: 'Scissors longer than you are close in front of you. They hurt more for every stitch they cut.' },
   cradle: { name: "Cat's Cradle", el: 'thread', cat: 'off', kind: 'zone', cd: 12, mana: 26, dmg: 15, r: 5, dur: 6, delay: .3, stitch: .5, st: ['slow', .7, .38], price: 300, d: 'A web of thread snaps tight across the floor. It slows enemies to a crawl and keeps stitching them.' },
@@ -947,6 +952,7 @@ EL.hunt.ld = colLin(EL.hunt.dk);
 
 SCHOOLS.hunt = { name: 'Huntress', blurb: 'A bow strung with moonlight. Her arrows turn to follow whoever she aimed at, her volleys fall out of the sky, and when the ground gets dangerous she leaves it as a hawk.', start: ['moonseeker', 'arrowrain', 'hawkform'], spd: 1.05 };
 
+// These are the most any homing shot in the game may have, apart from ultimates and the melee classes
 // lock: how far away a seeking arrow can pick its prey, pick: how close to the aim they must be (a cosine), lean: how much an arrow with no prey turns toward whoever it passes, turn: how hard it steers, snap: how soon it starts to, weave: how much it wobbles on the way
 Object.assign(SPELLS, {
   // ---- main spells
@@ -958,7 +964,7 @@ Object.assign(SPELLS, {
   arrowrain: { name: 'Rain of Arrows', el: 'hunt', cat: 'off', kind: 'arrowrain', cd: 10, mana: 28, dmg: 26, dps: 1, r: 5, dur: 2.6, delay: .75, n: 90, st: ['slow', .6, .7], price: 300, d: 'Loose one arrow at the sky. A moment later ninety come down where you pointed, and anyone under them is slowed.' },
   starburst: { name: 'Starburst Arrow', el: 'hunt', cat: 'off', kind: 'bolt', cd: 8, mana: 24, dmg: 46, speed: 58, r: .3, g: 4, splash: 3.4, kb: 10, look: 'greatarrow', price: 300, d: 'The arrowhead is a small star. It does not stay small.' },
   snarearrow: { name: 'Snare Arrow', el: 'hunt', cat: 'off', kind: 'bolt', cd: 10, mana: 22, dmg: 26, speed: 60, r: .3, splash: 2.4, st: ['root', 1.7, 1], look: 'arrow', price: 300, d: 'Bursts into silver cord and ties everyone close to the spot.' },
-  ricochet: { name: 'Ricochet', el: 'hunt', cat: 'off', kind: 'bolt', cd: 8.5, mana: 24, dmg: 24, speed: 56, r: .3, bounce: 5, pierce: 1, home: 2.6, look: 'arrow', price: 350, d: 'Skips off five walls, leans toward enemies between them, and passes through everyone it finds.' },
+  ricochet: { name: 'Ricochet', el: 'hunt', cat: 'off', kind: 'bolt', cd: 8.5, mana: 24, dmg: 24, speed: 56, r: .3, bounce: 5, pierce: 1, home: .5, look: 'arrow', price: 350, d: 'Skips off five walls, leans a little toward enemies between them, and passes through everyone it finds.' },
   falcon: { name: 'Loose the Falcon', el: 'hunt', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 44, speed: 38, r: .55, lock: 50, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, life: 2.6, st: ['bleed', 3, 6], look: 'hawk', price: 350, d: 'A spirit falcon leaves your wrist and bends a little toward the enemy you aimed at. You still have to lead a moving target, and a well-timed dash shakes it off. The talons leave a bleeding wound.' },
 
   // ---- defences
@@ -967,7 +973,7 @@ Object.assign(SPELLS, {
   moonwell: { name: 'Moonwell', el: 'hunt', cat: 'def', kind: 'zone', cd: 15, mana: 30, heal: 21, r: 4.8, dur: 6, delay: .2, price: 300, d: 'A pool of still moonlight that heals you and every ally who stands in it.' },
 
   // ---- movement
-  hawkform: { name: 'Hawk Form', el: 'hunt', cat: 'util', kind: 'birdform', cd: 14, mana: 22, dur: 6, spd: 15.5, price: 300, d: 'Become a hawk and fly wherever you look. Jump climbs, crouch dives, and you are a smaller target. Attacking turns you back where you are, so you can shoot from the air.' },
+  hawkform: { name: 'Hawk Form', el: 'hunt', cat: 'util', kind: 'birdform', cd: 14, mana: 22, dur: 4, spd: 15.5, price: 300, d: 'Become a hawk and fly wherever you look. Jump climbs, crouch dives, and you are a smaller target. Attacking turns you back where you are, so you can shoot from the air. A hawk cannot pick up health packs.' },
   vaultshot: { name: 'Vaulting Shot', el: 'hunt', cat: 'util', kind: 'vault', cd: 8.5, mana: 18, dmg: 11, count: 5, speed: 64, r: .24, look: 'arrow', price: 300, d: 'Leap backward and leave five arrows where you were standing. Good for people who get too close.' },
 
   // ---- ultimates
@@ -994,8 +1000,8 @@ SKIN.staff.own.lore = { n: 'Book', o: ['Leather tome', 'Black grimoire', 'Star a
 
 // reach: how far away the spell can be put down
 Object.assign(SPELLS, {
-  looserune: { name: 'Loose Rune', el: 'lore', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 21, speed: 46, r: .36, home: 1.3, sway: 3.2, look: 'rune', price: 200, d: 'A single glowing rune that wanders a little on its way over and leans toward whoever it was meant for.' },
-  footnotes: { name: 'Footnotes', el: 'lore', cat: 'pri', kind: 'bolt', cd: .76, mana: 7, dmg: 8.8, speed: 38, r: .28, count: 3, spread: .1, home: 3, sway: 2, look: 'runelet', price: 200, d: 'Three small runes that scatter, then remember what they were referring to.' },
+  looserune: { name: 'Loose Rune', el: 'lore', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 21, speed: 46, r: .36, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, sway: 3.2, look: 'rune', price: 200, d: 'A single glowing rune that wanders a little on its way over and bends a little toward the enemy you aimed at.' },
+  footnotes: { name: 'Footnotes', el: 'lore', cat: 'pri', kind: 'bolt', cd: .76, mana: 7, dmg: 8.8, speed: 38, r: .28, count: 3, spread: .06, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, sway: 2, look: 'runelet', price: 200, d: 'Three small runes in a loose group that bend a little toward the enemy you aimed at.' },
   papercut: { name: 'Paper Cut', el: 'lore', cat: 'pri', kind: 'bolt', cd: .66, mana: 6, dmg: 18.5, speed: 68, r: .4, pierce: 1, st: ['bleed', 2, 5], look: 'page', price: 200, d: 'One sharp page, thrown flat. It slices through everyone in line and it stings for longer than it should.' },
   slamshut: { name: 'Slam Shut', el: 'lore', cat: 'off', kind: 'burst', cd: 9, mana: 26, dmg: 52, r: 3.3, delay: .75, st: ['stun', .6, 1], price: 300, d: 'A giant book opens on the floor where you point, then claps shut on whoever is standing on the page.' },
   overdue: { name: 'Overdue', el: 'lore', cat: 'off', kind: 'overdue', cd: 11, mana: 24, dmg: 14, range: 34, wait: 3, fine: 36, late: .4, most: 34, price: 350, d: 'Stamp the enemy you aim at. Three seconds later the fine is collected, and it is bigger for everything that hurt them in between.' },
@@ -1036,7 +1042,7 @@ for (const k of ['rift', 'paint', 'card']) {
 
 Object.assign(SCHOOLS, {
   rift: { name: 'Riftwalker', blurb: 'Tears two doors in the world and joins them. You can see through them, walk through them and shoot through them, and so can everybody else. Fall into one and you come out of the other just as fast.', start: ['riftshard', 'trapdoor', 'riftdoors'], spd: 1.03 },
-  paint: { name: 'Painter', blurb: 'Fights with a brush as tall as a wizard. Red, blue and yellow each have a key of their own, and what they spill stays on the floor. Red burns, blue slides, yellow bounces. Paint one over another to mix them: orange explodes, purple blinds, green heals.', start: ['broadstroke_red', 'broadstroke_blue', 'broadstroke_yellow', 'canvas'], hp: 15, spd: 1.03 },
+  paint: { name: 'Painter', blurb: 'Fights with a brush as tall as a wizard. Red, blue and yellow each have a key of their own, and what they spill stays on the floor. Red burns, blue slides, yellow bounces. Paint one over another to mix them: orange sticks, purple blinds, green heals.', start: ['broadstroke_red', 'broadstroke_blue', 'broadstroke_yellow', 'canvas'], hp: 15, spd: 1.03 },
   card: { name: 'Cardsharp', blurb: 'Every throw deals you a card. Build a hand as close to 21 as you can and your next attack hits that much harder, or go over and start again. Then pull the lever on the machine in the sky, and the whole arena turns against the other side.', start: ['cardthrow', 'bigdice', 'doubleup'], spd: 1.03 }
 });
 
@@ -1044,7 +1050,7 @@ Object.assign(SCHOOLS, {
 Object.assign(SPELLS, {
   // ---- rift
   riftshard: { name: 'Rift Shard', el: 'rift', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 21, speed: 60, r: .32, look: 'riftshard', price: 200, d: 'A splinter of somewhere else. Like every shot, it goes in one of your doors and out of the other.' },
-  shortcut: { name: 'Shortcut', el: 'rift', cat: 'pri', kind: 'bolt', cd: .7, mana: 6, dmg: 24, speed: 46, r: .34, skip: .16, skipR: 34, look: 'riftshard', price: 200, d: 'It leaves the world just past your hand and comes back beside whoever you were aiming at.' },
+  shortcut: { name: 'Shortcut', el: 'rift', cat: 'pri', kind: 'bolt', cd: .7, mana: 6, dmg: 24, speed: 46, r: .34, skip: .16, skipR: 34, look: 'riftshard', price: 200, d: 'It leaves the world just past your hand and comes back beside the enemy you were aiming at. Your aim has to be close.' },
   papersky: { name: 'Cut the Air', el: 'rift', cat: 'pri', kind: 'slit', cd: .82, mana: 7, dmg: 30, range: 30, w: .4, price: 200, d: 'One thin cut, all the way across the room. It is there before they are.' },
   trapdoor: { name: 'Trapdoor', el: 'rift', cat: 'off', kind: 'burst', cd: 10, mana: 26, dmg: 34, r: 2.8, delay: .6, up: 13, price: 300, d: 'The floor opens under them, and it comes out a long way up. Gravity does the rest.' },
   manydoors: { name: 'From All Sides', el: 'rift', cat: 'off', kind: 'manydoors', cd: 10, mana: 26, dmg: 11.5, n: 7, r: 4.6, speed: 40, price: 350, d: 'Seven small doors open in a ring around the spot you point at. Something comes out of every one of them.' },
@@ -1060,12 +1066,12 @@ Object.assign(SPELLS, {
   nowhere: { name: 'Nowhere', el: 'rift', cat: 'ult', kind: 'nowhere', cd: 42, mana: 45, dmg: 46, dmg2: 58, r: 7.5, delay: .9, away: 1.7, up: 17, price: 900, d: 'Everyone in the circle stops being here. A little later they come back, a very long way up.' },
 
   // ---- paint
-  broadstroke: { name: 'Broad Stroke', el: 'paint', cat: 'pri', kind: 'stroke', family: 1, cd: .56, mana: 6, dmg: 27, range: 4.4, ang: 1.05, kb: 3, throws: 'flungpaint', price: 200, d: 'A full swing of the brush. It hits hard up close and flings a blade of paint at everyone further away. All three colours use it.' },
-  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .6, mana: 6, dmg: 7.5, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['brush', 1.3, 2], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and one small puddle where they land. All three colours use it.' },
-  splatterjet: { name: 'Splatter', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .16, mana: 2, dmg: 6.6, speed: 62, r: .2, g: 3, jit: .03, look: 'gob', price: 200, d: 'Hold to shake paint everywhere. Mostly over them. All three colours use it.' },
+  broadstroke: { name: 'Broad Stroke', el: 'paint', cat: 'pri', kind: 'stroke', family: 1, cd: .56, mana: 6, dmg: 27, range: 4.4, ang: 1.05, kb: 3, throws: 'flungpaint', price: 200, d: 'A full swing of the brush. It hits hard up close and flings a blade of paint at everyone further away. All three colours use it, but yellow throws people up instead of hurting them.' },
+  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .6, mana: 6, dmg: 7.5, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['brush', 1.3, 2], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and one small puddle where they land. All three colours use it, but yellow throws people up instead of hurting them.' },
+  splatterjet: { name: 'Splatter', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .16, mana: 2, dmg: 6.6, speed: 62, r: .2, g: 3, jit: .03, look: 'gob', price: 200, d: 'Hold to shake paint everywhere. Mostly over them. All three colours use it, but yellow throws people up instead of hurting them.' },
   redbucket: { name: 'Bucket of Red', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 24, dmg: 40, speed: 29, r: .42, g: 14, splash: 3.2, st: ['burn', 2.5, 7], pud: ['red', 3.4, 6], look: 'bucketR', price: 300, d: 'Hot red, bucket and all. Whoever stands in it burns.' },
   bluebucket: { name: 'Bucket of Blue', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 32, speed: 29, r: .42, g: 14, splash: 3.4, st: ['slow', 1.6, .55], pud: ['blue', 3.8, 7], look: 'bucketB', price: 300, d: 'Slippery blue. Enemies slide about in it and your friends skate across it. Over red it blinds, over yellow it heals your team.' },
-  yellowbucket: { name: 'Bucket of Yellow', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 32, speed: 29, r: .42, g: 14, splash: 3.2, launch: 9, pud: ['yellow', 3.4, 7], look: 'bucketY', price: 300, d: 'Bouncy yellow. It throws enemies about and lets your friends jump much higher. Over red it goes off like a bomb.' },
+  yellowbucket: { name: 'Bucket of Yellow', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 0, popup: 1, speed: 29, r: .42, g: 14, splash: 3.2, pud: ['yellow', 3.4, 7], look: 'bucketY', price: 300, d: 'Bouncy yellow. It does no damage, but throws every enemy it hits straight up, and your friends jump much higher in it. Over red it turns to glue.' },
   stilllife: { name: 'Still Life', el: 'paint', cat: 'off', kind: 'burst', cd: 11, mana: 28, dmg: 38, r: 2.7, delay: .7, st: ['stun', 1.3, 1], price: 350, d: 'A gold frame drops over them, and for a moment they are a picture. They do not get to choose the pose.' },
   underline: { name: 'Underline', el: 'paint', cat: 'off', kind: 'fissure', cd: 9, mana: 24, dmg: 42, len: 20, w: 1.8, launch: 7, price: 300, d: 'One long wet line across the floor that throws up everyone standing on it. It leaves three puddles of three colours.' },
   canvas: { name: 'Blank Canvas', el: 'paint', cat: 'def', kind: 'canvas', cd: 13, mana: 22, w: 8.5, h: 4, dur: 7.5, price: 300, d: 'Stand a huge canvas on the floor. Enemy shots splash on it and stay there. The longer it lasts, the better it looks.' },
@@ -1104,11 +1110,14 @@ Object.assign(SPELLS, {
 const HUES = {
   red: { n: 'Red', c: '#ff2436', c2: '#ffd0c8', dk: '#6a0a18', hit: 'A close hit burns.', d: 'Puddles burn whoever stands in them.' },
   blue: { n: 'Blue', c: '#2f6bff', c2: '#d4e2ff', dk: '#0c2470', hit: 'A close hit slows.', d: 'Enemies slide about in the puddles and your friends skate across them.' },
-  yellow: { n: 'Yellow', c: '#ffcf00', c2: '#fff6c4', dk: '#6e5200', hit: 'A close hit pops them into the air.', d: 'Puddles bounce enemies and let your friends jump higher.' }
+  yellow: { n: 'Yellow', c: '#ffcf00', c2: '#fff6c4', dk: '#6e5200', hit: 'No damage, but whoever it hits is thrown straight up.', d: 'Puddles bounce enemies and let your friends jump higher.' }
 };
-const HUE_MIX = { red: 'Over yellow it explodes, over blue it blinds.', blue: 'Over red it blinds, over yellow it heals your team.', yellow: 'Over red it explodes, over blue it heals your team.' };
+const HUE_MIX = { red: 'Over yellow it sticks them down, over blue it blinds.', blue: 'Over red it blinds, over yellow it heals your team.', yellow: 'Over red it sticks them down, over blue it heals your team.' };
 const HUE_OF = { broadstroke: 'Stroke', flick: 'Flick', splatterjet: 'Splatter' };
-for (const of in HUE_OF) for (const hue in HUES) SPELLS[of + '_' + hue] = Object.assign({}, SPELLS[of], { name: HUES[hue].n + ' ' + HUE_OF[of], family: 0, of, hue, d: (of === 'broadstroke' ? HUES[hue].hit + ' ' : '') + HUES[hue].d + ' ' + HUE_MIX[hue] });
+for (const of in HUE_OF) for (const hue in HUES) SPELLS[of + '_' + hue] = Object.assign({}, SPELLS[of], { name: HUES[hue].n + ' ' + HUE_OF[of], family: 0, of, hue, d: (of === 'broadstroke' || hue === 'yellow' ? HUES[hue].hit + ' ' : '') + HUES[hue].d + ' ' + HUE_MIX[hue] });
+// yellow does no damage: it throws whoever it hits into the air (see popUp in 86_zz7paint.js)
+SPELLS.flungpaint_yellow = Object.assign({}, SPELLS.flungpaint, { of: 'flungpaint' });
+for (const id of ['broadstroke_yellow', 'flick_yellow', 'splatterjet_yellow', 'flungpaint_yellow']) { SPELLS[id].dmg = 0; SPELLS[id].popup = 1; }
 
 Object.assign(SCH_ICON, { rift: 'door', paint: 'brush', card: 'cards' });
 Object.assign(GLYPH, {
@@ -1238,7 +1247,7 @@ Object.assign(SPELLS, {
   dreadhowl: { name: 'Dread Howl', el: 'wolf', cat: 'off', kind: 'dreadhowl', cd: 10, mana: 0, dmg: 24, r: 8, kb: 8, st: ['slow', 2.6, .5], price: 300, d: 'Everybody around you is thrown back and finds that their legs do not want to work.' },
   throatrip: { name: 'Go for the Throat', el: 'wolf', cat: 'off', kind: 'throat', cd: 8, mana: 0, dmg: 28, range: 3.4, ang: .95, st: ['bleed', 4, 7], price: 300, d: 'A lunging tear that leaves a bleeding wound. Hits up to twice as hard the closer they are to death.' },
   feralfrenzy: { name: 'Feral Frenzy', el: 'wolf', cat: 'off', kind: 'frenzyclaws', cd: 10, mana: 0, dmg: 8, n: 9, range: 3.5, ang: 1.2, dur: 1.3, haste: 1.25, price: 350, d: 'Nine swipes in a little over a second, at a run.' },
-  callpack: { name: 'Call the Pack', el: 'wolf', cat: 'off', kind: 'pack', cd: 12, mana: 0, dmg: 17, count: 3, speed: 16, r: .6, lock: 38, life: 3.4, st: ['bleed', 2, 5], look: 'packwolf', price: 350, d: 'Three ghost wolves run down whoever you are looking at. They keep to the ground, and they do not get tired quickly.' },
+  callpack: { name: 'Call the Pack', el: 'wolf', cat: 'off', kind: 'pack', cd: 12, mana: 0, dmg: 17, count: 3, speed: 16, r: .6, lock: 38, pick: .985, turn: 2.8, snap: 10, lean: .6, weave: 2, life: 3.4, st: ['bleed', 2, 5], look: 'packwolf', price: 350, d: 'Three ghost wolves run at the enemy you aimed at. They keep to the ground and turn after a moving target a little, but a well-timed dash shakes them off.' },
   thickhide: { name: 'Thick Hide', el: 'wolf', cat: 'def', kind: 'shield', cd: 13, mana: 0, amt: 64, dur: 6, regen: 5, price: 300, d: 'Your coat bristles up. It soaks up damage, and small cuts close while it lasts.' },
   lickwounds: { name: 'Lick Your Wounds', el: 'wolf', cat: 'def', kind: 'mend', cd: 14, mana: 0, heal: 12, dur: 4.5, price: 300, d: 'Stops bleeding, burning and poison, and heals you for a few seconds.' },
   shakeoff: { name: 'Shake It Off', el: 'wolf', cat: 'def', kind: 'shakeoff', cd: 10.5, mana: 0, dmg: 16, r: 4.6, kb: 12, price: 300, d: 'Shake like a wet dog. Slows, roots and poison come off, and so does anybody standing too close.' },
@@ -1291,7 +1300,7 @@ SKIN.staff.own.angler = { n: 'Rod', o: ['Bamboo rod', 'Deep-sea rod', 'Coral rod
 Object.assign(SPELLS, {
   // ============ ORIGAMIST
   // ---- main spells
-  papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .82, mana: 0, dmg: 14.5, speed: 32, r: .28, count: 2, fly: [[-.04, .02], [.04, .02]], lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, life: 2.6, look: 'papercrane', price: 200, d: 'Two cranes that bend a little toward the enemy you aimed at. You still have to lead a moving target, and a well-timed dash shakes them off.' },
+  papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 14.5, speed: 46, r: .28, count: 2, fly: [[-.03, .01], [.03, .01]], perch: 8, most: 6, look: 'papercrane', price: 200, d: 'Two cranes that never waste a miss. One that hits a wall or the floor perches there for up to 8 seconds. Fire at an enemy, and every perched crane takes off and dives at them too. Keep up to six.' },
   paperstar: { name: 'Paper Star', el: 'paper', cat: 'pri', kind: 'bolt', cd: .5, mana: 0, dmg: 21, speed: 88, r: .3, look: 'paperstar', price: 200, d: 'A square of paper folds itself into a throwing star over your hand, and the next sheet is folding before it lands.' },
   paperdarts: { name: 'Paper Planes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 11.5, speed: 54, r: .2, count: 3, fly: [[0, 0], [-.045, .012], [.045, .012]], sway: 1.6, look: 'paperdart', price: 200, d: 'Three sharp planes in formation. They wobble a little, as paper planes do.' },
 
@@ -1342,6 +1351,7 @@ Object.assign(SPELLS, {
   deeplure: { name: 'A Light in the Deep', el: 'angler', cat: 'ult', kind: 'deeplure', cd: 42, mana: 0, dmg: 116, r: 8, bite: 4.4, delay: .7, dur: 2.7, pull: 8.2, price: 900, d: 'A small, kind light hangs over the water, and everybody finds that they are walking toward it. Then what is holding it shuts its mouth.' },
 
   // ---- what the others set off. Nobody can buy these
+  perchedcrane: { name: 'Folded Cranes', el: 'paper', cat: 'innate', kind: 'bolt', cd: 1, mana: 0, dmg: 9, speed: 46, r: .28, look: 'papercrane', d: 'A crane that was waiting for its moment.' },
   pikebite: { name: 'Pike', el: 'angler', cat: 'innate', kind: 'pike', cd: 1, mana: 0, dmg: 22, d: 'What takes the bait.' },
   wallsplat: { name: 'Thrown at a Wall', el: 'angler', cat: 'innate', kind: 'splat', cd: 1, mana: 0, dmg: 26, st: ['stun', .5, 1], d: 'Where the line was going to end.' }
 });
@@ -1532,7 +1542,7 @@ Object.assign(SPELLS, {
   bramblebomb: { name: 'Bramble Seed', el: 'nature', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 21.6, speed: 32, r: .34, g: 12, splash: 2.2, split: 5, look: 'seed', price: 200, d: 'Lob a seed pod. It bursts into five smaller ones.' },
   brambles: { name: 'Bramble Path', el: 'nature', cat: 'off', kind: 'fissure', cd: 10, mana: 24, dmg: 32, len: 19, w: 1.8, launch: 0, st: ['root', 1.1, 1], price: 300, d: 'Thorned vines race along the ground and grab ankles.' },
   vinelash: { name: 'Vine Lash', el: 'nature', cat: 'off', kind: 'beam', cd: 9, mana: 20, dmg: 30, range: 22, hook: 1, price: 350, d: 'A whipping vine that snatches an enemy and hauls them in.' },
-  wasps: { name: 'Wasp Swarm', el: 'nature', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 9, speed: 30, r: .24, count: 7, spread: .3, home: 9, st: ['poison', 2, 4], look: 'wasp', price: 350, d: 'Seven furious wasps, each with somewhere to be.' },
+  wasps: { name: 'Wasp Swarm', el: 'nature', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 9, speed: 30, r: .24, count: 7, spread: .08, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, st: ['poison', 2, 4], look: 'wasp', price: 350, d: 'Seven furious wasps in a tight swarm. They bend a little toward the enemy you aimed at.' },
   hedge: { name: 'Living Hedge', el: 'nature', cat: 'def', kind: 'wall', cd: 13, mana: 22, w: 8, h: 2.9, dur: 13, price: 300, d: 'A thicket shoots up and stays for a long time.' },
   bouncebloom: { name: 'Bounce Bloom', el: 'nature', cat: 'util', kind: 'pad', cd: 10, mana: 14, dur: 25, up: 17, price: 250, d: 'Grow a giant mushroom. It launches you and your allies skyward.' },
   overgrowth: { name: 'Overgrowth', el: 'nature', cat: 'ult', kind: 'zone', cd: 42, mana: 45, dmg: 20, heal: 11, r: 11, dur: 9, delay: .5, st: ['slow', .8, .55], trees: 1, price: 900, d: 'A forest reclaims the arena. It shelters your team and strangles theirs.' },
@@ -1550,7 +1560,7 @@ Object.assign(SPELLS, {
   bubbles: { name: 'Heavy Bubble', el: 'water', cat: 'pri', kind: 'bolt', cd: .8, mana: 7, dmg: 36.8, speed: 22, r: .55, splash: 2.7, sway: 2.5, look: 'bubble', price: 200, d: 'A lazy, wobbling bubble that bursts very hard.' },
   geyser: { name: 'Geyser', el: 'water', cat: 'off', kind: 'burst', cd: 9, mana: 24, dmg: 40, r: 3.2, delay: .65, launch: 15, price: 300, d: 'Boiling water blasts enemies high into the air.' },
   krakengrasp: { name: "Kraken's Grasp", el: 'water', cat: 'off', kind: 'bolt', cd: 10, mana: 22, dmg: 28, speed: 58, r: .45, hook: 1, look: 'tent', price: 350, d: 'A tentacle shoots out and pulls its prey back to you.' },
-  shoal: { name: 'Piranha Shoal', el: 'water', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 12, speed: 34, r: .26, count: 6, spread: .24, home: 8, leech: .2, look: 'fish', price: 350, d: 'Six hungry fish that swim through the air.' },
+  shoal: { name: 'Piranha Shoal', el: 'water', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 12, speed: 34, r: .26, count: 6, spread: .08, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, leech: .2, look: 'fish', price: 350, d: 'Six hungry fish that swim through the air and bend a little toward the enemy you aimed at.' },
   waterfall: { name: 'Waterfall', el: 'water', cat: 'def', kind: 'curtain', cd: 13, mana: 22, w: 10, h: 4.6, dmg: 12, dps: 1, dur: 7, st: ['slow', 1.2, .45], price: 300, d: 'Falling water quenches enemy projectiles and slows anyone who crosses.' },
   surf: { name: 'Surf', el: 'water', cat: 'util', kind: 'haste', cd: 12, mana: 18, dur: 3.2, val: 1.75, wake: 22, price: 300, d: 'Ride your own small wave. Enemies in the way get bowled over.' },
   kraken: { name: 'Release the Kraken', el: 'water', cat: 'ult', kind: 'kraken', cd: 42, mana: 48, dmg: 36.1, r: 9.5, dur: 6.5, n: 7, price: 900, d: 'Seven colossal arms burst through the floor and flatten whatever they find.' },
@@ -1597,7 +1607,7 @@ Object.assign(SPELLS, {
   secondhand: { name: 'Second Hand', el: 'time', cat: 'pri', kind: 'bolt', cd: .42, mana: 4, dmg: 14, speed: 66, r: .3, look: 'hand', third: ['slow', 1.6, .5], strike3: 12, price: 200, d: 'A fast dart shaped like a clock hand. Every third hit in a row strikes the hour: it hits much harder, and the target slows.' },
   echobolt: { name: 'Echo Bolt', el: 'time', cat: 'pri', kind: 'bolt', cd: .95, mana: 7, dmg: 16.5, speed: 52, r: .34, splash: 2, look: 'hand', echo: 2, price: 200, d: 'Fires, then fires twice more from the same spot, whether you are still there or not. Each one bursts.' },
   pendulum: { name: 'Pendulum', el: 'time', cat: 'pri', kind: 'bolt', cd: .85, mana: 7, dmg: 24, speed: 46, r: .75, boom: .5, pierce: 1, kb: 5, look: 'biggear', price: 200, d: 'A brass cog as wide as a cartwheel. It swings out, cuts through everyone and swings back.' },
-  age: { name: 'Age', el: 'time', cat: 'off', kind: 'bolt', cd: 8, mana: 20, dmg: 16, speed: 40, r: .45, home: 4.5, look: 'glass', st: ['age', 4.6, 3], price: 300, d: 'A curse that starts gently and hurts more with every tick. The last ticks are the worst thing that will happen to them today.' },
+  age: { name: 'Age', el: 'time', cat: 'off', kind: 'bolt', cd: 8, mana: 20, dmg: 16, speed: 40, r: .45, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, look: 'glass', st: ['age', 4.6, 3], price: 300, d: 'A curse that bends a little toward the enemy you aimed at. It starts gently and hurts more with every tick. The last ticks are the worst thing that will happen to them today.' },
   delayedblow: { name: 'Delayed Blow', el: 'time', cat: 'off', kind: 'bolt', cd: 9, mana: 24, dmg: 20, speed: 50, r: .45, look: 'gear', st: ['mark', 2.5, .6], price: 300, d: 'Winds a clock round an enemy. When it runs out it breaks, for 25 damage plus 60% of everything they took while it was ticking.' },
   hourglass: { name: 'Hourglass', el: 'time', cat: 'off', kind: 'zone', cd: 10, mana: 24, dmg: 10, r: 5, dur: 4.5, delay: .3, st: ['slow', .7, .45], slowShots: 1, crash: 28, price: 300, d: 'A giant hourglass hangs over the spot. Its sand slows enemies and their spells to a crawl, and when it runs out the glass falls and shatters on whoever is left, for 28 damage.' },
   chime: { name: 'Midnight Chime', el: 'time', cat: 'off', kind: 'toll', cd: 9.5, mana: 26, dmg: 23, r: 11, n: 3, gap: .5, st: ['slow', 1.6, .5], price: 300, d: 'The bell tolls three times. Each toll rolls out along the floor from wherever you are standing. Enemies can jump them, if they can count.' },
@@ -1652,7 +1662,7 @@ Object.assign(SPELLS, {
   poke: { name: 'Poke', el: 'tickle', cat: 'pri', kind: 'bolt', cd: .58, mana: 5, dmg: 21, speed: 54, r: .32, look: 'pokehand', third: ['laugh', .7, 1], price: 200, d: 'A hand flies out, finger first. Every third poke on the same enemy sets them laughing.' },
   featherdarts: { name: 'Feather Darts', el: 'tickle', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 8.2, speed: 60, r: .26, count: 3, spread: .03, st: ['slow', .7, .75], look: 'feather', price: 200, d: 'Three stiff feathers in a tight spread. They tickle just enough to slow people down.' },
   tickleattack: { name: 'Tickle Attack', el: 'tickle', cat: 'off', kind: 'tickle', cd: 11, mana: 26, dmg: 22, dps: 1, range: 8, dur: 1.8, price: 300, d: 'Both hands go for the ribs of one enemy near your aim. They laugh, jiggle and cannot move for as long as you stay close and in sight.' },
-  grab: { name: 'Grab', el: 'tickle', cat: 'off', kind: 'bolt', cd: 10, mana: 24, dmg: 20, speed: 42, r: .6, life: .55, look: 'grabhand', st: ['grab', 1.3, 1], price: 300, d: 'Send a hand out to 23 metres. It carries whoever it catches back and holds them up in front of you. Turn, and they turn with you.' },
+  grab: { name: 'Grab', el: 'tickle', cat: 'off', kind: 'bolt', cd: 10, mana: 24, dmg: 20, speed: 42, r: .25, life: .55, look: 'grabhand', st: ['grab', 1.3, 1], price: 300, d: 'Send a hand out to 23 metres. It carries whoever it catches back and holds them up in front of you. Turn, and they turn with you.' },
   thunderclap: { name: 'Thunderclap', el: 'tickle', cat: 'off', kind: 'burst', cd: 9, mana: 26, dmg: 52, r: 3.1, delay: .6, kb: 7, price: 350, d: 'Two hands the size of doors clap together where you point.' },
   tickletrap: { name: 'Tickle Trap', el: 'tickle', cat: 'off', kind: 'mine', cd: 8, mana: 18, dmg: 24, r: 2.8, dur: 30, st: ['laugh', 1.5, 1], price: 300, d: 'A hand waits under the floor for somebody to walk over it. Keep up to three.' },
   handsup: { name: 'Hands Up', el: 'tickle', cat: 'off', kind: 'fissure', cd: 10, mana: 26, dmg: 38, len: 18, w: 1.7, launch: 5, st: ['laugh', .9, 1], price: 350, d: 'Hands burst out of the ground in a line, throwing people up and leaving them giggling.' },
@@ -9144,7 +9154,7 @@ function stepShots(dt0) {
     if (curtainStops(s, s.p, _p) || spearStops(s, s.p, _p)) { end = true; nrm = null; s.blocked = true; }
     for (const D of domes) if (D.team !== s.team && D.u > T && s.p.distanceTo(D.p) > D.r && _p.distanceTo(D.p) <= D.r) { end = true; nrm = null; D.hit = 1; s.blocked = true; }
     for (const q of guards) if (q.team !== s.team && q.u > T && q.block < T && _p.distanceTo(q.p) < (q.r || 3.700)) { q.block = T + .3; end = true; nrm = null; s.blocked = true; q.swat(_p); }
-    if (!s.blocked) for (const u of foes(s.team)) { if (s.hit.has(u)) continue; if (segUnit(s.p, _p, u, sp.r) >= 0) { if (parryShot(s, u)) { _p.copy(s.p); break; } s.hit.add(u); hitU = u; if (!sp.splash && s.own) hurt(s.c.e, u, sp, sp.dmg * s.c.pw, { st: sp.st, kb: sp.hook ? hookKb(u, s.c.e) : sp.kb ? away(u, s.c.e.pos, sp.kb) : null, leech: sp.leech }); if (sp.hook) tether(s.c.e, u, sp.el); if (sp.pierce) { fxImpact(sp, _p.clone(), 1.2); sfx(sp.el + '_i', _p, .8); } else { end = true; break; } } }
+    if (!s.blocked) for (const u of foes(s.team)) { if (s.hit.has(u)) continue; if (segUnit(s.p, _p, u, sp.r) >= 0) { if (parryShot(s, u)) { _p.copy(s.p); break; } s.hit.add(u); hitU = u; if (!sp.splash && s.own) hurt(s.c.e, u, sp, sp.dmg * s.c.pw, { st: sp.st, kb: sp.popup ? popUp(u) : sp.hook ? hookKb(u, s.c.e) : sp.kb ? away(u, s.c.e.pos, sp.kb) : null, leech: sp.leech }); if (sp.hook) tether(s.c.e, u, sp.el); if (sp.pierce) { fxImpact(sp, _p.clone(), 1.2); sfx(sp.el + '_i', _p, .8); } else { end = true; break; } } }
     if (!s.near && me && s.team !== me.team && !end && s.age > .12 && camera.position.distanceTo(_p) < 5) { s.near = true; sfx('flyby', _p, sp.big ? 1.3 : .9, sp.big ? .7 : 1); }   // one that missed you
     s.p.copy(_p); s.m.position.copy(s.p); if ((sp.el === 'earth' && !sp.look) || sp.id === 'entangle') { s.m.rotation.x += dt * 9; s.m.rotation.y += dt * 5; } else s.m.lookAt(_n.copy(s.p).add(s.v)); if (sp.look) spinLook(s.m, dt, s.n); s.tr && s.tr.step(s.p); if (sp.el !== 'nature' || s.n === 0) holdLight(s, s.p, EL[sp.el].c, sp.big ? 40 : 18, 9);
     if (!sp.look || sp.look === 'ember') P(s.p.x, s.p.y, s.p.z, 0, 0, 0, .045, sp.r * 2.600, sp.r * 2.200, 0, EL[sp.el].l, .34, { hdr: 1.500 });
@@ -9153,7 +9163,7 @@ function stepShots(dt0) {
       if (sp.split && !s.blocked) { const cs = Object.assign({}, s.c, { sp: Object.assign({}, sp, { split: 0, splash: 1.500, dmg: sp.dmg * .4, r: .2, g: 16 }, sp.bits) }); for (let k = 0; k < sp.split; k++) { const a = k / sp.split * 6.283 + .4; addShot(cs, s.p.clone().addScaledVector(nrm || _n.set(0, 1, 0), .35), v3(Math.cos(a) * 5, 7.500, Math.sin(a) * 5), k); } }
       const big = !!(sp.splash || sp.fan); if ((s.life > 0 || big) && !s.caught) { fxImpact(sp, s.p.clone(), s.blocked ? .7 : sp.splash ? 1.300 : .85, !!sp.splash); sfx(sp.el + '_i', s.p, sp.splash ? 1 : .6); if (nrm && nrm.y > .7) decal(s.p, sp.splash ? sp.splash * .75 : .6, sp.el, 10); }
       if (flavour(SHOT_END, sp) && !s.blocked) flavour(SHOT_END, sp)(s, nrm);
-      if (sp.splash && !s.blocked) { const R = sp.splash * (1 + .06 * (s.c.rk - 1)); if (sp.id === 'entangle') for (let k = 0; k < 8; k++) rootFx(s.p, R); inRadius(s.c, s.p, R, (u, D) => { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z); if (u !== hitU && !los(s.p.clone().addScaledVector(nrm || _n.set(0, 1, 0), .2), q)) return; ctxHurt(s.c, u, sp.dmg * (u === hitU ? 1 : lerp(.85, .4, clamp(D / R, 0, 1))), { st: sp.st, kb: sp.kb ? away(u, s.p, sp.kb, 3) : away(u, s.p, 2.500, 1.2) }); }); }
+      if (sp.splash && !s.blocked) { const R = sp.splash * (1 + .06 * (s.c.rk - 1)); if (sp.id === 'entangle') for (let k = 0; k < 8; k++) rootFx(s.p, R); inRadius(s.c, s.p, R, (u, D) => { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z); if (u !== hitU && !los(s.p.clone().addScaledVector(nrm || _n.set(0, 1, 0), .2), q)) return; ctxHurt(s.c, u, sp.dmg * (u === hitU ? 1 : lerp(.85, .4, clamp(D / R, 0, 1))), { st: sp.st, kb: sp.popup ? popUp(u) : sp.kb ? away(u, s.p, sp.kb, 3) : away(u, s.p, 2.500, 1.2) }); }); }
       scene.remove(s.m); if (s.m.material && s.m.material.own) s.m.material.dispose(); s.tr && s.tr.end(); shots.splice(i, 1);
     }
   }
@@ -9234,6 +9244,7 @@ EV.dmg = d => {
   else if (sp && TICK_FX[sp.id]) TICK_FX[sp.id](u, a);
   u.model.hit(); u.hurtT = T; if (st && !isHost()) u.st[st] = { u: T + sd * (st === 'blind' && u === me ? 1 - .25 * (me.build.pas.eye || 0) : 1), v: sv, si, by: bid }; if (st === 'laugh' || st === 'grab') caught(u, st); if (st === 'dance' || st === 'roll' || st === 'silence') struck(u, st, by); if (st === 'freeze') { fxImpact('ice', p, 1.3); u.vel.set(0, 0, 0); } if (st === 'float') { if (T - (u.fT || -9) > 1.700) u.fy = u.pos.y; u.fT = T; u.vel.set(0, 0, 0); if (u.dash) u.dash = null; fxImpact('gravity', p, 1); } if (st === 'blind') { burst(v3(u.pos.x, u.pos.y + 1.650, u.pos.z), 10, { spd: [.2, .8], rad: .3, life: [.7, 1.4], s0: .4, s1: .9, tile: 2, c: [.01, .001, .004], a: .9, add: 0 }); if (u === me) sfx('void_i', null, .8); } if (st === 'root') showHold(u, sp, sd);
   if (ab > 0 && body(u)) { u.model.shield.material.uniforms.hit.value = 1; if (!isHost()) u.shield = Math.max(0, u.shield - ab); burst(p, 6, { spd: [2, 5], life: [.2, .4], s0: .1, s1: .02, tile: 9, c: el.l2, hdr: 2 }); }
+  if (sp && sp.popup && ky > 5) bounced(u);
   if (kx || ky || kz) { if (u.local && body(u) && !has(u, 'freeze')) { if (u.dash) u.dash = null; const kf = shoveK(u) * steady(u); u.vel.x += kx * kf; u.vel.z += kz * kf; u.vel.y = Math.max(u.vel.y, ky); if (ky > 2) u.g = false; u.kbT = T + .35; } else if (u.minion && drives(u)) { u.kv.set(kx, 0, kz).multiplyScalar(u.kind === 'skel' ? .8 : .15); } }
   if (me && by && u !== me && (by === me || by.by === me.id)) { if (a > 0) ui.num(u, a, a >= 40 ? '#ffb13d' : '#fff', a >= 40); if (ab > 0) ui.num(u, ab, '#a9d8ff'); if (a + ab > 0) ui.hitmark(d[12] || by !== me ? 'tick' : ab > a ? 'shield' : a >= 40 ? 'big' : 'hit'); }
   if (u === me && a + ab > 0) { FX.hurt = Math.min(1, FX.hurt + (a + ab * .3) / 45); if (save.shake) FX.shake = Math.min(1, FX.shake + (a + ab) / 90); sfx('hurt', null, clamp(a / 40, .3, 1)); ringEars(a / 60); if (by && by !== me) ui.dir(by.pos); if (!by && hazName(si)) ui.hazHit(hazName(si), a + ab); }
@@ -9475,7 +9486,7 @@ function hostTick(dt) {
       if (e.hp > 0 && e.hp < e.maxHp && T - (e.hurtT ?? -9) > REGEN.wait) e.hp = Math.min(e.maxHp, e.hp + REGEN.rate * dt);
       if (e.pos.y < -13) killEnt(e, fellTo(e)); if (e.shieldU > T && e.shieldSp && e.shieldSp.regen) { e.rg = (e.rg || 0) + dt; if (e.rg > .5) { e.rg = 0; EV.hl([e.id, e.id, e.shieldSp.regen * .5 * (e.shieldPw || 1)]); } } }
     hazardTick(E); timeDebts(); newTicks(); for (const u of [...allUnits()]) for (const n of ['burn', 'poison', 'bleed']) { const s = u.st[n]; if (s && s.u > T && alive(u) && T > s.tk) { s.tk = T + .5; const sp = SPELLS[SPELL_IDS[s.si]]; EV.hit([s.by, u.id, s.si, s.v * .5, 0, 0, 0, 0, 0, 0, 0, 1]); } }
-    W.packs.forEach((p, i) => { if (!p.up) { if (H.packT[i] && T > H.packT[i]) { H.packT[i] = 0; bcast('pu', [i]); } return; } for (const e of E) if (!e.dead && (p.k === 'surge' || e.hp < e.maxHp - 1) && Math.hypot(e.pos.x - p.p.x, e.pos.z - p.p.z) < 1.35 && Math.abs(e.pos.y - p.p.y) < 1.8) { H.packT[i] = T + PACK_CD[p.k]; bcast('pk', [i, e.id]); if (p.k === 'surge') e.st.surge = { u: T + 12, v: 1 }; else EV.hl([e.id, e.id, 60, 1]); break; } });
+    W.packs.forEach((p, i) => { if (!p.up) { if (H.packT[i] && T > H.packT[i]) { H.packT[i] = 0; bcast('pu', [i]); } return; } for (const e of E) if (!e.dead && (p.k === 'surge' || (e.hp < e.maxHp - 1 && !has(e, 'bird'))) && Math.hypot(e.pos.x - p.p.x, e.pos.z - p.p.z) < 1.35 && Math.abs(e.pos.y - p.p.y) < 1.8) { H.packT[i] = T + PACK_CD[p.k]; bcast('pk', [i, e.id]); if (p.k === 'surge') e.st.surge = { u: T + 12, v: 1 }; else EV.hl([e.id, e.id, 60, 1]); break; } });
     if (isMode('range')) { rangeTick(E, dt); return; }
     modeTick(E); const left = t => E.filter(e => e.team === t && (!e.dead || e.respawn)).length; const a = left(0), b = left(1); let w = -1; if (!isMode('tdm')) w = modeWinner(); else if (!a && !b) w = pick([0, 1]); else if (!a) w = 1; else if (!b) w = 0; else if (phLeft <= 0) { const sc = t => (MS.pool[t] + left(t)) * 1000 + E.filter(e => e.team === t && !e.dead).reduce((s, e) => s + e.hp, 0); w = sc(0) >= sc(1) ? 0 : 1; }
     if (w >= 0) { MS.win[w]++; MS.last = w; for (const e of E) { if (e.team === w) bcast('gold', [e.id, ROUND_GOLD.win, 'round']); else if (isMode('ffa')) bcast('gold', [e.id, ROUND_GOLD.lose, 'round']); else bcast('gold', [e.id, ROUND_GOLD.lose + ROUND_GOLD.catchUp, 'lost']); } setPhase(MS.win[w] >= MS.cfg.rounds ? 'over' : 'rend', 5.5); }
@@ -9595,7 +9606,7 @@ function seesGround(e, x, z, y) { const g = groundAt(x, z, y + 1.2, .2); return 
 function botHand(e) {
   if (e.school !== 'paint') return 'pri';
   const S = e.build.slots;
-  if (T > (e.mixT || 0)) { e.mixT = T + rnd(3, 6); e.mix = e.hp < e.maxHp * .5 ? ['blue', 'yellow'] : Math.random() < .6 ? ['red', 'yellow'] : ['red', 'blue']; }
+  if (T > (e.mixT || 0)) { e.mixT = T + rnd(3, 6); e.mix = e.hp < e.maxHp * .5 ? ['blue', 'yellow'] : Math.random() < .3 ? ['red', 'yellow'] : ['red', 'blue']; }
   const hue = e.brushNow === e.mix[0] ? e.mix[1] : e.mix[0];
   return Object.keys(SLOTS).find(k => isHue(S[k]) && SPELLS[S[k]].hue === hue) || 'pri';
 }
@@ -10086,7 +10097,7 @@ function waveMesh(w, h, dur) {
      float fo=smoothstep(.5,.66,a*.6+b*.4+.42*smoothstep(.42,.6,cr)*(1.-smoothstep(.72,.86,cr))+.4*smoothstep(.93,1.,cr)+.18*smoothstep(.08,.0,cr));c=mix(c,vec3(.82,.95,.96)*(.45+lit*.9),fo);gl_FragColor=vec4(c,mix(.9,1.,max(fo,f)));}` }); m.own = true;
   const g = waveMesh.g || (waveMesh.g = new THREE.PlaneGeometry(1, 1, 56, 34)), o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 6; const L = addLive(o, dur, () => { m.uniforms.t.value = T; }); return { o, m, L };
 }
-// A wave that walls and shields can stop. It is followed in strips about a metre wide, each running along the ground at just over head height, so it still rolls over low steps and off ledges.
+// A wave that walls and shields can stop. It is followed in strips about a metre wide, each running along the ground at just over head height. It rolls up stairs and off ledges, but anything taller than a step breaks it, low cover included.
 // A strip that meets something solid ends there, and the others go on
 const WAVE_EYE = 2;
 function waveStrips(team, start, f, w, ahead) {
@@ -10096,14 +10107,32 @@ function waveStrips(team, start, f, w, ahead) {
     S.push({ x, at, d: 0, stop: los(from, at) ? 1e5 : -1e5, splashed: false });
   }
   const intoDome = (a, b) => domes.some(D => D.team !== team && D.u > T && a.distanceTo(D.p) > D.r && b.distanceTo(D.p) <= D.r);
+  // how far along the next half metre the ground rises by more than a step, or -1. Looked at every 10 cm, so that stairs count one step at a time
+  const lowCover = (at, f) => {
+    let foot = at.y - WAVE_EYE;
+    for (let q = .1; q < .55; q += .1) {
+      const g = groundAt(at.x + f.x * q, at.z + f.z * q, at.y, .1);
+      if (g > foot + STEP) return q - .1;
+      if (g > foot) foot = g;
+    }
+    return -1;
+  };
   return {
     n, S,
+    // the strip nearest the middle that is still going: the wave stands on the ground there, and does not climb what it broke on
+    lane(d) {
+      let x = 0, best = 1e9;
+      for (const s of S) if (s.stop > d + .2 && Math.abs(s.x) < best) { best = Math.abs(s.x); x = s.x; }
+      return x;
+    },
     // look ahead of the wave, because it touches people a little before it gets to them
     grow(d) {
       for (const s of S) while (s.stop === 1e5 && s.d < d + ahead) {
         const to = s.at.clone().addScaledVector(f, .5), k = ray(s.at, to, .05);
         if (k < .999) { s.stop = s.d + .5 * k; break; }
         if (intoDome(s.at, to)) { s.stop = s.d; break; }
+        const low = lowCover(s.at, f);
+        if (low >= 0) { s.stop = s.d + low; break; }
         const g = groundAt(to.x, to.z, to.y, .1);
         to.y = Math.max(g + WAVE_EYE, to.y - .5);
         s.at = to;
@@ -10130,7 +10159,7 @@ KIND.wave = (c, o, dir) => {
     has(u) { const x = u.pos.x - p.x, z = u.pos.z - p.z, a = x * f.x + z * f.z, b = x * sx + z * sz; if (strips && this.d + a > strips.limit(b)) return false; return a > -sp.h * .7 && a < sp.h * .75 + .6 && Math.abs(b) < w / 2 && u.pos.y < this.y + sp.h * .95 && u.pos.y > this.y - 3.500; },
     force(u, F) { if (!inTeam(c, u) && !shielded.has(u) && this.up > .4 && this.has(u)) { F.x += f.x * sp.speed * .94; F.z += f.z * sp.speed * .94; } },
     step(dt) {
-      this.d += sp.speed * dt; p.addScaledVector(f, sp.speed * dt); const g = groundAt(p.x, p.z, this.y + Math.min(2.600, sp.h * .8), .1); this.y = g > -5 ? damp(this.y, g, 7, dt) : this.y - 7 * dt * (this.off = (this.off || 0) + dt * 3); this.up = Math.min(1, this.d / (big ? 7 : 3)) * clamp((sp.len - this.d) / 5, 0, 1); if (strips) this.meet(); M.o.position.set(p.x, this.y - .1, p.z); M.o.scale.y = Math.max(.01, this.up);
+      this.d += sp.speed * dt; p.addScaledVector(f, sp.speed * dt); const lane = strips ? strips.lane(this.d) : 0, g = groundAt(p.x + sx * lane, p.z + sz * lane, this.y + Math.min(2.600, sp.h * .8), .1); this.y = g > -5 ? damp(this.y, g, 7, dt) : this.y - 7 * dt * (this.off = (this.off || 0) + dt * 3); this.up = Math.min(1, this.d / (big ? 7 : 3)) * clamp((sp.len - this.d) / 5, 0, 1); if (strips) this.meet(); M.o.position.set(p.x, this.y - .1, p.z); M.o.scale.y = Math.max(.01, this.up);
       const n = Math.ceil(w * (Q ? .55 : .25) * dt * 60 / 2); for (let i = 0; i < n; i++) { const b = rnd(-.5, .5) * w; if (strips && this.d + sp.h * .5 > strips.limit(b)) continue; const x = p.x + sx * b, z = p.z + sz * b, top = this.y + sp.h * this.up; P(x + f.x * sp.h * .35, top - rnd(0, .3) * sp.h, z + f.z * sp.h * .35, f.x * sp.speed * rnd(.8, 1.250), rnd(0, 4), f.z * sp.speed * rnd(.8, 1.250), rnd(.4, .9), rnd(.1, .24), .06, 14, [.6, .88, .9], .75, { add: .25, grav: 13 }); if (i % 2) P(x + f.x * sp.h * .6, this.y + .3, z + f.z * sp.h * .6, f.x * sp.speed * .8, rnd(.5, 2), f.z * sp.speed * .8, rnd(.5, 1), .5, rnd(1.2, 2.200) * (big ? 1.500 : 1), 2, [.6, .82, .85], .34, { add: .1, drag: .8 }); }
       if (this.up > .3) { for (const u of foes(e.team)) if (!hit.has(u) && this.has(u)) { hit.add(u); fxImpact('water', v3(u.pos.x, u.pos.y + 1, u.pos.z), 1.500); ctxHurt(c, u, sp.dmg, { kb: v3(f.x * 5, big ? 7 : 4.500, f.z * 5) }); } }
       if (big) shakeAt(p, dt * 2.200, 40); if (Math.floor(this.d / 3) !== this.dc) { this.dc = Math.floor(this.d / 3); if (g > -5 && !(strips && this.d > strips.limit(0))) decal(v3(p.x, g, p.z), Math.min(6, w * .5), 'water', 7); } return this.d < sp.len && !(strips && this.d > strips.end() + sp.h * 1.6);
@@ -10866,6 +10895,7 @@ function crescendo(e, sp) {
 
 // ---- host only, several times a second: venom at work, balls hitting people, and time catching up
 function newTicks() {
+  stepThreads();
   for (const u of [...allUnits()]) {
     if (!alive(u)) { u.held = 0; continue; }
     const v = u.st.venom;
@@ -10882,6 +10912,44 @@ function newTicks() {
       if (!alive(u)) continue;
     }
     if (has(u, 'roll') && Math.hypot(u.vel.x, u.vel.z) > 5) bowl(u);
+  }
+}
+// host only: a Seamstress has to keep an eye on whoever she has stitched. Out of her sight, behind a wall or a shield, or behind her for this long, and the thread snaps
+const THREAD_HOLD = 1;     // seconds
+const THREAD_VIEW = .55;   // how far from the middle of her view still counts as looking (a cosine, about the edge of the screen)
+function holdsThread(o, u) {
+  if (!o || !alive(o)) return false;
+  const from = eye(o), q = midOf(u), v = q.clone().sub(from);
+  if (v.length() > 1.5 && v.normalize().dot(facingOf(o)) < THREAD_VIEW) return false;
+  if (u.shield > 0 && u.shieldU > T || has(u, 'encase')) return false;   // a shield cuts it, and so does a block of ice
+  if (wardBetween(o.team, from, q)) return false;
+  return exposed(from, u, q);   // stone, ice, wood and paper walls are solid, so this sees them too
+}
+// do the other side's standing curtains or domes come between these two points? Her own side's never do
+function wardBetween(team, a, b) {
+  for (const K of curtains) {
+    if (K.team === team || K.u < T) continue;
+    const m = (a.x - K.p.x) * K.f.x + (a.z - K.p.z) * K.f.z, n = (b.x - K.p.x) * K.f.x + (b.z - K.p.z) * K.f.z;
+    if (m * n > 0) continue;
+    const p = a.clone().lerp(b, m / ((m - n) || 1e-6));
+    if (Math.abs((p.x - K.p.x) * K.sx + (p.z - K.p.z) * K.sz) < K.w / 2 && p.y > K.p.y - .5 && p.y < K.p.y + K.h) return true;
+  }
+  for (const D of domes) {
+    if (D.team === team || D.u < T || a.distanceTo(D.p) < D.r) continue;
+    const ab = b.clone().sub(a), k = clamp(D.p.clone().sub(a).dot(ab) / (ab.lengthSq() || 1), 0, 1);
+    if (a.clone().addScaledVector(ab, k).distanceTo(D.p) < D.r) return true;
+  }
+  return false;
+}
+function stepThreads() {
+  if (T < (H.threadT || 0) && H.threadT - T < 1) return;
+  H.threadT = T + .1;
+  for (const u of [...allUnits()]) {
+    if (!has(u, 'stitch')) { u.threadSeen = 0; continue; }
+    if (!u.threadSeen || holdsThread(unit(u.st.stitch.by), u)) { u.threadSeen = T; continue; }
+    if (T - u.threadSeen < THREAD_HOLD) continue;
+    u.threadSeen = 0;
+    bcast('unthread', [u.id]);
   }
 }
 // a ball knocks down whoever it runs into, as long as they are on its own side
@@ -10902,7 +10970,8 @@ SHAPE.held = [0, 1];
 SHAPE.sick = [0, 1, 2, 3];
 SHAPE.plague = [0];
 SHAPE.sewn = [0, 1, 2, 3];
-FROM_HOST.add('held').add('sick').add('plague').add('sewn');
+SHAPE.unthread = [0];
+FROM_HOST.add('unthread').add('held').add('sick').add('plague').add('sewn');
 // damage waiting inside stopped time. -1: time has started again
 EV.held = d => {
   const u = unit(d[0]);
@@ -10912,6 +10981,15 @@ EV.held = d => {
   clockBreak(p, 1.5);
 };
 EV.sick = d => { const u = unit(d[0]); if (u && alive(u)) u.st.venom = { u: T + 6, v: clamp(Math.max(venomOf(u), d[3]), 0, VENOM_MAX), by: d[1], si: d[2], tk: T + .5 }; };
+// a thread has snapped: every stitch on them is gone
+EV.unthread = d => {
+  const u = unit(d[0]);
+  if (!u) return;
+  delete u.st.stitch;
+  const p = midOf(u);
+  burst(p, 12, { spd: [1, 4], life: [.5, 1], s0: .1, s1: .08, tile: 15, c: EL.thread.l, c2: EL.thread.l2, add: .2, hdr: 1.3, grav: 5, spin: 9, drag: 1.5 });
+  sfx('snip', p, .6, 1.5);
+};
 EV.plague = d => {
   const u = ents.get(d[0]);
   if (!u) return;
@@ -11935,13 +12013,17 @@ function holdPoint(e) {
 KIND.swat = (c, o, dir) => {
   const { sp, e } = c, i = e.swatN = e.swatN ? 0 : 1, s = i ? 1 : -1, reach = sp.range * (1 + .03 * (c.rk - 1)), up = v3(0, 1, 0);
   const at = v3(e.pos.x, e.pos.y + 1.15, e.pos.z);
-  // The hand stands upright with its back to its owner, so its whole shape shows all the way across. It is in the middle when the blow lands
+  // A slap: the hand starts upright, tips over until it lies level with the floor, and comes across palm first with the fingers trailing a little.
+  // That keeps its back turned to its owner, so its whole shape shows. It is in the middle when the blow lands
   handMove(e, i, .54, (k, D, W) => {
-    const a = s * (1.1 - 2.05 * smooth(k, .1, .52)), d = dir.clone().applyAxisAngle(up, a), along = v3(d.z, 0, -d.x).multiplyScalar(-s);
+    const a = s * (1.1 - 2.05 * smooth(k, .1, .52)), d = dir.clone().applyAxisAngle(up, a);
     D.p.copy(W.chest).addScaledVector(d, reach * .62);
-    D.p.y += seeFp(e) ? .1 : .55;
-    D.f = v3(0, 1, 0).addScaledVector(d, .35).addScaledVector(along, -.35);
-    D.n = dir.clone().addScaledVector(along, .7);
+    // it turns with the swing up to the middle, and holds that angle after, so the open cuff never faces its owner
+    const out = flatDir(dir).applyAxisAngle(up, s * Math.max(0, a * s)), across = v3(out.z, 0, -out.x).multiplyScalar(-s), level = smooth(k, .04, .22);
+    D.p.y += seeFp(e) ? .1 : lerp(.55, .3, level);
+    D.f = out.clone().multiplyScalar(.6).addScaledVector(across, -.8).multiplyScalar(level);
+    D.f.y = 1 - level;
+    D.n = out.clone().multiplyScalar(.8).addScaledVector(across, .6);
     D.s = 2.4 * seen(e);
     D.pose = 'open';
     D.wig = 0;
@@ -16561,7 +16643,7 @@ function whenDown(c, u, amt) {
 SHOT_STEP.shortcut = s => {
   if (s.skipped || s.age < s.sp.skip) return;
   s.skipped = 1;
-  const d = s.v.clone().normalize(), u = aimedAt(s.c.e, s.p, d, s.sp.skipR, .9);
+  const d = s.v.clone().normalize(), u = aimedAt(s.c.e, s.p, d, s.sp.skipR, .997);   // the door only opens beside somebody the aim nearly touches: no more help than the Huntress gets
   tear(s.p.clone(), d, .5, .7, .35, 0);
   if (!u) return;
   const q = midOf(u), n = s.c.e.id * 1.7 + (s.c.e.skipN = (s.c.e.skipN || 0) + 1) * 2.4;
@@ -16619,7 +16701,7 @@ BURST_OUT.trapdoor = (c, t, r) => {
 
 // ---- From All Sides
 KIND.manydoors = (c, o, dir, t) => {
-  const { sp, e } = c, g = groundAt(t.x, t.z, t.y + 1.5, .1), m = v3(t.x, (g > -5 ? g : t.y) + 1.1, t.z), c2 = Object.assign({}, c, { sp: Object.assign({}, sp, { r: .3, look: 'riftshard', count: 1, home: 2 }) });
+  const { sp, e } = c, g = groundAt(t.x, t.z, t.y + 1.5, .1), m = v3(t.x, (g > -5 ? g : t.y) + 1.1, t.z), c2 = Object.assign({}, c, { sp: Object.assign({}, sp, { r: .3, look: 'riftshard', count: 1, home: .5 }) });
   if (g > -5) { groundZone(v3(t.x, g, t.z), 1.6, 'rift', .6); runeCircle(v3(t.x, g, t.z), EL.rift.c, sp.r, 1.1); }
   sfx('riftopen', m, 1, 1.4);
   for (let i = 0; i < sp.n; i++) {
@@ -16955,8 +17037,13 @@ KIND.nowhere = (c, o, dir, t) => {
     shakeAt(t, dt * 2, 40);
     return T < this.u;
   } });
+  // the way out opens first, as wide as the circle, so nobody is ever seen up there without it. It stays until they have dropped
+  after(sp.delay - .4, () => {
+    const top = v3(t.x, t.y + h + PH + .7, t.z);   // clear of their heads
+    tear(top, v3(0, -1, 0), r, r, .4 + sp.away + .5, 1, { inn: .3 });
+    sfx('riftopen', top, 1.6, .9);
+  });
   after(sp.delay, () => {
-    const top = v3(t.x, t.y + h + PH, t.z);
     sfx('riftgo', t, 2.4, .6);
     sfx('boom', t, 1.2, .7);
     wave(v3(t.x, t.y + 1, t.z), 2, .8);
@@ -16965,7 +17052,6 @@ KIND.nowhere = (c, o, dir, t) => {
     decal(t, r, 'rift', 16);
     flash(v3(t.x, t.y + 2, t.z), EL.rift.c, 300, .6, 26);
     burst(v3(t.x, t.y + .5, t.z), 60, { spd: [2, 9], flat: .4, up: 9, life: [.6, 1.3], s0: .13, s1: .02, tile: 14, c: EL.rift.l, c2: [.45, .16, 1], hdr: 3, rad: r * .6, drag: 1 });
-    after(sp.away - .5, () => { tear(top, v3(0, -1, 0), r * .8, r * .8, 1.3, 1, { inn: .3 }); sfx('riftopen', top, 1.6, .9); });
     if (!c.own) return;
     inRadius(c, t, r, u => {
       if (movable(u) && h > 1.5) bcast('banish', [e.id, u.id, r2(u.pos.x), r2(u.pos.y + h), r2(u.pos.z)]);
@@ -17257,7 +17343,7 @@ LOOK.packwolf = () => {
   return g;
 };
 KIND.pack = (c, o, dir) => {
-  const { sp, e } = c, side = v3(-dir.z, 0, dir.x).normalize(), f = flatDir(dir), mine = [], prey = aimedAt(e, o, dir, sp.lock, .8);
+  const { sp, e } = c, side = v3(-dir.z, 0, dir.x).normalize(), f = flatDir(dir), mine = [], prey = aimedAt(e, o, dir, sp.lock, sp.pick);
   setAct(e, 'howl', .9);
   sfx('howl', e.pos, 1, 1.2);
   for (let i = 0; i < sp.count; i++) after(.1 + i * .12, () => {
@@ -17265,10 +17351,10 @@ KIND.pack = (c, o, dir) => {
     const b = (i - 1) * 1.1, p = v3(e.pos.x, e.pos.y + .7, e.pos.z).addScaledVector(side, b).addScaledVector(f, -.4), from = v3(e.pos.x, e.pos.y + .9, e.pos.z), k = ray(from, p, .3);
     if (k < 1) p.lerpVectors(from, p, Math.max(0, k - .1));
     furPuff(p, 12, { c: [.3, .45, .75], add: .5 });
-    addShot(Object.assign({}, c, { sp: Object.assign({}, sp, { turn: 7, snap: 6, weave: 3 }) }), p, f.clone().addScaledVector(side, b * .2).normalize().multiplyScalar(sp.speed), i);
+    addShot(c, p, f.clone().addScaledVector(side, b * .2).normalize().multiplyScalar(sp.speed), i);
     const s = shots[shots.length - 1];
     s.prey = prey;
-    if (!prey) s.home = 2.6;
+    if (!prey) s.home = sp.lean;
     mine.push(s);
   });
   // they keep their feet on the floor, and jump at anyone above it
@@ -17676,9 +17762,9 @@ function puddle(c, p, col, r, dur, o = {}) {
     shock(S.p, S.r * 1.2, PAINTS[mix], .5);
     for (let i = 0; i < 5; i++) { const a = i * 1.257; splash(v3(S.p.x + Math.cos(a) * S.r * .5, S.p.y + .2, S.p.z + Math.sin(a) * S.r * .5), mix, 1, 5); }
     haWord({ pos: S.p }, ...PUD_WORD[mix]);
-    // two dabs of the brush are cheap, so what they mix into is weaker: no second explosion for a while, and less healing. A bucket always counts in full
+    // two dabs of the brush are cheap, so what they mix into is weaker: nobody is stuck again for a while, and less healing. A bucket always counts in full
     const dabs = r + q.r < 4.4;
-    if (mix === 'orange' && !(dabs && T < (c.e.orangeT || 0))) { ptBlast(S); if (dabs) c.e.orangeT = T + 3.4; }
+    if (mix === 'orange' && !(dabs && T < (c.e.orangeT || 0))) { ptStick(S); if (dabs) c.e.orangeT = T + 3.4; }
     if (mix === 'green') S.heal = dabs ? 10 : 15;
     break;
   }
@@ -17693,14 +17779,24 @@ function puddle(c, p, col, r, dur, o = {}) {
   if (PUDS.length > 34) { const q = PUDS.find(x => !x.gone); if (q) { q.gone = 1; q.u = Math.min(q.u, T + .3); } }
   return S;
 }
-function ptBlast(S) {
-  const p = v3(S.p.x, S.p.y + .6, S.p.z);
-  sfx('boom', p, 1.2);
-  shakeAt(p, .5, 26);
-  wave(p, .9, .4);
-  flash(p, PAINTS.orange, 160, .4, 16);
-  burst(p, 34, { spd: [4, 12], flat: .5, up: 5, life: [.5, 1.1], s0: .24, s1: .06, tile: 14, c: PAINT_L.orange, c2: PAINT_L.yellow, add: .2, hdr: 1.4, grav: 13 });
-  if (S.c.own) inRadius(S.c, S.p, S.r, u => ctxHurt(S.c, u, 36, { kb: away(u, S.p, 9, 6) }), 3);
+// orange is glue: whoever is in it when it mixes is stuck to the floor for a moment. It does no damage
+const GLUED = 1.1;   // seconds
+function ptStick(S) {
+  const p = v3(S.p.x, S.p.y + .4, S.p.z);
+  sfx('grabbed', p, 1.2, .7);
+  burst(p, 24, { spd: [1, 5], flat: .5, up: 3, life: [.5, 1], s0: .24, s1: .08, tile: 14, c: PAINT_L.orange, add: .12, hdr: 1.1, grav: 13, rad: S.r * .6 });
+  if (S.c.own) inRadius(S.c, S.p, S.r, u => ctxHurt(S.c, u, 0, { st: ['root', GLUED, 1] }), 3);
+}
+// yellow throws people straight up. Once in the air they are left alone for a moment, so a stream of drops cannot juggle them
+const POP = 10.5, POP_REST = .9;
+function popUp(u) {
+  if (T < (u.popT || 0)) return null;
+  u.popT = T + POP_REST;
+  return v3(rnd(-1.5, 1.5), POP, rnd(-1.5, 1.5));
+}
+function bounced(u) {
+  splash(v3(u.pos.x, u.pos.y + .2, u.pos.z), 'yellow', .8, 5);
+  sfx('boing', u.pos, .9);
 }
 const onPaint = (u, S) => u.pos.y - S.p.y < .8 && u.pos.y - S.p.y > -.7 && Math.hypot(u.pos.x - S.p.x, u.pos.z - S.p.z) < S.r * .92 + (u.minion ? u.r * .4 : 0);
 // how well somebody's boots hold the floor
@@ -17719,15 +17815,24 @@ function workPuddle(S) {
     if (S.col === 'blue') u.st.haste = { u: Math.max(T + .7, has(u, 'haste') ? u.st.haste.u : 0), v: Math.max(1.24, has(u, 'haste') ? u.st.haste.v : 0), el: 'paint' };
     if (S.col === 'yellow') u.st.light = { u: Math.max(T + .7, has(u, 'light') ? u.st.light.u : 0), v: Math.max(1, has(u, 'light') ? u.st.light.v : 0) };
   }
-  if (S.col === 'green') return;
+  if (S.col === 'green' || S.col === 'yellow') return;
   for (const u of foes(S.team)) {
     if (!onPaint(u, S)) continue;
     if (u.puddleT && T < (u.puddleT[S.c.e.id] || 0)) continue;   // puddles of one Painter that overlap do not all hurt at once
     if (S.col === 'red') hurt(u, 7, ['burn', 1.2, 5]);
-    if (S.col === 'orange') hurt(u, 9, ['burn', 1.5, 6]);
+    if (S.col === 'orange') hurt(u, 0, ['slow', .7, .45]);
     if (S.col === 'blue') hurt(u, 4, ['slow', .7, .68]);
     if (S.col === 'purple') hurt(u, 7, ['blind', .9, 1]);
-    if (S.col === 'yellow' && S.hop % 2) { hurt(u, 9, null, v3(rnd(-2, 2), 10.5, rnd(-2, 2))); splash(v3(u.pos.x, S.p.y + .2, u.pos.z), 'yellow', .8, 5); sfx('boing', u.pos, .9); }
+  }
+}
+// yellow does not wait for its turn: it bounces them the moment they touch it
+function bouncePuddle(S) {
+  for (const u of foes(S.team)) {
+    if (!onPaint(u, S)) continue;
+    const kb = popUp(u);
+    if (!kb) continue;
+    bounced(u);
+    if (S.c.own) ctxHurt(S.c, u, 0, { kb, zone: 1 });
   }
 }
 EACH_FRAME.push(dt => {
@@ -17739,11 +17844,12 @@ EACH_FRAME.push(dt => {
     m.a.value = clamp(left / (S.gone ? .3 : .9), 0, 1);
     m.t.value = T;
     m.L.value.copy(W.sunDir);
+    if (!S.gone && S.col === 'yellow') bouncePuddle(S);
     if (!S.gone && T >= S.tick) { S.tick = T + .5; workPuddle(S); }
-    if (S.gone || Math.random() > dt * S.r * (S.col === 'green' || S.col === 'orange' || S.col === 'red' ? 5 : 2.4)) continue;
+    if (S.gone || Math.random() > dt * S.r * (S.col === 'green' || S.col === 'red' ? 5 : 2.4)) continue;
     const a = rnd(6.283), q = Math.sqrt(Math.random()) * S.r * .85, x = S.p.x + Math.cos(a) * q, z = S.p.z + Math.sin(a) * q, c = PAINT_L[S.col];
     if (S.col === 'green') P(x, S.p.y + .1, z, 0, rnd(.6, 1.3), 0, 1.2, .13, .05, 13, [.4, 1, .5], .9, { hdr: 1.5, rot: 0, fin: .2 });
-    else if (S.col === 'red' || S.col === 'orange') P(x, S.p.y + .1, z, 0, rnd(.8, 1.8), 0, rnd(.4, .8), .3, .05, 3, c, .6, { hdr: 1.8, rot: rnd(-.3, .3) });
+    else if (S.col === 'red') P(x, S.p.y + .1, z, 0, rnd(.8, 1.8), 0, rnd(.4, .8), .3, .05, 3, c, .6, { hdr: 1.8, rot: rnd(-.3, .3) });
     else if (S.col === 'purple') P(x, S.p.y + .2, z, 0, rnd(.3, .8), 0, 1.1, .5, 1.1, 2, [.09, .01, .16], .55, { add: 0, fin: .3 });
     else P(x, S.p.y + .06, z, 0, rnd(.6, 2.2), 0, .5, .08, .03, 14, c, 1, { add: .1, hdr: 1.2, grav: 7 });
   }
@@ -17783,11 +17889,11 @@ KIND.stroke = (c, o, dir) => {
   sfx('bristle', e.pos, 1, side ? 1.12 : 1);
   // the arc itself, thrown as drops
   for (let i = 0; i < (Q ? 22 : 10); i++) { const t = i / 21, a = (side ? -1 : 1) * (t - .5) * 2.1, d = dir.clone().applyAxisAngle(UPV, a), r = reach * rnd(.45, .85), q = at.clone().addScaledVector(d, r); after(t * .1, () => P(q.x, q.y + rnd(-.15, .2), q.z, d.x * 5 + rt.x * (side ? -3 : 3), rnd(0, 2.4), d.z * 5 + rt.z * (side ? -3 : 3), rnd(.3, .6), rnd(.08, .2) * seen(e), .04, 14, L, 1, { add: .12, hdr: 1.15, grav: 12 })); }
-  const f = SPELLS[sp.throws], c2 = Object.assign({}, c, { sp: f, col });
+  const f = SPELLS[sp.throws + (col === 'yellow' ? '_yellow' : '')], c2 = Object.assign({}, c, { sp: f, col });
   after(.1, () => {
     if (e.dead) return;
     let any = false;
-    for (const u of foes(e.team)) if (inReach(e, u, dir, reach, Math.cos(sp.ang))) { any = true; const q = midOf(u); splash(q, col, 1.1); c2.near = c2.near || new Set(); c2.near.add(u); ctxHurt(c, u, sp.dmg, { kb: away(u, e.pos, sp.kb, col === 'yellow' ? 6.5 : 1.2), st: col === 'red' ? ['burn', 1.5, 5] : col === 'blue' ? ['slow', .9, .75] : null }); }
+    for (const u of foes(e.team)) if (inReach(e, u, dir, reach, Math.cos(sp.ang))) { any = true; const q = midOf(u); splash(q, col, 1.1); c2.near = c2.near || new Set(); c2.near.add(u); ctxHurt(c, u, sp.dmg, { kb: sp.popup ? popUp(u) : away(u, e.pos, sp.kb, 1.2), st: col === 'red' ? ['burn', 1.5, 5] : col === 'blue' ? ['slow', .9, .75] : null }); }
     if (any) { sfx('paint_i', at, 1.2); if (e === me && save.shake) FX.shake = Math.max(FX.shake, .22); }
     if (c.thru) return;   // the paint finds its own way through the door
     addShot(c2, o.clone().addScaledVector(dir, .4), dir.clone().multiplyScalar(f.speed), 0);
@@ -19768,6 +19874,49 @@ addLayers({
   scroll: [['n', 1, 'bandpass', 700, 2900, 1.1, 1.2], ['n', .9, 'highpass', 3000, 5200, 1, .5, .1], ['o', .9, 'sine', 60, 110, 0, .7]],
   dragonroar: [['o', 1.1, 'sawtooth', 130, 62, 0, .5], ['o', 1.1, 'sawtooth', 197, 90, 0, .34], ['n', 1.1, 'bandpass', 900, 420, 1.6, 1.4], ['n', .8, 'highpass', 2600, 1800, 1, .4, .1], ['o', .9, 'sine', 70, 38, 0, 1]]
 }, { foldup: -16, bigcut: -13, spearoff: -16.5, wallopen: -13, paperrip: -15, flatten: -17, glide: -19, ribbit: -17, scroll: -12.5, dragonroar: -10 });
+
+// ============================================================ FOLDED CRANES
+// A crane that misses perches where it lands. They wait until the next cast that is aimed at an enemy, and then all of them go for that enemy, in a straight line from where they sat
+SHOT_END.papercranes = (s, nrm) => {
+  if (!nrm || s.hit.size || DRY.on) return;
+  const e = s.c.e, sp = s.sp, L = e.perched = (e.perched || []).filter(q => T < q.u);
+  while (L.length >= sp.most) L.shift().live.dead = true;
+  const p = s.p.clone().addScaledVector(nrm, .22), o = new THREE.Mesh(foldedGeo('crane', craneNet, 1, flyWay), paperMat(colourful(Math.floor(p.x * 3 + p.z * 5) & 31))), away = s.v.clone().setY(0);
+  if (nrm.y < .6) away.copy(nrm).setY(0);   // on a wall it looks out into the room
+  if (away.lengthSq() < .01) away.set(0, 0, 1);
+  o.position.copy(p);
+  o.lookAt(p.clone().add(away));
+  o.scale.setScalar(.62);
+  o.castShadow = true;
+  const yaw = o.rotation.y, ph = p.x + p.z, Q0 = { p, u: T + sp.perch };
+  // it shuffles while it waits, and folds away at the end
+  Q0.live = addLive(o, sp.perch, k => {
+    const left = (1 - k) * sp.perch;
+    o.position.y = p.y + Math.abs(Math.sin(T * 5 + ph)) * .05;
+    o.rotation.y = yaw + Math.sin(T * 2.3 + ph) * .3;
+    o.scale.setScalar(.62 * Math.min(1, left * 4));
+    if (Math.random() < .08) P(p.x + rnd(-.25, .25), p.y + rnd(0, .4), p.z + rnd(-.25, .25), 0, rnd(.3, .8), 0, .7, .07, .01, 14, EL.paper.l, 1, { hdr: 2.4 });
+  });
+  sfx('foldup', p, .7, 1.4);
+  L.push(Q0);
+};
+CAST_FX.papercranes = (c, o, dir) => {
+  const e = c.e, L = (e.perched || []).filter(q => T < q.u);
+  if (!L.length) return;
+  const u = aimedAt(e, o, dir, 45, .99), sp = SPELLS.perchedcrane;   // as close to the aim as the Huntress needs
+  if (!u) return;
+  const at = midOf(u);
+  e.perched = [];
+  for (const q of L) {
+    q.live.dead = true;
+    const v = at.clone().sub(q.p);
+    if (v.lengthSq() < .25) continue;
+    burst(q.p, 5, { spd: [1, 3], up: 1, life: [.3, .6], s0: .08, s1: .03, tile: 14, c: EL.paper.l, grav: 3 });
+    addShot(Object.assign({}, c, { sp }), q.p.clone(), v.setLength(sp.speed), 0);
+  }
+  sfx('flap', L[0].p, 1, 1.3);
+};
+ON_CLEAR.push(() => { for (const e of ents.values()) { for (const q of e.perched || []) q.live.dead = true; e.perched = []; } });
 // ============================================================ FISH, from the small ones with teeth to the enormous one with teeth
 // A body is a stack of ovals from the nose (+z) to the tail (-z). The swimming is done on the graphics card: the further back, the more it swings
 const fishMat = (key, o = {}) => lkMat('agF' + key, () => {
@@ -21911,6 +22060,19 @@ const HOLDS = {
   }
 };
 
+// the Painter's orange: a mound of glue round the feet, with strings of it up the legs
+HOLDS.wetpaint = () => {
+  const o = new THREE.Group(), m = wetM('orange');
+  const mound = holdMesh('GlueM', () => new THREE.SphereGeometry(.62, 24, 12, 0, 6.2832, 0, 1.571).scale(1, .38, 1), m);
+  const strings = holdMesh('GlueS', () => {
+    const L = [];
+    for (let i = 0; i < 7; i++) { const a = i * .898, h = .5 + (i % 3) * .16; L.push(new THREE.CylinderGeometry(.03, .1, h, 8).translate(0, h / 2, 0).rotateX(-.35).rotateY(a).translate(-Math.sin(a) * -.44, .1, Math.cos(a) * .44)); }
+    return mergeGeometries(L);
+  }, m);
+  o.add(mound, strings);
+  return { o, pose(shut, t) { mound.scale.set(shut, Math.max(.01, shut), shut); strings.scale.set(1, Math.max(.01, shut) * (1 + .08 * Math.sin(t * 13)), 1); } };
+};
+
 // any other class that comes to hold somebody: shackles of light in its own colour, chained to the floor
 function plainHold(el) {
   const o = new THREE.Group(), m = holdGlow(el, EL[el].c, 2.2);
@@ -22977,6 +23139,7 @@ async function goFull(on) {
 }
 $('sFull').onchange = e => { save.full = e.target.checked; persist(); goFull(save.full); };
 $('fullRow').classList.toggle('hide', !canFull());
+document.addEventListener('fullscreenchange', () => { $('sFull').checked = !!document.fullscreenElement; });   // the settings may already be open when it ends
 // ============================================================ RETICLES: shape, colour and size, chosen in settings
 const RETS = {
   cross: ['Cross', '<path d="M0-14V-7M0 14V7M-14 0H-7M14 0H7"/><circle r="1.6" class="f"/>'],
@@ -25922,6 +26085,24 @@ function drawCapture() {
   setT('looseA', stuck ? 'Your browser is not letting the game hold the mouse' + (INPUT.why ? ' (' + INPUT.why + ')' : '') + '.' : 'Click to lock the mouse to the game.'); show('looseB', stuck && FRAMED);
 }
 
+// the way back when full screen ends in the middle of a match. Players who turned full screen off in the settings never see it
+function drawFullBack() {
+  const on = save.full && canFull() && !document.fullscreenElement && !TOUCH.on && !!MS && ['play', 'shop', 'pick'].includes(screenNow);
+  show('fullBack', on);
+  if (!on) return;
+  const b = $('fullBack'), shop = screenNow === 'shop' && $('pause').classList.contains('hide'), at = shop ? $('shopTop').querySelector('.row') : document.body;
+  if (b.parentNode !== at) at.prepend(b);   // in the shop it stands in the row with the other buttons
+  b.classList.toggle('shop', shop);
+  b.classList.toggle('pick', screenNow === 'pick');
+  setT('fullBack', locked() ? 'Press Esc for full screen' : 'Back to full screen');   // a captured mouse cannot click, and Esc frees it
+}
+$('fullBack').onclick = async () => {
+  $('fullBack').blur();
+  if (screenNow === 'play') $('pBack').click();   // closes the settings and takes the mouse again
+  await goFull(true);
+  if (playing() && !locked()) tryLock();
+};
+
 // ============================================================ MY WIZARD
 const camDir = () => v3(Math.sin(CAM.yaw) * Math.cos(CAM.pitch), Math.sin(CAM.pitch), Math.cos(CAM.yaw) * Math.cos(CAM.pitch));
 function aim() {
@@ -26039,7 +26220,7 @@ function tick(dt) {
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); const t1 = performance.now(); step(dt); perf.cpu += (performance.now() - t1) / 1000; }
-function step(dt) { dt *= REPLAY.rate; tick(dt); stepRoom(); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFrame(dt); }
+function step(dt) { dt *= REPLAY.rate; tick(dt); stepRoom(); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFullBack(); drawFrame(dt); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }

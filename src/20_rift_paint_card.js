@@ -13,7 +13,7 @@ for (const k of ['rift', 'paint', 'card']) {
 
 Object.assign(SCHOOLS, {
   rift: { name: 'Riftwalker', blurb: 'Tears two doors in the world and joins them. You can see through them, walk through them and shoot through them, and so can everybody else. Fall into one and you come out of the other just as fast.', start: ['riftshard', 'trapdoor', 'riftdoors'], spd: 1.03 },
-  paint: { name: 'Painter', blurb: 'Fights with a brush as tall as a wizard. Red, blue and yellow each have a key of their own, and what they spill stays on the floor. Red burns, blue slides, yellow bounces. Paint one over another to mix them: orange explodes, purple blinds, green heals.', start: ['broadstroke_red', 'broadstroke_blue', 'broadstroke_yellow', 'canvas'], hp: 15, spd: 1.03 },
+  paint: { name: 'Painter', blurb: 'Fights with a brush as tall as a wizard. Red, blue and yellow each have a key of their own, and what they spill stays on the floor. Red burns, blue slides, yellow bounces. Paint one over another to mix them: orange sticks, purple blinds, green heals.', start: ['broadstroke_red', 'broadstroke_blue', 'broadstroke_yellow', 'canvas'], hp: 15, spd: 1.03 },
   card: { name: 'Cardsharp', blurb: 'Every throw deals you a card. Build a hand as close to 21 as you can and your next attack hits that much harder, or go over and start again. Then pull the lever on the machine in the sky, and the whole arena turns against the other side.', start: ['cardthrow', 'bigdice', 'doubleup'], spd: 1.03 }
 });
 
@@ -21,7 +21,7 @@ Object.assign(SCHOOLS, {
 Object.assign(SPELLS, {
   // ---- rift
   riftshard: { name: 'Rift Shard', el: 'rift', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 21, speed: 60, r: .32, look: 'riftshard', price: 200, d: 'A splinter of somewhere else. Like every shot, it goes in one of your doors and out of the other.' },
-  shortcut: { name: 'Shortcut', el: 'rift', cat: 'pri', kind: 'bolt', cd: .7, mana: 6, dmg: 24, speed: 46, r: .34, skip: .16, skipR: 34, look: 'riftshard', price: 200, d: 'It leaves the world just past your hand and comes back beside whoever you were aiming at.' },
+  shortcut: { name: 'Shortcut', el: 'rift', cat: 'pri', kind: 'bolt', cd: .7, mana: 6, dmg: 24, speed: 46, r: .34, skip: .16, skipR: 34, look: 'riftshard', price: 200, d: 'It leaves the world just past your hand and comes back beside the enemy you were aiming at. Your aim has to be close.' },
   papersky: { name: 'Cut the Air', el: 'rift', cat: 'pri', kind: 'slit', cd: .82, mana: 7, dmg: 30, range: 30, w: .4, price: 200, d: 'One thin cut, all the way across the room. It is there before they are.' },
   trapdoor: { name: 'Trapdoor', el: 'rift', cat: 'off', kind: 'burst', cd: 10, mana: 26, dmg: 34, r: 2.8, delay: .6, up: 13, price: 300, d: 'The floor opens under them, and it comes out a long way up. Gravity does the rest.' },
   manydoors: { name: 'From All Sides', el: 'rift', cat: 'off', kind: 'manydoors', cd: 10, mana: 26, dmg: 11.5, n: 7, r: 4.6, speed: 40, price: 350, d: 'Seven small doors open in a ring around the spot you point at. Something comes out of every one of them.' },
@@ -37,12 +37,12 @@ Object.assign(SPELLS, {
   nowhere: { name: 'Nowhere', el: 'rift', cat: 'ult', kind: 'nowhere', cd: 42, mana: 45, dmg: 46, dmg2: 58, r: 7.5, delay: .9, away: 1.7, up: 17, price: 900, d: 'Everyone in the circle stops being here. A little later they come back, a very long way up.' },
 
   // ---- paint
-  broadstroke: { name: 'Broad Stroke', el: 'paint', cat: 'pri', kind: 'stroke', family: 1, cd: .56, mana: 6, dmg: 27, range: 4.4, ang: 1.05, kb: 3, throws: 'flungpaint', price: 200, d: 'A full swing of the brush. It hits hard up close and flings a blade of paint at everyone further away. All three colours use it.' },
-  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .6, mana: 6, dmg: 7.5, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['brush', 1.3, 2], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and one small puddle where they land. All three colours use it.' },
-  splatterjet: { name: 'Splatter', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .16, mana: 2, dmg: 6.6, speed: 62, r: .2, g: 3, jit: .03, look: 'gob', price: 200, d: 'Hold to shake paint everywhere. Mostly over them. All three colours use it.' },
+  broadstroke: { name: 'Broad Stroke', el: 'paint', cat: 'pri', kind: 'stroke', family: 1, cd: .56, mana: 6, dmg: 27, range: 4.4, ang: 1.05, kb: 3, throws: 'flungpaint', price: 200, d: 'A full swing of the brush. It hits hard up close and flings a blade of paint at everyone further away. All three colours use it, but yellow throws people up instead of hurting them.' },
+  flick: { name: 'Flick', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .6, mana: 6, dmg: 7.5, speed: 52, r: .26, g: 5, count: 3, spread: .035, pud: ['brush', 1.3, 2], look: 'gob', price: 200, d: 'Three fat drops off the end of the brush, and one small puddle where they land. All three colours use it, but yellow throws people up instead of hurting them.' },
+  splatterjet: { name: 'Splatter', el: 'paint', cat: 'pri', kind: 'bolt', family: 1, cd: .16, mana: 2, dmg: 6.6, speed: 62, r: .2, g: 3, jit: .03, look: 'gob', price: 200, d: 'Hold to shake paint everywhere. Mostly over them. All three colours use it, but yellow throws people up instead of hurting them.' },
   redbucket: { name: 'Bucket of Red', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 24, dmg: 40, speed: 29, r: .42, g: 14, splash: 3.2, st: ['burn', 2.5, 7], pud: ['red', 3.4, 6], look: 'bucketR', price: 300, d: 'Hot red, bucket and all. Whoever stands in it burns.' },
   bluebucket: { name: 'Bucket of Blue', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 32, speed: 29, r: .42, g: 14, splash: 3.4, st: ['slow', 1.6, .55], pud: ['blue', 3.8, 7], look: 'bucketB', price: 300, d: 'Slippery blue. Enemies slide about in it and your friends skate across it. Over red it blinds, over yellow it heals your team.' },
-  yellowbucket: { name: 'Bucket of Yellow', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 32, speed: 29, r: .42, g: 14, splash: 3.2, launch: 9, pud: ['yellow', 3.4, 7], look: 'bucketY', price: 300, d: 'Bouncy yellow. It throws enemies about and lets your friends jump much higher. Over red it goes off like a bomb.' },
+  yellowbucket: { name: 'Bucket of Yellow', el: 'paint', cat: 'off', kind: 'bolt', cd: 8.5, mana: 22, dmg: 0, popup: 1, speed: 29, r: .42, g: 14, splash: 3.2, pud: ['yellow', 3.4, 7], look: 'bucketY', price: 300, d: 'Bouncy yellow. It does no damage, but throws every enemy it hits straight up, and your friends jump much higher in it. Over red it turns to glue.' },
   stilllife: { name: 'Still Life', el: 'paint', cat: 'off', kind: 'burst', cd: 11, mana: 28, dmg: 38, r: 2.7, delay: .7, st: ['stun', 1.3, 1], price: 350, d: 'A gold frame drops over them, and for a moment they are a picture. They do not get to choose the pose.' },
   underline: { name: 'Underline', el: 'paint', cat: 'off', kind: 'fissure', cd: 9, mana: 24, dmg: 42, len: 20, w: 1.8, launch: 7, price: 300, d: 'One long wet line across the floor that throws up everyone standing on it. It leaves three puddles of three colours.' },
   canvas: { name: 'Blank Canvas', el: 'paint', cat: 'def', kind: 'canvas', cd: 13, mana: 22, w: 8.5, h: 4, dur: 7.5, price: 300, d: 'Stand a huge canvas on the floor. Enemy shots splash on it and stay there. The longer it lasts, the better it looks.' },
@@ -81,11 +81,14 @@ Object.assign(SPELLS, {
 const HUES = {
   red: { n: 'Red', c: '#ff2436', c2: '#ffd0c8', dk: '#6a0a18', hit: 'A close hit burns.', d: 'Puddles burn whoever stands in them.' },
   blue: { n: 'Blue', c: '#2f6bff', c2: '#d4e2ff', dk: '#0c2470', hit: 'A close hit slows.', d: 'Enemies slide about in the puddles and your friends skate across them.' },
-  yellow: { n: 'Yellow', c: '#ffcf00', c2: '#fff6c4', dk: '#6e5200', hit: 'A close hit pops them into the air.', d: 'Puddles bounce enemies and let your friends jump higher.' }
+  yellow: { n: 'Yellow', c: '#ffcf00', c2: '#fff6c4', dk: '#6e5200', hit: 'No damage, but whoever it hits is thrown straight up.', d: 'Puddles bounce enemies and let your friends jump higher.' }
 };
-const HUE_MIX = { red: 'Over yellow it explodes, over blue it blinds.', blue: 'Over red it blinds, over yellow it heals your team.', yellow: 'Over red it explodes, over blue it heals your team.' };
+const HUE_MIX = { red: 'Over yellow it sticks them down, over blue it blinds.', blue: 'Over red it blinds, over yellow it heals your team.', yellow: 'Over red it sticks them down, over blue it heals your team.' };
 const HUE_OF = { broadstroke: 'Stroke', flick: 'Flick', splatterjet: 'Splatter' };
-for (const of in HUE_OF) for (const hue in HUES) SPELLS[of + '_' + hue] = Object.assign({}, SPELLS[of], { name: HUES[hue].n + ' ' + HUE_OF[of], family: 0, of, hue, d: (of === 'broadstroke' ? HUES[hue].hit + ' ' : '') + HUES[hue].d + ' ' + HUE_MIX[hue] });
+for (const of in HUE_OF) for (const hue in HUES) SPELLS[of + '_' + hue] = Object.assign({}, SPELLS[of], { name: HUES[hue].n + ' ' + HUE_OF[of], family: 0, of, hue, d: (of === 'broadstroke' || hue === 'yellow' ? HUES[hue].hit + ' ' : '') + HUES[hue].d + ' ' + HUE_MIX[hue] });
+// yellow does no damage: it throws whoever it hits into the air (see popUp in 86_zz7paint.js)
+SPELLS.flungpaint_yellow = Object.assign({}, SPELLS.flungpaint, { of: 'flungpaint' });
+for (const id of ['broadstroke_yellow', 'flick_yellow', 'splatterjet_yellow', 'flungpaint_yellow']) { SPELLS[id].dmg = 0; SPELLS[id].popup = 1; }
 
 Object.assign(SCH_ICON, { rift: 'door', paint: 'brush', card: 'cards' });
 Object.assign(GLYPH, {

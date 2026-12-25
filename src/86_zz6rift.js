@@ -321,7 +321,7 @@ function whenDown(c, u, amt) {
 SHOT_STEP.shortcut = s => {
   if (s.skipped || s.age < s.sp.skip) return;
   s.skipped = 1;
-  const d = s.v.clone().normalize(), u = aimedAt(s.c.e, s.p, d, s.sp.skipR, .9);
+  const d = s.v.clone().normalize(), u = aimedAt(s.c.e, s.p, d, s.sp.skipR, .997);   // the door only opens beside somebody the aim nearly touches: no more help than the Huntress gets
   tear(s.p.clone(), d, .5, .7, .35, 0);
   if (!u) return;
   const q = midOf(u), n = s.c.e.id * 1.7 + (s.c.e.skipN = (s.c.e.skipN || 0) + 1) * 2.4;
@@ -379,7 +379,7 @@ BURST_OUT.trapdoor = (c, t, r) => {
 
 // ---- From All Sides
 KIND.manydoors = (c, o, dir, t) => {
-  const { sp, e } = c, g = groundAt(t.x, t.z, t.y + 1.5, .1), m = v3(t.x, (g > -5 ? g : t.y) + 1.1, t.z), c2 = Object.assign({}, c, { sp: Object.assign({}, sp, { r: .3, look: 'riftshard', count: 1, home: 2 }) });
+  const { sp, e } = c, g = groundAt(t.x, t.z, t.y + 1.5, .1), m = v3(t.x, (g > -5 ? g : t.y) + 1.1, t.z), c2 = Object.assign({}, c, { sp: Object.assign({}, sp, { r: .3, look: 'riftshard', count: 1, home: .5 }) });
   if (g > -5) { groundZone(v3(t.x, g, t.z), 1.6, 'rift', .6); runeCircle(v3(t.x, g, t.z), EL.rift.c, sp.r, 1.1); }
   sfx('riftopen', m, 1, 1.4);
   for (let i = 0; i < sp.n; i++) {
@@ -715,8 +715,13 @@ KIND.nowhere = (c, o, dir, t) => {
     shakeAt(t, dt * 2, 40);
     return T < this.u;
   } });
+  // the way out opens first, as wide as the circle, so nobody is ever seen up there without it. It stays until they have dropped
+  after(sp.delay - .4, () => {
+    const top = v3(t.x, t.y + h + PH + .7, t.z);   // clear of their heads
+    tear(top, v3(0, -1, 0), r, r, .4 + sp.away + .5, 1, { inn: .3 });
+    sfx('riftopen', top, 1.6, .9);
+  });
   after(sp.delay, () => {
-    const top = v3(t.x, t.y + h + PH, t.z);
     sfx('riftgo', t, 2.4, .6);
     sfx('boom', t, 1.2, .7);
     wave(v3(t.x, t.y + 1, t.z), 2, .8);
@@ -725,7 +730,6 @@ KIND.nowhere = (c, o, dir, t) => {
     decal(t, r, 'rift', 16);
     flash(v3(t.x, t.y + 2, t.z), EL.rift.c, 300, .6, 26);
     burst(v3(t.x, t.y + .5, t.z), 60, { spd: [2, 9], flat: .4, up: 9, life: [.6, 1.3], s0: .13, s1: .02, tile: 14, c: EL.rift.l, c2: [.45, .16, 1], hdr: 3, rad: r * .6, drag: 1 });
-    after(sp.away - .5, () => { tear(top, v3(0, -1, 0), r * .8, r * .8, 1.3, 1, { inn: .3 }); sfx('riftopen', top, 1.6, .9); });
     if (!c.own) return;
     inRadius(c, t, r, u => {
       if (movable(u) && h > 1.5) bcast('banish', [e.id, u.id, r2(u.pos.x), r2(u.pos.y + h), r2(u.pos.z)]);

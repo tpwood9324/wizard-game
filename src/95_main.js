@@ -69,6 +69,24 @@ function drawCapture() {
   setT('looseA', stuck ? 'Your browser is not letting the game hold the mouse' + (INPUT.why ? ' (' + INPUT.why + ')' : '') + '.' : 'Click to lock the mouse to the game.'); show('looseB', stuck && FRAMED);
 }
 
+// the way back when full screen ends in the middle of a match. Players who turned full screen off in the settings never see it
+function drawFullBack() {
+  const on = save.full && canFull() && !document.fullscreenElement && !TOUCH.on && !!MS && ['play', 'shop', 'pick'].includes(screenNow);
+  show('fullBack', on);
+  if (!on) return;
+  const b = $('fullBack'), shop = screenNow === 'shop' && $('pause').classList.contains('hide'), at = shop ? $('shopTop').querySelector('.row') : document.body;
+  if (b.parentNode !== at) at.prepend(b);   // in the shop it stands in the row with the other buttons
+  b.classList.toggle('shop', shop);
+  b.classList.toggle('pick', screenNow === 'pick');
+  setT('fullBack', locked() ? 'Press Esc for full screen' : 'Back to full screen');   // a captured mouse cannot click, and Esc frees it
+}
+$('fullBack').onclick = async () => {
+  $('fullBack').blur();
+  if (screenNow === 'play') $('pBack').click();   // closes the settings and takes the mouse again
+  await goFull(true);
+  if (playing() && !locked()) tryLock();
+};
+
 // ============================================================ MY WIZARD
 const camDir = () => v3(Math.sin(CAM.yaw) * Math.cos(CAM.pitch), Math.sin(CAM.pitch), Math.cos(CAM.yaw) * Math.cos(CAM.pitch));
 function aim() {
@@ -186,7 +204,7 @@ function tick(dt) {
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); const t1 = performance.now(); step(dt); perf.cpu += (performance.now() - t1) / 1000; }
-function step(dt) { dt *= REPLAY.rate; tick(dt); stepRoom(); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFrame(dt); }
+function step(dt) { dt *= REPLAY.rate; tick(dt); stepRoom(); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFullBack(); drawFrame(dt); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }

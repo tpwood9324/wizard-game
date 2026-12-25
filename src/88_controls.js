@@ -54,3 +54,4 @@ async function goFull(on) {
 }
 $('sFull').onchange = e => { save.full = e.target.checked; persist(); goFull(save.full); };
 $('fullRow').classList.toggle('hide', !canFull());
+document.addEventListener('fullscreenchange', () => { $('sFull').checked = !!document.fullscreenElement; });   // the settings may already be open when it ends
