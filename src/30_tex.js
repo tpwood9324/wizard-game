@@ -138,8 +138,9 @@ const BORE_GLSL = `uniform vec4 uBA[6],uBB[6];uniform vec2 uBC[6];
       float boreAt(vec3 p,out float heat){float best=9.;heat=0.;for(int i=0;i<6;i++){float r=uBA[i].w;if(r<=0.)continue;vec3 d=p-uBA[i].xyz,x=uBB[i].xyz;float u=dot(d,x);if(u<-.8||u>uBB[i].w)continue;
        float up=step(.5,abs(x.y)),l=mix(d.x*x.z-d.z*x.x,d.x,up),v=mix(d.y,d.z,up);if(max(abs(l),abs(v))>r*2.)continue;float n=mix(pow(pow(abs(l),3.5)+pow(abs(v),3.5),1./3.5),length(vec2(l,v)),up),a=atan(v,l),s=uBC[i].y;
        float q=n/(r*(1.+.05*sin(5.*a+s)+.035*sin(9.*a-2.*s+u*1.3)+.02*sin(17.*a+u*3.+s)));if(q<best){best=q;heat=uBC[i].x;}}return best;}`;
-// Metal that has stood outside: rust and green tarnish in patches and in streaks that run down, dull where they are and still bright between
-const RUST = `{vec3 p=vBp;vec2 q=vec2(p.x+p.z,p.y);
+// Metal that has stood outside: rust and green tarnish in patches and in streaks that run down, dull where they are and still bright between.
+// It goes by the place on the piece itself (vRp), not in the arena, so that it stays put on blades, lifts and gears while they move
+const RUST = `{vec3 p=vRp;vec2 q=vec2(p.x+p.z,p.y);
       float a=texture2D(nz,q*.11).r*.55+texture2D(nz,q*vec2(.5,.09)+3.).r*.45,b=texture2D(nz,q*.9).r,r=smoothstep(.47,.62,a+(b-.5)*.35),g=smoothstep(.45,.62,texture2D(nz,q*vec2(.31,.12)+7.).r);
       vec3 c=mix(mix(vec3(.07,.028,.014),vec3(.30,.11,.035),b),mix(vec3(.05,.13,.10),vec3(.16,.36,.28),b),g*.75);
       c=mix(c,vec3(.5,.58,.66),uSnow*.5*r);
@@ -150,8 +151,8 @@ function borable(m, rust = false) {
     Object.assign(s.uniforms, { uBA: WEATHER.uBA, uBB: WEATHER.uBB, uBC: WEATHER.uBC, nz: NZ, uSnow: WEATHER.uSnow, uProbe: PROBE.u });
     if (rust) s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', nearEnv('vBp'));
     if (rust) s.fragmentShader = s.fragmentShader.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + RUST);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${rust ? 'uniform sampler2D nz;uniform float uSnow;' : ''}${BORE_GLSL}`).replace('#include <map_fragment>', '#include <map_fragment>\n{float bh;if(boreAt(vBp,bh)<1.)discard;}');
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${rust ? 'varying vec3 vRp;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvBp=(modelMatrix*vec4(transformed,1.)).xyz;${rust ? 'vRp=transformed;' : ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${rust ? 'varying vec3 vRp;uniform sampler2D nz;uniform float uSnow;' : ''}${BORE_GLSL}`).replace('#include <map_fragment>', '#include <map_fragment>\n{float bh;if(boreAt(vBp,bh)<1.)discard;}');
   };
   m.customProgramCacheKey = () => 'borable' + (rust ? 'r' : '');
   return m;

@@ -11,7 +11,7 @@ const upK = () => upscaling() ? QUAL[Q].up * dyn : 1;
 const TAA = { n: 0, jx: 0, jy: 0, ph: 0, reset: true, was: new THREE.Matrix4(), now: new THREE.Matrix4(), at: v3(), fov: 0, movers: [] };
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 // Things that move on their own would leave a ghost behind. The shader is told where the nearest wizards and creatures stand and how far each has come since the last frame
-const TAA_MOVERS = 10;
+const TAA_MOVERS = 14;
 const SHELLS = { n: 4 };   // how many bubbles have the movement of their rim followed
 function makeUpscaler() {
   const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: {
@@ -90,8 +90,8 @@ function unshiftCamera() {
 function findMovers(u) {
   let n = 0;
   // o: what moves. body: the part of it that also leans, if it has one. The floor under it, just below .07 m, stays where it is
-  const put = (o, body, r, h) => {
-    const p = o.position, D = o.userData.drawn || (o.userData.drawn = { at: p.clone(), was: null, now: new THREE.Matrix4() });
+  const put = (o, body, r, h, p = o.position) => {
+    const D = o.userData.drawn || (o.userData.drawn = { at: p.clone(), was: null, now: new THREE.Matrix4() });
     body.updateWorldMatrix(true, false);
     D.now.copy(body.matrixWorld);
     if (!D.was || D.at.distanceTo(p) > 5) D.was = D.now.clone();
@@ -109,6 +109,13 @@ function findMovers(u) {
     if (me && me.model) put(me.model.root, me.model.body, 1.15, 3.2);
     for (const e of ents.values()) if (e !== me && e.model && !e.dead) put(e.model.root, e.model.body, 1.15, 3.2);
     for (const m of minions.values()) if (m.model && m.model.root) put(m.model.root, m.model.root, (m.r || .6) + .6, (m.h || 2) + .9);
+  }
+  // the blade of a pendulum. at: the lowest point it reaches
+  if (!ROOM.on) for (const s of W.swings) {
+    s.g.updateWorldMatrix(true, false);
+    s.at.set(0, -s.L, 0).applyMatrix4(s.g.matrixWorld);
+    s.at.y -= s.r;
+    put(s.g, s.g, s.r + .2, s.r * 2 + .6, s.at);
   }
   if (n < TAA_MOVERS) u.uMv.value[n].w = 0;
   let k = 0;
