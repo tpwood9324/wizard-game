@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-JlvfZ0tL5gjV8Q2CEnMhRQMz0RzdqxNeHqqCtdjBeYU=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-25Jce5jK5zsB9mSRR1UGImS/5lArk3pL6ObmK1y1Zhc=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -581,7 +581,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 111 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 112 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1888,8 +1888,9 @@ const BORE_GLSL = `uniform vec4 uBA[6],uBB[6];uniform vec2 uBC[6];
       float boreAt(vec3 p,out float heat){float best=9.;heat=0.;for(int i=0;i<6;i++){float r=uBA[i].w;if(r<=0.)continue;vec3 d=p-uBA[i].xyz,x=uBB[i].xyz;float u=dot(d,x);if(u<-.8||u>uBB[i].w)continue;
        float up=step(.5,abs(x.y)),l=mix(d.x*x.z-d.z*x.x,d.x,up),v=mix(d.y,d.z,up);if(max(abs(l),abs(v))>r*2.)continue;float n=mix(pow(pow(abs(l),3.5)+pow(abs(v),3.5),1./3.5),length(vec2(l,v)),up),a=atan(v,l),s=uBC[i].y;
        float q=n/(r*(1.+.05*sin(5.*a+s)+.035*sin(9.*a-2.*s+u*1.3)+.02*sin(17.*a+u*3.+s)));if(q<best){best=q;heat=uBC[i].x;}}return best;}`;
-// Metal that has stood outside: rust and green tarnish in patches and in streaks that run down, dull where they are and still bright between
-const RUST = `{vec3 p=vBp;vec2 q=vec2(p.x+p.z,p.y);
+// Metal that has stood outside: rust and green tarnish in patches and in streaks that run down, dull where they are and still bright between.
+// It goes by the place on the piece itself (vRp), not in the arena, so that it stays put on blades, lifts and gears while they move
+const RUST = `{vec3 p=vRp;vec2 q=vec2(p.x+p.z,p.y);
       float a=texture2D(nz,q*.11).r*.55+texture2D(nz,q*vec2(.5,.09)+3.).r*.45,b=texture2D(nz,q*.9).r,r=smoothstep(.47,.62,a+(b-.5)*.35),g=smoothstep(.45,.62,texture2D(nz,q*vec2(.31,.12)+7.).r);
       vec3 c=mix(mix(vec3(.07,.028,.014),vec3(.30,.11,.035),b),mix(vec3(.05,.13,.10),vec3(.16,.36,.28),b),g*.75);
       c=mix(c,vec3(.5,.58,.66),uSnow*.5*r);
@@ -1900,8 +1901,8 @@ function borable(m, rust = false) {
     Object.assign(s.uniforms, { uBA: WEATHER.uBA, uBB: WEATHER.uBB, uBC: WEATHER.uBC, nz: NZ, uSnow: WEATHER.uSnow, uProbe: PROBE.u });
     if (rust) s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', nearEnv('vBp'));
     if (rust) s.fragmentShader = s.fragmentShader.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + RUST);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${rust ? 'uniform sampler2D nz;uniform float uSnow;' : ''}${BORE_GLSL}`).replace('#include <map_fragment>', '#include <map_fragment>\n{float bh;if(boreAt(vBp,bh)<1.)discard;}');
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${rust ? 'varying vec3 vRp;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvBp=(modelMatrix*vec4(transformed,1.)).xyz;${rust ? 'vRp=transformed;' : ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${rust ? 'varying vec3 vRp;uniform sampler2D nz;uniform float uSnow;' : ''}${BORE_GLSL}`).replace('#include <map_fragment>', '#include <map_fragment>\n{float bh;if(boreAt(vBp,bh)<1.)discard;}');
   };
   m.customProgramCacheKey = () => 'borable' + (rust ? 'r' : '');
   return m;
@@ -2675,7 +2676,7 @@ const upK = () => upscaling() ? QUAL[Q].up * dyn : 1;
 const TAA = { n: 0, jx: 0, jy: 0, ph: 0, reset: true, was: new THREE.Matrix4(), now: new THREE.Matrix4(), at: v3(), fov: 0, movers: [] };
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 // Things that move on their own would leave a ghost behind. The shader is told where the nearest wizards and creatures stand and how far each has come since the last frame
-const TAA_MOVERS = 10;
+const TAA_MOVERS = 14;
 const SHELLS = { n: 4 };   // how many bubbles have the movement of their rim followed
 function makeUpscaler() {
   const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: {
@@ -2754,8 +2755,8 @@ function unshiftCamera() {
 function findMovers(u) {
   let n = 0;
   // o: what moves. body: the part of it that also leans, if it has one. The floor under it, just below .07 m, stays where it is
-  const put = (o, body, r, h) => {
-    const p = o.position, D = o.userData.drawn || (o.userData.drawn = { at: p.clone(), was: null, now: new THREE.Matrix4() });
+  const put = (o, body, r, h, p = o.position) => {
+    const D = o.userData.drawn || (o.userData.drawn = { at: p.clone(), was: null, now: new THREE.Matrix4() });
     body.updateWorldMatrix(true, false);
     D.now.copy(body.matrixWorld);
     if (!D.was || D.at.distanceTo(p) > 5) D.was = D.now.clone();
@@ -2773,6 +2774,13 @@ function findMovers(u) {
     if (me && me.model) put(me.model.root, me.model.body, 1.15, 3.2);
     for (const e of ents.values()) if (e !== me && e.model && !e.dead) put(e.model.root, e.model.body, 1.15, 3.2);
     for (const m of minions.values()) if (m.model && m.model.root) put(m.model.root, m.model.root, (m.r || .6) + .6, (m.h || 2) + .9);
+  }
+  // the blade of a pendulum. at: the lowest point it reaches
+  if (!ROOM.on) for (const s of W.swings) {
+    s.g.updateWorldMatrix(true, false);
+    s.at.set(0, -s.L, 0).applyMatrix4(s.g.matrixWorld);
+    s.at.y -= s.r;
+    put(s.g, s.g, s.r + .2, s.r * 2 + .6, s.at);
   }
   if (n < TAA_MOVERS) u.uMv.value[n].w = 0;
   let k = 0;
@@ -3171,7 +3179,7 @@ function facePush(x, y, z) {
     - .0045 * hill(u, y, .043, -.05, .01, .022) + .0065 * hill(u, y, 0, -.056, .026, .0055) + .0075 * hill(u, y, 0, -.0705, .022, .006) - .006 * hill(u, y, 0, -.0632, .031, .003) + .009 * hill(u, y, 0, -.106, .028, .018));
 }
 // ============================================================ ARENAS
-const W = { havens: [], veils: [], out: null, movers: [], haz: [], flow: [], vis: [], mats: {}, rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], bores: [], cor: [], tape: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
+const W = { havens: [], veils: [], out: null, movers: [], haz: [], flow: [], vis: [], mats: {}, rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], bores: [], cor: [], tape: [], swings: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
 const STEP = .55, PH = 1.8, PR = .45;
 
 // ---- colliders. t 0 = turned box, 1 = cylinder, 2 = ring
@@ -3272,7 +3280,7 @@ const MAPS = {
 function buildMap(id) {
   if (W.lastMap === id) return; W.lastMap = W.map = id; const M = MAPS[id];
   if (W.root) { scene.remove(W.root); W.root.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); if (o.material && o.material.dispose && !o.material.keep) o.material.dispose(); }); }
-  W.root = new THREE.Group(); scene.add(W.root); W.havens = []; W.veils = []; W.out = null; W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.bores = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.pools = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.tape = []; W.movers = []; W.haz = []; W.flow = []; W.vis = []; W.mats = {}; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
+  W.root = new THREE.Group(); scene.add(W.root); W.havens = []; W.veils = []; W.out = null; W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.bores = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.pools = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.tape = []; W.movers = []; W.swings = []; W.haz = []; W.flow = []; W.vis = []; W.mats = {}; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
   WEATHER.uSnow.value = M.snow; WEATHER.uMossC.value.set(M.moss); WEATHER.uWet.value = M.snow ? .5 : 1;
   WEATHER.uAS.value = (M.ext || 40) * 2;
   LIT.uBio.value = M.snow ? 0 : M.sky.stars ? 1 : M.sky.amb < .7 ? .5 : .12; LIT.uBioC.value.set(M.moss).lerp(new THREE.Color('#3dffc0'), .65);   // moss glows in the dark
@@ -4172,7 +4180,7 @@ function tide(K, kind, o) {
 
 // a heavy blade on a long arm, swinging across a lane. yaw: the line it swings along
 function pendulum(K, x, y, z, L, amp, per, yaw, off = 0, r = 1.7) {
-  const parts = [['metal', new THREE.CylinderGeometry(.11, .11, L - r * .6, 8).translate(0, -(L - r * .6) / 2, 0)], ['metal', new THREE.SphereGeometry(.36, 14, 10)], ['steel', new THREE.CylinderGeometry(r, r, .16, 36, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(-Math.PI / 2).translate(0, -L + .3, 0)], ['metal', new THREE.CylinderGeometry(r * .5, r * .5, .34, 24).rotateX(Math.PI / 2).translate(0, -L + .5, 0)]], g = partGroup(parts), ang = t => amp * Math.sin(t / per * Math.PI * 2 + off); g.position.set(x, y, z); g.rotation.order = 'YXZ'; const sx = Math.cos(yaw), sz = -Math.sin(yaw); let side = 0;
+  const parts = [['metal', new THREE.CylinderGeometry(.11, .11, L - r * .6, 8).translate(0, -(L - r * .6) / 2, 0)], ['metal', new THREE.SphereGeometry(.36, 14, 10)], ['steel', new THREE.CylinderGeometry(r, r, .16, 36, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(-Math.PI / 2).translate(0, -L + .3, 0)], ['metal', new THREE.CylinderGeometry(r * .5, r * .5, .34, 24).rotateX(Math.PI / 2).translate(0, -L + .5, 0)]], g = partGroup(parts), ang = t => amp * Math.sin(t / per * Math.PI * 2 + off); g.position.set(x, y, z); g.rotation.order = 'YXZ'; W.swings.push({ g, L, r, at: v3() }); const sx = Math.cos(yaw), sz = -Math.sin(yaw); let side = 0;
   const near = (p, t, R) => { const a = ang(t), q = Math.sin(a) * L, bx = x + sx * q, bz = z + sz * q, by = y - Math.cos(a) * L; const dx = p.x - bx, dz = p.z - bz, al = dx * sx + dz * sz, ac = -dx * sz + dz * sx; return Math.abs(al) < r + R && Math.abs(ac) < .4 + R && p.y < by + r && p.y + PH > by - r * .8; };
   // the taped lane is as long as the blade is low enough to touch somebody
   W.tape.push(() => { const gy = groundAt(x, z, y - L + .5, .02), a = Math.min(amp, Math.acos(clamp((y - gy - PH - r * .8) / L, 0, 1))); tapeBox(x, z, 1.7, 2 * (Math.sin(a) * L + r), gy, yaw + Math.PI / 2); });
