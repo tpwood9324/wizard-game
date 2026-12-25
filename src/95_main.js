@@ -128,7 +128,7 @@ function stepCamera(dt) {
     }
     else if (u) { if (u !== me) { CAM.yaw += angDiff(CAM.yaw, u.yaw) * Math.min(1, dt * 3); CAM.pitch = damp(CAM.pitch, -.12, 3, dt); }
       const d = camDir(), rx = -Math.cos(CAM.yaw), rz = Math.sin(CAM.yaw), por = asp < .8; const big = giantBy(u), at = bodyAt(u), h = v3(at.x, at.y + (u.sy || 0) + 1.72 - duckBy(u) * .8 + big * 2.6, at.z), so = por ? .5 : 1, s = h.clone().add(_a.set(rx * so, .12, rz * so)); const f0 = ray(h, s, .18); s.lerpVectors(h, s, Math.max(0, f0 - .05)); const D = (por ? 5.400 : 5) + big * 4.2, e = s.clone().addScaledVector(d, -D); const f = ray(s, e, .2); CAM.d = f * D < CAM.d ? f * D : damp(CAM.d, f * D, 7, dt); e.copy(s).addScaledVector(d, -Math.max(.25, CAM.d - .05));
-      const k = CAM.jump ? 1 : 1 - Math.exp(-34 * dt); camP.lerp(e, k); camP.x = lerp(camP.x, e.x, .5); camP.z = lerp(camP.z, e.z, .5); camera.position.copy(camP); camera.lookAt(_b.copy(camP).add(d)); if (u.model) u.model.root.visible = CAM.d > .9; if (u === me) fov += clamp(me.vel.length() - 7, 0, 14) * .7; fov += warpFov(u); if (por) fov += 12;
+      const k = CAM.jump ? 1 : 1 - Math.exp(-34 * dt); camP.lerp(e, k); camP.x = lerp(camP.x, e.x, .5); camP.z = lerp(camP.z, e.z, .5); camera.position.copy(camP); camera.lookAt(_b.copy(camP).add(d)); if (u.model) u.model.root.visible = CAM.d > .9 && !swallowed(u); if (u === me) fov += clamp(me.vel.length() - 7, 0, 14) * .7; fov += warpFov(u); if (por) fov += 12;
     } else if (CAM.killer && !CAM.killer.dead) { const k = CAM.killer; camera.position.lerp(_a.set(camera.position.x, Math.max(camera.position.y, 3.500), camera.position.z), 1 - Math.exp(-dt)); camL.lerp(_b.set(k.pos.x, k.pos.y + 1.3, k.pos.z), 1 - Math.exp(-4 * dt)); camera.lookAt(camL); camP.copy(camera.position); }
     if (drop > 0 && u === me) { const d = camDir(), h = drop; camera.position.addScaledVector(d, -13 * h); camera.position.y += 10 * h; camera.lookAt(_b.set(lerp(camP.x + d.x * 20, me.pos.x, h), lerp(camP.y + d.y * 20, me.pos.y + 1.2, h), lerp(camP.z + d.z * 20, me.pos.z, h))); CAM.jump = 1; } else CAM.jump = 0;
   } else if (stageOn()) { ox = stageCamera(); fov = STAGE_FOV;
@@ -322,6 +322,7 @@ const SHOW = {
   smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat()), new THREE.Mesh(anvilGeo(), copyMat())],
   carver: () => [new THREE.Mesh(webGeo(), webMat()), LOOK.hollowface(), LOOK.cursedmask(), LOOK.cobraspit(), new THREE.Mesh(blankMask(), tongueMat())],
   marrow: () => { const L = makePillar(false), D = makePillar(true); L.g.add(new THREE.Mesh(markRing(), lkMat('mmMark' + FRIEND, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(FRIEND).multiplyScalar(1.5), transparent: true, opacity: .9, depthTest: false, depthWrite: false })))); return [L.g, D.g, new THREE.Mesh(ribsGeo(), menderBone()), sunOrb(), bigHand(1, 1), Object.assign(new THREE.Mesh(G.sphL, UNSEEN_MAT), { castShadow: true })]; },
+  glut: () => [new THREE.Mesh(jawTeeth(), toothMat()), new THREE.Mesh(jawGum(), gumMat()), new THREE.Mesh(jawNeck(), throatMat()), LOOK.gutrock(), LOOK.gutfang(), LOOK.guttongue()],
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
 };
 function rehearse() {
