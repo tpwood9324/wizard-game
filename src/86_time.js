@@ -27,7 +27,6 @@ KIND.field = c => {
 // is this shot standing still, and how fast is it going otherwise
 const shotHeld = s => s.hold > T || inFieldP(s.p);
 const inFieldP = p => { for (const F of fields) if (F.u > T && p.distanceTo(F.p) < F.r) return true; return false; };
-const shotPace = s => { for (const z of zones) if (z.c && z.c.sp.slowShots && z.c.e.team !== s.team && T < (z.u || 0) && Math.hypot(s.p.x - z.p.x, s.p.z - z.p.z) < z.r && s.p.y < z.p.y + 5 && s.p.y > z.p.y - 1) return .3; return 1; };
 
 // ---- everyone's last few seconds, for Rewind
 function remember(e) { const L = e.past || (e.past = []); if (e.dead || MS.ph !== 'fight') { L.length = 0; return; } if (L.length && T - L[L.length - 1].t < .1) return; L.push({ t: T, x: e.pos.x, y: e.pos.y, z: e.pos.z, hp: e.hp, g: e.g }); while (T - L[0].t > 3.1) L.shift(); }
@@ -154,24 +153,6 @@ const TICK_FX = {
 { // Delayed Blow puts its clock on the moment it lands
   SHOT_END.delayedblow = s => { for (const u of foes(s.team)) if (s.hit.has(u)) followClock(u, s.sp.st[1], 1.3, 1); };
 }
-// ---- Hourglass: a real one, twice the height of a wizard
-ZONE_IN.hourglass = (c, t, r, D) => {
-  const g = LOOK.glass(), sand = g.userData.q.children[1];
-  g.traverse(o => { if (o.isMesh) o.castShadow = o.material !== LK.glsM; });
-  const y = t.y + 4.6;
-  addLive(g, D, (k, dt) => { const s = k * D, inn = 1 - Math.pow(1 - clamp(s * 3, 0, 1), 3), fall = clamp((s - D + .28) / .28, 0, 1); g.position.set(t.x, y - fall * fall * 3.4 + Math.sin(T * 1.6) * .12, t.z); g.scale.setScalar(4.6 * Math.max(.01, inn)); g.rotation.set(fall * .5, T * .5, Math.PI * (1 - inn)); sand.scale.y = 1; for (let i = 0; i < 3; i++) P(t.x + rnd(-.05, .05), g.position.y + rnd(-.3, .3), t.z + rnd(-.05, .05), 0, -7, 0, .4, .1, .06, 14, EL.time.l2, 1, { hdr: 2.200 }); });
-  clockFace(t, r * .98, D, .4, null, 1.2);
-  zones.push({ custom: true, u: T + D, n: T + .5, step() { if (T > this.n) { this.n = T + .5; sfx('tock', t, .7, T > this.u - 1.3 ? 1.4 : 1); } return T < this.u; } });
-  sfx('tock', t, 1.4, .6);
-};
-ZONE_END.hourglass = (c, p, r) => {
-  const q = v3(p.x, p.y + 1, p.z);
-  clockBreak(q, 2.2, r);
-  decal(p, r * .8, 'time', 12);
-  debris(p, 14, 8, .2, '#c98a3a');
-  sands(p, r, 60, 4);
-  inRadius(c, p, r, u => ctxHurt(c, u, c.sp.crash, { kb: away(u, p, 8, 7) }), 4);
-};
 // ---- Midnight Chime
 KIND.toll = c => {
   const { sp, e } = c;

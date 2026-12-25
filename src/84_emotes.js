@@ -3,7 +3,7 @@ const EMOTES = [null,
   { n: 'Wave', d: 2.4, s: 'emo_hey' }, { n: 'Bow', d: 2.4, s: 'emo_bow' }, { n: 'Cheer', d: 2.8, s: 'emo_cheer' },
   { n: 'Laugh', d: 2.6, s: 'emo_laugh' }, { n: 'Dance', d: 60, s: 'emo_dance', every: 1.6 }, { n: 'Come at me', d: 2.4, s: 'emo_taunt' },
   { n: 'Flex', d: 2.8, s: 'emo_flex' }, { n: 'Facepalm', d: 2.6, s: 'emo_no' }, { n: 'Meditate', d: 60, s: 'emo_om', every: 4 }];
-const canEmote = e => !e.dead && !has(e, 'laugh') && !has(e, 'grab') && !e.rig && e.g && !e.dash && !e.low && Math.hypot(e.vel.x, e.vel.z) < 1.5 && !has(e, 'float') && !has(e, 'freeze') && !has(e, 'stun');
+const canEmote = e => !e.dead && !has(e, 'laugh') && !has(e, 'grab') && !e.rig && e.g && !e.dash && !e.low && Math.hypot(e.vel.x, e.vel.z) < 1.5 && !has(e, 'float') && !has(e, 'freeze') && !has(e, 'stun') && !has(e, 'baby');
 function emote(n) { if (!me || !EMOTES[n] || T < (me.emoT || 0) || INPUT.fire || !canEmote(me)) return; me.emoT = T + .5; bcast('emo', [me.id, n]); }
 SHAPE.emo = [0, 1];
 EV.emo = (d, from) => { const e = ents.get(d[0]), E = EMOTES[d[1]]; if (MS.ph === 'lobby') { if (e && (from === NET.id || e.peer === from)) stageEmote(e, d[1]); return; } if (!e || !E || e.dead || (from !== NET.id && e.peer !== from)) return; e.emo = { n: d[1], t: 0, s: 0 }; e.model.A.cast = 0; };

@@ -1,7 +1,7 @@
 // ============================================================ FIRST PERSON: my own arms and staff, built from the same skin, held in front of the camera
 // The arms are drawn very small and very close, which looks identical on screen but keeps them out of nearby walls.
 const FPV = { m: null, key: '', on: false, k: .3, sx: 0, sy: 0, yaw: 0, pitch: 0, eq: 0 };
-const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'play' && !has(u, 'bird') && !beastly(u) && !moonstruck(u) && !totemOn(u);   // hawks and wolves are watched from outside
+const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'play' && !has(u, 'bird') && !has(u, 'baby') && !beastly(u) && !moonstruck(u) && !totemOn(u);   // hawks and wolves are watched from outside
 const DOWN = v3(0, -1, 0), UPV = v3(0, 1, 0);
 
 function fpBuild() {

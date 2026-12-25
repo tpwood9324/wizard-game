@@ -25,13 +25,38 @@ function tipBonus(c, u, L, range) {
   if (c.e === me) sfx('spearring', q, .7, 1.1);
   return { k: 1 + c.sp.tip };
 }
-KIND.thrust = (c, o, dir) => {
-  const { sp, e } = c, L = sp.range * (1 + .03 * (c.rk - 1));
-  setAct(e, 'thrust', .42);
-  sfx('swish', e.pos, .8, 1.35);
-  lunge(c, dir, 2.4);
-  after(.1, () => { if (e.dead) return; const a = v3(e.pos.x, e.pos.y + 1.2, e.pos.z); gleam(a.addScaledVector(dir, 1), dir, L - .8, .09 * seen(e), EL.drake.c2, .2); soundRing(a.clone().addScaledVector(dir, L - 2.2), dir, .45, EL.drake.c, .22); for (let i = 0; i < 4; i++) emberP(a.x + dir.x * (L - 1.4), a.y + dir.y * (L - 1.4), a.z + dir.z * (L - 1.4), .6); });
-  strike(c, dir, { delay: .11, line: .5, kb: sp.kb, size: .85, shake: .2, each: (u, D, R) => tipBonus(c, u, D, R) });
+// Stabs so fast that they fill a cone. FAN is where each one goes, sideways and up, over and over. What is hit is decided by the cone, not by the single stab
+const FAN = [[-.05, .02], [.24, .1], [-.2, -.09], [.08, -.13], [-.27, .1], [.17, -.02], [-.08, .15]];
+const FLURRY_BEAT = .14;   // seconds for one stab, there and back
+// a burning copy of the spearhead that shoots out along the stab, so the whole cone looks full of points
+function ghostTip(a, d, L, pale) {
+  const o = new THREE.Mesh(lkGeo('dgnTip', () => new THREE.ConeGeometry(.13, 1.5, 4).scale(1, 1, .45).rotateX(Math.PI / 2)), lkMat('dgnTip' + pale, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(pale ? '#ffb45a' : '#ff5a1e').multiplyScalar(1.8), transparent: true, opacity: .85, depthWrite: false })));
+  o.renderOrder = 15;
+  o.position.copy(a).addScaledVector(d, 2.5);
+  o.lookAt(_a.copy(o.position).add(d));
+  addLive(o, .2, k => { const s = k < .4 ? 1 : (1 - k) / .6; o.position.copy(a).addScaledVector(d, lerp(2.5, L - .75, easeOut(Math.min(1, k * 2.2)))); o.scale.set(s + .001, s + .001, .5 + s * .5); });
+}
+const flurrying = e => T - (e.flurT || -9) < .3;
+KIND.flurry = (c, o, dir) => {
+  const { sp, e } = c, A = e.model.A, n = e.flurN = ((e.flurN || 0) + 1) % FAN.length, side = v3(dir.z, 0, -dir.x).normalize(), L = sp.range * (1 + .03 * (c.rk - 1));
+  if (!flurrying(e)) A.flurT0 = T;
+  e.flurT = T;
+  setAct(e, 'flurry', .4, n);
+  sfx('swish', e.pos, .4, 1.5 + (n % 3) * .18);
+  if (e === me) FX.kick = Math.min(FX.kick, .06);
+  const d = dir.clone().addScaledVector(side, FAN[n][0]);
+  d.y += FAN[n][1];
+  d.normalize();
+  after(.04, () => {
+    if (e.dead) return;
+    const a = v3(e.pos.x, e.pos.y + 1.2, e.pos.z);
+    ghostTip(a.clone(), d, L, n % 2);
+    gleam(a.clone().addScaledVector(d, 1.5), d, L - 1.5, .13 * seen(e), n % 2 ? EL.drake.c2 : EL.drake.c, .2);
+    const q = a.addScaledVector(d, L - .6);
+    emberP(q.x, q.y, q.z, .6);
+  });
+  // no shove at all: at seven hits a second even a small one would hold them still
+  strike(c, dir, { delay: .05, kb: 0, up: 0, size: .4, shake: .07, loud: .4, pitch: 1.3 + (n % 3) * .12, each: (u, D, R) => D > R * .62 ? { k: 1 + sp.tip } : null });
 };
 KIND.spearsweep = (c, o, dir) => {
   const { sp, e } = c, n = e.sweepN = e.sweepN ? 0 : 1, at = v3(e.pos.x, e.pos.y + 1.1, e.pos.z).addScaledVector(dir, .5);
@@ -100,7 +125,7 @@ EACH_FRAME.push(dt => {
     if (e.local) P.show.copy(P.spot); else P.show.lerp(P.spot, 1 - Math.exp(-16 * dt));
     P.mark.o.position.set(P.show.x, P.show.y + .09, P.show.z);
     if (!e.local || REPLAY.on) continue;
-    if (!P.ult && (has(e, 'stun') || has(e, 'freeze') || has(e, 'grab') || has(e, 'float') || has(e, 'roll'))) { tellLeap(e, P, 2); continue; }
+    if (!P.ult && (has(e, 'stun') || has(e, 'freeze') || has(e, 'grab') || has(e, 'float') || has(e, 'roll') || has(e, 'baby'))) { tellLeap(e, P, 2); continue; }
     const mine = e === me && !e.bot;
     if (mine) steerLeap(P);
     if (T >= P.at && (!mine || !stillHeld(P.key) || T > P.u)) { tellLeap(e, P, 1); continue; }

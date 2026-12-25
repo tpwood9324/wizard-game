@@ -259,7 +259,7 @@ HELP.sparktospark = (c, u) => {
   sfx('kindle', e.pos, 1);
   e.dashFx = { u: T + D, el: 'lamp' };
   addLive(f, D + .15, k => { const s = k * (D + .15); f.position.set(e.pos.x, e.pos.y + .95, e.pos.z); f.visible = !seeFp(e); flicker(f, .42 * clamp((D + .15 - s) * 9, .001, 1)); });
-  if (e.local && !has(e, 'stun') && !has(e, 'freeze')) {
+  if (e.local && !has(e, 'stun') && !has(e, 'baby') && !has(e, 'freeze')) {
     delete e.st.root;
     if (e.g) e.pos.y += .12;
     e.g = false;

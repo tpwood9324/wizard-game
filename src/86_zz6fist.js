@@ -160,7 +160,7 @@ KIND.fiststorm = (c, o, dir) => {
   const { sp, e } = c;
   setAct(e, 'storm', sp.dur + .1);
   for (let i = 0; i < sp.n; i++) after(.06 + i / sp.n * sp.dur, () => {
-    if (e.dead || has(e, 'stun') || has(e, 'freeze')) return;
+    if (e.dead || has(e, 'stun') || has(e, 'baby') || has(e, 'freeze')) return;
     // the storm follows where they look, and where they walk
     const d = e === me ? camDir() : v3(Math.sin(e.yaw) * Math.cos(e.pitch), Math.sin(e.pitch), Math.cos(e.yaw) * Math.cos(e.pitch)), s = v3(-d.z, 0, d.x).multiplyScalar(rnd(-.55, .55)), a = fistAt(e, d, .8).add(s), g = ghostFist(.2);
     a.y += rnd(-.45, .4);

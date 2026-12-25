@@ -402,7 +402,7 @@ KIND.inhale = (c, o, dir0) => {
   setAct(e, 'gulp', sp.dur);
   sfx('inhale', e.pos, 1.4);
   zones.push({ c, custom: true, u: T + sp.dur, step(dt) {
-    if (e.dead || has(e, 'stun') || has(e, 'freeze')) return false;
+    if (e.dead || has(e, 'stun') || has(e, 'baby') || has(e, 'freeze')) return false;
     if (e === me && !REPLAY.on) way.copy(camDir()); else if (!DRY.on) way.copy(facingOf(e));
     const a = mouthAt(e, way), side = v3(-way.z, 0, way.x).normalize(), up = v3().crossVectors(side, way);
     for (let i = 0; i < (Q ? 5 : 2); i++) { const L = rnd(2.5, r), b = rnd(6.283), w = Math.tan(sp.ang) * L * Math.sqrt(Math.random()), q = a.clone().addScaledVector(way, L).addScaledVector(side, Math.cos(b) * w).addScaledVector(up, Math.sin(b) * w), v = a.clone().sub(q), s = rnd(.25, .45); P(q.x, q.y, q.z, v.x / s * .9, v.y / s * .9, v.z / s * .9, s, i % 2 ? .06 : .4, .04, i % 2 ? 1 : 2, i % 2 ? EL.glut.l2 : [.5, .42, .38], i % 2 ? .9 : .25, { hdr: 1.8, add: i % 2 ? 1 : .2, str: i % 2 ? .1 : 0 }); }

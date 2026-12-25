@@ -332,7 +332,7 @@ function makeHawk(spirit) {
 }
 
 // ---- turning into it. Every machine works out for itself when it ends, from things all of them can see
-const BIRD_ENDS = ['freeze', 'stun', 'root', 'float', 'grab', 'laugh', 'dance', 'roll', 'heavy'];
+const BIRD_ENDS = ['freeze', 'stun', 'root', 'float', 'grab', 'laugh', 'dance', 'roll', 'baby', 'heavy'];
 const flying = e => !!has(e, 'bird');
 KIND.birdform = c => {
   const { sp, e } = c, p = v3(e.pos.x, e.pos.y + 1, e.pos.z);

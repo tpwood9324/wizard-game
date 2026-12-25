@@ -5,7 +5,7 @@ const wornBy = e => has(e, 'worn') ? e.st.worn.b : '';
 const formOf = e => totemOn(e) ? 'totem' : wornBy(e);
 const isForm = (e, b) => wornBy(e) === b && !totemOn(e);
 const totemBy = u => u.st && has(u, 'colossal') ? smooth01(T - u.st.colossal.t0, .2, .8) * smooth01(u.st.colossal.u - T, 0, .35) : 0;
-const lowBy = u => u.st && isForm(u, 'cobra') ? .62 : 0;   // the cobra stays down behind low cover
+const lowBy = u => u.st && has(u, 'baby') ? .85 : u.st && isForm(u, 'cobra') ? .62 : 0;   // the cobra stays down behind low cover, and a baby is a baby
 const beastSpeed = e => totemOn(e) ? .95 : masqOn(e) ? 1.18 : wornBy(e) ? BEASTS[wornBy(e)].spd : 1;
 const formSpeed = e => carrying(e) ? Math.min(1, beastSpeed(e)) : beastSpeed(e);
 const cursed = u => !!has(u, 'blind') && u.st.blind.si === SPELLS.cursedmask.i;
@@ -20,9 +20,51 @@ function formSpell(e, slot) {
   if (masqOn(e)) return sp.cat === 'pri' ? BEASTS[BEAST_KEYS[(e.masqN || 0) % 6]].hit : sp.kind === 'wear' ? BEASTS[sp.beast].end : id;
   if (!b) return id;
   if (sp.cat === 'pri') return BEASTS[b].hit;
-  return sp.beast === b ? BEASTS[b].end : id;
+  return sp.beast === b ? (e.shedding ? 'maskoff' : BEASTS[b].end) : id;
 }
-// seconds until the key can be pressed again. Putting a mask on is nearly free: its wait starts when it breaks or comes off
+
+// ---- the charge. A mask stays on until he takes it off. The damage he deals while wearing it fills it (st.worn.n), and only a full mask has a finisher.
+// Every machine counts this from the hits it hears about
+const MASK_POWER = .3;    // how much harder a beast's main attack hits when its mask is full
+const TURTLE_FILL = .6;   // the turtle also charges from what it soaks up
+const maskNeed = (e, b) => { const id = 'mask' + b; return SPELLS[id].fill * quick(e, e.build.own[id] || 1); };
+const maskCharge = e => { const b = wornBy(e); return b ? clamp((e.st.worn.n || 0) / maskNeed(e, b), 0, 1) : 0; };
+const maskFull = e => masqOn(e) || maskCharge(e) >= 1;
+function fillMask(e, n) {
+  const w = e.st.worn;
+  if (e.school !== 'carver' || !wornBy(e) || w.done || masqOn(e) || totemOn(e) || !(n > 0)) return;
+  const was = maskFull(e);
+  w.n = (w.n || 0) + n;
+  if (was || !maskFull(e)) return;
+  paintDust(midUp(e, 1.4), 18, w.b, { spd: [2, 6] });
+  shock(e.pos, 2, PAINT[w.b][4], .4);
+  if (e !== me) return;
+  const k = maskSlot(e, w.b);
+  sfx('ready');
+  ui.banner('', SPELLS[BEASTS[w.b].end].name + ' is ready' + (TOUCH.on || !k ? '' : '. Press ' + keyOf(k)), 2);
+}
+function maskHit(u, by, sp, amt) {
+  if (by && !by.minion && by !== u && !u.minion) fillMask(by, amt);
+  if (!u.minion && isForm(u, 'turtle')) fillMask(u, amt * TURTLE_FILL);
+}
+// pressing the key of a mask that is not charged says how far along it is. Holding it takes the mask off
+const SHED = { k: '', t: 0 }, SHED_HOLD = .45;
+function maskNotYet(k) {
+  SHED.k = k;
+  SHED.t = T;
+  oom(Math.floor(maskCharge(me) * 100) + '% charged. Hold to take the mask off');
+}
+EACH_FRAME.push(() => {
+  if (!SHED.k) return;
+  if (!me || me.dead || !wornBy(me) || maskFull(me) || !stillHeld(SHED.k)) { SHED.k = ''; return; }
+  if (T - SHED.t < SHED_HOLD) return;
+  const a = aim();
+  me.shedding = true;
+  const done = tryCast(me, SHED.k, a.dir, a.t);
+  me.shedding = false;
+  if (done) SHED.k = '';
+});
+// seconds until the key can be pressed again. Putting a mask on is nearly free: its wait starts when it is used up or taken off, charged or not
 const castWait = (e, sp) => e.school === 'glut' ? mawWait(e, sp) : sp.kind === 'wear' ? .5 : sp.finish && masqOn(e) ? 3 : sp.cd;
 const maskSlot = (e, b) => Object.keys(SLOTS).find(k => { const id = e.build.slots[k]; return id && SPELLS[id].kind === 'wear' && SPELLS[id].beast === b; });
 function coolMask(e, b) {
@@ -86,7 +128,7 @@ function jaws(p, size) {
 function putOn(e, b, sec) {
   const w = e.st.worn;
   if (w && has(e, 'worn') && w.b !== b && !w.done && e.local) coolMask(e, w.b);
-  e.st.worn = { u: T + sec, v: 1, b, t0: T };
+  e.st.worn = { u: T + sec, v: 1, b, t0: T, n: 0 };
 }
 // the mask is spent: it stays on for the length of the last move, then breaks
 function spend(e, sec) {
@@ -95,9 +137,17 @@ function spend(e, sec) {
   if (w) { w.u = T + sec; w.done = true; }
 }
 const midUp = (e, y = 1) => v3(e.pos.x, e.pos.y + y, e.pos.z);
+KIND.maskoff = c => {
+  const e = c.e, w = e.st.worn;
+  if (!w || !wornBy(e)) return;
+  if (e.local) coolMask(e, w.b);
+  w.u = T;
+  w.done = true;
+};
+const FOREVER = 9999;
 KIND.wear = (c, o, dir, t) => {
   const { sp, e } = c, b = sp.beast, p = midUp(e), f = flatDir(dir), bound = carrying(e);
-  putOn(e, b, sp.dur * (1 + .1 * (c.rk - 1)));
+  putOn(e, b, FOREVER);
   sfx('maskon', p, 1.2);
   sfx(BEAST_CRY[b][0], p, 1, BEAST_CRY[b][1]);
   chips(p, 22, { spd: [2, 8] });
@@ -116,7 +166,7 @@ KIND.wear = (c, o, dir, t) => {
   } else if (b === 'turtle') { setAct(e, 'mguard', sp.guard); e.st.guard = { u: T + sp.guard, v: .75 }; }
   else if (b === 'spider') {
     if (c.own && !bound) { const D = .34, k = clamp(v3(t.x, t.y, t.z).distanceTo(p) - .8, 4, 13), v = dir.clone().multiplyScalar(k / D); v.y = Math.max(v.y, 2); e.g = false; e.jumps = 0; e.dash = { u: T + D, v, hit: new Set() }; }
-  } else if (b === 'chameleon') { e.st.hidden = { u: T + sp.dur, v: 1 }; if (c.own) e.st.edge = { u: T + sp.dur, v: 1 }; sfx('hushed', p, .8); }
+  } else if (b === 'chameleon') { e.st.hidden = { u: T + FOREVER, v: 1 }; if (c.own) e.st.edge = { u: T + FOREVER, v: 1 }; sfx('hushed', p, .8); }
   else if (b === 'cobra') { setAct(e, 'mcharge', .4); if (c.own && !bound) e.dash = { u: T + .24, v: v3(f.x * 25, .5, f.z * 25), hit: new Set() }; }
 };
 const BEAST_CRY = { bull: ['growl', .7], monkey: ['chatter', 1], turtle: ['knock', .6], spider: ['hiss', 1.4], chameleon: ['tongue', .7], cobra: ['hiss', .8] };
@@ -126,7 +176,7 @@ const BEAST_CRY = { bull: ['growl', .7], monkey: ['chatter', 1], turtle: ['knock
 function nextBeast(e, b) {
   if (!masqOn(e)) return;
   e.masqN = (BEAST_KEYS.indexOf(b) + 1) % 6;
-  e.st.worn = { u: e.st.masq.u, v: 1, b, t0: T };
+  e.st.worn = { u: e.st.masq.u, v: 1, b, t0: T, done: true };
   paintDust(midUp(e), 7, b);
 }
 KIND.formblow = (c, o, dir) => {
@@ -207,7 +257,7 @@ KIND.quickchange = (c, o, dir) => {
   if (!c.own) return;
   let best = '', most = .6;
   for (const b of BEAST_KEYS) { const k = maskSlot(e, b), left = k ? (e.cd[k] || 0) - T : 0; if (left > most && wornBy(e) !== b) { most = left; best = k; } }
-  if (best) { e.cd[best] = 0; if (e === me) sfx('ready', null, .5); }
+  if (best) { e.cd[best] -= sp.back; if (e === me) sfx('ready', null, .5); }
 };
 
 // ---- False Face: a carved copy that only stands there
@@ -340,11 +390,12 @@ function stepCarver(e, dt) {
   m.teamCol = TEAMS[e.team].col;
   if (w0 && T >= w0.u) {
     if (e.local && !w0.done) coolMask(e, w0.b);
+    if (w0.b === 'chameleon') delete e.st.edge;
     delete e.st.worn;
     delete e.st.hidden;
   }
   // the chameleon fades again once it has kept still for a while
-  if (isForm(e, 'chameleon') && !masqOn(e) && !has(e, 'hidden') && !e.st.worn.done && T - (e.lastCast || 0) > 2.6 && T - (e.hurtT || -9) > 2.6) e.st.hidden = { u: e.st.worn.u, v: 1 };
+  if (isForm(e, 'chameleon') && !masqOn(e) && !has(e, 'hidden') && !e.st.worn.done && T - (e.lastCast || 0) > 2.6 && T - (e.hurtT || -9) > 2.6) { e.st.hidden = { u: e.st.worn.u, v: 1 }; if (e.local) e.st.edge = { u: e.st.worn.u, v: 1 }; }
   const form = formOf(e), was = m.formNow || '';
   if (form !== was) {
     m.formNow = form;
@@ -366,7 +417,8 @@ function stepCarver(e, dt) {
   w.root.scale.setScalar(form === 'totem' ? Math.max(.7, TOTEM_SIZE * totemBy(e)) : pop);
   w.step(has(e, 'freeze') || stopped(e) ? 0 : dt, A, form === 'totem' ? flat / 1.6 : flat, clamp(lz / 9, -1, 1), clamp(lx / 9, -1, 1), e.pitch || 0, e.g || (e.dash && form !== 'monkey'));
   if (masqOn(e) && Math.random() < dt * 40) { const a = rnd(6.283), b = pick(BEAST_KEYS), q = colLin(PAINT[b][4]); P(e.pos.x + Math.cos(a) * 1.1, e.pos.y + rnd(.1, 2), e.pos.z + Math.sin(a) * 1.1, -Math.sin(a) * 2, rnd(.4, 1.4), Math.cos(a) * 2, .7, .09, .02, 14, q, 1, { hdr: 2.6 }); }
-  if (w0 && !w0.done && !masqOn(e) && w0.u - T < 2 && Math.random() < dt * 14) chips(midUp(e, 1.4), 1, { spd: [.5, 2] });   // it is about to give way
+  if (!w0 || w0.done || masqOn(e) || !maskFull(e) || hid || Math.random() > dt * 16) return;   // a charged mask gives off sparks of its own colour
+  { const a = rnd(6.283); P(e.pos.x + Math.cos(a) * .8, e.pos.y + rnd(.2, 1.7), e.pos.z + Math.sin(a) * .8, 0, rnd(.8, 2), 0, .6, .09, .02, 14, colLin(PAINT[form][4]), 1, { hdr: 2.8 }); }
 }
 // a spider walks straight up anything it pushes against. dx, dz: how far the wall has just pushed it back
 function cling(e, dx, dz, mx, mz) {
@@ -498,7 +550,7 @@ const WANTS = { bull: [0, 12], monkey: [0, 15], turtle: [0, 9], spider: [3, 16],
 Object.assign(BOT_USE, {
   wear(e, t, s, dist) {
     const b = wornBy(e);
-    if (masqOn(e) || b === s.beast) return dist < FINISH_AT[s.beast] && (masqOn(e) || b === 'chameleon' && dist > 5 || e.st.worn.u - T < 5);   // it gets some use out of a mask before breaking it
+    if (masqOn(e) || b === s.beast) return dist < FINISH_AT[s.beast] && maskFull(e);
     if (b || totemOn(e)) return false;
     return dist >= WANTS[s.beast][0] && dist < WANTS[s.beast][1];
   },
