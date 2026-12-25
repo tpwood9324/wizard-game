@@ -21,25 +21,31 @@ function keepUp(c, u, dir) {
 // left, right, hook
 function nextPunch(e) { const n = T - (e.jabT || -9) < .95 ? ((e.jabN ?? 2) + 1) % 3 : 0; e.jabN = n; e.jabT = T; return n; }
 
-// ---- the lock, for the Runefist and the Dragoon. It only helps to stay on somebody: the player has to put the crosshair on them first,
-// the view then turns after them slowly enough to be outrun, and every blow still goes where the crosshair points
-const LOCK = { u: null, wait: 0 };
-// find, keep: how many metres the crosshair may pass from their middle to start it, and to keep it
-// pull, most: how briskly the view follows, and the most it ever turns in a second (radians)
-// The Dragoon fights from further off, where the same miss is a much smaller turn, so his is firmer
-const LOCK_HOLD = {
-  fist: { find: .9, keep: 1.5, pull: 3, most: .8 },
-  drake: { find: 1.5, keep: 2, pull: 5, most: 1.2 },
-};
-const LOCK_EASY = .4;   // the crosshair is on them, so there is nothing to correct
+// ---- the steady aim, for the Runefist and the Dragoon. The game never turns the view for the player.
+// While the crosshair is over an enemy in reach, the player's own turning is slowed, which makes a blow easier to time. A fast turn is never slowed
+const LOCK = { u: null, hold: 0, asked: 0, rate: 0 };   // hold: 0 to 1, how much of the slowing is on. asked: how far the player turned since the last frame. rate: how fast they are turning
+const LOCK_EDGE = { fist: 1.2, drake: 1.5 };   // how many metres from their middle the crosshair may pass. The Dragoon fights from further off
+const LOCK_FULL = .5;                          // this close to their middle, all of the slowing is on
+const LOCK_SLOW = .5;                          // how much of the turning is taken away at most
+const LOCK_CALM = 1.5, LOCK_FLICK = 4;         // radians a second: up to the first, all of the slowing. From the second, none
+const LOCK_EASE = .08;                         // seconds for the slowing to come and go
+const fade = (v, full, none) => { const n = clamp((none - v) / (none - full), 0, 1); return n * n * (3 - 2 * n); };
+// lookBy turns the view by this much of what the player asked for
+function steadyLook(yaw, pitch) {
+  LOCK.asked += Math.hypot(yaw, pitch);
+  return 1 - LOCK_SLOW * LOCK.hold * fade(LOCK.rate, LOCK_CALM, LOCK_FLICK);
+}
 function lockSpell() {
   if (!me || me.dead || me.poise || me.rig || MS.ph !== 'fight') return null;
   if (has(me, 'blind') || has(me, 'stun') || has(me, 'freeze') || has(me, 'rig')) return null;
+  let first = null;
   for (const k in SLOTS) {
     const sp = SPELLS[me.build.slots[k]];
-    if (sp && sp.closeLock && stillHeld(k)) return sp;
+    if (!sp || !sp.closeLock) continue;
+    if (stillHeld(k)) return sp;
+    if (k === 'pri') first = sp;
   }
-  return null;
+  return first;
 }
 // how far from the middle of somebody the crosshair passes, in metres
 function aimMiss(u) {
@@ -51,31 +57,20 @@ function canLock(u, reach) {
   const from = v3(me.pos.x, me.pos.y + 1.2, me.pos.z), q = midOf(u);
   return q.distanceTo(from) < reach && exposed(from, u, q);
 }
-function findLock(sp) {
-  let best = null, least = LOCK_HOLD[sp.el].find;
-  for (const u of foes(me.team)) {
-    const miss = aimMiss(u);
-    if (miss < least && canLock(u, sp.closeLock)) { least = miss; best = u; }
-  }
-  return best;
-}
 function stepLock(dt) {
+  LOCK.rate += (LOCK.asked / dt - LOCK.rate) * (1 - Math.exp(-dt / .03));
+  LOCK.asked = 0;
   const sp = lockSpell();
-  if (!sp) { LOCK.u = null; return; }
-  const hold = LOCK_HOLD[sp.el];
-  if (LOCK.u && (aimMiss(LOCK.u) > hold.keep || !canLock(LOCK.u, sp.closeLock + 1))) { LOCK.u = null; LOCK.wait = T + .25; }
-  if (!LOCK.u && T > LOCK.wait) LOCK.u = findLock(sp);
-  if (!LOCK.u || aimMiss(LOCK.u) < LOCK_EASY) return;
-  const q = midOf(LOCK.u), x = q.x - me.pos.x, z = q.z - me.pos.z, L = Math.hypot(x, z);
-  const side = fpOn(me) ? 0 : innerWidth / innerHeight < .8 ? .5 : 1;   // the camera looks over the right shoulder, so it has to turn a little further
-  if (L < .7 + side * 1.1) return;   // too close for a turn to help
-  const yaw = Math.atan2(x, z) + Math.asin(side / L);
-  const pitch = clamp(Math.atan2(q.y - me.pos.y - 1.75, Math.max(L, 2.2)), -.6, .9);
-  const k = 1 - Math.exp(-hold.pull * dt), most = hold.most * dt;
-  CAM.yaw += clamp(angDiff(CAM.yaw, yaw) * k, -most, most);
-  CAM.pitch += clamp((pitch - CAM.pitch) * k, -most, most);
+  let least = sp ? LOCK_EDGE[sp.el] : 0;
+  LOCK.u = null;
+  if (sp) for (const u of foes(me.team)) {
+    const miss = aimMiss(u);
+    if (miss < least && canLock(u, sp.closeLock)) { least = miss; LOCK.u = u; }
+  }
+  const want = LOCK.u ? fade(least, LOCK_FULL, LOCK_EDGE[sp.el]) : 0;
+  LOCK.hold += (want - LOCK.hold) * (1 - Math.exp(-dt / LOCK_EASE));
 }
-ON_CLEAR.push(() => { LOCK.u = null; });
+ON_CLEAR.push(() => { LOCK.u = null; LOCK.hold = LOCK.asked = LOCK.rate = 0; });
 
 KIND.jab = (c, o, dir) => {
   const { sp, e } = c, n = nextPunch(e), hook = n === 2, fp = seen(e);

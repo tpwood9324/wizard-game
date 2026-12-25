@@ -20,7 +20,7 @@ document.addEventListener('pointerlockchange', () => {
   INPUT.freeAt = T; INPUT.fire = false; INPUT.keys = {}; const mine = performance.now() - INPUT.soft < 1000; INPUT.soft = 0; if (!mine && playing()) openPause();
 });
 document.addEventListener('pointerlockerror', () => { if (INPUT.refused) INPUT.refused(); });
-const lookBy = (dx, dy, k = 1) => { const z = .0022 * save.sens * k * (camera.fov / 72); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
+const lookBy = (dx, dy, k = 1) => { let z = .0022 * save.sens * k * (camera.fov / 72); z *= steadyLook(dx * z, dy * z); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
 addEventListener('pointermove', e => { // a real mouse always takes over again after a stray touch on a touchscreen
   if (e.pointerType !== 'mouse' || !TOUCH.on || TOUCH.stick || TOUCH.look.size || Math.hypot(e.movementX, e.movementY) < 2) return;
   TOUCH.on = false; document.body.classList.remove('touch'); show('touch', false); barSig = '';

@@ -14,11 +14,11 @@ Object.assign(SCHOOLS, {
   wolf: { name: 'Werewolf', blurb: 'Fragile in a robe, terrible out of one. Hitting and being hit builds rage, and full rage lets the beast out: faster, tougher, stronger, and every bite heals. Under a full moon it becomes something much larger.', start: ['rendclaws', 'pounce', 'letitout'], spd: 1.06 }
 });
 
-// closeLock: how close an enemy has to be for the view to follow them. See stepLock in 86_zz6fist.js
+// closeLock: how close an enemy has to be for the aim to steady on them. See stepLock in 86_zz6fist.js
 // builds: a hit adds to the combo. spends: uses the combo up, and is stronger for it. tip: how much harder the end of the spear hits
 Object.assign(SPELLS, {
   // ================================================================ RUNEFIST
-  onetwo: { name: 'One-Two', el: 'fist', cat: 'pri', kind: 'jab', cd: .34, mana: 0, dmg: 17.5, range: 3.6, closeLock: 5.5, ang: 1.05, kb: 1.5, builds: 1, price: 200, d: 'Hold for left, right, and a hook that hits half again as hard. Every punch that lands adds to your combo. Hold it with your crosshair on someone close and it helps you stay on them.' },
+  onetwo: { name: 'One-Two', el: 'fist', cat: 'pri', kind: 'jab', cd: .34, mana: 0, dmg: 17.5, range: 3.6, closeLock: 5.5, ang: 1.05, kb: 1.5, builds: 1, price: 200, d: 'Hold for left, right, and a hook that hits half again as hard. Every punch that lands adds to your combo. Your aim steadies while your crosshair is on someone close.' },
   hammerfist: { name: 'Hammer Fists', el: 'fist', cat: 'pri', kind: 'hammerfist', cd: .8, mana: 0, dmg: 40, range: 3.7, closeLock: 5.5, ang: 1.05, r: 2.6, kb: 6, builds: 2, price: 200, d: 'Both fists, overhead. Slow, but it cracks the floor, hits everyone around the crack and builds the combo twice as fast.' },
   ghosthands: { name: 'Ghost Hands', el: 'fist', cat: 'pri', kind: 'ghosthand', cd: .42, mana: 0, dmg: 16, range: 7, closeLock: 8, ang: .32, kb: 1, builds: 1, price: 200, d: 'Your punches throw a glowing fist ahead of them. Twice the reach, a little less behind it.' },
   uppercut: { name: 'Rising Uppercut', el: 'fist', cat: 'off', kind: 'uppercut', cd: 6, mana: 0, dmg: 34, range: 4, ang: 1.1, lift: 12.5, builds: 1, price: 300, d: 'Launches whoever it hits, and you go up with them. Keep punching: hits in the air keep you both there.' },
@@ -35,7 +35,7 @@ Object.assign(SPELLS, {
   titanfist: { name: 'Fist of the Titan', el: 'fist', cat: 'ult', kind: 'bolt', cd: 40, mana: 0, dmg: 98, speed: 27, r: 2.1, life: 1.35, pierce: 1, kb: 30, big: 1, look: 'titanfist', price: 900, d: 'You throw a punch, and a stone fist the size of a house goes with it. Everyone in its way leaves with it.' },
 
   // ================================================================ DRAGOON
-  spearthrust: { name: 'Spear Thrust', el: 'drake', cat: 'pri', kind: 'thrust', cd: .48, mana: 0, dmg: 24, range: 7, closeLock: 8.7, ang: .3, kb: 2, tip: .5, price: 200, d: 'A long, quick stab that goes through everyone in line. The last third of the spear hits half again as hard, so keep your distance. Hold it with your crosshair on someone close and it helps you stay on them.' },
+  spearthrust: { name: 'Spear Thrust', el: 'drake', cat: 'pri', kind: 'thrust', cd: .48, mana: 0, dmg: 24, range: 7, closeLock: 8.7, ang: .3, kb: 2, tip: .5, price: 200, d: 'A long, quick stab that goes through everyone in line. The last third of the spear hits half again as hard, so keep your distance. Your aim steadies while your crosshair is on someone close.' },
   widesweep: { name: 'Wide Sweep', el: 'drake', cat: 'pri', kind: 'spearsweep', cd: .7, mana: 0, dmg: 26, range: 5.1, closeLock: 7, ang: 1.3, kb: 5, tip: .35, price: 200, d: 'Swings the whole spear in a wide arc and pushes everybody back to where you want them.' },
   javelin: { name: 'Javelin', el: 'drake', cat: 'pri', kind: 'bolt', cd: .8, mana: 0, dmg: 27, speed: 60, r: .26, g: 6, look: 'javelin', price: 200, d: 'Throws a spear of light and pulls another out of the air. It drops a little on the way.' },
   dragondive: { name: 'Dragon Dive', el: 'drake', cat: 'off', kind: 'dive', cd: 6.5, mana: 0, dmg: 42, r: 4.4, kb: 9, price: 300, d: 'Jump, and hold the key to hang in the air while you move the mark. Let go to drop on it, spear first. The further you fall the harder it hits.' },
