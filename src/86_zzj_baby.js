@@ -40,7 +40,6 @@ function babyPuff(u) {
 }
 function babied(u) {
   u.leap = null;
-  delete u.st.gulp;   // a Maw's mouth shuts
   u.babyQ = null;
   u.babyRest = u.st.baby.u + BABY_REST;
   clockFace(v3(u.pos.x, u.pos.y + .08, u.pos.z), 1.5, .8, -3, null, 1.3);

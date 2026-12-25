@@ -188,6 +188,7 @@ Object.assign(SPELLS, {
   bigslap: { name: 'The Big Slap', el: 'tickle', cat: 'ult', kind: 'meteor', cd: 40, mana: 45, dmg: 106, r: 6.8, delay: 1.2, kb: 12, st: ['laugh', 1.2, 1], price: 900, d: 'A hand the size of a house comes down flat.' }
 });
 const SPELL_IDS = Object.keys(SPELLS);
+if (!SCHOOLS[save.school]) save.school = 'fire';   // the class picked last time may have been taken out of the game since
 SPELL_IDS.forEach((id, i) => { SPELLS[id].id = id; SPELLS[id].i = i; });
 Object.assign(GLYPH, {
   ring: 'M12 3a9 9 0 1 0 .1 0zM12 8a4 4 0 1 0 .1 0z', mine: 'M12 6a6 6 0 1 0 .1 0zM12 3V0M12 21v3M3 12H0M21 12h3M12 9v6M9 12h6', curtain: 'M3 3h18M5 3c0 6-2 12 0 18M10 3c0 6-2 12 0 18M15 3c0 6-2 12 0 18M20 3c0 6-2 12 0 18', stream: 'M1 6h6M4 12h8M1 18h6M10 6h4M15 12h4M10 18h4M17 6h6M17 18h6', breath: 'M2 12c6-1 8-8 20-9-4 4-4 6 0 9-4 3-4 5 0 9-12-1-14-8-20-9z', rocket: 'M12 1c4 4 5 9 3 14H9C7 10 8 5 12 1zM9 11l-4 5h4M15 11l4 5h-4M10 18l-1 5M14 18l1 5M12 18v5', rain: 'M4 2v7M10 5v7M16 2v7M21 6v6M3 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM11 22a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',

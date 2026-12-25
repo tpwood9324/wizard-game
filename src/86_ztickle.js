@@ -345,7 +345,6 @@ function laughView() {
 }
 // where a grabbed wizard is being held: out in front of whoever has them. Null once they are free
 function holdPoint(e) {
-  if (swallowed(e)) return gutPoint(e);   // not held, but inside the Maw: see 86_zzj_maw.js
   if (!has(e, 'grab')) return null;
   const by = unit(e.st.grab.by);
   if (!by || by.dead || has(by, 'stun') || has(by, 'baby') || has(by, 'freeze')) { delete e.st.grab; return null; }

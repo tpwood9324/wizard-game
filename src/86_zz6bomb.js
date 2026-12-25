@@ -179,7 +179,6 @@ function stepBomb(s, dt) {
         if (hard > 2) sfx('clunk', b, clamp(hard / 14, .15, .7), sp.r > .15 ? 1 : 1.6);
         if (nrm.y > .7) { showReach(s); if (s.v.length() < 1.7) { s.rest = true; s.v.set(0, 0, 0); s.p.copy(b); break; } }
       }
-      if (gulpStops(s, a, b)) return false;
       if (curtainStops(s, a, b)) { s.v.multiplyScalar(-.3); b.copy(a); }
       for (const D of domes) if (D.team !== s.team && D.u > T && a.distanceTo(D.p) > D.r && b.distanceTo(D.p) <= D.r) { D.hit = 1; const out = a.clone().sub(D.p).normalize(); s.v.addScaledVector(out, -1.5 * s.v.dot(out)); b.copy(a); }
       for (const q of guards) if (q.team !== s.team && q.u > T && q.block < T && b.distanceTo(q.p) < (q.r || 3.7)) { q.block = T + .3; q.swat(b); s.v.copy(b).sub(q.p).setY(0).normalize().multiplyScalar(9).setY(5); s.hit.clear(); }

@@ -30,10 +30,6 @@ function ownMeter(e) {
     const q = maskCharge(e), k = maskSlot(e, b);
     return { id: 'mask' + b, name: BEASTS[b].name + ' Mask', says: q < 1 ? Math.floor(q * 100) + '%' : TOUCH.on || !k ? 'Ready' : 'Press ' + keyOf(k), col: PAINT[b][4], fill: q, left: 0, hot: q >= 1, gains: true };
   }
-  if (e.school === 'glut') {   // what he has swallowed, each with the icon and colour of the spell it was
-    const L = (e.bellyShow || []).map(si => { const sp = SPELLS[SPELL_IDS[si]]; return sp ? [ICON[sp.of || sp.id] || ICON[sp.id], EL[sp.el].c] : ['bones', EL.necro.c]; }), n = L.length, open = !!has(e, 'gulp');
-    return n || open ? { id: 'belly', name: 'Stomach', says: n ? Math.round(bellyPower(e) * SPELLS.spitout.dmg) + ' damage' : 'Open', col: '#ff8a6a', n, most: SPELLS.gulp.most, icons: L, left: open ? leftOf(e, 'gulp', SPELLS.gulp.dur) : 0, hot: n >= SPELLS.gulp.most } : null;
-  }
   if (e.school === 'fist') {
     const n = comboOf(e);
     return { id: 'combo', name: 'Combo', says: `Finisher +${n * 12}%`, col: '#ffc95a', n, most: COMBO_MAX, left: leftOf(e, 'combo', COMBO_FOR), hot: n >= COMBO_MAX };
@@ -54,12 +50,12 @@ function drawOwnMeter(on) {
   const q = on ? ownMeter(me) : null, box = $('mtOwn');
   show('mtOwn', !!q);
   if (!q) { mtrSig = ''; return; }
-  const sig = me.id + q.id + (q.icons ? q.icons.join() : '');
+  const sig = me.id + q.id;
   if (sig !== mtrSig) {
     mtrSig = sig;
-    mtrWas = q.icons ? Math.max(0, q.n - 1) : 0;
+    mtrWas = 0;
     box.style.setProperty('--c', q.col);
-    const track = q.most ? `<div class="marks">${q.icons ? Array.from({ length: q.most }, (_, i) => q.icons[i] ? `<span style="display:contents;--c:${q.icons[i][1]}">${glyphSvg(q.icons[i][0])}</span>` : glyphSvg(SCH_ICON[me.school])).join('') : glyphSvg(SCH_ICON[me.school]).repeat(q.most)}</div>` : '<div class="track"><u></u><i></i></div>';
+    const track = q.most ? `<div class="marks">${glyphSvg(SCH_ICON[me.school]).repeat(q.most)}</div>` : '<div class="track"><u></u><i></i></div>';
     box.innerHTML = `<div class="ttl"><b>${q.name}</b><span></span></div>${track}<div class="left"><i></i></div>`;
   }
   const says = box.querySelector('.ttl span'), now = q.most ? q.n : q.fill;

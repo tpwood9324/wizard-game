@@ -13,7 +13,6 @@ const cursed = u => !!has(u, 'blind') && u.st.blind.si === SPELLS.cursedmask.i;
 // which spell a key really casts right now. '' means the key does nothing
 function formSpell(e, slot) {
   const id = e.build.slots[slot];
-  if (e.school === 'glut' && id) return mawSpell(e, id);
   if (e.school !== 'carver' || !id) return id;
   const sp = SPELLS[id], b = wornBy(e);
   if (totemOn(e)) return sp.cat === 'pri' ? 'sixfaces' : sp.kind === 'wear' ? '' : id;
@@ -65,7 +64,7 @@ EACH_FRAME.push(() => {
   if (done) SHED.k = '';
 });
 // seconds until the key can be pressed again. Putting a mask on is nearly free: its wait starts when it is used up or taken off, charged or not
-const castWait = (e, sp) => e.school === 'glut' ? mawWait(e, sp) : sp.kind === 'wear' ? .5 : sp.finish && masqOn(e) ? 3 : sp.cd;
+const castWait = (e, sp) => sp.kind === 'wear' ? .5 : sp.finish && masqOn(e) ? 3 : sp.cd;
 const maskSlot = (e, b) => Object.keys(SLOTS).find(k => { const id = e.build.slots[k]; return id && SPELLS[id].kind === 'wear' && SPELLS[id].beast === b; });
 function coolMask(e, b) {
   const k = maskSlot(e, b);

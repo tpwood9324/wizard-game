@@ -8,7 +8,7 @@ const BLOWS = new Set(['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'g
 REACH.push('jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'gutpunch', 'fiststorm', 'groundpound', 'hundredfists', 'flurry', 'spearsweep', 'skewer', 'breathcone', 'claws', 'bite', 'throat', 'frenzyclaws', 'shakeoff', 'dreadhowl');
 GROUNDED.add('dive').add('spearfield').add('dragonfall');
 const FIGHTER_KINDS = ['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'groundpound', 'flurry', 'spearsweep', 'breathcone', 'spearfield', 'spearspin', 'wyrm', 'claws', 'bite', 'dreadhowl', 'throat', 'pack', 'howlblast', 'stampede'];   // worth drawing once before the match. See REHEARSE in 95_main.js
-const FIGHTERS = new Set(['fist', 'drake', 'wolf', 'carver', 'glut']), noHook = e => e.school === 'blade' || FIGHTERS.has(e.school);   // their own hands are busy, so no left hook on the side
+const FIGHTERS = new Set(['fist', 'drake', 'wolf', 'carver']), noHook = e => e.school === 'blade' || FIGHTERS.has(e.school);   // their own hands are busy, so no left hook on the side
 
 // ---- where people are
 const isUp = u => !u.minion && !u.g && u.pos.y > groundY(u.pos.x, u.pos.z, u.pos.y) + .7;
@@ -73,7 +73,6 @@ function fighterPower(e, sp) {
   let k = 1;
   if (sp.spends) { k *= 1 + .12 * comboOf(e); delete e.st.combo; }
   if (sp.kind === 'letitout') return sp.dur + 7 * rageOf(e) / 100;   // for this one, power is how many seconds it lasts
-  if (sp.id === 'spitout') k *= bellyPower(e);
   if (sp.dmg && masqOn(e)) k *= sp.finish ? .5 : 1.2;
   else if (sp.formHit && sp.beast) k *= 1 + MASK_POWER * maskCharge(e);
   if (sp.dmg && moonstruck(e)) k *= sp.kind === 'howlblast' ? 1 : 1.3;
@@ -100,7 +99,6 @@ function fighterHit(u, by, sp, amt) {
     addRage(by, amt * RAGE_DEALT);
   }
   if (u.minion || !u.local) return;
-  if (u.school === 'glut') u.sore = (u.sore || 0) + amt;   // hurt him enough and he coughs up whoever he has swallowed
   addRage(u, amt * RAGE_TAKEN);
   if (has(u, 'guard') && by && facing(u, by.pos, -.1)) addCombo(u, 1);
   if (sp.kind === 'spike' && !u.g) { u.vel.set(u.vel.x * .2, -30, u.vel.z * .2); u.dash = null; }
@@ -132,7 +130,7 @@ function stepFighter(e, dt) {
   if (e.school === 'fist') stepFist(e, dt);
   else if (e.school === 'drake') stepDragoon(e, dt);
   else if (e.school === 'carver') stepCarver(e, dt);
-  else if (e.school === 'wolf') stepWolfForm(e, dt);
+  else stepWolfForm(e, dt);
 }
 // dashes that close the gap, for computer wizards
 const CLOSERS = new Set(['blade', 'fist', 'drake', 'wolf', 'music', 'carver']);
