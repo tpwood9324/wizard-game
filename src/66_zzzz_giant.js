@@ -116,6 +116,6 @@ function makeGiant(tint, team) {
     dispose() { root.removeFromParent(); loose.removeFromParent(); skel.dispose(); skin.dispose(); skinH.dispose(); }
   };
 }
-const _gq = new THREE.Quaternion(), _gx = v3(1, 0, 0);
+const _giq = new THREE.Quaternion(), _gix = v3(1, 0, 0);
 // bends a joint on from how it was sculpted
-const bendBone = (b, a) => b.quaternion.copy(b.userData.rest).multiply(_gq.setFromAxisAngle(_gx, a));
+const bendBone = (b, a) => b.quaternion.copy(b.userData.rest).multiply(_giq.setFromAxisAngle(_gix, a));

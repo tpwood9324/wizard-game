@@ -5,7 +5,18 @@ const BUILDS_MOST = 4;
 const LAST_NAME = 'Last match';
 function buildsOf(school) {
   if (!save.builds || typeof save.builds !== 'object') save.builds = {};
-  return Array.isArray(save.builds[school]) ? save.builds[school] : (save.builds[school] = []);
+  if (!Array.isArray(save.builds[school])) save.builds[school] = [];
+  save.builds[school].forEach(renewBuild);
+  return save.builds[school];
+}
+// a spell that was replaced by another: a saved build gets the new one in its place
+const REPLACED = { spearthrust: 'spearflurry', hourglass: 'childhood' };
+function renewBuild(b) {
+  for (const old in REPLACED) {
+    if (!b.own || !b.own[old]) continue;
+    b.own = Object.fromEntries(Object.entries(b.own).map(([id, rk]) => [id === old ? REPLACED[old] : id, rk]));
+    for (const k in b.slots) if (b.slots[k] === old) b.slots[k] = REPLACED[old];
+  }
 }
 const packBuild = (n, b) => ({ n, own: { ...b.own }, pas: Object.fromEntries(Object.entries(b.pas).filter(q => q[1])), slots: { ...b.slots } });
 const hasSpells = b => Object.keys(b.own).length > 0;

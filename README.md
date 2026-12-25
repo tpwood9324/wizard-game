@@ -45,7 +45,7 @@ The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there
 
 ## Supports
 
-The **Mask Carver** turns into whichever mask he has on. Press a mask's key to wear it for 10 seconds, which changes his main attack and how he moves. Press the same key again for that beast's finisher, which breaks the mask and starts its wait. The numbers are in `src/20_zzz_tcarver.js`, the bodies in `src/66_zzmasks.js` and the spells in `src/86_zzi_carver.js`.
+The **Mask Carver** turns into whichever mask he has on. Press a mask's key to wear it, which changes his main attack and how he moves. It stays on until he uses it up, swaps it or holds its key to take it off. Damage dealt charges it (`fill` in the numbers), a fuller mask hits harder, and a full one lets the same key do that beast's finisher. The mask's wait starts when it comes off, charged or not. The numbers are in `src/20_zzz_tcarver.js`, the bodies in `src/66_zzmasks.js` and the spells in `src/86_zzi_carver.js`.
 
 The **Marrowmender** is a support who floats, wearing whatever is picked in the wardrobe. His ultimate, Looming, turns him into a giant with a body of its own beside the arena, under a solar eclipse. The bone on the weapon page is that body's colour: the movement keys slide the left hand (healing) and the mouse slides the right hand (damage). The numbers are in `src/20_zzz_umender.js`, how he holds himself in `src/66_zzzmender.js`, the giant's body in `src/66_zzzz_giant.js` (sculpted by `tools/giant/sculpt.py`, which writes `src/65_giant_data.js`), the eclipse in `src/86_zzl_eclipse.js`, the spells in `src/86_zzj_mender.js` and Looming in `src/86_zzk_loom.js`.
 
@@ -57,7 +57,7 @@ Their names and numbers are in `src/20_zzz_supports.js` and the rules are in `sr
 
 ## Meters
 
-Rage, the Runefist's combo, the Maestro's crescendo and the Maw's stomach each have a small meter in the bottom right corner. The thin line under it shows how long until it is lost. Venom, stitches, helpings and hooks stacked on you appear there too, and on anybody else as rows of blocks above their name. All of it is in `src/90_zmeters.js`: a class's own meter goes in `ownMeter`, and something stacked on a target goes in `STACKS`.
+Rage, the Mask Carver's charge, the Runefist's combo, the Maestro's crescendo and the Maw's stomach each have a small meter in the bottom right corner. The thin line under it shows how long until it is lost. Venom, stitches, helpings and hooks stacked on you appear there too, and on anybody else as rows of blocks above their name. All of it is in `src/90_zmeters.js`: a class's own meter goes in `ownMeter`, and something stacked on a target goes in `STACKS`.
 
 ## Wardrobe
 

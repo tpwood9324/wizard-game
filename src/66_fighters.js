@@ -553,6 +553,12 @@ function placeHands(M, r, l, spear, kr = 1, kl = 1) {
 const along3 = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
 const blend3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 
+// where the spear is in a Spear Flurry: which way this stab goes, how far out it is, and how much of the pose is on
+function flurryAt(A, c) {
+  const s = (T - A.act.t) / FLURRY_BEAT, v = s < .4 ? easeOut(s / .4) : Math.max(0, 1 - (s - .4) / .6);
+  return [FAN[c.i], v, Math.min(1, (T - A.flurT0) / .1) * (1 - smooth01(c.k, .55, 1))];
+}
+
 // M: the parts of the body. p: aim up or down, w and m: the walk
 const STANCE = {
   fist(M, p, w, m) {
@@ -605,9 +611,9 @@ const STANCE = {
     // at rest: upright beside the right shoulder, tip leaning forward. At a run it comes down level
     let R = [-.33, 1.02 + y - w * .03 * run, .24 + w * .06 * run], D = [lerp(.1, .16, run), lerp(1, .42, run), lerp(.3, 1, run)], L = null, kl = 0, cy = null, cx = 0, up = 0, crouch = 0;
     const two = q => { const n = Math.hypot(...D) || 1; L = along3(R, [D[0] / n, D[1] / n, D[2] / n], .42); kl = q; };
-    if (c.n === 'thrust') {
-      const v = punchOut(k), e = inOut(k, .08, .75), b = along3([-.2, 1.24 + y, .06], aim, .1 + v * .42);
-      R = blend3(R, b, e); D = blend3(D, aim, e); cy = lerp(0, lerp(-.75, .15, clamp(v, 0, 1)), e); cx = .16 * Math.max(0, v); two(e); crouch = .25 * Math.max(0, v);
+    if (c.n === 'flurry') {
+      const [q, v, e] = flurryAt(A, c), aj = [aim[0] + q[0], aim[1] + q[1], aim[2]], b = along3([-.2, 1.24 + y, .06], aj, .06 + v * .46);
+      R = blend3(R, b, e); D = blend3(D, aj, e); cy = lerp(0, lerp(-.5, .05, v), e); cx = .16 * e; two(e); crouch = .22 * e;
     } else if (c.n === 'sweep') {
       const s = smooth01(k, .1, .52), e = inOut(k, .08, .72), a = lerp(-1.7, 1.6, s) * (c.i ? -1 : 1);
       D = blend3(D, [Math.sin(a) * 1, Math.sin(p) + .05, Math.cos(a)], e); R = blend3(R, [-.06 + Math.sin(a) * .16, 1.16 + y, .3 + Math.cos(a) * .12], e); cy = a * .5 * e; two(e * (Math.abs(a) < 1.2 ? 1 : .5));
@@ -689,7 +695,8 @@ const FP_STANCE = {
     const c = act(A), k = c.k;
     let R = [-.34 * wide + bx, -.4 + by, .56], D = [.16, .34, 1], L = null, kl = 0, push = 0;
     const rest = [.36 * wide + bx, -.62 + by, .5];
-    if (c.n === 'thrust' || c.n === 'level') { const v = c.n === 'level' ? inOut(k, .08, .85) : punchOut(k), e = inOut(k, .08, .75); R = blend3(R, [-.16 * wide, -.27, .52 + v * .3], e); D = blend3(D, [.09, .1, 1], e); push = Math.max(0, v) * .25; kl = e; }
+    if (c.n === 'flurry') { const [q, v, e] = flurryAt(A, c); R = blend3(R, [-.16 * wide + q[0] * .35, -.27 + q[1] * .3, .46 + v * .4], e); D = blend3(D, [.09 + q[0], .1 + q[1], 1], e); push = v * e * .28; kl = e; }
+    else if (c.n === 'level') { const v = inOut(k, .08, .85), e = inOut(k, .08, .75); R = blend3(R, [-.16 * wide, -.27, .52 + v * .3], e); D = blend3(D, [.09, .1, 1], e); push = Math.max(0, v) * .25; kl = e; }
     else if (c.n === 'sweep') { const s = smooth01(k, .1, .52), e = inOut(k, .08, .72), a = lerp(-1.35, 1.35, s) * (c.i ? -1 : 1); R = blend3(R, [Math.sin(a) * .2, -.28, .6], e); D = blend3(D, [Math.sin(a), .06, Math.cos(a)], e); kl = e * .6; }
     else if (c.n === 'spin') { const e = inOut(k, .05, .94), a = T * 26; R = blend3(R, [-.02, -.2, .78], e); D = e < .6 ? D : [Math.cos(a), Math.sin(a), .12]; L = [.09, -.25, .7]; kl = e; push = .1; }
     else if (c.n === 'throw') { const s = smooth01(k, .18, .36), e = inOut(k, .1, .6); R = blend3(R, blend3([-.42 * wide, .02, .42], [-.08, -.12, .86], s), e); D = blend3(D, [.05, .05, 1], e); push = s * e * .2; }

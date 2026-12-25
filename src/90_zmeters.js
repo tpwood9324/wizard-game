@@ -26,7 +26,9 @@ function ownMeter(e) {
     if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
     if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };
     const b = wornBy(e);
-    return b ? { id: 'mask' + b, name: BEASTS[b].name + ' Mask', says: secsOf(e, 'worn'), col: PAINT[b][4], fill: leftOf(e, 'worn', SPELLS['mask' + b].dur), left: 0, hot: e.st.worn.u - T < 3 } : null;
+    if (!b) return null;
+    const q = maskCharge(e), k = maskSlot(e, b);
+    return { id: 'mask' + b, name: BEASTS[b].name + ' Mask', says: q < 1 ? Math.floor(q * 100) + '%' : TOUCH.on || !k ? 'Ready' : 'Press ' + keyOf(k), col: PAINT[b][4], fill: q, left: 0, hot: q >= 1, gains: true };
   }
   if (e.school === 'glut') {   // what he has swallowed, each with the icon and colour of the spell it was
     const L = (e.bellyShow || []).map(si => { const sp = SPELLS[SPELL_IDS[si]]; return sp ? [ICON[sp.of || sp.id] || ICON[sp.id], EL[sp.el].c] : ['bones', EL.necro.c]; }), n = L.length, open = !!has(e, 'gulp');
@@ -67,7 +69,7 @@ function drawOwnMeter(on) {
   box.classList.toggle('hot', !!q.hot);
   box.classList.toggle('fade', q.left > 0 && q.left < .3);
   if (q.most) [...box.querySelectorAll('.marks svg')].forEach((s, i) => { s.classList.toggle('on', i < q.n); if (i < q.n && i >= mtrWas) replayClass(s, 'got'); });
-  else if (q.id === 'rage' && now > mtrWas + .03) replayClass(box, 'gain');
+  else if ((q.id === 'rage' || q.gains) && now > mtrWas + .03) replayClass(box, 'gain');
   mtrWas = now;
 }
 

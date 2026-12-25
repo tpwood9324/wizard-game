@@ -478,11 +478,46 @@ function makeTotem(S) {
 
 // ============================================================ WHAT HE WEARS AND CARRIES WITH NO MASK ON
 const chiselGeo = () => carved('Chis', () => [cut(new THREE.CylinderGeometry(.03, .024, .17, 8).translate(0, 0, 0), '#8f4a1c'), cut(new THREE.CylinderGeometry(.034, .034, .025, 8).translate(0, .09, 0), '#f0a92c'), cut(new THREE.BoxGeometry(.034, .24, .012).translate(0, -.2, 0), '#d8dee6'), cut(new THREE.CylinderGeometry(.034, .017, .06, 4).scale(1, 1, .28).rotateX(Math.PI).translate(0, -.345, 0), '#ffffff')]);
-const malletGeo = () => carved('Mall', () => [cut(new THREE.CylinderGeometry(.017, .02, .36, 8), '#8a5a34'), cut(new THREE.CylinderGeometry(.075, .085, .15, 9).rotateZ(Math.PI / 2).translate(0, -.21, 0), '#c79a63'), ...both(s => cut(new THREE.CylinderGeometry(.088, .088, .02, 9).rotateZ(Math.PI / 2).translate(s * .06, -.21, 0), '#f0a92c'))]);
+const malletGeo = () => carved('Mall', () => [cut(new THREE.CylinderGeometry(.017, .02, .36, 8).translate(0, -.09, 0), '#8a5a34'), cut(new THREE.CylinderGeometry(.075, .085, .15, 9).rotateZ(Math.PI / 2).translate(0, -.3, 0), '#c79a63'), ...both(s => cut(new THREE.CylinderGeometry(.088, .088, .02, 9).rotateZ(Math.PI / 2).translate(s * .06, -.3, 0), '#f0a92c'))]);
+// Closes a hand round its tool so that the tool points along d. The thumb is on the side the tool comes out of, and the wrist only bends so far:
+// past that, the tool leans in the grip instead. The tool's own business end is toward -y. held: how the arm's parent is turned, or null
+const _gv = v3(), _gt = v3(), _gf = v3(), _gx = v3(), _gy = v3(), _gz = v3(), _gq = new THREE.Quaternion(), _gm = new THREE.Matrix4(), GRIP = [1, 2.1];
+function gripTool(arm, side, held, d) {
+  const H = arm.H, o = H.userData.tool;
+  if (!o) return;
+  _gq.copy(arm.A.quaternion).multiply(arm.E.quaternion);
+  if (held) _gq.premultiply(held);
+  _gv.set(...d).normalize().applyQuaternion(_gq.invert());
+  // f: along the forearm. t: where the thumb side goes
+  _gf.set(0, -1, 0);
+  const c = clamp(_gv.dot(_gf), -1, 1), a = clamp(Math.acos(c), GRIP[0], GRIP[1]);
+  _gt.copy(_gv).addScaledVector(_gf, -c);
+  if (_gt.lengthSq() < 1e-4) _gt.set(0, 0, 1);
+  _gt.normalize().multiplyScalar(Math.sin(a)).addScaledVector(_gf, Math.cos(a));
+  _gf.addScaledVector(_gt, -_gf.dot(_gt)).normalize();
+  _gx.copy(_gt).multiplyScalar(side);
+  _gy.copy(_gf).negate();
+  H.quaternion.setFromRotationMatrix(_gm.makeBasis(_gx, _gy, _gz.crossVectors(_gx, _gy)));
+  // the tool itself, with a mallet's face looking the way the fingers point
+  _gy.copy(_gv).negate();
+  _gx.copy(_gf).addScaledVector(_gv, -_gf.dot(_gv)).normalize();
+  o.quaternion.setFromRotationMatrix(_gm.makeBasis(_gx, _gy, _gz.crossVectors(_gx, _gy))).premultiply(_gq.copy(H.quaternion).invert());
+}
+const _gh = new THREE.Quaternion();
 FITTINGS.carver = (X, arms, chest) => {
   const m = woodMat(X.k.staff);
   X.mats.push(m);
-  for (const [i, g] of [[0, chiselGeo()], [1, malletGeo()]]) { const o = new THREE.Mesh(g, m); o.position.set(0, -.07, .035); o.rotation.x = -Math.PI / 2 + .2; o.scale.setScalar(i ? .7 : .95); o.castShadow = true; o.userData.keep = true; arms[i].H.add(o); }
+  for (const [i, g] of [[0, chiselGeo()], [1, malletGeo()]]) {
+    const o = new THREE.Mesh(g, m), H = arms[i].H;
+    H.children[0].scale.x = -1;   // so that the thumb is uppermost when the palm faces in, round the handle
+    o.position.set(0, -.066, .024);
+    o.scale.setScalar(i ? .7 : .95);
+    o.castShadow = true;
+    o.userData.keep = true;
+    H.add(o);
+    H.userData.tool = o;
+    gripTool(arms[i], i ? 1 : -1, null, [0, .5, .85]);
+  }
   // a half-finished mask on the hip
   const h = new THREE.Mesh(blankMask(), m);
   h.scale.setScalar(.5);
@@ -497,10 +532,11 @@ FITTINGS.carver = (X, arms, chest) => {
 STANCE.carver = (M, p, w, m) => {
   const { A, chest, head, body, legs, fit } = M, c = act(A), k = c.k, y = body.position.y, run = Math.min(1, m), aim = [0, Math.sin(p), Math.cos(p)];
   let R = [-.26, 1.12 + y, .34 + w * .1 * run], L = [.28, 1.06 + y, .3 - w * .1 * run], cy = -.12, cx = .1, crouch = 0;
+  let point = [.16, .5, .85], knock = [-.12, .9, .42];   // where the chisel and the mallet point
   if (c.n === 'stab') {
     const v = punchOut(k), e = Math.max(0, v), mallet = c.i === 2;
-    if (mallet) { const s = smooth01(k, .1, .4), q = inOut(k, .1, .6); L = blend3(L, blend3([.32, 1.9 + y, .05], [.02, 1.15 + y, .68], s), q); cy = lerp(cy, lerp(-.5, .5, s), q); cx = lerp(cx, lerp(-.1, .4, s), q); }
-    else { R = blend3(R, along3([c.i ? .06 : -.12, 1.32 + y, .1], aim, .62), clamp(v, -.3, 1)); cy = lerp(-.12, .6, e); cx += .14 * e; }
+    if (mallet) { const s = smooth01(k, .1, .4), q = inOut(k, .1, .6); L = blend3(L, blend3([.32, 1.9 + y, .05], [.02, 1.15 + y, .68], s), q); cy = lerp(cy, lerp(-.5, .5, s), q); cx = lerp(cx, lerp(-.1, .4, s), q); knock = blend3(knock, blend3([-.1, .75, -.65], [-.05, -.15, 1], s), q); }
+    else { R = blend3(R, along3([c.i ? .06 : -.12, 1.32 + y, .1], aim, .62), clamp(v, -.3, 1)); cy = lerp(-.12, .6, e); cx += .14 * e; point = blend3(point, along3(aim, [0, .12, 0], 1), inOut(k, .06, .8)); }
   } else if (c.n === 'toss') { const s = smooth01(k, .1, .34), q = inOut(k, .08, .6); R = blend3(R, blend3([-.42, 1.7 + y, -.2], [-.05, 1.42 + y, .68], s), q); cy = lerp(-.7, .55, s) * q; }
   else if (c.n === 'don') { const q = Math.sin(Math.min(1, k * 1.4) * Math.PI / 2) * (1 - smooth01(k, .8, 1)); R = blend3(R, [-.1, 1.66 + y, .24], q); L = blend3(L, [.1, 1.66 + y, .24], q); head.rotation.x += .2 * q; cx -= .15 * q; }
   else if (c.n === 'raise') { const q = inOut(k, .12, .7); R = blend3(R, [-.4, 1.95 + y, .2], q); L = blend3(L, [.4, 1.95 + y, .2], q); cx = lerp(cx, -.22, q); }
@@ -509,6 +545,9 @@ STANCE.carver = (M, p, w, m) => {
   chest.rotation.x += cx;
   if (crouch > 0) legsBend(legs, fit, crouch);
   placeHands(M, R, L, null);
+  _gh.copy(M.body.quaternion).multiply(M.chest.quaternion);
+  gripTool(M.arms[0], -1, _gh, point);
+  gripTool(M.arms[1], 1, _gh, knock);
 };
 // ---- through his own eyes. The same poses do for every beast's arms
 FP_STANCE.carver = (m, A, wide, bx, by) => {
@@ -526,8 +565,13 @@ FP_STANCE.carver = (m, A, wide, bx, by) => {
   else if (c.n === 'toss') { const s = smooth01(k, .1, .34), v = inOut(k, .08, .6); R = blend3(R, blend3([-.42 * wide, .04, .42], [-.06, -.12, .88], s), v); pr = s * v; }
   else if (c.n === 'don' || c.n === 'raise' || c.n === 'mroar' || c.n === 'mflip') { const v = Math.sin(k * Math.PI); R = blend3(R, [-.2, .02, .55], v); L = blend3(L, [.2, .02, .55], v); }
   const push = v => Math.max(0, v) * .34;
+  let point = [.1, .42, .9], knock = [-.16, .9, .4];
+  if (c.n === 'stab' && c.i === 2) knock = blend3(knock, blend3([0, .85, -.5], [0, -.1, 1], smooth01(k, .12, .45)), inOut(k, .1, .65));
+  else if (c.n === 'stab') point = blend3(point, [.05, .14, 1], inOut(k, .06, .8));
   fpReach(m.arms[0], -1, -.37 * wide, -.58, .03 + push(pr), ...R);
   fpReach(m.arms[1], 1, .37 * wide, -.58, .03 + push(pl), ...L);
+  if (b) for (const a of m.arms) a.H.quaternion.identity();   // a beast's hands sit straight on the arm
+  else { gripTool(m.arms[0], -1, null, point); gripTool(m.arms[1], 1, null, knock); }
 };
 // the arms of each beast, sized to a wizard's own joints, for the view in front of the camera
 const SLEEVES = {};

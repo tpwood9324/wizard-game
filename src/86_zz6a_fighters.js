@@ -4,10 +4,10 @@ Object.assign(LOOK, FIGHTER_LOOKS);
 const LEGWORK = new Set(['uppercut', 'flyingknee', 'skewer', 'dive', 'polevault', 'wyvernleap', 'dragonfall', 'pounce']);
 for (const k of ['flyingknee', 'skewer', 'dive', 'polevault', 'wyvernleap', 'dragonfall', 'pounce', 'prowl']) MOVERS.add(k);
 // kinds with a swing of their own, so they skip the wizard's puff of magic and casting circle
-const BLOWS = new Set(['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'gutpunch', 'fiststorm', 'groundpound', 'ironguard', 'flyingknee', 'hundredfists', 'thrust', 'spearsweep', 'dive', 'skewer', 'spearspin', 'polevault', 'wyvernleap', 'dragonfall', 'claws', 'bite', 'pounce', 'throat', 'frenzyclaws', 'shakeoff', 'prowl', 'letitout', 'beastout', 'howlblast']);
-REACH.push('jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'gutpunch', 'fiststorm', 'groundpound', 'hundredfists', 'thrust', 'spearsweep', 'skewer', 'breathcone', 'claws', 'bite', 'throat', 'frenzyclaws', 'shakeoff', 'dreadhowl');
+const BLOWS = new Set(['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'gutpunch', 'fiststorm', 'groundpound', 'ironguard', 'flyingknee', 'hundredfists', 'flurry', 'spearsweep', 'dive', 'skewer', 'spearspin', 'polevault', 'wyvernleap', 'dragonfall', 'claws', 'bite', 'pounce', 'throat', 'frenzyclaws', 'shakeoff', 'prowl', 'letitout', 'beastout', 'howlblast']);
+REACH.push('jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'gutpunch', 'fiststorm', 'groundpound', 'hundredfists', 'flurry', 'spearsweep', 'skewer', 'breathcone', 'claws', 'bite', 'throat', 'frenzyclaws', 'shakeoff', 'dreadhowl');
 GROUNDED.add('dive').add('spearfield').add('dragonfall');
-const FIGHTER_KINDS = ['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'groundpound', 'thrust', 'spearsweep', 'breathcone', 'spearfield', 'spearspin', 'wyrm', 'claws', 'bite', 'dreadhowl', 'throat', 'pack', 'howlblast', 'stampede'];   // worth drawing once before the match. See REHEARSE in 95_main.js
+const FIGHTER_KINDS = ['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'groundpound', 'flurry', 'spearsweep', 'breathcone', 'spearfield', 'spearspin', 'wyrm', 'claws', 'bite', 'dreadhowl', 'throat', 'pack', 'howlblast', 'stampede'];   // worth drawing once before the match. See REHEARSE in 95_main.js
 const FIGHTERS = new Set(['fist', 'drake', 'wolf', 'carver', 'glut']), noHook = e => e.school === 'blade' || FIGHTERS.has(e.school);   // their own hands are busy, so no left hook on the side
 
 // ---- where people are
@@ -74,12 +74,13 @@ function fighterPower(e, sp) {
   if (sp.spends) { k *= 1 + .12 * comboOf(e); delete e.st.combo; }
   if (sp.kind === 'letitout') return sp.dur + 7 * rageOf(e) / 100;   // for this one, power is how many seconds it lasts
   if (sp.id === 'spitout') k *= bellyPower(e);
-  if (sp.dmg && masqOn(e)) k *= 1.2;
+  if (sp.dmg && masqOn(e)) k *= sp.finish ? .5 : 1.2;
+  else if (sp.formHit && sp.beast) k *= 1 + MASK_POWER * maskCharge(e);
   if (sp.dmg && moonstruck(e)) k *= sp.kind === 'howlblast' ? 1 : 1.3;
   else if (sp.dmg && beastly(e)) k *= 1.25;
   return k;
 }
-const fighterSpeed = e => moonstruck(e) ? 1.05 : beastly(e) ? 1.2 : formSpeed(e);
+const fighterSpeed = e => moonstruck(e) ? 1.05 : beastly(e) ? 1.2 : flurrying(e) ? .85 : formSpeed(e);
 const steady = u => moonstruck(u) ? .12 : beastly(u) ? .7 : has(u, 'guard') ? .4 : totemOn(u) ? .2 : isForm(u, 'turtle') ? .35 : isForm(u, 'bull') ? .55 : 1;   // how far a knock sends them
 // host only: how much of a hit gets through
 function hardened(u, by, sp, a) {
@@ -93,6 +94,7 @@ function hardened(u, by, sp, a) {
 // every machine, once for each hit that is not a lingering burn
 function fighterHit(u, by, sp, amt) {
   if (!sp) return;
+  maskHit(u, by, sp, amt);
   if (by && by.local && !by.minion && body(by)) {
     if (sp.builds) addCombo(by, sp.builds);
     addRage(by, amt * RAGE_DEALT);

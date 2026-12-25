@@ -104,8 +104,8 @@ function drawBar() {
   const f = (id, left, total, no, txt, ult) => { for (const el of [$('sl-' + id), $('tb-' + id)]) if (el) { const c = left > 0; el.children[1].style.setProperty('--a', c ? (left / total * 360).toFixed(0) + 'deg' : '0deg'); const b = el.lastElementChild; const t = txt !== undefined ? txt : left > .95 ? Math.ceil(left) : ''; if (b.textContent !== String(t)) b.textContent = t; if (el._c && !c && (total > 2 || ult)) { el.classList.remove('rdy'); void el.offsetWidth; el.classList.add('rdy'); } el._c = c; el.classList.toggle('no', !!no); el.classList.toggle('lock', no === 2); } };
   for (const k in S) if (S[k]) {
     const id = S[k], sp = SPELLS[id], ult = sp.cat === 'ult'; let full = false;
-    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, 0, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, flagLocked(me, sp) || (totemOn(me) && sp.kind === 'wear') ? 2 : 0);
-    for (const el of [$('sl-' + k), $('tb-' + k)]) if (el) { el.classList.toggle('full', full); el.classList.toggle('ult', ult); }
+    if (ult) { const q = clamp((me.ult || 0) / ultNeed(me, id), 0, 1); full = ultReady(me, id); f(k, full ? 0 : 1 - q, 1, 0, full ? '' : Math.floor(q * 100) + '%', true); } else if (sp.kind === 'finish' && !masqOn(me)) { const q = maskCharge(me); full = q >= 1; f(k, full ? 0 : 1 - q, 1, 0, full ? '' : Math.floor(q * 100) + '%', true); } else f(k, (me.cd[k] || 0) - T, me.cd[k + 'L'] || 1, flagLocked(me, sp) || (totemOn(me) && sp.kind === 'wear') ? 2 : 0);
+    for (const el of [$('sl-' + k), $('tb-' + k)]) if (el) { el.classList.toggle('full', full); el.classList.toggle('ult', ult || (sp.kind === 'finish' && !masqOn(me))); }
   }
   { const n = dashLeft(me), most = dashMax(me); f('dodge', n > 0 ? 0 : me.dodgeT - T - (most - 1) * DODGE_CD, DODGE_CD, carrying(me) ? 2 : 0, most > 1 && n > 0 ? n : undefined); } if (!noHook(me)) f('punch', (me.cd.punch || 0) - T, SPELLS.punch.cd);
 }
@@ -295,6 +295,7 @@ function stats(id, rk, who = me) {
   if (n.up) o.push(n.up + '% more damage');
   if (n.dur) o.push(n.dur + ' s');
   o.push(n.charge ? 'charges from ' + n.charge + (SCHOOLS[who.school].helps ? ' damage dealt or help given' : ' damage dealt') : n.cd + ' s recharge');
+  if (SPELLS[id].fill) o.push('finisher charges from ' + Math.round(SPELLS[id].fill * quick(who, rk)) + ' damage');
   if (n.blood) o.push(n.blood + ' health');
   return o.join(' · ');
 }

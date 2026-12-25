@@ -332,7 +332,7 @@ KIND.reelin = (c, o, dir) => {
     if (e.dead) return;
     sfx('reelfast', e.pos, 1.2);
     e.dashFx = { u: T + D, el: 'angler' };
-    if (!c.own || has(e, 'stun') || has(e, 'freeze') || has(e, 'root')) return;
+    if (!c.own || has(e, 'stun') || has(e, 'baby') || has(e, 'freeze') || has(e, 'root')) return;
     if (e.g) e.pos.y += .1;
     e.g = false;
     e.jumps = 0;
