@@ -21,7 +21,7 @@ const chestY = u => u.minion ? u.h * .55 : 1.05 - duckBy(u) * .55 + giantBy(u) *
 const DUCK = .6, duckBy = u => Math.max((u.dk || 0) * DUCK, lowBy(u)), canDuck = e => !!e.duck && e.g && !has(e, 'bird') && !has(e, 'roll') && !has(e, 'dance') && !has(e, 'laugh') && !has(e, 'grab') && !e.dash && !e.rig && !has(e, 'float') && !has(e, 'freeze') && !has(e, 'stun');
 // back from the dead: nothing can hurt, hold or target you for SAFE seconds, or until you attack
 const SAFE = 5, attacks = sp => ['pri', 'off', 'ult'].includes(sp.cat) || !!sp.dmg || !!sp.st;
-function* foes(team) { for (const u of allUnits()) if (u.team !== team && alive(u) && !(u.st && has(u, 'safe'))) yield u; }
+function* foes(team) { for (const u of allUnits()) if (u.team !== team && alive(u) && !(u.st && (has(u, 'safe') || has(u, 'loom')))) yield u; }
 
 class Ent {
   constructor(r) {
@@ -99,12 +99,12 @@ const ultsOf = e => Object.values(e.build.slots).filter(id => id && SPELLS[id].c
 const ultNeed = (e, id) => Math.round(SPELLS[id].cd * 10 * quick(e, e.build.own[id] || 1));
 const ultReady = (e, id) => (e.ult || 0) >= ultNeed(e, id);
 function chargeUlt(e, amt) {
-  const L = ultsOf(e); if (!L.length || !(amt > 0)) return; const was = L.filter(id => ultReady(e, id)); e.ult = Math.min(Math.max(...L.map(id => ultNeed(e, id))), (e.ult || 0) + amt);
+  const L = ultsOf(e); if (!L.length || !(amt > 0) || has(e, 'loom')) return; const was = L.filter(id => ultReady(e, id)); e.ult = Math.min(Math.max(...L.map(id => ultNeed(e, id))), (e.ult || 0) + amt);
   if (e !== me) return; const now = L.find(id => ultReady(e, id) && !was.includes(id)); if (!now) return;
   const k = Object.keys(SLOTS).find(q => e.build.slots[q] === now); ui.banner('', SPELLS[now].name + ' is ready' + (TOUCH.on ? '' : '. Press ' + keyOf(k)), 2); sfx('ready');
 }
 function tryCast(e, slot, dir, tgt) {
-  const id = slot === 'punch' ? (noHook(e) ? null : 'punch') : slot === 'pri' && has(e, 'rig') ? 'rigcannon' : slot === 'pri' && moonstruck(e) ? 'moonhowl' : formSpell(e, slot); if (!id || e.dead || MS.ph !== 'fight' || e.gcd > T) return 0; if (e.sanc) return -6; if (has(e, 'freeze') || has(e, 'stun')) return 0; if (has(e, 'shushed') && slot !== 'punch') return -5; if (has(e, 'silence') && slot !== 'punch' && SPELLS[id].cat !== 'pri' && !SPELLS[id].formHit) return -4; if ((has(e, 'float') || has(e, 'laugh') || has(e, 'grab') || has(e, 'dance') || has(e, 'roll')) && ['dash', 'leap', 'rocket', 'grapple', 'vault', 'birdform', ...LEGWORK, 'rideplane', 'reelin'].includes(SPELLS[id].kind)) return 0; if (has(e, 'aloft') || e.poise) return 0; if (has(e, 'bird') && T - e.st.bird.t0 < (e.bot ? 2.6 : .5)) return 0;   // lifted wizards can fight and teleport free, just not move
+  const id = slot === 'punch' ? (noHook(e) ? null : 'punch') : slot === 'pri' && has(e, 'rig') ? 'rigcannon' : slot === 'pri' && moonstruck(e) ? 'moonhowl' : formSpell(e, slot); if (!id || e.dead || MS.ph !== 'fight' || e.gcd > T) return 0; if (e.sanc) return -6; if (has(e, 'freeze') || has(e, 'stun')) return 0; if (has(e, 'shushed') && slot !== 'punch') return -5; if (has(e, 'silence') && slot !== 'punch' && SPELLS[id].cat !== 'pri' && !SPELLS[id].formHit) return -4; if ((has(e, 'float') || has(e, 'laugh') || has(e, 'grab') || has(e, 'dance') || has(e, 'roll')) && ['dash', 'leap', 'rocket', 'grapple', 'vault', 'birdform', ...LEGWORK, 'rideplane', 'reelin'].includes(SPELLS[id].kind)) return 0; if (has(e, 'aloft') || e.poise || has(e, 'loom')) return 0; if (has(e, 'bird') && T - e.st.bird.t0 < (e.bot ? 2.6 : .5)) return 0;   // lifted wizards can fight and teleport free, just not move
   const sp = SPELLS[id], rk = e.build.own[sp.of || id] || 1, cost = SCHOOLS[e.school].blood && !rangeFree(e) ? bloodCost(e, sp) : 0; if ((e.cd[slot] || 0) > T) return 0; if (flagLocked(e, sp)) return -3; const ult = sp.cat === 'ult'; if (ult && !ultReady(e, id)) return -2; if (cost && (e.hp <= cost + 1 || (e.bot && sp.cat !== 'pri' && cost > e.hp * .25))) return -1;
   if (ult) e.ult = 0; else { const cdr = quick(e, rk) * hurry(e, sp) * (luckHelps('bolt', e) ? .6 : 1); const wait = castWait(e, sp) * cdr; e.cd[slot] = T + wait; e.cd[slot + 'L'] = wait; if (sp.cat === 'pri' || sp.formHit || id === 'rigcannon' || id === 'moonhowl') for (const k in SLOTS) if (k !== slot && e.build.slots[k] && SPELLS[e.build.slots[k]].cat === 'pri') { e.cd[k] = Math.max(e.cd[k] || 0, e.cd[slot]); e.cd[k + 'L'] = sp.cd * cdr; } }   // main spells share one trigger: firing any of them holds back the rest
   e.gcd = T + (sp.cat === 'pri' || sp.formHit || slot === 'punch' ? .08 : .25);
@@ -327,7 +327,7 @@ function stepZones(dt) {
 // ============================================================ DAMAGE. The caster's machine decides what was hit, the host decides what it does
 function hurt(by, u, sp, amt, o = {}) {
   if (sp.third) { by.triN = by.triU === u.id ? by.triN + 1 : 1; by.triU = u.id; if (by.triN % 3 === 0) { o.st = sp.third; amt += sp.strike3 || 0; thirdTick(by, u); } }
-  if (MS.ph !== 'fight') return; const leech = (o.leech || sp.leech || 0) + .06 * (by.build.pas.vam || 0), k = o.kb; const d = [by.id, u.id, sp.i, +amt.toFixed(1), k ? r2(k.x) : 0, k ? r2(k.y) : 0, k ? r2(k.z) : 0, o.st ? o.st[0] : 0, o.st ? o.st[1] : 0, o.st ? o.st[2] || 1 : 0, +leech.toFixed(2)];
+  if (MS.ph !== 'fight') return; const leech = (o.leech || sp.leech || 0) + .06 * (by.build.pas.vam || 0) + hungerOf(by), k = o.kb; const d = [by.id, u.id, sp.i, +amt.toFixed(1), k ? r2(k.x) : 0, k ? r2(k.y) : 0, k ? r2(k.z) : 0, o.st ? o.st[0] : 0, o.st ? o.st[1] : 0, o.st ? o.st[2] || 1 : 0, +leech.toFixed(2)];
   if (isHost()) EV.hit(d); else netEmit('hit', d);
 }
 function giveHeal(by, u, amt) { const d = [by.id, u.id, +amt.toFixed(1)]; if (isHost()) EV.hl(d); else netEmit('hl', d); }
@@ -335,7 +335,7 @@ const unit = id => ents.get(id) || minions.get(id) || echoes.get(id);
 EV.hl = d => { const u = unit(d[1]); if (!u || !alive(u) || !body(u) || !(d[2] > 0)) return; const a = Math.min(has(u, 'venom') ? d[2] * .65 : d[2], u.maxHp - u.hp, 200); if (a <= 0) return; u.hp += a; const by = unit(d[0]), R = !d[3] && by && MS.ph === 'fight' ? row(by.minion ? by.by : by.id) : null; if (R) { R[14] = (R[14] || 0) + a; H.stats = 1; } if (by) aided(u, by.minion ? by.by : by.id); bcast('heal', [u.id, Math.round(a), d[0]]); };
 EV.heal = d => { const u = unit(d[0]); if (!u) return; const by = ents.get(d[2]); if (by && by !== u && by.local && !u.minion && by.team === u.team) chargeUlt(by, d[1] * .6); if (!isHost()) u.hp = Math.min(u.maxHp, u.hp + d[1]); const p = v3(u.pos.x, u.pos.y + 1, u.pos.z); burst(p, 4, { spd: [.2, .7], rad: .5, up: 1.6, life: [.6, 1], s0: .13, s1: .05, tile: 13, c: [.4, 1, .5], hdr: 1.7, rot: 0 }); if (me && (u === me || d[2] === me.id)) ui.num(u, '+' + d[1], '#8dffab'); };
 EV.hit = d => { // host only
-  let [bid, uid, si, amt, kx, ky, kz, st, sd, sv, leech] = d; const u = unit(uid), by = unit(bid), sp = SPELLS[SPELL_IDS[si]]; if (!u || !alive(u) || MS.ph !== 'fight' || !(amt >= 0) || !sp || (by && by.team === u.team) || has(u, 'encase') || (body(u) && has(u, 'safe'))) return; if (d[11] !== 2 && (inField(u.pos) || (by && REACH.includes(sp.kind) && inField(by.pos)))) return; if (!d[11] && spunAway(u, by, sp)) return; if (by && !d[11] && hostParry(u, by, sp, bid)) return; let a = d[11] ? Math.min(amt, 400) : hardened(u, by, sp, Math.min(amt, 400)), ab = 0;
+  let [bid, uid, si, amt, kx, ky, kz, st, sd, sv, leech] = d; const u = unit(uid), by = unit(bid), sp = SPELLS[SPELL_IDS[si]]; if (!u || !alive(u) || MS.ph !== 'fight' || !(amt >= 0) || !sp || (by && by.team === u.team) || has(u, 'encase') || (body(u) && (has(u, 'safe') || has(u, 'loom')))) return; if (d[11] !== 2 && (inField(u.pos) || (by && REACH.includes(sp.kind) && inField(by.pos)))) return; if (!d[11] && spunAway(u, by, sp)) return; if (by && !d[11] && hostParry(u, by, sp, bid)) return; let a = d[11] ? Math.min(amt, 400) : hardened(u, by, sp, Math.min(amt, 400)), ab = 0;
   if (!d[11]) a += spentMarks(u, sp);   // venom set off, stitches torn out
   if (stopped(u) && !d[11]) { u.held = (u.held || 0) + a; u.heldBy = [bid, si]; if (!u.minion && by) { const o = by.minion ? by.by : by.id; u.lastHit = { by: o, si, t: T }; u.assist.set(o, T); } bcast('held', [uid, Math.round(a)]); return; }   // Stop the World: it all lands at once when time starts again
   if (by && LUCK.pay && LUCK.pay.team === by.team && LUCK.pay.u > T) a *= 1.25;   // payday
@@ -483,6 +483,7 @@ function minionAI(m, dt) {
 // ============================================================ MOVEMENT for the wizards this machine controls
 function stepMove(e, mx, mz, jump, dt) {
   if (stopped(e)) { e.vel.set(0, 0, 0); e.dash = null; return; }   // Stop the World: not even falling
+  if (has(e, 'loom')) { ride(e); e.vel.set(0, 0, 0); e.dash = null; return; }   // the Marrowmender is elsewhere, and comes back to this spot
   if (DOORS.length) doorWalk(e, dt);
   if (stepAloft(e) || stepHang(e, dt)) return;   // a Dragoon on the way up, waiting there, or on the way down
   ride(e);
@@ -730,6 +731,7 @@ const DIFF = [
 const eye = u => v3(u.pos.x, u.pos.y + (u.minion ? u.h * .7 : 1.4 - duckBy(u)), u.pos.z);
 function botStep(e, dt) {
   const D = DIFF[e.diff ?? clamp(MS.cfg.diff, 0, 2)], A = e.ai || (e.ai = newMind(D)); if (MS.ph !== 'fight') { stepMove(e, 0, 0, false, dt); return; }
+  if (has(e, 'loom')) { loomBot(e); stepMove(e, 0, 0, false, dt); return; }
   botHelp(e, D);
   flinch(e, A, D);
   if (T > A.dec) { A.dec = T + rnd(.22, .4); let b = null, bs = 1e9; A.vis0 = false; const E = eye(e); for (const u of foes(e.team)) { const d = u.pos.distanceTo(e.pos), v = d < 45 && !has(e, 'blind') && los(E, eye(u)); if (!v || !notices(e, A, D, u, d)) continue; const s = d + (u.minion ? 8 : 0) + u.hp / u.maxHp * 6 - (u === A.t ? 7 : 0) + (u.minion ? 0 : alsoOn(e, u) * 5); if (s < bs) { bs = s; b = u; A.vis0 = v; } } if (b && has(b, 'hidden') && b.pos.distanceTo(e.pos) > 4) { b = null; A.vis0 = false; } if (b !== A.t && (b || !A.t)) { A.t = b; A.see = 0; } A.vis = A.vis0;

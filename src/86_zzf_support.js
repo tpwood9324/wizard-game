@@ -81,7 +81,7 @@ function mendShot(s, dt) {
 const mendFx = (sp, u) => {
   const p = midOf(u), el = EL[sp.el];
   burst(p, 14, { spd: [.6, 2.6], up: 1.4, life: [.4, .9], s0: .12, s1: .03, tile: 14, c: el.l, c2: el.l2, hdr: 2.2, drag: 2 });
-  sfx(sp.el === 'lamp' ? 'kindle' : 'clamp', p, .8, rnd(.95, 1.1));
+  sfx(sp.el === 'lamp' ? 'kindle' : sp.el === 'marrow' ? 'mendtone' : 'clamp', p, .8, rnd(.95, 1.1));
 };
 
 // ---- armour. It adds to whatever somebody is already wearing
@@ -155,6 +155,7 @@ const boostOf = (e, sp) => {
 }
 // before the shield. Returns what is left of the hit
 function eased(u, by, sp, a, lingering) {
+  if (by && by.st && has(by, 'wither')) a *= 1 - by.st.wither.v;
   if (has(u, 'lit') && !lingering) a *= LIT_UP;
   if (by && !by.minion && !lingering) {
     const g = has(by, 'master') ? by.st.master.by : by.hot && by.hot.u > T ? by.hot.by : 0;

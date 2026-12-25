@@ -1,7 +1,7 @@
 // ============================================================ FIRST PERSON: my own arms and staff, built from the same skin, held in front of the camera
 // The arms are drawn very small and very close, which looks identical on screen but keeps them out of nearby walls.
 const FPV = { m: null, key: '', on: false, k: .3, sx: 0, sy: 0, yaw: 0, pitch: 0, eq: 0 };
-const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'play' && !has(u, 'bird') && !beastly(u) && !moonstruck(u) && !totemOn(u);   // hawks and wolves are watched from outside
+const fpOn = u => save.fp && u === me && !u.dead && !u.emo && screenNow === 'play' && !has(u, 'bird') && !beastly(u) && !moonstruck(u) && !totemOn(u) && !has(u, 'loom');   // hawks and wolves are watched from outside
 const DOWN = v3(0, -1, 0), UPV = v3(0, 1, 0);
 
 function fpBuild() {
@@ -21,7 +21,7 @@ function fpClear() { dropSignHands(); if (FPV.m) FPV.m.dispose(); FPV.m = null; 
 // bends one arm so its hand lands on a point, elbow down and out
 const _sh = v3(), _d = v3(), _el = v3(), _pole = v3(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion();
 function fpReach(arm, side, sx, sy, sz, hx, hy, hz) {
-  const a = .29, b = .385;
+  const a = arm.a1 || .29, b = arm.b1 || .385;   // longer for a class with long arms
   _sh.set(sx, sy, sz); _d.set(hx - sx, hy - sy, hz - sz); const L = Math.min(_d.length(), (a + b) * .995); _d.normalize();
   const along = (a * a - b * b + L * L) / (2 * L), out = Math.sqrt(Math.max(0, a * a - along * along));
   _pole.set(side * .7, -1, 0); _pole.addScaledVector(_d, -_pole.dot(_d)).normalize();

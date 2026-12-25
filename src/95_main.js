@@ -20,7 +20,7 @@ document.addEventListener('pointerlockchange', () => {
   INPUT.freeAt = T; INPUT.fire = false; INPUT.keys = {}; const mine = performance.now() - INPUT.soft < 1000; INPUT.soft = 0; if (!mine && playing()) openPause();
 });
 document.addEventListener('pointerlockerror', () => { if (INPUT.refused) INPUT.refused(); });
-const lookBy = (dx, dy, k = 1) => { let z = .0022 * save.sens * k * (camera.fov / 72); z *= steadyLook(dx * z, dy * z); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
+const lookBy = (dx, dy, k = 1) => { if (loomLook(dx * k, dy * k)) return; let z = .0022 * save.sens * k * (camera.fov / 72); z *= steadyLook(dx * z, dy * z); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
 addEventListener('pointermove', e => { // a real mouse always takes over again after a stray touch on a touchscreen
   if (e.pointerType !== 'mouse' || !TOUCH.on || TOUCH.stick || TOUCH.look.size || Math.hypot(e.movementX, e.movementY) < 2) return;
   TOUCH.on = false; document.body.classList.remove('touch'); show('touch', false); barSig = '';
@@ -99,6 +99,7 @@ function aim() {
 }
 function stepMe(dt) {
   edgeLook(dt); if (REPLAY.on) return; if (!me || me.dead) { INPUT.duck = false; return; } const k = INPUT.keys, on = playing(); let r = 0, f = 0; if (on) { if (k.fwd) f++; if (k.back) f--; if (k.right) r++; if (k.left) r--; if (TOUCH.on) { r += TOUCH.sx; f -= TOUCH.sy; } } const L = Math.hypot(r, f); if (L > 1) { r /= L; f /= L; } const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), mx = s * f - c * r, mz = c * f + s * r;
+  if (looming(me)) { loomSteer(r, f, dt); INPUT.jump = INPUT.dodge = INPUT.duck = me.duck = false; stepMove(me, 0, 0, false, dt); return; }
   if (INPUT.jump || INPUT.dodge) INPUT.duck = false; me.duck = on && (TOUCH.on || save.duck ? INPUT.duck : !!k.duck); stepLock(dt); me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge && carrying(me)) oom('Not while you carry the flag'); if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, mx, mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
   if (inRange() && rangePress()) return;
   if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); const z = tryCast(me, 'pri', a.dir, a.t); if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); if (z === -6) oom('No spells until you step outside'); } for (const q in SLOTS) if (q !== 'pri' && isHue(me.build.slots[q]) && (k[q] || [...TOUCH.look.values()].some(o => o.k === q))) INPUT.cast[q] = T;   // a colour keeps painting while its key is held
@@ -110,11 +111,12 @@ function oom(why) { if (T < (oom.t || 0)) return; oom.t = T + 1; sfx('no'); cons
 const camP = v3(), camL = v3();
 function stepCamera(dt) {
   let fov = save.fov; const asp = innerWidth / innerHeight; let ox = 0, fp = false, asp0 = false;
-  const scene1 = cutCamera(asp);
+  const scene1 = cutCamera(asp), above = !scene1 && !REPLAY.on && !PODIUM.on && !KC.on && screenNow === 'play' && MS ? loomView(asp) : 0;
   if (REPLAY.on) fov = replayCam(dt);
   else if (PODIUM.on) fov = podiumCam();
   else if (KC.on) fov = killCamView(dt);
   else if (scene1) fov = scene1;
+  else if (above) fov = above;
   else if ((screenNow === 'play' || rangeShop() || sparScreen()) && MS) {
     if (stepIntro()) { for (const e of ents.values()) if (!e.dead) e.model.root.visible = true; fov = 50; asp0 = true; }
     let u = me && !me.dead ? me : null; if (asp0) u = null; CAM.spec = null; const drop = asp0 ? 0 : introDrop(); if (!asp0 && !u && me && me.dead) { if (T - CAM.dead > 2.5 || MS.ph !== 'fight') { for (const e of ents.values()) if (!e.dead && e.team === me.team) { u = e; break; } if (!u) for (const e of ents.values()) if (!e.dead) { u = e; break; } if (u) CAM.spec = u; } }
@@ -319,6 +321,7 @@ const SHOW = {
   lamp: () => [new THREE.Mesh(flameGeo(), flameMat()), new THREE.Mesh(flameGeo(), ghostMat()), bigLantern()],
   smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat()), new THREE.Mesh(anvilGeo(), copyMat())],
   carver: () => [new THREE.Mesh(webGeo(), webMat()), LOOK.hollowface(), LOOK.cursedmask(), LOOK.cobraspit(), new THREE.Mesh(blankMask(), tongueMat())],
+  marrow: () => { const L = makePillar(false), D = makePillar(true); L.g.add(new THREE.Mesh(markRing(), lkMat('mmMark' + FRIEND, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(FRIEND).multiplyScalar(1.5), transparent: true, opacity: .9, depthTest: false, depthWrite: false })))); return [L.g, D.g, new THREE.Mesh(ribsGeo(), menderBone()), sunOrb(), bigHand(1, 1), Object.assign(new THREE.Mesh(G.sphL, UNSEEN_MAT), { castShadow: true })]; },
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
 };
 function rehearse() {
@@ -370,5 +373,5 @@ function warmPasses() {
 async function warm(say) { if (GATE.stage) await gateTitle(say); const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); if (GATE.stage) askAll(scene); else { await gateAll(scene, say); drawFrame(.016); warmPasses(); } keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
 window.__ley = { GATEHOLD, BOOTED, HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
-Object.assign(window.__ley, { SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
+Object.assign(window.__ley, { LOOMS, LCAM, looming, SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); LOADTALLY.off = true; $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });

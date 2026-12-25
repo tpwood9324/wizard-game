@@ -129,7 +129,7 @@ function hillTick(E) {
   const dt = clamp(T - HILL.last, 0, .2), on = [0, 0];
   HILL.last = T;
   if (!HILL.m) return;
-  for (const e of E) if (!e.dead && !has(e, 'safe') && onHill(e)) on[e.team ? 1 : 0]++;
+  for (const e of E) if (!e.dead && !has(e, 'safe') && !has(e, 'loom') && onHill(e)) on[e.team ? 1 : 0]++;
   HILL.both = !!(on[0] && on[1]);
   const now = HILL.both ? -1 : on[0] ? 0 : on[1] ? 1 : -1;
   if (now !== HILL.owner) { HILL.owner = now; HILL.acc = 0; }
@@ -138,7 +138,7 @@ function hillTick(E) {
   if (HILL.acc < 1) return;
   HILL.acc -= 1;
   MS.sc[now]++;
-  for (const e of E) if (e.team === now && !e.dead && !has(e, 'safe') && onHill(e)) {
+  for (const e of E) if (e.team === now && !e.dead && !has(e, 'safe') && !has(e, 'loom') && onHill(e)) {
     credit(e);
     e.hillN = (e.hillN || 0) + 1;
     if (e.hillN % 10 === 0) bcast('gold', [e.id, 60, 'hill']);

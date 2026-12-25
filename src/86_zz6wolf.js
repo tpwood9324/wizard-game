@@ -254,7 +254,7 @@ KIND.letitout = c => {
 function growBeast(e) { const m = e.model; m.beast = makeBeast(m.kit.staff % COATS.length, TEAMS[e.team].col, SKIN.c1.c[m.kit.c1]); m.beast.root.visible = false; m.root.add(m.beast.root); return m.beast.root; }
 function growGiant(e) { const m = e.model; m.giant = makeWolf({ coat: m.kit.staff % COATS.length, team: TEAMS[e.team].col }); m.giant.root.visible = false; m.root.add(m.giant.root); return m.giant.root; }
 function readyBeasts() {
-  if (readyMasks()) return true;
+  if (readyMasks() || readyLooms()) return true;
   for (const e of ents.values()) {
     if (e.school !== 'wolf' || !e.model || !e.model.kit) continue;
     if (!e.model.beast) { prime(growBeast(e)); return true; }
