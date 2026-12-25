@@ -63,6 +63,22 @@ To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js`
 - **Capture the Flag:** bring the enemy flag back to your own.
 - **Kill Confirmed:** collect the soul tags fallen wizards leave behind.
 - **Free For All:** no teams. First to the kill goal wins the round.
+- **King of the Hill:** a glowing platform travels round the arena. A team scores a point for every second it has the platform to itself. The host picks a new route each round (`hillRoute` in `src/83_zhill.js`), and size, speed and waiting time are at the top of that file.
+- **Class Swap:** free for all where every kill turns you into the next class, with a full set of spells and no shop. Everybody climbs the same shuffled order. The two supports are left out because they need a team, and the Riftwalker is left out while there are computer wizards. The rules are in `src/83_zladder.js`.
+
+## Class draft
+
+**Class draft** in the match settings is off by default. When it is on, each team votes to ban one to three classes, then the teams take turns picking, and no class is played twice. Banned and taken classes stay that way for class changes between rounds. In the modes without teams everybody votes together, and only a player whose class was banned picks again. It is in `src/83_zdraft.js`.
+
+## Saved builds
+
+The shop's **Saved builds** keep up to four sets of spells, ranks, passives and keys for each class, plus the set from your last match. One press buys everything that is missing, in the order you learned it, for as long as the gold lasts. They are stored in your browser. The code is in `src/91_zbuilds.js`.
+
+## Kill cam, death recap and highlights
+
+When you fall, a panel lists every spell that hit you and what you dealt back, and the kill cam shows your last seconds over your killer's shoulder. Click or press Space to skip it, or turn it off in the settings. It is drawn only on your own screen, from the film each browser already keeps for the play of the match (`src/87_killcam.js`).
+
+After the play of the match, a podium shows the best three wizards and a few silly awards. To add an award, add a line to `FUN` in `src/87_podium.js`.
 
 ## Arenas
 

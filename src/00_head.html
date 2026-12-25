@@ -22,7 +22,7 @@ if (self === top) {
 </script>
 <title>Leybreak: wizard arena</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%233a1622%22/%3E%3Cpath d=%22M18 3 25 23H7Z%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M18 3 25 23H17Z%22 fill=%22%23d9602a%22/%3E%3Cpath d=%22M8.6 18.5h14.8L25 23H7Z%22 fill=%22%23ffd66e%22/%3E%3Cellipse cx=%2216%22 cy=%2224%22 rx=%2214%22 ry=%224%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M16 9l1.5 3.5L21 14l-3.500 1.500L16 19l-1.500-3.500L11 14l3.500-1.500Z%22 fill=%22%23fff4d8%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Four modes: team deathmatch, capture the flag, kill confirmed and free for all, across thirty arenas with moving platforms, stage hazards and several levels of play. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
+<meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Six modes: team deathmatch, capture the flag, kill confirmed, king of the hill, free for all and class swap, across thirty arenas with moving platforms, stage hazards and several levels of play. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
@@ -320,7 +320,7 @@ select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-s
 .np.lk i{outline:2px solid #ffc95a;outline-offset:1px;box-shadow:0 0 10px #ffb13d}
 .np i::before{content:"";display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--h,1));background:var(--c)}
 .dn{position:absolute;left:0;top:0;font-weight:800;font-size:22px;text-shadow:0 0 5px #1a060c,0 2px 2px #000;will-change:transform}
-#modeRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#modeRow button{min-height:48px;padding:4px 6px;font-size:14.5px;line-height:1.1}#modeRow button:disabled{opacity:1}
+#modeRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#modeRow button{min-height:48px;padding:4px 6px;font-size:14.5px;line-height:1.1}#modeRow button:disabled{opacity:1}
 .mk{position:absolute;left:0;top:0;text-align:center;font-weight:800;font-size:14px;line-height:1.1;color:var(--c);text-shadow:0 0 5px #1a060c,0 1px 2px #000;will-change:transform}
 .mk i{display:block;width:16px;height:16px;margin:0 auto 5px;background:var(--c);transform:rotate(45deg);border:2px solid #1a060c}.mk small{display:block;font-size:13px;color:var(--ink)}.mk.edge{opacity:.85}
 #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(860px,94vw);max-height:92vh}
@@ -370,6 +370,43 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 @media(max-height:480px){#shop{gap:8px;padding-top:calc(10px + var(--sat));padding-bottom:calc(10px + var(--sab))}#shopMain{padding:8px 2px 0 10px;gap:6px}#shopNav{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#shopNav button{min-height:34px;padding:2px;font-size:13.5px}#shopBody{grid-template-columns:minmax(0,1fr) 280px}}
 @media(max-height:480px){#home h1{font-size:56px}#home .tag{display:none}#homeBox{grid-template-columns:1fr 1fr;width:min(620px,70vw)}#homeBox .full{grid-column:1/-1}#ban{top:16%}#ban h2{font-size:40px}.side{gap:8px}.side h2{font-size:28px}}
 #fpShield{position:absolute;inset:0;opacity:0;pointer-events:none;box-shadow:inset 0 0 9vmin 1vmin currentColor;mix-blend-mode:screen;transition:opacity .15s}
+/* ---- death recap and kill cam */
+#recap{position:absolute;left:calc(22px + var(--sal));top:15%;width:min(290px,30vw);max-height:62%;overflow:hidden;display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:rgba(44,10,16,.9);border:1px solid rgba(255,90,80,.55)}#recap.hide{display:none}
+#recap h3{font-size:25px}#recap small{display:block;font-size:14px;line-height:1.25;color:var(--dim)}
+.rp{display:grid;gap:5px;padding-top:8px;border-top:1px solid var(--line)}.rh{display:flex;justify-content:space-between;gap:10px;font-size:18px;font-weight:800;line-height:1.1}.rh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:center}.rs svg{width:32px;height:32px;border-radius:6px;display:block}.rs>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;font-size:15px;line-height:1.15;font-weight:700}.rs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs em{font-style:normal;color:var(--dim)}.rs i{grid-column:1/-1;height:5px;border-radius:2px;background:rgba(247,234,214,.14)}.rs u{display:block;height:100%;border-radius:2px;background:#ff6a58}
+#kcam{position:absolute;inset:0;pointer-events:none}#kcam.hide{display:none}#kcam .bar{position:absolute;left:0;right:0;top:0;height:7vh;background:#0d0508}#kcam .bar.b{top:auto;bottom:0}
+#kcHead{position:absolute;left:50%;top:calc(7vh + 10px);transform:translateX(-50%);text-align:center;text-shadow:0 1px 8px #1a060c}#kcHead small{display:block;font:700 30px/1 "Grenze Gotisch",serif;color:#ff8a7c}#kcHead b{font-size:24px}#kcHead span{display:block;font-size:17px;font-weight:700}
+#kcYou{position:absolute;left:0;top:0;padding:2px 9px 3px;border-radius:5px;background:#ff5a50;color:#2a0508;font-weight:800;font-size:15px}#kcSkip{position:absolute;right:calc(28px + var(--sar));bottom:calc(7vh + 12px);font-weight:700;text-shadow:0 1px 6px #1a060c}
+#hud.kc :is(#plates,#dirs,#bar2,#cross,#dcard,#vit,#mtr,#ban,#hurt,#top,#prompt,#hzw,#luck,#c21){visibility:hidden}
+@media(max-width:760px){#recap{top:calc(64px + var(--sat));left:calc(10px + var(--sal));width:min(230px,60vw);padding:8px 10px;max-height:34%}#recap h3{font-size:20px}#recap .rs:nth-of-type(n+4){display:none}}
+@media(max-height:480px){#recap{top:calc(8px + var(--sat));max-height:88%;padding:8px 10px;gap:5px}#recap h3{font-size:19px}.rs svg{width:24px;height:24px}.rs{grid-template-columns:24px minmax(0,1fr)}.rs>div{font-size:13px}#kcHead small{font-size:22px}#kcHead b{font-size:18px}}
+@media(max-width:760px){#kcHead{top:auto;bottom:calc(7vh + 48px);width:92vw}#hud.kc #feed{visibility:hidden}}
+/* ---- class draft */
+.pt.gone{filter:grayscale(1) brightness(.42)!important;transform:none!important;box-shadow:none!important;border-color:rgba(247,234,214,.14)!important}.pt.gone::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 2px),#ff5a50 calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px))}
+.pt.ban.on{border-color:#ff5a50;box-shadow:0 0 0 2px #ff5a50,0 0 26px #ff5a50}.pt:disabled{opacity:1}.pt:disabled:not(.on):not(.gone){filter:saturate(.6) brightness(.62)}
+#draft{display:flex;flex-direction:column;gap:14px;background:rgba(24,9,15,.8)}#draft.hide{display:none}
+#drTop{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:22px;align-items:center}#drTop h2{font-size:clamp(28px,4.2vw,54px)}#drTop p{margin:4px 0 0;font-size:17px;color:var(--dim);max-width:62ch}
+#drC{font-size:clamp(38px,5vw,64px);line-height:1;min-width:1.3em;text-align:right;font-variant-numeric:tabular-nums}#drC.low{color:#ff6a58}
+#drBans{display:flex;gap:7px;align-items:center}#drBans small{color:var(--dim);font-size:15px}.bn{position:relative;width:46px;height:46px;border-radius:7px;overflow:hidden;border:2px solid var(--tc);display:grid;place-items:center;filter:grayscale(.8)}.bn::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 2px),#ff5a50 calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px))}.bn :is(img,svg){width:100%;height:100%;object-fit:cover;display:block}
+#drMid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) minmax(150px,230px);gap:18px;align-items:start}
+#drGrid{--gap:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;max-height:100%;overflow-y:auto;padding:5px;touch-action:pan-y;scrollbar-width:thin}#drGrid .pt{height:clamp(84px,14.5vh,140px)}#drGrid .pt b{font-size:12px;letter-spacing:-.02em}
+.seats{display:grid;gap:8px}.seat{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border-radius:8px;background:rgba(20,9,14,.7);border:2px solid transparent;border-left-color:var(--tc)}.seat .face{position:relative;width:54px;height:54px;border-radius:6px;overflow:hidden;display:grid;place-items:center;background:rgba(247,234,214,.1);font:700 34px/1 "Grenze Gotisch",serif;color:var(--dim)}.seat .face :is(img,svg){width:100%;height:100%;object-fit:cover;display:block}.seat b,.seat small{display:block;line-height:1.15}.seat b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seat small{font-size:14.5px;color:var(--dim)}.seat.now{border-color:#ffe27a}.seat.now .face{opacity:.75}.seat.chosen small{color:var(--ink);font-weight:700}
+#drBar{justify-content:center}#drGo{min-width:min(300px,60vw)}
+@media(max-width:860px){#draft{gap:8px}#drTop{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}#drTop p{font-size:14.5px;line-height:1.25}#drGrid .gone .who{display:none}#drBans{grid-column:1/-1;grid-row:2}.bn{width:34px;height:34px}#drMid{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}#drGrid{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#drGrid .pt{height:clamp(60px,9vh,90px)}#drGrid .pt b{font-size:clamp(7.5px,2.15vw,12px)}.seats{gap:4px;align-content:start}.seat{grid-template-columns:32px minmax(0,1fr);gap:6px;padding:3px}.seat .face{width:32px;height:32px;font-size:22px}.seat b{font-size:14px}.seat small{font-size:12px}}
+@media(max-height:480px) and (min-width:861px){#draft{gap:6px}#drTop h2{font-size:26px}#drTop p{font-size:14px}.seat{grid-template-columns:34px minmax(0,1fr);padding:3px}.seat .face{width:34px;height:34px}#drGrid .pt{height:62px}}
+/* ---- podium */
+#podium{pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(0deg,rgba(24,9,15,.88),transparent 34%)}#podium.hide{display:none}#podium button{pointer-events:auto}
+#pdHead{text-align:center;text-shadow:0 2px 12px #1a060c}#pdHead small{font:700 26px/1 "Grenze Gotisch",serif;color:#ffe27a}#pdHead h2{font-size:clamp(44px,7vw,92px);line-height:.95}#pdHead p{margin:4px 0 0;font-size:18px;font-weight:700}
+#pdTags>div{position:fixed;left:0;top:0;text-align:center;line-height:1.1;padding:4px 10px 5px;border-radius:7px;background:rgba(24,9,15,.82);border:1px solid var(--line);white-space:nowrap}#pdTags .me{border-color:#ffe27a}#pdTags i{font:700 24px/1 "Grenze Gotisch",serif;color:#ffe27a;margin-right:7px}#pdTags b{font-size:17px}#pdTags small{display:block;font-size:13.5px;color:var(--dim)}
+#pdFoot{display:grid;gap:12px;justify-items:center}#pdCards{width:min(1240px,100%);margin:0}#pdCards .a{background:rgba(30,10,16,.92);opacity:0;transform:translateY(24px);transition:opacity .35s,transform .35s cubic-bezier(.2,1.4,.4,1)}#pdCards .a.go{opacity:1;transform:none;background:rgba(30,10,16,.92);color:var(--ink)}
+@media(max-width:700px){#pdCards{grid-template-columns:1fr 1fr;gap:6px}#pdCards .a{padding:6px;grid-template-columns:32px minmax(0,1fr)}#pdCards svg{width:32px;height:32px}#pdHead p{font-size:15px}}
+@media(max-height:480px){#pdHead small{font-size:18px}#pdHead h2{font-size:34px}#pdHead p{font-size:14px}#pdCards{grid-template-columns:repeat(4,minmax(0,1fr))}#pdCards .a{padding:5px}#pdCards svg{width:30px;height:30px}#pdFoot{gap:6px}}
+/* ---- saved builds */
+#builds{display:grid;gap:8px;margin-top:18px}#builds p{margin:0;font-size:15.5px}
+.bd{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(20,9,14,.55)}.bd .nm{min-height:0;padding:0;border:0;background:none;text-align:left;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bd .nm:not(:disabled):hover{text-decoration:underline}.bd .nm:disabled{opacity:1}.bd input{min-height:36px;padding:3px 8px}
+.bp{display:flex;gap:4px;flex-wrap:wrap}.bp svg{width:30px;height:30px;border-radius:6px;display:block}.bb{display:flex;gap:6px}.bb button{min-height:36px;padding:3px 12px;font-size:15px}.bb .go{flex:1}
+@media(max-width:820px){#builds{display:flex;overflow-x:auto;margin-top:8px;align-items:center;touch-action:pan-x}#builds p{display:none}.bd{flex:none;grid-template-columns:auto auto;align-items:center;padding:5px 8px}.bd .bp{display:none}#builds>button{flex:none;min-height:40px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -422,7 +459,8 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
   <div id="c21" class="hide" role="status"></div><div id="mtr"><div id="mtOn" class="hide"></div><div id="mtOwn" class="hide"></div></div><div id="luck" class="hide" role="status"></div>
   <div id="bar2"></div><div id="prompt"></div><div id="hzw" class="hide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 23 21.5H1Z" fill="#ffc21a"/><path d="M12 9v6M12 17.4v1.6" stroke="#1a060c" stroke-width="2.4"/></svg><b id="hzA"></b><span id="hzB"></span></div>
-  <div id="dcard" class="hide" role="status"></div>
+  <div id="dcard" class="hide" role="status"></div><div id="recap" class="hide"></div>
+  <div id="kcam" class="hide"><div class="bar"></div><div class="bar b"></div><div id="kcHead"><small>Kill cam</small><b id="kcName"></b><span id="kcWhat"></span></div><div id="kcYou">You</div><div id="kcSkip"></div></div>
   <div id="flagEdge"></div><div id="flagMe" class="hide" role="status"><span id="flagIc"></span><div><b>You have the flag</b><small id="flagTx"></small></div></div>
   <div id="ban"><h2></h2><p></p></div>
   <div id="board" class="panel hide"></div>
@@ -440,6 +478,14 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <h3>Difficulty</h3><div class="seg" id="spDiff" role="group" aria-label="Difficulty"></div>
   <div class="row"><button id="spBack">Back</button><button id="spStop" class="hide">Stop sparring</button><button class="go" id="spGo" style="flex:1">Fight</button></div>
 </div></div>
+
+<div id="draft" class="scr hide">
+  <div id="drTop"><div><h2 id="drT"></h2><p id="drS"></p></div><div id="drBans" role="status"></div><b id="drC"></b></div>
+  <div id="drMid"><div class="seats" id="drA"></div><div id="drGrid" role="group" aria-label="Classes"></div><div class="seats" id="drB"></div></div>
+  <div class="row" id="drBar"><button id="drBook">See the spells</button><button class="go" id="drGo"></button></div>
+</div>
+
+<div id="podium" class="scr hide"><div id="pdHead"><small>Most valuable wizard</small><h2 id="pdName"></h2><p id="pdWhat"></p></div><div id="pdTags"></div><div id="pdFoot"><div id="pdCards" class="aw"></div><button class="go" id="pdGo">See the scores</button></div></div>
 
 <div id="shop" class="scr hide">
   <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><span id="gold"></span><div class="row"><button id="shRefund" title="Take back everything you bought since this shop opened">Refund</button><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
@@ -463,6 +509,7 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <label class="row" id="fullRow"><input type="checkbox" id="sFull" style="width:22px;height:22px"> Full screen</label>
   <label class="row"><input type="checkbox" id="sInv" style="width:22px;height:22px"> Invert vertical look</label>
   <label class="row"><input type="checkbox" id="sShake" style="width:22px;height:22px"> Screen shake</label>
+  <label class="row"><input type="checkbox" id="sKc" style="width:22px;height:22px"> Show the kill cam when I fall</label>
   <button id="bKeys">Controls and key bindings</button>
   <button id="pSwap" class="hide">Class and spells</button>
   <button id="pSpar" class="hide">Sparring ring</button>
@@ -489,11 +536,14 @@ body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
   <p><b>Capture the Flag.</b> Take the enemy flag and carry it to your own. Yours has to be at home to score. Touch your dropped flag to send it back. Carriers move a little slower, and teleporting drops the flag.</p>
   <p><b>Kill Confirmed.</b> Fallen wizards drop a soul tag. Collect enemy tags to score. Collect your own team’s tags to deny them.</p>
   <p><b>Free For All.</b> No teams: everyone is an enemy. The first to the kill goal takes the round.</p>
+  <p><b>King of the Hill.</b> Stand on the glowing platform and ride it round the arena. Your team scores every second it has it alone. With both teams on it, nobody scores.</p>
+  <p><b>Class Swap.</b> Free for all, and every kill turns you into the next class with a full set of spells. The order is the same for everybody, and there is no shop.</p>
+  <p><b>Class draft.</b> The host can turn it on in the lobby. Each team bans classes, then the teams take turns picking, and no class is played twice.</p>
   <dl id="helpKeys"></dl>
   <p>Go 3 seconds without taking damage and your health slowly refills, until the next hit. Red flasks heal you. The bright shard in the middle of the arena makes your spells hit half again as hard for twelve seconds. Knock people off the edge: the fall counts as your kill.</p>
   <p><b>The arena fights too.</b> Many arenas have lifts, ferries and turning floors that carry you, and hazards such as rising lava, swinging blades and falling rocks. A glowing circle on the floor means move. Jump over low beams, crouch under high ones. Knock someone into a hazard and the kill is yours.</p>
   <p><b>Ultimates</b> charge as you damage enemy wizards. The charge stays with you when you fall and between rounds, and casting spends all of it. Damage from an ultimate does not charge the next one.</p>
-  <p>Between rounds, spend gold on new spells, stronger ranks and passive powers. Losing a round still pays well.</p>
+  <p>Between rounds, spend gold on new spells, stronger ranks and passive powers. Save a set you like under <b>Saved builds</b> and buy it back with one press. Losing a round still pays well.</p>
   <button class="go" id="hBack">Got it</button>
 </div></div>
 <div id="replay" class="hide"><div class="bar"></div><div class="bar b"></div><div id="rpCard"><small>Play of the match</small><div><span id="rpIc"></span><div><b id="rpName"></b><span id="rpWhat"></span></div></div></div><div id="rpSkip">Click or press Space to skip</div></div>
