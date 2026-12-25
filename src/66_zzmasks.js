@@ -25,7 +25,7 @@ const looseWood = (tint = 0) => lkMat('mkW' + tint % WOOD_TINT.length, () => woo
 const eyeGlow = b => lkMat('mkE' + b, () => gm({ bull: '#ffb02a', monkey: '#ffe14a', turtle: '#8dffb0', spider: '#ff3a24', chameleon: '#ff7ac0', cobra: '#5affea' }[b], 5));
 
 // ---- the shell every mask is cut from: half an egg. at(x, y): the point on it, set(...) puts a piece there facing outward
-const FACE_OF = { bull: [.21, .27, .16], monkey: [.23, .25, .15], turtle: [.26, .225, .19], spider: [.21, .26, .15], chameleon: [.19, .27, .17], cobra: [.17, .27, .15] };
+const FACE_OF = { bull: [.2, .2, .17], monkey: [.22, .22, .16], turtle: [.26, .225, .19], spider: [.2, .19, .17], chameleon: [.15, .16, .19], cobra: [.15, .13, .2] };
 function maskKit(b) {
   const [a, h, d] = FACE_OF[b], at = (x, y, out = 0) => { const z = Math.sqrt(Math.max(.02, 1 - (x / a) ** 2 - (y / h) ** 2)) * d, n = v3(x / a / a, y / h / h, z / d / d).normalize(); return { p: v3(x, y, z).addScaledVector(n, out), n }; };
   const set = (g, x, y, out = 0, roll = 0) => { const q = at(x, y, out); return g.rotateZ(roll).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0, 0, 1), q.n)).translate(q.p.x, q.p.y, q.p.z); };
@@ -35,29 +35,58 @@ function maskKit(b) {
   const socket = (r, x = 1, y = 1) => new THREE.TorusGeometry(r, r * .34, 5, 12).scale(x, y, 1);
   return { set, at, shell, bar, dot, socket };
 }
+// the cobra's hood: one sheet, narrow at the neck, cupped forward at the sides. ribs down the front, a pair of false eyes, bands across the back
+const HOOD = { top: .33, end: -.56, wide: t => .1 * Math.min(1, .15 + t * 5) + .36 * Math.pow(Math.sin(Math.min(1, t * 1.22 + .015) * Math.PI), .62) * (1 - t * .25) };
+function hoodParts([A, B, P0, D, X]) {
+  const N = 15, M = 12, L = [], at = (t, u, out) => { const w = HOOD.wide(t), x = u * w; return [x, lerp(HOOD.top, HOOD.end, t) - u * u * .03, -.085 + u * u * w * .3 + out]; };
+  for (const side of [1, -1]) {
+    const by = new Map();
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+      const t0 = i / N, t1 = (i + 1) / N, u0 = j / M * 2 - 1, u1 = (j + 1) / M * 2 - 1, mid = Math.abs(u0 + u1) / 2, col = side > 0 ? mid < .34 ? i % 2 ? P0 : '#d9bd7a' : i % 3 ? B : A : i % 4 < 2 ? A : B, o = side * .014, q = [at(t0, u0, o), at(t1, u0, o), at(t1, u1, o), at(t0, u1, o)], v = by.get(col) || by.set(col, []).get(col);
+      for (const k of side > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) v.push(...q[k]);
+    }
+    for (const [col, v] of by) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(v.flatMap((_, i) => i % 3 ? [] : [v[i] * 2, v[i + 1] * 2]), 2)); g.computeVertexNormals(); L.push(cut(g, col)); }
+  }
+  for (const s of [-1, 1]) L.push(cut(curveTube([...Array(12)].map((_, i) => at(i / 11, s, 0)), .02, .014, 40, 6), X));
+  // the false eyes, on the front and larger on the back
+  for (const s of [-1, 1]) for (const f of [1, -1]) { const p = at(.36, s * .66, f * .026), r = f > 0 ? .05 : .07; L.push(cut(new THREE.TorusGeometry(r, .017, 5, 16).scale(1, 1.3, 1).rotateY(s * -.36).translate(...p), X), cut(new THREE.SphereGeometry(r * .6, 8, 6).scale(1, 1.3, .35).rotateY(s * -.36).translate(...p), f > 0 ? D : P0)); }
+  return L;
+}
 const MASK_PARTS = {
   bull(K, [A, B, P0, D, X]) {
+    const horn = s => [[s * .13, .15, .0], [s * .33, .19, .0], [s * .47, .3, .07], [s * .47, .5, .17], [s * .38, .62, .25]];
     return [K.shell(A),
-      cut(new RoundedBoxGeometry(.25, .17, .17, 1, .05).translate(0, -.16, .13), P0),
-      ...both(s => cut(new THREE.SphereGeometry(.03, 7, 5).translate(s * .065, -.14, .215), D)),
-      cut(new THREE.TorusGeometry(.055, .013, 6, 16).translate(0, -.205, .215), X),
-      ...both(s => cut(curveTube([[s * .15, .19, .02], [s * .34, .21, .03], [s * .44, .33, .06], [s * .4, .5, .1]], .055, .008, 16, 7), P0)),
-      ...both(s => cut(new THREE.TorusGeometry(.055, .017, 5, 10).rotateY(Math.PI / 2).translate(s * .21, .195, .025), X)),
-      ...both(s => cut(new THREE.ConeGeometry(.045, .17, 5).rotateZ(s * -1.75).translate(s * .27, .09, 0), B)),
-      ...both(s => cut(K.set(K.bar(.13, .045, .05), s * .09, .1, .015, s * .42), D)),
-      cut(K.set(new THREE.CylinderGeometry(.07, .07, .02, 4).rotateX(Math.PI / 2), 0, .165, .004), X),
-      ...both(s => cut(K.set(K.bar(.012, .14), s * .155, -.04, .003, s * .25), P0)), ...both(s => cut(K.set(K.socket(.036, 1.2), s * .09, .045, .004), D))];
+      // the long bridge of the nose, a broad muzzle and a jaw under it
+      cut(new THREE.CylinderGeometry(.095, .16, .3, 8).scale(1, 1, .7).rotateX(Math.PI / 2 + .62).translate(0, -.015, .15), A), cut(new RoundedBoxGeometry(.055, .035, .25, 1, .012).rotateX(.62).translate(0, .055, .19), P0),
+      cut(new RoundedBoxGeometry(.25, .15, .17, 2, .06).translate(0, -.15, .27), P0), cut(new RoundedBoxGeometry(.19, .07, .2, 1, .025).rotateX(.18).translate(0, -.265, .2), B), cut(new THREE.BoxGeometry(.2, .02, .17).translate(0, -.228, .235), D),
+      ...[-2, -1, 0, 1, 2].map(i => cut(new THREE.BoxGeometry(.03, .032, .02).translate(i * .036, -.222, .318), '#fff6dc')),
+      ...both(s => cut(new THREE.SphereGeometry(1, 8, 6).scale(.03, .016, .02).rotateZ(s * .6).translate(s * .068, -.125, .35), D)),
+      cut(new THREE.TorusGeometry(.046, .012, 6, 18).translate(0, -.195, .36), X),
+      // horns: thick, ringed with gold, dark at the tips
+      ...both(s => cut(curveTube(horn(s), .078, .008, 24, 9), P0)), ...both(s => cut(curveTube(horn(s).slice(3), .032, .006, 10, 7), D)), ...both(s => [[.17, .16, 0, .084, .2], [.27, .178, 0, .077, .25], [.4, .235, .03, .066, .75]].map(([x, y, z, r, a]) => cut(new THREE.TorusGeometry(r, .016, 6, 14).rotateY(Math.PI / 2).rotateZ(s * a).translate(s * x, y, z), X))).flat(),
+      // ears under the horns
+      ...both(s => cut(new THREE.ConeGeometry(.062, .23, 6).scale(1, 1, .5).rotateZ(s * -1.85).translate(s * .29, .055, -.02), B)), ...both(s => cut(new THREE.ConeGeometry(.034, .15, 5).scale(1, 1, .5).rotateZ(s * -1.85).translate(s * .275, .055, .012), '#e88a70')),
+      // brow, forelock, war paint
+      ...both(s => cut(new RoundedBoxGeometry(.165, .06, .1, 1, .016).rotateZ(s * .4).rotateY(s * .35).translate(s * .105, .11, .15), D)),
+      ...[-2, -1, 0, 1, 2].map(i => cut(new THREE.ConeGeometry(.045, .19 - Math.abs(i) * .03, 5).rotateX(Math.PI - .5).rotateZ(i * .28).translate(i * .05, .17, .14 - Math.abs(i) * .02), i % 2 ? B : D)), cut(K.set(new THREE.CylinderGeometry(.05, .062, .04, 4).rotateX(Math.PI / 2), 0, .165, .05), X),
+      ...both(s => [0, 1, 2].map(i => cut(K.set(K.bar(.075 - i * .012, .015), s * .155, -.015 - i * .04, .005, s * -.35), P0))).flat(), ...both(s => cut(K.set(K.socket(.034, 1.3, .9), s * .115, .045, .012), D))];
   },
   monkey(K, [A, B, P0, D, X]) {
     return [K.shell(A),
-      ...both(s => cut(new THREE.SphereGeometry(1, 11, 8).scale(.092, .1, .04).translate(s * .073, .055, .125), P0)),
-      cut(new THREE.SphereGeometry(1, 12, 8).scale(.15, .1, .1).translate(0, -.115, .11), P0),
-      cut(new THREE.TorusGeometry(.095, .02, 5, 14, 2.5).rotateZ(Math.PI + .32).scale(1, .75, 1).translate(0, -.095, .195), D),
-      ...[-2, -1, 0, 1, 2].map(i => cut(new THREE.BoxGeometry(.026, .032, .02).translate(i * .032, -.152 + Math.abs(i) * .012, .2), '#fff6dc')),
-      ...both(s => cut(new THREE.SphereGeometry(.012, 6, 5).translate(s * .02, -.055, .208), D)),
-      ...both(s => cut(new THREE.CylinderGeometry(.085, .085, .035, 11).rotateX(Math.PI / 2).translate(s * .27, .05, .01), B)), ...both(s => cut(new THREE.CylinderGeometry(.052, .052, .045, 11).rotateX(Math.PI / 2).translate(s * .27, .05, .012), P0)),
-      ...[-2, -1, 0, 1, 2].map(i => cut(new THREE.ConeGeometry(.036, .17 - Math.abs(i) * .025, 5).rotateZ(-i * .3).translate(i * .055, .27 - Math.abs(i) * .02, .03), i % 2 ? X : B)),
-      ...both(s => cut(K.set(K.bar(.1, .024, .03), s * .075, .15, .012, s * .25), D)), ...both(s => cut(K.set(K.bar(.014, .1), s * .175, -.03, .004, s * .5), X)), ...both(s => cut(K.set(K.socket(.034), s * .073, .055, .02), D))];
+      // a mane of carved flames, in two rows
+      ...[...Array(15)].map((_, i) => { const a = (i / 14 - .5) * 4.5, L = .23 - Math.abs(i - 7) * .008; return cut(new THREE.ConeGeometry(.052, L, 5).scale(1, 1, .6).translate(0, L / 2, 0).rotateX(-.25).rotateZ(-a).translate(Math.sin(a) * .18, .0 + Math.cos(a) * .185, .0), i % 2 ? B : A); }),
+      ...[...Array(10)].map((_, i) => { const a = (i / 9 - .5) * 3.5; return cut(new THREE.ConeGeometry(.036, .14, 5).translate(0, .07, 0).rotateZ(-a).translate(Math.sin(a) * .185, Math.cos(a) * .19, .055), i % 2 ? X : P0); }),
+      // the pale face: two rounds for the eyes, a heavy muzzle
+      ...both(s => cut(new THREE.SphereGeometry(1, 12, 9).scale(.096, .1, .06).translate(s * .076, .045, .13), P0)), cut(new THREE.SphereGeometry(1, 13, 9).scale(.155, .085, .13).translate(0, -.075, .15), P0),
+      // a grin with real teeth in it
+      cut(new THREE.SphereGeometry(1, 12, 8).scale(.128, .055, .1).translate(0, -.135, .165), '#6a1016'), cut(new THREE.SphereGeometry(1, 12, 8).scale(.13, .055, .125).translate(0, -.195, .125), P0),
+      ...[-3, -2, -1, 0, 1, 2, 3].map(i => cut(new THREE.BoxGeometry(.029, .032, .022).rotateY(i * .16).translate(i * .031, -.122 + Math.abs(i) * .003, .262 - i * i * .006), '#fff6dc')), ...both(s => cut(new THREE.ConeGeometry(.018, .085, 5).rotateX(Math.PI).translate(s * .078, -.145, .238), '#fff6dc')), ...both(s => cut(new THREE.ConeGeometry(.016, .065, 5).translate(s * .056, -.165, .242), '#fff6dc')),
+      ...both(s => cut(new THREE.SphereGeometry(.018, 7, 5).scale(1, .7, 1).translate(s * .026, -.03, .27), D)), ...both(s => cut(K.bar(.09, .014, .02).rotateZ(s * -.7).rotateY(s * .4).translate(s * .115, -.055, .235), X)),
+      // one long scowling brow, and a gold circlet over it
+      ...both(s => cut(new RoundedBoxGeometry(.16, .048, .085, 1, .014).rotateZ(s * .3).rotateY(s * .25).translate(s * .075, .135, .165), D)),
+      cut(new THREE.TorusGeometry(.2, .02, 6, 24, Math.PI).rotateX(-Math.PI / 2 + Math.PI).scale(1, 1, .93).translate(0, .165, -.005), '#f2b632'), cut(new THREE.OctahedronGeometry(.045).scale(1, 1.3, .6).translate(0, .18, .19), X),
+      ...both(s => cut(new THREE.CylinderGeometry(.095, .08, .04, 12).rotateX(Math.PI / 2).translate(s * .285, .02, -.01), B)), ...both(s => cut(new THREE.CylinderGeometry(.06, .06, .05, 11).rotateX(Math.PI / 2).translate(s * .285, .02, -.005), P0)), ...both(s => cut(new THREE.TorusGeometry(.036, .011, 5, 14).translate(s * .315, -.1, .01), '#f2b632')),
+      ...both(s => cut(new THREE.TorusGeometry(.04, .013, 5, 13).rotateY(s * .3).translate(s * .076, .05, .185), D))];
   },
   turtle(K, [A, B, P0, D, X]) {
     const hex = (r, t) => new THREE.CylinderGeometry(r * .62, r, t, 6).rotateX(Math.PI / 2);
@@ -75,38 +104,59 @@ const MASK_PARTS = {
   },
   spider(K, [A, B, P0, D, X]) {
     return [K.shell(A),
-      cut(K.set(new THREE.CylinderGeometry(.07, .07, .018, 3).rotateX(Math.PI / 2), 0, -.015, .004, Math.PI), X), cut(K.set(new THREE.CylinderGeometry(.055, .055, .018, 3).rotateX(Math.PI / 2), 0, -.095, .004), X),
-      ...both(s => cut(curveTube([[s * .06, -.17, .1], [s * .115, -.24, .15], [s * .075, -.36, .15], [s * .03, -.41, .12]], .036, .005, 14, 7), P0)), ...both(s => cut(new THREE.SphereGeometry(.05, 8, 6).translate(s * .06, -.165, .1), B)),
-      // a crown of little legs
-      ...[-3, -2, -1, 1, 2, 3].map(i => { const s = Math.sign(i), k = Math.abs(i); return cut(curveTube([[s * (.06 + k * .035), .24 - k * .045, .04], [s * (.12 + k * .06), .38 - k * .05, .03], [s * (.17 + k * .085), .3 - k * .075, .08]], .02, .004, 10, 5), k % 2 ? B : A); }),
-      ...both(s => cut(K.set(K.bar(.014, .13), s * .16, -.02, .004, s * .2), P0)), ...both(s => cut(K.set(K.socket(.044), s * .072, .055, .002), D)), ...both(s => cut(K.set(K.socket(.026), s * .148, .1, .002), D))];
+      // plates of shell, stepped back over the head
+      ...[0, 1, 2].map(i => cut(new THREE.CylinderGeometry(.13 - i * .022, .175 - i * .02, .045, 7).rotateX(.35 + i * .3).translate(0, .125 + i * .035, .085 - i * .07), i % 2 ? X : B)),
+      // the red mark, and rows of pale paint
+      cut(K.set(new THREE.CylinderGeometry(.062, .062, .022, 3).rotateX(Math.PI / 2), 0, -.02, .006, Math.PI), X), cut(K.set(new THREE.CylinderGeometry(.05, .05, .022, 3).rotateX(Math.PI / 2), 0, -.09, .006), X),
+      ...both(s => [0, 1, 2].map(i => cut(K.set(K.bar(.075 - i * .012, .013), s * .15, -.035 - i * .036, .004, s * .45), P0))).flat(),
+      // two great fangs on hinged bases
+      ...both(s => cut(new RoundedBoxGeometry(.1, .14, .13, 1, .035).rotateX(-.25).translate(s * .068, -.16, .15), B)), ...both(s => cut(new THREE.TorusGeometry(.045, .015, 5, 12).rotateX(1.3).translate(s * .072, -.225, .165), X)), ...both(s => cut(curveTube([[s * .072, -.22, .165], [s * .115, -.31, .21], [s * .085, -.42, .2], [s * .025, -.485, .15]], .042, .004, 18, 8), P0)), ...both(s => cut(curveTube([[s * .052, -.455, .175], [s * .025, -.487, .15]], .013, .003, 5, 6), X)),
+      // feelers
+      ...both(s => cut(curveTube([[s * .15, -.12, .1], [s * .25, -.13, .24], [s * .23, -.24, .32], [s * .19, -.3, .31]], .03, .012, 16, 6), A)), ...both(s => cut(new THREE.IcosahedronGeometry(.028, 0).translate(s * .19, -.305, .31), X)),
+      // a crown of legs
+      ...[-3, -2, -1, 1, 2, 3].flatMap(i => { const s = Math.sign(i), k = Math.abs(i), q = [[s * (.05 + k * .036), .2 - k * .04, .0], [s * (.12 + k * .075), .4 - k * .06, -.02], [s * (.2 + k * .095), .29 - k * .085, .07]]; return [cut(curveTube(q, .026, .005, 14, 6), k % 2 ? B : A), cut(new THREE.IcosahedronGeometry(.027, 0).translate(...q[1]), X)]; }),
+      ...[...Array(14)].map((_, i) => { const a = i * 2.4, x = Math.sin(a) * .13, y = .02 + Math.cos(a) * .12; return cut(K.set(new THREE.ConeGeometry(.007, .06, 4).rotateX(Math.PI / 2 - .5), x, y, .02), P0); }),
+      ...both(s => cut(K.set(K.socket(.046), s * .072, .045, .008), D)), ...both(s => cut(K.set(K.socket(.026), s * .148, .075, .006), D))];
   },
   chameleon(K, [A, B, P0, D, X]) {
-    return [K.shell(A),
-      cut(new THREE.SphereGeometry(1, 12, 9).scale(.028, .2, .16).rotateX(-.35).translate(0, .29, -.01), B), ...[0, 1, 2, 3].map(i => cut(new THREE.ConeGeometry(.024, .075, 4).rotateX(.5 - i * .42).translate(0, .33 + Math.sin(i * 1.05) * .13, .13 - i * .085), X)),
-      // eyes on turrets, looking different ways
-      ...both(s => cut(new THREE.ConeGeometry(.095, .14, 11, 1, true).rotateZ(s * -1.15).rotateY(s * -.55).translate(s * .17, .06, .09), P0)), ...both(s => cut(new THREE.TorusGeometry(.082, .015, 5, 14).rotateY(s * .95).translate(s * .145, .05, .075), X)),
-      cut(new RoundedBoxGeometry(.27, .024, .1, 1, .008).translate(0, -.135, .105), D), cut(new THREE.SphereGeometry(1, 10, 7).scale(.15, .055, .1).translate(0, -.09, .1), A),
-      ...both(s => cut(K.set(new THREE.TorusGeometry(.04, .009, 5, 14, 4.6), s * .1, -.045, .004, s), X)), ...both(s => cut(K.set(K.bar(.1, .014), s * .06, -.2, .003, s * .3), P0)), cut(K.set(K.dot(.026), 0, .1, .003), P0), cut(K.set(K.dot(.018), 0, .16, .003), X)];
+    const fin = (y0, z0, h, l, col, w = .02) => cut(new THREE.SphereGeometry(1, 11, 8).scale(w, h, l).rotateX(-.5).translate(0, y0, z0), col);
+    return [cut(new THREE.SphereGeometry(1, 13, 10).scale(.15, .15, .2), A),
+      // a long snout, split by a wide mouth
+      cut(new THREE.CylinderGeometry(.075, .15, .27, 8).scale(1, 1, .62).rotateX(Math.PI / 2).translate(0, .0, .2), A), cut(new THREE.SphereGeometry(1, 9, 7).scale(.076, .047, .05).translate(0, .0, .335), A),
+      cut(new RoundedBoxGeometry(.2, .022, .3, 1, .008).translate(0, -.062, .165), D), cut(new THREE.CylinderGeometry(.06, .13, .27, 8).scale(1, 1, .45).rotateX(Math.PI / 2 + .1).translate(0, -.1, .165), P0),
+      cut(new THREE.TorusGeometry(.1, .012, 5, 18, Math.PI).rotateX(Math.PI / 2).scale(1, 1, 1.9).translate(0, -.045, .16), X), ...both(s => cut(new THREE.SphereGeometry(.011, 6, 5).translate(s * .03, .032, .36), D)),
+      ...[0, 1, 2, 3].map(i => cut(new THREE.ConeGeometry(.018, .06, 4).rotateX(Math.PI + .3).translate(0, -.15, .24 - i * .075), X)),
+      // the casque: a tall fin swept back, edged in pink
+      fin(.215, -.09, .25, .15, X, .016), fin(.205, -.09, .225, .135, B, .036), fin(.17, -.05, .15, .1, A, .05), ...[0, 1, 2].map(i => cut(new THREE.BoxGeometry(.08, .015, .16 - i * .03).rotateX(-.5).translate(0, .17 + i * .06, -.07 - i * .025), P0)),
+      // eyes on turrets, ringed like targets
+      ...both(s => [[.105, .06, A], [.088, .1, P0], [.068, .135, X], [.05, .165, A]].map(([r, d, col]) => cut(new THREE.CylinderGeometry(r * .86, r, .045, 13).rotateX(Math.PI / 2).rotateY(s * 1.05).translate(s * (.075 + d * .87), .055, .075 + d * .5), col))).flat(),
+      ...both(s => cut(new RoundedBoxGeometry(.03, .025, .26, 1, .008).rotateY(s * -.2).rotateX(.12).translate(s * .078, .085, .2), X)), ...both(s => [0, 1, 2].map(i => cut(K.set(K.dot(.014 - i * .002), s * (.07 - i * .012), -.0 + i * .008, .012), P0))).flat()];
   },
   cobra(K, [A, B, P0, D, X]) {
-    return [
-      ...both(s => cut(new THREE.SphereGeometry(1, 14, 9).scale(.21, .3, .035).rotateY(s * .42).rotateZ(s * .1).translate(s * .22, .0, -.045), B)), ...both(s => cut(new THREE.TorusGeometry(.06, .02, 5, 16).scale(1, 1.3, 1).rotateY(s * .42).translate(s * .26, .04, .005), X)),
-      ...both(s => cut(new THREE.SphereGeometry(.033, 8, 6).scale(1, 1.3, .5).translate(s * .265, .04, .004), P0)),
-      ...[-2, -1, 0, 1, 2].flatMap(i => both(s => cut(new THREE.BoxGeometry(.13, .013, .014).rotateY(s * .42).rotateZ(s * (.15 + i * .05)).translate(s * .25, i * .062 - .135 * (i === 2 ? -.4 : 0), i < 0 ? -.008 : -.022), P0))),
-      K.shell(A), cut(new RoundedBoxGeometry(.2, .1, .15, 1, .035).translate(0, -.12, .12), A), cut(new RoundedBoxGeometry(.18, .02, .15, 1, .006).translate(0, -.175, .115), D),
-      ...both(s => cut(new THREE.ConeGeometry(.018, .14, 6).rotateX(Math.PI - .12).translate(s * .062, -.235, .17), '#fff6dc')),
-      cut(fuse([curveTube([[0, -.18, .16], [0, -.21, .25], [.03, -.25, .31]], .011, .004, 8, 5), curveTube([[0, -.2, .23], [-.012, -.22, .27], [-.035, -.24, .31]], .008, .004, 6, 5)]), '#e8342c'),
-      cut(K.set(new THREE.CylinderGeometry(.05, .05, .02, 4).rotateX(Math.PI / 2), 0, .13, .004), X), ...[.19, .225].map(y => cut(K.set(K.dot(.018), 0, y, .003), D)), ...both(s => cut(K.set(K.bar(.1, .03, .04), s * .07, .065, .012, s * .5), D)), ...both(s => cut(K.set(K.socket(.028, 1.4, .8), s * .075, .02, .004), D))];
+    const scale = r => new THREE.CylinderGeometry(r * .55, r, .035, 6);
+    return [...hoodParts([A, B, P0, D, X]),
+      // a flat wedge of a head, wider at the jaw than the nose
+      cut(new THREE.SphereGeometry(1, 14, 10).scale(.17, .095, .2).translate(0, .045, .03), A), cut(new THREE.CylinderGeometry(.085, .16, .24, 7).scale(1, 1, .55).rotateX(Math.PI / 2).translate(0, .035, .2), A), cut(new THREE.SphereGeometry(1, 9, 7).scale(.088, .05, .06).translate(0, .032, .32), A),
+      ...both(s => cut(new THREE.SphereGeometry(1, 9, 7).scale(.07, .075, .12).translate(s * .125, .01, .02), B)),
+      // scales over the crown and down the nose
+      ...[[0, .135, .07, .06], [0, .122, .17, .045], [0, .1, .25, .034], [-.085, .125, .02, .045], [.085, .125, .02, .045], [-.07, .115, .12, .036], [.07, .115, .12, .036]].map(([x, y, z, r], i) => cut(scale(r).rotateX(.22).rotateZ(-x * 3).translate(x, y, z), i < 3 ? X : B)),
+      // brows, nostrils
+      ...both(s => cut(new RoundedBoxGeometry(.15, .038, .075, 1, .012).rotateZ(s * .38).rotateY(s * -.95).translate(s * .125, .115, .165), D)), ...both(s => cut(new THREE.SphereGeometry(.012, 6, 5).translate(s * .035, .055, .372), D)),
+      // the mouth, wide open
+      cut(new THREE.SphereGeometry(1, 11, 8).scale(.115, .075, .15).translate(0, -.035, .13), '#7a1420'), cut(new RoundedBoxGeometry(.2, .035, .27, 1, .016).rotateX(.5).translate(0, -.135, .15), A), cut(new RoundedBoxGeometry(.165, .02, .24, 1, .008).rotateX(.5).translate(0, -.112, .16), '#c23a48'),
+      ...both(s => cut(curveTube([[s * .058, .0, .285], [s * .062, -.07, .315], [s * .056, -.145, .29], [s * .052, -.175, .265]], .02, .002, 14, 7), '#fff6dc')), ...both(s => cut(new THREE.ConeGeometry(.012, .06, 5).rotateX(.3).translate(s * .06, -.15, .255), '#fff6dc')),
+      cut(fuse([curveTube([[0, -.1, .16], [0, -.13, .3], [0, -.11, .4]], .014, .009, 12, 5), ...both(s => curveTube([[0, -.11, .4], [s * .02, -.115, .45], [s * .055, -.09, .49]], .009, .002, 8, 5))]), '#ff3a3a')];
   }
 };
 const MASK_EYES = {
-  bull: [[.09, .045, .024]], monkey: [[.073, .055, .022, .02]], turtle: [[.118, .022, .028, .006]], spider: [[.072, .055, .034], [.148, .1, .019], [.04, .13, .016], [.1, .155, .013]], chameleon: [], cobra: [[.075, .02, .02]]
+  bull: [[.115, .045, .025, .012]], monkey: [], turtle: [[.118, .022, .028, .006]], spider: [[.072, .045, .035, .012], [.148, .075, .02, .01], [.035, .105, .015, .03], [.095, .115, .013, .025]], chameleon: [], cobra: []
 };
 const maskGeo = b => carved('F' + b, () => MASK_PARTS[b](maskKit(b), PAINT[b]));
 const maskLights = b => lkGeo('mkEy' + b, () => {
   const K = maskKit(b), L = MASK_EYES[b].flatMap(([x, y, r, out = 0]) => both(s => K.set(new THREE.SphereGeometry(r, 8, 6).scale(1.2, .85, .7), s * x, y, out)));
-  if (b === 'chameleon') L.push(...both(s => new THREE.SphereGeometry(.034, 9, 7).translate(s * .222, .083, .12)));
+  if (b === 'monkey') L.push(...both(s => new THREE.SphereGeometry(.023, 8, 6).translate(s * .076, .05, .185)));
+  if (b === 'cobra') L.push(...both(s => new THREE.SphereGeometry(.03, 9, 7).scale(.75, .7, 1.25).rotateY(s * .5).translate(s * .122, .078, .165)));
+  if (b === 'chameleon') L.push(...both(s => new THREE.SphereGeometry(.027, 9, 7).translate(s * .234, .055, .166)));
   return fuse(L);
 });
 // a mask on its own
@@ -134,15 +184,27 @@ const clawsOut = (n, gap, L, col, y, z) => [...Array(n)].map((_, i) => { const x
 
 // the numbers of each two-legged body. hip: how high. arm, leg: length of upper and lower parts. ra, rl: how thick. sh: how far out the shoulders are
 const BUILD_OF = {
-  bull: { hip: .92, arm: [.42, .4], leg: [.44, .42], ra: .115, rl: .125, sh: .43, hs: .17, chest: .42, neck: [0, .5, .2], head: 1.35, lean: .3 },
-  monkey: { hip: .78, arm: [.48, .48], leg: [.36, .36], ra: .075, rl: .085, sh: .3, hs: .15, chest: .36, neck: [0, .47, .12], head: 1.2, lean: .42 },
+  bull: { hip: .92, arm: [.42, .4], leg: [.44, .42], ra: .115, rl: .125, sh: .43, hs: .17, chest: .42, neck: [0, .5, .2], head: 1.5, lean: .3 },
+  monkey: { hip: .78, arm: [.48, .48], leg: [.36, .36], ra: .075, rl: .085, sh: .3, hs: .15, chest: .36, neck: [0, .47, .12], head: 1.3, lean: .42 },
   turtle: { hip: .64, arm: [.34, .32], leg: [.31, .3], ra: .125, rl: .145, sh: .47, hs: .25, chest: .36, neck: [0, .5, .3], head: 1.3, lean: .16 },
-  chameleon: { hip: .8, arm: [.4, .4], leg: [.38, .36], ra: .06, rl: .07, sh: .26, hs: .15, chest: .36, neck: [0, .44, .2], head: 1.25, lean: .5 }
+  chameleon: { hip: .8, arm: [.4, .4], leg: [.38, .36], ra: .06, rl: .07, sh: .26, hs: .15, chest: .36, neck: [0, .44, .2], head: 1.4, lean: .5 }
 };
 const CARVED_TORSO = {
-  bull: ([A, B, P0, D, X]) => ({ hips: [egg(.25, .2, .2, B), bandOf(.25, .1, X), cut(new THREE.CylinderGeometry(.2, .33, .32, 9, 1, true).translate(0, -.16, 0), P0), ...[...Array(9)].map((_, i) => cut(new THREE.ConeGeometry(.07, .16, 4).rotateX(Math.PI).translate(Math.sin(i * .698) * .3, -.36, Math.cos(i * .698) * .3), i % 2 ? X : A))],
-    chest: [egg(.42, .36, .3, A, 0, .22, 0), egg(.3, .2, .24, B, 0, .42, -.14), egg(.26, .22, .1, P0, 0, .2, .24), ...[0, 1, 2].map(i => cut(new THREE.BoxGeometry(.3 - i * .06, .025, .03).translate(0, .3 - i * .09, .335 - i * .004), X)), ...both(s => egg(.17, .16, .17, B, s * .42, .38, 0))] }),
-  monkey: ([A, B, P0, D, X]) => ({ hips: [egg(.17, .16, .15, B), bandOf(.18, .07, X)], chest: [egg(.26, .29, .21, A, 0, .16, 0), egg(.16, .2, .08, P0, 0, .13, .17), cut(new THREE.TorusGeometry(.055, .013, 5, 14).translate(0, .14, .25), X), ...both(s => egg(.1, .1, .1, B, s * .28, .33, 0))] }),
+  bull: ([A, B, P0, D, X]) => ({
+    hips: [egg(.25, .2, .2, B), bandOf(.275, .11, D, .045), bandOf(.285, .11, X, .014), cut(new THREE.CylinderGeometry(.1, .1, .06, 8).rotateX(Math.PI / 2).translate(0, .11, .27), X), cut(new THREE.CylinderGeometry(.06, .06, .08, 4).rotateX(Math.PI / 2).translate(0, .11, .275), A),
+      // a kilt of wide straps, studded at the ends
+      ...[...Array(10)].flatMap((_, i) => { const a = i * .6283, q = g => g.rotateX(-.2).translate(0, -.12, .27).rotateY(a); return [cut(q(new RoundedBoxGeometry(.15, .34, .03, 1, .01)), i % 2 ? P0 : A), cut(q(new THREE.ConeGeometry(.075, .1, 3).rotateX(Math.PI).translate(0, -.21, 0)), X)]; })],
+    chest: [egg(.42, .36, .3, A, 0, .2, 0), egg(.34, .27, .27, B, 0, .43, -.16), ...[0, 1, 2, 3].map(i => cut(new THREE.ConeGeometry(.06, .18, 5).rotateX(-1.1).translate(0, .66 - i * .13, -.32 - Math.sin(i * .9) * .07), i % 2 ? X : D)),
+      // chest and stomach, cut in blocks
+      ...both(s => cut(new RoundedBoxGeometry(.25, .2, .12, 1, .05).rotateY(s * .32).translate(s * .135, .31, .26), P0)), ...both(s => [0, 1, 2].map(i => cut(new RoundedBoxGeometry(.13 - i * .012, .085, .07, 1, .025).rotateY(s * .2).translate(s * .072, .155 - i * .098, .285 - i * .02), P0))).flat(), cut(new THREE.CylinderGeometry(.05, .05, .04, 6).rotateX(Math.PI / 2).translate(0, .36, .335), X),
+      // shoulders like boulders, with gold plates and a spike
+      ...both(s => egg(.2, .19, .2, A, s * .43, .37, 0)), ...both(s => cut(new THREE.CylinderGeometry(.09, .215, .13, 7).rotateZ(s * -.75).translate(s * .49, .48, 0), X)), ...both(s => cut(new THREE.CylinderGeometry(.06, .165, .12, 7).rotateZ(s * -.75).translate(s * .53, .52, 0), B)), ...both(s => cut(new THREE.ConeGeometry(.055, .2, 6).rotateZ(s * -.75).translate(s * .615, .6, 0), P0))] }),
+  monkey: ([A, B, P0, D, X]) => ({
+    hips: [egg(.18, .16, .16, B), bandOf(.2, .08, X, .04), bandOf(.205, .08, '#f2b632', .012), ...both(s => cut(new THREE.TorusGeometry(.055, .02, 5, 10).translate(s * .055, .08, .205), X)), ...both(s => cut(new RoundedBoxGeometry(.075, .3, .025, 1, .008).rotateZ(s * .16).rotateX(-.12).translate(s * .055, -.1, .2), s > 0 ? X : '#178073')), ...[...Array(9)].map((_, i) => cut(new THREE.ConeGeometry(.055, .17, 4).rotateX(Math.PI - .2).translate(0, -.05, .16).rotateY(i * .698), i % 2 ? A : B))],
+    chest: [egg(.26, .29, .21, A, 0, .16, 0), ...both(s => cut(new RoundedBoxGeometry(.16, .14, .07, 1, .035).rotateY(s * .35).translate(s * .085, .23, .185), P0)), egg(.13, .14, .08, P0, 0, .04, .155), cut(new THREE.TorusGeometry(.06, .015, 5, 16).translate(0, .14, .225), X), cut(new THREE.OctahedronGeometry(.032).translate(0, .14, .235), '#f2b632'),
+      // a ruff of carved fur round the neck and shoulders, two rows deep
+      ...[...Array(16)].map((_, i) => { const a = i * .3927; return cut(new THREE.ConeGeometry(.066, .25, 5).rotateX(Math.PI - .85).translate(0, -.04, .17).rotateY(a).scale(1.35, 1, .95).translate(0, .4, -.01), i % 2 ? B : A); }), ...[...Array(13)].map((_, i) => { const a = i * .4833 + .2; return cut(new THREE.ConeGeometry(.05, .19, 5).rotateX(Math.PI - 1.05).translate(0, .02, .12).rotateY(a).scale(1.3, 1, .95).translate(0, .43, -.01), i % 2 ? P0 : X); }),
+      ...both(s => egg(.12, .12, .12, A, s * .29, .33, 0)), ...both(s => cut(new THREE.CylinderGeometry(.05, .135, .08, 7).rotateZ(s * -.8).translate(s * .335, .39, 0), '#f2b632')), ...[0, 1, 2, 3].map(i => cut(new THREE.ConeGeometry(.045, .14, 4).rotateX(-1.9).translate(0, .28 - i * .11, -.2), i % 2 ? X : B))] }),
   turtle: ([A, B, P0, D, X]) => {
     const W = .6, H = .66, Z = .46, Y = .16, dome = (x, y) => { const z = -Math.sqrt(Math.max(.06, 1 - (x / W) ** 2 - (y / H) ** 2)) * Z; return { p: v3(x, Y + y, z - .04), n: v3(x / W / W, y / H / H, z / Z / Z).normalize() }; };
     const plate = (x, y, r, t, col) => { const q = dome(x, y); return cut(new THREE.CylinderGeometry(r * .35, r, t, 6).translate(0, t * .3, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), q.n)).translate(q.p.x, q.p.y, q.p.z), col); };
@@ -160,12 +222,19 @@ const CARVED_TORSO = {
         cut(new THREE.CylinderGeometry(.17, .2, .16, 9).rotateX(.9).translate(0, .44, .16), A), cut(new THREE.CylinderGeometry(.205, .205, .035, 9).rotateX(.9).translate(0, .42, .13), X),
         ...both(s => cut(new THREE.CylinderGeometry(.05, .2, .15, 6).rotateZ(s * -.95).translate(s * .47, .43, .03), B)), ...both(s => cut(new THREE.CylinderGeometry(.215, .215, .035, 6).rotateZ(s * -.95).translate(s * .42, .4, .03), X))] };
   },
-  chameleon: ([A, B, P0, D, X]) => ({ hips: [egg(.15, .17, .17, B)], chest: [egg(.21, .3, .21, A, 0, .14, 0), egg(.12, .22, .08, P0, 0, .1, .16), ...[0, 1, 2, 3, 4].map(i => cut(new THREE.ConeGeometry(.04, .13, 4).rotateX(-1.35).translate(0, .4 - i * .115, -.19 - Math.sin(i * .8) * .035), X)), ...both(s => cut(new THREE.TorusGeometry(.07, .014, 5, 14, 4.6).rotateY(s * 1.2).translate(s * .195, .15, .05), X))] })
+  chameleon: ([A, B, P0, D, X]) => ({
+    hips: [egg(.16, .18, .19, A), bandOf(.175, .04, X, .018), bandOf(.17, -.05, P0, .014), ...[0, 1].map(i => cut(new THREE.ConeGeometry(.05, .17, 4).scale(.5, 1, 1).rotateX(-1.3).translate(0, .1 - i * .12, -.2), X))],
+    chest: [egg(.21, .3, .22, A, 0, .14, 0), ...[0, 1, 2, 3, 4].map(i => cut(new RoundedBoxGeometry(.21 - Math.abs(i - 1.6) * .03, .072, .07, 1, .025).translate(0, .33 - i * .088, .185 - Math.abs(i - 2) * .014), i % 2 ? '#e2cd6c' : P0)),
+      // a sail down the back, tallest between the shoulders
+      ...[...Array(8)].map((_, i) => { const h = .13 + Math.sin(i / 7 * Math.PI) * .13; return cut(new THREE.ConeGeometry(.055, h, 4).scale(.45, 1, 1).translate(0, h / 2, 0).rotateX(-1.45 + (i - 3) * .07).translate(0, .42 - i * .082, -.155 - Math.sin(i * .45) * .04), i % 2 ? X : P0); }),
+      // stripes and spots round the ribs
+      ...both(s => [0, 1, 2, 3].map(i => cut(new THREE.BoxGeometry(.018, .04, .24).rotateX(.35).translate(s * (.2 - Math.abs(i - 1.2) * .012), .29 - i * .095, -.01), i % 2 ? X : B))).flat(), ...both(s => [0, 1].map(i => cut(new THREE.TorusGeometry(.045, .012, 5, 12, 5).rotateY(s * 1.05).translate(s * .185, .24 - i * .16, .09), P0))).flat(),
+      ...both(s => egg(.09, .09, .09, B, s * .24, .32, 0)), ...both(s => [0, 1].map(i => cut(new THREE.ConeGeometry(.035, .12, 4).rotateZ(s * (-.6 - i * .5)).translate(s * (.27 + i * .035), .41 - i * .055, 0), i ? P0 : X))).flat()] })
 };
 // what is at the end of each arm and leg
 const BEAST_HANDS = {
-  bull: ([A, B, P0, D, X]) => [hoof(.12, D), bandOf(.12, .02, X)],
-  monkey: ([A, B, P0, D, X]) => [egg(.095, .1, .07, P0, 0, -.06, 0), ...[-1, 0, 1].map(i => cut(new THREE.CapsuleGeometry(.024, .08, 3, 6).rotateX(-.5).translate(i * .05, -.17, .03), P0)), cut(new THREE.CapsuleGeometry(.024, .06, 3, 6).rotateZ(.8).translate(.1, -.08, .03), P0)],
+  bull: ([A, B, P0, D, X]) => [...both(s => cut(new THREE.CylinderGeometry(.075, .125, .2, 6).scale(.72, 1, 1.15).translate(s * .056, -.1, .02), D)), ...[...Array(8)].map((_, i) => cut(new THREE.ConeGeometry(.04, .13, 4).rotateX(Math.PI - .35).translate(0, .0, .1).rotateY(i * .785), i % 2 ? P0 : B)), bandOf(.125, .04, X)],
+  monkey: ([A, B, P0, D, X]) => [egg(.105, .1, .08, B, 0, -.05, 0), ...[-1.5, -.5, .5, 1.5].flatMap(i => [cut(new THREE.CapsuleGeometry(.027, .06, 3, 6).rotateX(-.35).translate(i * .05, -.14, .02), P0), cut(new THREE.CapsuleGeometry(.025, .05, 3, 6).rotateX(-1.5).translate(i * .05, -.19, .065), P0)]), cut(new THREE.CapsuleGeometry(.027, .07, 3, 6).rotateZ(.8).translate(.11, -.07, .04), P0), cut(new RoundedBoxGeometry(.13, .06, .03, 1, .01).translate(0, -.05, -.075), '#f2b632')],
   turtle: ([A, B, P0, D, X]) => [egg(.13, .1, .13, A, 0, -.05, .02), ...clawsOut(3, .075, .17, P0, -.05, .1)],
   chameleon: ([A, B, P0, D, X]) => [egg(.06, .06, .06, B, 0, -.03, 0), ...both(s => cut(new THREE.CapsuleGeometry(.03, .12, 3, 6).rotateX(-.55).rotateY(s * .5).translate(s * .045, -.11, .06), P0)), ...both(s => cut(new THREE.ConeGeometry(.02, .07, 5).rotateX(2.4).translate(s * .085, -.19, .12), D))]
 };
@@ -175,6 +244,9 @@ const limbGeo = (b, n) => carved('L' + b + n, () => {
   if (n[1] === '1') return [knuckle(r * 1.25, B), peg(r * 1.05, r * .82, L[0], A), bandOf(r * 1.12, -L[0] * .55, P0), bandOf(r * 1.1, -L[0] * .72, X, .012)];
   // the turtle has a scale on each forearm, like a small shield
   if (n === 'a2' && b === 'turtle') return [knuckle(r, D), peg(r * .85, r * .95, L[1], A), ...armScale(-L[1] * .5, r * .95, C)];
+  if (n[1] === '2' && b === 'bull') return [knuckle(r * 1.02, D), peg(r * .85, r * 1.05, L[1], A), cut(new THREE.CylinderGeometry(r * 1.12, r * 1.2, L[1] * .5, 7).translate(0, -L[1] * .55, 0), D), bandOf(r * 1.25, -L[1] * .3, X, .016), bandOf(r * 1.3, -L[1] * .8, X, .016), ...[0, 1, 2].map(i => cut(new THREE.ConeGeometry(.03, .09, 5).rotateX(Math.PI / 2).translate(0, -L[1] * (.4 + i * .15), r * 1.25), P0))];
+  if (n[1] === '2' && b === 'monkey') return [knuckle(r * 1.02, D), peg(r * .85, r * .95, L[1], A), ...(arm ? [cut(new THREE.CylinderGeometry(r * 1.12, r * 1.3, .17, 8).translate(0, -L[1] * .72, 0), X), bandOf(r * 1.3, -L[1] * .54, '#f2b632', .012), bandOf(r * 1.42, -L[1] * .9, '#f2b632', .014)] : [bandOf(r * 1.1, -L[1] * .7, X, .03)]), ...[...Array(5)].map((_, i) => cut(new THREE.ConeGeometry(.032, .11, 4).rotateX(Math.PI - .5).translate(0, -.06, -r * .8).rotateY((i - 2) * .55), B))];
+  if (n[1] === '2' && b === 'chameleon') return [knuckle(r * 1.05, X), peg(r * .85, r * .95, L[1], A), ...[.25, .45, .65, .85].map((k, i) => bandOf(r * 1.06, -L[1] * k, i % 2 ? X : P0, .018)), cut(new THREE.ConeGeometry(.03, .11, 4).rotateX(-1.9).translate(0, -.04, -r), P0)];
   if (n[1] === '2') return [knuckle(r * 1.02, D), peg(r * .85, r * .95, L[1], A), bandOf(r * 1.02, -L[1] * .62, X), bandOf(r * 1.02, -L[1] * .8, P0, .014)];
   return arm || b !== 'monkey' ? BEAST_HANDS[b](C) : [egg(.075, .05, .14, P0, 0, -.04, .06)];
 });
@@ -206,16 +278,18 @@ function carvedBiped(b, S) {
   const legs = [-1, 1].map(s => { const A = joint(body, s * o.hs, -.04, 0), E = joint(A, 0, -o.leg[0], 0), F = joint(E, 0, -o.leg[1] + .06, 0); part(limbGeo(b, 'l1'), S.wood, A); part(limbGeo(b, 'l2'), S.wood, E); part(limbGeo(b, 'l3'), S.wood, F); return { A, E, F }; });
   const tail = [];
   if (b === 'monkey' || b === 'chameleon' || b === 'bull') {
-    const n = b === 'bull' ? 3 : 6, L = b === 'bull' ? .2 : .19;
+    const n = b === 'bull' ? 3 : b === 'chameleon' ? 9 : 7, L = b === 'bull' ? .2 : b === 'chameleon' ? .165 : .18;
     let at = joint(body, 0, .02, -.13);
     for (let i = 0; i < n; i++) {
-      const J = i ? joint(at, 0, 0, -L) : at, last = i === n - 1, r = lerp(b === 'chameleon' ? .075 : .045, .025, i / n);
-      part(carved('Tl' + b + i, () => [cut(new THREE.CylinderGeometry(r, r * .9, L * 1.05, 6).rotateX(Math.PI / 2).translate(0, 0, -L / 2), i % 2 ? C[4] : C[0]), ...(last && b === 'bull' ? [egg(.06, .06, .12, C[3], 0, 0, -L * 1.2)] : [])]), S.wood, J);
+      const J = i ? joint(at, 0, 0, -L) : at, last = i === n - 1, r = lerp(b === 'chameleon' ? .095 : .05, .03, i / n);
+      part(carved('Tl' + b + i, () => [cut(new THREE.CylinderGeometry(r, r * .9, L * 1.05, 6).rotateX(Math.PI / 2).translate(0, 0, -L / 2), i % 2 ? C[4] : C[0]), knuckle(r * .98, C[1]), ...(last && b === 'bull' ? [bandOf(.045, 0, C[4]), ...[0, 1, 2, 3, 4].map(q => cut(new THREE.ConeGeometry(.04, .24, 4).rotateX(-Math.PI / 2 + .22).translate(0, .02, -L - .08).rotateZ(q * 1.257), C[3]))] : last && b === 'monkey' ? [0, 1, 2, 3].map(q => cut(new THREE.ConeGeometry(.045, .16, 4).rotateX(-Math.PI / 2 + .25).translate(0, .02, -L - .04).rotateZ(q * 1.571), C[1])) : [])]), S.wood, J);
       tail.push(J);
       at = J;
     }
   }
-  const w = { root, body, chest, neck, head, arms, legs, tail, ph: 0, air: 0 };
+  const wrist = joint(arms[1].E, 0, -o.arm[1] * .42, 0);
+  wrist.userData.r = { bull: .165, monkey: .12, turtle: .2, chameleon: .09 }[b];
+  const w = { root, body, chest, neck, head, arms, legs, tail, wrist, ph: 0, air: 0 };
   const to = (q, k, x, v) => { q[k] = lerp(q[k], x, v); };
   w.step = (dt, A, sp, fwd, side, pitch, g) => {
     w.ph += dt * (3 + sp * (b === 'turtle' ? 1.6 : 1.05)) * (fwd < -.1 ? -1 : 1);
@@ -241,7 +315,7 @@ function carvedBiped(b, S) {
       R.E.rotation.set(b === 'monkey' ? -.35 : -.85, 0, 0);
       R.F.rotation.set(-.1, 0, 0);
     });
-    tail.forEach((J, i) => { J.rotation.x = b === 'chameleon' ? (i ? .75 : -.35) : b === 'bull' ? (i ? -.25 : -.75) : (i ? .42 : .1); J.rotation.y = Math.sin(T * 2.4 - i * .6) * .16; });
+    tail.forEach((J, i) => { J.rotation.x = b === 'chameleon' ? (i ? .3 + i * .075 : -.3) : b === 'bull' ? (i ? -.25 : -.75) : (i ? .42 : .1); J.rotation.y = Math.sin(T * 2.4 - i * .6) * .16; });
     // ---- the blows
     const s = smooth01(k, .06, .42), v = inOut(k, .08, .6), o1 = c.i ? 1 : -1;
     if (c.n === 'mhorn') { chest.rotation.x = lerp(chest.rotation.x, .75, v); chest.rotation.y = lerp(0, o1 * lerp(-1, 1.15, s), v); neck.rotation.x = lerp(neck.rotation.x, -.15 - pitch * .5, v); neck.rotation.z = lerp(0, o1 * lerp(.5, -.7, s), v); }
@@ -269,10 +343,10 @@ function spiderLegs(S, parent, r, y, k = 1) {
     const s = i % 2 ? 1 : -1, j = Math.floor(i / 2), a = [.62, 1.2, 1.8, 2.45][j], A = joint(parent, Math.sin(a) * r * s, y, Math.cos(a) * r), E = joint(A, 0, 0, .62), F = joint(E, 0, 0, .78);
     A.rotation.order = 'YXZ';
     A.scale.setScalar(k);
-    const C = PAINT.spider, seg = (n, r0, r1, len, tip) => carved('Sl' + n, () => [cut(new THREE.CylinderGeometry(r1, r0, len, 6).rotateX(Math.PI / 2).translate(0, 0, len / 2), C[0]), cut(new THREE.IcosahedronGeometry(r0 * 1.25, 1), C[1]), cut(new THREE.CylinderGeometry(r0 * 1.12, r0 * 1.12, .05, 8).rotateX(Math.PI / 2).translate(0, 0, len * .6), tip)]);
-    part(seg(1, .062, .05, .62, C[4]), S.wood, A);
-    part(seg(2, .052, .036, .78, C[2]), S.wood, E);
-    part(seg(3, .038, .006, .62, C[4]), S.wood, F);
+    const C = PAINT.spider, seg = (n, r0, r1, len, tip) => carved('Sl' + n, () => [cut(new THREE.CylinderGeometry(r1, r0, len, 6).rotateX(Math.PI / 2).translate(0, 0, len / 2), C[0]), cut(new THREE.IcosahedronGeometry(r0 * 1.35, 1), C[1]), cut(new THREE.ConeGeometry(r0 * .7, r0 * 2.6, 5).translate(0, r0 * 1.7, 0), tip), ...[.3, .45, .78].flatMap((k, i) => both(s => cut(new THREE.ConeGeometry(.013, .1, 4).translate(0, .05, 0).rotateX(.6).rotateZ(s * -.7).translate(s * r0 * .5, r0 * .5, len * k), C[2]))), cut(new THREE.CylinderGeometry(r0 * 1.1, r0 * 1.1, .025, 8).rotateX(Math.PI / 2).translate(0, 0, len * .7), C[2]), cut(new THREE.CylinderGeometry(r0 * 1.12, r0 * 1.12, .05, 8).rotateX(Math.PI / 2).translate(0, 0, len * .6), tip)]);
+    part(seg(1, .078, .058, .62, C[4]), S.wood, A);
+    part(seg(2, .064, .042, .78, C[2]), S.wood, E);
+    part(seg(3, .046, .006, .62, C[4]), S.wood, F);
     L.push({ A, E, F, s, j, yaw: a * s, off: (i % 2) * Math.PI + j * 1.57 });
   }
   return L;
@@ -287,9 +361,15 @@ function stepLegs(L, ph, m, air) {
 }
 function carvedSpider(S) {
   const C = PAINT.spider, root = new THREE.Group(), body = joint(root, 0, .92, 0);
-  part(carved('SpB', () => [egg(.27, .22, .3, C[0]), egg(.31, .28, .38, C[1], 0, .17, -.52), cut(new THREE.CylinderGeometry(.09, .09, .16, 7).rotateX(1.2).translate(0, .07, -.24), C[3]),
-    ...[[.12, 3], [.09, 3]].map(([r], i) => cut(new THREE.CylinderGeometry(r, r, .03, 3).rotateY(i * Math.PI).translate(0, .45 - i * .012, -.44 - i * .17), C[4])), ...[0, 1, 2].map(i => cut(new THREE.TorusGeometry(.29 - i * .035, .014, 5, 18).translate(0, .17, -.62 - i * .1), C[2])), ...[...Array(8)].map((_, i) => cut(new THREE.ConeGeometry(.02, .13, 4).translate(0, .06, 0).rotateX(-.4).translate(Math.sin(i * 2.4) * .16, .4 + Math.cos(i * 2.4) * .02, -.5 + Math.cos(i * 2.4) * .22), C[0]))]), S.wood, body);
-  const neck = joint(body, 0, .12, .3), head = headOn('spider', S, joint(neck, 0, .06, .05), 1.3), legs = spiderLegs(S, body, .22, .02), w = { root, body, neck, head, legs, ph: 0, air: 0 };
+  part(carved('SpB', () => [egg(.27, .2, .31, C[0]), ...[0, 1, 2].map(i => cut(new THREE.CylinderGeometry(.13 - i * .03, .25 - i * .055, .06, 7).scale(1, 1, 1.15).translate(0, .15 + i * .042, .02), i % 2 ? C[4] : C[1])), cut(new THREE.CylinderGeometry(.09, .09, .16, 7).rotateX(1.2).translate(0, .07, -.27), C[3]),
+    // the great round back: ridged, spined and marked
+    egg(.36, .32, .44, C[1], 0, .21, -.62), ...[0, 1, 2, 3].map(i => { const z = -.36 - i * .17, r = Math.sqrt(Math.max(.05, 1 - ((z + .62) / .44) ** 2)); return cut(new THREE.TorusGeometry(1, .045, 5, 22).scale(.365 * r, .325 * r, .45).translate(0, .21, z), i % 2 ? C[2] : C[4]); }),
+    ...[[-.45, .115], [-.7, .15]].map(([z, r], i) => cut(new THREE.CylinderGeometry(r * .8, r, .05, 3).rotateY(i * Math.PI).rotateX(i ? -.2 : .3).translate(0, .525 - i * .01, z), C[4])),
+    ...both(s => [0, 1, 2, 3].map(i => cut(new THREE.ConeGeometry(.045, .2 - i * .02, 5).translate(0, .08, 0).rotateZ(s * -.85).rotateX(-.25 - i * .12).translate(s * (.27 - i * .025), .4 - i * .02, -.42 - i * .15), i % 2 ? C[2] : C[0]))).flat(), ...both(s => cut(new THREE.ConeGeometry(.035, .16, 5).rotateX(-2).translate(s * .06, .1, -1.07), C[2])),
+    ...[...Array(16)].map((_, i) => { const a = i * 2.4, x = Math.sin(a) * .22, z = Math.cos(a) * .27; return cut(new THREE.ConeGeometry(.012, .13, 4).translate(0, .05, 0).rotateX(-.45).rotateZ(-x * 2).translate(x, .21 + .32 * Math.sqrt(Math.max(.05, 1 - (x / .36) ** 2 - (z / .44) ** 2)), -.62 + z), C[0]); })]), S.wood, body);
+  const neck = joint(body, 0, .12, .3), head = headOn('spider', S, joint(neck, 0, .06, .05), 1.3), legs = spiderLegs(S, body, .22, .02), wrist = joint(legs[1].E, 0, 0, .3), w = { root, body, neck, head, legs, wrist, ph: 0, air: 0 };
+  wrist.rotation.x = -Math.PI / 2;
+  wrist.userData.r = .1;
   w.step = (dt, A, sp, fwd, side, pitch, g) => {
     w.ph += dt * (2 + sp * 1.9) * (fwd < -.1 ? -1 : 1);
     w.air = damp(w.air, g ? 0 : 1, 12, dt);
@@ -306,30 +386,48 @@ function carvedSpider(S) {
 
 // ---- no legs at all
 function carvedCobra(S) {
-  const C = PAINT.cobra, N = 20, root = new THREE.Group(), im = new THREE.InstancedMesh(carved('CoS', () => [cut(new THREE.CylinderGeometry(1, 1.06, 1, 10).rotateX(Math.PI / 2), C[0]), cut(new THREE.CylinderGeometry(1.09, 1.09, .3, 10).rotateX(Math.PI / 2).translate(0, 0, .2), C[1]), cut(new THREE.BoxGeometry(1, .3, .9).translate(0, -.86, 0), C[2]), cut(new THREE.CylinderGeometry(.42, .42, .3, 4).translate(0, .98, 0), C[4])]), S.wood, N), body = joint(root, 0, 0, 0), neck = joint(body), head = headOn('cobra', S, neck, 1.45);
+  const C = PAINT.cobra, N = 46, K = 13, SIZE = 1.5, root = new THREE.Group(), im = new THREE.InstancedMesh(carved('CoS', () => [
+    cut(new THREE.CylinderGeometry(.96, 1.05, 1, 10).rotateX(Math.PI / 2), C[0]), cut(new THREE.CylinderGeometry(1.1, 1.1, .34, 10, 1, false, .9, 4.48).rotateX(Math.PI / 2).translate(0, 0, .2), C[3]),
+    cut(new RoundedBoxGeometry(1.35, .3, .92, 1, .1).translate(0, -.88, 0), C[2]), ...[-.62, 0, .62].map((a, i) => cut(new THREE.CylinderGeometry(.2, .42, .24, 4).rotateY(Math.PI / 4).rotateZ(-a).translate(Math.sin(a) * 1.02, Math.cos(a) * 1.02, i === 1 ? 0 : .1), i === 1 ? C[4] : C[1]))]), S.wood, N), body = joint(root, 0, 0, 0), neck = joint(body), head = headOn('cobra', S, neck, SIZE);
   im.castShadow = im.receiveShadow = true;
   im.frustumCulled = false;
+  const plain0 = new THREE.Color('#ffffff'), band = new THREE.Color('#4f8f9c');
+  for (let i = 0; i < N; i++) im.setColorAt(i, i > 8 && i % 6 < 2 ? band : plain0);   // darker bands down the back
   root.add(im);
-  const w = { root, body, neck, head, ph: 0, air: 0, rear: 0, im }, pts = [...Array(9)].map(() => v3()), curve = new THREE.CatmullRomCurve3(pts), P1 = v3(), P2 = v3(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = v3();
+  const wrist = joint(root);   // no wrists: it goes round the neck, under the hood
+  wrist.userData.r = .23;
+  const w = { root, body, neck, head, wrist, ph: 0, air: 0, rear: 0, lie: 0, im }, pts = [...Array(K)].map(() => v3()), curve = new THREE.CatmullRomCurve3(pts), P1 = v3(), P2 = v3(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = v3(), up = v3();
   w.step = (dt, A, sp, fwd, side, pitch, g) => {
     w.ph += dt * (1.6 + sp * 1.05) * (fwd < -.1 ? -1 : 1);
-    const c = act(A), k = c.k, mv = Math.min(1, sp / 5), hot = c.n ? inOut(k, .12, .7) : 0;
+    const c = act(A), k = c.k, hot = c.n ? inOut(k, .12, .7) : 0;
+    w.lie = damp(w.lie, Math.min(1, sp / 3.5), 6, dt);
+    const mv = w.lie;
     w.rear = damp(w.rear, c.n === 'mspit' || c.n === 'mstare' || c.n === 'mroar' ? 1 : 0, 14, dt);
-    const h = 1.02 + w.rear * .42 - mv * .12 + Math.sin(T * 1.9) * .03, sway = Math.sin(T * 1.9) * .06 * (1 - mv), snap = c.n === 'mspit' ? Math.max(0, punchOut(k)) * .3 : 0, dive = c.n === 'mcharge' ? hot : 0;
-    const y = lerp(h, .55, dive);
-    pts[0].set(sway, y, .3 + snap + dive * .5); pts[1].set(sway * .7, y * .72, .13 + snap * .4); pts[2].set(0, y * .36, .06); pts[3].set(Math.sin(w.ph) * .1, .15, -.1);
-    for (let i = 4; i < 9; i++) pts[i].set(Math.sin(w.ph - (i - 3) * 1.15) * (.18 + (i - 4) * .06) + (1 - mv) * Math.sin(i * 1.5) * .2, .12 - (i - 4) * .012, -.1 - (i - 3) * lerp(.17, .34, mv));
+    const h = 1.12 + w.rear * .4 - mv * .14 + Math.sin(T * 1.9) * .03, sway = Math.sin(T * 1.9) * .07 * (1 - mv), snap = c.n === 'mspit' ? Math.max(0, punchOut(k)) * .34 : 0, dive = c.n === 'mcharge' ? hot : 0, y = lerp(h, .55, dive);
+    // the front stands up in an S
+    pts[0].set(sway, y, .2 + snap + dive * .5); pts[1].set(sway * .8, y * .78, .02 + snap * .5); pts[2].set(sway * .3, y * .5, -.04 + w.rear * .05); pts[3].set(0, y * .24, .1); pts[4].set(.06, .17, .2 - mv * .25);
+    // the rest lies in a coil, or streams out behind when he moves
+    for (let i = 5; i < K; i++) {
+      const n = i - 4, a = n * 1.02 + .25, r = .5 - n * .022;
+      pts[i].set(lerp(Math.sin(a) * r, Math.sin(w.ph - n * 1.05) * (.2 + n * .035), mv), lerp(.17 - n * .008, .15 - n * .012, mv), lerp(Math.cos(a) * r - .28, -.12 - n * .33, mv));
+    }
     curve.updateArcLengths();
     for (let i = 0; i < N; i++) {
-      const u = i / (N - 1); curve.getPoint(u, P1); curve.getPoint(Math.min(1, u + .02), P2); if (u >= 1) { curve.getPoint(.98, P2); P2.sub(P1).multiplyScalar(-1).add(P1); }
-      m.lookAt(P1, P2, UPV0); q.setFromRotationMatrix(m);
-      const r = u < .45 ? lerp(.1, .155, u / .45) : .155 * Math.pow(1 - (u - .45) / .56, .7) + .008;
-      im.setMatrixAt(i, m.compose(P1, q, sc.set(r, r, lerp(.17, .15, u))));
+      const u = i / (N - 1);
+      curve.getPointAt(u, P1); curve.getPointAt(Math.max(0, u - .012), P2);
+      if (!i) { curve.getPointAt(.012, P2); P2.sub(P1).multiplyScalar(-1).add(P1); }
+      const flat = smooth01(u, .16, .32);   // its back faces behind him while it stands, and up once it lies down
+      m.lookAt(P2, P1, up.set(0, flat, flat - 1)); q.setFromRotationMatrix(m);
+      const r = u < .3 ? lerp(.105, .175, u / .3) : .175 * Math.pow(Math.max(0, 1 - (u - .3) / .71), .62) + .006;
+      im.setMatrixAt(i, m.compose(P1, q, sc.set(r, r, curve.getLength() / N * 1.12)));
     }
     im.instanceMatrix.needsUpdate = true;
-    neck.position.copy(pts[0]).add(_a.set(0, .08, .08));
-    neck.rotation.set(-pitch * .8 + .08 + dive * .3, 0, sway * 2 + (c.n === 'mstare' ? Math.sin(k * 12) * .3 : 0));
-    head.scale.set(1.45 * (1 + w.rear * .3), 1.45, 1.45);   // the hood opens
+    curve.getPointAt(.17, P1); curve.getPointAt(.13, P2);
+    wrist.position.copy(P1); wrist.position.z += .05;
+    wrist.quaternion.setFromUnitVectors(UPV0, P2.sub(P1).normalize());
+    neck.position.copy(pts[0]).add(_a.set(0, .1, .06));
+    neck.rotation.set(-pitch * .8 + .05 + dive * .3, 0, sway * 1.6 + (c.n === 'mstare' ? Math.sin(k * 12) * .3 : 0));
+    head.scale.set(SIZE * (.94 + w.rear * .32 - dive * .3), SIZE, SIZE);   // the hood spreads when he strikes
   };
   return w;
 }
@@ -345,7 +443,10 @@ function makeTotem(S) {
   const root = new THREE.Group(), body = joint(root, 0, .78, 0), W0 = '#c79a63', W1 = '#7a5230', X = '#f0a92c', D = '#24120b';
   part(carved('To', () => [
     cut(new THREE.CylinderGeometry(.33, .4, .5, 9).translate(0, .12, 0), W1), cut(new THREE.CylinderGeometry(.36, .33, .52, 9).translate(0, .6, 0), W0), cut(new THREE.CylinderGeometry(.24, .36, .16, 9).translate(0, .93, 0), W1),
-    ...[-.12, .36, .87].map(y => cut(new THREE.CylinderGeometry(.41, .41, .05, 9).translate(0, y, 0), X)),
+    ...[-.12, .36, .87].map(y => cut(new THREE.CylinderGeometry(.41, .41, .05, 9).translate(0, y, 0), X)), ...[-.055, .425].flatMap(y => [...Array(18)].map((_, i) => cut(new THREE.ConeGeometry(.045, .09, 4).rotateX(i % 2 ? Math.PI : 0).translate(0, y, .385).rotateY(i * .349), i % 2 ? '#fff3d6' : D))),
+    // painted boards that spread from the shoulders like wings
+    ...both(s => [0, 1, 2, 3, 4].map(i => cut(new RoundedBoxGeometry(.62 - i * .07, .13, .05, 1, .015).translate(s * (.31 - i * .035), 0, 0).rotateZ(s * (.62 - i * .27)).translate(s * .3, .72 - i * .085, -.16), ['#b5301f', '#f0a92c', '#1e5560', '#f0dcae', '#3f9a5c'][i]))).flat(), ...both(s => cut(new THREE.CylinderGeometry(.11, .11, .08, 8).rotateX(Math.PI / 2).translate(s * .36, .62, -.13), D)), ...both(s => cut(new THREE.CylinderGeometry(.06, .06, .1, 8).rotateX(Math.PI / 2).translate(s * .36, .62, -.125), X)),
+    ...both(s => cut(new THREE.TorusGeometry(.085, .03, 6, 14).rotateY(Math.PI / 2).rotateZ(s * .5).translate(s * .6, .985, .045), X)),
     // unpainted, with the chisel marks still in it
     ...[...Array(26)].map((_, i) => { const a = i * 2.4, y = -.08 + (i * .37 % 1) * .95; return cut(new THREE.BoxGeometry(.03, .1, .02).rotateZ(.4).rotateY(a).translate(Math.sin(a) * .365, y, Math.cos(a) * .365), i % 3 ? D : X); }),
     // the bull's horns, much larger
@@ -381,7 +482,7 @@ const malletGeo = () => carved('Mall', () => [cut(new THREE.CylinderGeometry(.01
 FITTINGS.carver = (X, arms, chest) => {
   const m = woodMat(X.k.staff);
   X.mats.push(m);
-  for (const [i, g] of [[0, chiselGeo()], [1, malletGeo()]]) { const o = new THREE.Mesh(g, m); o.position.set(0, -.07, .035); o.rotation.x = -Math.PI / 2 + .2; o.scale.setScalar(i ? .8 : .95); o.castShadow = true; o.userData.keep = true; arms[i].H.add(o); }
+  for (const [i, g] of [[0, chiselGeo()], [1, malletGeo()]]) { const o = new THREE.Mesh(g, m); o.position.set(0, -.07, .035); o.rotation.x = -Math.PI / 2 + .2; o.scale.setScalar(i ? .7 : .95); o.castShadow = true; o.userData.keep = true; arms[i].H.add(o); }
   // a half-finished mask on the hip
   const h = new THREE.Mesh(blankMask(), m);
   h.scale.setScalar(.5);
@@ -412,9 +513,9 @@ STANCE.carver = (M, p, w, m) => {
 // ---- through his own eyes. The same poses do for every beast's arms
 FP_STANCE.carver = (m, A, wide, bx, by) => {
   const c = act(A), k = c.k, b = m.wearing;
-  let R = [-.33 * wide + bx, -.36 + by, .58], L = [.35 * wide + bx, -.47 + by, .6], pr = 0, pl = 0;
+  let R = [-.33 * wide + bx, -.36 + by, .58], L = [.29 * wide + bx, -.29 + by, .66], pr = 0, pl = 0;
   const poke = (H, s, v, x = .05) => blend3(H, [s * x * wide, -.11, 1.04], clamp(v, -.35, 1));
-  if (b) L[1] += .1;
+  if (b) L[1] += .045;
   if (b === 'cobra') { const v = c.n ? inOut(k, .12, .7) : 0; R = [(-.62 - v * .06) * wide + bx, -.3 + by + v * .1, .7]; L = [(.62 + v * .06) * wide + bx, -.3 + by + v * .1, .7]; }
   else if (c.n === 'stab' && c.i === 2 || c.n === 'msmash' || c.n === 'mbash' && b !== 'bull') { const s = smooth01(k, .12, .45), v = inOut(k, .1, .65), q = blend3([0, .14, .62], [0, -.36, .95], s); L = blend3(L, [.1, q[1], q[2]], v); pl = s * v; if (c.n !== 'stab') { R = blend3(R, [-.1, q[1], q[2]], v); pr = pl; } }
   else if (c.n === 'stab') { const v = punchOut(k); R = poke(R, -1, v, c.i ? -.06 : .1); pr = v; }
@@ -432,9 +533,10 @@ FP_STANCE.carver = (m, A, wide, bx, by) => {
 const SLEEVES = {};
 const sleeveGeo = (b, n) => carved('Sv' + b + n, () => {
   const C = PAINT[b], [A, B, P0, D, X] = C;
-  if (b === 'cobra') return n === 'H' ? [egg(.2, .34, .03, B, 0, .02, 0), ...[-.03, .03].map(z => cut(new THREE.TorusGeometry(.075, .024, 5, 16).scale(1, 1.3, 1).translate(0, .05, z), X)), egg(.036, .05, .02, P0, 0, .05, -.03), ...[-2, -1, 0, 1, 2].map(i => cut(new THREE.BoxGeometry(.3 - Math.abs(i) * .04, .014, .02).translate(0, i * .085 - .03, -.025), P0))] : [peg(.01, .01, .01, B)];
+  if (b === 'cobra') return n === 'H' ? [egg(.2, .34, .03, B, 0, .02, 0), cut(new THREE.TorusGeometry(.2, .022, 6, 26).scale(1, 1.7, 1).translate(0, .02, 0), X), ...[-.03, .03].map(z => egg(.06, .1, .012, D, 0, .05, z)), ...[-.03, .03].map(z => cut(new THREE.TorusGeometry(.075, .024, 5, 16).scale(1, 1.3, 1).translate(0, .05, z), X)), egg(.036, .05, .02, P0, 0, .05, -.03), ...[-2, -1, 0, 1, 2].map(i => cut(new THREE.BoxGeometry(.3 - Math.abs(i) * .04, .014, .02).translate(0, i * .085 - .03, -.025), P0))] : [peg(.01, .01, .01, B)];
   if (b === 'spider') return n === 'A' ? [peg(.075, .06, .3, A), bandOf(.078, -.16, X)] : n === 'E' ? [knuckle(.07, B), peg(.062, .045, .385, A), bandOf(.066, -.2, P0)] : [knuckle(.055, B), cut(new THREE.CylinderGeometry(.045, .004, .42, 6).translate(0, -.21, 0), A), bandOf(.045, -.1, X, .014)];
   const r = { bull: .115, monkey: .085, turtle: .11, chameleon: .07 }[b];
   if (b === 'turtle' && n === 'E') return [knuckle(r * 1.02, D), peg(r * .9, r * .95, .38, A), ...armScale(-.2, r * .9, C)];
+  if (n === 'E' && b !== 'turtle') { const G = b === 'monkey' ? '#f2b632' : X; return [knuckle(r * 1.02, D), peg(r * .9, r * .98, .38, A), ...(b === 'chameleon' ? [.12, .2, .28].map((y, i) => bandOf(r * 1.06, -y, i % 2 ? X : P0, .018)) : [cut(new THREE.CylinderGeometry(r * 1.1, r * 1.22, .17, 8).translate(0, -.24, 0), b === 'bull' ? D : X), bandOf(r * 1.24, -.155, G, .012), bandOf(r * 1.3, -.325, G, .012)]), ...(b === 'bull' ? [0, 1, 2].map(i => cut(new THREE.ConeGeometry(.026, .08, 5).rotateX(Math.PI / 2).translate(0, -.18 - i * .055, r * 1.2), P0)) : [])]; }
   return n === 'A' ? [peg(r * 1.1, r * .95, .3, A), bandOf(r * 1.12, -.18, P0)] : n === 'E' ? [knuckle(r * 1.02, D), peg(r * .9, r * .95, .38, A), bandOf(r * 1.02, -.24, X), bandOf(r * 1.02, -.3, P0, .014)] : BEAST_HANDS[b](C);
 });

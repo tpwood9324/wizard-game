@@ -24,8 +24,7 @@ CUTS.carver = { D: 6.2, hit: 3.5,
         const t = CUT.t, on = t > 2.62 + i * .08, fly = ease(clamp((t - 3.3) / .5, 0, 1)), w = a + fly * Math.sin((t - 3.3) * .9) * .35;
         if (on && !eyes.visible) { eyes.visible = true; sfx('knock', null, .5, 1.1 + i * .12); }
         o.position.copy(spot(lerp(r, 2.1, fly), w, h + Math.sin(T * 1.6 + i) * .05 * (on ? 1 : 0)));
-        o.lookAt(PV.pos.x + (o.position.x - PV.pos.x) * (2 - fly * .4), o.position.y, PV.pos.z + (o.position.z - PV.pos.z) * (2 - fly * .4));
-        if (fly < 1) o.rotation.set(0, FACE + (i % 3 - 1) * -.2, 0);
+        o.rotation.set(0, FACE + (i % 3 - 1) * -.2, 0);
       });
     });
   }],

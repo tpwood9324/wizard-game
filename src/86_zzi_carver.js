@@ -354,7 +354,7 @@ function stepCarver(e, dt) {
   if (form) growForm(m, form);
   for (const b in m.forms) m.forms[b].root.visible = b === form && !mine;
   m.root.children[0].visible = !form;
-  if (e === me && FPV.m) fpForm(FPV.m, form);
+  if (e === me && FPV.m) { fpForm(FPV.m, form); fpBand(FPV.m, form, dt); }
   if (!form) return;
   const w = m.forms[form], v = e.vel, c = Math.cos(e.yaw), s = Math.sin(e.yaw), flat = Math.hypot(v.x, v.z), lx = v.x * c - v.z * s, lz = v.x * s + v.z * c, k = T - m.formT, U = woodOf(m).U, hid = has(e, 'hidden');
   U.uHit.value = A.hit * A.hit * 1.1;
@@ -387,30 +387,75 @@ function fpForm(m, b) {
   for (const a of m.arms) for (const n of ['A', 'E', 'H']) for (const o of a[n].children) if (o.isMesh) o.visible = o.userData.sleeve ? o.userData.sleeve === b : !b;
 }
 
-// ---- the spare masks that float round him
+// ============================================================ THE BAND: his spare masks, tiny, turning slowly round his left wrist
+// The mask he is wearing leaves a gap, and goes back to its place when it comes off. A beast wears the band on its own left arm.
+// During the Masquerade they leave the wrist, grow, and circle all of him
+const BAND_TURN = .55;                                                                         // radians a second
+const BAND_SIZE = { bull: .86, monkey: 1.06, turtle: 1.14, spider: 1.04, chameleon: 1.18, cobra: .93 };   // beside the band's own radius, so that wide masks do not touch
+// how thick a sleeve is at the wrist, so the band clears every outfit
+function wristRadius(E, y) {
+  let r = .06;
+  for (const o of E.children) {
+    if (!o.isMesh) continue;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) + o.position.y - y) < .05) r = Math.max(r, Math.hypot(p.getX(i) + o.position.x, p.getZ(i) + o.position.z));
+  }
+  return clamp(r + .012, .1, .25);
+}
+function makeBand(m) {
+  const g = new THREE.Group(), at = joint(m.arms[1].E, 0, -.27, 0);
+  at.userData.r = wristRadius(m.arms[1].E, -.27);
+  // a leather strap with a gold cord along each edge
+  const cord = new THREE.Mesh(lkGeo('mkCord', () => mergeGeometries([cut(new THREE.CylinderGeometry(1, 1, .42, 28, 1, true), '#4a2816'), cut(new THREE.CylinderGeometry(.97, .97, .42, 28, 1, true), '#2a160c'), ...[-1, 1].map(q => cut(new THREE.TorusGeometry(1, .05, 5, 28).rotateX(Math.PI / 2).translate(0, q * .21, 0), '#f0a92c'))])), looseWood());
+  const L = BEAST_KEYS.map(b => { const o = maskMesh(b, looseWood(m.kit.staff)); g.add(o); return o; });
+  g.add(cord);
+  at.add(g);
+  return { g, L, cord, at, on: L.map(() => 1), turn: 0, big: 0 };
+}
+// form: the beast he is now. spot: the joint the band sits on. party: circling all of him
+function stepBand(B, dt, form, spot, party, root) {
+  const home = party ? root : spot, r0 = party ? 1.6 : spot.userData.r;
+  if (B.g.parent !== home) home.add(B.g);
+  B.big = damp(B.big, party ? 1 : 0, 7, dt);
+  B.r = party ? damp(B.r || .3, r0, 7, dt) : r0;
+  B.turn = (B.turn + dt * (party ? 2.4 : BAND_TURN)) % 6.2832;
+  B.g.position.y = party ? 1.3 : 0;
+  B.cord.visible = !party;
+  B.cord.scale.set(B.r * .93, B.r * .93, B.r * .93);
+  B.L.forEach((o, i) => {
+    const b = BEAST_KEYS[i], gone = b === form && !party, a = B.turn + i * 1.0472;
+    B.on[i] = damp(B.on[i], gone ? 0 : 1, gone ? 22 : 7, dt);
+    const k = B.on[i], pop = k * (1 + Math.sin(k * Math.PI) * 1.1);   // comes back large and settles down
+    o.visible = k > .02;
+    o.position.set(Math.sin(a) * B.r, party ? Math.sin(T * 1.8 + i * 1.9) * .08 : 0, Math.cos(a) * B.r);
+    o.rotation.set(0, a, 0);
+    const z = (party ? 1.1 : BAND_SIZE[b] * B.r) * pop + .0001;
+    o.scale.set(z, z, party ? z : z * .7);   // flatter on the wrist, so it hugs the arm
+  });
+}
 HELD.carver = m => {
   noStaff(m);
-  const ring = new THREE.Group(), L = BEAST_KEYS.map(b => { const o = maskMesh(b, looseWood(m.kit.staff), .62); ring.add(o); return o; });
-  m.root.add(ring);
-  let turn = 0, big = 0;
-  const step = m.update.bind(m), gone = m.dispose.bind(m);
+  const B = m.band = makeBand(m), wrist = B.at, step = m.update.bind(m), gone = m.dispose.bind(m);
   m.update = (dt, v, yaw, pitch, g, st) => {
     step(dt, v, yaw, pitch, g, st);
-    const party = !!m.party, form = m.formNow;
-    big = damp(big, party ? 1 : 0, 6, dt);
-    turn = (turn + dt * 2.6 * big) % 6.2832;
-    ring.visible = form !== 'totem' && !st.hidden && !(m.ghosted && !party) && !(CUT.on && m === PV.m);   // in his own scene they hang on the wall
-    const lift = m.body.position.y;
-    L.forEach((o, i) => {
-      const s = i - 2.5, fan = Math.PI - s * .46 + Math.sin(T * .7) * .06, a = lerp(fan, turn + i * 1.0472, big), r = lerp(.78, 1.7, big);   // a fan behind his shoulders, or a ring all the way round
-      o.visible = party || BEAST_KEYS[i] !== form;
-      o.position.set(Math.sin(a) * r, lerp(1.12 + Math.cos(s * .5) * .72, m.ghosted ? .75 : 1.35, big) + lift + Math.sin(T * 1.8 + i * 1.9) * .05, Math.cos(a) * r);
-      o.rotation.set(-.1 * big, lerp(-s * .22, a, big), lerp(s * -.2, 0, big) + Math.sin(T * 1.3 + i) * .06);
-      o.scale.setScalar(lerp(.62, 1.15, big));
-    });
+    const form = m.formNow || '', w = form && m.forms && m.forms[form];
+    stepBand(B, dt, form, w && w.wrist ? w.wrist : wrist, !!m.party && !m.ghosted, m.root);
+    B.g.visible = form !== 'totem' && !(CUT.on && m === PV.m);   // in his own scene they hang on the wall
   };
-  m.dispose = () => { for (const b in m.forms) m.forms[b].drop(); if (m.wood) m.wood.wood.dispose(); takeAway(ring); gone(); };
+  m.dispose = () => { takeAway(B.g); for (const b in m.forms) m.forms[b].drop(); if (m.wood) m.wood.wood.dispose(); gone(); };
 };
+// the same band on the arm in front of the camera. There it is turned round, so that the faces are the right way up to me
+const FP_WRIST = { bull: .165, monkey: .125, turtle: .16, spider: .085, chameleon: .1, cobra: .13 };
+function fpBand(m, form, dt) {
+  const B = m.band;
+  if (!B) return;
+  if (!B.bare) B.bare = B.at.userData.r;
+  B.at.userData.r = FP_WRIST[form] || B.bare;
+  B.at.rotation.x = Math.PI;
+  B.at.position.y = form ? -.335 : -.3;   // a little nearer the hand, where I can see it
+  stepBand(B, dt, masqOn(me) ? '' : form, B.at, false, m.root);
+  for (const o of B.g.children) o.traverse(q => { q.frustumCulled = false; q.castShadow = false; });
+}
 EACH_FRAME.push(() => { for (const e of ents.values()) if (e.school === 'carver' && e.model) e.model.party = masqOn(e); });
 
 // ============================================================ LOOKING OUT THROUGH A MASK
