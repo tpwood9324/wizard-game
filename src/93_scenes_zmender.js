@@ -19,7 +19,6 @@ CUTS.marrow = { D: 5.6, hit: 3.1,
   [2.45, () => sfx('loomrise', null, .8)],
   [3.1, () => { slam('marrow', 5, .8); sfx('sunopen', null, 1); decal(PV.pos, 2.2, 'marrow', 4); }]],
   flow(t, dt) {
-    if (PV.m.eyes) PV.m.eyes.emissiveIntensity = lerp(.05, 2.4, ss(t, 1.1, 1.5));
     often(dt, t > 3.1 ? 26 : 6, () => swirl(EL.marrow.l, 1.3, 14, .05));
     holdLight(CUT, t < 2.9 ? spot(.9, .25, 2.2) : spot(1.8, .5, 2.4), EL.marrow.c, t < 1.1 ? 2.5 : t < 2.9 ? 6 : 20, 8);
   } };

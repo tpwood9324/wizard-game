@@ -1,5 +1,5 @@
 // ============================================================ THE MARROWMENDER: names, numbers and pictures only
-// His body, and the giant he becomes, are in 66_zzzmender.js. What the spells do is in 86_zzj_mender.js and 86_zzk_loom.js. The class select scene is in 93_scenes_zmender.js
+// How he holds himself is in 66_zzzmender.js, the giant he becomes in 66_zzzz_giant.js. What the spells do is in 86_zzj_mender.js and 86_zzk_loom.js. The class select scene is in 93_scenes_zmender.js
 Object.assign(EL, { marrow: { c: '#4dff9a', c2: '#e6ffd2', dk: '#1c2a22' } });
 { const e = EL.marrow; e.l = colLin(e.c); e.l2 = colLin(e.c2); e.ld = colLin(e.dk); }
 

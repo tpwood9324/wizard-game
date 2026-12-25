@@ -367,7 +367,7 @@ function makeAir(w, h) {
       if (QUAL[Q].gi) { smooth.uniforms.tIn.value = both.textures[1]; paintFlat(smooth, G.s); }
       u.uSh.value = map ? map.texture : null;
       u.uShM.value.copy(sun.shadow.matrix);
-      u.uSun.value.copy(sun.color).multiplyScalar(sun.intensity * .3);
+      u.uSun.value.copy(sun.color).multiplyScalar(sun.intensity * .3 * (1 - .85 * ECL.k));
       u.uAmb.value.set(s.fog).multiplyScalar(.12 * (1 - .5 * FX.dark));
       u.uDen.value = ROOM.on || !map ? 0 : .0036 * (s.mist ?? 1);
       u.uSea.value = W.seaY;

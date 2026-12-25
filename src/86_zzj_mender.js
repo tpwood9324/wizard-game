@@ -3,9 +3,9 @@ const MEND_G = [.3, 1, .6], BONE_L = [.93, .9, .78];
 const menderBone = () => lkMat('mmBone', () => new THREE.MeshStandardMaterial({ color: '#e6dcc4', vertexColors: true, roughness: .7, emissive: '#1f6a42', emissiveIntensity: .22 }));
 // one of his hands, much larger. The wrist is at 0, the fingers point down and the palm looks along -z. s: metres long
 function bigHand(side, s, curl = .16) {
-  const g = new THREE.Group(), h = new THREE.Mesh(handOf(side, curl), menderBone()), a = new THREE.Mesh(lkGeo('mmWr', () => sewn([limb([[-.02, .026], [.05, .023], [.2, .03], [.33, .034], [.38, .001]], 4, .13, 20, .02)])), menderBone());
-  for (const o of [h, a]) { o.castShadow = o.receiveShadow = true; g.add(o); }
-  g.scale.setScalar(s / .21);
+  const g = new THREE.Group(), h = new THREE.Mesh(giantHand(side, curl), giantHandMat());
+  h.castShadow = h.receiveShadow = true; g.add(h);
+  g.scale.setScalar(s / .34);
   return g;
 }
 const glint = (x, y, z, up = 1) => P(x, y, z, rnd(-.25, .25), rnd(.4, 1.2) * up, rnd(-.25, .25), rnd(.5, 1.1), rnd(.05, .11), .015, 14, Math.random() < .7 ? EL.marrow.l : EL.marrow.l2, 1, { hdr: 2.6, fin: .15 });
@@ -260,14 +260,7 @@ KIND.thousandhands = c => {
 };
 
 // ============================================================ HIS FEET, AND WHAT COMPUTER WIZARDS DO
-HELD.marrow = m => {
-  noStaff(m);
-  const step = m.update.bind(m);
-  m.update = (dt, v, yaw, pitch, g, st) => {
-    step(dt, v, yaw, pitch, g, st);
-    if (st.emo) { for (const L of m.legs) L.userData.F.rotation.set(-L.rotation.x - L.userData.K.rotation.x, 0, 0); m.body.position.y += .02; for (const [i, a] of m.arms.entries()) a.H.rotation.set(0, i ? -1.4 : 1.4, 0); }   // in an emote he stands on them
-  };
-};
+HELD.marrow = noStaff;
 Object.assign(BOT_USE, {
   longreach: (e, t, s, dist) => dist < s.range, crosscut: (e, t, s, dist) => dist < s.range, hollowgaze: (e, t, s, dist) => dist < s.range * .85,
   drift: (e, t, s, dist, low) => low || dist > 20, loom: () => true, thousandhands: (e, t, s, dist) => dist < s.r * .8, cradle: (e, t, s, dist, low) => dist > 6 && low

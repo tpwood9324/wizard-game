@@ -632,7 +632,7 @@ function startRound(E) {
 const EACH_FRAME = [stepWarps, stepHavens], ON_CLEAR = [], SHOT_STEP = {};
 // how well the floor holds everybody's boots
 const FEEL = { grip: 1 };
-function clearField() { MOON.u = 0; for (const f of ON_CLEAR) f(); for (const m of [...minions.values()]) { dropModel(m); minions.delete(m.id); } zones.length = 0; domes.length = 0; guards.length = 0; curtains.length = 0; W.temp.length = 0; W.holes = W.holes.filter(h => h.u > 1e8); W.bores = []; CHARGES.length = 0; W.cor.length = 0; fields.length = 0; echoes.clear(); clearModes(); FX.darkU = 0; FX.lens = null; for (const s of shots.splice(0)) { scene.remove(s.m); s.tr && s.tr.end(); } for (const L of live) L.dead = true; }
+function clearField() { MOON.u = ECL.u = 0; for (const f of ON_CLEAR) f(); for (const m of [...minions.values()]) { dropModel(m); minions.delete(m.id); } zones.length = 0; domes.length = 0; guards.length = 0; curtains.length = 0; W.temp.length = 0; W.holes = W.holes.filter(h => h.u > 1e8); W.bores = []; CHARGES.length = 0; W.cor.length = 0; fields.length = 0; echoes.clear(); clearModes(); FX.darkU = 0; FX.lens = null; for (const s of shots.splice(0)) { scene.remove(s.m); s.tr && s.tr.end(); } for (const L of live) L.dead = true; }
 const REGEN = { wait: 3, rate: 5 };   // seconds without damage, then health per second (the host runs this, and sends health to everyone)
 function hostTick(dt) {
   phLeft -= dt; hostPeers(); if (H.stats && T > (H.statT || 0)) { H.stats = 0; H.statT = T + 1; pushRoster(); } const E = [...ents.values()];

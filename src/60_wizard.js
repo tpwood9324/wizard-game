@@ -74,11 +74,9 @@ const curveTube = (pts, r0, r1, seg = 28, rs = 8) => { const c = new THREE.Catmu
 const punchK = q => q < .1 ? -q * 3 : q < .28 ? lerp(-.3, 1, Math.sin((q - .1) / .18 * Math.PI / 2)) : 1 - THREE.MathUtils.smoothstep(q, .42, 1);
 // school decides what is in the right hand: see CARRIED in 64_props.js
 const DRESSED = {};   // a class that always wears a body of its own: school -> f(k), which changes what the look asked for. k.dress builds it
-// a class with a body of its own: plain(k) clears away what the wardrobe chose, body(X) returns its legs and arms, head(X, head) fills the head
-const BODIES = {};
 function makeWizard(code, teamCol, school) {
   const blade = school === 'blade', bow = school === 'hunt';
-  const k = parseSkin(code); k.staff = weaponIn(code, school); const own = BODIES[school]; if (own) own.plain(k);
+  const k = parseSkin(code); k.staff = weaponIn(code, school);
   if (DRESSED[school]) DRESSED[school](k);
   const C = (key) => SKIN[key].c[k[key]];
   const U = { uSw: { value: v3() }, wt: WIND, uRim: { value: new THREE.Color(teamCol || '#ffffff').multiplyScalar(teamCol ? 1 : .3) }, uHit: { value: 0 }, uTint: { value: new THREE.Color('#fff') }, uTA: { value: 0 } };
@@ -98,8 +96,7 @@ function makeWizard(code, teamCol, school) {
   // a hand, hung from a forearm
   const handOn = (E, s, m) => { const H = new THREE.Group(); H.position.y = -.385; E.add(H); mesh(handGeo(s), m, H); return H; };
   const X = { k, C, M, plain, mesh, tile, gold, leather, skin, hair, glow, em, dyed, mats, body, chest, handOn, lip: fit === 2 ? plain(new THREE.Color(C('skin')).multiplyScalar(.62), { roughness: .7 }) : null };
-  if (own) ({ legs, arms } = own.body(X));
-  else if (fit) ({ legs, arms } = dress(fit, X));
+  if (fit) ({ legs, arms } = dress(fit, X));
   else {
   // legs
   legs = [-1, 1].map(s => { const L = new THREE.Group(); L.position.set(s * .12, .82, 0); body.add(L); mesh(new THREE.CylinderGeometry(.085, .07, .6, 10), leather, L, 0, -.35, 0); const b = mesh(lathe([[0, 0], [.09, 0], [.1, .05], [.085, .2], [.095, .24]], 14), leather, L, 0, -.8, 0); const toe = mesh(new THREE.SphereGeometry(.09, 12, 8).scale(.95, .65, 1.7), leather, L, 0, -.755, .09); return L; });
@@ -142,7 +139,6 @@ function makeWizard(code, teamCol, school) {
   else if (k.hat === 6) helm(X, hat);
   else if (k.hat > 7) MORE_HATS[k.hat - 8](X, hat);
   else if (k.hat === 5) { const bone = plain('#e6dcc4', { roughness: .55 }); const sk = new THREE.SphereGeometry(.16, 28, 20), p = sk.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); for (const s of [-1, 1]) { const d = Math.hypot(x - s * .056, y - .0); if (z > 0 && d < .042) z -= (.042 - d) * 1.6; } if (y < -.05) { x *= .78; z *= .97; } if (z < -.05) z = -.05; p.setXYZ(i, x, y * 1.15, z); } sk.computeVertexNormals(); mesh(sk, bone, hat, 0, -.045, .022); for (let i = -2; i <= 2; i++) mesh(new RoundedBoxGeometry(.02, .035, .02, 1, .004), bone, hat, i * .023, -.205, .145 - Math.abs(i) * .008); [-1, 1].forEach(s => { const e = mesh(new THREE.SphereGeometry(.021, 10, 8), glow, hat, s * .056, -.045, .135); e.castShadow = false; mesh(curveTube([[s * .1, .07, .06], [s * .19, .16, .03], [s * .2, .3, -.04], [s * .15, .4, -.12]], .032, .004, 18, 7), bone, hat); }); }
-  if (own) { head.clear(); own.head(X, head); }
   // back
   let wings = null, spin = null; const bz = BACK_Z[fit];
   if (k.back > 4) ({ wings = null, spin = null } = MORE_BACKS[k.back - 5](X, bz) || {});
@@ -167,7 +163,7 @@ function makeWizard(code, teamCol, school) {
   const wards = k.staff === WARDS && !CARRIED[school] ? makeWards(arms, glowC, mats) : null;
   if (wards) { A.bare = true; A.wards = wards; }
   return {
-    kit: k, eyes: X.eyes, maw: X.maw, body, chest, head, legs, root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
+    kit: k, maw: X.maw, body, chest, head, legs, root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
     // in first person my own body is not drawn, but it still casts its shadow
     ghost(on) {
       if (this.ghosted === on) return;
