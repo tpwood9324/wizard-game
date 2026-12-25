@@ -54,7 +54,7 @@ function stepIntro() {
   if (INTRO.shot !== s[0]) {
     INTRO.shot = s[0]; const el = $('inTitle'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); introCards(team);
     if (team < 0) { if (s[0] === 'fly') { sfx('horn', null, .8, .75); } setT('inA', MAPS[W.map].name); setT('inB', modeOf().name + '. ' + modeOf().how(goalN())); $('inA').style.color = ''; }
-    else { const ffa = isMode('ffa'); setT('inA', ffa ? (team ? 'And the rest' : 'The contenders') : TEAMS[team].name); setT('inB', ffa ? 'Every wizard for themselves' : me && me.team === team ? 'Your team' : 'Your rivals'); $('inA').style.color = ffa ? '' : TEAMS[team].col; sfx('tick', null, 1, .7); }
+    else { const ffa = noTeams(); setT('inA', ffa ? (team ? 'And the rest' : 'The contenders') : TEAMS[team].name); setT('inB', ffa ? 'Every wizard for themselves' : me && me.team === team ? 'Your team' : 'Your rivals'); $('inA').style.color = ffa ? '' : TEAMS[team].col; sfx('tick', null, 1, .7); }
     show('inTitle', s[0] !== 'low');
   }
   const e = ease(k), L = team >= 0 && INTRO.line[team];

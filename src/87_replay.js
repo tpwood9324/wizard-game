@@ -11,6 +11,7 @@ const ownerOf = id => { const m = minions.get(id) || echoes.get(id); return m ? 
 // every event passes through here on its way in
 function logEvent(t, d) {
   if (!MS || REPLAY.on || !filming()) return; if (SHOWN.has(t)) REC.ev.push([T, t, d.slice()]);
+  noteRecap(t, d); noteFun(t, d);
   if (t === 'cast' && ents.has(d[0])) spellStat(statOf(d[0]), d[1]).casts++;
   else if (t === 'dmg' && ents.has(d[0])) { const a = d[3], o = ownerOf(d[1]); statOf(d[0]).taken += a; if (o !== d[0] && ents.has(o)) { const s = statOf(o); spellStat(s, d[2]).dmg += a; if (a > s.big) { s.big = a; s.bigSp = d[2]; } } }
   else if (t === 'die') { statOf(d[0]).run = 0; const o = d[1]; if (o !== d[0] && ents.has(o)) { const s = statOf(o); s.run++; s.streak = Math.max(s.streak, s.run); if (d[2] >= 0) spellStat(s, d[2]).kills++; judge(o, ents.get(d[0]), 100); } }
@@ -25,8 +26,8 @@ SHAPE.potg = [0, 1, 2, 3]; FROM_HOST.add('potg');
 EV.potg = d => { REC.want = { id: d[0], n: d[1], flag: d[3], first: T - clamp(d[2], 0, 9), last: T }; };
 const keepClip = () => { const w = REC.want; if (!w) return; REC.want = null; const a = w.first - 3.4, b = w.last + 1.5, fr = REC.fr.filter(f => f.t >= a && f.t <= b); if (fr.length > 12) REC.clip = Object.assign(w, { fr, ev: REC.ev.filter(q => q[0] >= a && q[0] <= b) }); };
 function record() {
-  if (REPLAY.on || !MS) return; if (REC.tail && T >= REC.tail) { REC.tail = 0; keepClip(); if (MS.ph === 'over' || MS.ph === 'lobby') { if (MS.ph === 'over') REC.final = JSON.parse(JSON.stringify(MS)); clearField(); setScreen(''); startReplay(drawStats); } return; } if (REC.want && !REC.tail && (T > REC.want.last + 1.6 || !filming())) keepClip(); if (!filming() || T < REC.t) return; REC.t = T + .045;
-  REC.fr.push({ t: T, c: W.clk, e: [...ents.values()].map(e => [e.id, e.pos.x, e.pos.y, e.pos.z, e.yaw, e.pitch, e.g ? 1 : 0, e.low ? 1 : 0, e.dead ? 1 : 0, e.vel.x || 0, e.vel.y || 0, e.vel.z || 0, has(e, 'freeze') ? 1 : 0, has(e, 'rig') ? 1 : 0, has(e, 'laugh') ? 1 : 0, has(e, 'roll') ? 1 : 0, has(e, 'dance') ? 1 : 0, helpings(e)]), m: [...minions.values()].filter(m => m.kind !== 'echo').map(m => [m.id, m.kind, m.team, m.pos.x, m.pos.y, m.pos.z, m.yaw, isHost() ? m.sp2 : Math.hypot(m.vel.x, m.vel.z), m.atN, m.by]), f: isMode('ctf') ? FLAGS.map(f => [f.st, f.by, f.p.x, f.p.y, f.p.z]) : null });
+  if (REPLAY.on || !MS) return; if (REC.tail && T >= REC.tail) { REC.tail = 0; keepClip(); if (MS.ph === 'over' || MS.ph === 'lobby') { if (MS.ph === 'over') REC.final = JSON.parse(JSON.stringify(MS)); clearField(); setScreen(''); startReplay(startPodium); } return; } if (REC.want && !REC.tail && (T > REC.want.last + 1.6 || !filming())) keepClip(); if (!filming() || T < REC.t) return; REC.t = T + .045; noteSteps();
+  REC.fr.push({ t: T, c: W.clk, e: [...ents.values()].map(e => [e.id, e.pos.x, e.pos.y, e.pos.z, e.yaw, e.pitch, e.g ? 1 : 0, e.low ? 1 : 0, e.dead ? 1 : 0, e.vel.x || 0, e.vel.y || 0, e.vel.z || 0, has(e, 'freeze') ? 1 : 0, has(e, 'rig') ? 1 : 0, has(e, 'laugh') ? 1 : 0, has(e, 'roll') ? 1 : 0, has(e, 'dance') ? 1 : 0, helpings(e), e.school]), s: filmShots(), m: [...minions.values()].filter(m => m.kind !== 'echo').map(m => [m.id, m.kind, m.team, m.pos.x, m.pos.y, m.pos.z, m.yaw, isHost() ? m.sp2 : Math.hypot(m.vel.x, m.vel.z), m.atN, m.by]), f: isMode('ctf') ? FLAGS.map(f => [f.st, f.by, f.p.x, f.p.y, f.p.z]) : null });
   while (REC.fr.length && T - REC.fr[0].t > KEEP) REC.fr.shift(); while (REC.ev.length && T - REC.ev[0][0] > KEEP) REC.ev.shift();
 }
 
@@ -34,12 +35,12 @@ function record() {
 const REPLAY = { on: false, rate: 1 };
 const PLAY_NAME = (n, flag) => flag ? (n ? 'Flag capture and ' + n + (n > 1 ? ' kills' : ' kill') : 'Flag capture') : ['', 'Finishing blow', 'Double kill', 'Triple kill', 'Quad kill'][n] || n + ' kills';
 function startReplay(done) {
-  const C = REC.clip, e = C && ents.get(C.id); if (!C || !e || document.hidden) return done(); clearField(); if (isMode('ctf')) setupModes();
+  const C = REC.clip; let e = C && ents.get(C.id); if (!C || !e || document.hidden) return done(); if (isMode('swap')) e = asTheyWere(C); clearField(); if (isMode('ctf')) setupModes();
   for (const u of ents.values()) { u.buf.length = 0; u.st = {}; u.shieldU = u.shield = 0; u.shieldCtx = null; u.emo = null; u.leap = u.dash = null; }
   Object.assign(REPLAY, { on: true, C, i: 0, k: 0, clock: C.fr[0].t, hold: 1.5, done, yaw: e.yaw, pitch: -.1, turn: 0, cut: true, star: e, rate: 1 }); for (const m of C.fr[0].m) { const M = puppet(m).model; if (M.ready) M.ready(); }
   const c = TEAMS[e.team].col; $('rpName').textContent = e.name; $('rpName').style.color = c; $('rpWhat').textContent = PLAY_NAME(C.n, C.flag) + ' · ' + SCHOOLS[e.school].name; $('rpIc').innerHTML = icon(SCH_ICON[e.school], e.school); $('replay').classList.remove('run'); show('replay'); sfx('horn', null, .9, 1.2);
 }
-function endReplay(quiet) { if (quiet) REC.tail = 0; if (!REPLAY.on) return; REPLAY.on = false; REPLAY.rate = 1; show('replay', false); clearField(); for (const u of ents.values()) { u.dead = true; u.st = {}; u.model.root.visible = false; } if (!quiet) REPLAY.done(); }
+function endReplay(quiet) { if (quiet) endPodium(true); if (quiet) REC.tail = 0; if (!REPLAY.on) return; REPLAY.on = false; REPLAY.rate = 1; show('replay', false); clearField(); for (const u of ents.values()) { u.dead = true; u.st = {}; u.model.root.visible = false; } if (!quiet) REPLAY.done(); }
 function puppet(a) { let m = minions.get(a[0]); if (!m) { m = new Minion(a[0], a[1], a[2], v3(a[3], a[4], a[5]), a[6], { hp: 100, by: a[9], u: T + 60 }); m.born = T - 2; m.atN = a[8]; minions.set(a[0], m); } m.pos.set(a[3], a[4], a[5]); m.yaw = a[6]; m.sp2 = a[7]; m.vel.set(a[7], 0, 0); if (m.atN !== a[8]) { m.atN = a[8]; m.model.attack(); } return m; }
 function showEvent(t, d) {
   if (t === 'dmg') { const u = unit(d[0]), sp = SPELLS[SPELL_IDS[d[2]]]; if (u && u.model) { u.model.hit(); fxImpact(sp ? sp.el : 'arcane', v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), .7); } return; }
@@ -72,13 +73,13 @@ function awards() {
   add('Most valuable', 'crown', 'holy', top(r => Math.round(r[6] * 100 + r[8] * 40 + r[9] * .3 + (r[14] || 0) * .4 + (r[11] || 0) * 120 - r[7] * 20), 1), (v, r) => `${many(r[6], 'kill')}, ${many(r[7], 'fall')}`);
   add('Most damage', 'lance', 'fire', top(r => Math.round(r[9])), v => v + ' damage'); add('Most healing', 'heart', 'nature', top(r => Math.round(r[14] || 0), 20), v => v + ' health restored');
   add('Longest streak', 'sword', 'blade', top(r => (STAT.get(r[0]) || {}).streak || 0, 2), v => v + ' kills without falling'); add('Hardest hit', 'nova', 'storm', top(r => Math.round((STAT.get(r[0]) || {}).big || 0), 10), (v, r) => { const s = SPELLS[SPELL_IDS[STAT.get(r[0]).bigSp]]; return v + (s ? ' with ' + s.name : ' damage'); });
-  add('Took the most', 'shield', 'earth', top(r => Math.round((STAT.get(r[0]) || {}).taken || 0), 50), v => v + ' damage taken'); return out;
+  add('Took the most', 'shield', 'earth', top(r => Math.round((STAT.get(r[0]) || {}).taken || 0), 50), v => v + ' damage taken'); return [...out, ...funAwards()];
 }
 // the host may already be back in the lobby, with new teams and cleared scores: then this shows the match as it ended
 function drawStats() { const now = MS; if (MS.ph !== 'over' && REC.final) MS = REC.final; try { fillStats(); } finally { MS = now; } show('oWatch', !!REC.clip && MS.ph === 'over'); }
 function fillStats() {
   const w = MS.last, mine = me && me.team === w, r = me && row(me.id), s = me && STAT.get(me.id); $('ovT').textContent = mine ? 'Victory' : 'Defeat'; const li = s ? Object.entries(s.sp).filter(([, q]) => q.dmg >= 1 || q.kills).sort((a, b) => b[1].dmg - a[1].dmg).slice(0, 6) : [], mx = li.length ? Math.max(1, li[0][1].dmg) : 1, cell = (v, n) => `<div><b>${v}</b><small>${n}</small></div>`;
-  $('ovB').innerHTML = `<p class="dim" style="margin:0 0 12px;font-size:18px">${esc(sideName(w))} takes the match ${isMode('ffa') ? 'with ' + MS.win[w] + (MS.win[w] === 1 ? ' round' : ' rounds') + ' won' : MS.win[w] + ' to ' + MS.win[1 - w]}.</p>
+  $('ovB').innerHTML = `<p class="dim" style="margin:0 0 12px;font-size:18px">${esc(sideName(w))} takes the match ${noTeams() ? 'with ' + MS.win[w] + (MS.win[w] === 1 ? ' round' : ' rounds') + ' won' : MS.win[w] + ' to ' + MS.win[1 - w]}.</p>
   <div class="aw">${awards().map(a => `<div class="a">${icon(a.ic, a.el)}<small>${a.n}</small><b style="color:${TEAMS[sideOf(a.r)].col}">${esc(a.r[1])}</b><span>${a.txt}</span></div>`).join('')}</div>
   <div class="st"><div><h3>Everyone</h3><div style="overflow-x:auto">${drawBoard()}</div></div>${r ? `<div><h3>Your match</h3><div class="nums">${cell(r[6], r[6] === 1 ? 'kill' : 'kills')}${cell(r[7], r[7] === 1 ? 'fall' : 'falls')}${cell(r[8], r[8] === 1 ? 'assist' : 'assists')}${cell(Math.round(r[9]), 'damage')}${cell(Math.round(r[14] || 0), 'healing')}${cell(Math.round(s ? s.taken : 0), 'taken')}${cell(s ? s.streak : 0, 'best streak')}</div>${li.length ? '<h3>Your spells</h3>' + li.map(([i, q]) => `<div class="sb">${spellIcon(SPELL_IDS[i])}<div><span>${SPELLS[SPELL_IDS[i]].name}</span><em>${Math.round(q.dmg)} damage${q.kills ? ' · ' + q.kills + (q.kills > 1 ? ' kills' : ' kill') : ''}</em><i><u style="width:${(q.dmg / mx * 100).toFixed(1)}%"></u></i></div></div>`).join('') : ''}</div>` : ''}</div>`;
   show('over'); $('over').querySelector('.panel').scrollTop = 0;

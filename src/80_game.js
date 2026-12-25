@@ -29,7 +29,7 @@ class Ent {
   }
   set(r) {
     this.name = r[1]; this.side = r[2]; this.team = sideOf(r); this.bot = !!r[5]; this.k = r[6]; this.d = r[7]; this.a = r[8]; this.dmg = r[9]; this.peer = r[10]; this.local = this.peer === NET.id || (this.bot && isHost());
-    if (this.school !== r[3] || !this.build) { this.school = r[3]; this.build = newBuild(this.school); }
+    if (this.school !== r[3] || !this.build) { this.school = r[3]; this.build = isMode('swap') ? ladderBuild(this.school) : newBuild(this.school); }
     this.skinCode = r[4];
     const key = r[4] + this.team + (CARRIED[r[3]] || HELD[r[3]] ? r[3] : ''); if (key !== this.mk) { this.mk = key; if (this.model) this.model.dispose(); this.model = makeWizard(r[4], TEAMS[this.team].col, r[3]); if (this.peer === NET.id && !this.bot) faceOwner(this.model, r[3]); if (HELD[r[3]]) { HELD[r[3]](this.model); trimShadows(this.model.root); } this.model.root.visible = !this.dead; scene.add(this.model.root); }
   }
@@ -41,7 +41,7 @@ function syncRoster(now) {
   if (!now && screenNow === 'pick' && MS.ph === 'lobby' && me) { rosterLate = true; return; }
   rosterLate = false;
   let mine = false;
-  const seen = new Set(); for (const r of MS.ps) { seen.add(r[0]); let e = ents.get(r[0]); if (e && MS.ph === 'shop' && e.school !== r[3]) { mine = mine || e === me; e = startOver(e, r); } if (!e) ents.set(r[0], e = new Ent(r)); else e.set(r); if (e.peer === NET.id) me = e; }
+  const seen = new Set(); for (const r of MS.ps) { seen.add(r[0]); let e = ents.get(r[0]); if (e && e.school !== r[3]) { if (MS.ph === 'shop') { mine = mine || e === me; e = startOver(e, r); } else if (isMode('swap') && MS.ph !== 'lobby') e = changeForm(e, r); } if (!e) ents.set(r[0], e = new Ent(r)); else e.set(r); if (e.peer === NET.id) me = e; }
   for (const [id, e] of ents) if (!seen.has(id)) { e.remove(); ents.delete(id); if (me === e) me = null; }
   if (mine) classChanged();
 }
@@ -376,30 +376,34 @@ EV.dmg = d => {
   if (u === me && a + ab > 0) { FX.hurt = Math.min(1, FX.hurt + (a + ab * .3) / 45); if (save.shake) FX.shake = Math.min(1, FX.shake + (a + ab) / 90); sfx('hurt', null, clamp(a / 40, .3, 1)); ringEars(a / 60); if (by && by !== me) ui.dir(by.pos); if (!by && hazName(si)) ui.hazHit(hazName(si), a + ab); }
 };
 function killEnt(u, lh) { // host only
-  if (u.dead) return; u.dead = true; u.hp = 0; const by = lh && T - lh.t < 7 ? lh.by : 0, si = lh ? lh.si : -1, R = row(u.id); R[7]++; const kr = row(by); if (kr && by !== u.id) { kr[6]++; if (isMode('ffa')) MS.sc[sideOf(kr)]++; bcast('gold', [by, 150, 'kill']); } for (const [id, t] of u.assist) if (id !== by && T - t < 9) { const r = row(id); if (r) { r[8]++; bcast('gold', [id, 75, 'assist']); } } thankHelpers(by, u); u.assist.clear(); u.lastHit = null; passItOn(u);
+  if (u.dead) return; u.dead = true; u.hp = 0; const by = lh && T - lh.t < 7 ? lh.by : 0, si = lh ? lh.si : -1, R = row(u.id); R[7]++; const kr = row(by); if (kr && by !== u.id) { kr[6]++; if (noTeams()) MS.sc[sideOf(kr)]++; if (isMode('swap')) (H.turns = H.turns || []).push(by); bcast('gold', [by, 150, 'kill']); } for (const [id, t] of u.assist) if (id !== by && T - t < 9) { const r = row(id); if (r) { r[8]++; bcast('gold', [id, 75, 'assist']); } } thankHelpers(by, u); u.assist.clear(); u.lastHit = null; passItOn(u);
   modeDeath(u, by); let resp = 0; if (!isMode('tdm')) { resp = modeOf().resp; u.respawn = T + resp; } else if (MS.pool[u.team] > 0) { MS.pool[u.team]--; resp = 4.5; u.respawn = T + resp; } else u.respawn = 0; pushRoster(); bcast('die', [u.id, by || 0, u.pos.y < -9 && si >= -1 ? -1 : si, resp, MS.pool[0], MS.pool[1], r2(u.pos.x), r2(u.pos.y), r2(u.pos.z)]);
 }
 EV.die = d => {
   const u = ents.get(d[0]), by = ents.get(d[1]); if (!u) return; const sp = SPELLS[SPELL_IDS[d[2]]]; u.dead = true; u.hp = 0; u.shield = 0; u.shieldCtx = null; u.st = {}; u.dash = null; u.leap = null; u.respawn = d[3] ? T + d[3] : 0; if (!isHost()) MS.pool = [d[4], d[5]]; const p = v3(u.pos.x, u.pos.y + 1, u.pos.z);
   if ((d[2] >= 0 || d[2] < -1) && u.pos.y > -9) { const el = sp ? sp.el : 'arcane'; fxImpact(el, p, 2, true); burst(p, 46, { spd: [.6, 3.500], rad: .7, up: 2.4, life: [.7, 1.900], s0: .13, s1: .02, tile: 14, c: colLin(TEAMS[u.team].col), c2: EL[el].l2, hdr: 3, drag: 1.500 }); burst(p, 10, { spd: [.5, 2], rad: .4, up: 1, life: [1, 1.900], s0: .5, s1: 1.4, tile: 2, c: [.05, .04, .06], a: .5, add: 0, drag: 2 }); if (u !== me) sfx('die', p, 1.6); }
-  u.model.root.visible = false; ui.feed(by, u, d[2]); if (by === me && by && u !== me) { ui.banner('', 'You broke ' + u.name, 1.6, 1); ui.hitmark('kill'); FX.chroma = .5; FX.stopU = T + .12; FX.kick = Math.max(FX.kick, .9); } if (u === me) { ui.death(by && by !== me ? by : null, d[2], d[7] < -9); sfx('mark_death'); CAM.dead = T; CAM.killer = by; }
+  u.model.root.visible = false; ui.feed(by, u, d[2]); if (by === me && by && u !== me) { ui.banner('', 'You broke ' + u.name, 1.6, 1); ui.hitmark('kill'); FX.chroma = .5; FX.stopU = T + .12; FX.kick = Math.max(FX.kick, .9); } if (u === me) { ui.death(by && by !== me ? by : null, d[2], d[7] < -9); sfx('mark_death'); CAM.dead = T; CAM.killer = by; drawRecap(by, d[2]); planKillCam(by, d[2]); }
   if (isMode('tdm') && MS.pool[u.team] === 0 && MS.ph === 'fight' && !u.respawn) { let n = 0; for (const e of ents.values()) if (e.team === u.team && !e.dead) n++; if (n === 1 && me && me.team === u.team && !me.dead) ui.banner('Last one standing', 'Your team is counting on you', 2.500); }
 };
-EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range')) return; e.gold += d[1]; if (d[2] === 'late' && MS.ph !== 'shop') { const had = e.gold; basicKit(e); e.lateKit = had - e.gold; } if (e === me) { ui.gold(d[1], d[2]); } };
+EV.gold = d => { const e = ents.get(d[0]); if (!e || !e.local || isMode('range') || isMode('swap')) return; e.gold += d[1]; if (d[2] === 'late' && MS.ph !== 'shop') { const had = e.gold; basicKit(e); e.lateKit = had - e.gold; } if (e === me) { ui.gold(d[1], d[2]); } };
 EV.spawn = d => {
   const e = ents.get(d[0]); if (!e) return; e.pos.set(d[1], d[2], d[3]); e.home = { x: d[1], y: d[2], z: d[3], u: T + 3 }; e.vel.set(0, 0, 0); e.yaw = d[4]; e.pitch = 0; e.dead = false; e.maxHp = d[5]; e.hp = e.maxHp; e.shield = 0; e.shieldU = 0; e.shieldCtx = null; e.st = { safe: { u: T + SAFE, v: 1 } }; e.buf.length = 0; e.respawn = 0; e.g = true; e.dash = null; e.leap = null; e.warp = null; e.inv = T + 1.500; e.model.root.visible = true; e.ai = null; enterHaven(e);
   if (d[6]) { e.cd = {}; if (MS.rd <= 1) e.ult = 0; } const c = TEAMS[e.team].col, p = v3(d[1], d[2], d[3]); runeCircle(p, c, 1.6, 1.3); burst(v3(p.x, p.y + .2, p.z), 24, { spd: [.1, .5], rad: 1, up: 4, life: [.5, 1.1], s0: .09, s1: .02, tile: 14, c: colLin(c), hdr: 3 }); if (e === me) { CAM.yaw = e.yaw; CAM.pitch = -.08; CAM.jump = 1; sfx('arcane_c', null, .7); }
 };
 // Free For All: come back somewhere quiet. Only ground that can be walked to from a team spawn counts
-function quietSpot(e) {
+function mainGround() {
   if (W.mainOf !== W.nodes) { W.mainOf = W.nodes; const a = nearNode(W.out || W.spawns[0][0]), seen = new Set([a.i]), q = [a.i]; while (q.length) for (const [n] of W.nodes[q.pop()].e) if (!seen.has(n)) { seen.add(n); q.push(n); } const from = W.nodes.map(() => []), home = new Set([a.i]), r = [a.i]; for (const n of W.nodes) for (const [m] of n.e) from[m].push(n.i); while (r.length) for (const n of from[r.pop()]) if (!home.has(n)) { home.add(n); r.push(n); }   // and there has to be a way back
     W.main = [...seen].filter(i => home.has(i)).map(i => W.nodes[i]).filter(n => n.y > -3 && !n.hz && !W.haz.some(h => h.tide && h.over(n) && n.y < h.hi) && n.e.some(([m]) => W.nodes[m].e.some(([k]) => k === n.i))); }
+  return W.main;
+}
+function quietSpot(e) {
+  mainGround();
   let b = null, bs = -1e9; for (let i = 0; i < 40; i++) { const n = pick(W.main), p = v3(n.x, n.y, n.z); if (W.holes.some(h => Math.hypot(h.x - n.x, h.z - n.z) < h.r + 2) || shaftNear(p, 2)) continue; let d = 60, seen = 0; for (const o of ents.values()) if (o !== e && !o.dead) { const k = o.pos.distanceTo(p); d = Math.min(d, k); if (k < 40 && los(v3(p.x, p.y + 1.4, p.z), eye(o))) seen++; } const s = Math.min(d, 34) - seen * 9 + rnd(4); if (s > bs) { bs = s; b = p; } }
   return b || W.spawns[0][0];
 }
 function spawnEnt(e, reset) { if (e.dummy) { spawnDummy(e); return; } if (inRange() && rangeSpawn(e)) return;
-  if (isMode('ffa')) { const p = quietSpot(e); bcast('spawn', [e.id, r2(p.x), r2(p.y), r2(p.z), +Math.atan2(-p.x, -p.z).toFixed(2), e.peer !== NET.id && !e.bot ? e.wantHp || BASE_HP : maxHpOf(e.build), reset ? 1 : 0]); return; }
-  const L = W.spawns[e.team]; let b = L[0], bd = -1; for (const s of L) { let d = 99; for (const o of ents.values()) if (o !== e && !o.dead) d = Math.min(d, o.pos.distanceTo(s)); d += rnd(1); if (d > bd) { bd = d; b = s; } } bcast('spawn', [e.id, r2(b.x), b.y, r2(b.z), e.team ? 0 : Math.PI, e.peer !== NET.id && !e.bot ? e.wantHp || BASE_HP : maxHpOf(e.build), reset ? 1 : 0]); }
+  if (noTeams()) { const p = quietSpot(e); bcast('spawn', [e.id, r2(p.x), r2(p.y), r2(p.z), +Math.atan2(-p.x, -p.z).toFixed(2), e.peer !== NET.id && !e.bot && !isMode('swap') ? e.wantHp || BASE_HP : maxHpOf(e.build), reset ? 1 : 0]); return; }
+  const L = W.spawns[e.team]; let b = L[0], bd = -1; for (const s of L) { let d = 99; for (const o of ents.values()) if (o !== e && !o.dead) d = Math.min(d, o.pos.distanceTo(s)); d += rnd(1); if (d > bd) { bd = d; b = s; } } bcast('spawn', [e.id, r2(b.x), b.y, r2(b.z), e.team ? 0 : Math.PI, e.peer !== NET.id && !e.bot && !isMode('swap') ? e.wantHp || BASE_HP : maxHpOf(e.build), reset ? 1 : 0]); }
 EV.boom = d => { const e = ents.get(d[0]), sp = SPELLS[SPELL_IDS[d[1]]]; if (!e || !sp) return; const p = v3(d[3], d[4], d[5]), c = { e, sp, rk: d[2], pw: d[6], own: e.local }, r = sp.br || sp.r, dm = sp.burst || sp.dmg; const q = v3(p.x, p.y + .7, p.z); fxImpact(sp, q, 2.200, true); shock(p, r * 1.3, EL[sp.el].c, .55); decal(p, r * .8, sp.el, 10); sfx('boom', p, .6); sfx(sp.el + '_i', p, 1.4); shakeAt(p, .6); if (sp.el === 'earth') for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; spike(v3(p.x + Math.cos(a) * r * .75, p.y, p.z + Math.sin(a) * r * .75), rnd(.7, 1.500), 'earth', .02, 1.1, a); } inRadius(c, p, r, u => ctxHurt(c, u, dm, { kb: away(u, p, sp.kb || 6, 4), st: sp.st })); if (BOOM_FX[sp.id]) BOOM_FX[sp.id](c, p); };
 const boomAt = (e, c) => bcast('boom', [e.id, c.sp.i, c.rk, r2(e.pos.x), r2(e.pos.y), r2(e.pos.z), c.pw]);
 EV.pk = d => { const p = W.packs[d[0]], e = ents.get(d[1]); if (!p) return; p.up = false; p.ready = T + PACK_CD[p.k]; if (!e) return; if (p.k === 'surge') { e.st.surge = { u: T + 12, v: 1 }; const q = v3(p.p.x, p.p.y + 1, p.p.z); fxImpact('arcane', q, 2.500, true); sfx('ult', q, 1); ui.banner(e === me ? 'Ley surge' : '', e === me ? 'Your spells hit half again as hard' : e.name + ' took the ley surge', 2); } else { healFx(e); } };
@@ -518,9 +522,9 @@ function stepUnits(dt) {
     e.sy = damp(e.sy || 0, 0, 14, dt); const m = e.model; const iv = introSpot(e); if (iv) m.root.position.copy(iv.p); else { m.root.position.copy(bodyAt(e)); m.root.position.y += e.sy; } if (e !== me) m.root.visible = !(has(e, 'hidden') && me && me.team !== e.team);   // decided afresh every frame, so a body the camera hid for a moment always comes back
     m.root.position.y += stepRig(e, dt, hv); if (MS.ph === 'count' && e.st.safe) e.st.safe.u = T + SAFE;   // the five seconds start when the round does
     const sh = e.shieldU > T && !e.rig && !moonstruck(e), sf = !sh && has(e, 'safe') && !e.sanc && MS.ph === 'fight'; m.shield.visible = !!(sh || sf); if (sf) { const q = m.shield.material.uniforms, left = e.st.safe.u - T; q.c.value.set('#ffffff'); q.a.value = (e === me ? .17 : .75) * (left < 1.5 ? .55 + .45 * Math.sin(T * 16) : 1); } if (sh) { m.shield.material.uniforms.a.value = (e === me ? .5 : 1) * (.35 + .65 * clamp(e.shield / (e.shieldMax || 1), 0, 1)); if (e.shieldSp && e.shieldSp.id === 'boneshield' && Math.random() < dt * 40) { const a = T * 5 + pick([0, 2.1, 4.2]); P(e.pos.x + Math.cos(a) * 1.1, e.pos.y + 1 + Math.sin(T * 3 + a) * .4, e.pos.z + Math.sin(a) * 1.1, -Math.sin(a) * 4, 0, Math.cos(a) * 4, .3, .2, .18, 12, [.8, .75, .6], 1, { add: 0, spin: 8 }); } }
-    remember(e); m.update(stopped(e) ? 0 : T < (e.stopU || 0) ? dt * .06 : dt, hv, iv ? iv.yaw : e.yaw + (has(e, 'spin') ? T * 19 % 6.283 : 0), iv ? 0 : e.pitch, iv ? true : e.g, { freeze: has(e, 'freeze'), slow: has(e, 'slow'), poison: has(e, 'poison'), hidden: has(e, 'hidden'), duck: e.dk, emo: stepEmote(e, dt) }); warpTint(e); jiggle(e, dt); markShape(e, dt); stepHands(e, dt); stepHawk(e, dt); stepFighter(e, dt); springy(e, dt); statusFx(e, dt);
+    remember(e); if (!KC.on) m.update(stopped(e) ? 0 : T < (e.stopU || 0) ? dt * .06 : dt, hv, iv ? iv.yaw : e.yaw + (has(e, 'spin') ? T * 19 % 6.283 : 0), iv ? 0 : e.pitch, iv ? true : e.g, { freeze: has(e, 'freeze'), slow: has(e, 'slow'), poison: has(e, 'poison'), hidden: has(e, 'hidden'), duck: e.dk, emo: stepEmote(e, dt) }); warpTint(e); jiggle(e, dt); markShape(e, dt); stepHands(e, dt); stepHawk(e, dt); stepFighter(e, dt); springy(e, dt); statusFx(e, dt);
     const p = e.pos; if (e.dashFx && e.dashFx.u > T) { const el = e.dashFx.el, c = e.dashFx.team ? colLin(TEAMS[e.team].col) : EL[el].l; for (let i = 0; i < 3; i++) { P(p.x + rnd(-.3, .3), p.y + rnd(.2, 1.7), p.z + rnd(-.3, .3), hv.x * .15, .3, hv.z * .15, rnd(.25, .5), .6, .08, 0, c, .4, { hdr: 1.500 }); if (!e.dashFx.team) fxTrail(el, _p.set(p.x, p.y + rnd(.2, 1.6), p.z), hv, 2); } if (!e.dashFx.team && T > (e.dfT || 0)) { e.dfT = T + .06; decal(p, 1, el, 6); } }
-    if (m.root.visible) { m.tip(_p); const q = m.glowC; if (!m.A.bare && !has(e, 'bird')) P(_p.x, _p.y, _p.z, 0, 0, 0, .05, (.34 + m.A.cast * .5) * (seeFp(e) ? .55 : e.school === 'hunt' ? .4 : 1), .3, 0, [q.r, q.g, q.b], .3, { hdr: 1.300 }); const st = Math.floor(m.A.ph / Math.PI); if (st !== e.stp) { e.stp = st; if (e.g && Math.hypot(hv.x, hv.z) > 4 && !has(e, 'hidden') && !SCHOOLS[e.school].floats) { const sn = MAPS[W.map].snow; burst(_n.set(p.x, p.y + .08, p.z), sn ? 5 : 3, { spd: [.3, 1.100], flat: .4, up: .5, life: [.4, .8], s0: .14, s1: .5, tile: 2, c: sn ? [.75, .84, .95] : [.5, .4, .32], a: .26, add: 0, drag: 2 }); if (e === me) sfx('step'); } } }
+    if (m.root.visible && !KC.on) { m.tip(_p); const q = m.glowC; if (!m.A.bare && !has(e, 'bird')) P(_p.x, _p.y, _p.z, 0, 0, 0, .05, (.34 + m.A.cast * .5) * (seeFp(e) ? .55 : e.school === 'hunt' ? .4 : 1), .3, 0, [q.r, q.g, q.b], .3, { hdr: 1.300 }); const st = Math.floor(m.A.ph / Math.PI); if (st !== e.stp) { e.stp = st; if (e.g && Math.hypot(hv.x, hv.z) > 4 && !has(e, 'hidden') && !SCHOOLS[e.school].floats) { const sn = MAPS[W.map].snow; burst(_n.set(p.x, p.y + .08, p.z), sn ? 5 : 3, { spd: [.3, 1.100], flat: .4, up: .5, life: [.4, .8], s0: .14, s1: .5, tile: 2, c: sn ? [.75, .84, .95] : [.5, .4, .32], a: .26, add: 0, drag: 2 }); if (e === me) sfx('step'); } } }
     const hz = (n, r) => has(e, n) && Math.random() < dt * r; const q = () => [p.x + rnd(-.35, .35), p.y + rnd(.2, 1.7), p.z + rnd(-.35, .35)];
     if (hz('burn', 34)) P(...q(), 0, rnd(1, 2), 0, .5, .4, .05, 3, EL.fire.l, .8, { hdr: 2 }); if (hz('bleed', 22)) P(...q(), 0, .2, 0, .6, .09, .03, 14, EL.blood.l, .95, { add: .3, hdr: 1.300, grav: 7 }); if (hz('frenzy', 40)) { const a = rnd(6.28); P(p.x + Math.cos(a) * .6, p.y + rnd(0, 1.800), p.z + Math.sin(a) * .6, -Math.sin(a) * 1.500, 1.200, Math.cos(a) * 1.500, .5, .12, .02, 14, EL.blood.l, 1, { hdr: 2, add: .5 }); } if (hz('poison', 14)) P(...q(), 0, .6, 0, .8, .2, .4, 2, [.3, .6, .1], .5, { add: .2 }); if (hz('slow', 9)) P(...q(), 0, -.5, 0, .7, .1, .04, 4, EL.ice.l2, .9, { hdr: 1.500 }); if (hz('haste', 26)) P(...q(), 0, .2, 0, .4, .12, .02, 9, EL.arcane.l, .9, { hdr: 2 }); if (hz('stun', 16)) { const a = T * 6 + rnd(1); P(p.x + Math.cos(a) * .45, p.y + 2.2, p.z + Math.sin(a) * .45, 0, 0, 0, .3, .14, .05, 9, [1, .9, .4], 1, { hdr: 2 }); }
     if (hz('float', 40)) { const a = rnd(6.28); P(p.x + Math.cos(a) * .8, p.y + rnd(-.3, 2), p.z + Math.sin(a) * .8, -Math.sin(a) * 2, .8, Math.cos(a) * 2, .5, .09, .02, 14, EL.gravity.l, 1, { hdr: 3 }); } if (hz('heavy', 16)) P(p.x + rnd(-.4, .4), p.y + 2.500, p.z + rnd(-.4, .4), 0, -7, 0, .3, .05, .03, 15, EL.gravity.l, .8, { hdr: 2, str: .1 }); if (hz('light', 14)) P(...q(), 0, .9, 0, .8, .07, .02, 14, EL.gravity.l2, .9, { hdr: 2 }); if (hz('blind', 30)) P(p.x + rnd(-.2, .2), p.y + 1.650 + rnd(-.15, .2), p.z + rnd(-.2, .2), 0, .5, 0, .6, .3, .6, 2, [.01, .001, .004], .85, { add: 0 });
@@ -553,10 +557,11 @@ NET.onState = (from, s) => {
 
 // ============================================================ HOST: match flow
 function hostNew(solo) {
-  MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, rounds: 3, teams: save.teams ? 1 : 0 }, ps: [], n: 0 }; H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
+  MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, hold: 60, steps: 10, bans: clamp(save.bans | 0, 0, 3), rounds: 3, teams: save.teams ? 1 : 0 }, ps: [], n: 0 }; H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
 }
 const bestMap = (mode, size) => { const L = mapsFor(mode), fit = L.filter(m => !!MAPS[m].big === size >= 4); return pick(fit.length ? fit : L); };   // big grounds for full teams
-const mapsFor = k => Object.keys(MAPS).filter(m => !MAPS[m].hidden && (k === 'ffa' || (MAPS[m].made || 'tdm') === k));
+const ANY_MAP = ['ffa', 'swap', 'hill'];   // modes that are played on every arena
+const mapsFor = k => Object.keys(MAPS).filter(m => !MAPS[m].hidden && (ANY_MAP.includes(k) || (MAPS[m].made || 'tdm') === k));
 const myCard = () => [save.name || 'Wizard', save.school, save.skin, -1, me ? maxHpOf(me.build) : BASE_HP, readyFlag && MS ? MS.n + 1 : 0];   // ready is tied to the phase it was pressed in, so a lobby 'ready' never counts in the shop
 let readyFlag = false;
 const cleanSkin = s => String(s || '').slice(0, 80).replace(/[^0-9a-z_]/g, '');
@@ -565,7 +570,7 @@ const teamCount = (t, bots = true) => MS.ps.filter(r => r[2] === t && (bots || !
 function addPlayer(peer, card) { card = cleanCard(card); const a = teamCount(0, false), b = teamCount(1, false), t = card[3] === 0 || card[3] === 1 ? card[3] : a <= b ? 0 : 1; const bi = MS.ps.findIndex(r => r[5] && r[2] === t); if (bi >= 0 && teamCount(t) >= MS.cfg.size) MS.ps.splice(bi, 1); const r = [H.next++, card[0], t, card[1], card[2], 0, 0, 0, 0, 0, peer, 0]; MS.ps.push(r); return r; }
 // a class for a computer wizard: never one a real player has, on either team, and no doubles on its own team while there are others left
 const NOT_FOR_BOTS = ['rift'];   // bots do not know how to use the Riftwalker's doors
-const botSchool = t => { const K = Object.keys(SCHOOLS).filter(s => !NOT_FOR_BOTS.includes(s)), free = K.filter(s => !MS.ps.some(r => !r[5] && r[3] === s)), solo = free.filter(s => !MS.ps.some(r => r[2] === t && r[3] === s)); return pick(solo.length ? solo : free.length ? free : K); };
+const botSchool = t => { const K = Object.keys(SCHOOLS).filter(s => !NOT_FOR_BOTS.includes(s) && canTake(s)), free = K.filter(s => !MS.ps.some(r => !r[5] && r[3] === s)), solo = free.filter(s => !MS.ps.some(r => r[2] === t && r[3] === s)); return pick(solo.length ? solo : free.length ? free : K); };
 // a match always has room for every real player, and nobody is left out when the teams shrink: whoever joined last changes sides
 const minSize = () => clamp(Math.ceil(MS.ps.filter(r => !r[5]).length / 2), 1, 4);
 function evenTeams(gap) { for (let i = 0; i < 8; i++) { const a = teamCount(0, false), b = teamCount(1, false), t = a > b ? 0 : 1; if (Math.max(a, b) <= MS.cfg.size && Math.abs(a - b) <= gap) return; const L = MS.ps.filter(r => !r[5] && r[2] === t); if (!L.length) return; L[L.length - 1][2] = 1 - t; } }
@@ -579,9 +584,10 @@ function fillBots() {
 function hostPeers() { // react to what guests publish about themselves
   let ch = false; for (const p of NET.peers.values()) {
     const m = p.d.m; if (!Array.isArray(m)) continue; let r = MS.ps.find(q => q[10] === p.id); const c = cleanCard(m);
-    if (!r) { if (teamCount(0, false) + teamCount(1, false) >= 8) continue; r = addPlayer(p.id, m); ch = true; if (MS.ph !== 'lobby') { syncRoster(); const e = ents.get(r[0]); e.dead = true; if (MS.ph === 'fight' || MS.ph === 'count') e.respawn = T + 2; bcast('gold', [r[0], START_GOLD + 550 * MS.rd, 'late']); } }
+    if (!r) { if (teamCount(0, false) + teamCount(1, false) >= 8) continue; r = addPlayer(p.id, m); ch = true; if (MS.ph !== 'lobby') { syncRoster(); const e = ents.get(r[0]); e.dead = true; if (MS.ph === 'fight' || MS.ph === 'count') e.respawn = T + 2; if (MS.ph === 'draft') draftLate(r); else { if (isMode('swap')) { r[3] = MS.lad[0]; syncRoster(); } else if (isBanned(r[3])) { r[3] = botSchool(r[2]); syncRoster(); } bcast('gold', [r[0], START_GOLD + 550 * MS.rd, 'late']); } } }
     if (r[1] !== c[0]) { r[1] = c[0]; ch = true; } if (MS.ph === 'lobby') { if (r[3] !== c[1] || r[4] !== c[2]) { r[3] = c[1]; r[4] = c[2]; ch = true; } if ((m[3] === 0 || m[3] === 1) && r[2] !== m[3] && p.tw !== m[6] && teamCount(m[3], false) < MS.cfg.size) { r[2] = m[3]; ch = true; } p.tw = m[6]; }
-    if (MS.ph === 'shop' && m[7] === MS.n + 1 && phLeft > 1 && r[3] !== c[1]) { r[3] = c[1]; ch = true; }   // a change of class between rounds. Like ready, it only counts in the phase it was asked for in
+    if (MS.ph === 'draft') hearDraft(r, m);
+    if (MS.ph === 'shop' && m[7] === MS.n + 1 && phLeft > 1 && r[3] !== c[1] && canTake(c[1], r)) { r[3] = c[1]; ch = true; }   // a change of class between rounds. Like ready, it only counts in the phase it was asked for in
     if (MS.ph === 'lobby' || MS.ph === 'shop') { const ok = c[5] === MS.n + 1 ? 1 : 0; if ((r[12] || 0) !== ok) { r[12] = ok; ch = true; if (ok) sfx('ui'); } } const e = ents.get(r[0]); if (e) { e.wantHp = c[4]; e.ready = c[5] === MS.n + 1; }
   } if (ch) fillBots();
 }
@@ -591,13 +597,34 @@ function setPhase(ph, dur) { if (ph === 'shop') for (const r of MS.ps) r[12] = 0
 // the players the host is still waiting for. Computer wizards and the host are always ready
 const notReady = () => MS.ps.filter(r => !r[5] && r[10] !== NET.id && !r[12]);
 // random teams: drawn as the match starts. Real players are split as evenly as they can be, then the computer wizards fill the gaps
-const mixed = () => !!MS.cfg.teams && !isMode('ffa');
+const mixed = () => !!MS.cfg.teams && !noTeams();
 function shuffleTeams() {
   const deal = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
   const n = [0, 0], first = Math.random() < .5 ? 0 : 1; deal(MS.ps.filter(r => !r[5])).forEach((r, i) => { r[2] = (i + first) % 2; n[r[2]]++; });
   for (const r of deal(MS.ps.filter(r => r[5]))) { r[2] = n[0] < n[1] ? 0 : n[1] < n[0] ? 1 : first; n[r[2]]++; }
 }
-function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } fillBots(); setPhase('shop', FIRST_SHOP); for (const r of MS.ps) bcast('gold', [r[0], START_GOLD, 'start']); }
+function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } delete MS.dr; delete MS.lad; fillBots(); if (MS.cfg.bans) startDraft(); else afterDraft(); }
+// the classes are settled: on to the first shop, or straight into the arena when there is nothing to buy
+function afterDraft() {
+  if (isMode('swap')) { startLadder(); return; }
+  H.botShop = 0;   // the last match may have been left in the middle of its shop
+  setPhase('shop', FIRST_SHOP);
+  for (const r of MS.ps) bcast('gold', [r[0], START_GOLD, 'start']);
+}
+// clears the scores, fills the flasks and puts everybody in the arena
+function startRound(E) {
+  H.botShop = 0;
+  MS.rd++;
+  MS.pool = [MS.cfg.pool, MS.cfg.pool];
+  MS.sc = zeros();
+  MS.ot = 0;
+  if (isMode('hill')) MS.hill = hillRoute();
+  if (isMode('swap')) resetLadder();
+  setPhase('count', MS.rd === 1 ? INTRO.len + INTRO.tail : INTRO.tail);
+  H.packT = W.packs.map(() => 0);
+  W.packs.forEach((p, i) => { p.up = p.k !== 'surge'; H.packT[i] = p.up ? 0 : T + 20; p.ready = H.packT[i]; });
+  for (const e of E) spawnEnt(ents.get(e.id) || e, true);
+}
 // for spells that keep something of their own: what to do every frame, and when the field is swept clean
 const EACH_FRAME = [stepWarps, stepHavens], ON_CLEAR = [], SHOT_STEP = {};
 // how well the floor holds everybody's boots
@@ -606,9 +633,11 @@ function clearField() { MOON.u = 0; for (const f of ON_CLEAR) f(); for (const m 
 const REGEN = { wait: 3, rate: 5 };   // seconds without damage, then health per second (the host runs this, and sends health to everyone)
 function hostTick(dt) {
   phLeft -= dt; hostPeers(); if (H.stats && T > (H.statT || 0)) { H.stats = 0; H.statT = T + 1; pushRoster(); } const E = [...ents.values()];
-  if (MS.ph === 'shop') { const mine = row(me ? me.id : -1); if (mine && !!mine[12] !== readyFlag) { mine[12] = readyFlag ? 1 : 0; pushRoster(); } if (!H.botShop) { H.botShop = 1; for (const e of E) if (e.bot) botShop(e); } const hu = E.filter(e => !e.bot); if (phLeft > 2 && hu.every(e => e === me ? readyFlag : e.ready)) phLeft = 1.2; if (phLeft <= 0) { H.botShop = 0; MS.rd++; MS.pool = [MS.cfg.pool, MS.cfg.pool]; MS.sc = zeros(); MS.ot = 0; setPhase('count', MS.rd === 1 ? INTRO.len + INTRO.tail : INTRO.tail); H.packT = W.packs.map(() => 0); W.packs.forEach((p, i) => { p.up = p.k !== 'surge'; H.packT[i] = p.up ? 0 : T + 20; p.ready = H.packT[i]; }); for (const e of E) spawnEnt(e, true); } }
+  if (MS.ph === 'shop') { const mine = row(me ? me.id : -1); if (mine && !!mine[12] !== readyFlag) { mine[12] = readyFlag ? 1 : 0; pushRoster(); } if (!H.botShop) { H.botShop = 1; for (const e of E) if (e.bot) botShop(e); } const hu = E.filter(e => !e.bot); if (phLeft > 2 && hu.every(e => e === me ? readyFlag : e.ready)) phLeft = 1.2; if (phLeft <= 0) startRound(E); }
+  else if (MS.ph === 'draft') draftTick();
   else if (MS.ph === 'count') { if (phLeft <= 0) setPhase('fight', roundSecs()); }
   else if (MS.ph === 'fight') {
+    if (H.turns && H.turns.length) { climbLadder(); return; }
     for (const e of E) { if (e.dead) { if (e.respawn && T > e.respawn) spawnEnt(e); continue; }
       if (!(e.hp > 0)) { killEnt(e, e.lastHit); continue; }   // nobody walks around on 0 health, whatever interrupted the blow that did it
       if (e.hp > 0 && e.hp < e.maxHp && T - (e.hurtT ?? -9) > REGEN.wait) e.hp = Math.min(e.maxHp, e.hp + REGEN.rate * dt);
@@ -617,10 +646,10 @@ function hostTick(dt) {
     W.packs.forEach((p, i) => { if (!p.up) { if (H.packT[i] && T > H.packT[i]) { H.packT[i] = 0; bcast('pu', [i]); } return; } for (const e of E) if (!e.dead && (p.k === 'surge' || (e.hp < e.maxHp - 1 && !has(e, 'bird'))) && Math.hypot(e.pos.x - p.p.x, e.pos.z - p.p.z) < 1.35 && Math.abs(e.pos.y - p.p.y) < 1.8) { H.packT[i] = T + PACK_CD[p.k]; bcast('pk', [i, e.id]); if (p.k === 'surge') e.st.surge = { u: T + 12, v: 1 }; else EV.hl([e.id, e.id, 60, 1]); break; } });
     if (isMode('range')) { rangeTick(E, dt); return; }
     modeTick(E); const left = t => E.filter(e => e.team === t && (!e.dead || e.respawn)).length; const a = left(0), b = left(1); let w = -1; if (!isMode('tdm')) w = modeWinner(); else if (!a && !b) w = pick([0, 1]); else if (!a) w = 1; else if (!b) w = 0; else if (phLeft <= 0) { const sc = t => (MS.pool[t] + left(t)) * 1000 + E.filter(e => e.team === t && !e.dead).reduce((s, e) => s + e.hp, 0); w = sc(0) >= sc(1) ? 0 : 1; }
-    if (w >= 0) { MS.win[w]++; MS.last = w; for (const e of E) { if (e.team === w) bcast('gold', [e.id, ROUND_GOLD.win, 'round']); else if (isMode('ffa')) bcast('gold', [e.id, ROUND_GOLD.lose, 'round']); else bcast('gold', [e.id, ROUND_GOLD.lose + ROUND_GOLD.catchUp, 'lost']); } setPhase(MS.win[w] >= MS.cfg.rounds ? 'over' : 'rend', 5.5); }
-  } else if (MS.ph === 'rend' && phLeft <= 0) { setPhase('shop', 35); }
+    if (w >= 0) { MS.win[w]++; MS.last = w; for (const e of E) { if (e.team === w) bcast('gold', [e.id, ROUND_GOLD.win, 'round']); else if (noTeams()) bcast('gold', [e.id, ROUND_GOLD.lose, 'round']); else bcast('gold', [e.id, ROUND_GOLD.lose + ROUND_GOLD.catchUp, 'lost']); } setPhase(MS.win[w] >= MS.cfg.rounds ? 'over' : 'rend', 5.5); }
+  } else if (MS.ph === 'rend' && phLeft <= 0) { if (isMode('swap')) startRound(E); else setPhase('shop', 35); }
 }
-function backToLobby() { MS.ph = 'lobby'; MS.n++; MS.win = zeros(); readyFlag = false; for (const r of MS.ps) r[12] = 0; fillBots(); }
+function backToLobby() { if (isMode('swap') && row(me ? me.id : -1)) row(me.id)[3] = save.school; delete MS.dr; delete MS.lad; MS.ph = 'lobby'; MS.n++; MS.win = zeros(); readyFlag = false; for (const r of MS.ps) r[12] = 0; fillBots(); }
 
 // ============================================================ BUYING
 const priceOf = (e, id) => { if (isMode('range')) return 0; const r = e.build.own[id]; return r ? (r < 3 ? RANK_PRICE[r] : 0) : SPELLS[id].price; };

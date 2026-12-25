@@ -117,7 +117,7 @@ const lookOut = () => !!me && !me.sanc && W.havens.length > 0 && !!havenAt(camer
 
 function enterHaven(e) {
   const H = havenAt(e.pos);
-  e.sanc = !!H && H.team === e.team && !isMode('ffa');
+  e.sanc = !!H && H.team === e.team && !noTeams();
   e.sancU = 0;
   e.skyU = 0;
 }
@@ -134,7 +134,7 @@ function stepHavens(dt) {
   for (const e of ents.values()) {
     if (e.dead) { e.sanc = false; continue; }
     const H = havenAt(e.pos), was = e.sanc;
-    e.sanc = !!H && H.team === e.team && !isMode('ffa') && (was || !e.local);
+    e.sanc = !!H && H.team === e.team && !noTeams() && (was || !e.local);
     if (MS.ph !== 'fight') continue;
     if (e.sanc) {
       if (!e.sancU) e.sancU = T + HAVEN.stay;

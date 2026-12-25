@@ -112,6 +112,8 @@ function stepCamera(dt) {
   let fov = save.fov; const asp = innerWidth / innerHeight; let ox = 0, fp = false, asp0 = false;
   const scene1 = cutCamera(asp);
   if (REPLAY.on) fov = replayCam(dt);
+  else if (PODIUM.on) fov = podiumCam();
+  else if (KC.on) fov = killCamView(dt);
   else if (scene1) fov = scene1;
   else if ((screenNow === 'play' || rangeShop() || sparScreen()) && MS) {
     if (stepIntro()) { for (const e of ents.values()) if (!e.dead) e.model.root.visible = true; fov = 50; asp0 = true; }
@@ -193,7 +195,7 @@ function drawFrame(dt) {
 // ============================================================ LOOP
 function tick(dt) {
   T += dt; stepMoving(dt); if (MS) {
-    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; if (swapPending()) { c[1] = SWAP.want; c[7] = MS.n + 1; } netSet('m', c); }
+    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; if (swapPending()) { c[1] = SWAP.want; c[7] = MS.n + 1; } if (MS.ph === 'draft') tellDraft(c); netSet('m', c); }
     if (isHost()) { const s = MS.n; hostTick(dt); if (s !== MS.n) enterPhase(); if (screenNow === 'lobby' && T > (tick.l || 0)) { tick.l = T + .5; const j = JSON.stringify(MS.ps); if (j !== tick.j) { tick.j = j; drawLobby(); } } if (MS.ph !== 'shop') for (const e of ents.values()) if (e.dummy) { if (!e.dead) dummyStep(e, dt); } else if (e.bot && !e.dead) { if (sparWaits(e)) stepMove(e, 0, 0, false, dt); else botStep(e, dt); } }
     if (!introPhase()) INTRO.key = ''; warmUp();
     if (REPLAY.on) stepReplay(dt);
@@ -204,11 +206,13 @@ function tick(dt) {
   if (PV.m) PV.m.update(dt, _a.set(0, 0, 0), screenNow === 'ward' ? .35 + Math.sin(T * .5) * .9 : FACE, 0, true, act || {});
   stepMenuHands(dt);
   stepStage(dt);
+  stepDraft();
+  stepPodium(dt);
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); const t1 = performance.now(); step(dt); perf.cpu += (performance.now() - t1) / 1000; }
 function step(dt) { dt *= REPLAY.rate; stepHold(); if (GATEHOLD.on && NET.mode === 'solo') { warmUp(); if (++GATEHOLD.n % 12) { stepGate(); return; } } else tick(dt);   // behind the bar the picture is drawn only now and then, to find out what else it needs
-  stepRoom(); HAVEN.thru = !(me && me.sanc); stepCamera(dt); HAVEN.thru = false; stepWorld(dt); stepLive(dt); const hush = T < FX.stopU ? .1 : 1; stepDebris(dt * hush); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace * hush); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFullBack(); drawFrame(dt); }
+  stepKillCam(dt); stepRoom(); HAVEN.thru = !(me && me.sanc); stepCamera(dt); HAVEN.thru = false; stepWorld(dt); stepLive(dt); const hush = T < FX.stopU ? .1 : 1; stepDebris(dt * hush); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace * hush); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFullBack(); hideLive(); drawFrame(dt); showLive(); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }
@@ -266,7 +270,7 @@ const rehearsable = q => !REHEARSED.has(q) && !SPELLS[q].hue && (REHEARSE.has(SP
 function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; if (Q > 0 && !e.dummy) buildFar(m); prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
 function warmUp() {
   if (!me || document.hidden) return;
-  const shop = MS.ph === 'shop' && !SWAP.on, lobby = (SWAP.on || (MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow))) && !CUT.on, late = MS.ph === 'count' || isMode('range');   // on the range a class can change at any moment, so there it goes on quietly all the time
+  const shop = MS.ph === 'shop' && !SWAP.on, lobby = (SWAP.on || (MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow))) && !CUT.on, late = MS.ph === 'count' || MS.ph === 'draft' || isMode('range') || isMode('swap');   // on the range a class can change at any moment, so there it goes on quietly all the time
   if (!shop && !lobby && !late) { warmUp.more = false; return; }
   if (lobby && T < (warmUp.t || 0)) return;
   // nothing holds up the countdown: a few milliseconds a frame, wizards first, since they are the first thing on screen
@@ -317,7 +321,7 @@ const SHOW = {
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
 };
 function rehearse() {
-  if (!me) return false; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => rehearsable(q) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(rehearsable)); if (!id) return false; REHEARSED.add(id);
+  if (!me) return false; const S = new Set([...MS.ps.map(r => r[3]), ...comingUp()]), id = SPELL_IDS.find(q => rehearsable(q) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(rehearsable)); if (!id) return false; REHEARSED.add(id);
   const sp = SPELLS[id], p = me.pos.clone(), o = v3(p.x, p.y + 1.4, p.z), t = v3(p.x, p.y, p.z - 5), dir = v3(0, 0, -1), e = { id: -1, team: me.team, school: sp.el, pos: p, vel: v3(), yaw: Math.PI, pitch: 0, hp: 100, maxHp: 100, st: {}, cd: {}, buf: [], g: true, dead: false, bot: true, local: false, build: { own: {}, pas: {}, slots: {} }, model: { root: Object.assign(new THREE.Group(), { visible: false }), staff: new THREE.Group(), A: {}, tip: q => q.copy(o), cast() { }, hit() { } } }, lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields, CHARGES], was = lists.map(l => l.length), ns = shots.length, fx = Object.assign({}, FX), box = new THREE.Group();
   const c = { e, sp, rk: 1, pw: 1, own: false }, fl = flavour(CAST_FX, sp);
   DRY.on = true;

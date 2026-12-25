@@ -383,7 +383,7 @@ function drawSwap() {
 }
 function confirmSwap() {
   const k = SWAP.sel;
-  if (k === me.school) { closePick(); return; }
+  if (k === me.school || !canTake(k, row(me.id))) { closePick(); return; }
   closePick();
   if (isHost()) {
     row(me.id)[3] = k;
@@ -422,7 +422,7 @@ function lookAt(k) {
 // who has chosen what, kept up to date as friends change their minds
 function drawPick() {
   const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? pickNow() : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
-  for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
+  for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.classList.toggle('gone', SWAP.on && k !== '?' && !canTake(k, row(me.id))); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
 }
 function stepPick(dt) {
   if (screenNow !== 'pick') { READY.want = ''; return; }
@@ -433,14 +433,14 @@ function stepPick(dt) {
 }
 function chooseClass(k) {
   if (!SCHOOLS[k]) return;
-  if (SWAP.on) { SWAP.sel = k; lookAt(k); setPreview(); drawPick(); drawSwap(); sfx('ui'); playCut(k); return; }
+  if (SWAP.on) { if (!canTake(k, row(me.id))) { sfx('no'); return; } SWAP.sel = k; lookAt(k); setPreview(); drawPick(); drawSwap(); sfx('ui'); playCut(k); return; }
   if (MS && MS.ph !== 'lobby') return;
   save.school = k; persist(); if (isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[3] = k; fillBots(); }
   if (screenNow === 'pick') { lookAt(k); setPreview(); drawPick(); sfx('ui'); PICK.quiet = T + .8; playCut(k); } else { setPreview(); sfx(k + '_c', null, .7); drawLobby(); previewFx(); }
 }
-buildPick(); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
+buildPick(); $('drGrid').innerHTML = pickKeys().map(k => `<button class="pt" data-s="${k}" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><b>${SCHOOLS[k].name}</b><span class="who"></span></button>`).join(''); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
 $('schools').addEventListener('click', e => { if (e.target.closest('button')) openPick(); });
-$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== pickNow())) : k); });
+$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== pickNow() && (!SWAP.on || canTake(q, row(me.id))))) : k); });
 $('pkGrid').addEventListener('pointerover', e => { const b = e.target.closest('.pt'); if (b && e.pointerType === 'mouse') lookAt(b.dataset.s); });
 $('pkGrid').addEventListener('pointerleave', () => lookAt(pickNow()));
 $('pkGrid').addEventListener('focusin', e => { const b = e.target.closest('.pt'); if (b) lookAt(b.dataset.s); });
