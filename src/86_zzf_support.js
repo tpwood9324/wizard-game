@@ -299,7 +299,7 @@ const BOT_HELP = {
 };
 function botHelp(e, D) {
   if (!isHelper(e) || e.dead || MS.ph !== 'fight' || T < (e.helpT || 0)) return;
-  e.helpT = T + rnd(.25, .55) / D.spell;
+  e.helpT = T + rnd(...D.think);
   const S = e.build.slots, E = eye(e), at = u => midOf(u).sub(E).normalize();
   for (const k of ['r', 'q', 'rmb', 'f', 'e']) {
     const id = S[k], s = id && SPELLS[id];
