@@ -29,6 +29,7 @@ Object.assign(SPELLS, {
 
   // ---- getting about, and traps
   latchon: { name: 'Lunging Bite', el: 'glut', cat: 'util', kind: 'latchon', cd: 8, mana: 0, dmg: 13, n: 3, range: 14, r: 2.3, st: ['root', .8, 1], feed: .3, price: 300, d: 'Leap at whoever you are looking at. If it lands you latch on, chew three times and heal.' },
+  floorteeth: { name: 'Floor Teeth', el: 'glut', cat: 'off', kind: 'floorteeth', cd: 9, mana: 0, dmg: 40, r: 1.9, reach: 16, dur: 26, st: ['root', 1.2, 1], price: 300, d: 'Leave a mouth in the floor. It snaps shut on the first enemy to step in it and holds on. Up to three at a time.' },
   selfswallow: { name: 'Self-Swallow', el: 'glut', cat: 'util', kind: 'blink', cd: 8.5, mana: 0, dist: 13, price: 300, d: 'Eat yourself. Crawl out of another mouth a short way off.' },
   hungerpangs: { name: 'Hunger Pangs', el: 'glut', cat: 'util', kind: 'hunger', cd: 14, mana: 0, dur: 6, rate: .58, val: 1.15, cost: 4, price: 300, d: 'For six seconds you bite far faster and run quicker, but every bite that misses costs you 4 health.' },
 
@@ -60,13 +61,14 @@ Object.assign(GLYPH, {
   mwBelch: 'M3 5c3 4 3 10 0 14M7 8c5-3 5 11 0 8M14 5c4 4 4 10 0 14M19 2c5 6 5 14 0 20',
   mwTeeth: 'M4 2h4l-2 9zM10 1h4l-2 10zM16 2h4l-2 9zM2 13h4l-1 8zM9 13h6l-3 10zM18 13h4l-3 8z',
   mwLunge: 'M1 19C4 9 10 5 16 6M16 6l-4-4M16 6l-4 3M17 9l5 2-3 3 3 3-5 2M17 9l-2 5 2 5',
+  mwFloor: 'M1 17c5-4 17-4 22 0-5 5-17 5-22 0zM5 15l1-6 2 5M10 14l2-8 2 8M16 14l2-5 1 6',
   mwSelf: 'M12 2a10 10 0 1 0 9 6M21 8l1-6M21 8l-6-1M9 9l3 2 3-2M9 15l3-2 3 2M7 12h.1M17 12h.1',
   mwHunger: 'M4 12a8 8 0 0 1 16 0v3c0 4-4 7-8 7s-8-3-8-7zM7 11l2 4 1.500-3 1.500 3 1.500-3L15 15l2-4M3 4l2 3M12 1v3M21 4l-2 3',
   mwSupper: 'M1 12a11 6 0 1 0 22 0 11 6 0 1 0-22 0zM5 9l2 4M9 7l1 5M14 7l-1 5M19 9l-2 4M5 15l3-2M10 18l1-4M14 18l-1-4M19 15l-3-2M12 1v3M4 3l2 2M20 3l-2 2'
 });
 Object.assign(ICON, {
   gnash: 'mwGnash', gulp: 'mwGulp', gutlash: 'mwTongue', wolfdown: 'mwWhole', pocket: 'mwPocket', munch: 'mwWall', inhale: 'mwInhale', digest: 'mwDigest', bilespray: 'mwBile', belch: 'mwBelch', looseteeth: 'mwTeeth',
-  latchon: 'mwLunge', selfswallow: 'mwSelf', hungerpangs: 'mwHunger', lastsupper: 'mwSupper',
+  latchon: 'mwLunge', floorteeth: 'mwFloor', selfswallow: 'mwSelf', hungerpangs: 'mwHunger', lastsupper: 'mwSupper',
   spitout: 'mwSpit', aftertaste: 'mwSpit', wolfout: 'mwWhole', spitrock: 'mwSpit', letout: 'mwPocket', bilepool: 'mwBile'
 });
 // the metal of his helm, bracers and belt

@@ -25,13 +25,13 @@ function coolSpell(e, id, sec) {
   for (const k of slotsWith(e, id)) { e.cd[k] = Math.max(e.cd[k] || 0, T + s); e.cd[k + 'L'] = s; }
 }
 
-for (const k of ['gnash', 'gulp', 'mawspit', 'wolfdown', 'pocket', 'letout', 'munch', 'inhale', 'digest', 'bile', 'latchon', 'hunger']) BLOWS.add(k);
+for (const k of ['gnash', 'gulp', 'mawspit', 'wolfdown', 'pocket', 'letout', 'munch', 'inhale', 'digest', 'bile', 'latchon', 'floorteeth', 'hunger']) BLOWS.add(k);
 LEGWORK.add('latchon');
 MOVERS.add('latchon').add('hunger');
 REACH.push('gnash', 'wolfdown', 'inhale', 'bile');
-GROUNDED.add('lastsupper');
+GROUNDED.add('floorteeth').add('lastsupper');
 THROUGH.add('lastsupper');
-PLACED.add('lastsupper');
+PLACED.add('floorteeth').add('lastsupper');
 CLOSERS.add('glut');
 LOCK_EDGE.glut = 1.3;
 FLIES.add('mawspit');
@@ -495,7 +495,7 @@ KIND.latchon = (c, o, dir) => {
   });
 };
 
-// ============================================================ SELF-SWALLOW: a mouth in the floor
+// ============================================================ FLOOR TEETH: a mouth in the floor. Enemies only see a crooked crack
 const floorFang = () => lkGeo('mwFf', () => fuse([...Array(12)].map((_, i) => { const a = i / 12 * 6.283; return new THREE.ConeGeometry(.12, i % 2 ? .62 : .82, 5).translate(0, i % 2 ? .28 : .38, 0).rotateX(-.42).translate(0, 0, .86).rotateY(a); })));
 const floorLip = () => lkGeo('mwFl', () => new THREE.TorusGeometry(.86, .12, 8, 36).rotateX(Math.PI / 2).scale(1, .6, 1));
 const floorPit = () => lkGeo('mwFp', () => new THREE.CircleGeometry(.86, 30).rotateX(-Math.PI / 2));
@@ -507,6 +507,39 @@ function floorMouth(size) {
   // up: how far the teeth are out of the floor. shut: how far they have closed over the middle
   return { g, set(up, shut) { const w = Math.max(.001, 1 - shut * .72); teeth.scale.set(size * w, size * Math.max(.001, up) * (1 + shut * .5), size * w); lip.scale.setScalar(size * Math.max(.001, Math.min(1, up * 2))); pit.scale.setScalar(size * Math.max(.001, Math.min(1, up * 2))); } };
 }
+KIND.floorteeth = (c, o, dir, t) => {
+  const { sp, e } = c, L = Math.hypot(t.x - e.pos.x, t.z - e.pos.z), k = Math.min(1, sp.reach / (L || 1)), x = lerp(e.pos.x, t.x, k), z = lerp(e.pos.z, t.z, k), g0 = groundAt(x, z, t.y + 1.5), p = g0 < -5 ? e.pos.clone() : v3(x, g0, z);
+  setAct(e, 'plant', .6);
+  if (!DRY.on && onSpawn(p)) return noTrapHere(c);
+  const mine = zones.filter(q => q.teethOf === e.id);
+  if (mine.length >= 3) mine[0].gone = true;
+  const M = floorMouth(sp.r * .72), L2 = addLive(M.g, sp.dur + 2), friend = () => !me || me.team === e.team;
+  M.g.position.copy(p);
+  M.g.rotation.y = rnd(6.28);
+  M.set(1, 0);
+  sfx('gulp', p, 1, .7);
+  drool(v3(p.x, p.y + .2, p.z), 16);
+  zones.push({ c, custom: true, teethOf: e.id, t0: T, u: T + sp.dur, gone: false, shut: 0, step() {
+    if (this.shut) { const s = T - this.shut; M.g.visible = true; M.set(s < 1.1 ? 1.15 : Math.max(0, 1.15 - (s - 1.1) * 4), Math.min(1, s * 14)); if (s < 1.5) return true; L2.dead = true; return false; }
+    if (this.gone || T > this.u) { L2.dead = true; return false; }
+    const s = T - this.t0, up = s < .5 ? 1 - s * 1.6 : friend() ? .2 + .03 * Math.sin(T * 3) : .07;   // it sinks until only the tips show, and to an enemy barely that
+    M.set(up, 0);
+    if (s < .7) return true;
+    let trip = false;
+    for (const u of foes(e.team)) if (Math.hypot(u.pos.x - p.x, u.pos.z - p.z) < sp.r * .8 && Math.abs(u.pos.y - p.y) < 1.4) { trip = true; break; }
+    if (!trip) return true;
+    this.shut = T;
+    const q = v3(p.x, p.y + .7, p.z);
+    sfx('chomp', q, 1.6, .55);
+    sfx('stomp', q, .7);
+    fxImpact(sp, q, 1.7, true);
+    shakeAt(q, .4, 18);
+    debris(p, 8, 5, .14, '#8a7a68');
+    inRadius(c, p, sp.r, u => ctxHurt(c, u, sp.dmg, { st: sp.st }), 2.2);
+    return true;
+  } });
+};
+
 // ---- Self-Swallow: one mouth shuts over him, another opens at the far end
 CAST_FX.selfswallow = (c, o, dir, t) => {
   const { e } = c, a = v3(e.pos.x, groundY(e.pos.x, e.pos.z, e.pos.y), e.pos.z), b = v3(t.x, t.y, t.z);
@@ -623,10 +656,11 @@ Object.assign(BOT_USE, {
   digest: (e, t, s, dist, low) => low || (bellyOf(e) > 1 && e.hp < e.maxHp * .75),
   bile: (e, t, s, dist) => dist < s.range * .8,
   latchon: (e, t, s, dist) => dist > 4 && dist < s.range,
+  floorteeth: (e, t, s, dist) => dist < s.reach,
   hunger: (e, t, s, dist) => dist < 5,
   lastsupper: (e, t, s, dist) => dist < 26
 });
-FIGHTER_KINDS.push('gnash', 'gulp', 'inhale', 'bile', 'lastsupper');
+FIGHTER_KINDS.push('gnash', 'gulp', 'inhale', 'bile', 'floorteeth', 'lastsupper');
 
 addLayers({
   glut_c: [['n', .16, 'lowpass', 700, 220, 1.6, .7], ['o', .22, 'sine', 170, 90, 0, .5]],
