@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-W37cfEo3dQh6FbElbzLlrr/BYdG3FmyQ5+5JDfvj48M=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-ZLOtm33gzWxGm6Igu8QCxXbUmUsyuDDSnXNviGjoDP8=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -631,7 +631,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 121 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 122 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1665,7 +1665,6 @@ Object.assign(SPELLS, {
 
   // ---- getting about, and traps
   latchon: { name: 'Lunging Bite', el: 'glut', cat: 'util', kind: 'latchon', cd: 8, mana: 0, dmg: 13, n: 3, range: 14, r: 2.3, st: ['root', .8, 1], feed: .3, price: 300, d: 'Leap at whoever you are looking at. If it lands you latch on, chew three times and heal.' },
-  floorteeth: { name: 'Floor Teeth', el: 'glut', cat: 'off', kind: 'floorteeth', cd: 9, mana: 0, dmg: 40, r: 1.9, reach: 16, dur: 26, st: ['root', 1.2, 1], price: 300, d: 'Leave a mouth in the floor. It snaps shut on the first enemy to step in it and holds on. Up to three at a time.' },
   selfswallow: { name: 'Self-Swallow', el: 'glut', cat: 'util', kind: 'blink', cd: 8.5, mana: 0, dist: 13, price: 300, d: 'Eat yourself. Crawl out of another mouth a short way off.' },
   hungerpangs: { name: 'Hunger Pangs', el: 'glut', cat: 'util', kind: 'hunger', cd: 14, mana: 0, dur: 6, rate: .58, val: 1.15, cost: 4, price: 300, d: 'For six seconds you bite far faster and run quicker, but every bite that misses costs you 4 health.' },
 
@@ -1697,14 +1696,13 @@ Object.assign(GLYPH, {
   mwBelch: 'M3 5c3 4 3 10 0 14M7 8c5-3 5 11 0 8M14 5c4 4 4 10 0 14M19 2c5 6 5 14 0 20',
   mwTeeth: 'M4 2h4l-2 9zM10 1h4l-2 10zM16 2h4l-2 9zM2 13h4l-1 8zM9 13h6l-3 10zM18 13h4l-3 8z',
   mwLunge: 'M1 19C4 9 10 5 16 6M16 6l-4-4M16 6l-4 3M17 9l5 2-3 3 3 3-5 2M17 9l-2 5 2 5',
-  mwFloor: 'M1 17c5-4 17-4 22 0-5 5-17 5-22 0zM5 15l1-6 2 5M10 14l2-8 2 8M16 14l2-5 1 6',
   mwSelf: 'M12 2a10 10 0 1 0 9 6M21 8l1-6M21 8l-6-1M9 9l3 2 3-2M9 15l3-2 3 2M7 12h.1M17 12h.1',
   mwHunger: 'M4 12a8 8 0 0 1 16 0v3c0 4-4 7-8 7s-8-3-8-7zM7 11l2 4 1.500-3 1.500 3 1.500-3L15 15l2-4M3 4l2 3M12 1v3M21 4l-2 3',
   mwSupper: 'M1 12a11 6 0 1 0 22 0 11 6 0 1 0-22 0zM5 9l2 4M9 7l1 5M14 7l-1 5M19 9l-2 4M5 15l3-2M10 18l1-4M14 18l-1-4M19 15l-3-2M12 1v3M4 3l2 2M20 3l-2 2'
 });
 Object.assign(ICON, {
   gnash: 'mwGnash', gulp: 'mwGulp', gutlash: 'mwTongue', wolfdown: 'mwWhole', pocket: 'mwPocket', munch: 'mwWall', inhale: 'mwInhale', digest: 'mwDigest', bilespray: 'mwBile', belch: 'mwBelch', looseteeth: 'mwTeeth',
-  latchon: 'mwLunge', floorteeth: 'mwFloor', selfswallow: 'mwSelf', hungerpangs: 'mwHunger', lastsupper: 'mwSupper',
+  latchon: 'mwLunge', selfswallow: 'mwSelf', hungerpangs: 'mwHunger', lastsupper: 'mwSupper',
   spitout: 'mwSpit', aftertaste: 'mwSpit', wolfout: 'mwWhole', spitrock: 'mwSpit', letout: 'mwPocket', bilepool: 'mwBile'
 });
 // the metal of his helm, bracers and belt
@@ -25514,13 +25512,13 @@ function coolSpell(e, id, sec) {
   for (const k of slotsWith(e, id)) { e.cd[k] = Math.max(e.cd[k] || 0, T + s); e.cd[k + 'L'] = s; }
 }
 
-for (const k of ['gnash', 'gulp', 'mawspit', 'wolfdown', 'pocket', 'letout', 'munch', 'inhale', 'digest', 'bile', 'latchon', 'floorteeth', 'hunger']) BLOWS.add(k);
+for (const k of ['gnash', 'gulp', 'mawspit', 'wolfdown', 'pocket', 'letout', 'munch', 'inhale', 'digest', 'bile', 'latchon', 'hunger']) BLOWS.add(k);
 LEGWORK.add('latchon');
 MOVERS.add('latchon').add('hunger');
 REACH.push('gnash', 'wolfdown', 'inhale', 'bile');
-GROUNDED.add('floorteeth').add('lastsupper');
+GROUNDED.add('lastsupper');
 THROUGH.add('lastsupper');
-PLACED.add('floorteeth').add('lastsupper');
+PLACED.add('lastsupper');
 CLOSERS.add('glut');
 LOCK_EDGE.glut = 1.3;
 FLIES.add('mawspit');
@@ -25984,7 +25982,7 @@ KIND.latchon = (c, o, dir) => {
   });
 };
 
-// ============================================================ FLOOR TEETH: a mouth in the floor. Enemies only see a crooked crack
+// ============================================================ SELF-SWALLOW: a mouth in the floor
 const floorFang = () => lkGeo('mwFf', () => fuse([...Array(12)].map((_, i) => { const a = i / 12 * 6.283; return new THREE.ConeGeometry(.12, i % 2 ? .62 : .82, 5).translate(0, i % 2 ? .28 : .38, 0).rotateX(-.42).translate(0, 0, .86).rotateY(a); })));
 const floorLip = () => lkGeo('mwFl', () => new THREE.TorusGeometry(.86, .12, 8, 36).rotateX(Math.PI / 2).scale(1, .6, 1));
 const floorPit = () => lkGeo('mwFp', () => new THREE.CircleGeometry(.86, 30).rotateX(-Math.PI / 2));
@@ -25996,39 +25994,6 @@ function floorMouth(size) {
   // up: how far the teeth are out of the floor. shut: how far they have closed over the middle
   return { g, set(up, shut) { const w = Math.max(.001, 1 - shut * .72); teeth.scale.set(size * w, size * Math.max(.001, up) * (1 + shut * .5), size * w); lip.scale.setScalar(size * Math.max(.001, Math.min(1, up * 2))); pit.scale.setScalar(size * Math.max(.001, Math.min(1, up * 2))); } };
 }
-KIND.floorteeth = (c, o, dir, t) => {
-  const { sp, e } = c, L = Math.hypot(t.x - e.pos.x, t.z - e.pos.z), k = Math.min(1, sp.reach / (L || 1)), x = lerp(e.pos.x, t.x, k), z = lerp(e.pos.z, t.z, k), g0 = groundAt(x, z, t.y + 1.5), p = g0 < -5 ? e.pos.clone() : v3(x, g0, z);
-  setAct(e, 'plant', .6);
-  if (!DRY.on && onSpawn(p)) return noTrapHere(c);
-  const mine = zones.filter(q => q.teethOf === e.id);
-  if (mine.length >= 3) mine[0].gone = true;
-  const M = floorMouth(sp.r * .72), L2 = addLive(M.g, sp.dur + 2), friend = () => !me || me.team === e.team;
-  M.g.position.copy(p);
-  M.g.rotation.y = rnd(6.28);
-  M.set(1, 0);
-  sfx('gulp', p, 1, .7);
-  drool(v3(p.x, p.y + .2, p.z), 16);
-  zones.push({ c, custom: true, teethOf: e.id, t0: T, u: T + sp.dur, gone: false, shut: 0, step() {
-    if (this.shut) { const s = T - this.shut; M.g.visible = true; M.set(s < 1.1 ? 1.15 : Math.max(0, 1.15 - (s - 1.1) * 4), Math.min(1, s * 14)); if (s < 1.5) return true; L2.dead = true; return false; }
-    if (this.gone || T > this.u) { L2.dead = true; return false; }
-    const s = T - this.t0, up = s < .5 ? 1 - s * 1.6 : friend() ? .2 + .03 * Math.sin(T * 3) : .07;   // it sinks until only the tips show, and to an enemy barely that
-    M.set(up, 0);
-    if (s < .7) return true;
-    let trip = false;
-    for (const u of foes(e.team)) if (Math.hypot(u.pos.x - p.x, u.pos.z - p.z) < sp.r * .8 && Math.abs(u.pos.y - p.y) < 1.4) { trip = true; break; }
-    if (!trip) return true;
-    this.shut = T;
-    const q = v3(p.x, p.y + .7, p.z);
-    sfx('chomp', q, 1.6, .55);
-    sfx('stomp', q, .7);
-    fxImpact(sp, q, 1.7, true);
-    shakeAt(q, .4, 18);
-    debris(p, 8, 5, .14, '#8a7a68');
-    inRadius(c, p, sp.r, u => ctxHurt(c, u, sp.dmg, { st: sp.st }), 2.2);
-    return true;
-  } });
-};
-
 // ---- Self-Swallow: one mouth shuts over him, another opens at the far end
 CAST_FX.selfswallow = (c, o, dir, t) => {
   const { e } = c, a = v3(e.pos.x, groundY(e.pos.x, e.pos.z, e.pos.y), e.pos.z), b = v3(t.x, t.y, t.z);
@@ -26145,11 +26110,10 @@ Object.assign(BOT_USE, {
   digest: (e, t, s, dist, low) => low || (bellyOf(e) > 1 && e.hp < e.maxHp * .75),
   bile: (e, t, s, dist) => dist < s.range * .8,
   latchon: (e, t, s, dist) => dist > 4 && dist < s.range,
-  floorteeth: (e, t, s, dist) => dist < s.reach,
   hunger: (e, t, s, dist) => dist < 5,
   lastsupper: (e, t, s, dist) => dist < 26
 });
-FIGHTER_KINDS.push('gnash', 'gulp', 'inhale', 'bile', 'floorteeth', 'lastsupper');
+FIGHTER_KINDS.push('gnash', 'gulp', 'inhale', 'bile', 'lastsupper');
 
 addLayers({
   glut_c: [['n', .16, 'lowpass', 700, 220, 1.6, .7], ['o', .22, 'sine', 170, 90, 0, .5]],
