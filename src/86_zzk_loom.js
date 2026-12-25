@@ -39,6 +39,30 @@ function readyLooms() {
   for (const e of ents.values()) if (e.school === 'marrow' && e.model && !e.model.loom) { const q = growLoom(e), o = new THREE.Group(); prime(q.b.root); prime(q.g); return true; }
   return false;
 }
+const LOOM_OVER = .14;                                    // how far one hand rises at least when the arms cross, beside his size
+// 0 while the arms are clear of each other, 1 when they cross. It compares how far left each arm is, level with the nearer hand
+function loomCross(o, S) {
+  const d = o.side, R = loomR(), near0 = Math.max(0, (o.l.x + o.r.x) * d.x + (o.l.z + o.r.z) * d.z) * .35, left = p => p.z * d.x - p.x * d.z, ahead = p => Math.max(.2 * S, R * .8 + near0 - (p.x * d.x + p.z * d.z));
+  const al = ahead(o.l), ar = ahead(o.r), near = Math.min(al, ar), gap = lerp(.2 * S, left(o.l), near / al) - lerp(-.2 * S, left(o.r), near / ar);
+  const k = 1 - smooth01(gap, .02 * S, .34 * S);
+  if (!o.over || k < .05) o.over = al > ar ? 1 : -1;      // the hand reaching further goes on top. It stays so until they are apart again
+  return k;
+}
+// how far the hand on top has to rise so that its straight arm clears the other one where they cross
+const _s1 = v3(), _s2 = v3();
+function loomLift(o, chest, hy, cross, S, dt) {
+  const top = o.over > 0 ? o.l : o.r, low = o.over > 0 ? o.r : o.l;
+  _s1.set(o.over * .2, .432, 0).applyMatrix4(chest); _s2.set(o.over * -.2, .432, 0).applyMatrix4(chest);
+  const wx = o.side.x * .15 * S, wz = o.side.z * .15 * S;   // from the middle of the hand back to the wrist
+  const ax = top.x + wx - _s1.x, az = top.z + wz - _s1.z, bx = low.x + wx - _s2.x, bz = low.z + wz - _s2.z, cx = _s2.x - _s1.x, cz = _s2.z - _s1.z, n = ax * bz - az * bx;
+  let want = cross * LOOM_OVER * S;
+  if (Math.abs(n) > 1e-4) {
+    const t = (cx * bz - cz * bx) / n, u = (cx * az - cz * ax) / n;
+    if (t > 0 && t < 1.15 && u > -.1 && u < 1.15) want = Math.max(want, cross * Math.min(.5 * S, (.16 * S - lerp(_s1.y, hy, t) + lerp(_s2.y, hy, u)) / Math.max(.25, t)));
+  }
+  o.lift = o.lift === undefined ? want : damp(o.lift, want, 7, dt);
+  return o.lift;
+}
 const _ls = v3(), _lh = v3(), _le = v3(), _lp = v3(), _lm = new THREE.Matrix4(), _lx = v3(), _ly = v3(), _lz = v3();
 const DOWNV = v3(0, -1, 0);
 function loomBone(o, a, b, long, S) { o.position.copy(a); _lp.subVectors(b, a); const L = _lp.length() || 1; o.quaternion.setFromUnitVectors(DOWNV, _lp.divideScalar(L)); o.scale.set(S, L / long, S); }
@@ -49,14 +73,17 @@ function poseLoom(o, dt) {
     for (const [p, m] of q.shell) p.material = own ? UNSEEN_MAT : m;
   }
   q.b.root.visible = q.g.visible = true;
-  const bend = smooth01(s, .15, LOOM_IN + .25) * (1 - out), mx = (o.l.x + o.r.x) / 2, mz = (o.l.z + o.r.z) / 2, side = (mx * d.z - mz * d.x) / R, far = -(mx * d.x + mz * d.z) / R;   // side: his left is +
-  B.root.position.set(d.x * (R + .3 * S), -.12 * S - (1 - stand) * S * 2.3, d.z * (R + .3 * S));
+  const bend = smooth01(s, .15, LOOM_IN + .25) * (1 - out), mx = (o.l.x + o.r.x) / 2, mz = (o.l.z + o.r.z) / 2, side = (mz * d.x - mx * d.z) / R, far = -(mx * d.x + mz * d.z) / R, cross = o.cross = loomCross(o, S) * bend;   // side: his left is +
+  const back = R + .3 * S + Math.max(0, -far) * .75 * S;   // he drifts back when both hands come close to him, so that his arms always reach forward
+  B.root.position.set(d.x * back, -.12 * S - (1 - stand) * S * 2.3, d.z * back);
   B.root.rotation.y = Math.atan2(-d.x, -d.z);
   B.root.scale.setScalar(S);
   B.body.position.set(0, Math.sin(T * .8) * .008, 0);
   B.body.rotation.set(.34 * bend, 0, 0);
-  B.chest.rotation.set((.82 + .16 * far) * bend, side * .22, side * -.06);
-  B.head.rotation.set(-.1 + .12 * bend + .12 * Math.sin(T * .5), side * .5 + Math.sin(T * .37) * .06, 0);
+  // bent this far forward, turning to a side is mostly a roll of the chest, and lifting the left shoulder is mostly a twist of it
+  const cx = clamp(.82 + (far < 0 ? .62 : .16) * far, .4, 1) * bend * (1 - .3 * cross), lean = .34 * bend + cx, turn = side * .3, roll = cross * .34 * o.over;
+  B.chest.rotation.set(cx, turn * Math.cos(lean) + roll * Math.sin(lean), roll * Math.cos(lean) - turn * Math.sin(lean));
+  B.head.rotation.set(-.1 + .12 * bend + .12 * Math.sin(T * .5), side * .3 - roll * .8 + Math.sin(T * .37) * .06, side * -.4);
   // the same legs as when he hovers
   B.legs[0].rotation.set(-.1 * bend, 0, .03); B.legs[0].userData.K.rotation.set(.12, 0, 0); B.legs[0].userData.F.rotation.set(1.05, 0, 0);
   B.legs[1].rotation.set(-.5, 0, -.1); B.legs[1].userData.K.rotation.set(1.3, 0, 0); B.legs[1].userData.F.rotation.set(.85, 0, 0);
@@ -64,23 +91,24 @@ function poseLoom(o, dt) {
   B.root.updateMatrixWorld(true);
   // hands flat over their pillars, fingers pointing away from him
   const F = _lz.set(-d.x, 0, -d.z), hs = S * 1.5, hy = o.y = R * LOOM_HIGH;
+  const lift = loomLift(o, B.chest.matrixWorld, hy, cross, S, dt);
+  o.yl = hy + (o.over > 0 ? lift : 0); o.yr = hy + (o.over < 0 ? lift : 0);
   _ly.copy(F).negate();                                   // the hand's own up runs back along the arm
   _lx.crossVectors(_ly, UPV);
   _lm.makeBasis(_lx, _ly, UPV);
   B.arms.forEach((a, i) => {
     const h = i ? o.l : o.r, sg = i ? 1 : -1;
     _ls.set(sg * .2, .432, 0).applyMatrix4(B.chest.matrixWorld);
-    _lh.set(h.x, hy + Math.sin(T * 1.1 + i * 2) * .25, h.z).addScaledVector(F, -.1 * hs);
+    _lh.set(h.x, (i ? o.yl : o.yr) + Math.sin(T * 1.1 + i * 2) * .25, h.z).addScaledVector(F, -.1 * hs);
     if (stand < 1 || bend < 1) { const k = bend * bend; _lp.copy(_ls).addScaledVector(UPV, -.6 * S).addScaledVector(F, .1 * S); _lh.lerpVectors(_lp, _lh, k); }
     a.H.position.copy(_lh);
     a.H.quaternion.setFromRotationMatrix(_lm);
     a.H.rotateX(-.12 + Math.sin(T * .9 + i) * .05);
     a.H.rotateY(sg * .05);
     a.H.scale.setScalar(hs);
-    // the elbow stands up and out
-    const L = _ls.distanceTo(_lh), la = Math.max(ARM_A * S * 1.15, L * .53), lb = Math.max(ARM_B * S * 1.15, L * .53), dir = _lp.subVectors(_lh, _ls).divideScalar(L || 1), x = clamp((la * la - lb * lb + L * L) / (2 * L), 0, la), y = Math.sqrt(Math.max(0, la * la - x * x));
-    _le.copy(UPV).multiplyScalar(1).addScaledVector(_lx, sg * .55 * (_lx.x * d.z - _lx.z * d.x > 0 ? 1 : -1));
-    _le.addScaledVector(dir, -_le.dot(dir)).normalize().multiplyScalar(y).add(_ls).addScaledVector(dir, x);
+    // the arm is as long as it has to be and stays straight, all but a slight bend up and out at the elbow
+    const reach = _ls.distanceTo(_lh), out2 = _le.copy(UPV).multiplyScalar(.6).addScaledVector(_lx, sg), dir = _lp.subVectors(_lh, _ls).divideScalar(reach || 1);
+    out2.addScaledVector(dir, -out2.dot(dir)).normalize().multiplyScalar(reach * .035).add(_ls).addScaledVector(dir, reach * .45);
     loomBone(a.A, _ls, _le, ARM_A, S);
     loomBone(a.E, _le, _lh, ARM_B, S);
   });
@@ -111,8 +139,8 @@ function makePillar(dark) {
   g.add(c, p);
   return { g, c, p };
 }
-function placePillar(o, P2, at, a, r) {
-  const gy = groundAt(at.x, at.z, o.y, .1), over = gy > -5, y0 = over ? Math.min(gy, 0) - .5 : -7, H = o.y - y0;
+function placePillar(o, P2, at, a, r, top) {   // top: how high its hand is
+  const gy = groundAt(at.x, at.z, o.y, .1), over = gy > -5, y0 = over ? Math.min(gy, 0) - .5 : -7, H = top - y0;
   P2.g.visible = a > .01;
   P2.c.position.set(at.x, y0, at.z);
   P2.c.scale.set(r, H, r);
@@ -165,7 +193,7 @@ function stepLoom(L, dt) {
     if (T > L.said) { L.said = T + .09; bcast('loomat', [e.id, r2(L.l.x), r2(L.l.z), r2(L.r.x), r2(L.r.z)]); }
   } else { L.l.x = damp(L.l.x, L.tl.x, 9, dt); L.l.z = damp(L.l.z, L.tl.z, 9, dt); L.r.x = damp(L.r.x, L.tr.x, 9, dt); L.r.z = damp(L.r.z, L.tr.z, 9, dt); }
   poseLoom(L, dt);
-  const a = smooth01(s, LOOM_IN - .35, LOOM_IN) * (1 - smooth01(s, L.dur - LOOM_OUT, L.dur - LOOM_OUT + .3)), r = sp.r * (1 + .05 * (c.rk - 1)), y1 = placePillar(L, L.light, L.l, a, r), y2 = placePillar(L, L.dark, L.r, a, r * (1 + .012 * Math.sin(T * 5)));
+  const a = smooth01(s, LOOM_IN - .35, LOOM_IN) * (1 - smooth01(s, L.dur - LOOM_OUT, L.dur - LOOM_OUT + .3)), r = sp.r * (1 + .05 * (c.rk - 1)), y1 = placePillar(L, L.light, L.l, a, r, L.yl), y2 = placePillar(L, L.dark, L.r, a, r * (1 + .012 * Math.sin(T * 5)), L.yr);
   if (a > .3) {
     holdLight(L.light, _a.set(L.l.x, y1 + 3.5, L.l.z), EL.marrow.c, 130, r * 3);
     const far = camera.position.y > 25 ? 2.4 : 1;   // seen from the air, small sparks would be lost
