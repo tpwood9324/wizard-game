@@ -52,6 +52,7 @@ function dress(fit, X) {
   const leg = f => [-1, 1].map(s => { const L = new THREE.Group(); L.position.set(s * .1, .82, 0); body.add(L); const K = new THREE.Group(); K.position.y = -.39; L.add(K); L.userData.K = K; f(L, K, s); return L; });
   const arm = f => [-1, 1].map(s => { const A = new THREE.Group(); A.position.set(s * .27, .41, 0); chest.add(A); const E = new THREE.Group(); E.position.y = -.29; A.add(E); const m = f(A, E, s); const H = handOn(E, s, m); return { A, E, H }; });
   let legs, arms;
+  if (X.k.dress) return X.k.dress(Object.assign({ cloth1, cloth2, knob, leg, arm }, X, { fresh: X }));
   if (fit > 3) return MORE_OUTFITS[fit - 4](Object.assign({ cloth1, cloth2, knob, leg, arm }, X));
 
   if (fit === 1) { // ---- plate armour

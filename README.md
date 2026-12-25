@@ -47,13 +47,15 @@ The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there
 
 The **Mask Carver** turns into whichever mask he has on. Press a mask's key to wear it for 10 seconds, which changes his main attack and how he moves. Press the same key again for that beast's finisher, which breaks the mask and starts its wait. The numbers are in `src/20_zzz_tcarver.js`, the bodies in `src/66_zzmasks.js` and the spells in `src/86_zzi_carver.js`.
 
+The **Maw** fights with the mouth in his stomach. Swallow opens it for a moment: every enemy projectile that reaches it from the front is eaten, and the first three can be spat back as one shot by pressing the key again. Spitting starts the cooldown. Ultimates go straight through. In the code his school is called `glut`, because `maw` was already a Voidbound spell. The numbers are in `src/20_zzz_umaw.js`, the body in `src/66_zzzmaw.js` and the spells in `src/86_zzj_maw.js`.
+
 The **Lanternkeeper** and the **Runesmith** mostly help other people. A helping spell goes to the teammate you look at, who is marked with a green ring, or to yourself if nobody is in view. Healing, armour that soaks up damage and boosts all charge the helper's ultimate, and helping somebody within six seconds of their kill pays like an assist. That goes for every class that shields or heals its team.
 
 Their names and numbers are in `src/20_zzz_supports.js` and the rules are in `src/86_zzf_support.js`. The range has two hurt friends to practise on.
 
 ## Meters
 
-Rage, the Runefist's combo and the Maestro's crescendo each have a small meter in the bottom right corner. The thin line under it shows how long until it is lost. Venom, stitches, helpings and hooks stacked on you appear there too, and on anybody else as rows of blocks above their name. All of it is in `src/90_zmeters.js`: a class's own meter goes in `ownMeter`, and something stacked on a target goes in `STACKS`.
+Rage, the Runefist's combo, the Maestro's crescendo and the Maw's stomach each have a small meter in the bottom right corner. The thin line under it shows how long until it is lost. Venom, stitches, helpings and hooks stacked on you appear there too, and on anybody else as rows of blocks above their name. All of it is in `src/90_zmeters.js`: a class's own meter goes in `ownMeter`, and something stacked on a target goes in `STACKS`.
 
 ## Wardrobe
 
