@@ -59,7 +59,7 @@ const SPELLS = {
   glide: { name: 'Frost Glide', el: 'ice', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 18, spd: 27, time: .4, st: ['slow', 2, .5], price: 300, d: 'Slide forward on a ribbon of ice, slowing anyone in your path.' },
   blizzard: { name: 'Blizzard', el: 'ice', cat: 'ult', kind: 'zone', cd: 40, mana: 45, dmg: 27, r: 8, dur: 6, delay: .6, st: ['slow', .8, .5], price: 900, d: 'A killing storm that hides, slows and shreds.' },
   // ---- necromancy
-  soulbolt: { name: 'Soul Bolt', el: 'necro', cat: 'pri', kind: 'bolt', cd: .58, mana: 6, dmg: 21.2, speed: 36, r: .34, home: 2.6, leech: .3, price: 200, d: 'A hungry spirit that bends toward enemies and feeds you.' },
+  soulbolt: { name: 'Soul Bolt', el: 'necro', cat: 'pri', kind: 'bolt', cd: .58, mana: 6, dmg: 21.2, speed: 36, r: .34, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, leech: .3, price: 200, d: 'A hungry spirit that bends a little toward the enemy you aimed at, and feeds you.' },
   raisedead: { name: 'Raise Dead', el: 'necro', cat: 'off', kind: 'summon', cd: 16, mana: 34, dmg: 13, unit: 'skel', n: 2, dur: 20, price: 300, d: 'Two skeleton archers claw out of the ground and shoot at anyone they can see. Every third shot is a spread of three arrows.' },
   drain: { name: 'Life Drain', el: 'necro', cat: 'off', kind: 'beam', cd: 9, mana: 26, dmg: 38.2, range: 24, leech: 1, chain: 0, price: 350, d: 'Rip life from one enemy and keep all of it.' },
   boneshield: { name: 'Bone Shield', el: 'necro', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 65, dur: 6, price: 300, d: 'Circling bones take the hits for you.' },
@@ -98,14 +98,14 @@ const SPELLS = {
   singularity: { name: 'Singularity', el: 'gravity', cat: 'ult', kind: 'blackhole', cd: 40, mana: 45, dmg: 60, tick: 11, r: 10, dur: 3.2, pull: 6.4, price: 900, d: 'A black hole drags enemies in, then collapses on them.' },
   // ---- water
   tidebolt: { name: 'Tide Bolt', el: 'water', cat: 'pri', kind: 'bolt', cd: .52, mana: 5, dmg: 20.5, speed: 54, r: .32, g: 2, kb: 4.5, price: 200, d: 'A hard slug of water that shoves whoever it hits.' },
-  tidalwave: { name: 'Tidal Wave', el: 'water', cat: 'off', kind: 'wave', cd: 10, mana: 28, dmg: 22, w: 9, h: 3, speed: 16, len: 26, stops: 1, price: 300, d: 'A rolling wall of water that sweeps enemies along with it. Any part that hits a wall or a shield ends there.' },
+  tidalwave: { name: 'Tidal Wave', el: 'water', cat: 'off', kind: 'wave', cd: 10, mana: 28, dmg: 22, w: 9, h: 3, speed: 16, len: 26, stops: 1, price: 300, d: 'A rolling wall of water that sweeps enemies along with it. Any part that hits a wall, cover of any height or a shield breaks there.' },
   whirlpool: { name: 'Whirlpool', el: 'water', cat: 'off', kind: 'zone', cd: 11, mana: 26, dmg: 19, r: 5, dur: 6, delay: .4, pull: 3.8, price: 350, d: 'Spinning water that drags enemies to its middle and holds them there.' },
   krakenguard: { name: 'Kraken Guard', el: 'water', cat: 'def', kind: 'tentacles', cd: 15, mana: 28, dmg: 18, r: 6.4, dur: 8, n: 5, kb: 9, price: 300, d: 'Five tentacles rise around you. They lash enemies who come near and swat spells out of the air.' },
   tidalshell: { name: 'Tidal Shell', el: 'water', cat: 'def', kind: 'shield', cd: 13, mana: 22, amt: 58, dur: 6, regen: 7, price: 300, d: 'A skin of living water that absorbs damage and heals you.' },
   riptide: { name: 'Riptide', el: 'water', cat: 'util', kind: 'dash', cd: 8, mana: 16, dmg: 24, spd: 30, time: .38, kb: 9, price: 300, d: 'Ride a surge of water straight through the enemy.' },
   tsunami: { name: 'Tsunami', el: 'water', cat: 'ult', kind: 'wave', cd: 40, mana: 45, dmg: 95, w: 24, h: 7, speed: 19, len: 52, price: 900, d: 'A wave as tall as the galleries crosses the arena and takes everyone with it.' },
   // ---- black magic
-  blackbolt: { name: 'Black Bolt', el: 'void', cat: 'pri', kind: 'bolt', cd: .56, mana: 6, dmg: 23.5, speed: 52, r: .32, home: 1.1, price: 200, d: 'A splinter of the dark that leans toward its victim.' },
+  blackbolt: { name: 'Black Bolt', el: 'void', cat: 'pri', kind: 'bolt', cd: .56, mana: 6, dmg: 23.5, speed: 52, r: .32, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, price: 200, d: 'A splinter of the dark that bends a little toward the enemy you aimed at.' },
   blindingdark: { name: 'Blinding Dark', el: 'void', cat: 'off', kind: 'cone', cd: 10, mana: 24, dmg: 26, range: 12, ang: .6, kb: 2, st: ['blind', 2.6, 1], price: 300, d: 'Breathe out the dark. Enemies caught in it are blinded.' },
   maw: { name: 'Hungering Maw', el: 'void', cat: 'off', kind: 'burst', cd: 11, mana: 28, dmg: 46, r: 3.5, delay: .75, st: ['root', 1.5, 1], price: 350, d: 'A mouth opens in the floor and holds on to what it bites.' },
   veil: { name: 'Veil of the Watcher', el: 'void', cat: 'def', kind: 'shield', cd: 13, mana: 20, amt: 55, dur: 5.5, blind: 1.3, price: 300, d: 'Absorbs damage. Anyone who strikes it is briefly blinded.' },

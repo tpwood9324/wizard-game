@@ -545,3 +545,46 @@ addLayers({
   scroll: [['n', 1, 'bandpass', 700, 2900, 1.1, 1.2], ['n', .9, 'highpass', 3000, 5200, 1, .5, .1], ['o', .9, 'sine', 60, 110, 0, .7]],
   dragonroar: [['o', 1.1, 'sawtooth', 130, 62, 0, .5], ['o', 1.1, 'sawtooth', 197, 90, 0, .34], ['n', 1.1, 'bandpass', 900, 420, 1.6, 1.4], ['n', .8, 'highpass', 2600, 1800, 1, .4, .1], ['o', .9, 'sine', 70, 38, 0, 1]]
 }, { foldup: -16, bigcut: -13, spearoff: -16.5, wallopen: -13, paperrip: -15, flatten: -17, glide: -19, ribbit: -17, scroll: -12.5, dragonroar: -10 });
+
+// ============================================================ FOLDED CRANES
+// A crane that misses perches where it lands. They wait until the next cast that is aimed at an enemy, and then all of them go for that enemy, in a straight line from where they sat
+SHOT_END.papercranes = (s, nrm) => {
+  if (!nrm || s.hit.size || DRY.on) return;
+  const e = s.c.e, sp = s.sp, L = e.perched = (e.perched || []).filter(q => T < q.u);
+  while (L.length >= sp.most) L.shift().live.dead = true;
+  const p = s.p.clone().addScaledVector(nrm, .22), o = new THREE.Mesh(foldedGeo('crane', craneNet, 1, flyWay), paperMat(colourful(Math.floor(p.x * 3 + p.z * 5) & 31))), away = s.v.clone().setY(0);
+  if (nrm.y < .6) away.copy(nrm).setY(0);   // on a wall it looks out into the room
+  if (away.lengthSq() < .01) away.set(0, 0, 1);
+  o.position.copy(p);
+  o.lookAt(p.clone().add(away));
+  o.scale.setScalar(.62);
+  o.castShadow = true;
+  const yaw = o.rotation.y, ph = p.x + p.z, Q0 = { p, u: T + sp.perch };
+  // it shuffles while it waits, and folds away at the end
+  Q0.live = addLive(o, sp.perch, k => {
+    const left = (1 - k) * sp.perch;
+    o.position.y = p.y + Math.abs(Math.sin(T * 5 + ph)) * .05;
+    o.rotation.y = yaw + Math.sin(T * 2.3 + ph) * .3;
+    o.scale.setScalar(.62 * Math.min(1, left * 4));
+    if (Math.random() < .08) P(p.x + rnd(-.25, .25), p.y + rnd(0, .4), p.z + rnd(-.25, .25), 0, rnd(.3, .8), 0, .7, .07, .01, 14, EL.paper.l, 1, { hdr: 2.4 });
+  });
+  sfx('foldup', p, .7, 1.4);
+  L.push(Q0);
+};
+CAST_FX.papercranes = (c, o, dir) => {
+  const e = c.e, L = (e.perched || []).filter(q => T < q.u);
+  if (!L.length) return;
+  const u = aimedAt(e, o, dir, 45, .99), sp = SPELLS.perchedcrane;   // as close to the aim as the Huntress needs
+  if (!u) return;
+  const at = midOf(u);
+  e.perched = [];
+  for (const q of L) {
+    q.live.dead = true;
+    const v = at.clone().sub(q.p);
+    if (v.lengthSq() < .25) continue;
+    burst(q.p, 5, { spd: [1, 3], up: 1, life: [.3, .6], s0: .08, s1: .03, tile: 14, c: EL.paper.l, grav: 3 });
+    addShot(Object.assign({}, c, { sp }), q.p.clone(), v.setLength(sp.speed), 0);
+  }
+  sfx('flap', L[0].p, 1, 1.3);
+};
+ON_CLEAR.push(() => { for (const e of ents.values()) { for (const q of e.perched || []) q.live.dead = true; e.perched = []; } });

@@ -356,13 +356,17 @@ function holdPoint(e) {
 KIND.swat = (c, o, dir) => {
   const { sp, e } = c, i = e.swatN = e.swatN ? 0 : 1, s = i ? 1 : -1, reach = sp.range * (1 + .03 * (c.rk - 1)), up = v3(0, 1, 0);
   const at = v3(e.pos.x, e.pos.y + 1.15, e.pos.z);
-  // The hand stands upright with its back to its owner, so its whole shape shows all the way across. It is in the middle when the blow lands
+  // A slap: the hand starts upright, tips over until it lies level with the floor, and comes across palm first with the fingers trailing a little.
+  // That keeps its back turned to its owner, so its whole shape shows. It is in the middle when the blow lands
   handMove(e, i, .54, (k, D, W) => {
-    const a = s * (1.1 - 2.05 * smooth(k, .1, .52)), d = dir.clone().applyAxisAngle(up, a), along = v3(d.z, 0, -d.x).multiplyScalar(-s);
+    const a = s * (1.1 - 2.05 * smooth(k, .1, .52)), d = dir.clone().applyAxisAngle(up, a);
     D.p.copy(W.chest).addScaledVector(d, reach * .62);
-    D.p.y += seeFp(e) ? .1 : .55;
-    D.f = v3(0, 1, 0).addScaledVector(d, .35).addScaledVector(along, -.35);
-    D.n = dir.clone().addScaledVector(along, .7);
+    // it turns with the swing up to the middle, and holds that angle after, so the open cuff never faces its owner
+    const out = flatDir(dir).applyAxisAngle(up, s * Math.max(0, a * s)), across = v3(out.z, 0, -out.x).multiplyScalar(-s), level = smooth(k, .04, .22);
+    D.p.y += seeFp(e) ? .1 : lerp(.55, .3, level);
+    D.f = out.clone().multiplyScalar(.6).addScaledVector(across, -.8).multiplyScalar(level);
+    D.f.y = 1 - level;
+    D.n = out.clone().multiplyScalar(.8).addScaledVector(across, .6);
     D.s = 2.4 * seen(e);
     D.pose = 'open';
     D.wig = 0;

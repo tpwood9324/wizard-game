@@ -98,6 +98,7 @@ function crescendo(e, sp) {
 
 // ---- host only, several times a second: venom at work, balls hitting people, and time catching up
 function newTicks() {
+  stepThreads();
   for (const u of [...allUnits()]) {
     if (!alive(u)) { u.held = 0; continue; }
     const v = u.st.venom;
@@ -114,6 +115,44 @@ function newTicks() {
       if (!alive(u)) continue;
     }
     if (has(u, 'roll') && Math.hypot(u.vel.x, u.vel.z) > 5) bowl(u);
+  }
+}
+// host only: a Seamstress has to keep an eye on whoever she has stitched. Out of her sight, behind a wall or a shield, or behind her for this long, and the thread snaps
+const THREAD_HOLD = 1;     // seconds
+const THREAD_VIEW = .55;   // how far from the middle of her view still counts as looking (a cosine, about the edge of the screen)
+function holdsThread(o, u) {
+  if (!o || !alive(o)) return false;
+  const from = eye(o), q = midOf(u), v = q.clone().sub(from);
+  if (v.length() > 1.5 && v.normalize().dot(facingOf(o)) < THREAD_VIEW) return false;
+  if (u.shield > 0 && u.shieldU > T || has(u, 'encase')) return false;   // a shield cuts it, and so does a block of ice
+  if (wardBetween(o.team, from, q)) return false;
+  return exposed(from, u, q);   // stone, ice, wood and paper walls are solid, so this sees them too
+}
+// do the other side's standing curtains or domes come between these two points? Her own side's never do
+function wardBetween(team, a, b) {
+  for (const K of curtains) {
+    if (K.team === team || K.u < T) continue;
+    const m = (a.x - K.p.x) * K.f.x + (a.z - K.p.z) * K.f.z, n = (b.x - K.p.x) * K.f.x + (b.z - K.p.z) * K.f.z;
+    if (m * n > 0) continue;
+    const p = a.clone().lerp(b, m / ((m - n) || 1e-6));
+    if (Math.abs((p.x - K.p.x) * K.sx + (p.z - K.p.z) * K.sz) < K.w / 2 && p.y > K.p.y - .5 && p.y < K.p.y + K.h) return true;
+  }
+  for (const D of domes) {
+    if (D.team === team || D.u < T || a.distanceTo(D.p) < D.r) continue;
+    const ab = b.clone().sub(a), k = clamp(D.p.clone().sub(a).dot(ab) / (ab.lengthSq() || 1), 0, 1);
+    if (a.clone().addScaledVector(ab, k).distanceTo(D.p) < D.r) return true;
+  }
+  return false;
+}
+function stepThreads() {
+  if (T < (H.threadT || 0) && H.threadT - T < 1) return;
+  H.threadT = T + .1;
+  for (const u of [...allUnits()]) {
+    if (!has(u, 'stitch')) { u.threadSeen = 0; continue; }
+    if (!u.threadSeen || holdsThread(unit(u.st.stitch.by), u)) { u.threadSeen = T; continue; }
+    if (T - u.threadSeen < THREAD_HOLD) continue;
+    u.threadSeen = 0;
+    bcast('unthread', [u.id]);
   }
 }
 // a ball knocks down whoever it runs into, as long as they are on its own side
@@ -134,7 +173,8 @@ SHAPE.held = [0, 1];
 SHAPE.sick = [0, 1, 2, 3];
 SHAPE.plague = [0];
 SHAPE.sewn = [0, 1, 2, 3];
-FROM_HOST.add('held').add('sick').add('plague').add('sewn');
+SHAPE.unthread = [0];
+FROM_HOST.add('unthread').add('held').add('sick').add('plague').add('sewn');
 // damage waiting inside stopped time. -1: time has started again
 EV.held = d => {
   const u = unit(d[0]);
@@ -144,6 +184,15 @@ EV.held = d => {
   clockBreak(p, 1.5);
 };
 EV.sick = d => { const u = unit(d[0]); if (u && alive(u)) u.st.venom = { u: T + 6, v: clamp(Math.max(venomOf(u), d[3]), 0, VENOM_MAX), by: d[1], si: d[2], tk: T + .5 }; };
+// a thread has snapped: every stitch on them is gone
+EV.unthread = d => {
+  const u = unit(d[0]);
+  if (!u) return;
+  delete u.st.stitch;
+  const p = midOf(u);
+  burst(p, 12, { spd: [1, 4], life: [.5, 1], s0: .1, s1: .08, tile: 15, c: EL.thread.l, c2: EL.thread.l2, add: .2, hdr: 1.3, grav: 5, spin: 9, drag: 1.5 });
+  sfx('snip', p, .6, 1.5);
+};
 EV.plague = d => {
   const u = ents.get(d[0]);
   if (!u) return;

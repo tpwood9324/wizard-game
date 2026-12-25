@@ -251,6 +251,19 @@ const HOLDS = {
   }
 };
 
+// the Painter's orange: a mound of glue round the feet, with strings of it up the legs
+HOLDS.wetpaint = () => {
+  const o = new THREE.Group(), m = wetM('orange');
+  const mound = holdMesh('GlueM', () => new THREE.SphereGeometry(.62, 24, 12, 0, 6.2832, 0, 1.571).scale(1, .38, 1), m);
+  const strings = holdMesh('GlueS', () => {
+    const L = [];
+    for (let i = 0; i < 7; i++) { const a = i * .898, h = .5 + (i % 3) * .16; L.push(new THREE.CylinderGeometry(.03, .1, h, 8).translate(0, h / 2, 0).rotateX(-.35).rotateY(a).translate(-Math.sin(a) * -.44, .1, Math.cos(a) * .44)); }
+    return mergeGeometries(L);
+  }, m);
+  o.add(mound, strings);
+  return { o, pose(shut, t) { mound.scale.set(shut, Math.max(.01, shut), shut); strings.scale.set(1, Math.max(.01, shut) * (1 + .08 * Math.sin(t * 13)), 1); } };
+};
+
 // any other class that comes to hold somebody: shackles of light in its own colour, chained to the floor
 function plainHold(el) {
   const o = new THREE.Group(), m = holdGlow(el, EL[el].c, 2.2);

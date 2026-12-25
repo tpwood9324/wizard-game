@@ -95,9 +95,9 @@ function puddle(c, p, col, r, dur, o = {}) {
     shock(S.p, S.r * 1.2, PAINTS[mix], .5);
     for (let i = 0; i < 5; i++) { const a = i * 1.257; splash(v3(S.p.x + Math.cos(a) * S.r * .5, S.p.y + .2, S.p.z + Math.sin(a) * S.r * .5), mix, 1, 5); }
     haWord({ pos: S.p }, ...PUD_WORD[mix]);
-    // two dabs of the brush are cheap, so what they mix into is weaker: no second explosion for a while, and less healing. A bucket always counts in full
+    // two dabs of the brush are cheap, so what they mix into is weaker: nobody is stuck again for a while, and less healing. A bucket always counts in full
     const dabs = r + q.r < 4.4;
-    if (mix === 'orange' && !(dabs && T < (c.e.orangeT || 0))) { ptBlast(S); if (dabs) c.e.orangeT = T + 3.4; }
+    if (mix === 'orange' && !(dabs && T < (c.e.orangeT || 0))) { ptStick(S); if (dabs) c.e.orangeT = T + 3.4; }
     if (mix === 'green') S.heal = dabs ? 10 : 15;
     break;
   }
@@ -112,14 +112,24 @@ function puddle(c, p, col, r, dur, o = {}) {
   if (PUDS.length > 34) { const q = PUDS.find(x => !x.gone); if (q) { q.gone = 1; q.u = Math.min(q.u, T + .3); } }
   return S;
 }
-function ptBlast(S) {
-  const p = v3(S.p.x, S.p.y + .6, S.p.z);
-  sfx('boom', p, 1.2);
-  shakeAt(p, .5, 26);
-  wave(p, .9, .4);
-  flash(p, PAINTS.orange, 160, .4, 16);
-  burst(p, 34, { spd: [4, 12], flat: .5, up: 5, life: [.5, 1.1], s0: .24, s1: .06, tile: 14, c: PAINT_L.orange, c2: PAINT_L.yellow, add: .2, hdr: 1.4, grav: 13 });
-  if (S.c.own) inRadius(S.c, S.p, S.r, u => ctxHurt(S.c, u, 36, { kb: away(u, S.p, 9, 6) }), 3);
+// orange is glue: whoever is in it when it mixes is stuck to the floor for a moment. It does no damage
+const GLUED = 1.1;   // seconds
+function ptStick(S) {
+  const p = v3(S.p.x, S.p.y + .4, S.p.z);
+  sfx('grabbed', p, 1.2, .7);
+  burst(p, 24, { spd: [1, 5], flat: .5, up: 3, life: [.5, 1], s0: .24, s1: .08, tile: 14, c: PAINT_L.orange, add: .12, hdr: 1.1, grav: 13, rad: S.r * .6 });
+  if (S.c.own) inRadius(S.c, S.p, S.r, u => ctxHurt(S.c, u, 0, { st: ['root', GLUED, 1] }), 3);
+}
+// yellow throws people straight up. Once in the air they are left alone for a moment, so a stream of drops cannot juggle them
+const POP = 10.5, POP_REST = .9;
+function popUp(u) {
+  if (T < (u.popT || 0)) return null;
+  u.popT = T + POP_REST;
+  return v3(rnd(-1.5, 1.5), POP, rnd(-1.5, 1.5));
+}
+function bounced(u) {
+  splash(v3(u.pos.x, u.pos.y + .2, u.pos.z), 'yellow', .8, 5);
+  sfx('boing', u.pos, .9);
 }
 const onPaint = (u, S) => u.pos.y - S.p.y < .8 && u.pos.y - S.p.y > -.7 && Math.hypot(u.pos.x - S.p.x, u.pos.z - S.p.z) < S.r * .92 + (u.minion ? u.r * .4 : 0);
 // how well somebody's boots hold the floor
@@ -138,15 +148,24 @@ function workPuddle(S) {
     if (S.col === 'blue') u.st.haste = { u: Math.max(T + .7, has(u, 'haste') ? u.st.haste.u : 0), v: Math.max(1.24, has(u, 'haste') ? u.st.haste.v : 0), el: 'paint' };
     if (S.col === 'yellow') u.st.light = { u: Math.max(T + .7, has(u, 'light') ? u.st.light.u : 0), v: Math.max(1, has(u, 'light') ? u.st.light.v : 0) };
   }
-  if (S.col === 'green') return;
+  if (S.col === 'green' || S.col === 'yellow') return;
   for (const u of foes(S.team)) {
     if (!onPaint(u, S)) continue;
     if (u.puddleT && T < (u.puddleT[S.c.e.id] || 0)) continue;   // puddles of one Painter that overlap do not all hurt at once
     if (S.col === 'red') hurt(u, 7, ['burn', 1.2, 5]);
-    if (S.col === 'orange') hurt(u, 9, ['burn', 1.5, 6]);
+    if (S.col === 'orange') hurt(u, 0, ['slow', .7, .45]);
     if (S.col === 'blue') hurt(u, 4, ['slow', .7, .68]);
     if (S.col === 'purple') hurt(u, 7, ['blind', .9, 1]);
-    if (S.col === 'yellow' && S.hop % 2) { hurt(u, 9, null, v3(rnd(-2, 2), 10.5, rnd(-2, 2))); splash(v3(u.pos.x, S.p.y + .2, u.pos.z), 'yellow', .8, 5); sfx('boing', u.pos, .9); }
+  }
+}
+// yellow does not wait for its turn: it bounces them the moment they touch it
+function bouncePuddle(S) {
+  for (const u of foes(S.team)) {
+    if (!onPaint(u, S)) continue;
+    const kb = popUp(u);
+    if (!kb) continue;
+    bounced(u);
+    if (S.c.own) ctxHurt(S.c, u, 0, { kb, zone: 1 });
   }
 }
 EACH_FRAME.push(dt => {
@@ -158,11 +177,12 @@ EACH_FRAME.push(dt => {
     m.a.value = clamp(left / (S.gone ? .3 : .9), 0, 1);
     m.t.value = T;
     m.L.value.copy(W.sunDir);
+    if (!S.gone && S.col === 'yellow') bouncePuddle(S);
     if (!S.gone && T >= S.tick) { S.tick = T + .5; workPuddle(S); }
-    if (S.gone || Math.random() > dt * S.r * (S.col === 'green' || S.col === 'orange' || S.col === 'red' ? 5 : 2.4)) continue;
+    if (S.gone || Math.random() > dt * S.r * (S.col === 'green' || S.col === 'red' ? 5 : 2.4)) continue;
     const a = rnd(6.283), q = Math.sqrt(Math.random()) * S.r * .85, x = S.p.x + Math.cos(a) * q, z = S.p.z + Math.sin(a) * q, c = PAINT_L[S.col];
     if (S.col === 'green') P(x, S.p.y + .1, z, 0, rnd(.6, 1.3), 0, 1.2, .13, .05, 13, [.4, 1, .5], .9, { hdr: 1.5, rot: 0, fin: .2 });
-    else if (S.col === 'red' || S.col === 'orange') P(x, S.p.y + .1, z, 0, rnd(.8, 1.8), 0, rnd(.4, .8), .3, .05, 3, c, .6, { hdr: 1.8, rot: rnd(-.3, .3) });
+    else if (S.col === 'red') P(x, S.p.y + .1, z, 0, rnd(.8, 1.8), 0, rnd(.4, .8), .3, .05, 3, c, .6, { hdr: 1.8, rot: rnd(-.3, .3) });
     else if (S.col === 'purple') P(x, S.p.y + .2, z, 0, rnd(.3, .8), 0, 1.1, .5, 1.1, 2, [.09, .01, .16], .55, { add: 0, fin: .3 });
     else P(x, S.p.y + .06, z, 0, rnd(.6, 2.2), 0, .5, .08, .03, 14, c, 1, { add: .1, hdr: 1.2, grav: 7 });
   }
@@ -202,11 +222,11 @@ KIND.stroke = (c, o, dir) => {
   sfx('bristle', e.pos, 1, side ? 1.12 : 1);
   // the arc itself, thrown as drops
   for (let i = 0; i < (Q ? 22 : 10); i++) { const t = i / 21, a = (side ? -1 : 1) * (t - .5) * 2.1, d = dir.clone().applyAxisAngle(UPV, a), r = reach * rnd(.45, .85), q = at.clone().addScaledVector(d, r); after(t * .1, () => P(q.x, q.y + rnd(-.15, .2), q.z, d.x * 5 + rt.x * (side ? -3 : 3), rnd(0, 2.4), d.z * 5 + rt.z * (side ? -3 : 3), rnd(.3, .6), rnd(.08, .2) * seen(e), .04, 14, L, 1, { add: .12, hdr: 1.15, grav: 12 })); }
-  const f = SPELLS[sp.throws], c2 = Object.assign({}, c, { sp: f, col });
+  const f = SPELLS[sp.throws + (col === 'yellow' ? '_yellow' : '')], c2 = Object.assign({}, c, { sp: f, col });
   after(.1, () => {
     if (e.dead) return;
     let any = false;
-    for (const u of foes(e.team)) if (inReach(e, u, dir, reach, Math.cos(sp.ang))) { any = true; const q = midOf(u); splash(q, col, 1.1); c2.near = c2.near || new Set(); c2.near.add(u); ctxHurt(c, u, sp.dmg, { kb: away(u, e.pos, sp.kb, col === 'yellow' ? 6.5 : 1.2), st: col === 'red' ? ['burn', 1.5, 5] : col === 'blue' ? ['slow', .9, .75] : null }); }
+    for (const u of foes(e.team)) if (inReach(e, u, dir, reach, Math.cos(sp.ang))) { any = true; const q = midOf(u); splash(q, col, 1.1); c2.near = c2.near || new Set(); c2.near.add(u); ctxHurt(c, u, sp.dmg, { kb: sp.popup ? popUp(u) : away(u, e.pos, sp.kb, 1.2), st: col === 'red' ? ['burn', 1.5, 5] : col === 'blue' ? ['slow', .9, .75] : null }); }
     if (any) { sfx('paint_i', at, 1.2); if (e === me && save.shake) FX.shake = Math.max(FX.shake, .22); }
     if (c.thru) return;   // the paint finds its own way through the door
     addShot(c2, o.clone().addScaledVector(dir, .4), dir.clone().multiplyScalar(f.speed), 0);
