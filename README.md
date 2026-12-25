@@ -45,6 +45,8 @@ The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there
 
 ## Supports
 
+The **Mask Carver** turns into whichever mask he has on. Press a mask's key to wear it for 10 seconds, which changes his main attack and how he moves. Press the same key again for that beast's finisher, which breaks the mask and starts its wait. The numbers are in `src/20_zzz_tcarver.js`, the bodies in `src/66_zzmasks.js` and the spells in `src/86_zzi_carver.js`.
+
 The **Lanternkeeper** and the **Runesmith** mostly help other people. A helping spell goes to the teammate you look at, who is marked with a green ring, or to yourself if nobody is in view. Healing, armour that soaks up damage and boosts all charge the helper's ultimate, and helping somebody within six seconds of their kill pays like an assist. That goes for every class that shields or heals its team.
 
 Their names and numbers are in `src/20_zzz_supports.js` and the rules are in `src/86_zzf_support.js`. The range has two hurt friends to practise on.

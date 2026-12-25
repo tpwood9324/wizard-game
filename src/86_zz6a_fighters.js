@@ -8,14 +8,14 @@ const BLOWS = new Set(['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'g
 REACH.push('jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'gutpunch', 'fiststorm', 'groundpound', 'hundredfists', 'thrust', 'spearsweep', 'skewer', 'breathcone', 'claws', 'bite', 'throat', 'frenzyclaws', 'shakeoff', 'dreadhowl');
 GROUNDED.add('dive').add('spearfield').add('dragonfall');
 const FIGHTER_KINDS = ['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'groundpound', 'thrust', 'spearsweep', 'breathcone', 'spearfield', 'spearspin', 'wyrm', 'claws', 'bite', 'dreadhowl', 'throat', 'pack', 'howlblast', 'stampede'];   // worth drawing once before the match. See REHEARSE in 95_main.js
-const FIGHTERS = new Set(['fist', 'drake', 'wolf']), noHook = e => e.school === 'blade' || FIGHTERS.has(e.school);   // their own hands are busy, so no left hook on the side
+const FIGHTERS = new Set(['fist', 'drake', 'wolf', 'carver']), noHook = e => e.school === 'blade' || FIGHTERS.has(e.school);   // their own hands are busy, so no left hook on the side
 
 // ---- where people are
 const isUp = u => !u.minion && !u.g && u.pos.y > groundY(u.pos.x, u.pos.z, u.pos.y) + .7;
 const beastly = e => !!has(e, 'beast'), moonstruck = e => !!has(e, 'moonwolf');
 // 0 to 1: how far somebody has grown into the giant wolf
-const giantBy = u => u.st && has(u, 'moonwolf') ? smooth01(T - u.st.moonwolf.t0, .25, .95) * smooth01(u.st.moonwolf.u - T, 0, .35) : 0;
-const reachOf = e => moonstruck(e) ? 1.9 : beastly(e) ? 1.18 : 1;
+const giantBy = u => u.st && has(u, 'moonwolf') ? smooth01(T - u.st.moonwolf.t0, .25, .95) * smooth01(u.st.moonwolf.u - T, 0, .35) : totemBy(u);
+const reachOf = e => moonstruck(e) ? 1.9 : masqOn(e) ? 1.35 : beastly(e) ? 1.18 : 1;
 const fistAt = (e, dir, d = 1) => v3(e.pos.x, e.pos.y + 1.3 + giantBy(e) * 1.4, e.pos.z).addScaledVector(dir, d);
 
 // One blow. It lands on everybody in front after o.delay seconds, and every machine draws it where that machine sees them
@@ -73,17 +73,20 @@ function fighterPower(e, sp) {
   let k = 1;
   if (sp.spends) { k *= 1 + .12 * comboOf(e); delete e.st.combo; }
   if (sp.kind === 'letitout') return sp.dur + 7 * rageOf(e) / 100;   // for this one, power is how many seconds it lasts
+  if (sp.dmg && masqOn(e)) k *= 1.2;
   if (sp.dmg && moonstruck(e)) k *= sp.kind === 'howlblast' ? 1 : 1.3;
   else if (sp.dmg && beastly(e)) k *= 1.25;
   return k;
 }
-const fighterSpeed = e => moonstruck(e) ? 1.05 : beastly(e) ? 1.2 : 1;
-const steady = u => moonstruck(u) ? .12 : beastly(u) ? .7 : has(u, 'guard') ? .4 : 1;   // how far a knock sends them
+const fighterSpeed = e => moonstruck(e) ? 1.05 : beastly(e) ? 1.2 : formSpeed(e);
+const steady = u => moonstruck(u) ? .12 : beastly(u) ? .7 : has(u, 'guard') ? .4 : totemOn(u) ? .2 : isForm(u, 'turtle') ? .35 : isForm(u, 'bull') ? .55 : 1;   // how far a knock sends them
 // host only: how much of a hit gets through
 function hardened(u, by, sp, a) {
   if (has(u, 'guard') && by && facing(u, by.pos, -.1)) a *= 1 - u.st.guard.v;
   if (moonstruck(u)) a *= .7;
   else if (beastly(u)) a *= .82;
+  else if (totemOn(u)) a *= .75;
+  else if (isForm(u, 'turtle')) a *= .67;
   return a;
 }
 // every machine, once for each hit that is not a lingering burn
@@ -124,7 +127,8 @@ function stepFighter(e, dt) {
   if (e.g) e.jug = 0;
   if (e.school === 'fist') stepFist(e, dt);
   else if (e.school === 'drake') stepDragoon(e, dt);
+  else if (e.school === 'carver') stepCarver(e, dt);
   else stepWolfForm(e, dt);
 }
 // dashes that close the gap, for computer wizards
-const CLOSERS = new Set(['blade', 'fist', 'drake', 'wolf', 'music']);
+const CLOSERS = new Set(['blade', 'fist', 'drake', 'wolf', 'music', 'carver']);

@@ -264,6 +264,13 @@ HOLDS.wetpaint = () => {
   return { o, pose(shut, t) { mound.scale.set(shut, Math.max(.01, shut), shut); strings.scale.set(1, Math.max(.01, shut) * (1 + .08 * Math.sin(t * 13)), 1); } };
 };
 
+// the Mask Carver's web: wound round the body and stuck to the floor
+HOLDS.spiderweb = () => {
+  const o = new THREE.Group(), wrap = holdMesh('MkWrap', () => { const q = []; for (let i = 0; i < 9; i++) q.push(holdLoop(.42 + (i % 2) * .05, .16 + i * .13, .016, (i % 3 - 1) * .3, i * 1.3)); return fuse(q); }, webMat()), floor = new THREE.Mesh(webGeo(), webMat());
+  o.add(wrap, floor);
+  return { o, pose(shut) { const s = 1.8 - shut * .8; wrap.scale.set(s, Math.max(.01, shut), s); floor.scale.set(1.1 * shut + .01, 1, 1.1 * shut + .01); } };
+};
+
 // any other class that comes to hold somebody: shackles of light in its own colour, chained to the floor
 function plainHold(el) {
   const o = new THREE.Group(), m = holdGlow(el, EL[el].c, 2.2);

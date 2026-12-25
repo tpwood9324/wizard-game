@@ -40,7 +40,7 @@ function lockSpell() {
   if (has(me, 'blind') || has(me, 'stun') || has(me, 'freeze') || has(me, 'rig')) return null;
   let first = null;
   for (const k in SLOTS) {
-    const sp = SPELLS[me.build.slots[k]];
+    const sp = SPELLS[formSpell(me, k)];
     if (!sp || !sp.closeLock) continue;
     if (stillHeld(k)) return sp;
     if (k === 'pri') first = sp;

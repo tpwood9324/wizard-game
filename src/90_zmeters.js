@@ -21,6 +21,12 @@ function ownMeter(e) {
     const r = rageOf(e);
     return { id: 'rage', name: 'Rage', says: Math.floor(r) + '%', col: '#ff5a2e', fill: r / 100, left: leftOf(e, 'rage', RAGE_FOR), hot: r >= 75 };
   }
+  if (e.school === 'carver') {
+    if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
+    if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };
+    const b = wornBy(e);
+    return b ? { id: 'mask' + b, name: BEASTS[b].name + ' Mask', says: secsOf(e, 'worn'), col: PAINT[b][4], fill: leftOf(e, 'worn', SPELLS['mask' + b].dur), left: 0, hot: e.st.worn.u - T < 3 } : null;
+  }
   if (e.school === 'fist') {
     const n = comboOf(e);
     return { id: 'combo', name: 'Combo', says: `Finisher +${n * 12}%`, col: '#ffc95a', n, most: COMBO_MAX, left: leftOf(e, 'combo', COMBO_FOR), hot: n >= COMBO_MAX };
