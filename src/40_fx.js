@@ -51,7 +51,8 @@ function initParticles() {
 // fields: 0-2 pos 3-5 vel 6 age 7 life 8 size0 9 size1 10 tile 11 rot 12 spin 13 drag 14 grav 15 add 16 stretch 17-19 rgb 20 alpha 21 fade-in
 // how far behind the graphics card is, from 0 to 1. It rises within a few frames of trouble and eases off slowly.
 // While it is up, the things nobody misses in a big fight are done less often: shadows, light shafts, some of the sparks
-const LOAD = { k: 0, n: 0, avg: .016 };
+const LOAD = { k: 0, n: 0, avg: .016, shAt: 0, shT: 0 };   // shAt, shT: the frame and the time the shadows were last drawn
+const REDRAW = 14;   // ms. Shadows and reflections are drawn again about 60 times a second at most. On a 165 Hz screen that leaves two frames in three without the one or the other
 function feelLoad(raw) { if (raw > .5 || document.hidden) return; LOAD.avg += (Math.min(raw, .12) - LOAD.avg) * .2; const want = Math.max(EASE.load[easeNow()], clamp((LOAD.avg - 1 / 52) / (1 / 30 - 1 / 52), 0, 1)); LOAD.k = want > LOAD.k ? Math.min(want, LOAD.k + .12) : Math.max(want, LOAD.k - raw * .22); }
 function P(x, y, z, vx, vy, vz, life, s0, s1, tile, c, a, o) { if (DRY.on || (LOAD.k > .3 && Math.random() < LOAD.k * .55)) return;
   if (PT.n >= PT.max) { if (Math.random() < .5) return; PT.n = PT.max - 1; }

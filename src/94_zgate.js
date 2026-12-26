@@ -20,6 +20,7 @@ function gaugeDriver() {
   gl.linkProgram(p);
   gl.getProgramParameter(p, gl.LINK_STATUS);
   const each = (performance.now() - t0) / 2;
+  GATE.each = each;
   GATE.stage = each > 50 || /[?&]cold\b/.test(location.search) ? clamp(each, 256, 290) : 0;
   gl.deleteProgram(p);
   for (const s of made) gl.deleteShader(s);

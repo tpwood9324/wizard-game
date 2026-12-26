@@ -204,7 +204,7 @@ const CAUSTICS = `
 
 // ---- mirrors. The arena is drawn once more from under the floor, for one height at a time: whichever water, or wet floor, matters most from here.
 // It is the first thing to go when a machine is struggling. Water then shows the sky's colours instead
-const MIR = { rt: null, cam: null, n: 0, of: null, rest: 0, hold: 0, wait: 4, on: 0, up: new THREE.Vector3(0, 1, 0), box: new THREE.Box3() };
+const MIR = { rt: null, cam: null, t: 0, last: -9, of: null, rest: 0, hold: 0, wait: 4, on: 0, up: new THREE.Vector3(0, 1, 0), box: new THREE.Box3() };
 const _mf = new THREE.Frustum(), _mm = new THREE.Matrix4(), _mp = v3(), _ml = v3(), _mu = v3();
 const FLOOR = { x: 0, z: 0, hx: 60, hz: 60, r: 0, level: () => 0, on: () => WEATHER.uWet.value > .6, floor: true };
 let mirBlank = null;
@@ -231,10 +231,11 @@ function drawMirror(dt) {
   const p = q && !ROOM.on && !MIR.hold ? pickMirror() : null;
   if (!p) { MIR.of = null; MIR.on = 0; u.uMirOn.value = 0; u.uMir.value = noMirror(); return; }
   MIR.on = Math.min(1, MIR.on + dt * 2);
-  // Every other frame, and never one that also draws the shadows, so that no frame has to do both. It remembers where it was taken from, so it still lines up
-  if (p === MIR.of && Q < 3 && (renderer.shadowMap.needsUpdate || ++MIR.n % 2 === 0 && MIR.last === LOAD.n - 1)) { u.uMir.value = MIR.rt.texture; u.uMirOn.value = MIR.on; return; }
+  // Every other frame at most, no more often than REDRAW allows, and never one that also draws the shadows, so that no frame has to do both. It remembers where it was taken from, so it still lines up
+  if (p === MIR.of && Q < 3 && (renderer.shadowMap.needsUpdate || MIR.last === LOAD.n - 1 || performance.now() - MIR.t < REDRAW)) { u.uMir.value = MIR.rt.texture; u.uMirOn.value = MIR.on; return; }
   MIR.of = p;
   MIR.last = LOAD.n;
+  MIR.t = performance.now();
   const d = renderer.getDrawingBufferSize(_v2), w = Math.max(16, Math.round(d.x * q)), h = Math.max(16, Math.round(d.y * q)), y = p.level();
   if (!MIR.rt) MIR.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
   if (MIR.rt.width !== w || MIR.rt.height !== h) MIR.rt.setSize(w, h);

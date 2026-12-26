@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-iUemYvJy5FzH99IJxtb27JoQtTWnWN+L+6bScnLe7lA=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-4k65yhJmmnuaqQOXhGRkc+ArMGujeSpFThMm9/3lKdI=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 140';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 141';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -2462,7 +2462,8 @@ function initParticles() {
 // fields: 0-2 pos 3-5 vel 6 age 7 life 8 size0 9 size1 10 tile 11 rot 12 spin 13 drag 14 grav 15 add 16 stretch 17-19 rgb 20 alpha 21 fade-in
 // how far behind the graphics card is, from 0 to 1. It rises within a few frames of trouble and eases off slowly.
 // While it is up, the things nobody misses in a big fight are done less often: shadows, light shafts, some of the sparks
-const LOAD = { k: 0, n: 0, avg: .016 };
+const LOAD = { k: 0, n: 0, avg: .016, shAt: 0, shT: 0 };   // shAt, shT: the frame and the time the shadows were last drawn
+const REDRAW = 14;   // ms. Shadows and reflections are drawn again about 60 times a second at most. On a 165 Hz screen that leaves two frames in three without the one or the other
 function feelLoad(raw) { if (raw > .5 || document.hidden) return; LOAD.avg += (Math.min(raw, .12) - LOAD.avg) * .2; const want = Math.max(EASE.load[easeNow()], clamp((LOAD.avg - 1 / 52) / (1 / 30 - 1 / 52), 0, 1)); LOAD.k = want > LOAD.k ? Math.min(want, LOAD.k + .12) : Math.max(want, LOAD.k - raw * .22); }
 function P(x, y, z, vx, vy, vz, life, s0, s1, tile, c, a, o) { if (DRY.on || (LOAD.k > .3 && Math.random() < LOAD.k * .55)) return;
   if (PT.n >= PT.max) { if (Math.random() < .5) return; PT.n = PT.max - 1; }
@@ -2898,7 +2899,7 @@ const CAUSTICS = `
 
 // ---- mirrors. The arena is drawn once more from under the floor, for one height at a time: whichever water, or wet floor, matters most from here.
 // It is the first thing to go when a machine is struggling. Water then shows the sky's colours instead
-const MIR = { rt: null, cam: null, n: 0, of: null, rest: 0, hold: 0, wait: 4, on: 0, up: new THREE.Vector3(0, 1, 0), box: new THREE.Box3() };
+const MIR = { rt: null, cam: null, t: 0, last: -9, of: null, rest: 0, hold: 0, wait: 4, on: 0, up: new THREE.Vector3(0, 1, 0), box: new THREE.Box3() };
 const _mf = new THREE.Frustum(), _mm = new THREE.Matrix4(), _mp = v3(), _ml = v3(), _mu = v3();
 const FLOOR = { x: 0, z: 0, hx: 60, hz: 60, r: 0, level: () => 0, on: () => WEATHER.uWet.value > .6, floor: true };
 let mirBlank = null;
@@ -2925,10 +2926,11 @@ function drawMirror(dt) {
   const p = q && !ROOM.on && !MIR.hold ? pickMirror() : null;
   if (!p) { MIR.of = null; MIR.on = 0; u.uMirOn.value = 0; u.uMir.value = noMirror(); return; }
   MIR.on = Math.min(1, MIR.on + dt * 2);
-  // Every other frame, and never one that also draws the shadows, so that no frame has to do both. It remembers where it was taken from, so it still lines up
-  if (p === MIR.of && Q < 3 && (renderer.shadowMap.needsUpdate || ++MIR.n % 2 === 0 && MIR.last === LOAD.n - 1)) { u.uMir.value = MIR.rt.texture; u.uMirOn.value = MIR.on; return; }
+  // Every other frame at most, no more often than REDRAW allows, and never one that also draws the shadows, so that no frame has to do both. It remembers where it was taken from, so it still lines up
+  if (p === MIR.of && Q < 3 && (renderer.shadowMap.needsUpdate || MIR.last === LOAD.n - 1 || performance.now() - MIR.t < REDRAW)) { u.uMir.value = MIR.rt.texture; u.uMirOn.value = MIR.on; return; }
   MIR.of = p;
   MIR.last = LOAD.n;
+  MIR.t = performance.now();
   const d = renderer.getDrawingBufferSize(_v2), w = Math.max(16, Math.round(d.x * q)), h = Math.max(16, Math.round(d.y * q)), y = p.level();
   if (!MIR.rt) MIR.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
   if (MIR.rt.width !== w || MIR.rt.height !== h) MIR.rt.setSize(w, h);
@@ -28659,6 +28661,13 @@ function fpBuild() {
   m.U.uRim.value.multiplyScalar(.35);
   scene.add(m.root); FPV.m = m;
 }
+// On the range there is no countdown. There it is made in the menu, a moment after a class is picked, and not as the menu closes
+function fpSoon() {
+  const key = save.skin + me.team + me.school;
+  if (!rangeShop() || FPV.key === key) { FPV.want = ''; return false; }
+  if (FPV.want !== key) { FPV.want = key; FPV.at = T + .4; }
+  return T > FPV.at;
+}
 function fpClear() { dropSignHands(); if (FPV.m) FPV.m.dispose(); FPV.m = null; FPV.key = ''; FPV.on = false; }
 
 // bends one arm so its hand lands on a point, elbow down and out
@@ -28678,7 +28687,13 @@ function fpReach(arm, side, sx, sy, sz, hx, hy, hz) {
 function stepView(dt, on) {
   if (me && me.model) { me.model.ghost(on); if (on) { me.model.root.visible = true; me.model.shield.visible = false; me.model.iceB.visible = false; } }
   const cloak = $('fpShield'), real = on && me.shieldU > T, sh = real || (on && MS && MS.ph === 'fight' && has(me, 'safe') && !me.sanc); cloak.style.opacity = real ? .35 + .5 * clamp(me.shield / (me.shieldMax || 1), 0, 1) : sh ? .3 : 0; if (sh) cloak.style.color = '#' + me.model.shield.material.uniforms.c.value.getHexString();
-  if (!on) { if (FPV.m) FPV.m.root.visible = false; FPV.on = false; if (!MS) fpClear(); else if (save.fp && me && me.model && MS.ph === 'count' && screenNow === 'play') { fpBuild(); FPV.m.root.visible = false; } return; }   // made during the countdown, so nothing hitches in the fight
+  if (!on) {
+    if (FPV.m) FPV.m.root.visible = false;
+    FPV.on = false;
+    if (!MS) fpClear();
+    else if (save.fp && me && me.model && (MS.ph === 'count' && screenNow === 'play' || fpSoon())) { fpBuild(); FPV.m.root.visible = false; }   // made during the countdown, so nothing hitches in the fight
+    return;
+  }
   fpBuild(); const m = FPV.m, src = me.model, A = src.A;
   if (!FPV.on) { FPV.on = true; FPV.yaw = CAM.yaw; FPV.pitch = CAM.pitch; FPV.sx = FPV.sy = 0; FPV.eq = 1; }
 
@@ -32219,6 +32234,7 @@ function gaugeDriver() {
   gl.linkProgram(p);
   gl.getProgramParameter(p, gl.LINK_STATUS);
   const each = (performance.now() - t0) / 2;
+  GATE.each = each;
   GATE.stage = each > 50 || /[?&]cold\b/.test(location.search) ? clamp(each, 256, 290) : 0;
   gl.deleteProgram(p);
   for (const s of made) gl.deleteShader(s);
@@ -32689,7 +32705,8 @@ const _v2 = new THREE.Vector2(), camDirV = v => v.set(0, 0, -1).transformDirecti
 function drawFrame(dt) {
   const u = grade.uniforms; FX.hurt = Math.max(0, FX.hurt - dt * 1.500); FX.chroma = Math.max(0, FX.chroma - dt * 2.500); FX.flashA = Math.max(0, FX.flashA - dt * .7); u.uE.value = FX.exposure; u.uAs.value = innerWidth / innerHeight; u.uHurt.value = FX.hurt; u.uCh.value = FX.chroma; u.uFl.value = FX.flashA; u.uFC.value.copy(FX.flashC); u.uT.value = T % 7; u.uCrt.value = save.crt ? 1 : 0; u.uRes.value = Math.min(innerHeight / 3, 360); if (Q > 0) { wp.copy(W.sunDir).multiplyScalar(300).add(camera.position).project(camera); const f = camDirV(_n).dot(W.sunDir); u.uSun.value.set(wp.x * .5 + .5, wp.y * .5 + .5, f > 0 && !ROOM.on ? clamp(f * 1.600, 0, 1) * (1 - FX.dark * .8) : 0); u.uSC.value.copy(sun.color); const d = renderer.getDrawingBufferSize(_v2); u.uPx.value.set(1 / d.x, 1 / d.y); } else { u.uSun.value.z = 0; u.uPx.value.x = 0; } FX.blind = damp(FX.blind || 0, screenNow === 'play' && me && !me.dead && has(me, 'blind') && !cursed(me) ? 1 : 0, 9, dt); u.uBl.value = FX.blind < .01 ? 0 : FX.blind; u.uBT.value = T; u.uDk.value = FX.dark < .01 ? 0 : FX.dark; FX.lights = damp(FX.lights || 0, screenNow === 'play' && me && !me.dead && (luckHurts('dark', me) || (FX.outU || 0) > T) ? 1 : 0, 5, dt); u.uLo.value = FX.lights < .01 ? 0 : FX.lights; const ln = FX.lens; if (ln && ln.u > T) { wp.copy(ln.p).project(camera); const d = camera.position.distanceTo(ln.p); u.uLens.value.set(wp.x * .5 + .5, wp.y * .5 + .5, ln.r / d, wp.z < 1 && d > 1 ? ln.k : 0); } else u.uLens.value.w = 0;
   for (let i = FX.waves.length - 1; i >= 0; i--) { FX.waves[i].t += dt / FX.waves[i].d; if (FX.waves[i].t >= 1) FX.waves.splice(i, 1); } for (let i = 0; i < 3; i++) { const w = FX.waves[i], v = u.uW.value[i]; if (!w) { v.w = 0; continue; } wp.copy(w.p).project(camera); if (wp.z > 1) { v.w = 0; continue; } const d = camera.position.distanceTo(w.p); v.set(wp.x * .5 + .5, wp.y * .5 + .5, w.t * 5 * w.s / Math.max(3, d), (1 - w.t) * Math.min(1.500, w.s)); }
-  u.uSun.value.z *= 1 - LOAD.k; const every = INTRO.on ? 6 : CUT.on ? 3 : LOAD.k > .5 ? 3 : LOAD.k > .1 || Q < 3 ? 2 : 1, sh = renderer.shadowMap; sh.autoUpdate = false; if (++LOAD.n % every === 0 || !sun.shadow.map) sh.needsUpdate = true;   // between updates a shadow is a frame or two old, which nobody sees
+  u.uSun.value.z *= 1 - LOAD.k; const every = INTRO.on ? 6 : CUT.on ? 3 : LOAD.k > .5 ? 3 : LOAD.k > .1 || Q < 3 ? 2 : 1, sh = renderer.shadowMap; sh.autoUpdate = false; const now = performance.now();
+  if (++LOAD.n - LOAD.shAt >= every && (Q > 2 || now - LOAD.shT > REDRAW) || !sun.shadow.map) { sh.needsUpdate = true; LOAD.shAt = LOAD.n; LOAD.shT = now; }   // between updates a shadow is a frame or two old, which nobody sees
   stepGate(); stepLighting(dt); LIT.uMirOn.value = 0; stepBounce(dt); stepStill(dt); stepFar(); stepTouch(dt); drawDoors(dt); drawMirror(dt); if (airPass) airPass.blurry.ready(dt); composer.render(dt); if (airPass) airPass.blurry.done(); keepShaders();
 }
 
@@ -32883,7 +32900,7 @@ boot().catch(e => { console.error(e); LOADTALLY.off = true; $('loadmsg').textCon
 // While it is on, a frame only adds to numbers that already exist. Text is made once a second, and saving happens in the background.
 // Guests send their own timings to the host once the host asks for them, so the host's folder holds everybody's.
 const TR = {
-  on: false, relay: 0, dir: null, file: '', size: 0, part: 0, stamp: '', lines: [], busy: false, lastSave: 0, failed: '',
+  on: false, leaks: 0, relay: 0, dir: null, file: '', size: 0, part: 0, stamp: '', lines: [], busy: false, lastSave: 0, failed: '',
   names: [], self: new Float64Array(1000), calls: new Uint16Array(1000), sum: new Float64Array(1000), top: new Float64Array(1000), stack: new Float64Array(500), depth: 0,
   frames: new Float64Array(600), nf: 0, spikes: 0, hushed: 0, median: 16, start: 0, last: null, secAt: 0, own: 0, cost: 0, costSum: 0,
   recent: [], counts: {}, errs: new Map(), errLines: 0, gaps: new Map(), rtt: new Map(), pingAt: 0, helloAt: 0, bytes: 0, gpu: 0, gpuMax: 0, q: null, gl: null, ext: null, watch: null, info: { p: 0, g: 0, t: 0 }, outbox: [], sentAt: 0, sent: 0, inbox: new Map(), wasHidden: false
@@ -33060,6 +33077,7 @@ function trSecond(now) {
   const o = { k: 'sec', fps: trRound(TR.nf / secs), mid: trRound(TR.median), p95: trRound(F.length ? F[Math.floor(F.length * .95)] : 0), max: trRound(F.length ? F[F.length - 1] : 0), own: trRound(TR.own / Math.max(1, TR.nf)), gpu: trRound(TR.gpu), gpuMax: trRound(TR.gpuMax), parts, n: trCounts(), mem: [I.memory.geometries, I.memory.textures, I.programs.length], heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, q: Q, res: trRound(dyn, 100), ease: easeNow(), draw: airPass ? [airPass.view.width, airPass.view.height] : 0, up: upscaling() ? 1 : 0, mirror: MIR.of ? 1 : 0, load: trRound(LOAD.k, 100), ph: MS ? MS.ph : screenNow, trace: trRound(TR.costSum / Math.max(1, TR.nf), 1000) };
   if (Object.keys(TR.counts).length) o.ev = TR.counts;
   if (TR.hushed) o.moreSpikes = TR.hushed;
+  if (GATE.leaks.length > TR.leaks) { o.builtLate = GATE.leaks.slice(TR.leaks, TR.leaks + 6); TR.leaks = GATE.leaks.length; }   // shaders that were built in the middle of a frame
   if (document.hidden) o.hidden = 1;
   if (NET.mode !== 'solo') {
     o.net = {};
@@ -33226,7 +33244,7 @@ function trStart() {
   const g = gl.getExtension('WEBGL_debug_renderer_info');
   TR.secAt = TR.start = performance.now();
   TR.on = true;
-  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, device: DEVICE, gpuTimer: !!TR.ext });
+  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, device: DEVICE, gpuTimer: !!TR.ext, shaderMs: trRound(GATE.each), shaderWait: Math.round(GATE.stage) });
   if (!TR.watch && window.PerformanceObserver && PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')) {   // Chrome's own account of a slow frame, naming the function
     TR.watch = new PerformanceObserver(l => {
       if (TR.on) for (const f of l.getEntries().slice(0, 4)) if (f.duration > 70) trWrite({ k: 'slow', at: trRound(f.startTime / 1000, 100), ms: Math.round(f.duration), blocked: Math.round(f.blockingDuration), scripts: f.scripts.filter(s => s.duration > 5).slice(0, 4).map(s => [s.invoker, s.sourceFunctionName, Math.round(s.duration), Math.round(s.forcedStyleAndLayoutDuration)]) });

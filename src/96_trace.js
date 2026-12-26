@@ -6,7 +6,7 @@
 // While it is on, a frame only adds to numbers that already exist. Text is made once a second, and saving happens in the background.
 // Guests send their own timings to the host once the host asks for them, so the host's folder holds everybody's.
 const TR = {
-  on: false, relay: 0, dir: null, file: '', size: 0, part: 0, stamp: '', lines: [], busy: false, lastSave: 0, failed: '',
+  on: false, leaks: 0, relay: 0, dir: null, file: '', size: 0, part: 0, stamp: '', lines: [], busy: false, lastSave: 0, failed: '',
   names: [], self: new Float64Array(1000), calls: new Uint16Array(1000), sum: new Float64Array(1000), top: new Float64Array(1000), stack: new Float64Array(500), depth: 0,
   frames: new Float64Array(600), nf: 0, spikes: 0, hushed: 0, median: 16, start: 0, last: null, secAt: 0, own: 0, cost: 0, costSum: 0,
   recent: [], counts: {}, errs: new Map(), errLines: 0, gaps: new Map(), rtt: new Map(), pingAt: 0, helloAt: 0, bytes: 0, gpu: 0, gpuMax: 0, q: null, gl: null, ext: null, watch: null, info: { p: 0, g: 0, t: 0 }, outbox: [], sentAt: 0, sent: 0, inbox: new Map(), wasHidden: false
@@ -183,6 +183,7 @@ function trSecond(now) {
   const o = { k: 'sec', fps: trRound(TR.nf / secs), mid: trRound(TR.median), p95: trRound(F.length ? F[Math.floor(F.length * .95)] : 0), max: trRound(F.length ? F[F.length - 1] : 0), own: trRound(TR.own / Math.max(1, TR.nf)), gpu: trRound(TR.gpu), gpuMax: trRound(TR.gpuMax), parts, n: trCounts(), mem: [I.memory.geometries, I.memory.textures, I.programs.length], heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, q: Q, res: trRound(dyn, 100), ease: easeNow(), draw: airPass ? [airPass.view.width, airPass.view.height] : 0, up: upscaling() ? 1 : 0, mirror: MIR.of ? 1 : 0, load: trRound(LOAD.k, 100), ph: MS ? MS.ph : screenNow, trace: trRound(TR.costSum / Math.max(1, TR.nf), 1000) };
   if (Object.keys(TR.counts).length) o.ev = TR.counts;
   if (TR.hushed) o.moreSpikes = TR.hushed;
+  if (GATE.leaks.length > TR.leaks) { o.builtLate = GATE.leaks.slice(TR.leaks, TR.leaks + 6); TR.leaks = GATE.leaks.length; }   // shaders that were built in the middle of a frame
   if (document.hidden) o.hidden = 1;
   if (NET.mode !== 'solo') {
     o.net = {};
@@ -349,7 +350,7 @@ function trStart() {
   const g = gl.getExtension('WEBGL_debug_renderer_info');
   TR.secAt = TR.start = performance.now();
   TR.on = true;
-  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, device: DEVICE, gpuTimer: !!TR.ext });
+  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, device: DEVICE, gpuTimer: !!TR.ext, shaderMs: trRound(GATE.each), shaderWait: Math.round(GATE.stage) });
   if (!TR.watch && window.PerformanceObserver && PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')) {   // Chrome's own account of a slow frame, naming the function
     TR.watch = new PerformanceObserver(l => {
       if (TR.on) for (const f of l.getEntries().slice(0, 4)) if (f.duration > 70) trWrite({ k: 'slow', at: trRound(f.startTime / 1000, 100), ms: Math.round(f.duration), blocked: Math.round(f.blockingDuration), scripts: f.scripts.filter(s => s.duration > 5).slice(0, 4).map(s => [s.invoker, s.sourceFunctionName, Math.round(s.duration), Math.round(s.forcedStyleAndLayoutDuration)]) });
