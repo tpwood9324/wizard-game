@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-hYoPG4O2j6muQo0GRRxf9l7/Y9/xbGqDxtexveyXm2U=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-UNeWJvZCcozwxg8/yvFjM7aqJuqJYKT0d56ENypRG5I=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -631,7 +631,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 124 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 125 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1684,6 +1684,71 @@ Object.assign(GLYPH, {
 Object.assign(ICON, {
   mendslash: 'mmSlash', longreach: 'mmRake', crosscut: 'mmCross', palesun: 'mmSun', giveflesh: 'mmFlesh', ribcage: 'mmRibs', lendhunger: 'mmHunger', lastrites: 'mmClean', cradle: 'mmCradle',
   handfall: 'mmHeavy', gravegrasp: 'mmGrasp', hollowgaze: 'mmGaze', drift: 'mmDrift', loom: 'mmLoom', thousandhands: 'mmMany'
+});
+// ============================================================ THE TEA WITCH: names, numbers and pictures only
+// What she carries is in 66_zzztea.js. The potions and her other spells are in 86_zzm_tea.js, Storm in a Teacup is in 86_zzn_teastorm.js and the class select scene is in 93_scenes_ztea.js
+Object.assign(EL, { tea: { c: '#f0a84a', c2: '#ffe9c4', dk: '#3a2414' } });
+{ const e = EL.tea; e.l = colLin(e.c); e.l2 = colLin(e.c2); e.ld = colLin(e.dk); }
+
+Object.assign(SCHOOLS, {
+  tea: { name: 'Tea Witch', blurb: 'Leaves potions standing around the arena for her team to pick up. The longer one steeps, the stronger it gets. Enemies can kick a pot over, but some of them are traps, and they all look the same from the other side. Whatever she brewed last flavours what she throws.', start: ['hotbrew', 'mendtea', 'bitterbrew'], hp: 15, helps: 1 }
+});
+SKIN.staff.own.tea = { n: 'Teapot', o: ['Rose china', 'Brown Betty', 'Cast iron', 'Copper kettle', 'Glass pot', 'Little cauldron'] };
+
+// A potion that has just been put down works at full strength. STEEP_FOR seconds later it is STEEP_UP times as strong
+const STEEP_FOR = 10, STEEP_UP = 1.5, POTS_MOST = 6;
+// good: for her team. Everything else is a trap. glyph: the picture over the pot, which only her team sees
+const BREWS = {
+  mendtea: { n: 'Mending Tea', col: '#4dff8f', good: 1, glyph: 'twHeart' },
+  barktea: { n: 'Ironbark Tea', col: '#e09a4a', good: 1, glyph: 'twBark' },
+  moonmilk: { n: 'Moonmilk', col: '#b4c4ff', good: 1, glyph: 'twMoon' },
+  dragonchai: { n: 'Dragon Chai', col: '#ff5a2e', good: 1, glyph: 'twFlame' },
+  mintrush: { n: 'Mint Rush', col: '#4af0dc', good: 1, glyph: 'twMint' },
+  bitterbrew: { n: 'Bitter Brew', col: '#b45aff', glyph: 'twSkull' },
+  chamomile: { n: 'Sleepy Chamomile', col: '#ffe04a', glyph: 'twSleep' },
+  gingerfizz: { n: 'Ginger Fizz', col: '#ff8fc0', glyph: 'twFizz' }
+};
+for (const k in BREWS) { BREWS[k].l = colLin(BREWS[k].col); }
+
+// mend: health it gives a teammate it hits. reach: how far away a pot can be put down
+Object.assign(SPELLS, {
+  // ---- main spells: potions, thrown
+  hotbrew: { name: 'Hot Brew', el: 'tea', cat: 'pri', kind: 'bolt', cd: .74, mana: 0, dmg: 28, mend: 15, speed: 30, r: .28, g: 15, splash: 2.5, look: 'flask', price: 200, d: 'Lob a bottle that bursts. Enemies are scalded and teammates in the splash are healed. It takes on the flavour of whatever potion you brewed last.' },
+  saucers: { name: 'Flying Saucers', el: 'tea', cat: 'pri', kind: 'bolt', cd: .52, mana: 0, dmg: 20.5, mend: 11, speed: 46, r: .3, look: 'saucer', price: 200, d: 'A cup and saucer, thrown flat and fast in a straight line. Cuts an enemy or heals a teammate, with the flavour of your last potion.' },
+  doublepour: { name: 'Double Pour', el: 'tea', cat: 'pri', kind: 'bolt', cd: .98, mana: 0, dmg: 17.5, mend: 9, speed: 27, r: .24, g: 15, splash: 2, count: 2, fly: [[-.075, .01], [.075, .01]], look: 'flask', price: 200, d: 'Two smaller bottles, side by side. They cover more floor, and both carry the flavour of your last potion.' },
+
+  // ---- potions for her team
+  mendtea: { name: 'Mending Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 8.5, mana: 0, heal: 50, dur: 60, reach: 16, price: 300, d: 'Set down a pot that heals the first hurt teammate to touch it. Steeps for ten seconds, up to half again as strong. Crouch on your own pots to drink them yourself.' },
+  barktea: { name: 'Ironbark Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 10, mana: 0, amt: 38, last: 8, dur: 60, reach: 16, price: 300, d: 'Set down a pot that grows bark over whoever drinks it, which soaks up damage. Stronger the longer it steeps.' },
+  moonmilk: { name: 'Moonmilk', el: 'tea', cat: 'def', kind: 'brew', cd: 13, mana: 0, last: 4, dur: 60, reach: 16, price: 300, d: 'Set down a pot that makes whoever drinks it invisible until they attack. Lasts longer the longer it steeps.' },
+  mintrush: { name: 'Mint Rush', el: 'tea', cat: 'util', kind: 'brew', cd: 8.5, mana: 0, val: 1.35, last: 5, dur: 60, reach: 16, price: 300, d: 'Set down a pot that makes whoever drinks it fast and shakes off slows and roots. Lasts longer the longer it steeps.' },
+  dragonchai: { name: 'Dragon Chai', el: 'tea', cat: 'off', kind: 'brew', cd: 11, mana: 0, up: 1.2, last: 6, dur: 60, reach: 16, price: 300, d: 'Set down a pot that makes everything the drinker does hit 20% harder. Lasts longer the longer it steeps.' },
+
+  // ---- potions for everybody else. From the other side they look just like the good ones
+  bitterbrew: { name: 'Bitter Brew', el: 'tea', cat: 'off', kind: 'badbrew', cd: 9, mana: 0, dmg: 38, r: 3, st: ['poison', 3, 6], dur: 45, reach: 16, price: 300, d: 'A trap. Bursts in the face of the first enemy to come near and poisons everybody around it. To the enemy it looks like any other pot.' },
+  chamomile: { name: 'Sleepy Chamomile', el: 'tea', cat: 'off', kind: 'badbrew', cd: 12, mana: 0, dmg: 15, r: 3.2, st: ['root', 1.3, 1], dur: 45, reach: 16, price: 300, d: 'A trap. Heavy yellow steam roots every enemy around it to the spot.' },
+  gingerfizz: { name: 'Ginger Fizz', el: 'tea', cat: 'off', kind: 'badbrew', cd: 10, mana: 0, dmg: 24, r: 2.8, toss: 12.5, dur: 45, reach: 16, price: 300, d: 'A trap. It has been shaken. Enemies who set it off are fired straight up into the air.' },
+  overboil: { name: 'Overboil', el: 'tea', cat: 'off', kind: 'overboil', cd: 13, mana: 0, dmg: 26, r: 3.2, wide: 4.6, price: 350, d: 'Every pot you have standing goes off at once. Traps spring, and good potions splash everybody on your team nearby and scald the enemy.' },
+
+  // ---- movement
+  kettlehop: { name: 'Kettle Hop', el: 'tea', cat: 'util', kind: 'kettlehop', cd: 9, mana: 0, dmg: 18, r: 3, kb: 7, price: 300, d: 'Ride a burst of steam up and forward. Enemies where you stood are scalded and pushed away.' },
+
+  // ---- ultimates
+  teastorm: { name: 'Storm in a Teacup', el: 'tea', cat: 'ult', kind: 'teastorm', cd: 44, mana: 0, dmg: 30, dps: 1, heal: 22, hps: 1, r: 2.6, dur: 11, price: 900, d: 'A dome of swirling tea closes over the whole arena and shuts out the sun, then rains puddles from its middle. Red scalds enemies, amber slows them, purple poisons them. Green heals your team, blue makes them fast, orange makes them hit harder.' },
+  teaparty: { name: 'Tea for Everyone', el: 'tea', cat: 'ult', kind: 'teaparty', cd: 40, mana: 0, k: 1.15, price: 900, d: 'A cup finds every teammate, wherever they are. Each is healed, armoured in bark, faster, and hits harder.' }
+});
+
+Object.assign(SCH_ICON, { tea: 'twPot' });
+Object.assign(GLYPH, {
+  twPot: 'M6 10h11c1 3 1 8-2 11H8c-3-3-3-8-2-11zM8 10c0-4 7-4 7 0M11.500 7V5M17 12c4-1 5 6-1 7M6 14c-2 0-3-2-3-4L1 9',
+  twHeart: 'M12 20C4 14 3 9 5 6.500 7 4 11 5 12 8c1-3 5-4 7-1.500S20 14 12 20z', twBark: 'M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5zM12 6v12M12 10l4-2M12 14l-4-2', twMoon: 'M15 3a9 9 0 1 0 5 13A8 8 0 0 1 15 3z', twFlame: 'M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-10z',
+  twMint: 'M4 20C3 10 9 3 21 3c0 11-6 18-17 17zM4 20L15 9', twSkull: 'M12 2c5 0 8 3 8 8 0 3-1 4-3 5v4H7v-4c-2-1-3-2-3-5 0-5 3-8 8-8zM8.500 10v1.500M15.500 10v1.500M10 19v-2M14 19v-2', twSleep: 'M4 5h7l-7 8h7M14 12h6l-6 8h6', twFizz: 'M12 21V9M7 13l5-5 5 5M5 6a1.500 1.500 0 1 0 .1 0zM18 4a2 2 0 1 0 .1 0zM12 2v2',
+  twFlask: 'M9 2h6M10 2v6L4 18c-1 2 0 4 2 4h12c2 0 3-2 2-4L14 8V2M7 14h10', twSaucer: 'M6 8h10c0 5-2 8-5 8S6 13 6 8zM16 10c4-1 4 4 0 4M2 17c4 4 14 4 18 0M9 5V3M13 5V3', twTwo: 'M4 3h4M5 3v4l-3 7c0 2 1 3 2 3h4c1 0 2-1 2-3L7 7V3M16 7h4M17 7v4l-3 7c0 2 1 3 2 3h4c1 0 2-1 2-3l-3-7V7',
+  twBoil: 'M4 12h16c0 6-2 9-4 9H8c-2 0-4-3-4-9zM2 12h20M8 9a2 2 0 1 0 .1 0zM14 5a2 2 0 1 0 .1 0zM7 3v1M18 8V5', twHop: 'M12 14V2M7 7l5-5 5 5M4 18c2-3 5-1 5 1 2-3 6-3 7 0 2-2 5-1 5 1M7 22h10', twStorm: 'M2 15C2 6 7 2 12 2s10 4 10 13M12 2c-4 3-5 7-3 10M12 2c5 3 5 7 2 9M4 19h.1M9 18v3M14 17v2M19 19v2M2 15h20', twParty: 'M3 14h18M5 14l2 7h10l2-7M7 9h4v2c0 2-4 2-4 0zM14 9h4v2c0 2-4 2-4 0zM9 6V4M16 6V4'
+});
+Object.assign(ICON, {
+  hotbrew: 'twFlask', saucers: 'twSaucer', doublepour: 'twTwo', mendtea: 'twHeart', barktea: 'twBark', moonmilk: 'twMoon', mintrush: 'twMint', dragonchai: 'twFlame',
+  bitterbrew: 'twSkull', chamomile: 'twSleep', gingerfizz: 'twFizz', overboil: 'twBoil', kettlehop: 'twHop', teastorm: 'twStorm', teaparty: 'twParty'
 });
 // ============================================================ WEAPONS: every class remembers its own
 // A look code is one letter for each part in SKIN, then _ and one letter for each kind of weapon, in the order of WEAPONS.
@@ -2814,7 +2879,7 @@ function makeAir(w, h) {
       if (QUAL[Q].gi) { smooth.uniforms.tIn.value = both.textures[1]; paintFlat(smooth, G.s); }
       u.uSh.value = map ? map.texture : null;
       u.uShM.value.copy(sun.shadow.matrix);
-      u.uSun.value.copy(sun.color).multiplyScalar(sun.intensity * .3 * (1 - .85 * ECL.k));
+      u.uSun.value.copy(sun.color).multiplyScalar(sun.intensity * .3 * (1 - .85 * ECL.k) * (1 - .9 * STORM.k));
       u.uAmb.value.set(s.fog).multiplyScalar(.12 * (1 - .5 * FX.dark));
       u.uDen.value = ROOM.on || !map ? 0 : .0036 * (s.mist ?? 1);
       u.uSea.value = W.seaY;
@@ -3645,6 +3710,7 @@ function stepWorld(dt) {
   sun.intensity = sk.sunI * (ROOM.on ? 1 : 1.14) * (1 - .72 * FX.dark); hemi.intensity = sk.amb * mood * (1 - .45 * FX.dark); scene.environmentIntensity = (sk.stars ? 1.1 : .85) * mood * (sk.env || 1) * (1 - .5 * FX.dark);
   stepMoon(dt);
   stepEclipse(dt);
+  stepStorm(dt);
   if (ROOM.on) { WIND.value += dt; const c = ROOM.c; if (Math.random() < dt * 7) P(c.x + rnd(-6, 6), rnd(.2, 4), c.z + rnd(-6, 6), rnd(-.2, .2), rnd(.02, .15), rnd(-.2, .2), 5, .025, .025, 14, [1, .75, .5], .6, { hdr: 1.6, fin: .3 }); return; }   // none of the arena is on show
   WIND.value += dt; skyMesh.material.uniforms.t.value += dt; seaMesh.material.uniforms.t.value += dt; for (const f of W.anim) if (typeof f === 'function') f();
   for (const p of W.packs) { p.in.visible = p.up; p.in.rotation.y = T * 1.4; p.in.position.y = .45 + Math.sin(T * 2 + p.p.x) * .1; if (p.up && Math.random() < dt * 5) { const c = p.k === 'hp' ? [1, .16, .16] : EL.arcane.l; P(p.p.x + rnd(-.5, .5), p.p.y + .1, p.p.z + rnd(-.5, .5), 0, rnd(.5, 1.2), 0, 1.1, .06, .01, 14, c, .9, { hdr: 2.500 }); } }
@@ -10075,6 +10141,57 @@ FP_STANCE.marrow = (m, A, wide, bx, by) => {
   m.arms[0].H.rotation.set(0, .5, 0);
   m.arms[1].H.rotation.set(0, -.5, 0);
 };
+// ============================================================ WHAT THE TEA WITCH CARRIES: a teapot on a small tray, on top of a stick
+// Built like the staffs: the hand is at 0, the foot at -1, and spells leave from TIP_Y
+
+// ---- shapes of a teapot about 1 across, standing on y = 0. The spout points along +x
+const POT_BODY = [[0, 0], [.2, 0], [.22, .03], [.31, .12], [.36, .25], [.34, .38], [.25, .49], [.17, .53]];
+const potBody = (rows = POT_BODY, seg = 30) => lathe(rows, seg);
+const potLid = (r = .18, y = .52, h = .11) => lathe([[r + .02, y], [r + .015, y + .025], [r * .7, y + h * .6], [r * .25, y + h], [0, y + h]], 26);
+const potSpout = (y = .2) => pipe([[.3, y, 0], [.44, y + .02, 0], [.5, y + .14, 0], [.55, y + .27, 0], [.62, y + .3, 0]], taper(.075, .035), 24, 12);
+const potHandle = (y = .28) => pipe([[-.29, y + .14, 0], [-.44, y + .18, 0], [-.55, y + .04, 0], [-.48, y - .1, 0], [-.32, y - .12, 0]], flat(.034), 26, 9);
+
+const TEAPOTS = [
+  // Rose china: only for guests
+  B => trayPot(B, '#6b4a34', () => ({ body: B.plain('#fff4ee', { roughness: .16, emissive: '#5a2a2a', emissiveIntensity: .12 }), trim: B.plain('#e86a8a', { roughness: .3 }) }), {}),
+  // Brown Betty: chipped, stained, and better than any of the others
+  B => trayPot(B, '#4b3426', () => ({ body: B.plain('#6a2f1a', { roughness: .14 }), trim: B.plain('#8a4a2a', { roughness: .2 }) }), { rows: [[0, 0], [.22, 0], [.33, .08], [.4, .22], [.38, .36], [.26, .47], [.17, .5]] }),
+  // Cast iron: also good for hitting people
+  B => trayPot(B, '#2a2430', () => ({ body: B.iron, trim: B.gold }), { rows: [[0, 0], [.26, 0], [.36, .09], [.37, .14], [.35, .16], [.36, .24], [.3, .36], [.18, .42]], bail: 1, lidY: .41, bumps: 1 }),
+  // Copper kettle: it whistles
+  B => trayPot(B, '#5a3a2a', () => ({ body: B.metal('#d87a48'), trim: B.gold }), { rows: [[0, 0], [.33, 0], [.36, .03], [.34, .2], [.27, .38], [.17, .47]], bail: 1, lidY: .46 }),
+  // Glass pot: you can see what it is doing in there
+  B => trayPot(B, '#caa86a', () => ({ body: B.plain('#e4fbff', { roughness: .04, transparent: true, opacity: .26, depthWrite: false, side: THREE.DoubleSide }), trim: B.gold }), { tea: 1 }),
+  // Little cauldron: traditional
+  B => trayPot(B, '#33283a', () => ({ body: B.plain('#26242c', { metalness: .5, roughness: .5 }), trim: B.iron }), { rows: [[0, 0], [.18, .01], [.33, .11], [.38, .25], [.33, .4], [.27, .46], [.33, .5], [.31, .52], [.25, .48]], open: 1, bail: 1 })
+];
+function trayPot(B, wood, mats, o) {
+  const { body, trim } = mats(), s = .42, y0 = .765;
+  shaft(B, B.wood(wood), .024, .72, barkR);
+  band(B, .62, .026, 1.4);
+  // the tray, and three little arms holding it up
+  B.add(lathe([[0, .735], [.17, .735], [.205, .755], [.21, .775], [.2, .772], [.165, .752], [0, .752]], 32), B.gold);
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5; B.add(pipe([polar(.02, a, .6), polar(.075, a, .63), polar(.12, a, .735)], taper(.009, .006), 14, 7), B.gold); }
+  const J = B.joint(B.staff, 0, y0, 0), P = new THREE.Group();
+  J.add(P);
+  P.scale.setScalar(s);
+  B.add(potBody(o.rows), body, 0, 0, 0, P);
+  if (!o.open) { B.add(potLid(.18, o.lidY || .52), body, 0, 0, 0, P); B.add(ball(.05), B.gem, 0, (o.lidY || .52) + .14, 0, P); B.add(potSpout(), body, 0, 0, 0, P); }
+  else for (const [x, z, r] of [[0, 0, .1], [.12, .06, .07], [-.1, .1, .06], [.02, -.13, .07]]) B.add(ball(r), B.gem, x, .47, z, P);
+  if (o.bail) B.add(pipe([[-.33, .27, 0], [-.33, .66, 0], [0, .86, 0], [.33, .66, 0], [.33, .27, 0]], flat(.024), 34, 8), trim, 0, 0, 0, P);
+  else B.add(potHandle(), body, 0, 0, 0, P);
+  if (o.tea) B.add(potBody([[0, .03], [.2, .03], [.29, .13], [.33, .25], [.31, .34], [0, .34]]), B.gem, 0, 0, 0, P);
+  if (o.bumps) for (let i = 0; i < 22; i++) { const a = i * .571; B.add(ball(.018, 7, 5), body, Math.cos(a) * .35, .24 + (i % 2) * .05, Math.sin(a) * .35, P); }
+  for (const y of o.open ? [.52] : [.47]) B.add(new THREE.TorusGeometry(o.open ? .32 : .27, .014, 7, 34).rotateX(Math.PI / 2), trim, 0, o.lidY ? o.lidY - .05 : y, 0, P);
+  // two cups on hooks under the tray
+  const cups = [-1, 1].map(q => { const C = B.joint(B.staff, q * .165, .73, .03); B.add(new THREE.TorusGeometry(.014, .0035, 6, 16), B.gold, 0, -.01, 0, C); B.add(lathe([[0, -.1], [.022, -.1], [.04, -.085], [.05, -.035], [.047, -.035], [.036, -.08], [0, -.092]], 18), body, 0, .0, 0, C); B.add(new THREE.TorusGeometry(.02, .005, 6, 14).rotateY(Math.PI / 2), body, 0, -.045, .055, C); return C; });
+  return (t, k) => {
+    J.rotation.z = Math.sin(t * 1.6) * .035 - k * .55;   // casting pours it
+    J.position.y = y0 + k * .05 + Math.abs(Math.sin(t * 13)) * .004 * (1 + k * 4);
+    cups.forEach((C, i) => dangle(C, Math.sin(t * 2.1 + i * 2) * .14 - k * .5, Math.sin(t * 1.7 + i) * .12));
+  };
+}
+CARRIED.tea = TEAPOTS;
 // ============================================================ THE COLOSS: the Marrowmender's body in his ultimate
 // One solid shape with 35 bones, fingers included. Its numbers and pictures are GIANT_DATA in 65_giant_data.js, made by tools/giant/sculpt.py
 const GB = { body: 0, chest: 1, head: 2, A: [3, 6], E: [4, 7], H: [5, 8], L: [9, 12], K: [10, 13], F: [11, 14], finger: 15, n: 35 };   // which bone is which. [his right, his left]
@@ -11285,7 +11402,7 @@ function castAt(e, sp, rk, dir, tgt) {
   const thru = DOORS.length && !e.minion && t.distanceTo(o) > .2 ? doorOnWay(o, t.clone().sub(o).normalize(), t.distanceTo(o)) : null;
   if (thru && THROUGH.has(sp.kind) && !sp.self) { t = thru.o.clone().addScaledVector(thru.dir, t.distanceTo(o) - thru.L); from = thru.o; d.copy(thru.dir); }
   else if (thru) t = thru.at;
-  if (['zone', 'meteor', 'burst', 'blackhole', 'warp', 'unmake', 'colossus', 'monster'].includes(sp.kind) || GROUNDED.has(sp.kind)) { const R = sp.kind === 'warp' || sp.kind === 'colossus' ? 9 : sp.id === 'healingbloom' ? 18 : sp.reach && sp.kind === 'shush' ? sp.reach : 32, L = Math.hypot(t.x - from.x, t.z - from.z); if (L > R) { t.x = lerp(from.x, t.x, R / L); t.z = lerp(from.z, t.z, R / L); } let g = groundAt(t.x, t.z, t.y + 1.2, .2); if (g < -5) g = groundAt(t.x, t.z, 30, .2); if (g < -5) { t.copy(e.pos); g = e.pos.y; } t.y = g; }
+  if (['zone', 'meteor', 'burst', 'blackhole', 'warp', 'unmake', 'colossus', 'monster'].includes(sp.kind) || GROUNDED.has(sp.kind)) { const R = sp.kind === 'warp' || sp.kind === 'colossus' ? 9 : sp.id === 'healingbloom' ? 18 : sp.reach && (sp.kind === 'shush' || sp.el === 'tea') ? sp.reach : 32, L = Math.hypot(t.x - from.x, t.z - from.z); if (L > R) { t.x = lerp(from.x, t.x, R / L); t.z = lerp(from.z, t.z, R / L); } let g = groundAt(t.x, t.z, t.y + 1.2, .2); if (g < -5) g = groundAt(t.x, t.z, 30, .2); if (g < -5) { t.copy(e.pos); g = e.pos.y; } t.y = g; }
   if (sp.kind === 'wall') { const fl = v3(dir.x, 0, dir.z).normalize(), D = clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), 3, 9); t.copy(e.pos).addScaledVector(fl, D); const g = groundAt(t.x, t.z, e.pos.y + 2.5, .2); t.y = g < -5 ? e.pos.y : g; }
   if (sp.kind === 'blink') { const fl = v3(dir.x, Math.max(0, dir.y), dir.z).normalize(); t = blinkTo(e, fl, sp.dist * (1 + .1 * (rk - 1))); }
   if (sp.kind === 'rewind') { const q = pastOf(e); t = q ? v3(q.x, q.y, q.z) : e.pos.clone(); }
@@ -11900,7 +12017,7 @@ function botStep(e, dt) {
   botHelp(e, D);
   flinch(e, A, D);
   if (T > A.dec) { A.dec = T + rnd(.22, .4); let b = null, bs = 1e9; A.vis0 = false; const E = eye(e); for (const u of foes(e.team)) { const d = u.pos.distanceTo(e.pos), v = d < 45 && !has(e, 'blind') && los(E, eye(u)); if (!v || !notices(e, A, D, u, d)) continue; const s = d + (u.minion ? 8 : 0) + u.hp / u.maxHp * 6 - (u === A.t ? 7 : 0) + (u.minion ? 0 : alsoOn(e, u) * 5); if (s < bs) { bs = s; b = u; A.vis0 = v; } } if (b && has(b, 'hidden') && b.pos.distanceTo(e.pos) > 4) { b = null; A.vis0 = false; } if (b !== A.t && (b || !A.t)) { A.t = b; A.see = 0; } A.vis = A.vis0;
-    let goal = A.t && A.vis ? A.t.pos : searchFor(e, A); A.fetch = false; if (e.hp < e.maxHp * A.nerve) { let bd = 40; for (const p of W.packs) if (p.up && p.k === 'hp') { const d = p.p.distanceTo(e.pos); if (d < bd) { bd = d; goal = p.p; A.fetch = true; } } } else for (const p of W.packs) if (p.up && p.k === 'surge' && !W.shaft && p.p.distanceTo(e.pos) < 16) { goal = p.p; A.fetch = true; } const og = botGoal(e, A); A.push = false; if (og && !(A.fetch && !og.push) && (!A.fetch || carrying(e) || e.hp > e.maxHp * .3)) { goal = og.p; A.push = og.push; A.fetch = false; } const dry = dryGoal(e); if (dry) { goal = dry; A.push = true; } else if (goal && drowned(goal)) { goal = null; A.push = false; } if (e.sanc || !goal) { const out = botOut(e, A); if (out) goal = out; } A.goal = goal; botFollow(e, A); }
+    let goal = A.t && A.vis ? A.t.pos : searchFor(e, A); A.fetch = false; if (e.hp < e.maxHp * A.nerve) { let bd = 40; for (const p of packsFor(e)) if (p.up && p.k === 'hp') { const d = p.p.distanceTo(e.pos); if (d < bd) { bd = d; goal = p.p; A.fetch = true; } } } else for (const p of packsFor(e)) if (p.up && p.k === 'surge' && !W.shaft && p.p.distanceTo(e.pos) < 16) { goal = p.p; A.fetch = true; } const og = botGoal(e, A); A.push = false; if (og && !(A.fetch && !og.push) && (!A.fetch || carrying(e) || e.hp > e.maxHp * .3)) { goal = og.p; A.push = og.push; A.fetch = false; } const dry = dryGoal(e); if (dry) { goal = dry; A.push = true; } else if (goal && drowned(goal)) { goal = null; A.push = false; } if (e.sanc || !goal) { const out = botOut(e, A); if (out) goal = out; } A.goal = goal; botFollow(e, A); }
   const t = A.t && alive(A.t) && !(A.t.st && has(A.t, 'safe')) ? A.t : null; if (!t) A.t = null; A.see = t ? clamp(A.see + (A.vis ? dt : -dt * 1.5), 0, 6) : 0; if (!A.tv) A.tv = v3(); if (t && A.vis) { watch(A, D, t, dt); if (!A.last || A.last.e !== t || T - A.last.t > .1) A.last = { e: t, p: t.pos.clone(), t: T, team: t.team }; } else denyBlind(e, A, DIFF[e.diff ?? clamp(MS.cfg.diff, 0, 2)]); let mx = 0, mz = 0, jump = false; const dist = t ? t.pos.distanceTo(e.pos) : 99;
   if (T > A.sdT) { A.sdT = T + rnd(.5, 1.6); A.sd = Math.random() < D.still ? 0 : pick([-1, 1]); if (A.vis && Math.random() < .22) jump = true; }
   const main = SPELLS[formSpell(e, 'pri')], pr = main.range; if (e.school === 'carver') A.want = Math.max(A.want, 9); if (pr && A.want > pr * .9) A.want = pr * (main.tip ? .82 : .6); const hold = A.vis && !A.fetch && !A.push && dist < A.want + (pr ? 1.500 : 5);
@@ -14557,7 +14674,7 @@ function stepRing(dt) {
   const g = RING.g, p = PV.pos, R = 1.15; RING.t += dt; const grow = 1 - Math.pow(1 - Math.min(1, RING.t * 1.6), 3); g.position.set(p.x, p.y + .82 + Math.sin(T * .9) * .04, p.z); g.rotation.set(.16 * Math.cos(T * .3), 0, .16 * Math.sin(T * .3)); g.scale.setScalar(.3 + .7 * grow); g.updateMatrixWorld(true); if (RING.flow) { const u = RING.flow.userData.flow.uniforms; u.t.value = T; u.a.value = grow; }
   const spin = { storm: 1.5, blade: .55, gravity: .5, time: .35, craft: .45 }[el] || .7; RING.list.forEach((m, i) => { const a = T * spin + i / D.n * 6.283, r = R + (el === 'gravity' ? .12 * Math.sin(i * 2.4) : el === 'earth' ? .09 * Math.sin(i * 5) : 0); m.position.set(Math.cos(a) * r, Math.sin(T * 1.7 + i * 1.9) * (el === 'blade' || el === 'time' ? .03 : .08), Math.sin(a) * r); if (el === 'blade') m.rotation.set(-Math.PI / 2, 0, 0); else if (el === 'void') { m.userData.spin = null; m.lookAt(camera.position); } else if (el === 'craft') { m.rotation.set(Math.PI / 2, 0, Math.PI / 2 - a); } else m.rotation.y = -a; spinLook(m, dt, i); });
   // loose magic thrown off as it turns
-  const at = (a, r = R, y = 0) => _n.set(Math.cos(a) * r, y, Math.sin(a) * r).applyMatrix4(g.matrixWorld), many = { carver: 24, marrow: 26, fire: 190, ice: 26, earth: 20, storm: 16, nature: 16, necro: 34, void: 60, holy: 34, water: 34, blood: 22, gravity: 24, blade: 16, time: 34, craft: 22, tickle: 26, food: 20, music: 26, venom: 30, thread: 20, hunt: 26, lore: 26, bomb: 30, rift: 30, paint: 16, card: 20, paper: 14, angler: 26 }[el] * (Q ? 1 : .5) * grow; RING.n += dt * many; const E = EL[el];
+  const at = (a, r = R, y = 0) => _n.set(Math.cos(a) * r, y, Math.sin(a) * r).applyMatrix4(g.matrixWorld), many = { tea: 22, carver: 24, marrow: 26, fire: 190, ice: 26, earth: 20, storm: 16, nature: 16, necro: 34, void: 60, holy: 34, water: 34, blood: 22, gravity: 24, blade: 16, time: 34, craft: 22, tickle: 26, food: 20, music: 26, venom: 30, thread: 20, hunt: 26, lore: 26, bomb: 30, rift: 30, paint: 16, card: 20, paper: 14, angler: 26 }[el] * (Q ? 1 : .5) * grow; RING.n += dt * many; const E = EL[el];
   while (RING.n > 1) {
     RING.n--; const a = rnd(6.283), q = at(a, R + rnd(-.05, .05)), tx = -Math.sin(a), tz = Math.cos(a);
     if (el === 'fire') P(q.x, q.y, q.z, tx * .9, rnd(.5, 1.200), tz * .9, rnd(.35, .6), rnd(.3, .42), .05, 3, Math.random() < .7 ? E.l : E.l2, .75, { hdr: 1.700, rot: rnd(-.4, .4), fin: .15 }); else if (el === 'void') P(q.x, q.y, q.z, tx * .7, rnd(-.1, .3), tz * .7, rnd(.6, 1.100), .34, .6, Math.random() < .12 ? 11 : 2, [.02, .002, .008], .85, { add: 0, hdr: 1.300, fin: .2 });
@@ -23639,7 +23756,7 @@ function mendShot(s, dt) {
 const mendFx = (sp, u) => {
   const p = midOf(u), el = EL[sp.el];
   burst(p, 14, { spd: [.6, 2.6], up: 1.4, life: [.4, .9], s0: .12, s1: .03, tile: 14, c: el.l, c2: el.l2, hdr: 2.2, drag: 2 });
-  sfx(sp.el === 'lamp' ? 'kindle' : sp.el === 'marrow' ? 'mendtone' : 'clamp', p, .8, rnd(.95, 1.1));
+  sfx(sp.el === 'lamp' ? 'kindle' : sp.el === 'marrow' ? 'mendtone' : sp.el === 'tea' ? 'sip' : 'clamp', p, .8, rnd(.95, 1.1));
 };
 
 // ---- armour. It adds to whatever somebody is already wearing
@@ -23693,6 +23810,7 @@ const boostOf = (e, sp) => {
   if (!sp.dmg || sp.kind === 'lend') return 1;
   let k = 1;
   if (has(e, 'master')) k *= e.st.master.v;
+  if (has(e, 'spice')) k *= e.st.spice.v;
   if (has(e, 'temper') && (sp.cat === 'off' || sp.cat === 'ult')) k *= e.st.temper.v;
   return k;
 };
@@ -23716,7 +23834,7 @@ function eased(u, by, sp, a, lingering) {
   if (by && by.st && has(by, 'wither')) a *= 1 - by.st.wither.v;
   if (has(u, 'lit') && !lingering) a *= LIT_UP;
   if (by && !by.minion && !lingering) {
-    const g = has(by, 'master') ? by.st.master.by : by.hot && by.hot.u > T ? by.hot.by : 0;
+    const g = has(by, 'master') ? by.st.master.by : by.hot && by.hot.u > T ? by.hot.by : has(by, 'spice') ? by.st.spice.by : 0;
     if (g && g !== by.id) owe(g, a * .22);
   }
   const b = has(u, 'burden') && !lingering ? u.st.burden : null;
@@ -26142,6 +26260,517 @@ function stepEclipse(dt) {
   const u = o.material.uniforms; u.t.value = T; u.a.value = Math.min(1, k * 1.5); u.p.value = ECL.p;
   eclipseLight(k * (.35 + .65 * ECL.p) * (looming(me) ? .5 : 1));   // the giant himself has to be able to see who is below him
 }
+// ============================================================ THE TEA WITCH: potions that stand around the arena, and what happens when somebody touches one
+const POTS = [];                         // every pot standing in the arena, hers and other witches'
+const HONEY = EL.tea.l, CREAM = EL.tea.l2;
+const brewCol = e => (BREWS[e && e.brew] || EL.tea).col || EL.tea.c;
+const potsOf = e => POTS.filter(q => q.e === e && !q.gone);
+const steepOf = q => clamp((T - q.t0) / STEEP_FOR, 0, 1), strengthOf = q => 1 + (STEEP_UP - 1) * steepOf(q);
+
+// ---- shapes
+const chinaMat = (col = '') => lkMat('twCh' + col, () => new THREE.MeshStandardMaterial(col ? { color: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), .25), roughness: .16, emissive: col, emissiveIntensity: .38, envMapIntensity: 1.3 } : { color: '#f7ead8', roughness: .16, emissive: '#5a3a24', emissiveIntensity: .25, envMapIntensity: 1.3 }));
+const liquidMat = col => lkMat('twLq' + col, () => gm(col, 2.6, { color: '#1a100a', roughness: .1 }));
+const glassMat = () => lkMat('twGl', () => new THREE.MeshStandardMaterial({ color: '#e8fbff', roughness: .04, transparent: true, opacity: .3, depthWrite: false, envMapIntensity: 1.8 }));
+const corkMat = () => lkMat('twCk', () => new THREE.MeshStandardMaterial({ color: '#b8834e', roughness: .9 }));
+const teapotGeo = () => lkGeo('twPt', () => welded([potBody(), potLid(), potSpout(), potHandle(), new THREE.SphereGeometry(.05, 12, 9).translate(0, .67, 0), lathe([[0, -.05], [.34, -.05], [.44, -.01], [.45, .01], [.33, -.02], [0, -.02]], 30)]));
+const teaTrim = () => lkGeo('twTr', () => welded([new THREE.TorusGeometry(.352, .02, 7, 36).rotateX(Math.PI / 2).translate(0, .3, 0), new THREE.TorusGeometry(.27, .016, 7, 32).rotateX(Math.PI / 2).translate(0, .475, 0), new THREE.SphereGeometry(.053, 12, 9).translate(0, .67, 0)]));
+const flaskGeo = () => lkGeo('twFk', () => welded([lathe([[0, -.2], [.1, -.19], [.19, -.1], [.205, 0], [.17, .11], [.08, .19], [.065, .24], [.065, .32], [.085, .33], [.085, .36], [.06, .36]], 22)]));
+const cupGeo = () => lkGeo('twCp', () => welded([lathe([[0, -.02], [.07, -.02], [.09, .01], [.17, .1], [.19, .2], [.178, .2], [.15, .1], [.06, .03], [0, .03]], 24), new THREE.TorusGeometry(.055, .014, 7, 16).translate(.2, .11, 0), lathe([[0, -.05], [.16, -.05], [.27, -.015], [.28, 0], [.16, -.03], [0, -.03]], 28)]));
+LOOK.flask = (sp, by) => {
+  const g = new THREE.Group(), k = sp && sp.count ? .82 : 1, liq = new THREE.Mesh(lkGeo('twFq', () => lathe([[0, -.18], [.09, -.17], [.17, -.09], [.185, 0], [.16, .07], [0, .07]], 18)), liquidMat(brewCol(by)));
+  g.add(liq, new THREE.Mesh(flaskGeo(), glassMat()), new THREE.Mesh(lkGeo('twFc', () => new THREE.CylinderGeometry(.06, .05, .12, 10).translate(0, .39, 0)), corkMat()));
+  g.scale.setScalar(k);
+  return inGroup([9, 0, 4], g);
+};
+LOOK.saucer = (sp, by) => {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(cupGeo(), chinaMat()), new THREE.Mesh(lkGeo('twCq', () => new THREE.CircleGeometry(.165, 22).rotateX(-Math.PI / 2).translate(0, .15, 0)), liquidMat(brewCol(by))));
+  return inGroup([0, 16, 0], g);
+};
+LOOK.menucup = () => { const o = LOOK.saucer(), g = new THREE.Group(); o.scale.setScalar(.62); g.add(o); return g; };
+RINGS.tea = { flow: [.026, '#f0a84a', '#ffe9c4', .03, 0], look: 'menucup', n: 5, s: 1 };
+
+// ---- steam and splashes
+const teaSteam = (x, y, z, size = .14, up = 1, a = .2) => P(x, y, z, rnd(-.12, .12), rnd(.5, .9) * up, rnd(-.12, .12), rnd(.7, 1.3), size, size * 3, 2, [.9, .88, .84], a, { add: .25, drag: .5, fin: .25, spin: rnd(-1, 1) });
+const splashTea = (p, l, n = 18, spd = 6) => { burst(p, n, { spd: [spd * .3, spd], up: 2.4, life: [.35, .8], s0: .13, s1: .03, tile: 14, c: l, c2: CREAM, a: .95, add: .3, hdr: 1.7, grav: 13 }); puffs(p, 5, 2, [.9, .88, .84], .3, .22, .2); };
+TRAIL.tea = (x, y, z, v, big) => { if (Math.random() < .45) teaSteam(x, y, z, .1 * big, .5, .22); else P(x, y, z, v.x * .1 + rnd(-.5, .5), rnd(-.2, .6), v.z * .1 + rnd(-.5, .5), rnd(.25, .5), .07 * big, .02, 14, Math.random() < .6 ? HONEY : CREAM, .95, { hdr: 1.8, grav: 6 }); };
+IMPACT.tea = (p, s) => splashTea(p, HONEY, 16 * s, 6 * s);
+DECALS.tea = (g, blot) => { blot('#4a2a12', 26, 70, 26); g.strokeStyle = 'rgba(240,190,120,.55)'; g.lineWidth = 7; g.beginPath(); g.arc(8, -6, 74, .3, 6.1); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(4, -2, 62, 1, 5.6); g.stroke(); };
+
+// ============================================================ MAIN SPELLS: whatever she brewed last goes into what she throws
+// foe: what it adds to the shot. mate: what it adds for a teammate
+const DOSE = {
+  mendtea: { mate: (c, u) => { if (c.own) giveHeal(c.e, u, 6 * c.pw); } },
+  barktea: { mate: (c, u) => armourUp(c, u, 7 * c.pw, PLATE_CAP, PLATE_DUR) },
+  mintrush: { mate: (c, u) => { if (!has(u, 'haste')) u.st.haste = { u: T + 1.5, v: 1.2, el: 'tea' }; } },
+  moonmilk: { foe: { st: ['wither', 2, .12] } },
+  dragonchai: { foe: { hot: 1.15 } },
+  bitterbrew: { foe: { st: ['poison', 2, 4] } },
+  chamomile: { foe: { st: ['slow', 1.2, .75] } },
+  gingerfizz: { foe: { kb: 8 } }
+};
+const dosed = s => {
+  if (s.dosed) return;
+  const d = DOSE[s.brew = s.c.e.brew];
+  s.dosed = true;
+  if (!d || !d.foe) return;
+  s.sp = Object.assign({}, s.sp, d.foe);
+  if (d.foe.hot) s.sp.dmg *= d.foe.hot;
+};
+// a bottle breaks on a teammate who needs it, and flies past one who does not
+SHOT_STEP.hotbrew = SHOT_STEP.doublepour = (s, dt) => {
+  dosed(s);
+  if (s.life <= 0) return;
+  _b.copy(s.p).addScaledVector(s.v, dt);
+  for (const u of matesOf(s.c.e)) if (wantsIt(u, s.sp) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { s.life = 0; return; }
+};
+SHOT_END.hotbrew = SHOT_END.doublepour = s => {
+  const R = s.sp.splash * (1 + .06 * (s.c.rk - 1)), b = BREWS[s.brew];
+  shock(s.p, R, b ? b.col : EL.tea.c, .35);
+  if (s.own) for (const u of matesOf(s.c.e)) if (midOf(u).distanceTo(s.p) < R + .6) sendHelp(s.c, u);
+};
+SHOT_STEP.saucers = (s, dt) => {
+  dosed(s);
+  if (s.caught || s.life <= 0) return;
+  _b.copy(s.p).addScaledVector(s.v, dt);
+  for (const u of matesOf(s.c.e)) if (wantsIt(u, s.sp) && segUnit(s.p, _b, u, s.sp.r + .15) >= 0) { s.caught = s.blocked = true; s.life = 0; if (s.own) sendHelp(s.c, u); return; }
+};
+const brokenCup = (p, s, n) => { bits(p, 'cup', n * s, 5); splashTea(p, HONEY, 10 * s, 6); };
+HIT_LOOK.hotbrew = HIT_LOOK.doublepour = (p, s) => { bits(p, 'glass', 6 * s, 5); splashTea(p, HONEY, 14 * s, 7); };
+HIT_LOOK.saucers = (p, s) => brokenCup(p, s, 6);
+for (const id of ['hotbrew', 'saucers', 'doublepour']) HELP[id] = (c, u) => {
+  const { e, sp } = c, d = DOSE[e.brew], b = BREWS[e.brew];
+  mendFx(sp, u);
+  if (b) burst(midOf(u), 8, { spd: [.6, 2.4], up: 1, life: [.4, .8], s0: .1, s1: .02, tile: 14, c: b.l, hdr: 2.2, drag: 2 });
+  if (c.own) giveHeal(e, u, sp.mend * c.pw);
+  if (d && d.mate) d.mate(c, u);
+};
+
+// ============================================================ POTS
+// what her team sees over a pot. It shows through walls, so they can find it
+const potSign = id => lkMat('twSg' + id, () => new THREE.SpriteMaterial({ map: cvTex(128, 128, g => {
+  const b = BREWS[id];
+  g.fillStyle = 'rgba(20,12,8,.78)'; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.fill();
+  g.strokeStyle = b.col; g.lineWidth = 7; g.stroke();
+  g.translate(64, 64); g.scale(2.9, 2.9); g.translate(-12, -12);
+  g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(GLYPH[b.glyph]));
+}), color: new THREE.Color(2.1, 2.1, 2.1), transparent: true, opacity: 1, depthTest: false, depthWrite: false }));
+const potRing = col => new THREE.Mesh(lkGeo('twRg', () => new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2)), lkMat('twRg' + col, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(1.6), transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })));
+const onHerSide = e => !me || me.team === e.team;
+function potModel(id, mine) {
+  const g = new THREE.Group(), b = BREWS[id], pot = new THREE.Mesh(teapotGeo(), chinaMat(mine ? b.col : '')), trim = new THREE.Mesh(teaTrim(), mine ? liquidMat(b.col) : liquidMat(EL.tea.c));
+  pot.castShadow = true;
+  const q = new THREE.Group();
+  q.add(pot, trim);
+  q.scale.setScalar(1.15);
+  q.position.y = .07;
+  g.add(q);
+  g.userData.q = q;
+  return g;
+}
+// anybody on her side can drink a good one, if it would do something for them. She has to crouch, so she does not drink what she has only just made
+function wouldDrink(u, q) {
+  if (u.team !== q.e.team || u.dead || has(u, 'bird')) return false;
+  if (u === q.e && !(u.dk > .5) && !(u.bot && u.hp < u.maxHp * .55)) return false;
+  if (q.sp.id === 'mendtea') return u.hp < u.maxHp - 8;
+  if (q.sp.id === 'barktea') return !(u.shieldU > T + 1.5 && u.shield > q.sp.amt * .5);
+  if (q.sp.id === 'moonmilk') return !has(u, 'hidden') && !carrying(u);
+  if (q.sp.id === 'mintrush') return !has(u, 'haste') && !carrying(u);
+  return !has(u, 'spice');
+}
+KIND.brew = KIND.badbrew = (c, o, dir, t, R) => {
+  const { sp, e } = c, b = BREWS[sp.id], key = Math.floor(R() * 1e6), p = t.clone(), mine = onHerSide(e);
+  if (!b.good && onSpawn(p)) return noTrapHere(c);
+  e.brew = sp.id;
+  const old = potsOf(e);
+  if (old.length >= POTS_MOST) old[0].gone = true;
+  const g = potModel(sp.id, mine), ring = potRing(sideCol(e.team)), sgn = mine ? new THREE.Sprite(potSign(sp.id)) : null, from = e.model.root.visible ? e.model.tip(v3()) : o.clone(), fly = .42, t0 = T;
+  ring.position.y = .06; ring.renderOrder = 10;
+  g.add(ring);
+  if (sgn) { sgn.renderOrder = 18; g.add(sgn); }
+  const pot = { e, c, sp, b, key, p, good: !!b.good, t0: T + fly, u: T + fly + sp.dur, gone: false, chk: 0 };
+  const L = addLive(g, fly + sp.dur + .5, () => {
+    const s = T - t0, f = clamp(s / fly, 0, 1), k = steepOf(pot), q = g.userData.q, pop = s > fly ? 1 + .35 * Math.exp(-(s - fly) * 7) * Math.cos((s - fly) * 22) : 1, out = clamp((pot.u - T) * 3, .001, 1);
+    g.position.set(lerp(from.x, p.x, f), lerp(from.y, p.y, f) + Math.sin(f * Math.PI) * 1.7, lerp(from.z, p.z, f));
+    q.rotation.set(0, key + (1 - f) * 7, k >= 1 ? Math.sin(T * 19) * .035 : 0);
+    q.scale.set(1.15 * (2 - pop) * out, 1.15 * pop * out, 1.15 * (2 - pop) * out);
+    ring.visible = f >= 1;
+    ring.scale.setScalar(.62 + .3 * k);
+    if (sgn) {
+      const D = camera.position.distanceTo(g.position), z = clamp(D * .06, .62, 2.6) * (k >= 1 ? 1 + .06 * Math.sin(T * 5) : .8 + .2 * k);
+      sgn.visible = f >= 1 && D < 70;
+      sgn.position.y = 1.2 + z * .5 + Math.sin(T * 2 + key) * .05;
+      sgn.scale.setScalar(z * out);
+    }
+  });
+  sfx('swish', e.pos, .7, 1.1);
+  after(fly, () => { if (pot.gone) return; sfx('teaset', p, 1); puffs(v3(p.x, p.y + .1, p.z), 5, 1.6, [.9, .88, .84], .2, .25); });
+  POTS.push(pot);
+  zones.push({ c, custom: true, step(dt) {
+    if (pot.gone || T > pot.u || ents.get(e.id) !== e) { pot.gone = true; L.dead = true; const i = POTS.indexOf(pot); if (i >= 0) POTS.splice(i, 1); return false; }
+    if (T < pot.t0) return true;
+    floorCarry(p);
+    const h = groundAt(p.x, p.z, p.y + .6, .1);
+    if (h < p.y - 6) { pot.gone = true; return true; }   // the floor went away
+    p.y = damp(p.y, h, 14, dt);
+    const k = steepOf(pot), a = key + 0;
+    if (Math.random() < dt * (5 + 13 * k)) teaSteam(p.x + Math.cos(a) * .7, p.y + .68, p.z - Math.sin(a) * .7, .1 + .06 * k, 1 + k * .5, .16 + .12 * k);
+    if (k >= 1 && mine && Math.random() < dt * 12) P(p.x + rnd(-.4, .4), p.y + rnd(.1, .6), p.z + rnd(-.4, .4), 0, rnd(.5, 1.2), 0, rnd(.5, 1), .08, .02, 14, b.l, 1, { hdr: 2.6 });
+    if (!pot.full && k >= 1) { pot.full = true; if (mine) sfx('kettle', p, .5); }
+    if (isHost() && !REPLAY.on && MS && MS.ph === 'fight' && T > pot.t0 + .35 && T > pot.chk) { pot.chk = T + .06; touchPot(pot); }
+    return true;
+  } });
+};
+GROUNDED.add('brew').add('badbrew');
+THROUGH.add('brew'); THROUGH.add('badbrew');
+MOVERS.add('kettlehop');
+
+// ---- the host decides who touched it first, and everybody hears the same answer. strength 0: kicked over
+SHAPE.sip = span(0, 3);
+FROM_HOST.add('sip');
+function touchPot(q) {
+  const near = (u, r) => Math.hypot(u.pos.x - q.p.x, u.pos.z - q.p.z) < r && u.pos.y > q.p.y - 1 && u.pos.y < q.p.y + 1.7;
+  for (const u of foes(q.e.team)) if (near(u, (q.good ? .75 : 1.25) + (u.r || PR))) { bcast('sip', [q.e.id, q.key, u.id, q.good ? 0 : r2(strengthOf(q))]); return; }
+  if (!q.good) return;
+  for (const u of [...matesOf(q.e), q.e]) if (alive(u) && near(u, 1.35) && wouldDrink(u, q)) { bcast('sip', [q.e.id, q.key, u.id, r2(strengthOf(q))]); return; }
+}
+EV.sip = d => {
+  const e = ents.get(d[0]), q = POTS.find(z => z.e === e && z.key === d[1]), u = unit(d[2]);
+  if (!e || !q || q.gone) return;
+  const k = clamp(d[3], 0, STEEP_UP);
+  q.gone = true;
+  if (!q.good) { springPot(q, k); return; }
+  if (!k || !u) {
+    const p = v3(q.p.x, q.p.y + .4, q.p.z);
+    bits(p, 'cup', 9, 5); splashTea(p, HONEY, 14, 4); sfx('teabreak', p, 1);
+    if (me === e) ui.banner('', (u && u.name ? u.name : 'Somebody') + ' kicked over your ' + q.b.n, 1.4);
+    return;
+  }
+  drinkTea(q.c, u, q.sp.id, k);
+  sfx('teabreak', q.p, .3, 1.5);
+  if (u === me) ui.banner('', q.b.n + (k >= STEEP_UP - .02 ? ', perfectly steeped' : ''), 1.3);
+};
+// a potion takes effect. k: how strong
+const FAST_OFF = ['slow', 'root', 'heavy'];
+STATES.add('spice');
+function drinkTea(c, u, id, k) {
+  const { e } = c, sp = SPELLS[id], b = BREWS[id], p = midOf(u);
+  if (!alive(u)) return;
+  if (u !== e) { aided(u, e.id); if (isHost() && id !== 'mendtea') owe(e.id, 14 * k); }
+  sfx('sip', p, 1);
+  burst(p, 24, { spd: [.8, 3], up: 1.6, rad: .5, life: [.5, 1.1], s0: .13, s1: .03, tile: 14, c: b.l, c2: CREAM, hdr: 2.4, drag: 2 });
+  bubble(p, 1.5, b.col, .35); shock(u.pos, 1.9, b.col, .45);
+  if (id === 'mendtea') { if (c.own) giveHeal(e, u, sp.heal * c.pw * k); return; }
+  if (id === 'barktea') { const amt = sp.amt * c.pw * k; armourUp({ e, sp }, u, amt, Math.max(amt, PLATE_CAP), sp.last); u.shieldSp = sp; wearBark(u, sp.last); return; }
+  if (id === 'moonmilk') { u.st.hidden = { u: T + sp.last * k, v: 1 }; return; }
+  if (id === 'mintrush') { for (const n of FAST_OFF) delete u.st[n]; u.st.haste = { u: T + sp.last * k, v: sp.val, el: 'tea' }; return; }
+  if (id !== 'dragonchai') return;
+  const st = u.st.spice = { u: T + sp.last * k, v: 1 + (sp.up - 1) * (.85 + .15 * c.rk), by: e.id };
+  zones.push({ custom: true, step(dt) {   // smoke and sparks from the mouth
+    if (u.st.spice !== st || !has(u, 'spice') || !alive(u)) return false;
+    if (seeFp(u) || has(u, 'hidden') || Math.random() > dt * 26) return true;
+    const x = u.pos.x + Math.sin(u.yaw) * .3, z = u.pos.z + Math.cos(u.yaw) * .3;
+    P(x, u.pos.y + 1.6 - duckBy(u), z, Math.sin(u.yaw) * 1.6 + rnd(-.3, .3), rnd(.2, .9), Math.cos(u.yaw) * 1.6 + rnd(-.3, .3), rnd(.25, .5), .16, .05, 3, b.l, .9, { hdr: 2.2, rot: rnd(6) });
+    return true;
+  } });
+}
+// ---- plates of bark
+const barkGeo = () => lkGeo('twBk', () => { const L = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, h = .5 + .14 * Math.sin(i * 2.7), y = .62 + .12 * (i % 2); L.push(new RoundedBoxGeometry(.2, h, .06, 2, .02).rotateX(-.1).translate(0, y + h / 2, .43 + .02 * (i % 3)).rotateY(a)); } for (const s of [-1, 1]) L.push(new RoundedBoxGeometry(.24, .1, .3, 2, .03).rotateZ(-s * .35).translate(s * .42, 1.47, 0)); return welded(L); });
+const barkSkin = () => lkMat('twBkM', () => pbr('wood', '#9a6a3c', { emissive: '#5a3008', emissiveIntensity: .35 }));
+function wearBark(u, dur) {
+  const n = u.barkN = (u.barkN || 0) + 1, g = new THREE.Group(), m = new THREE.Mesh(barkGeo(), barkSkin()), t0 = T;
+  m.castShadow = true; g.add(m);
+  addLive(g, dur, () => {
+    const s = T - t0, q = easeOut(s * 4) * clamp((dur - s) * 5, .001, 1);
+    g.visible = u.barkN === n && u.shieldU > T && u.shield > 0 && alive(u) && !seeFp(u) && !has(u, 'hidden') && !has(u, 'bird') && !has(u, 'roll');
+    g.position.copy(u.model.root.position);
+    g.rotation.y = u.yaw;
+    g.scale.set(1.25 - .25 * q, Math.max(.001, q), 1.25 - .25 * q);
+  });
+}
+
+// ---- traps
+function springPot(q, k) {
+  const { sp, c, b } = q, p = v3(q.p.x, q.p.y, q.p.z), m = v3(p.x, p.y + .6, p.z), r = sp.r;
+  bits(m, 'cup', 10, 7);
+  shock(p, r, b.col, .45); bubble(m, r * .8, b.col, .35); decal(p, r * .7, 'tea', 7);
+  splashTea(m, b.l, 30, 9);
+  flash(m, b.col, 90, .4, 10);
+  sfx('teabreak', p, 1.4);
+  if (sp.id === 'chamomile') { sfx('yawn', p, 1.2); for (let i = 0; i < (Q ? 26 : 12); i++) { const a = rnd(6.283), z = Math.sqrt(Math.random()) * r; P(p.x + Math.cos(a) * z, p.y + rnd(.1, .9), p.z + Math.sin(a) * z, rnd(-.3, .3), rnd(.1, .5), rnd(-.3, .3), rnd(1, 1.8), .7, 1.7, 2, [.95, .82, .25], .3, { add: .25, fin: .2, drag: 1 }); } }
+  else if (sp.id === 'gingerfizz') { sfx('fizzpop', p, 1.4); burst(p, Q ? 50 : 24, { spd: [.3, 1.6], rad: r * .5, up: 13, life: [.4, .9], s0: .13, s1: .04, tile: 14, c: b.l, c2: CREAM, hdr: 1.9, grav: 15 }); }
+  else { sfx('tea_i', p, 1.4, .7); puffs(m, 12, 4, [.3, .12, .42], .5, .5); }
+  const st = sp.st && [sp.st[0], sp.st[1] * (sp.st[0] === 'root' ? Math.sqrt(k) : 1), sp.st[2]];
+  inRadius(c, p, r, u => { fxImpact(sp, midOf(u), .8); ctxHurt(c, u, sp.dmg * k, { st, kb: sp.toss ? v3(rnd(-1, 1), sp.toss, rnd(-1, 1)) : away(u, p, 3, 2) }); });
+}
+KIND.overboil = c => {
+  const { sp, e } = c, L = potsOf(e).filter(q => T >= q.t0);
+  if (!L.length) { if (c.own) notUsed(c, 'None of your pots are standing'); return; }
+  sfx('kettle', e.pos, 1.2, 1.1);
+  L.forEach((q, i) => {
+    const k = strengthOf(q);
+    q.gone = true;
+    const m = potModel(q.sp.id, onHerSide(e)), at = q.p.clone(), D = .3 + i * .09;
+    addLive(m, D, z => { m.position.set(at.x + rnd(-.03, .03), at.y, at.z + rnd(-.03, .03)); m.scale.setScalar(1 + .45 * z * z); m.rotation.y = q.key; });
+    after(D, () => {
+      if (!q.good) { springPot(q, k); return; }
+      const p = v3(at.x, at.y + .6, at.z), r = sp.r * (1 + .06 * (c.rk - 1));
+      bits(p, 'cup', 9, 7); splashTea(p, q.b.l, 34, 10); shock(at, sp.wide, q.b.col, .5); bubble(p, r, q.b.col, .35); decal(at, r * .7, 'tea', 7); sfx('teabreak', at, 1.3);
+      for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(at) < sp.wide) drinkTea(q.c, u, q.sp.id, k);
+      inRadius(c, at, r, u => { fxImpact(sp, midOf(u), .8); ctxHurt(c, u, sp.dmg, { kb: away(u, at, 6, 3) }); });
+    });
+  });
+};
+
+// ============================================================ KETTLE HOP
+KIND.kettlehop = (c, o, dir) => {
+  const { sp, e } = c, p = e.pos.clone();
+  sfx('steamjet', p, 1.3);
+  shock(p, sp.r, EL.tea.c, .4); decal(p, 1.6, 'tea', 6);
+  puffs(v3(p.x, p.y + .2, p.z), Q ? 22 : 10, 5, [.92, .9, .86], .5, .4, .15);
+  if (c.own) { const f = flatDir(dir); e.vel.set(f.x * 12, 11, f.z * 12); e.g = false; e.buf.length = 0; e.dash = null; for (const n of FAST_OFF) delete e.st[n]; }
+  inRadius(c, p, sp.r, u => ctxHurt(c, u, sp.dmg, { kb: away(u, p, sp.kb, 3) }));
+  zones.push({ custom: true, u: T + .55, step(dt) { if (e.dead) return false; for (let i = 0; i < 2; i++) teaSteam(e.pos.x + rnd(-.2, .2), e.pos.y + .1, e.pos.z + rnd(-.2, .2), .3, -1.5, .4); return T < this.u; } });
+};
+
+// ============================================================ TEA FOR EVERYONE
+KIND.teaparty = c => {
+  const { sp, e } = c;
+  sfx('kettle', e.pos, 1.4); sfx('teaset', e.pos, 1.2);
+  [...matesOf(e), e].forEach((u, i) => {
+    const g = new THREE.Group(), cup = LOOK.saucer(null, e), D = .75 + i * .12;
+    g.add(cup); cup.scale.setScalar(1.7);
+    addLive(g, D, k => { const q = midOf(u), h = (1 - k) * (1 - k) * 9; g.position.set(q.x + Math.cos(k * 9 + i) * (1 - k) * 1.6, q.y + h + .3, q.z + Math.sin(k * 9 + i) * (1 - k) * 1.6); cup.rotation.y = k * 12; g.visible = alive(u); if (Math.random() < .5) teaSteam(g.position.x, g.position.y + .3, g.position.z, .14, 1, .35); });
+    after(D, () => {
+      if (!alive(u)) return;
+      lightPillar(u.pos, .9, .5);
+      brokenCup(midOf(u), 1, 6);
+      ['mendtea', 'barktea', 'mintrush', 'dragonchai'].forEach((id, n) => after(n * .11, () => drinkTea(c, u, id, sp.k)));
+      if (u === me && u !== e) ui.banner('', e.name + ' poured you a cup of everything', 1.6);
+    });
+  });
+};
+
+// ============================================================ COMPUTER WIZARDS
+// pots worth walking to, in the shape of the arena's own pickups. A bot already knows what to do with those
+function packsFor(e) {
+  if (!POTS.length) return W.packs;
+  const L = POTS.filter(q => q.good && !q.gone && T > q.t0 && q.e.team === e.team && q.e !== e && wouldDrink(e, q));
+  return L.length ? [...W.packs, ...L.map(q => ({ p: q.p, k: q.sp.id === 'mendtea' ? 'hp' : 'surge', up: true }))] : W.packs;
+}
+Object.assign(BOT_HELP, {
+  brew: (e, s) => {
+    if (T < (e.potT || 0) || potsOf(e).length >= POTS_MOST || POTS.some(q => q.e === e && q.sp === s && q.p.distanceTo(e.pos) < 9)) return false;
+    e.potT = T + rnd(1.5, 3.5);
+    return true;
+  },
+  teaparty: e => matesOf(e).concat(e).some(u => u.hp < u.maxHp * .55 && underFire(u))
+});
+Object.assign(BOT_USE, {
+  badbrew: (e, t, s, dist) => dist < s.reach && !onSpawn(t.pos),
+  overboil: (e, t, s) => potsOf(e).some(q => q.p.distanceTo(t.pos) < s.r) || potsOf(e).filter(q => q.good && matesOf(e).concat(e).some(u => u.pos.distanceTo(q.p) < s.wide && wouldDrink(u, q))).length > 1,
+  kettlehop: (e, t, s, dist, low) => dist < 4 || (low && dist < 9) || dist > 24,
+  teastorm: () => true
+});
+PLACED.add('badbrew');
+Object.assign(supportLabels, { spice: ['Dragon breath', '#ff9a6a'] });
+ON_CLEAR.push(() => { POTS.length = 0; });
+
+addLayers({
+  tea_c: [['n', .12, 'bandpass', 1200, 2600, 1.6, .4], ['o', .14, 'sine', 620, 980, 0, .22]],
+  tea_i: [['n', .28, 'lowpass', 2600, 400, 1, .9], ['n', .12, 'highpass', 3600, 2400, 1, .4], ['o', .14, 'sine', 240, 80, 0, .5]],
+  teaset: [['o', .3, 'triangle', 1860, 1840, 0, .3], ['o', .26, 'sine', 2790, 2760, 0, .16, .02], ['n', .05, 'bandpass', 2400, 1200, 2, .7], ['o', .1, 'sine', 190, 90, 0, .6]],
+  teabreak: [['n', .3, 'highpass', 3200, 5200, 1, .7], ['o', .3, 'triangle', 2300, 1700, 0, .2], ['o', .24, 'triangle', 3100, 2600, 0, .14, .04], ['n', .3, 'lowpass', 1800, 300, 1, .8, .03]],
+  sip: [['n', .22, 'bandpass', 700, 2400, 5, .7], ['o', .3, 'sine', 523, 784, 0, .24, .16], ['o', .34, 'sine', 784, 1047, 0, .2, .24]],
+  kettle: [['o', .9, 'sine', 1500, 2350, 0, .2], ['o', .9, 'triangle', 1512, 2370, 0, .08], ['n', .9, 'bandpass', 2600, 4600, 3, .4]],
+  steamjet: [['n', .7, 'highpass', 1400, 4200, .8, 1], ['n', .3, 'lowpass', 900, 200, 1, 1], ['o', .3, 'sine', 160, 420, 0, .5]],
+  fizzpop: [['n', .06, 'bandpass', 900, 500, 2, 1.3], ['o', .16, 'sine', 300, 900, 0, .7], ['n', .8, 'highpass', 5200, 7000, 1, .45, .05]],
+  yawn: [['o', .9, 'sine', 420, 190, 0, .35], ['o', .9, 'triangle', 424, 194, 0, .12], ['n', .9, 'lowpass', 600, 260, 1.4, .5]],
+  teadome: [['o', 3, 'sine', 55, 82, 0, .9], ['n', 3, 'lowpass', 260, 1300, 1.2, 1.1], ['o', 2.6, 'triangle', 110, 165, 0, .28, .3], ['n', 2.2, 'bandpass', 500, 2200, 1.4, .5, .7], ['o', 1.6, 'sine', 330, 495, 0, .18, 1.2]],
+  teadrop: [['n', .3, 'lowpass', 1900, 260, 1.4, .9], ['o', .16, 'sine', 340, 110, 0, .6]]
+}, { teaset: -15, teabreak: -14, sip: -14, kettle: -18, steamjet: -13, fizzpop: -12, yawn: -16, teadome: -7, teadrop: -20 });
+// ============================================================ STORM IN A TEACUP: a dome of tea over the whole arena, and what rains out of the middle of it
+// Every machine works out the same rain from the seed that came with the cast, so nothing about it has to be sent
+const STORM = { u: 0, t0: 0, k: 0, p: 0, big: 0, R: 40, H: 34, o: null };
+// col: what it looks like. bad: what it does to enemies. good: what it does for her team
+const RAIN = [
+  { n: 'scald', col: '#ff3a24', bad: { k: 1 } },
+  { n: 'mend', col: '#38f07a', good: { heal: 1 } },
+  { n: 'honey', col: '#ffb71c', bad: { k: .16, st: ['slow', .8, .5] } },
+  { n: 'mint', col: '#38c8ff', good: { st: 'haste', v: 1.3 } },
+  { n: 'bitter', col: '#a548ff', bad: { k: .3, st: ['poison', 2, 5] } },
+  { n: 'chai', col: '#ff7a1e', good: { st: 'spice', v: 1.15 } }
+];
+for (const q of RAIN) q.l = colLin(q.col);
+const RAIN_MOST = 96, PUD_FOR = 5, DROP_FOR = .95, CLOSES = 1.7;   // CLOSES: seconds until the dome meets at the top and it starts to rain
+const glslCols = RAIN.map(q => `vec3(${q.l.map(x => x.toFixed(4)).join()})`);
+
+// ---- the dome. y is 0 at the rim and 1 at the top. Six bands climb it, wind tighter as they go and meet in the middle
+function domeMat() {
+  return new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, uniforms: { nz: NZ, t: { value: 0 }, a: { value: 0 }, p: { value: 0 } },
+    vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 d;uniform float t,a,p;${RNOISE}
+    vec3 pick(float i){i=mod(i,6.);return i<.5?${glslCols[0]}:i<1.5?${glslCols[1]}:i<2.5?${glslCols[2]}:i<3.5?${glslCols[3]}:i<4.5?${glslCols[4]}:${glslCols[5]};}
+    void main(){vec3 v=normalize(d);float y=clamp(v.y,0.,1.),r=length(v.xz);vec2 e=v.xz/max(r,1e-4);
+     float an=atan(e.y,e.x),tw=t*.16+pow(y,2.2)*5.5;float c0=cos(tw),s0=sin(tw);vec2 q=mat2(c0,-s0,s0,c0)*e;
+     float w=fbm(q*2.1+vec2(0.,y*3.5-t*.32),999.),w2=fbm(q*5.3+vec2(y*7.-t*.7,w*2.),999.);
+     float x=(an+tw)/6.28318*6.+(w-.5)*2.6+(w2-.5)*.7;float i=floor(x),f=x-i,g=smoothstep(.0,.16,f)*smoothstep(1.,.84,f);
+     vec3 k=mix(pick(i),pick(i+(f<.5?-1.:1.)),.5*(1.-smoothstep(0.,.12,min(f,1.-f))));
+     float ed=fbm(q*2.1+vec2(.05,y*3.5-t*.32),999.)-w,gl=smoothstep(.55,.95,w2+ed*6.);
+     k*=.07+.3*w*g+.17*w2*w2;k+=pick(i)*pow(max(0.,1.-abs(w2-.55)*7.),3.)*.35;k+=vec3(1.,.95,.85)*gl*gl*.3;
+     k*=mix(.55,1.,smoothstep(0.,.5,y));float eye=smoothstep(.93,1.,y);k+=mix(pick(i),vec3(1.,.93,.8),.45)*eye*(.5+.3*sin(t*6.+an*3.));
+     float rim=p*1.12-.06+(w2-.5)*.12,al=smoothstep(rim,rim-.035,y);k+=vec3(1.,.9,.75)*smoothstep(.09,0.,abs(y-rim))*step(p,.995)*.8;
+     al*=smoothstep(-.06,.04,v.y)*.955;gl_FragColor=vec4(k,al*a);}` });
+}
+const domeGeo = () => lkGeo('tsDm', () => new THREE.SphereGeometry(1, 64, 28, 0, Math.PI * 2, 0, Math.PI * .54));
+// ---- puddles: one draw for all of them. iP: where and how large, iC: colour, iT: when it landed, when it dries, its own shape
+function rainPuds() {
+  const g = new THREE.InstancedBufferGeometry(), b = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('uv', b.attributes.uv);
+  for (const [k, n] of [['iP', 4], ['iC', 3], ['iT', 3]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(RAIN_MOST * n), n).setUsage(THREE.DynamicDrawUsage));
+  g.instanceCount = RAIN_MOST;
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, uniforms: { nz: NZ, t: { value: 0 } },
+    vertexShader: 'attribute vec4 iP;attribute vec3 iC,iT;varying vec2 u;varying vec3 c,V;varying float s,o,l;uniform float t;void main(){u=uv*2.-1.;c=iC;s=iT.z;float b=max(0.,t-iT.x);o=(1.-exp(-b*9.))*smoothstep(0.,.5,iT.y-t);l=b;vec4 w=vec4(position*vec3(iP.w)+iP.xyz,1.);V=cameraPosition-w.xyz;gl_Position=o<=0.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*w;}',
+    fragmentShader: `varying vec2 u;varying vec3 c,V;varying float s,o,l;uniform float t;${RNOISE}
+    float H(vec2 q){float r=length(q);vec2 d=q/(r+1e-4);float e=min(.98,.5+.62*fbm(d*.9+s,999.)+.2*(fbm(d*2.7+s*1.7,999.)-.5))*o;return smoothstep(e,e-.12,r);}
+    void main(){float h=H(u);if(h<.03)discard;float r=length(u);vec2 g=vec2(H(u+vec2(.02,0.))-h,H(u+vec2(0.,.02))-h)*50.;float w=fbm(u*2.2+t*.12+s,999.),rp=sin(r*26.-l*13.)*exp(-l*1.8);
+     vec3 N=normalize(vec3(-g.x*.05+(w-.5)*.5+u.x*rp*.3,1.,g.y*.05+(w-.5)*.4+u.y*rp*.3)),v=normalize(V),R=reflect(-v,N);
+     float sp=pow(max(0.,dot(R,normalize(vec3(.1,1.,.1)))),40.)*.9,F=pow(1.-max(0.,dot(N,v)),4.);
+     float rim=smoothstep(.0,.4,h)*smoothstep(1.,.5,h);vec3 k=c*(.42+.5*w+.75*rim)+vec3(1.,.95,.85)*sp+c*F*.5;gl_FragColor=vec4(k,smoothstep(.03,.2,h)*.93);}` });
+  const o = new THREE.Mesh(g, m);
+  o.frustumCulled = false; o.renderOrder = 5;
+  return o;
+}
+function stormParts() {
+  const dome = new THREE.Mesh(domeGeo(), domeMat()), puds = rainPuds(), drops = new THREE.InstancedMesh(lkGeo('tsDr', () => new THREE.SphereGeometry(.2, 12, 9).scale(.95, .95, 2.2)), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .05, emissive: '#ffffff', emissiveIntensity: .25 }), RAIN_MOST);
+  drops.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat dr=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance*=diffuseColor.rgb*(1.2+5.*dr*dr);'); };
+  drops.setColorAt(0, new THREE.Color('#ffffff'));
+  drops.frustumCulled = dome.frustumCulled = false;
+  drops.count = 0;
+  dome.renderOrder = -7;
+  return { dome, puds, drops, n: 0 };
+}
+const stormShow = () => STORM.o || (STORM.o = stormParts());
+
+// ---- where it can rain: ground you can walk to, but never a spawn platform
+function rainGround() {
+  if (STORM.of !== W.nodes) { STORM.of = W.nodes; STORM.L = mainGround().map(n => v3(n.x, n.y, n.z)).filter(p => !onSpawn(p)); STORM.R = Math.max(24, Math.min(W.fallR, STORM.L.reduce((a, p) => Math.max(a, Math.hypot(p.x, p.z)), 0) + 4)); }
+  return STORM.L;
+}
+KIND.teastorm = (c, o, dir, t, R) => {
+  const { sp, e } = c, L = rainGround(), far = STORM.R, D = sp.dur * (1 + .08 * (c.rk - 1)), t0 = T, end = T + D, r = sp.r * (1 + .05 * (c.rk - 1)), gap = clamp(.13 * Math.pow(38 / far, 1.3), .06, .19), P2 = [], fly = [], top = v3();
+  if (STORM.u < T) { STORM.t0 = T; STORM.p = 0; }
+  STORM.u = Math.max(STORM.u, end);
+  sfx('teadome', null, 1.3); sfx('kettle', e.pos, 1.2, .7);
+  shakeAt(e.pos, .5, 80);
+  // she throws the first of it herself
+  for (let i = 0; i < 6; i++) { const a = i * 1.047, q = RAIN[i]; after(i * .06, () => { const p = v3(e.pos.x, e.pos.y + 1.4, e.pos.z); burst(p, 14, { dir: v3(Math.cos(a) * .7, 1, Math.sin(a) * .7).normalize(), spread: .15, spd: [16, 28], life: [.6, 1.1], s0: .3, s1: .1, tile: 14, c: q.l, hdr: 2, grav: 6 }); }); }
+  let n = 0, next = T + CLOSES, tick = T + CLOSES;
+  zones.push({ c, custom: true, step(dt) {
+    if (REPLAY.on ? false : ents.get(e.id) !== e) return false;
+    // the sprinkler: three arms go round, and each throws near, then far, then near again
+    while (T >= next && next < end - .8) {
+      const arm = n % 3, ang = (next - t0) * 1.15 + arm * 2.094, out = far * (.16 + .8 * Math.abs(Math.sin(n * .37 + arm))), x = Math.cos(ang) * out, z = Math.sin(ang) * out;
+      let b = null, bd = 1e9;
+      for (let i = 0; i < 14; i++) { const q = L[Math.floor(R() * L.length)]; if (!q) break; const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; b = q; } }
+      const k = RAIN[(n + Math.floor(R() * 3)) % 6], sd = R() * 90, jx = (R() - .5) * 1.4, jz = (R() - .5) * 1.4;
+      if (b) { const g = groundAt(b.x + jx, b.z + jz, b.y + .8, .1), ok = Math.abs(g - b.y) < .6; fly.push({ k, sd, t: next, p: ok ? v3(b.x + jx, g, b.z + jz) : b.clone() }); }
+      n++;
+      next += gap;
+    }
+    top.set(0, STORM.H * .95, 0);
+    for (let i = fly.length - 1; i >= 0; i--) {
+      const q = fly[i];
+      if (T - q.t < DROP_FOR) { stormDrop(q, top); continue; }
+      fly.splice(i, 1);
+      q.u = q.t + DROP_FOR + PUD_FOR;
+      P2.push(q);
+      layPuddle(q, r, (me && me.team !== e.team) === !!q.k.bad);
+      const near = camera.position.distanceTo(q.p) < 34;
+      if (near) { splashTea(v3(q.p.x, q.p.y + .15, q.p.z), q.k.l, Q ? 14 : 6, 6); sfx('teadrop', q.p, .8, rnd(.85, 1.2)); }
+    }
+    for (let i = P2.length - 1; i >= 0; i--) if (T > P2[i].u) P2.splice(i, 1);
+    if (T > tick) { tick += .4; rainOn(c, P2, r, .4); }
+    // a little of what each one does, rising out of it
+    for (const q of P2) if (Math.random() < dt * 5 && camera.position.distanceToSquared(q.p) < 700) {
+      const a = rnd(6.283), s = Math.sqrt(Math.random()) * r * .8, x = q.p.x + Math.cos(a) * s, z = q.p.z + Math.sin(a) * s;
+      if (q.k.n === 'mend') P(x, q.p.y + .1, z, 0, rnd(.7, 1.4), 0, 1.1, .15, .07, 13, q.k.l, 1, { hdr: 1.9, rot: 0, fin: .2 });
+      else if (q.k.n === 'scald') teaSteam(x, q.p.y + .1, z, .22, 1.6, .3);
+      else P(x, q.p.y + .08, z, 0, rnd(.4, 1.6), 0, rnd(.5, 1), .1, .03, 14, q.k.l, 1, { hdr: 2, fin: .2 });
+    }
+    return T < end || P2.length > 0 || fly.length > 0;
+  } });
+};
+// who is standing in what. Two puddles of one kind count once
+function rainOn(c, L, r, dt) {
+  const { sp, e } = c, under = (u, bad) => { const S = new Set(); for (const q of L) if ((bad ? q.k.bad : q.k.good) && Math.abs(u.pos.y - q.p.y) < 1.1 && Math.hypot(u.pos.x - q.p.x, u.pos.z - q.p.z) < r * .95 + .2) S.add(q.k); return S; };
+  if (!L.length || !MS || MS.ph !== 'fight') return;
+  if (c.own) for (const u of [...foes(e.team)]) for (const k of under(u, true)) ctxHurt(c, u, sp.dmg * dt * k.bad.k, { st: k.bad.st });
+  for (const u of [...matesOf(e), e]) if (alive(u)) for (const k of under(u, false)) {
+    if (k.good.heal) { if (c.own) giveHeal(e, u, sp.heal * dt * c.pw); continue; }
+    const s = u.st[k.good.st];
+    if (s && s.u > T && s.v > k.good.v) continue;   // never swap a stronger one for this
+    u.st[k.good.st] = { u: T + 1.6, v: k.good.v, el: 'tea', by: e.id };
+  }
+}
+const _drM = new THREE.Matrix4(), _drC = new THREE.Color();
+function stormDrop(q, top) {
+  const D = stormShow().drops;
+  if (D.at !== T) { D.at = T; D.count = 0; }   // listed afresh every frame
+  for (let i = 0; i < 3 && D.count < RAIN_MOST; i++) {
+    const s = clamp((T - q.t) / DROP_FOR - i * .035, 0, 1), y = lerp(top.y, q.p.y, s * s);
+    _a.set(lerp(top.x, q.p.x, s), y, lerp(top.z, q.p.z, s));
+    _b.set(q.p.x - top.x, 2 * s * (q.p.y - top.y), q.p.z - top.z).normalize();
+    _drM.compose(_a, _q.setFromUnitVectors(_c.set(0, 0, 1), _b), _s.setScalar(1.7 - i * .4));
+    D.setMatrixAt(D.count, _drM); D.setColorAt(D.count, _drC.setRGB(...q.k.l)); D.count++;
+  }
+  D.instanceMatrix.needsUpdate = D.instanceColor.needsUpdate = true;
+}
+// mine: it does something to me. The others are drawn duller, so the bright ones are the ones to watch
+function layPuddle(q, r, mine) {
+  const S = stormShow(), g = S.puds.geometry, i = S.n = (S.n + 1) % RAIN_MOST;
+  g.attributes.iP.setXYZW(i, q.p.x, q.p.y + .04 + i % 9 * .004, q.p.z, r * 1.12); g.attributes.iC.setXYZ(i, ...q.k.l.map(x => x * (mine ? 1 : .34))); g.attributes.iT.setXYZ(i, T, q.u, q.sd);
+  for (const k of ['iP', 'iC', 'iT']) g.attributes[k].needsUpdate = true;
+}
+
+// ---- the light under it
+const TEA_S = new THREE.Color('#ffd0a0'), TEA_H = new THREE.Color('#9a78b8'), TEA_G = new THREE.Color('#8a5a34'), TEA_F = new THREE.Color('#2a1622');
+function teaLight(k) {
+  if (MOON.k === 0 && ECL.k === 0) { const s = skyNow(); sun.color.set(s.sun); hemi.color.set(s.top).lerp(MOON_W, .3); hemi.groundColor.set(s.fog); scene.fog.color.set(s.fog); skyMesh.material.uniforms.sunC.value.set(s.sun); if (seaMesh) seaMesh.material.uniforms.f.value.set(s.low); }
+  sun.color.lerp(TEA_S, k); hemi.color.lerp(TEA_H, k); hemi.groundColor.lerp(TEA_G, k); scene.fog.color.lerp(TEA_F, k * .8);
+  sun.intensity *= 1 - .74 * k;
+  hemi.intensity *= 1 + .12 * k;
+  scene.environmentIntensity *= 1 - .45 * k;
+  skyMesh.material.uniforms.sunC.value.multiplyScalar(Math.max(0, 1 - k * 1.2));
+}
+function stepStorm(dt) {
+  const on = STORM.u > T && (screenNow === 'play' || REPLAY.on), S = STORM.o;
+  STORM.k = damp(STORM.k, on ? 1 : 0, on ? 1.9 : 3, dt);
+  if (STORM.k < .004) { STORM.k = 0; if (S && S.dome.visible) { S.dome.visible = false; teaLight(0); } }
+  else {
+    const { dome } = stormShow(), u = dome.material.uniforms;
+    if (dome.parent !== scene) scene.add(dome);
+    STORM.p = on ? clamp((T - STORM.t0) / CLOSES, 0, 1) : STORM.p;
+    dome.visible = true;
+    dome.position.set(0, Math.min(-1, W.low || 0), 0);
+    // A Marrowmender who is Looming stands outside it. The dome swells until he is inside as well, so nobody loses sight of him.
+    // From above he looks straight down through it, because only its inner side is ever drawn
+    STORM.big = damp(STORM.big, [...ents.values()].some(looming) ? 1 : 0, 2.6, dt);
+    const wide = STORM.R * lerp(1.35, 2.3, STORM.big), sky = Math.max(ECL.k, MOON.k);
+    STORM.H = Math.max(26, STORM.R * lerp(.85, 2.3, STORM.big));
+    dome.scale.set(wide, STORM.H - dome.position.y, wide);
+    // an eclipse or a full moon shines through the tea, and does not darken the arena a second time
+    u.t.value = T % 600; u.a.value = Math.min(1, STORM.k * 1.6) * (1 - .3 * sky); u.p.value = STORM.p;
+    teaLight(STORM.k * smooth01(STORM.p, .1, 1) * (1 - .85 * sky));
+  }
+  if (S) {
+    if (S.puds.parent !== scene) scene.add(S.puds, S.drops);
+    S.puds.material.uniforms.t.value = T;
+    S.puds.visible = T < STORM.u + PUD_FOR + 1;
+    S.drops.visible = S.drops.at === T && S.drops.count > 0;
+  }
+}
+ON_CLEAR.push(() => { STORM.u = 0; if (!STORM.o) return; const g = STORM.o.puds.geometry; g.attributes.iT.array.fill(0); g.attributes.iT.needsUpdate = true; STORM.o.drops.count = 0; });
 // ============================================================ WHAT HOLDS YOU
 // Every spell that pins somebody in place shows its own hold around them, for exactly as long as they are held.
 // Druids keep their roots (rootFx in 80_game.js). None of this touches damage or how long a hold lasts.
@@ -26536,6 +27165,7 @@ const BIT = {
   crumb: [() => new THREE.DodecahedronGeometry(.085), () => new THREE.MeshStandardMaterial({ color: '#d99a4a', roughness: .95, emissive: '#4a2406', emissiveIntensity: .25 })],
   scale: [() => new THREE.CircleGeometry(.1, 9), () => new THREE.MeshStandardMaterial({ color: '#a8dce6', metalness: .7, roughness: .2, emissive: '#1c5a6a', emissiveIntensity: .5, side: THREE.DoubleSide })],
   shard: [() => new THREE.TetrahedronGeometry(.15).scale(.5, 1.5, .5), () => new THREE.MeshStandardMaterial({ color: '#0c0418', roughness: .1, emissive: '#2fe09c', emissiveIntensity: .8, flatShading: true })],
+  cup: [() => new THREE.TetrahedronGeometry(.09).scale(1, 1.3, .22), () => new THREE.MeshStandardMaterial({ color: '#fff4e6', roughness: .15, emissive: '#6a4a2a', emissiveIntensity: .25, flatShading: true })],
   goo: [() => new THREE.SphereGeometry(.1, 9, 7), () => new THREE.MeshStandardMaterial({ color: '#ff5fae', roughness: .15, emissive: '#8a1250', emissiveIntensity: .5 })]
 };
 function bits(p, k, n, spd, o = {}) {
@@ -27484,12 +28114,13 @@ function stepView(dt, on) {
   _d.set(.10 + th * .06, 1, .42 + th * .55 - rise * .35); if (sword) _d.set(.34, 1, .5 + rise * .2); if (pu) _d.set(.10, 1, .42);
   let sxr = -.38 * wide; if (sw) { const s = THREE.MathUtils.smoothstep(q, .02, .36), v = Math.min(1, q / .06) * (1 - THREE.MathUtils.smoothstep(q, .55, 1)), n = A.combo || 0, z = n ? 1 - s * 2 : s * 2 - 1; hx = lerp(hx, (n === 2 ? -.1 : -.12 + z * .34) * wide, v); hy = lerp(hy, n === 2 ? lerp(-.02, -.42, s) : -.26 - z * (n ? -.06 : .06), v); hz = lerp(hz, n === 2 ? lerp(.55, .74, s) : .72, v); sxr = lerp(sxr, -.2 * wide, v); _d.normalize().lerp(n === 2 ? _pole.set(.05, lerp(1, -.12, s), lerp(-.1, 1, s)) : _pole.set(z * 1.1, .3, .75), v); }
   if (pa) { const v = Math.min(1, q * 9) * Math.min(1, k * 5); hx = lerp(hx, -.3 * wide, v); hy = lerp(hy, -.32, v); hz = lerp(hz, .62, v); _d.normalize().lerp(_pole.set(1, .52, .12), v); }
+  const tea = me.school === 'tea' && !pu; if (tea) { hx -= .07 * wide; hy -= .12; hz += .16; }   // the teapot is carried upright and low, so you look down on it and not up at the tray
   if (m.A.bare) hy -= .2;   // an empty hand rests as low as the other one
   if (me.school === 'hunt') bowView(m, A, wide, bx, by, q, pu);
   else if (FP_STANCE[me.school]) FP_STANCE[me.school](m, A, wide, bx, by);
   else {
-  fpReach(m.arms[0], -1, sxr, -.6, .12, hx, hy, hz); _d.normalize();
-  _qa.copy(m.arms[0].A.quaternion).multiply(m.arms[0].E.quaternion); _qb.setFromUnitVectors(UPV, _d); m.staff.quaternion.copy(_qa).invert().multiply(_qb); m.staff.position.set(0, -.02, .03).addScaledVector(_d.applyQuaternion(_qc.copy(_qa).invert()), sword ? .02 : -.42);
+  fpReach(m.arms[0], -1, sxr, -.6, .12, hx, hy, hz); if (tea) _d.set(.1 - th * .1, 1, -.02 + th * .4); _d.normalize();
+  _qa.copy(m.arms[0].A.quaternion).multiply(m.arms[0].E.quaternion); _qb.setFromUnitVectors(UPV, _d); m.staff.quaternion.copy(_qa).invert().multiply(_qb); m.staff.position.set(0, -.02, .03).addScaledVector(_d.applyQuaternion(_qc.copy(_qa).invert()), sword ? .02 : tea ? -.58 : -.42);
   // free hand: low at rest, lifted for anything bigger than the main spell
   const up = sw || pa ? 0 : pri ? th * .25 : th;
   if (pu) { const v = punchK(q), f = Math.max(0, v); fpReach(m.arms[1], 1, lerp(.38, .3, f) * wide, -.5, .1 + f * .34, (.34 - f * .25) * wide, -.42 + f * .2, .52 + v * .5); } else fpReach(m.arms[1], 1, .38 * wide, -.66, .1, (.40 - up * .12) * wide + bx, -.52 + up * .26 + by + rise * .12, .6 + up * .16);
@@ -27644,6 +28275,8 @@ const SIGN = {
   fist: [['fist', UPW, INW, [0, 0, .02]], ['fist', AWAY, DOWNW, [0, .02, .06]], ['fist', AWAY, DOWNW, [0, .03, .18]]],
   drake: [['fist', ACROSS, DOWNW, [.04, 0, .02]], ['claw', UPW, AWAY, [0, .05, .04]], ['open', AWAY, DOWNW, [0, .03, .16]]],
   wolf: [['claw', UPW, BACK, [0, .02, .02]], ['claw', [-.4, .6, .6], AWAY, [-.05, .06, .04]], ['claw', AWAY, DOWNW, [.06, -.04, .16]]],
+  // the tea witch pinches, lifts the lid and pours
+  tea: [['pinch', AWAY, DOWNW, [0, .02, .04]], ['pinch', UPW, INW, [0, .08, .04]], ['flat', [.4, .1, 1], INW, [.04, .02, .14], .7]],
   // the marrowmender shows an open hand, rakes, and lets go
   marrow: [['open', UPW, AWAY, [0, -.02, .02]], ['claw', [-.5, .6, .6], DOWNW, [-.06, .04, .06]], ['open', AWAY, DOWNW, [0, .02, .16]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
@@ -28458,6 +29091,10 @@ function ownMeter(e) {
     return { id: 'rage', name: 'Rage', says: Math.floor(r) + '%', col: '#ff5a2e', fill: r / 100, left: leftOf(e, 'rage', RAGE_FOR), hot: r >= 75 };
   }
   if (e.school === 'marrow') return looming(e) ? { id: 'loom', name: 'Looming', says: secsOf(e, 'loom'), col: '#4dff9a', fill: leftOf(e, 'loom', e.st.loom.u - e.st.loom.t0), left: 0, hot: true } : null;
+  if (e.school === 'tea') {
+    const n = potsOf(e).length, b = BREWS[e.brew];
+    return b ? { id: 'pots' + e.brew, name: 'Pots', says: b.n, col: b.col, n, most: POTS_MOST, left: 0, hot: n >= POTS_MOST } : null;
+  }
   if (e.school === 'carver') {
     if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
     if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };
@@ -28677,6 +29314,7 @@ const PORTRAIT = {
   smith: 'data:image/webp;base64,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',
   carver: 'data:image/webp;base64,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',
   marrow: 'data:image/webp;base64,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',
+  tea: 'data:image/webp;base64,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'
 };
 // ============================================================ SAVED BUILDS: a set of spells, ranks, passives and keys, kept for each class and bought back with one press
 // save.builds[class] is a list of { n: name, own: { spell: rank }, pas: { passive: level }, slots: { key: spell } }. own keeps the order
@@ -30624,6 +31262,49 @@ CUTS.marrow = { D: 5.6, hit: 3.1,
     often(dt, t > 3.1 ? 26 : 6, () => swirl(EL.marrow.l, 1.3, 14, .05));
     holdLight(CUT, t < 2.9 ? spot(.9, .25, 2.2) : spot(1.8, .5, 2.4), EL.marrow.c, t < 1.1 ? 2.5 : t < 2.9 ? 6 : 20, 8);
   } };
+// ============================================================ CLASS SELECT SCENE for the Tea Witch. How a scene works is at the top of 92_select.js
+// She crouches over one small pot in the dark. It boils, six more rise out of the floor around her, and their tea climbs the walls and closes overhead
+const BREWING = mix(KNEEL, { Rx: -1.05, Rz: -.1, Re: -.45, Lx: -1.15, Lz: -.15, Le: -.7, hx: .42, cx: .34 }), POUR = { Rx: -1.7, Rz: -.75, Re: -.2, Lx: -.3, Lz: .7, Le: -.8, hx: -.12, cx: -.1, tilt: .35 };
+CUTS.tea = { D: 5.8, hit: 3.2,
+  keys: [[0, BREWING], [1.2, BREWING], [1.7, mix(BREWING, { hx: .2, up: -.36 })], [2.3, { hx: .1, cx: .1, Lx: -.9, Le: -.8, Rx: -1, Re: -.8 }], [3.2, mix(BOTH, { up: .05 })], [4.2, mix(BOTH, { up: .02 })], [4.9, POUR], [5.8, POUR]],
+  shots: [[0, [.75, 2.9, 1.1, .8], [.5, 2.7, 1.05, .9], 44], [2.2, [-.5, 3.4, 1, 1.2], [-.2, 3.8, .8, 1.35], 50], [3.1, [.05, 4.6, .3, 1.8], [.34, 6, .8, 1.9], 58]],
+  ev: [[0, () => {
+    FX.darkU = T + 2.8;
+    // the first pot, and then the others: up out of the floor, one after another
+    Object.keys(BREWS).slice(0, 7).forEach((id, i) => {
+      const g = potModel(id, true), a = i ? lerp(1, 5.28, (i - 1) / 5) : 0, r = i ? 2 : .85, at = i ? 1.75 + i * .14 : 0;
+      g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      addProp(plain(g), spot(r, a), () => {
+        const s = CUT.t - at, k = i ? easeOut(clamp(s * 2.2, 0, 1)) : 1, boil = i ? s > .4 : CUT.t > .9;
+        g.visible = s >= 0;
+        g.position.copy(spot(r, a, i ? (k - 1) * .9 + (CUT.t > 3.2 ? .5 * ss(CUT.t, 3.2, 4) + Math.sin(T * 1.4 + i) * .06 : 0) : 0));
+        g.rotation.set(0, FACE + a + 1.2, boil ? Math.sin(T * 24 + i) * .03 : 0);
+        if (boil && Math.random() < .3) teaSteam(g.position.x, g.position.y + .8, g.position.z, .12, 1.2, .3);
+      });
+    });
+    // a dome of her own, just large enough for the stage
+    const m = domeMat(), o = new THREE.Mesh(domeGeo(), m);
+    o.renderOrder = -7; o.frustumCulled = false;
+    addProp({ root: o, update() { }, dispose() { scene.remove(o); m.dispose(); } }, spot(0), () => {
+      const p = clamp((CUT.t - 2.3) / 1.15, 0, 1);
+      o.visible = p > 0;
+      o.position.copy(spot(0, 0, -.1));
+      o.scale.set(9, 7, 9);
+      m.uniforms.t.value = T % 600; m.uniforms.p.value = p; m.uniforms.a.value = Math.min(1, (CUTS.tea.D - CUT.t) * 3);
+    });
+  }],
+  [.9, () => { sfx('kettle', null, .8); const q = spot(.85, 0, .7); flash(q, EL.tea.c, 8, .5, 4); splashTea(q, HONEY, 10, 2); }],
+  ...[0, 1, 2, 3, 4, 5].map(i => [1.9 + i * .14, () => { const q = spot(2, lerp(1, 5.28, i / 5), .3); sfx('teaset', null, .5, .9 + i * .08); splashTea(q, BREWS[Object.keys(BREWS)[i + 1]].l, 12, 4); }]),
+  [2.3, () => sfx('teadome', null, .8)],
+  [3.2, () => {
+    slam('tea', 5, .8);
+    decal(PV.pos, 2.4, 'tea', 4);
+    RAIN.forEach((q, i) => burst(spot(1.6, i * 1.047, .2), Q ? 26 : 12, { spd: [.3, 1.4], up: 10, life: [.5, 1], s0: .16, s1: .04, tile: 14, c: q.l, hdr: 2.2, grav: 11 }));
+  }]],
+  flow(t, dt) {
+    if (t > 3.3) often(dt, 26, () => { const q = RAIN[Math.floor(rnd(6))], x = PV.pos.x + rnd(-2.6, 2.6), z = PV.pos.z + rnd(-2.6, 2.6); P(x, PV.pos.y + 5, z, 0, -9, 0, .55, .13, .1, 14, q.l, 1, { hdr: 2, str: .06 }); });
+    holdLight(CUT, t < 2.8 ? spot(1, .2, 1.1) : spot(1.8, .5, 2.4), EL.tea.c, t < .9 ? 4 : t < 2.8 ? 9 : 20, 8);
+  } };
 // ============================================================ THE MENU ROOM: one small, plain backdrop for the title screen, wardrobe, lobby and class select
 // It stands far outside every arena and never changes. While it is up, the arena, its sky and its sea are not drawn at all.
 const ROOM_R = 12.5;
@@ -31472,6 +32153,7 @@ const SHOW = {
   lamp: () => [new THREE.Mesh(flameGeo(), flameMat()), new THREE.Mesh(flameGeo(), ghostMat()), bigLantern()],
   smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat()), new THREE.Mesh(anvilGeo(), copyMat())],
   carver: () => [new THREE.Mesh(webGeo(), webMat()), LOOK.hollowface(), LOOK.cursedmask(), LOOK.cobraspit(), new THREE.Mesh(blankMask(), tongueMat())],
+  tea: () => { const S = stormShow(), L = Object.keys(BREWS).map(k => potModel(k, true)); return [S.dome, S.puds, S.drops, ...L, potModel('mendtea', false), new THREE.Mesh(barkGeo(), barkSkin()), new THREE.Sprite(potSign('mendtea'))]; },
   marrow: () => { const L = makePillar(false), D = makePillar(true); L.g.add(new THREE.Mesh(markRing(), lkMat('mmMark' + FRIEND, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(FRIEND).multiplyScalar(1.5), transparent: true, opacity: .9, depthTest: false, depthWrite: false })))); return [L.g, D.g, ...(ECL.o ? [] : [ECL.o = makeEclipse(), ECL.o.userData.dusk]), new THREE.Mesh(ribsGeo(), menderBone()), sunOrb(), bigHand(1, 1), Object.assign(new THREE.Mesh(G.sphL, UNSEEN_MAT), { castShadow: true })]; },
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
 };

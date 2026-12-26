@@ -81,6 +81,7 @@ const BIT = {
   crumb: [() => new THREE.DodecahedronGeometry(.085), () => new THREE.MeshStandardMaterial({ color: '#d99a4a', roughness: .95, emissive: '#4a2406', emissiveIntensity: .25 })],
   scale: [() => new THREE.CircleGeometry(.1, 9), () => new THREE.MeshStandardMaterial({ color: '#a8dce6', metalness: .7, roughness: .2, emissive: '#1c5a6a', emissiveIntensity: .5, side: THREE.DoubleSide })],
   shard: [() => new THREE.TetrahedronGeometry(.15).scale(.5, 1.5, .5), () => new THREE.MeshStandardMaterial({ color: '#0c0418', roughness: .1, emissive: '#2fe09c', emissiveIntensity: .8, flatShading: true })],
+  cup: [() => new THREE.TetrahedronGeometry(.09).scale(1, 1.3, .22), () => new THREE.MeshStandardMaterial({ color: '#fff4e6', roughness: .15, emissive: '#6a4a2a', emissiveIntensity: .25, flatShading: true })],
   goo: [() => new THREE.SphereGeometry(.1, 9, 7), () => new THREE.MeshStandardMaterial({ color: '#ff5fae', roughness: .15, emissive: '#8a1250', emissiveIntensity: .5 })]
 };
 function bits(p, k, n, spd, o = {}) {

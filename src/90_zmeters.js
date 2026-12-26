@@ -22,6 +22,10 @@ function ownMeter(e) {
     return { id: 'rage', name: 'Rage', says: Math.floor(r) + '%', col: '#ff5a2e', fill: r / 100, left: leftOf(e, 'rage', RAGE_FOR), hot: r >= 75 };
   }
   if (e.school === 'marrow') return looming(e) ? { id: 'loom', name: 'Looming', says: secsOf(e, 'loom'), col: '#4dff9a', fill: leftOf(e, 'loom', e.st.loom.u - e.st.loom.t0), left: 0, hot: true } : null;
+  if (e.school === 'tea') {
+    const n = potsOf(e).length, b = BREWS[e.brew];
+    return b ? { id: 'pots' + e.brew, name: 'Pots', says: b.n, col: b.col, n, most: POTS_MOST, left: 0, hot: n >= POTS_MOST } : null;
+  }
   if (e.school === 'carver') {
     if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
     if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };
