@@ -110,7 +110,7 @@ const GESTURE_FOR = {
   bigdice: 'drop', pickup52: 'spread', roulette: 'turn', cardhouse: 'raise', fold: 'vanish', jackpot: 'pull', royalflush: 'fall',
   greatblade: 'crack', spears: 'raise', paperwall: 'raise', turnflat: 'vanish', rideplane: 'jump', paperdragon: 'call', cranestorm: 'fall',
   flycast: 'pull', sethook: 'pull', crabpot: 'drop', netfence: 'raise', reelin: 'pull', leviathan: 'call', deeplure: 'press',
-  lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', masterwork: 'spread'
+  lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', goodasnew: 'spread'
 };
 const SIGN_GATHER = [
   [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],

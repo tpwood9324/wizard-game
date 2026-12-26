@@ -56,8 +56,8 @@ KIND.lend = (c, o, dir) => {
 };
 
 // ---- main spells that help whoever they hit on your own side
-const wantsIt = (u, sp) => sp.mend ? u.hp < u.maxHp - 2 : sp.plate ? !(u.shieldU > T) || u.shield < PLATE_CAP - 3 : false;
-// called every step for shots with mend or plate. The one you aimed at draws it in. Others only stop it if they need it, so a healthy friend never blocks your view of the enemy
+const wantsIt = (u, sp) => !!sp.mend && u.hp < u.maxHp - 2;
+// called every step for shots with mend. The one you aimed at draws it in. Others only stop it if they need it, so a healthy friend never blocks your view of the enemy
 function mendShot(s, dt) {
   const { sp, c } = s, e = c.e;
   if (s.mended || s.life <= 0) return;
@@ -74,7 +74,7 @@ function mendShot(s, dt) {
     if (segUnit(s.p, _b.copy(s.p).addScaledVector(s.v, dt), u, sp.r + .15) < 0) continue;
     s.mended = s.caught = s.blocked = true;
     s.life = 0;
-    if (s.own) { if (sp.mend) giveHeal(e, u, sp.mend * c.pw); else sendHelp(c, u); }
+    if (s.own) { if (HELP[sp.id]) sendHelp(c, u); else giveHeal(e, u, sp.mend * c.pw); }
     mendFx(sp, u);
     return;
   }
@@ -135,32 +135,15 @@ function soaked(u, amt) {
 const boostOf = (e, sp) => {
   if (!sp.dmg || sp.kind === 'lend') return 1;
   let k = 1;
-  if (has(e, 'master')) k *= e.st.master.v;
   if (has(e, 'spice')) k *= e.st.spice.v;
-  if (has(e, 'temper') && (sp.cat === 'off' || sp.cat === 'ult')) k *= e.st.temper.v;
   return k;
 };
-// a tempered blow is spent as it is cast, on every machine
-{
-  const cast = EV.cast;
-  EV.cast = d => {
-    const e = ents.get(d[0]), sp = SPELLS[SPELL_IDS[d[1]]];
-    if (e && sp && has(e, 'temper') && sp.dmg && sp.kind !== 'lend' && (sp.cat === 'off' || sp.cat === 'ult')) {
-      const q = e.st.temper;
-      e.hot = { u: T + 3, by: q.by };
-      if (--q.n <= 0) delete e.st.temper;
-      sfx('smith_i', e.pos, 1.1, 1.3);
-      burst(e.model.tip(v3()), 26, { spd: [2, 8], life: [.2, .5], s0: .07, s1: .01, tile: 1, c: EL.smith.l2, c2: EL.smith.l, hdr: 4, str: .13, grav: 6 });
-    }
-    cast(d);
-  };
-}
 // before the shield. Returns what is left of the hit
 function eased(u, by, sp, a, lingering) {
   if (by && by.st && has(by, 'wither')) a *= 1 - by.st.wither.v;
   if (has(u, 'lit') && !lingering) a *= LIT_UP;
   if (by && !by.minion && !lingering) {
-    const g = has(by, 'master') ? by.st.master.by : by.hot && by.hot.u > T ? by.hot.by : has(by, 'spice') ? by.st.spice.by : 0;
+    const g = has(by, 'spice') ? by.st.spice.by : 0;
     if (g && g !== by.id) owe(g, a * .22);
   }
   const b = has(u, 'burden') && !lingering ? u.st.burden : null;
@@ -176,13 +159,8 @@ function eased(u, by, sp, a, lingering) {
 }
 // after the shield. a: what got through and what it stopped, together
 function answered(u, by, sp, a, lingering) {
+  if (a > 0) openKit(u);
   if (lingering || !(a > 1) || !body(u)) return;
-  if (has(u, 'spikes') && by && alive(by)) {
-    const q = u.st.spikes, back = Math.min(SPELLS.spikes.sting, a * SPELLS.spikes.back) * q.v;
-    if (q.by !== u.id) owe(q.by, back * .5);
-    setTimeout(() => { if (MS && MS.ph === 'fight' && alive(by)) EV.hit([u.id, by.id, SPELLS.spikes.i, back, 0, 0, 0, 0, 0, 0, 0, 1]); }, 50);
-    bcast('sting', [u.id, by.id]);
-  }
   if (has(u, 'flies') && u.hp > 0 && T > (u.flyT || 0)) {
     const q = u.st.flies;
     u.flyT = T + .35;
@@ -201,10 +179,9 @@ function spared(u) {
   bcast('spared', [u.id]);
   return true;
 }
-SHAPE.sting = [0, 1];
 SHAPE.flypop = [0];
 SHAPE.spared = [0];
-for (const k of ['sting', 'flypop', 'spared']) FROM_HOST.add(k);
+for (const k of ['flypop', 'spared']) FROM_HOST.add(k);
 
 // ============================================================ EVERY FRAME
 // a ring under the teammate my next helping spell would go to
@@ -248,7 +225,7 @@ function litMarks() {
   for (const [id, o] of LITS) if (o.seen !== T) { scene.remove(o); LITS.delete(id); }
 }
 EACH_FRAME.push(dt => { aimRing(dt); litMarks(); payThanks(); });
-ON_CLEAR.push(() => { OWED.clear(); for (const o of LITS.values()) scene.remove(o); LITS.clear(); for (const e of ents.values()) { e.aid = null; e.hot = null; } });
+ON_CLEAR.push(() => { OWED.clear(); for (const o of LITS.values()) scene.remove(o); LITS.clear(); for (const e of ents.values()) e.aid = null; });
 
 // ---- things that are worn. make: builds it. place(g, u, s): puts it on u, s seconds after it was thrown. on(): false once it should come off
 const FLY = .28;
@@ -288,17 +265,18 @@ function needy(e, sp) {
   if (sp.need === 'hurt') return best(u => u.hp < u.maxHp * .72, frac);
   if (sp.need === 'danger') return best(u => u.hp < u.maxHp * .45 && underFire(u) && u.pos.distanceTo(e.pos) > 7, frac);
   if (sp.need === 'front') return best(u => underFire(u) && u.hp < u.maxHp * .9 && !has(u, WORN[sp.id] || 'x'), frac);
-  if (sp.need === 'fight') return best(u => inFightNow(u) && !isHelper(u) && !has(u, 'temper'), u => u.pos.distanceTo(e.pos)) || best(u => inFightNow(u) && u === e, () => 0);
+  if (sp.need === 'fight') return best(u => inFightNow(u) && !isHelper(u), u => u.pos.distanceTo(e.pos)) || best(u => inFightNow(u) && u === e, () => 0);
   if (sp.need === 'far') return best(u => !inFightNow(u) && Math.hypot(u.vel.x, u.vel.z) > 5 && !has(u, 'boots'), u => u.pos.distanceTo(e.pos));
   return null;
 }
-const WORN = { sharedburden: 'burden', lastcandle: 'candle', fireflies: 'flies', spikes: 'spikes' };
+const WORN = { sharedburden: 'burden', lastcandle: 'candle', fireflies: 'flies', patchkit: 'patch' };
 // when to use a helping spell that is not for one teammate. e: the bot, s: the spell
 const BOT_HELP = {
   dimlights: (e, s) => matesOf(e).concat(e).filter(u => u.pos.distanceTo(e.pos) < s.r && u.hp < u.maxHp * .5 && underFire(u)).length > 0,
   vigil: (e, s) => matesOf(e).concat(e).filter(u => u.pos.distanceTo(e.pos) < s.r && u.hp < u.maxHp * .5 && underFire(u)).length > 0,
   relight: (e, s) => [...ents.values()].some(u => u.team === e.team && u.dead) || matesOf(e).concat(e).filter(u => u.hp < u.maxHp * .5).length > 1,
-  masterwork: e => matesOf(e).some(inFightNow)
+  goodasnew: e => { const L = matesOf(e).concat(e); return L.some(u => u.hp < u.maxHp * .35 && underFire(u)) || L.filter(u => u.hp < u.maxHp * .6).length > 1; },
+  ringanvil: (e, s) => matesOf(e).concat(e).filter(u => u.pos.distanceTo(e.pos) < s.r && u.hp < u.maxHp * .7).length > (matesOf(e).length ? 1 : 0)
 };
 function botHelp(e, D) {
   if (!(lends(e) || (SPELLS[e.build.slots.pri] || {}).mend) || e.dead || MS.ph !== 'fight' || T < (e.helpT || 0)) return;
@@ -318,8 +296,8 @@ function botHelp(e, D) {
   // the main spell, at a friend who needs it more than an enemy does
   const p = SPELLS[S.pri];
   if (!p || (e.cd.pri || 0) > T) return;
-  const u = matesOf(e).filter(q => (p.mend ? q.hp < q.maxHp * .8 : inFightNow(q) && wantsIt(q, p)) && q.pos.distanceTo(e.pos) < (p.range || 26) && exposed(E, q, midOf(q))).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-  if (!u || Math.random() > (p.mend ? .75 : .45)) return;
+  const u = matesOf(e).filter(q => q.hp < q.maxHp * .8 && q.pos.distanceTo(e.pos) < (p.range || 26) && exposed(E, q, midOf(q))).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+  if (!u || Math.random() > .75) return;
   e.shootU = u;
   e.shootAt = T;
   e.yaw += angDiff(e.yaw, Math.atan2(u.pos.x - e.pos.x, u.pos.z - e.pos.z)) * .8;
@@ -336,12 +314,10 @@ function botFollow(e, A) {
 function supportNums(s, p) {
   const n = {};
   if (s.mend) n.mend = String(Math.round(s.mend * p));
-  if (s.plate) n.plate = String(Math.round(s.plate * p));
-  if (s.sting) n.sting = String(Math.round(s.sting * p));
   if (s.up) n.up = String(Math.round((s.up - 1) * 100));
   return n;
 }
 const supportLabels = {
   burden: ['Burden shared', '#ffd9a8'], candle: ['Last candle', '#ffe6b8'], flies: ['Fireflies', '#e6ff9a'], vigil: ['In the light', '#fff0c8'], lit: ['Lit up', '#ffc27a'],
-  temper: ['Tempered', '#ffb08a'], spikes: ['Spiked', '#ffb08a'], boots: ['Rocket boots', '#ffd97a'], master: ['Masterwork', '#ffd97a']
+  rivets: ['Riveted', '#ffb08a'], patch: ['Patch kit', '#ffd97a'], boots: ['Rocket boots', '#ffd97a']
 };

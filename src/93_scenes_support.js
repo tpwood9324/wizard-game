@@ -66,8 +66,8 @@ CUTS.smith = { D: 5.6, hit: 3.55,
     if (!calm.matches) shakeAt(PV.pos, .12 + i * .1);
   }]),
   [2.45, () => { const q = spot(.85, -.35, .7); sfx('quench', null, 1); burst(q, 12, { spd: [.3, 1.2], up: 1.8, rad: .15, life: [.4, .8], s0: .2, s1: .7, tile: 2, c: [.85, .9, 1], a: .3, add: .2, drag: 2 }); }],
-  // plates, spikes and boots come in from three sides
-  ...[[2.75, plateSet, 2.2, 1.3], [2.98, spikeSet, -2.2, 2.6], [3.21, bootSet, .2, .3]].map(([t0, make, a, h], i) => [t0, () => {
+  // plates, a patch kit and boots come in from three sides
+  ...[[2.75, plateSet, 2.2, 1.3], [2.98, kitSet, -2.2, 2.6], [3.21, bootSet, .2, .3]].map(([t0, make, a, h], i) => [t0, () => {
     const g = make();
     sfx('whistle', null, .4, 1.4);
     let on = false;

@@ -368,7 +368,7 @@ const SHOW = {
   paint: () => [new THREE.Mesh(pudGeo(), pudMat('red', 3))],
   angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true }), makePike().g],
   lamp: () => [new THREE.Mesh(flameGeo(), flameMat()), new THREE.Mesh(flameGeo(), ghostMat()), bigLantern()],
-  smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat()), new THREE.Mesh(anvilGeo(), copyMat())],
+  smith: () => [plateSet(), kitSet(), rivetSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat())],
   carver: () => [new THREE.Mesh(webGeo(), webMat()), LOOK.hollowface(), LOOK.cursedmask(), LOOK.cobraspit(), new THREE.Mesh(blankMask(), tongueMat())],
   tea: () => { const S = stormShow(), L = Object.keys(BREWS).map(k => potModel(k, true)); return [S.dome, S.puds, S.drops, ...L, potModel('mendtea', false), new THREE.Mesh(barkGeo(), barkSkin()), new THREE.Sprite(potSign('mendtea'))]; },
   marrow: () => { const L = makePillar(false), D = makePillar(true); L.g.add(new THREE.Mesh(markRing(), lkMat('mmMark' + FRIEND, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(FRIEND).multiplyScalar(1.5), transparent: true, opacity: .9, depthTest: false, depthWrite: false })))); return [L.g, D.g, ...(ECL.o ? [] : [ECL.o = makeEclipse(), ECL.o.userData.dusk]), new THREE.Mesh(ribsGeo(), menderBone()), sunOrb(), bigHand(1, 1), Object.assign(new THREE.Mesh(G.sphL, UNSEEN_MAT), { castShadow: true })]; },

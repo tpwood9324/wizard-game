@@ -10,7 +10,7 @@ function buildsOf(school) {
   return save.builds[school];
 }
 // a spell that was replaced by another: a saved build gets the new one in its place
-const REPLACED = { spearthrust: 'spearflurry', hourglass: 'childhood' };
+const REPLACED = { spearthrust: 'spearflurry', hourglass: 'childhood', temper: 'rivets', spikes: 'patchkit', masterwork: 'goodasnew' };
 function renewBuild(b) {
   for (const old in REPLACED) {
     if (!b.own || !b.own[old]) continue;

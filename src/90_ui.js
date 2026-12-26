@@ -290,8 +290,6 @@ function stats(id, rk, who = me) {
   if (n.heal) o.push(n.heal + (n.hps ? ' healing a second' : ' healing'));
   if (n.amt) o.push(n.amt + ' absorbed');
   if (n.mend) o.push(n.mend + (n.count ? ' × ' + n.count : '') + ' healing to a teammate');
-  if (n.plate) o.push(n.plate + (n.count ? ' × ' + n.count : '') + ' armour to a teammate');
-  if (n.sting) o.push('up to ' + n.sting + ' damage back');
   if (n.up) o.push(n.up + '% more damage');
   if (n.dur) o.push(n.dur + ' s');
   o.push(n.charge ? 'charges from ' + n.charge + (SCHOOLS[who.school].helps ? ' damage dealt or help given' : ' damage dealt') : n.cd + ' s recharge');
@@ -314,8 +312,6 @@ function shopNums(id, r) {
     + shopNum(n.heal, up.heal, '', n.hps ? 'healing a second' : 'healing')
     + shopNum(n.amt, up.amt, '', 'absorbed')
     + shopNum(n.mend, up.mend, n.count ? ' × ' + n.count : '', 'to a teammate')
-    + shopNum(n.plate, up.plate, n.count ? ' × ' + n.count : '', 'armour given')
-    + shopNum(n.sting, up.sting, '', 'most sent back')
     + shopNum(n.up, up.up, '%', 'more damage');
   const wait = n.charge ? shopNum(n.charge, up.charge, '', SCHOOLS[me.school].helps ? 'damage or help' : 'damage to charge') : shopNum(n.cd, up.cd, ' s', 'recharge');
   let h = `<div>${effect}</div><div>${shopNum(n.dur, up.dur, ' s', 'lasts')}</div><div>${wait}</div>`;

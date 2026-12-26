@@ -53,6 +53,8 @@ The **Tea Witch** leaves potions around the arena. A pot steeps for ten seconds 
 
 The **Lanternkeeper** and the **Runesmith** mostly help other people. A helping spell goes to the teammate you look at, who is marked with a green ring, or to yourself if nobody is in view. Healing, armour that soaks up damage and boosts all charge the helper's ultimate, and helping somebody within six seconds of their kill pays like an assist. That goes for every class that shields or heals its team.
 
+The Runesmith is the plain healer: what he throws heals, and healing somebody does not need becomes armour (`fixUp` in `src/86_zzh_smith.js`). A Patch Kit is opened by the host, the moment its wearer drops below 45% health.
+
 Their names and numbers are in `src/20_zzz_supports.js` and the rules are in `src/86_zzf_support.js`. The range has two hurt friends to practise on.
 
 ## Meters

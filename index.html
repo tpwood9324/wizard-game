@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-cweOEbdkkP4TBzni/UPGIgk1mdAUPHvj1+adJaoNtJQ=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-YYxs5PBr7Pk3t8ZV67wxiII4UQaWl4LQrbYECoDsP9Q=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -644,7 +644,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 127 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 128 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1585,7 +1585,7 @@ for (const k of ['lamp', 'smith']) {
 // helps: a support. Its helping spells go to the teammate you look at, or to yourself if there is nobody there
 Object.assign(SCHOOLS, {
   lamp: { name: 'Lanternkeeper', blurb: 'Keeps other people alive. Look at a teammate to tie them to the light, carry half their pain, pull them out of trouble or leave a candle that cheats death once. With nobody in view, the help goes to you.', start: ['guidingflame', 'lifeline', 'sharedburden'], hp: 25, helps: 1 },
-  smith: { name: 'Runesmith', blurb: 'Makes other people dangerous. Look at a teammate and throw glowing gear that clamps on in mid-air: plates, spikes, rocket boots, a white-hot edge. With nobody in view, you wear it yourself.', start: ['sparkhammer', 'runeplate', 'temper'], hp: 30, helps: 1 }
+  smith: { name: 'Runesmith', blurb: 'Hits people until they work again. His hammer, his filings and his runes all heal the teammate they land on, and anything more than they need turns into armour. Tough, simple, and never far from the fight. With nobody in view, his help goes to himself.', start: ['sparkhammer', 'weld', 'runeplate'], hp: 30, helps: 1 }
 });
 SKIN.staff.own.lamp = { n: 'Lantern', o: ['Ghost lantern', 'Ship’s lantern', 'Stained glass', 'Pumpkin', 'Firefly jar', 'Moon cage'] };
 SKIN.staff.own.smith = { n: 'Hammer', o: ['Rune hammer', 'Sledge', 'Thunder maul', 'Anvil on a stick', 'Star-iron hammer', 'Clockwork hammer'] };
@@ -1620,29 +1620,29 @@ Object.assign(SPELLS, {
 
   // ============ RUNESMITH
   // ---- main spells
-  sparkhammer: { name: 'Throwing Hammer', el: 'smith', cat: 'pri', kind: 'bolt', cd: .62, mana: 0, dmg: 23.5, plate: 10, speed: 48, r: .32, g: 5, look: 'minihammer', price: 200, d: 'It knocks a dent in an enemy, or knocks one out of a teammate: friends it hits get a little armour, up to 45.' },
-  hotfilings: { name: 'Hot Filings', el: 'smith', cat: 'pri', kind: 'bolt', cd: .88, mana: 0, dmg: 8, plate: 4, speed: 44, r: .22, count: 5, spread: .055, life: .62, look: 'filing', price: 200, d: 'Five glowing scraps off the anvil. Strong up close. Each one that finds a teammate becomes a bit of armour.' },
-  strikingrune: { name: 'Striking Rune', el: 'smith', cat: 'pri', kind: 'bolt', cd: 1, mana: 0, dmg: 33, plate: 12, speed: 33, r: .3, g: 11, splash: 2.6, look: 'smithrune', price: 200, d: 'Lob a heavy stamped rune. It bursts on enemies, and armours every teammate standing in the burst.' },
+  sparkhammer: { name: 'Throwing Hammer', el: 'smith', cat: 'pri', kind: 'bolt', cd: .62, mana: 0, dmg: 22, mend: 13, speed: 48, r: .32, g: 5, look: 'minihammer', price: 200, d: 'It knocks a dent in an enemy, or knocks one out of a teammate. Friends it hits are healed, and what they do not need becomes armour, up to 45.' },
+  hotfilings: { name: 'Hot Filings', el: 'smith', cat: 'pri', kind: 'bolt', cd: .88, mana: 0, dmg: 7.5, mend: 4.2, speed: 44, r: .22, count: 5, spread: .055, life: .62, look: 'filing', price: 200, d: 'Five glowing scraps off the anvil. Strong up close. Each one that finds a teammate heals them, and what they do not need becomes armour.' },
+  strikingrune: { name: 'Striking Rune', el: 'smith', cat: 'pri', kind: 'bolt', cd: 1, mana: 0, dmg: 31, mend: 14.5, speed: 33, r: .3, g: 11, splash: 2.6, look: 'smithrune', price: 200, d: 'Lob a heavy stamped rune. It bursts on enemies, and heals every teammate standing in the burst. What they do not need becomes armour.' },
 
   // ---- for a teammate
   runeplate: { name: 'Rune Plate', el: 'smith', cat: 'def', kind: 'lend', need: 'front', cd: 9.5, mana: 0, amt: 70, dur: 7, range: 28, price: 300, d: 'Throw a full set of plates. They clamp on in mid-air and soak up damage.' },
-  temper: { name: 'Temper', el: 'smith', cat: 'def', kind: 'lend', need: 'fight', cd: 10, mana: 0, up: 1.45, n: 1, dur: 9, range: 28, price: 300, d: 'Heat their weapon white. Their next attack or ultimate hits 45% harder.' },
-  spikes: { name: 'Spiked Pauldrons', el: 'smith', cat: 'def', kind: 'lend', need: 'front', cd: 13, mana: 0, sting: 24, back: .4, dur: 8, range: 28, price: 300, d: 'Bolt spikes to their shoulders. Whoever hits them gets 40% of it straight back, up to 24 a hit.' },
+  rivets: { name: 'Rivets', el: 'smith', cat: 'def', kind: 'lend', need: 'hurt', cd: 10, mana: 0, heal: 50, dur: 5, range: 28, price: 300, d: 'Red-hot rivets go into a teammate one after another, and each one heals. It keeps going even if you look away.' },
+  patchkit: { name: 'Patch Kit', el: 'smith', cat: 'def', kind: 'lend', need: 'front', cd: 14, mana: 0, heal: 60, below: .45, dur: 14, range: 28, price: 300, d: 'Strap a kit to a teammate. It opens by itself and heals them the moment they drop below 45% health.' },
   rocketboots: { name: 'Rocket Boots', el: 'smith', cat: 'util', kind: 'lend', need: 'far', move: 1, cd: 12, mana: 0, val: 1.22, dur: 9, range: 28, price: 300, d: 'Faster on the ground, and one more jump in the air. Flag carriers get the jump but not the speed.' },
-  quench: { name: 'Quench', el: 'smith', cat: 'def', kind: 'lend', need: 'fight', cd: 16, mana: 0, skip: 5, dur: 4, range: 28, price: 350, d: 'Cool somebody down. Five seconds come off all their recharges, and their main spell fires faster for a while.' },
-  weld: { name: 'Weld', el: 'smith', cat: 'def', kind: 'lend', need: 'hurt', cd: 13, mana: 0, heal: 36, r: 9, range: 28, price: 300, d: 'Patch somebody up and burn off whatever is wrong with them. Turrets and other summons near them are repaired too.' },
+  quench: { name: 'Quench', el: 'smith', cat: 'def', kind: 'lend', need: 'hurt', cd: 8.5, mana: 0, heal: 34, range: 28, price: 300, d: 'A bucket of cold water. A quick heal that also puts out burns and washes off poison, slows and everything else that is wrong with them.' },
+  weld: { name: 'Weld', el: 'smith', cat: 'def', kind: 'lend', need: 'hurt', cd: 10, mana: 0, heal: 64, r: 9, range: 28, price: 300, d: 'Your big heal, all at once. Turrets and other summons near them are repaired too.' },
 
   // ---- attacks
-  dropanvil: { name: 'Dropped Anvil', el: 'smith', cat: 'off', kind: 'dropanvil', cd: 11, mana: 0, dmg: 48, r: 2.5, delay: .7, stay: 8, st: ['stun', .5, 1], price: 300, d: 'An anvil falls where you point. It stays there for a while, and nothing shoots through an anvil.' },
-  ringanvil: { name: 'Ring the Anvil', el: 'smith', cat: 'off', kind: 'ringanvil', cd: 10, mana: 0, dmg: 36, plate: 20, r: 5.8, kb: 10, price: 300, d: 'One good blow. Enemies around you are knocked away, and teammates around you are armoured.' },
+  dropanvil: { name: 'Dropped Anvil', el: 'smith', cat: 'off', kind: 'dropanvil', cd: 12, mana: 0, dmg: 44, mend: 9, r: 2.5, near: 4, delay: .7, stay: 8, st: ['stun', .5, 1], price: 300, d: 'An anvil falls where you point. It stays there for a while. Nothing shoots through an anvil, and teammates standing beside it heal, 9 a second.' },
+  ringanvil: { name: 'Ring the Anvil', el: 'smith', cat: 'off', kind: 'ringanvil', cd: 11, mana: 0, dmg: 30, heal: 28, r: 5.8, kb: 10, price: 300, d: 'One good blow. Enemies around you are knocked away, and you and the teammates around you are healed.' },
 
   // ---- defences and movement
   forgegate: { name: 'Forge Gate', el: 'smith', cat: 'def', kind: 'forgegate', cd: 14, mana: 0, w: 8, h: 3.6, dur: 7.5, up: 1.2, price: 300, d: 'A red-hot gate that stops enemy shots. Your team’s shots go through it, and come out 20% stronger.' },
   bellows: { name: 'Bellows', el: 'smith', cat: 'util', kind: 'dash', cd: 8, mana: 0, spd: 30, time: .34, r: 7, val: 1.25, dur: 3, price: 300, d: 'One big squeeze sends you flying forward, and gives everyone near you a tailwind.' },
 
   // ---- ultimates
-  masterwork: { name: 'Masterwork', el: 'smith', cat: 'ult', kind: 'masterwork', cd: 42, mana: 0, up: 1.3, r: 40, dur: 8, price: 900, d: 'Every teammate gets a giant, glowing copy of their own weapon. For eight seconds, everything they do hits 30% harder.' },
-  fullset: { name: 'The Full Set', el: 'smith', cat: 'ult', kind: 'lend', need: 'fight', cd: 38, mana: 0, amt: 130, dur: 10, range: 34, price: 900, d: 'Everything you know, on one person: heavy plate, spikes, rocket boots, and three tempered blows.' }
+  goodasnew: { name: 'Good as New', el: 'smith', cat: 'ult', kind: 'goodasnew', cd: 42, mana: 0, heal: 95, r: 60, cap: 90, dur: 10, price: 900, d: 'A giant hammer comes down on every teammate, wherever they are. Each is healed a great deal, and what they do not need becomes armour, up to 90.' },
+  fullset: { name: 'The Full Set', el: 'smith', cat: 'ult', kind: 'lend', need: 'hurt', cd: 38, mana: 0, heal: 200, amt: 130, dur: 10, range: 34, price: 900, d: 'One person, completely rebuilt: all of their health back, and the heaviest plate you have.' }
 });
 
 Object.assign(SCH_ICON, { lamp: 'lkLamp', smith: 'smHammer' });
@@ -1651,13 +1651,13 @@ Object.assign(GLYPH, {
   lkLine: 'M3 6h5v8H3zM4 6V3h3v3M8 10c5-6 6 7 11 1M19 11m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M19 14v7', lkShare: 'M12 20C2 13 3 5 8 5c3 0 4 3 4 3s1-3 4-3c5 0 6 8-4 15zM12 8l-2 4 4 2-2 6', lkPull: 'M15 4h6v9h-6zM16 4V2h4v2M2 12h10M2 12l4-4M2 12l4 4M18 16v5', lkCandle: 'M9 11h6v10H9zM6 21h12M12 11V9M12 9c-3-2-1-5 0-7 1 2 3 5 0 7zM9 14l2 2v3',
   lkFlies: 'M6 7h12v13H6zM8 7V4h8v3M10 11v.1M14 13v.1M10 16v.1M15 17v.1M2 5l2 1M22 5l-2 1M2 14h2M22 14h-2', lkDim: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M3 3l18 18', lkFlare: 'M12 9a4 4 0 1 0 .1 0M12 2v4M12 20v3M2 13h4M18 13h4M5 6l3 3M19 6l-3 3M5 20l3-3M19 20l-3-3', lkSnuff: 'M2 9h12a3 3 0 1 0-3-3M2 13h17a3 3 0 1 1-3 3M2 17h9a2 2 0 1 1-2 2',
   lkHop: 'M4 20c-3-2-2-5 0-7 3 2 3 5 0 7zM20 10c-3-2-2-5 0-7 3 2 3 5 0 7zM6 12c2-6 7-8 11-6M17 6l-4-2M17 6l-3 3', lkWisp: 'M20 12c0 5-7 7-11 4 2 0 3-1 3-1-5 1-8-1-10-4 3 1 5 0 5 0-2-1-3-3-3-5 6 5 16-1 16 6zM16 12v.1', lkVigil: 'M12 1v3M9 4h6l1 3H8zM8 7v7h8V7M8 14h8v2H8zM2 22a10 6 0 0 1 20 0M12 13c-2-1-1-3 0-4 1 1 2 3 0 4z', lkBack: 'M12 21v-9M12 12l-5 4M12 12l5 4M5 21h14M12 9c-4-2-2-5 0-8 2 3 4 6 0 8zM4 8l2 1M20 8l-2 1',
-  smHammer: 'M4 3h13l4 4-4 4H4zM9 11h3v11H9zM7 3v8', smFile: 'M3 4l4 1-2 3zM12 2l4 3-5 1zM19 9l3 4-5 1zM5 14l5 1-3 4zM14 15l5 4-6 2z', smRune: 'M12 1l9 6v10l-9 6-9-6V7zM12 5v14M12 9l5-3M12 14l-5-3', smPlate: 'M5 4l4-2 3 2 3-2 4 2v8c0 5-3 8-7 10-4-2-7-5-7-10zM12 4v18M5 10h14M8 6v.1M16 6v.1', smTemper: 'M20 2l2 2L11 15l-2-2zM8 12l4 4M9 15l-6 6M4 4c2 2-1 3 1 5M9 2c2 2-1 3 1 5M20 14c2 2-1 3 1 5',
-  smSpike: 'M2 17c1-7 5-9 10-9s9 2 10 9zM5 11L2 4l6 4M12 8l0-7 3 7M19 11l3-7-6 4M2 17h20v3H2z', smBoot: 'M7 2h7v10l6 3v4H7zM7 5h7M8 19v4M13 19v4M18 19v4M2 8h3M1 12h4', smQuench: 'M12 2c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM12 9v5l3 2M2 21c3-2 5 2 8 0s5 2 8 0', smWeld: 'M2 14h8v6H2zM14 14h8v6h-8zM12 13V8M12 8l-3-5M12 8l4-5M12 8l-6-1M12 8l6-1M10 17h4', smAnvil: 'M2 7h15l5 2c-2 3-5 4-8 4v3l3 4H6l3-4v-3C5 13 2 11 2 7zM12 1v3M8 2v2M16 2v2',
+  smHammer: 'M4 3h13l4 4-4 4H4zM9 11h3v11H9zM7 3v8', smFile: 'M3 4l4 1-2 3zM12 2l4 3-5 1zM19 9l3 4-5 1zM5 14l5 1-3 4zM14 15l5 4-6 2z', smRune: 'M12 1l9 6v10l-9 6-9-6V7zM12 5v14M12 9l5-3M12 14l-5-3', smPlate: 'M5 4l4-2 3 2 3-2 4 2v8c0 5-3 8-7 10-4-2-7-5-7-10zM12 4v18M5 10h14M8 6v.1M16 6v.1', smRivet: 'M4 5h6v3H9v5l-2 3-2-3V8H4zM14 9h6v3h-1v5l-2 3-2-3v-5h-1zM12 2v3M3 19l3 2M11 19v3',
+  smKit: 'M3 8h18v12H3zM8 8V5h8v3M12 11v6M9 14h6M3 11h2M19 11h2', smBoot: 'M7 2h7v10l6 3v4H7zM7 5h7M8 19v4M13 19v4M18 19v4M2 8h3M1 12h4', smQuench: 'M12 2c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM12 9v5l3 2M2 21c3-2 5 2 8 0s5 2 8 0', smWeld: 'M2 14h8v6H2zM14 14h8v6h-8zM12 13V8M12 8l-3-5M12 8l4-5M12 8l-6-1M12 8l6-1M10 17h4', smAnvil: 'M2 7h15l5 2c-2 3-5 4-8 4v3l3 4H6l3-4v-3C5 13 2 11 2 7zM12 1v3M8 2v2M16 2v2',
   smRing: 'M6 12h9l3 1c-1 2-3 3-5 3v2l2 3H7l2-3v-2c-2 0-3-2-3-4zM12 10V3M9 3h6M4 8L2 6M20 8l2-2M2 12H1M22 12h1', smGate: 'M3 22V9a9 7 0 0 1 18 0v13M7 22V7M12 22V4M17 22V7M3 13h18M3 18h18', smBellow: 'M3 5l10 5v4L3 19zM13 12h9M7 7v10M18 8l4 4-4 4M2 12h-1', smMaster: 'M12 1l2 3v11h-4V4zM6 15h12M12 15v7M3 4v4M1 6h4M21 4v4M19 6h4M4 19v3M20 19v3', smSet: 'M9 2h6v5H9zM5 9h14l2 6-4 1v6h-4v-4h-2v4H7v-6l-4-1zM12 9v6'
 });
 Object.assign(ICON, {
   guidingflame: 'lkFlame', twinwicks: 'lkTwin', lamplight: 'lkBeam', lifeline: 'lkLine', sharedburden: 'lkShare', comelight: 'lkPull', lastcandle: 'lkCandle', fireflies: 'lkFlies', dimlights: 'lkDim', flare: 'lkFlare', snuff: 'lkSnuff', sparktospark: 'lkHop', willowisp: 'lkWisp', vigil: 'lkVigil', relight: 'lkBack',
-  sparkhammer: 'smHammer', hotfilings: 'smFile', strikingrune: 'smRune', runeplate: 'smPlate', temper: 'smTemper', spikes: 'smSpike', rocketboots: 'smBoot', quench: 'smQuench', weld: 'smWeld', dropanvil: 'smAnvil', ringanvil: 'smRing', forgegate: 'smGate', bellows: 'smBellow', masterwork: 'smMaster', fullset: 'smSet'
+  sparkhammer: 'smHammer', hotfilings: 'smFile', strikingrune: 'smRune', runeplate: 'smPlate', rivets: 'smRivet', patchkit: 'smKit', rocketboots: 'smBoot', quench: 'smQuench', weld: 'smWeld', dropanvil: 'smAnvil', ringanvil: 'smRing', forgegate: 'smGate', bellows: 'smBellow', goodasnew: 'smMaster', fullset: 'smSet'
 });
 // ============================================================ THE MASK CARVER: names, numbers and pictures only
 // The six bodies are in 66_zzmasks.js. What the spells do is in 86_zzi_carver.js. The class select scene is in 93_scenes_zcarver.js
@@ -23879,8 +23879,8 @@ KIND.lend = (c, o, dir) => {
 };
 
 // ---- main spells that help whoever they hit on your own side
-const wantsIt = (u, sp) => sp.mend ? u.hp < u.maxHp - 2 : sp.plate ? !(u.shieldU > T) || u.shield < PLATE_CAP - 3 : false;
-// called every step for shots with mend or plate. The one you aimed at draws it in. Others only stop it if they need it, so a healthy friend never blocks your view of the enemy
+const wantsIt = (u, sp) => !!sp.mend && u.hp < u.maxHp - 2;
+// called every step for shots with mend. The one you aimed at draws it in. Others only stop it if they need it, so a healthy friend never blocks your view of the enemy
 function mendShot(s, dt) {
   const { sp, c } = s, e = c.e;
   if (s.mended || s.life <= 0) return;
@@ -23897,7 +23897,7 @@ function mendShot(s, dt) {
     if (segUnit(s.p, _b.copy(s.p).addScaledVector(s.v, dt), u, sp.r + .15) < 0) continue;
     s.mended = s.caught = s.blocked = true;
     s.life = 0;
-    if (s.own) { if (sp.mend) giveHeal(e, u, sp.mend * c.pw); else sendHelp(c, u); }
+    if (s.own) { if (HELP[sp.id]) sendHelp(c, u); else giveHeal(e, u, sp.mend * c.pw); }
     mendFx(sp, u);
     return;
   }
@@ -23958,32 +23958,15 @@ function soaked(u, amt) {
 const boostOf = (e, sp) => {
   if (!sp.dmg || sp.kind === 'lend') return 1;
   let k = 1;
-  if (has(e, 'master')) k *= e.st.master.v;
   if (has(e, 'spice')) k *= e.st.spice.v;
-  if (has(e, 'temper') && (sp.cat === 'off' || sp.cat === 'ult')) k *= e.st.temper.v;
   return k;
 };
-// a tempered blow is spent as it is cast, on every machine
-{
-  const cast = EV.cast;
-  EV.cast = d => {
-    const e = ents.get(d[0]), sp = SPELLS[SPELL_IDS[d[1]]];
-    if (e && sp && has(e, 'temper') && sp.dmg && sp.kind !== 'lend' && (sp.cat === 'off' || sp.cat === 'ult')) {
-      const q = e.st.temper;
-      e.hot = { u: T + 3, by: q.by };
-      if (--q.n <= 0) delete e.st.temper;
-      sfx('smith_i', e.pos, 1.1, 1.3);
-      burst(e.model.tip(v3()), 26, { spd: [2, 8], life: [.2, .5], s0: .07, s1: .01, tile: 1, c: EL.smith.l2, c2: EL.smith.l, hdr: 4, str: .13, grav: 6 });
-    }
-    cast(d);
-  };
-}
 // before the shield. Returns what is left of the hit
 function eased(u, by, sp, a, lingering) {
   if (by && by.st && has(by, 'wither')) a *= 1 - by.st.wither.v;
   if (has(u, 'lit') && !lingering) a *= LIT_UP;
   if (by && !by.minion && !lingering) {
-    const g = has(by, 'master') ? by.st.master.by : by.hot && by.hot.u > T ? by.hot.by : has(by, 'spice') ? by.st.spice.by : 0;
+    const g = has(by, 'spice') ? by.st.spice.by : 0;
     if (g && g !== by.id) owe(g, a * .22);
   }
   const b = has(u, 'burden') && !lingering ? u.st.burden : null;
@@ -23999,13 +23982,8 @@ function eased(u, by, sp, a, lingering) {
 }
 // after the shield. a: what got through and what it stopped, together
 function answered(u, by, sp, a, lingering) {
+  if (a > 0) openKit(u);
   if (lingering || !(a > 1) || !body(u)) return;
-  if (has(u, 'spikes') && by && alive(by)) {
-    const q = u.st.spikes, back = Math.min(SPELLS.spikes.sting, a * SPELLS.spikes.back) * q.v;
-    if (q.by !== u.id) owe(q.by, back * .5);
-    setTimeout(() => { if (MS && MS.ph === 'fight' && alive(by)) EV.hit([u.id, by.id, SPELLS.spikes.i, back, 0, 0, 0, 0, 0, 0, 0, 1]); }, 50);
-    bcast('sting', [u.id, by.id]);
-  }
   if (has(u, 'flies') && u.hp > 0 && T > (u.flyT || 0)) {
     const q = u.st.flies;
     u.flyT = T + .35;
@@ -24024,10 +24002,9 @@ function spared(u) {
   bcast('spared', [u.id]);
   return true;
 }
-SHAPE.sting = [0, 1];
 SHAPE.flypop = [0];
 SHAPE.spared = [0];
-for (const k of ['sting', 'flypop', 'spared']) FROM_HOST.add(k);
+for (const k of ['flypop', 'spared']) FROM_HOST.add(k);
 
 // ============================================================ EVERY FRAME
 // a ring under the teammate my next helping spell would go to
@@ -24071,7 +24048,7 @@ function litMarks() {
   for (const [id, o] of LITS) if (o.seen !== T) { scene.remove(o); LITS.delete(id); }
 }
 EACH_FRAME.push(dt => { aimRing(dt); litMarks(); payThanks(); });
-ON_CLEAR.push(() => { OWED.clear(); for (const o of LITS.values()) scene.remove(o); LITS.clear(); for (const e of ents.values()) { e.aid = null; e.hot = null; } });
+ON_CLEAR.push(() => { OWED.clear(); for (const o of LITS.values()) scene.remove(o); LITS.clear(); for (const e of ents.values()) e.aid = null; });
 
 // ---- things that are worn. make: builds it. place(g, u, s): puts it on u, s seconds after it was thrown. on(): false once it should come off
 const FLY = .28;
@@ -24111,17 +24088,18 @@ function needy(e, sp) {
   if (sp.need === 'hurt') return best(u => u.hp < u.maxHp * .72, frac);
   if (sp.need === 'danger') return best(u => u.hp < u.maxHp * .45 && underFire(u) && u.pos.distanceTo(e.pos) > 7, frac);
   if (sp.need === 'front') return best(u => underFire(u) && u.hp < u.maxHp * .9 && !has(u, WORN[sp.id] || 'x'), frac);
-  if (sp.need === 'fight') return best(u => inFightNow(u) && !isHelper(u) && !has(u, 'temper'), u => u.pos.distanceTo(e.pos)) || best(u => inFightNow(u) && u === e, () => 0);
+  if (sp.need === 'fight') return best(u => inFightNow(u) && !isHelper(u), u => u.pos.distanceTo(e.pos)) || best(u => inFightNow(u) && u === e, () => 0);
   if (sp.need === 'far') return best(u => !inFightNow(u) && Math.hypot(u.vel.x, u.vel.z) > 5 && !has(u, 'boots'), u => u.pos.distanceTo(e.pos));
   return null;
 }
-const WORN = { sharedburden: 'burden', lastcandle: 'candle', fireflies: 'flies', spikes: 'spikes' };
+const WORN = { sharedburden: 'burden', lastcandle: 'candle', fireflies: 'flies', patchkit: 'patch' };
 // when to use a helping spell that is not for one teammate. e: the bot, s: the spell
 const BOT_HELP = {
   dimlights: (e, s) => matesOf(e).concat(e).filter(u => u.pos.distanceTo(e.pos) < s.r && u.hp < u.maxHp * .5 && underFire(u)).length > 0,
   vigil: (e, s) => matesOf(e).concat(e).filter(u => u.pos.distanceTo(e.pos) < s.r && u.hp < u.maxHp * .5 && underFire(u)).length > 0,
   relight: (e, s) => [...ents.values()].some(u => u.team === e.team && u.dead) || matesOf(e).concat(e).filter(u => u.hp < u.maxHp * .5).length > 1,
-  masterwork: e => matesOf(e).some(inFightNow)
+  goodasnew: e => { const L = matesOf(e).concat(e); return L.some(u => u.hp < u.maxHp * .35 && underFire(u)) || L.filter(u => u.hp < u.maxHp * .6).length > 1; },
+  ringanvil: (e, s) => matesOf(e).concat(e).filter(u => u.pos.distanceTo(e.pos) < s.r && u.hp < u.maxHp * .7).length > (matesOf(e).length ? 1 : 0)
 };
 function botHelp(e, D) {
   if (!(lends(e) || (SPELLS[e.build.slots.pri] || {}).mend) || e.dead || MS.ph !== 'fight' || T < (e.helpT || 0)) return;
@@ -24141,8 +24119,8 @@ function botHelp(e, D) {
   // the main spell, at a friend who needs it more than an enemy does
   const p = SPELLS[S.pri];
   if (!p || (e.cd.pri || 0) > T) return;
-  const u = matesOf(e).filter(q => (p.mend ? q.hp < q.maxHp * .8 : inFightNow(q) && wantsIt(q, p)) && q.pos.distanceTo(e.pos) < (p.range || 26) && exposed(E, q, midOf(q))).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-  if (!u || Math.random() > (p.mend ? .75 : .45)) return;
+  const u = matesOf(e).filter(q => q.hp < q.maxHp * .8 && q.pos.distanceTo(e.pos) < (p.range || 26) && exposed(E, q, midOf(q))).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+  if (!u || Math.random() > .75) return;
   e.shootU = u;
   e.shootAt = T;
   e.yaw += angDiff(e.yaw, Math.atan2(u.pos.x - e.pos.x, u.pos.z - e.pos.z)) * .8;
@@ -24159,14 +24137,12 @@ function botFollow(e, A) {
 function supportNums(s, p) {
   const n = {};
   if (s.mend) n.mend = String(Math.round(s.mend * p));
-  if (s.plate) n.plate = String(Math.round(s.plate * p));
-  if (s.sting) n.sting = String(Math.round(s.sting * p));
   if (s.up) n.up = String(Math.round((s.up - 1) * 100));
   return n;
 }
 const supportLabels = {
   burden: ['Burden shared', '#ffd9a8'], candle: ['Last candle', '#ffe6b8'], flies: ['Fireflies', '#e6ff9a'], vigil: ['In the light', '#fff0c8'], lit: ['Lit up', '#ffc27a'],
-  temper: ['Tempered', '#ffb08a'], spikes: ['Spiked', '#ffb08a'], boots: ['Rocket boots', '#ffd97a'], master: ['Masterwork', '#ffd97a']
+  rivets: ['Riveted', '#ffb08a'], patch: ['Patch kit', '#ffd97a'], boots: ['Rocket boots', '#ffd97a']
 };
 // ============================================================ THE ANGLER'S FOLLOW-THROUGH: what happens after the hook, the net or the fish has landed
 // ---- the pike: about three metres, a third of it mouth. Nose along +z
@@ -24679,7 +24655,7 @@ addLayers({
   spared: [['o', 1.4, 'sine', 523, 523, 0, .34], ['o', 1.4, 'sine', 659, 659, 0, .28, .06], ['o', 1.4, 'sine', 784, 784, 0, .26, .12], ['o', 1.2, 'triangle', 1046, 1046, 0, .12, .18], ['n', .6, 'bandpass', 500, 3400, 1, .9]],
   vigil: [['o', 2, 'sine', 131, 131, 0, .6], ['o', 2, 'sine', 196, 196, 0, .45, .05], ['o', 1.8, 'triangle', 392, 392, 0, .2, .15], ['o', 1.6, 'sine', 784, 784, 0, .16, .3], ['n', 1.2, 'lowpass', 900, 200, 1, .7]]
 }, { kindle: -16, lampchime: -16.5, snuffout: -15, flareup: -12, fireflies: -19, flypop: -18, spared: -10.5, vigil: -10.5 });
-// ============================================================ THE RUNESMITH: makes other people dangerous
+// ============================================================ THE RUNESMITH: puts other people back together
 const HOT = [1, .42, .16], YELLOW = [1, .82, .42];
 const ironMat = () => lkMat('smIr', () => new THREE.MeshStandardMaterial({ color: '#85818f', metalness: .8, roughness: .36, emissive: '#5a2412', emissiveIntensity: .3, flatShading: true, side: THREE.DoubleSide }));
 const hotMat = () => lkMat('smHo', () => gm('#ff5a22', 3.2, { color: '#3a0c04', metalness: .3 }));
@@ -24721,9 +24697,13 @@ for (const id of ['sparkhammer', 'hotfilings', 'strikingrune']) SHOT_STEP[id] = 
 HIT_LOOK.sparkhammer = (p, s) => { spray(p, 18 * s, 10); sign(p, 'star', '#ffc27a', .6 * s, .2, { hdr: 3 }); };
 HIT_LOOK.hotfilings = (p, s) => spray(p, 7 * s, 6);
 HIT_LOOK.strikingrune = (p, s) => { sign(p, 'hammer', '#ff9a5a', .9 * s, .4, { roll: 0, grow: .4 }); spray(p, 34 * s, 13, 4); wave(p, .4, .3); };
-// the armour main spells hand out
-const smallPlate = (c, u) => { armourUp(c, u, c.sp.plate * Math.min(2, c.pw), PLATE_CAP, PLATE_DUR); mendFx(c.sp, u); };
-HELP.sparkhammer = HELP.hotfilings = HELP.strikingrune = smallPlate;
+// heals u. What they do not need becomes armour, up to cap. The spare part is worked out before the heal arrives
+function fixUp(c, u, heal, cap, dur) {
+  const spare = heal - Math.max(0, u.maxHp - u.hp);
+  if (spare > 1) armourUp(c, u, spare, cap, dur);
+  if (c.own) giveHeal(c.e, u, heal);
+}
+HELP.sparkhammer = HELP.hotfilings = HELP.strikingrune = (c, u) => { fixUp(c, u, c.sp.mend * c.pw, PLATE_CAP, PLATE_DUR); mendFx(c.sp, u); };
 SHOT_END.strikingrune = s => {
   const R = s.sp.splash * (1 + .06 * (s.c.rk - 1));
   shock(s.p, R, EL.smith.c, .35);
@@ -24743,18 +24723,16 @@ const plateSet = () => {
   }), ironMat()), new THREE.Mesh(lkGeo('smPr', () => welded([new THREE.TorusGeometry(.11, .02, 5, 6).translate(0, 1.26, .4), new THREE.TorusGeometry(.11, .02, 5, 6).translate(0, 1.26, -.42), ...[-1, 1].flatMap(s => [.5, 2.6].map(a => new THREE.TorusGeometry(.055, .013, 4, 3).rotateX(-.22).translate(0, .76, .465).rotateY(s * a)))])), runeGlow()));
   return g;
 };
-const spikeSet = () => {
+// a small iron chest on the hip, with a strap over the shoulder
+const kitSet = () => {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(lkGeo('smSp', () => {
-    const L = [];
-    for (const s of [-1, 1]) {
-      L.push(new THREE.SphereGeometry(.21, 14, 7, 0, 6.3, 0, 1.5).scale(1.1, .85, 1.15).translate(s * .4, 1.42, 0), new THREE.TorusGeometry(.215, .025, 6, 20).rotateX(Math.PI / 2).scale(1.08, 1, 1.13).translate(s * .4, 1.44, 0));
-      for (const [x, z, h] of [[.12, 0, .42], [.06, .13, .3], [.06, -.13, .3], [-.05, 0, .32]]) L.push(new THREE.ConeGeometry(.05, h, 7).translate(0, h / 2, 0).rotateZ(-s * (x * 4.5 + .15)).rotateX(z * 3.4).translate(s * (.4 + x), 1.56 - x * .35, z));
-    }
-    return welded(L);
-  }), ironMat()), new THREE.Mesh(lkGeo('smSr', () => welded([-1, 1].map(s => new THREE.TorusGeometry(.225, .012, 5, 22).rotateX(Math.PI / 2).scale(1.08, 1, 1.13).translate(s * .4, 1.485, 0)))), hotMat()));
-  for (const o of g.children) o.position.set(0, -.1, 0);
-  g.children.forEach(o => { o.scale.x = .86; });
+  g.add(new THREE.Mesh(lkGeo('smKt', () => welded([new RoundedBoxGeometry(.17, .3, .36, 2, .035).translate(-.47, .8, .02), new RoundedBoxGeometry(.2, .06, .39, 1, .02).translate(-.47, .92, .02), new RoundedBoxGeometry(.05, .09, .08, 1, .015).translate(-.57, .9, .02), new THREE.TorusGeometry(.5, .028, 6, 40).scale(.82, 1, 1).rotateY(Math.PI / 2).rotateZ(-.62).translate(-.02, 1.13, 0)])), ironMat()), new THREE.Mesh(lkGeo('smKr', () => welded([new RoundedBoxGeometry(.02, .17, .05, 1, .005).translate(-.565, .76, .02), new RoundedBoxGeometry(.02, .05, .17, 1, .005).translate(-.565, .76, .02)])), runeGlow()));
+  return g;
+};
+// two iron bands, and the hot rivets that hold them on
+const rivetSet = () => {
+  const g = new THREE.Group(), at = (y, r, n, f) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.283; return f(Math.cos(a) * r, y, Math.sin(a) * r); });
+  g.add(new THREE.Mesh(lkGeo('smRb', () => welded([lathe([[.4, 1.16], [.425, 1.17], [.425, 1.25], [.4, 1.26], [.39, 1.21], [.4, 1.16]], 30), lathe([[.4, .84], [.425, .85], [.425, .93], [.4, .94], [.39, .89], [.4, .84]], 30)])), ironMat()), new THREE.Mesh(lkGeo('smRd', () => welded([...at(1.21, .43, 10, (x, y, z) => new THREE.SphereGeometry(.034, 9, 7).translate(x, y, z)), ...at(.89, .43, 10, (x, y, z) => new THREE.SphereGeometry(.034, 9, 7).translate(x, y, z))])), hotMat()));
   return g;
 };
 const bootSet = () => {
@@ -24770,20 +24748,34 @@ function wearPlate(c, u, amt, dur) {
 }
 HELP.runeplate = (c, u) => { wearPlate(c, u, c.sp.amt * c.pw, c.sp.dur); sfx('anvil', u.pos, 1.1); };
 
-function wearSpikes(c, u, dur) {
-  u.st.spikes = { u: T + dur, v: Math.min(2, c.pw), by: c.e.id };
-  const q = u.st.spikes;
-  fitted(c, u, spikeSet, dur, () => u.st.spikes === q && has(u, 'spikes'), (g, w) => { if (T - (w.stingT || -9) < .2) g.scale.multiplyScalar(1.25); });
+// ---- Patch Kit: worn until its owner is in trouble. The host opens it, so that it opens once and for everybody
+HELP.patchkit = (c, u) => {
+  const { sp, e } = c, q = u.st.patch = { u: T + sp.dur, v: c.pw, by: e.id };
+  sfx('anvil', u.pos, .9, 1.4);
+  fitted(c, u, kitSet, sp.dur, () => u.st.patch === q && has(u, 'patch'), () => { });
+  if (isHost()) after(FLY, () => openKit(u));   // thrown to somebody who already needs it
+};
+SHAPE.kit = [0];
+FROM_HOST.add('kit');
+// host only
+function openKit(u) {
+  if (!body(u) || u.minion || !alive(u) || !has(u, 'patch') || u.hp >= u.maxHp * SPELLS.patchkit.below) return;
+  const q = u.st.patch;
+  bcast('kit', [u.id]);
+  EV.hl([q.by, u.id, SPELLS.patchkit.heal * q.v]);
 }
-HELP.spikes = (c, u) => { wearSpikes(c, u, c.sp.dur); sfx('anvil', u.pos, 1.1, .85); };
-EV.sting = d => {
-  const u = unit(d[0]), w = unit(d[1]);
-  if (!u || !w) return;
-  u.stingT = T;
-  const a = midOf(u), b = midOf(w);
-  a.y += .4;
-  spray(a, 14, 9);
-  if (a.distanceTo(b) < 40) lightning(a, b, EL.smith.c, .07, .18, .03);
+EV.kit = d => {
+  const u = ents.get(d[0]);
+  if (!u) return;
+  const p = midOf(u);
+  delete u.st.patch;
+  spray(p, 34, 9, 3);
+  bits(p, 'rivet', 10, 5);
+  shock(u.pos, 2.2, EL.smith.c2, .45);
+  sign(p, 'hammer', '#ffd97a', .8, .45, { roll: 0, grow: .3 });
+  sfx('clamp', p, 1.4, .8);
+  sfx('weldarc', p, .9, 1.2);
+  if (u === me) ui.banner('', 'Your patch kit opened', 1.2);
 };
 
 function wearBoots(c, u, dur) {
@@ -24797,43 +24789,38 @@ function wearBoots(c, u, dur) {
 }
 HELP.rocketboots = (c, u) => { wearBoots(c, u, c.sp.dur); sfx('bootjet', u.pos, 1.1); };
 
-// ---- Temper: their weapon glows until the blow is struck
-function wearTemper(c, u, n, dur, up) {
-  u.st.temper = { u: T + dur, v: up, n, by: c.e.id };
-  const q = u.st.temper;
-  zones.push({ custom: true, step(dt) {
-    if (u.st.temper !== q || !has(u, 'temper') || !alive(u)) return false;
-    if (has(u, 'hidden')) return true;
-    const p = u.model.tip(v3()), k = seeFp(u) ? .45 : 1;
-    P(p.x, p.y, p.z, 0, 0, 0, .05, .85 * k, .8 * k, 0, HOT, .55, { hdr: 1.8 });
-    if (Math.random() < dt * 40) P(p.x + rnd(-.1, .1), p.y + rnd(-.2, .1), p.z + rnd(-.1, .1), rnd(-.5, .5), rnd(.5, 1.6), rnd(-.5, .5), rnd(.3, .7), .05 * k, .01, 1, YELLOW, 1, { hdr: 4, str: .08, grav: 3 });
-    for (let i = 0; i < 3; i++) { const a = T * 5 + i * 2.094; P(p.x + Math.cos(a) * .3 * k, p.y + Math.sin(T * 3 + i) * .06, p.z + Math.sin(a) * .3 * k, 0, 0, 0, .09, .09 * k, .05 * k, 9, YELLOW, 1, { hdr: 3 }); }
+// ---- Rivets: one goes in every half second
+HELP.rivets = (c, u) => {
+  const { sp, e } = c, n = Math.round(sp.dur * 2), q = u.st.rivets = { u: T + sp.dur, v: 1, by: e.id };
+  let left = n, next = T + FLY;
+  if (e !== u) rayMesh(e.model.tip(v3()), midOf(u), .08, 'smith', .3);
+  sfx('sizzlehot', u.pos, .8);
+  fitted(c, u, rivetSet, sp.dur, () => u.st.rivets === q && has(u, 'rivets'), () => { });
+  zones.push({ custom: true, step() {
+    if (!left || u.st.rivets !== q || !alive(u)) return false;
+    if (T < next) return true;
+    next += .5 * (sp.dur - FLY) / sp.dur;
+    left--;
+    const a = rnd(6.283), p = v3(u.pos.x + Math.cos(a) * .42, u.pos.y + (left % 2 ? 1.21 : .89), u.pos.z + Math.sin(a) * .42);
+    if (!seeFp(u) && !has(u, 'hidden')) spray(p, 9, 5);
+    sfx('clamp', p, .55, rnd(1.1, 1.35));
+    if (c.own) giveHeal(e, u, sp.heal * c.pw / n);
     return true;
   } });
-}
-HELP.temper = (c, u) => {
-  const { sp, e } = c, p = u.model.tip(v3());
-  if (e !== u) rayMesh(e.model.tip(v3()), p, .1, 'smith', .3);
-  wearTemper(c, u, sp.n, sp.dur, 1 + (sp.up - 1) * (.85 + .15 * c.rk));
-  spray(p, 30, 8);
-  sfx('anvil', u.pos, 1.2, 1.25);
-  sfx('sizzlehot', u.pos, .9);
 };
 // ---- Quench
 HELP.quench = (c, u) => {
-  const { sp } = c, p = midOf(u), skip = sp.skip * (.8 + .2 * c.rk);
-  u.st.quick = { u: T + sp.dur, v: .72 };
-  if (u.local) for (const k of Object.keys(SLOTS)) if ((u.cd[k] || 0) > T) u.cd[k] -= skip;
+  const { sp, e } = c, p = midOf(u);
+  for (const n of ['burn', 'poison', 'bleed', 'slow', 'root', 'heavy', 'blind', 'laugh', ...NEW_AILS]) delete u.st[n];
   sfx('quench', u.pos, 1.4);
   burst(p, 34, { spd: [.6, 3.4], up: 2.6, rad: .4, life: [.6, 1.4], s0: .45, s1: 1.6, tile: 2, c: [.85, .92, 1], a: .32, add: .2, drag: 2 });
   burst(v3(p.x, p.y + 1.6, p.z), 26, { spd: [.6, 2.4], life: [.5, 1], s0: .1, s1: .04, tile: 14, c: [.55, .85, 1], hdr: 1.6, grav: 12, add: .3 });
   sign(p, 'ripple', '#a8dcff', .9, .5, { grow: .9 });
-  if (u === me && c.e !== me) ui.banner('', c.e.name + ' cooled your spells down', 1.3);
+  if (c.own) giveHeal(e, u, sp.heal * c.pw);
 };
 // ---- Weld: people, and the machines and creatures round them
 HELP.weld = (c, u) => {
   const { sp, e } = c, p = midOf(u);
-  for (const n of ['burn', 'poison', 'bleed', 'slow', 'root', 'heavy', 'blind', 'float', 'laugh', ...NEW_AILS]) delete u.st[n];
   if (e !== u) { rayMesh(e.model.tip(v3()), p, .12, 'smith', .5); lightning(e.model.tip(v3()), p, EL.smith.c2, .08, .3, .05); }
   for (let i = 0; i < 4; i++) after(i * .09, () => { spray(v3(p.x + rnd(-.3, .3), p.y + rnd(-.5, .5), p.z + rnd(-.3, .3)), 12, 7); flash(p, '#cfe4ff', 50, .08, 9); });
   sfx('weldarc', u.pos, 1.2);
@@ -24848,11 +24835,9 @@ HELP.weld = (c, u) => {
 };
 // ---- The Full Set
 HELP.fullset = (c, u) => {
-  const { sp } = c;
+  const { sp, e } = c;
   wearPlate(c, u, sp.amt * c.pw, sp.dur);
-  after(.12, () => { if (alive(u)) wearSpikes(c, u, sp.dur - .12); });
-  after(.24, () => { if (alive(u)) wearBoots(c, u, sp.dur - .24); });
-  after(.36, () => { if (alive(u)) { wearTemper(c, u, 3, sp.dur - .36, 1.45); spray(u.model.tip(v3()), 40, 10); } });
+  after(FLY, () => { if (!alive(u)) return; spray(midOf(u), 40, 10); healFx(u); if (c.own) giveHeal(e, u, sp.heal * c.pw); });
   for (let i = 0; i < 4; i++) after(.28 + i * .13, () => { if (alive(u)) { sfx('anvil', u.pos, 1.2, .8 + i * .16); shock(u.pos, 2 + i * .8, i % 2 ? EL.smith.c2 : EL.smith.c, .4); } });
   after(.7, () => { if (alive(u)) { runeCircle(u.pos, EL.smith.c, 2.6, 1.6); haWord(u, 'FULL SET!', '#ffe6a0', '#6a1c08'); fxImpact('smith', midOf(u), 2, false); } });
 };
@@ -24885,6 +24870,19 @@ KIND.dropanvil = (c, o, dir, t) => {
   after(sp.delay, () => {
     inRadius(c, t, r, u => ctxHurt(c, u, sp.dmg, { st: sp.st, kb: away(u, t, 7, 4) }));
     W.temp.push(Object.assign(boxCol(t.x, t.y - .3, t.z, 1.45 * S, 1.05 * S + .3, .5 * S), { c: Math.cos(yaw), s: Math.sin(yaw), u: T + sp.stay - .3 }));
+    // it stays hot, and mends whoever stands by it
+    const ring = new THREE.Mesh(lkGeo('smNr', () => new THREE.RingGeometry(.97, 1, 64).rotateX(-Math.PI / 2)), lkMat('smNr', () => new THREE.MeshBasicMaterial({ color: new THREE.Color(EL.smith.c2).multiplyScalar(1.4), transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })));
+    ring.renderOrder = 10;
+    addLive(ring, sp.stay - .3, k => { ring.position.set(t.x, t.y + .08, t.z); ring.scale.setScalar(sp.near * easeOut(k * 14) * clamp((1 - k) * 12, .001, 1)); });
+    let next = T + .5;
+    zones.push({ custom: true, u: T + sp.stay - .3, step(dt) {
+      if (Math.random() < dt * 14) { const a = rnd(6.283), q = rnd(1.2, sp.near); P(t.x + Math.cos(a) * q, t.y + .1, t.z + Math.sin(a) * q, 0, rnd(.6, 1.5), 0, rnd(.6, 1.1), .07, .015, 14, YELLOW, 1, { hdr: 3, fin: .2 }); }
+      if (T > next) {
+        next += .5;
+        if (c.own) for (const u of [...matesOf(e), e]) if (alive(u) && Math.hypot(u.pos.x - t.x, u.pos.z - t.z) < sp.near && Math.abs(u.pos.y - t.y) < 3) giveHeal(e, u, sp.mend * .5 * c.pw);
+      }
+      return T < this.u;
+    } });
   });
 };
 // ---- Ring the Anvil
@@ -24912,7 +24910,7 @@ KIND.ringanvil = c => {
     if (c.own) for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(e.pos) < sp.r + 1) sendHelp(c, u);
   });
 };
-HELP.ringanvil = smallPlate;
+HELP.ringanvil = (c, u) => { mendFx(c.sp, u); spray(midOf(u), 14, 6); if (c.own) giveHeal(c.e, u, c.sp.heal * c.pw); };
 REACH.push('ringanvil');
 // ---- Forge Gate: enemy shots stop at it, your team's come out hotter
 KIND.forgegate = (c, o, dir, t) => {
@@ -24968,51 +24966,38 @@ HELP.bellows = (c, u) => {
   burst(v3(u.pos.x, u.pos.y + .3, u.pos.z), 10, { spd: [1, 4], flat: .3, life: [.3, .7], s0: .3, s1: 1, tile: 2, c: [.6, .55, .5], a: .3, add: .1, drag: 3 });
 };
 
-// ============================================================ MASTERWORK
-// a giant copy of whatever somebody carries. Fighters with nothing in their hands get a hammer
-const copyMat = () => lkMat('smGc', () => new THREE.MeshStandardMaterial({ color: '#c8602a', emissive: '#ff4a10', emissiveIntensity: .75, metalness: .55, roughness: .3 }));
-function giantCopy(u) {
-  const st = u.model.staff, g = new THREE.Group();
-  let n = 0;
-  if (st) st.traverse(o => { if (o.isMesh && o.visible) n++; });
-  if (n && !HELD[u.school]) {
-    const q = st.clone(true);
-    q.position.set(0, 0, 0);
-    q.rotation.set(0, 0, 0);
-    q.scale.setScalar(1);
-    q.visible = true;
-    const L = [];
-    q.traverse(o => { if (o.isMesh) L.push(o); });
-    for (const o of L) { o.material = copyMat(); o.castShadow = false; o.userData = {}; }
-    g.add(q);
-  } else { const h = hammerMesh(1.7, true); h.position.y = .2; g.add(h); }
-  return g;
-}
-KIND.masterwork = c => {
+// ============================================================ GOOD AS NEW: one enormous hammer for each of them
+KIND.goodasnew = c => {
   const { sp, e } = c;
-  sfx('anvil', e.pos, 2, .7);
-  after(.2, () => sfx('anvil', e.pos, 1.8, .9));
-  after(.4, () => sfx('anvil', e.pos, 2, 1.2));
+  sfx('anvil', e.pos, 1.6, .7);
   shock(e.pos, 10, EL.smith.c, .8);
   spray(v3(e.pos.x, e.pos.y + 1.4, e.pos.z), 80, 16, 6);
   if (c.own) for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(e.pos) < sp.r) sendHelp(c, u);
 };
-HELP.masterwork = (c, u) => {
-  const { sp, e } = c, dur = sp.dur, g = giantCopy(u), t0 = T;
-  u.st.master = { u: T + dur, v: 1 + (sp.up - 1) * (.85 + .15 * c.rk), by: e.id };
-  const q = u.st.master;
-  runeCircle(u.pos, EL.smith.c, 2, 1.4);
-  spray(midOf(u), 30, 9, 4);
-  flash(midOf(u), EL.smith.c, 90, .5, 12);
-  addLive(g, dur, (k, dt) => {
-    const s = k * dur, p = u.model.root.position, hit = clamp(1 - (T - (u.lastCast || -9)) * 3.2, 0, 1), swing = Math.sin(hit * Math.PI), y = u.yaw;
-    g.visible = u.st.master === q && alive(u) && !has(u, 'hidden') && !seeFp(u);
-    if (!g.visible) return;
-    // over the right shoulder, and it comes down whenever they cast
-    g.position.set(p.x - Math.cos(y) * (1.15 - swing * .5) - Math.sin(y) * (.5 - swing * 1.1), p.y + 2.5 + Math.sin(T * 2.1) * .12 - swing * .3, p.z + Math.sin(y) * (1.15 - swing * .5) - Math.cos(y) * (.5 - swing * 1.1));
-    g.rotation.set(.12 + swing * 1.25, y, .22, 'YXZ');
-    g.scale.setScalar(2.1 * easeOut(s * 2.5) * clamp((dur - s) * 4, .001, 1));
-    if (Math.random() < dt * 34) { _a.set(rnd(-.15, .15), rnd(-.9, 1.1), rnd(-.15, .15)).applyEuler(g.rotation).multiplyScalar(2.1).add(g.position); P(_a.x, _a.y, _a.z, rnd(-.3, .3), rnd(.3, 1.4), rnd(-.3, .3), rnd(.4, .9), .06, .01, 14, Math.random() < .5 ? YELLOW : HOT, 1, { hdr: 3.6 }); }
+HELP.goodasnew = (c, u) => {
+  const { sp } = c, g = new THREE.Group(), h = hammerMesh(3.1, true), down = .5, turn = u.yaw + Math.PI / 2;
+  // it swings about the end of its handle, up high on one side, and stops just over their head
+  h.position.y = 1.5;
+  g.add(h);
+  runeCircle(u.pos, EL.smith.c, 2, 1.2);
+  sfx('whistle', u.pos, .8, 1.3);
+  addLive(g, down + .35, k => {
+    const s = k * (down + .35), q = clamp(s / down, 0, 1), p = u.model.root.position, lift = seeFp(u) ? 1.1 : 0;   // higher up in first person, out of the way of my own eyes
+    g.visible = alive(u) && !has(u, 'hidden');
+    g.position.set(p.x - Math.sin(turn) * 2.75, p.y + 2.3 + lift, p.z - Math.cos(turn) * 2.75);
+    g.rotation.set(lerp(-.55, 1.5, q * q * q) - Math.max(0, s - down) * 1.1, turn, 0, 'YXZ');
+    g.scale.setScalar(easeOut(s * 6) * clamp((down + .35 - s) * 7, .001, 1));
+  });
+  after(down, () => {
+    if (!alive(u)) return;
+    const p = midOf(u);
+    fixUp(c, u, sp.heal * c.pw, sp.cap, sp.dur);
+    healFx(u);
+    sfx('anvil', p, 1.5, rnd(.95, 1.1));
+    spray(v3(p.x, p.y + .8, p.z), 46, 12, 4);
+    shock(u.pos, 2.8, EL.smith.c2, .5);
+    flash(p, EL.smith.c, 90, .4, 12);
+    if (u === me && c.e !== me) ui.banner('', c.e.name + ' hammered you back into shape', 1.4);
   });
 };
 
@@ -28544,7 +28529,7 @@ const GESTURE_FOR = {
   bigdice: 'drop', pickup52: 'spread', roulette: 'turn', cardhouse: 'raise', fold: 'vanish', jackpot: 'pull', royalflush: 'fall',
   greatblade: 'crack', spears: 'raise', paperwall: 'raise', turnflat: 'vanish', rideplane: 'jump', paperdragon: 'call', cranestorm: 'fall',
   flycast: 'pull', sethook: 'pull', crabpot: 'drop', netfence: 'raise', reelin: 'pull', leviathan: 'call', deeplure: 'press',
-  lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', masterwork: 'spread'
+  lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', goodasnew: 'spread'
 };
 const SIGN_GATHER = [
   [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],
@@ -29092,8 +29077,6 @@ function stats(id, rk, who = me) {
   if (n.heal) o.push(n.heal + (n.hps ? ' healing a second' : ' healing'));
   if (n.amt) o.push(n.amt + ' absorbed');
   if (n.mend) o.push(n.mend + (n.count ? ' × ' + n.count : '') + ' healing to a teammate');
-  if (n.plate) o.push(n.plate + (n.count ? ' × ' + n.count : '') + ' armour to a teammate');
-  if (n.sting) o.push('up to ' + n.sting + ' damage back');
   if (n.up) o.push(n.up + '% more damage');
   if (n.dur) o.push(n.dur + ' s');
   o.push(n.charge ? 'charges from ' + n.charge + (SCHOOLS[who.school].helps ? ' damage dealt or help given' : ' damage dealt') : n.cd + ' s recharge');
@@ -29116,8 +29099,6 @@ function shopNums(id, r) {
     + shopNum(n.heal, up.heal, '', n.hps ? 'healing a second' : 'healing')
     + shopNum(n.amt, up.amt, '', 'absorbed')
     + shopNum(n.mend, up.mend, n.count ? ' × ' + n.count : '', 'to a teammate')
-    + shopNum(n.plate, up.plate, n.count ? ' × ' + n.count : '', 'armour given')
-    + shopNum(n.sting, up.sting, '', 'most sent back')
     + shopNum(n.up, up.up, '%', 'more damage');
   const wait = n.charge ? shopNum(n.charge, up.charge, '', SCHOOLS[me.school].helps ? 'damage or help' : 'damage to charge') : shopNum(n.cd, up.cd, ' s', 'recharge');
   let h = `<div>${effect}</div><div>${shopNum(n.dur, up.dur, ' s', 'lasts')}</div><div>${wait}</div>`;
@@ -29537,7 +29518,7 @@ function buildsOf(school) {
   return save.builds[school];
 }
 // a spell that was replaced by another: a saved build gets the new one in its place
-const REPLACED = { spearthrust: 'spearflurry', hourglass: 'childhood' };
+const REPLACED = { spearthrust: 'spearflurry', hourglass: 'childhood', temper: 'rivets', spikes: 'patchkit', masterwork: 'goodasnew' };
 function renewBuild(b) {
   for (const old in REPLACED) {
     if (!b.own || !b.own[old]) continue;
@@ -31366,8 +31347,8 @@ CUTS.smith = { D: 5.6, hit: 3.55,
     if (!calm.matches) shakeAt(PV.pos, .12 + i * .1);
   }]),
   [2.45, () => { const q = spot(.85, -.35, .7); sfx('quench', null, 1); burst(q, 12, { spd: [.3, 1.2], up: 1.8, rad: .15, life: [.4, .8], s0: .2, s1: .7, tile: 2, c: [.85, .9, 1], a: .3, add: .2, drag: 2 }); }],
-  // plates, spikes and boots come in from three sides
-  ...[[2.75, plateSet, 2.2, 1.3], [2.98, spikeSet, -2.2, 2.6], [3.21, bootSet, .2, .3]].map(([t0, make, a, h], i) => [t0, () => {
+  // plates, a patch kit and boots come in from three sides
+  ...[[2.75, plateSet, 2.2, 1.3], [2.98, kitSet, -2.2, 2.6], [3.21, bootSet, .2, .3]].map(([t0, make, a, h], i) => [t0, () => {
     const g = make();
     sfx('whistle', null, .4, 1.4);
     let on = false;
@@ -32411,7 +32392,7 @@ const SHOW = {
   paint: () => [new THREE.Mesh(pudGeo(), pudMat('red', 3))],
   angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true }), makePike().g],
   lamp: () => [new THREE.Mesh(flameGeo(), flameMat()), new THREE.Mesh(flameGeo(), ghostMat()), bigLantern()],
-  smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat()), new THREE.Mesh(anvilGeo(), copyMat())],
+  smith: () => [plateSet(), kitSet(), rivetSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat())],
   carver: () => [new THREE.Mesh(webGeo(), webMat()), LOOK.hollowface(), LOOK.cursedmask(), LOOK.cobraspit(), new THREE.Mesh(blankMask(), tongueMat())],
   tea: () => { const S = stormShow(), L = Object.keys(BREWS).map(k => potModel(k, true)); return [S.dome, S.puds, S.drops, ...L, potModel('mendtea', false), new THREE.Mesh(barkGeo(), barkSkin()), new THREE.Sprite(potSign('mendtea'))]; },
   marrow: () => { const L = makePillar(false), D = makePillar(true); L.g.add(new THREE.Mesh(markRing(), lkMat('mmMark' + FRIEND, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(FRIEND).multiplyScalar(1.5), transparent: true, opacity: .9, depthTest: false, depthWrite: false })))); return [L.g, D.g, ...(ECL.o ? [] : [ECL.o = makeEclipse(), ECL.o.userData.dusk]), new THREE.Mesh(ribsGeo(), menderBone()), sunOrb(), bigHand(1, 1), Object.assign(new THREE.Mesh(G.sphL, UNSEEN_MAT), { castShadow: true })]; },

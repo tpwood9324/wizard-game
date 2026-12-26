@@ -1,4 +1,4 @@
-// ============================================================ THE RUNESMITH: makes other people dangerous
+// ============================================================ THE RUNESMITH: puts other people back together
 const HOT = [1, .42, .16], YELLOW = [1, .82, .42];
 const ironMat = () => lkMat('smIr', () => new THREE.MeshStandardMaterial({ color: '#85818f', metalness: .8, roughness: .36, emissive: '#5a2412', emissiveIntensity: .3, flatShading: true, side: THREE.DoubleSide }));
 const hotMat = () => lkMat('smHo', () => gm('#ff5a22', 3.2, { color: '#3a0c04', metalness: .3 }));
@@ -40,9 +40,13 @@ for (const id of ['sparkhammer', 'hotfilings', 'strikingrune']) SHOT_STEP[id] = 
 HIT_LOOK.sparkhammer = (p, s) => { spray(p, 18 * s, 10); sign(p, 'star', '#ffc27a', .6 * s, .2, { hdr: 3 }); };
 HIT_LOOK.hotfilings = (p, s) => spray(p, 7 * s, 6);
 HIT_LOOK.strikingrune = (p, s) => { sign(p, 'hammer', '#ff9a5a', .9 * s, .4, { roll: 0, grow: .4 }); spray(p, 34 * s, 13, 4); wave(p, .4, .3); };
-// the armour main spells hand out
-const smallPlate = (c, u) => { armourUp(c, u, c.sp.plate * Math.min(2, c.pw), PLATE_CAP, PLATE_DUR); mendFx(c.sp, u); };
-HELP.sparkhammer = HELP.hotfilings = HELP.strikingrune = smallPlate;
+// heals u. What they do not need becomes armour, up to cap. The spare part is worked out before the heal arrives
+function fixUp(c, u, heal, cap, dur) {
+  const spare = heal - Math.max(0, u.maxHp - u.hp);
+  if (spare > 1) armourUp(c, u, spare, cap, dur);
+  if (c.own) giveHeal(c.e, u, heal);
+}
+HELP.sparkhammer = HELP.hotfilings = HELP.strikingrune = (c, u) => { fixUp(c, u, c.sp.mend * c.pw, PLATE_CAP, PLATE_DUR); mendFx(c.sp, u); };
 SHOT_END.strikingrune = s => {
   const R = s.sp.splash * (1 + .06 * (s.c.rk - 1));
   shock(s.p, R, EL.smith.c, .35);
@@ -62,18 +66,16 @@ const plateSet = () => {
   }), ironMat()), new THREE.Mesh(lkGeo('smPr', () => welded([new THREE.TorusGeometry(.11, .02, 5, 6).translate(0, 1.26, .4), new THREE.TorusGeometry(.11, .02, 5, 6).translate(0, 1.26, -.42), ...[-1, 1].flatMap(s => [.5, 2.6].map(a => new THREE.TorusGeometry(.055, .013, 4, 3).rotateX(-.22).translate(0, .76, .465).rotateY(s * a)))])), runeGlow()));
   return g;
 };
-const spikeSet = () => {
+// a small iron chest on the hip, with a strap over the shoulder
+const kitSet = () => {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(lkGeo('smSp', () => {
-    const L = [];
-    for (const s of [-1, 1]) {
-      L.push(new THREE.SphereGeometry(.21, 14, 7, 0, 6.3, 0, 1.5).scale(1.1, .85, 1.15).translate(s * .4, 1.42, 0), new THREE.TorusGeometry(.215, .025, 6, 20).rotateX(Math.PI / 2).scale(1.08, 1, 1.13).translate(s * .4, 1.44, 0));
-      for (const [x, z, h] of [[.12, 0, .42], [.06, .13, .3], [.06, -.13, .3], [-.05, 0, .32]]) L.push(new THREE.ConeGeometry(.05, h, 7).translate(0, h / 2, 0).rotateZ(-s * (x * 4.5 + .15)).rotateX(z * 3.4).translate(s * (.4 + x), 1.56 - x * .35, z));
-    }
-    return welded(L);
-  }), ironMat()), new THREE.Mesh(lkGeo('smSr', () => welded([-1, 1].map(s => new THREE.TorusGeometry(.225, .012, 5, 22).rotateX(Math.PI / 2).scale(1.08, 1, 1.13).translate(s * .4, 1.485, 0)))), hotMat()));
-  for (const o of g.children) o.position.set(0, -.1, 0);
-  g.children.forEach(o => { o.scale.x = .86; });
+  g.add(new THREE.Mesh(lkGeo('smKt', () => welded([new RoundedBoxGeometry(.17, .3, .36, 2, .035).translate(-.47, .8, .02), new RoundedBoxGeometry(.2, .06, .39, 1, .02).translate(-.47, .92, .02), new RoundedBoxGeometry(.05, .09, .08, 1, .015).translate(-.57, .9, .02), new THREE.TorusGeometry(.5, .028, 6, 40).scale(.82, 1, 1).rotateY(Math.PI / 2).rotateZ(-.62).translate(-.02, 1.13, 0)])), ironMat()), new THREE.Mesh(lkGeo('smKr', () => welded([new RoundedBoxGeometry(.02, .17, .05, 1, .005).translate(-.565, .76, .02), new RoundedBoxGeometry(.02, .05, .17, 1, .005).translate(-.565, .76, .02)])), runeGlow()));
+  return g;
+};
+// two iron bands, and the hot rivets that hold them on
+const rivetSet = () => {
+  const g = new THREE.Group(), at = (y, r, n, f) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.283; return f(Math.cos(a) * r, y, Math.sin(a) * r); });
+  g.add(new THREE.Mesh(lkGeo('smRb', () => welded([lathe([[.4, 1.16], [.425, 1.17], [.425, 1.25], [.4, 1.26], [.39, 1.21], [.4, 1.16]], 30), lathe([[.4, .84], [.425, .85], [.425, .93], [.4, .94], [.39, .89], [.4, .84]], 30)])), ironMat()), new THREE.Mesh(lkGeo('smRd', () => welded([...at(1.21, .43, 10, (x, y, z) => new THREE.SphereGeometry(.034, 9, 7).translate(x, y, z)), ...at(.89, .43, 10, (x, y, z) => new THREE.SphereGeometry(.034, 9, 7).translate(x, y, z))])), hotMat()));
   return g;
 };
 const bootSet = () => {
@@ -89,20 +91,34 @@ function wearPlate(c, u, amt, dur) {
 }
 HELP.runeplate = (c, u) => { wearPlate(c, u, c.sp.amt * c.pw, c.sp.dur); sfx('anvil', u.pos, 1.1); };
 
-function wearSpikes(c, u, dur) {
-  u.st.spikes = { u: T + dur, v: Math.min(2, c.pw), by: c.e.id };
-  const q = u.st.spikes;
-  fitted(c, u, spikeSet, dur, () => u.st.spikes === q && has(u, 'spikes'), (g, w) => { if (T - (w.stingT || -9) < .2) g.scale.multiplyScalar(1.25); });
+// ---- Patch Kit: worn until its owner is in trouble. The host opens it, so that it opens once and for everybody
+HELP.patchkit = (c, u) => {
+  const { sp, e } = c, q = u.st.patch = { u: T + sp.dur, v: c.pw, by: e.id };
+  sfx('anvil', u.pos, .9, 1.4);
+  fitted(c, u, kitSet, sp.dur, () => u.st.patch === q && has(u, 'patch'), () => { });
+  if (isHost()) after(FLY, () => openKit(u));   // thrown to somebody who already needs it
+};
+SHAPE.kit = [0];
+FROM_HOST.add('kit');
+// host only
+function openKit(u) {
+  if (!body(u) || u.minion || !alive(u) || !has(u, 'patch') || u.hp >= u.maxHp * SPELLS.patchkit.below) return;
+  const q = u.st.patch;
+  bcast('kit', [u.id]);
+  EV.hl([q.by, u.id, SPELLS.patchkit.heal * q.v]);
 }
-HELP.spikes = (c, u) => { wearSpikes(c, u, c.sp.dur); sfx('anvil', u.pos, 1.1, .85); };
-EV.sting = d => {
-  const u = unit(d[0]), w = unit(d[1]);
-  if (!u || !w) return;
-  u.stingT = T;
-  const a = midOf(u), b = midOf(w);
-  a.y += .4;
-  spray(a, 14, 9);
-  if (a.distanceTo(b) < 40) lightning(a, b, EL.smith.c, .07, .18, .03);
+EV.kit = d => {
+  const u = ents.get(d[0]);
+  if (!u) return;
+  const p = midOf(u);
+  delete u.st.patch;
+  spray(p, 34, 9, 3);
+  bits(p, 'rivet', 10, 5);
+  shock(u.pos, 2.2, EL.smith.c2, .45);
+  sign(p, 'hammer', '#ffd97a', .8, .45, { roll: 0, grow: .3 });
+  sfx('clamp', p, 1.4, .8);
+  sfx('weldarc', p, .9, 1.2);
+  if (u === me) ui.banner('', 'Your patch kit opened', 1.2);
 };
 
 function wearBoots(c, u, dur) {
@@ -116,43 +132,38 @@ function wearBoots(c, u, dur) {
 }
 HELP.rocketboots = (c, u) => { wearBoots(c, u, c.sp.dur); sfx('bootjet', u.pos, 1.1); };
 
-// ---- Temper: their weapon glows until the blow is struck
-function wearTemper(c, u, n, dur, up) {
-  u.st.temper = { u: T + dur, v: up, n, by: c.e.id };
-  const q = u.st.temper;
-  zones.push({ custom: true, step(dt) {
-    if (u.st.temper !== q || !has(u, 'temper') || !alive(u)) return false;
-    if (has(u, 'hidden')) return true;
-    const p = u.model.tip(v3()), k = seeFp(u) ? .45 : 1;
-    P(p.x, p.y, p.z, 0, 0, 0, .05, .85 * k, .8 * k, 0, HOT, .55, { hdr: 1.8 });
-    if (Math.random() < dt * 40) P(p.x + rnd(-.1, .1), p.y + rnd(-.2, .1), p.z + rnd(-.1, .1), rnd(-.5, .5), rnd(.5, 1.6), rnd(-.5, .5), rnd(.3, .7), .05 * k, .01, 1, YELLOW, 1, { hdr: 4, str: .08, grav: 3 });
-    for (let i = 0; i < 3; i++) { const a = T * 5 + i * 2.094; P(p.x + Math.cos(a) * .3 * k, p.y + Math.sin(T * 3 + i) * .06, p.z + Math.sin(a) * .3 * k, 0, 0, 0, .09, .09 * k, .05 * k, 9, YELLOW, 1, { hdr: 3 }); }
+// ---- Rivets: one goes in every half second
+HELP.rivets = (c, u) => {
+  const { sp, e } = c, n = Math.round(sp.dur * 2), q = u.st.rivets = { u: T + sp.dur, v: 1, by: e.id };
+  let left = n, next = T + FLY;
+  if (e !== u) rayMesh(e.model.tip(v3()), midOf(u), .08, 'smith', .3);
+  sfx('sizzlehot', u.pos, .8);
+  fitted(c, u, rivetSet, sp.dur, () => u.st.rivets === q && has(u, 'rivets'), () => { });
+  zones.push({ custom: true, step() {
+    if (!left || u.st.rivets !== q || !alive(u)) return false;
+    if (T < next) return true;
+    next += .5 * (sp.dur - FLY) / sp.dur;
+    left--;
+    const a = rnd(6.283), p = v3(u.pos.x + Math.cos(a) * .42, u.pos.y + (left % 2 ? 1.21 : .89), u.pos.z + Math.sin(a) * .42);
+    if (!seeFp(u) && !has(u, 'hidden')) spray(p, 9, 5);
+    sfx('clamp', p, .55, rnd(1.1, 1.35));
+    if (c.own) giveHeal(e, u, sp.heal * c.pw / n);
     return true;
   } });
-}
-HELP.temper = (c, u) => {
-  const { sp, e } = c, p = u.model.tip(v3());
-  if (e !== u) rayMesh(e.model.tip(v3()), p, .1, 'smith', .3);
-  wearTemper(c, u, sp.n, sp.dur, 1 + (sp.up - 1) * (.85 + .15 * c.rk));
-  spray(p, 30, 8);
-  sfx('anvil', u.pos, 1.2, 1.25);
-  sfx('sizzlehot', u.pos, .9);
 };
 // ---- Quench
 HELP.quench = (c, u) => {
-  const { sp } = c, p = midOf(u), skip = sp.skip * (.8 + .2 * c.rk);
-  u.st.quick = { u: T + sp.dur, v: .72 };
-  if (u.local) for (const k of Object.keys(SLOTS)) if ((u.cd[k] || 0) > T) u.cd[k] -= skip;
+  const { sp, e } = c, p = midOf(u);
+  for (const n of ['burn', 'poison', 'bleed', 'slow', 'root', 'heavy', 'blind', 'laugh', ...NEW_AILS]) delete u.st[n];
   sfx('quench', u.pos, 1.4);
   burst(p, 34, { spd: [.6, 3.4], up: 2.6, rad: .4, life: [.6, 1.4], s0: .45, s1: 1.6, tile: 2, c: [.85, .92, 1], a: .32, add: .2, drag: 2 });
   burst(v3(p.x, p.y + 1.6, p.z), 26, { spd: [.6, 2.4], life: [.5, 1], s0: .1, s1: .04, tile: 14, c: [.55, .85, 1], hdr: 1.6, grav: 12, add: .3 });
   sign(p, 'ripple', '#a8dcff', .9, .5, { grow: .9 });
-  if (u === me && c.e !== me) ui.banner('', c.e.name + ' cooled your spells down', 1.3);
+  if (c.own) giveHeal(e, u, sp.heal * c.pw);
 };
 // ---- Weld: people, and the machines and creatures round them
 HELP.weld = (c, u) => {
   const { sp, e } = c, p = midOf(u);
-  for (const n of ['burn', 'poison', 'bleed', 'slow', 'root', 'heavy', 'blind', 'float', 'laugh', ...NEW_AILS]) delete u.st[n];
   if (e !== u) { rayMesh(e.model.tip(v3()), p, .12, 'smith', .5); lightning(e.model.tip(v3()), p, EL.smith.c2, .08, .3, .05); }
   for (let i = 0; i < 4; i++) after(i * .09, () => { spray(v3(p.x + rnd(-.3, .3), p.y + rnd(-.5, .5), p.z + rnd(-.3, .3)), 12, 7); flash(p, '#cfe4ff', 50, .08, 9); });
   sfx('weldarc', u.pos, 1.2);
@@ -167,11 +178,9 @@ HELP.weld = (c, u) => {
 };
 // ---- The Full Set
 HELP.fullset = (c, u) => {
-  const { sp } = c;
+  const { sp, e } = c;
   wearPlate(c, u, sp.amt * c.pw, sp.dur);
-  after(.12, () => { if (alive(u)) wearSpikes(c, u, sp.dur - .12); });
-  after(.24, () => { if (alive(u)) wearBoots(c, u, sp.dur - .24); });
-  after(.36, () => { if (alive(u)) { wearTemper(c, u, 3, sp.dur - .36, 1.45); spray(u.model.tip(v3()), 40, 10); } });
+  after(FLY, () => { if (!alive(u)) return; spray(midOf(u), 40, 10); healFx(u); if (c.own) giveHeal(e, u, sp.heal * c.pw); });
   for (let i = 0; i < 4; i++) after(.28 + i * .13, () => { if (alive(u)) { sfx('anvil', u.pos, 1.2, .8 + i * .16); shock(u.pos, 2 + i * .8, i % 2 ? EL.smith.c2 : EL.smith.c, .4); } });
   after(.7, () => { if (alive(u)) { runeCircle(u.pos, EL.smith.c, 2.6, 1.6); haWord(u, 'FULL SET!', '#ffe6a0', '#6a1c08'); fxImpact('smith', midOf(u), 2, false); } });
 };
@@ -204,6 +213,19 @@ KIND.dropanvil = (c, o, dir, t) => {
   after(sp.delay, () => {
     inRadius(c, t, r, u => ctxHurt(c, u, sp.dmg, { st: sp.st, kb: away(u, t, 7, 4) }));
     W.temp.push(Object.assign(boxCol(t.x, t.y - .3, t.z, 1.45 * S, 1.05 * S + .3, .5 * S), { c: Math.cos(yaw), s: Math.sin(yaw), u: T + sp.stay - .3 }));
+    // it stays hot, and mends whoever stands by it
+    const ring = new THREE.Mesh(lkGeo('smNr', () => new THREE.RingGeometry(.97, 1, 64).rotateX(-Math.PI / 2)), lkMat('smNr', () => new THREE.MeshBasicMaterial({ color: new THREE.Color(EL.smith.c2).multiplyScalar(1.4), transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })));
+    ring.renderOrder = 10;
+    addLive(ring, sp.stay - .3, k => { ring.position.set(t.x, t.y + .08, t.z); ring.scale.setScalar(sp.near * easeOut(k * 14) * clamp((1 - k) * 12, .001, 1)); });
+    let next = T + .5;
+    zones.push({ custom: true, u: T + sp.stay - .3, step(dt) {
+      if (Math.random() < dt * 14) { const a = rnd(6.283), q = rnd(1.2, sp.near); P(t.x + Math.cos(a) * q, t.y + .1, t.z + Math.sin(a) * q, 0, rnd(.6, 1.5), 0, rnd(.6, 1.1), .07, .015, 14, YELLOW, 1, { hdr: 3, fin: .2 }); }
+      if (T > next) {
+        next += .5;
+        if (c.own) for (const u of [...matesOf(e), e]) if (alive(u) && Math.hypot(u.pos.x - t.x, u.pos.z - t.z) < sp.near && Math.abs(u.pos.y - t.y) < 3) giveHeal(e, u, sp.mend * .5 * c.pw);
+      }
+      return T < this.u;
+    } });
   });
 };
 // ---- Ring the Anvil
@@ -231,7 +253,7 @@ KIND.ringanvil = c => {
     if (c.own) for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(e.pos) < sp.r + 1) sendHelp(c, u);
   });
 };
-HELP.ringanvil = smallPlate;
+HELP.ringanvil = (c, u) => { mendFx(c.sp, u); spray(midOf(u), 14, 6); if (c.own) giveHeal(c.e, u, c.sp.heal * c.pw); };
 REACH.push('ringanvil');
 // ---- Forge Gate: enemy shots stop at it, your team's come out hotter
 KIND.forgegate = (c, o, dir, t) => {
@@ -287,51 +309,38 @@ HELP.bellows = (c, u) => {
   burst(v3(u.pos.x, u.pos.y + .3, u.pos.z), 10, { spd: [1, 4], flat: .3, life: [.3, .7], s0: .3, s1: 1, tile: 2, c: [.6, .55, .5], a: .3, add: .1, drag: 3 });
 };
 
-// ============================================================ MASTERWORK
-// a giant copy of whatever somebody carries. Fighters with nothing in their hands get a hammer
-const copyMat = () => lkMat('smGc', () => new THREE.MeshStandardMaterial({ color: '#c8602a', emissive: '#ff4a10', emissiveIntensity: .75, metalness: .55, roughness: .3 }));
-function giantCopy(u) {
-  const st = u.model.staff, g = new THREE.Group();
-  let n = 0;
-  if (st) st.traverse(o => { if (o.isMesh && o.visible) n++; });
-  if (n && !HELD[u.school]) {
-    const q = st.clone(true);
-    q.position.set(0, 0, 0);
-    q.rotation.set(0, 0, 0);
-    q.scale.setScalar(1);
-    q.visible = true;
-    const L = [];
-    q.traverse(o => { if (o.isMesh) L.push(o); });
-    for (const o of L) { o.material = copyMat(); o.castShadow = false; o.userData = {}; }
-    g.add(q);
-  } else { const h = hammerMesh(1.7, true); h.position.y = .2; g.add(h); }
-  return g;
-}
-KIND.masterwork = c => {
+// ============================================================ GOOD AS NEW: one enormous hammer for each of them
+KIND.goodasnew = c => {
   const { sp, e } = c;
-  sfx('anvil', e.pos, 2, .7);
-  after(.2, () => sfx('anvil', e.pos, 1.8, .9));
-  after(.4, () => sfx('anvil', e.pos, 2, 1.2));
+  sfx('anvil', e.pos, 1.6, .7);
   shock(e.pos, 10, EL.smith.c, .8);
   spray(v3(e.pos.x, e.pos.y + 1.4, e.pos.z), 80, 16, 6);
   if (c.own) for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(e.pos) < sp.r) sendHelp(c, u);
 };
-HELP.masterwork = (c, u) => {
-  const { sp, e } = c, dur = sp.dur, g = giantCopy(u), t0 = T;
-  u.st.master = { u: T + dur, v: 1 + (sp.up - 1) * (.85 + .15 * c.rk), by: e.id };
-  const q = u.st.master;
-  runeCircle(u.pos, EL.smith.c, 2, 1.4);
-  spray(midOf(u), 30, 9, 4);
-  flash(midOf(u), EL.smith.c, 90, .5, 12);
-  addLive(g, dur, (k, dt) => {
-    const s = k * dur, p = u.model.root.position, hit = clamp(1 - (T - (u.lastCast || -9)) * 3.2, 0, 1), swing = Math.sin(hit * Math.PI), y = u.yaw;
-    g.visible = u.st.master === q && alive(u) && !has(u, 'hidden') && !seeFp(u);
-    if (!g.visible) return;
-    // over the right shoulder, and it comes down whenever they cast
-    g.position.set(p.x - Math.cos(y) * (1.15 - swing * .5) - Math.sin(y) * (.5 - swing * 1.1), p.y + 2.5 + Math.sin(T * 2.1) * .12 - swing * .3, p.z + Math.sin(y) * (1.15 - swing * .5) - Math.cos(y) * (.5 - swing * 1.1));
-    g.rotation.set(.12 + swing * 1.25, y, .22, 'YXZ');
-    g.scale.setScalar(2.1 * easeOut(s * 2.5) * clamp((dur - s) * 4, .001, 1));
-    if (Math.random() < dt * 34) { _a.set(rnd(-.15, .15), rnd(-.9, 1.1), rnd(-.15, .15)).applyEuler(g.rotation).multiplyScalar(2.1).add(g.position); P(_a.x, _a.y, _a.z, rnd(-.3, .3), rnd(.3, 1.4), rnd(-.3, .3), rnd(.4, .9), .06, .01, 14, Math.random() < .5 ? YELLOW : HOT, 1, { hdr: 3.6 }); }
+HELP.goodasnew = (c, u) => {
+  const { sp } = c, g = new THREE.Group(), h = hammerMesh(3.1, true), down = .5, turn = u.yaw + Math.PI / 2;
+  // it swings about the end of its handle, up high on one side, and stops just over their head
+  h.position.y = 1.5;
+  g.add(h);
+  runeCircle(u.pos, EL.smith.c, 2, 1.2);
+  sfx('whistle', u.pos, .8, 1.3);
+  addLive(g, down + .35, k => {
+    const s = k * (down + .35), q = clamp(s / down, 0, 1), p = u.model.root.position, lift = seeFp(u) ? 1.1 : 0;   // higher up in first person, out of the way of my own eyes
+    g.visible = alive(u) && !has(u, 'hidden');
+    g.position.set(p.x - Math.sin(turn) * 2.75, p.y + 2.3 + lift, p.z - Math.cos(turn) * 2.75);
+    g.rotation.set(lerp(-.55, 1.5, q * q * q) - Math.max(0, s - down) * 1.1, turn, 0, 'YXZ');
+    g.scale.setScalar(easeOut(s * 6) * clamp((down + .35 - s) * 7, .001, 1));
+  });
+  after(down, () => {
+    if (!alive(u)) return;
+    const p = midOf(u);
+    fixUp(c, u, sp.heal * c.pw, sp.cap, sp.dur);
+    healFx(u);
+    sfx('anvil', p, 1.5, rnd(.95, 1.1));
+    spray(v3(p.x, p.y + .8, p.z), 46, 12, 4);
+    shock(u.pos, 2.8, EL.smith.c2, .5);
+    flash(p, EL.smith.c, 90, .4, 12);
+    if (u === me && c.e !== me) ui.banner('', c.e.name + ' hammered you back into shape', 1.4);
   });
 };
 
