@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-1hBNttsyTGMiJ/Ns33E+K0++DLo29jXNKtfP5TlCdro=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-SMf+PV/MxKFEewGXDTv7ykPXI3YpEjn2k2wYOg8Bfx4=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 138';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 139';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1818,7 +1818,7 @@ Object.assign(SPELLS, {
   drift: { name: 'Drift', el: 'marrow', cat: 'util', kind: 'drift', cd: 11, mana: 0, heal: 20, val: 1.4, dur: 3, price: 300, d: 'Let go of the ground. For three seconds you are fast and nearly weightless, and every teammate you pass is healed.' },
 
   // ---- ultimates
-  loom: { name: 'Looming', el: 'marrow', cat: 'ult', kind: 'loom', cd: 44, mana: 0, dmg: 30, dps: 1, heal: 30, hps: 1, r: 5, spd: 6.5, dur: 9, price: 900, d: 'Become a giant, climb up from below and bend down over the arena, where nothing can touch you. Your movement keys slide the left hand, which pours down healing light. The mouse slides the right hand, which pours down darkness.' },
+  loom: { name: 'Looming', el: 'marrow', cat: 'ult', kind: 'loom', cd: 44, mana: 0, dmg: 30, dps: 1, heal: 30, hps: 1, r: 5, spd: 6.5, dur: 15.15, price: 900, d: 'Become a giant, climb up from below and bend down over the arena, where nothing can touch you. Your movement keys slide the left hand, which pours down healing light. The mouse slides the right hand, which pours down darkness.' },
   thousandhands: { name: 'A Thousand Mercies', el: 'marrow', cat: 'ult', kind: 'thousandhands', cd: 38, mana: 0, dmg: 14, dps: 1, heal: 15, hps: 1, r: 8.5, dur: 6, price: 900, d: 'Slashes fill the air all around you and move where you move. For six seconds they mend your team and cut everybody else.' }
 });
 
