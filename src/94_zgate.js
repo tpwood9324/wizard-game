@@ -89,7 +89,7 @@ function allReady(o) {
   return yes;
 }
 // Buttons, buckles and gems on somebody far away cover less than a dot. Each would still cost a whole draw, so they are left out
-const TINY = { px: .9, usual: .9, skipped: 0 };
+const TINY = { px: .9, skipped: 0 };
 function tiny(cam, o, geo) {
   if (!cam.isPerspectiveCamera || o.isInstancedMesh || !o.isMesh || !geo.boundingSphere || !o.frustumCulled) return false;
   const m = o.matrixWorld.elements, c = cam.matrixWorld.elements, x = m[12] - c[12], y = m[13] - c[13], z = m[14] - c[14], d2 = x * x + y * y + z * z;

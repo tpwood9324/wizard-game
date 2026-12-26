@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-hYoPG4O2j6muQo0GRRxf9l7/Y9/xbGqDxtexveyXm2U=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-GGy8WAiv96kkvle4eMzTgaVkM7FZybSzWx6URZUjQoE=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -631,7 +631,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 124 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 125 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -641,13 +641,112 @@ const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save));
 // up: how much of the full size the scene is really drawn at, when it is put together from several frames (0: never).
 // air: samples for corner shading (0: no corner shading or mist). mist: steps through the mist. mir: size of the mirrored picture (0: none). fine: close-up grain on stone.
 // gi: samples for light bouncing between things nearby. deep: joints and gaps in stone have real depth. blur: motion blur
-let Q = save.q === 'auto' ? (IS_TOUCH ? 1 : 2) : +save.q;
+// Q, the level in use, is chosen in 11_device.js
 const QUAL = [
   { up: 0, pr: .8, shadow: 1024, bloom: false, msaa: 0, parts: 1200, lights: 2, grass: 500, air: 0, mist: 0, mir: 0, fine: false, gi: 0, deep: false, blur: false },
   { up: .7, pr: 1.25, shadow: 1024, bloom: true, msaa: 2, parts: 2200, lights: 3, grass: 1200, air: 8, mist: 8, mir: 0, fine: true, gi: 0, deep: false, blur: false },
   { up: .7, pr: 1.5, shadow: 2048, bloom: true, msaa: 4, parts: 4500, lights: 5, grass: 3000, air: 10, mist: 14, mir: .5, fine: true, gi: 8, deep: true, blur: true },
   { up: .77, pr: 2, shadow: 4096, bloom: true, msaa: 4, parts: 7000, lights: 7, grass: 5000, air: 16, mist: 24, mir: .75, fine: true, gi: 12, deep: true, blur: true }];
 const DRY = { on: false };   // true while a spell is only being rehearsed: no sparks, sounds, lights or marks
+// ============================================================ WHAT THIS DEVICE CAN DO
+// "Automatic" graphics start at the level the graphics card can carry, instead of at High for everybody, and remember what playing has taught them.
+// All of it is kept in save.device:
+//   gpu: the card's name. score: its speed, in billions of sums a second. runs: how often it was measured
+//   top: the highest level that has not turned out too slow. dyn: the resolution fights ran well at. ease: how much work the processor is spared, 0 to 3
+//   at: when something was last found too slow. After two weeks that is forgotten, since it may have been another program's doing
+const FRESH = { gpu: '', score: 0, runs: 0, top: 2, dyn: 1, ease: 0, at: 0 };
+const DEVICE = Object.assign({}, FRESH, save.device);
+const DEVICE_FORGET = 14 * 24 * 3600 * 1000;
+function keepDevice() { save.device = Object.assign({}, DEVICE); persist(); }
+function gpuName(gl) {
+  const x = gl.getExtension('WEBGL_debug_renderer_info');
+  return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+}
+// Times the card on nothing but sums, for about a tenth of a second. The best go counts: a card at rest needs a moment to get up to speed
+function gaugeCard() {
+  const can = document.createElement('canvas'), size = 512, loops = 256;
+  can.width = can.height = size;
+  const gl = can.getContext('webgl2', { powerPreference: 'high-performance', antialias: false, depth: false });
+  if (!gl) return null;
+  const p = gl.createProgram();
+  for (const [type, src] of [
+    [gl.VERTEX_SHADER, 'void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}'],
+    [gl.FRAGMENT_SHADER, `precision highp float;uniform vec4 u;out vec4 c;void main(){vec4 v=gl_FragCoord.xyxy*.001;for(int i=0;i<${loops};i++)v=v*u.x+v.yzwx*u.y+u.z;c=v*.0001;}`]
+  ]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, '#version 300 es\n' + src);
+    gl.compileShader(s);
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  gl.useProgram(p);
+  gl.uniform4f(gl.getUniformLocation(p, 'u'), .5, .3, .1, 0);
+  gl.viewport(0, 0, size, size);
+  gl.enable(gl.BLEND);   // or some cards would skip all layers but the last
+  gl.blendFunc(gl.ONE, gl.ONE);
+  const dot = new Uint8Array(4), sums = size * size * loops * 16;
+  const go = n => {
+    const t = performance.now();
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 3, n);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);   // waits until it is really done
+    return performance.now() - t;
+  };
+  go(1);   // the first one also builds the shader
+  const t0 = performance.now();
+  let n = 1, best = 0;
+  while (performance.now() - t0 < 100) {
+    const ms = go(n);
+    if (ms >= 5) best = Math.max(best, n * sums / ms / 1e6);
+    if (ms < 10) n *= 2;
+  }
+  const gpu = gpuName(gl), ok = !gl.isContextLost() && best > 0, lose = gl.getExtension('WEBGL_lose_context');
+  if (lose) lose.loseContext();
+  return ok ? { gpu, score: Math.round(best) } : null;
+}
+// more dots on the screen need a faster card
+function levelFor(score) {
+  const dots = screen.width * screen.height * Math.min(devicePixelRatio || 1, 1.5) ** 2 / (1920 * 1080);
+  const s = score / Math.max(1, dots) ** .7;
+  if (s < 900) return 0;    // most graphics built into older processors
+  if (s < 2800) return 1;   // newer built-in graphics, and small cards
+  return 2;
+}
+function autoLevel() {
+  const best = IS_TOUCH ? 1 : 2;
+  return Math.min(best, DEVICE.top, DEVICE.score ? levelFor(DEVICE.score) : best);
+}
+function measureDevice() {
+  let r = null;
+  try { r = gaugeCard(); } catch (e) { console.info('The graphics card could not be measured: ' + e.message); }
+  DEVICE.runs++;
+  if (r) {
+    if (DEVICE.gpu && r.gpu !== DEVICE.gpu) Object.assign(DEVICE, FRESH, { runs: 1 });
+    DEVICE.gpu = r.gpu;
+    DEVICE.score = Math.max(DEVICE.score, r.score);
+  }
+  keepDevice();
+}
+// picking Automatic in the settings starts over
+function forgetDevice() { Object.assign(DEVICE, FRESH); measureDevice(); }
+// another card than last time: what was learned about the old one means nothing
+function checkDevice(gl) {
+  const gpu = gpuName(gl);
+  if (!DEVICE.gpu || gpu === DEVICE.gpu) return;
+  Object.assign(DEVICE, FRESH);
+  keepDevice();
+}
+if (DEVICE.at && Date.now() - DEVICE.at > DEVICE_FORGET) Object.assign(DEVICE, { top: 2, dyn: 1, ease: 0, at: 0 });
+if (save.q === 'auto' && DEVICE.runs < 3) measureDevice();   // three visits, in case the first was at a busy moment
+
+let Q = save.q === 'auto' ? autoLevel() : +save.q;
+
+// ---- sparing the processor. Every separate thing drawn costs it time, whatever the resolution, so there are fewer of them, step by step
+const EASE = {
+  load: [0, .35, .5, .6],     // LOAD.k never drops below this: fewer sparks, shadows and mirrors drawn less often (see 40_fx.js)
+  far: [30, 22, 16, 12],      // how far away wizards turn into their simple selves
+  tiny: [.9, 1.5, 2.2, 3]     // parts smaller than this many dots are left out
+};
+const easeNow = () => save.q === 'auto' ? DEVICE.ease : 0;
 // ============================================================ DATA
 const TEAMS = [{ name: 'Sol', col: '#ffc857' }, { name: 'Umbra', col: '#b98bff' },
   // Free For All: each wizard is a side of one, with a colour of their own
@@ -2216,7 +2315,7 @@ function initParticles() {
 // how far behind the graphics card is, from 0 to 1. It rises within a few frames of trouble and eases off slowly.
 // While it is up, the things nobody misses in a big fight are done less often: shadows, light shafts, some of the sparks
 const LOAD = { k: 0, n: 0, avg: .016 };
-function feelLoad(raw) { if (raw > .5 || document.hidden) return; LOAD.avg += (Math.min(raw, .12) - LOAD.avg) * .2; const want = clamp((LOAD.avg - 1 / 52) / (1 / 30 - 1 / 52), 0, 1); LOAD.k = want > LOAD.k ? Math.min(want, LOAD.k + .12) : Math.max(want, LOAD.k - raw * .22); }
+function feelLoad(raw) { if (raw > .5 || document.hidden) return; LOAD.avg += (Math.min(raw, .12) - LOAD.avg) * .2; const want = Math.max(EASE.load[easeNow()], clamp((LOAD.avg - 1 / 52) / (1 / 30 - 1 / 52), 0, 1)); LOAD.k = want > LOAD.k ? Math.min(want, LOAD.k + .12) : Math.max(want, LOAD.k - raw * .22); }
 function P(x, y, z, vx, vy, vz, life, s0, s1, tile, c, a, o) { if (DRY.on || (LOAD.k > .3 && Math.random() < LOAD.k * .55)) return;
   if (PT.n >= PT.max) { if (Math.random() < .5) return; PT.n = PT.max - 1; }
   const d = PT.d, i = PT.n++ * PT.F; o = o || P0;
@@ -2713,7 +2812,7 @@ function drawMirror(dt) {
   renderer.clear();
   renderer.render(scene, cam);
   u.uPlain.value = 0;
-  TINY.px = TINY.usual;
+  TINY.px = EASE.tiny[easeNow()];
   renderer.setRenderTarget(old);
   sh.autoUpdate = auto; sh.needsUpdate = due;
   if (p.sea) seaMesh.visible = true;
@@ -3071,7 +3170,6 @@ function stepStill(dt) {
 }
 
 // ---- 4. a wizard far away: at every joint all that is not cloth in motion becomes one piece of metal and one of everything else, coloured instead of textured
-const FAR_ON = 30, FAR_OFF = 26;
 function buildFar(m) {
   if (m.far) return;
   const F = m.far = { full: [], few: [], on: false }, lit = o => { const c = o.material; return !c.isMeshStandardMaterial || c.transparent || c.emissiveMap || c.userData.sway || c.userData.cape || (c.emissiveIntensity > 1 && c.emissive.getHex()) || c.alphaTest > 0; };
@@ -3103,10 +3201,12 @@ function buildFar(m) {
   const gone = m.dispose; m.dispose = function () { gone.call(this); mats.forEach(q => q.dispose()); };
 }
 function stepFar() {
+  const far = EASE.far[easeNow()];
+  TINY.px = EASE.tiny[easeNow()];
   for (const e of ents.values()) {
     const F = e.model && e.model.far;
     if (!F || !F.few.length || e.dummy) continue;
-    const d = e.model.root.position.distanceTo(camera.position), want = d > (F.on ? FAR_OFF : FAR_ON) && e !== me && !e.model.ghosted;
+    const d = e.model.root.position.distanceTo(camera.position), want = d > (F.on ? far - 4 : far) && e !== me && !e.model.ghosted;
     if (want === F.on || (want && GATE.on && !F.few.every(o => gateReady(o.material, o) || (gateAsk(o.material, o, GATE.later), false)))) continue;
     F.on = want;
     for (const o of F.full) o.layers.set(want ? 1 : 0);
@@ -28429,9 +28529,9 @@ $('cfg').addEventListener('change', e => { if (!isHost()) return; const k = e.ta
 $('modeRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !isHost() || b.dataset.m === MS.cfg.mode) return; MS.cfg.mode = save.mode = b.dataset.m; persist(); sfx('ui'); ownMap = false; if (!mapsFor(MS.cfg.mode).includes(MS.cfg.map)) { MS.cfg.map = bestMap(MS.cfg.mode, MS.cfg.size); buildMap(MS.cfg.map); } fillBots(); drawLobby(); setPreview(); });
 $('lStart').onclick = () => { audioStart(); if (!isHost()) { readyFlag = !readyFlag; sfx('ui'); drawLobby(); return; } hostStart(); enterPhase(); }; $('lLeave').onclick = () => leave(); $('oLeave').onclick = () => leave(); $('oAgain').onclick = () => { show('over', false); if (isHost() && MS.ph === 'over') { backToLobby(); enterPhase(); } else goLobby(); };
 $('bCopy').onclick = () => { try { navigator.clipboard.writeText(NET.code).then(() => { $('bCopy').textContent = 'Copied'; setTimeout(() => $('bCopy').textContent = 'Copy', 1200); }, () => { }); } catch (e) { } };
-function openPause(inGame = true) { $('sSens').value = save.sens; $('sVol').value = save.vol; $('sMus').value = save.mus; $('sFov').value = save.fov; $('sQ').value = save.q; $('sView').value = save.fp ? '1' : '0'; $('sDuck').value = save.duck ? '1' : '0'; drawReticles(); $('sInv').checked = save.inv; $('sFull').checked = document.fullscreenElement ? true : save.full && !inGame; $('sShake').checked = save.shake; $('sKc').checked = save.kc; $('sBlur').checked = save.blur; $('sCrt').checked = save.crt; $('sAa').value = save.aa; show('pLeave', inGame); for (const id of ['pSwap', 'pSpar', 'pTrial']) show(id, inGame && !!isMode('range')); $('pLeave').textContent = isMode('range') ? 'Leave the range' : 'Leave match'; $('pBack').textContent = inGame ? 'Resume' : 'Done'; show('pause'); }
+function openPause(inGame = true) { $('sSens').value = save.sens; $('sVol').value = save.vol; $('sMus').value = save.mus; $('sFov').value = save.fov; $('sQ').value = save.q; nameAuto(); $('sView').value = save.fp ? '1' : '0'; $('sDuck').value = save.duck ? '1' : '0'; drawReticles(); $('sInv').checked = save.inv; $('sFull').checked = document.fullscreenElement ? true : save.full && !inGame; $('sShake').checked = save.shake; $('sKc').checked = save.kc; $('sBlur').checked = save.blur; $('sCrt').checked = save.crt; $('sAa').value = save.aa; show('pLeave', inGame); for (const id of ['pSwap', 'pSpar', 'pTrial']) show(id, inGame && !!isMode('range')); $('pLeave').textContent = isMode('range') ? 'Leave the range' : 'Leave match'; $('pBack').textContent = inGame ? 'Resume' : 'Done'; show('pause'); }
 $('pBack').onclick = () => { if (document.activeElement) document.activeElement.blur(); show('pause', false); audioStart(); if (screenNow === 'play') tryLock(); }; $('pLeave').onclick = () => leave(); $('gear').onclick = () => { INPUT.keys = {}; openPause(); };
-$('sSens').oninput = e => { save.sens = +e.target.value; persist(); }; $('sVol').oninput = e => { save.vol = +e.target.value; if (AU.out) AU.out.gain.value = AU.mark.gain.value = save.vol; persist(); }; $('sMus').oninput = e => { save.mus = +e.target.value; if (MU.out) MU.out.gain.value = save.mus; persist(); audioStart(); }; $('sFov').oninput = e => { save.fov = +e.target.value; persist(); }; $('sInv').onchange = e => { save.inv = e.target.checked; persist(); }; $('sShake').onchange = e => { save.shake = e.target.checked; persist(); }; $('sBlur').onchange = e => { save.blur = e.target.checked; persist(); }; $('sAa').onchange = e => { save.aa = e.target.value; persist(); gateReset(); const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); }; $('sCrt').onchange = e => { save.crt = e.target.checked; persist(); }; $('sKc').onchange = e => { save.kc = e.target.checked; if (!save.kc) endKillCam(); persist(); }; $('sQ').onchange = e => { save.q = e.target.value; persist(); setQuality(save.q === 'auto' ? (IS_TOUCH ? 1 : 2) : +save.q); };
+$('sSens').oninput = e => { save.sens = +e.target.value; persist(); }; $('sVol').oninput = e => { save.vol = +e.target.value; if (AU.out) AU.out.gain.value = AU.mark.gain.value = save.vol; persist(); }; $('sMus').oninput = e => { save.mus = +e.target.value; if (MU.out) MU.out.gain.value = save.mus; persist(); audioStart(); }; $('sFov').oninput = e => { save.fov = +e.target.value; persist(); }; $('sInv').onchange = e => { save.inv = e.target.checked; persist(); }; $('sShake').onchange = e => { save.shake = e.target.checked; persist(); }; $('sBlur').onchange = e => { save.blur = e.target.checked; persist(); }; $('sAa').onchange = e => { save.aa = e.target.value; persist(); gateReset(); const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); }; $('sCrt').onchange = e => { save.crt = e.target.checked; persist(); }; $('sKc').onchange = e => { save.kc = e.target.checked; if (!save.kc) endKillCam(); persist(); }; $('sQ').onchange = e => { save.q = e.target.value; persist(); if (save.q === 'auto') forgetDevice(); setQuality(save.q === 'auto' ? autoLevel() : +save.q); nameAuto(); };
 
 setT('build', BUILD);
 // ============================================================ METERS: everything that builds up, drawn small in the bottom right corner
@@ -30989,7 +31089,7 @@ function allReady(o) {
   return yes;
 }
 // Buttons, buckles and gems on somebody far away cover less than a dot. Each would still cost a whole draw, so they are left out
-const TINY = { px: .9, usual: .9, skipped: 0 };
+const TINY = { px: .9, skipped: 0 };
 function tiny(cam, o, geo) {
   if (!cam.isPerspectiveCamera || o.isInstancedMesh || !o.isMesh || !geo.boundingSphere || !o.frustumCulled) return false;
   const m = o.matrixWorld.elements, c = cam.matrixWorld.elements, x = m[12] - c[12], y = m[13] - c[13], z = m[14] - c[14], d2 = x * x + y * y + z * z;
@@ -31297,7 +31397,7 @@ function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].include
 function previewFx() { if (stageOn() && me) stageFlourish(me); if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
 
 // ============================================================ RENDERER AND FINAL GRADE
-let composer, bloom, grade, airPass = null, dyn = 1;
+let composer, bloom, grade, airPass = null, dyn = save.q === 'auto' ? DEVICE.dyn : 1;
 const GRADE = {
   uniforms: { tDiffuse: { value: null }, uE: { value: 1 }, uAs: { value: 1 }, uHurt: { value: 0 }, uCh: { value: 0 }, uFl: { value: 0 }, uFC: { value: new THREE.Color() }, uT: { value: 0 }, uBl: { value: 0 }, uBT: { value: 0 }, uDk: { value: 0 }, uLo: { value: 0 }, uSun: { value: new THREE.Vector3() }, uSC: { value: new THREE.Color() }, uPx: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector4() }, uCrt: { value: 0 }, uRes: { value: 1 }, uW: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: `uniform sampler2D tDiffuse;uniform float uE,uAs,uHurt,uCh,uFl,uT,uBl,uBT,uDk,uLo,uCrt,uRes;uniform vec3 uFC;uniform vec4 uLens;uniform vec3 uSun,uSC;uniform vec2 uPx;uniform vec4 uW[3];varying vec2 vUv;
@@ -31323,16 +31423,65 @@ function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * (up
 addEventListener('resize', resize);
 // a different resolution. While upscaling, only the size the scene is drawn at changes, which is quick and hardly shows
 function rescale() { if (!upscaling() || !airPass) { resize(); return; } const d = renderer.getDrawingBufferSize(_v2); airPass.setSize(d.x, d.y); }
-function setQuality(q) { if (q === Q) return; Q = q; gateReset(); REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
-const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0 };
-// Changing resolution costs a hitch, so in a match it only ever goes down, in one well-judged step. It comes back up between fights
+function setQuality(q) { if (q === Q) return; Q = q; gateReset(); REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = save.q === 'auto' ? DEVICE.dyn : 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
+const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0, busy: false, from: 0, dynFrom: 1, flat: false, good: 0, need: 45 };
+const AUTO_NAMES = ['Low', 'Medium', 'High', 'Ultra'];
+function nameAuto() { $('sQ').options[0].textContent = save.q === 'auto' ? 'Automatic (' + AUTO_NAMES[Q] + ')' : 'Automatic'; }
+// Every two seconds. Changing resolution costs a hitch, so in a match it only ever goes down. It comes back up between fights, as far as fights are known to run well.
+// Only fights teach anything lasting (sure), and only while no shaders are being built, since that is slow on any device
 function autoScale(dt) {
-  if (save.q !== 'auto' || document.hidden) return; perf.t += dt; perf.n++; if (perf.t < 2) return;
-  const own = perf.cpu / perf.t; perf.cpu = 0;   // the share of the time spent in our own code. When that is most of it, fewer pixels would not help
-  const f = perf.n / perf.t, menu = ['home', 'lobby', 'ward', 'shop', 'pick'].includes(screenNow) && !CUT.on, busy = !menu; perf.t = perf.n = 0;
-  if (f < 45 && own > .6) { perf.bad = perf.slow = 0; return; }
-  if (f < 45) { perf.bad = 0; if (++perf.slow < 2 && f > 34) return; perf.slow = 0; if (dyn > .55) { dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92)); rescale(); } else if (f < 28 && Q > 0 && !busy) setQuality(Q - 1); return; }
-  perf.slow = 0; if (f > 57 && dyn < 1 && menu) { if (++perf.bad > 2) { perf.bad = 0; dyn = Math.min(1, dyn * 1.06); rescale(); } }
+  if (save.q !== 'auto' || document.hidden) return;
+  perf.t += dt;
+  perf.n++;
+  if (GATEHOLD.on || GATE.building.length || GATE.now.length) perf.busy = true;
+  if (perf.t < 2) return;
+  const f = perf.n / perf.t, own = perf.cpu / perf.t;   // own: the share of the time spent in our own code
+  const menu = ['home', 'lobby', 'ward', 'shop', 'pick'].includes(screenNow) && !CUT.on;
+  const sure = !perf.busy && screenNow === 'play' && !!MS && MS.ph === 'fight';
+  perf.t = perf.n = perf.cpu = 0;
+  perf.busy = false;
+  if (menu) perf.from = 0;
+  if (screenNow === 'home' && Q > autoLevel()) { perf.flat = false; setQuality(autoLevel()); nameAuto(); return; }   // the last fights were too slow at this level
+  if (f < 45) {
+    perf.bad = perf.good = 0;
+    if (++perf.slow < 2 && f > 34) return;
+    perf.slow = 0;
+    tooSlow(f, own, sure, menu);
+    return;
+  }
+  perf.slow = 0;
+  if (f <= 57) return;
+  perf.from = 0;
+  if (menu && dyn < DEVICE.dyn && ++perf.bad > 2) { perf.bad = 0; dyn = Math.min(DEVICE.dyn, dyn * 1.06); rescale(); }
+  if (sure && ++perf.good >= perf.need) { perf.good = 0; roomToSpare(); }
+}
+function tooSlow(f, own, sure, menu) {
+  // a good deal fewer dots, and hardly any faster: then the dots are not what takes the time
+  if (perf.from && dyn < perf.dynFrom * .8 && f < perf.from * 1.12) {
+    perf.flat = true;
+    if (sure && DEVICE.top >= Q) DEVICE.dyn = perf.dynFrom;   // so the sharper picture comes back after the fight
+  }
+  const cpu = own > .6 || perf.flat;
+  if (cpu && !sure) return;
+  if (cpu && DEVICE.ease < 3) { DEVICE.ease++; learned(); return; }
+  if (!cpu && dyn > .55) {
+    if (!perf.from) { perf.from = f; perf.dynFrom = dyn; }
+    dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92));
+    rescale();
+    if (sure) { DEVICE.dyn = dyn; learned(); }
+    return;
+  }
+  if (Q === 0) return;
+  if (sure && DEVICE.top >= Q) { DEVICE.top = Q - 1; DEVICE.dyn = 1; learned(); }   // changing level takes long, so it waits for the title screen
+  else if (menu && f < 28) { DEVICE.top = Q - 1; DEVICE.dyn = 1; learned(); setQuality(Q - 1); nameAuto(); }
+}
+function learned() { DEVICE.at = Date.now(); perf.need = Math.min(360, perf.need * 2); keepDevice(); }
+// a minute and a half of smooth fighting, or longer after each setback: try one step back up
+function roomToSpare() {
+  if (DEVICE.ease > 0) { DEVICE.ease--; perf.flat = false; }
+  else if (DEVICE.dyn < 1) DEVICE.dyn = Math.min(1, DEVICE.dyn * 1.06);
+  else return;
+  keepDevice();
 }
 // Three.js throws a shader away when the last effect using it ends, then rebuilds it on the next cast. Holding one extra claim on each keeps it
 const kept = new WeakSet();
@@ -31375,7 +31524,7 @@ const BOOTED = [];   // when each part of the loading began
 async function boot() {
   const say = async (p, m) => { BOOTED.push([m, Math.round(performance.now()), renderer ? renderer.info.programs.length : 0]); $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
   try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('loadmsg').textContent = 'This browser cannot draw 3D graphics (WebGL is off or unsupported). Try a current Chrome, Edge, Firefox or Safari.'; return; }
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; gaugeDriver(); watchHalves(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; checkDevice(renderer.getContext()); gaugeDriver(); watchHalves(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); LOADTALLY.off = true; show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
   await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); await loadGiant(); readyCaustics(); readyBounce(); LIT.uMir.value = noMirror(); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
   await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
@@ -31522,7 +31671,7 @@ function warmPasses() {
   spare.dispose();
 }
 async function warm(say) { if (GATE.stage) await gateTitle(say); const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); if (GATE.stage) askAll(scene); else { await gateAll(scene, say); drawFrame(.016); warmPasses(); } keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { ECL, COLOSS, makeGiant, bendBone, GATEHOLD, BOOTED, HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
+window.__ley = { DEVICE, EASE, autoScale, autoLevel, levelFor, gaugeCard, perf, level: () => Q, ECL, COLOSS, makeGiant, bendBone, GATEHOLD, BOOTED, HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
 Object.assign(window.__ley, { LOOMS, LCAM, looming, SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); LOADTALLY.off = true; $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
@@ -31708,7 +31857,7 @@ function trSecond(now) {
   const F = TR.frames.slice(0, TR.nf).sort(), secs = (now - TR.secAt) / 1000, I = renderer.info, parts = {};
   if (F.length) TR.median = F[F.length >> 1];
   for (const i of trParts(TR.sum, 1, 8)) parts[TR.names[i]] = [trRound(TR.sum[i]), trRound(TR.top[i])];
-  const o = { k: 'sec', fps: trRound(TR.nf / secs), mid: trRound(TR.median), p95: trRound(F.length ? F[Math.floor(F.length * .95)] : 0), max: trRound(F.length ? F[F.length - 1] : 0), own: trRound(TR.own / Math.max(1, TR.nf)), gpu: trRound(TR.gpu), gpuMax: trRound(TR.gpuMax), parts, n: trCounts(), mem: [I.memory.geometries, I.memory.textures, I.programs.length], heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, q: Q, res: trRound(dyn, 100), draw: airPass ? [airPass.view.width, airPass.view.height] : 0, up: upscaling() ? 1 : 0, mirror: MIR.of ? 1 : 0, load: trRound(LOAD.k, 100), ph: MS ? MS.ph : screenNow, trace: trRound(TR.costSum / Math.max(1, TR.nf), 1000) };
+  const o = { k: 'sec', fps: trRound(TR.nf / secs), mid: trRound(TR.median), p95: trRound(F.length ? F[Math.floor(F.length * .95)] : 0), max: trRound(F.length ? F[F.length - 1] : 0), own: trRound(TR.own / Math.max(1, TR.nf)), gpu: trRound(TR.gpu), gpuMax: trRound(TR.gpuMax), parts, n: trCounts(), mem: [I.memory.geometries, I.memory.textures, I.programs.length], heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, q: Q, res: trRound(dyn, 100), ease: easeNow(), draw: airPass ? [airPass.view.width, airPass.view.height] : 0, up: upscaling() ? 1 : 0, mirror: MIR.of ? 1 : 0, load: trRound(LOAD.k, 100), ph: MS ? MS.ph : screenNow, trace: trRound(TR.costSum / Math.max(1, TR.nf), 1000) };
   if (Object.keys(TR.counts).length) o.ev = TR.counts;
   if (TR.hushed) o.moreSpikes = TR.hushed;
   if (document.hidden) o.hidden = 1;
@@ -31877,7 +32026,7 @@ function trStart() {
   const g = gl.getExtension('WEBGL_debug_renderer_info');
   TR.secAt = TR.start = performance.now();
   TR.on = true;
-  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, gpuTimer: !!TR.ext });
+  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, device: DEVICE, gpuTimer: !!TR.ext });
   if (!TR.watch && window.PerformanceObserver && PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')) {   // Chrome's own account of a slow frame, naming the function
     TR.watch = new PerformanceObserver(l => {
       if (TR.on) for (const f of l.getEntries().slice(0, 4)) if (f.duration > 70) trWrite({ k: 'slow', at: trRound(f.startTime / 1000, 100), ms: Math.round(f.duration), blocked: Math.round(f.blockingDuration), scripts: f.scripts.filter(s => s.duration > 5).slice(0, 4).map(s => [s.invoker, s.sourceFunctionName, Math.round(s.duration), Math.round(s.forcedStyleAndLayoutDuration)]) });
