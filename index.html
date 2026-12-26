@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-zSXuRlmFL23gZWWL/bJiSfvvYKmmDcWGh9//ACjDWoc=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-f4q/FjSUa1/KgaimBJzrp7vpVofd0uc09PRqIOd+Fhw=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -346,9 +346,8 @@ select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-s
 #help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}#help dt{font-weight:800}#help dd{margin:0}
 #help p{margin:0}
 #rgOpen{position:absolute;left:calc(104px + var(--sal));top:calc(12px + var(--sat));pointer-events:auto;padding:6px 14px;z-index:6}
-#spar{display:grid;place-items:center;background:rgba(30,12,18,.55)}#spar.hide{display:none}#spar .panel{width:min(980px,100%);max-height:100%;display:grid;gap:12px}#spar h2{font-size:44px}#spar h3{margin:0}#spClasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}#spClasses .sch{min-width:0;padding:6px 1px;font-size:13px}#spDiff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#rgBar{display:grid;gap:8px}#rgClasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));grid-auto-rows:max-content;gap:6px;max-height:210px;overflow:auto}#rgClasses .sch{min-width:0;padding:5px 1px;font-size:11.5px}
-@media(max-width:900px),(max-height:620px){#rgClasses{display:flex;max-height:none}#rgClasses .sch{flex:0 0 78px}#rgOpen{left:calc(12px + var(--sal));top:calc(54px + var(--sat))}}
-@media(max-height:480px){#rgBar{grid-template-columns:minmax(0,1fr) auto;align-items:center}#shop:has(#rgBar:not(.hide)) :is(#gold,#shopS){display:none}}
+#spar{display:grid;place-items:center;background:rgba(30,12,18,.55)}#spar.hide{display:none}#spar .panel{width:min(980px,100%);max-height:100%;display:grid;gap:12px}#spar h2{font-size:44px}#spar h3{margin:0}#spClasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}#spClasses .sch{min-width:0;padding:6px 1px;font-size:13px}#spDiff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#rgClasses .sch{min-width:0;padding:5px 1px;font-size:11.5px}
+@media(max-width:900px),(max-height:620px){#rgOpen{left:calc(12px + var(--sal));top:calc(54px + var(--sat))}}
 #gear{position:absolute;left:calc(12px + var(--sal));top:calc(12px + var(--sat));pointer-events:auto;padding:6px 14px;z-index:6}
 #keys{z-index:32;background:rgba(30,12,18,.94)}#keys .panel{width:min(620px,100%);max-height:100%;display:grid;gap:12px}#keys h2{font-size:44px}
 #keyList{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 22px}
@@ -445,8 +444,42 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
 .bp{display:flex;gap:4px;flex-wrap:wrap}.bp svg{width:30px;height:30px;border-radius:6px;display:block}.bb{display:flex;gap:6px}.bb button{min-height:36px;padding:3px 12px;font-size:15px}.bb .go{flex:1}
 @media(max-width:820px){#builds{display:flex;overflow-x:auto;margin-top:8px;align-items:center;touch-action:pan-x}#builds p{display:none}.bd{flex:none;grid-template-columns:auto auto;align-items:center;padding:5px 8px}.bd .bp{display:none}#builds>button{flex:none;min-height:40px;font-size:15px}}
 /* the other lists of classes, sorted the same way */
-#rgClasses .pg,#drGrid .pg{grid-column:1/-1;--gap:6px;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
-@media(max-width:900px),(max-height:620px){#rgClasses .pg{display:contents}#rgClasses h4{display:none}}
+#drGrid .pg{grid-column:1/-1;--gap:6px;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+/* the shooting range: every class and every spell on one screen, with nothing to scroll. What the pointer is on is explained at the bottom */
+#shop.rng{gap:10px}#shop.rng :is(#gold,#shopS){display:none}#shop.rng #shopTop h2{font-size:clamp(26px,2.6vw,38px)}#rgTools{gap:8px;margin:0 auto}#rgTools.hide{display:none}#rgTools button,#shop.rng #shopTop button{min-height:40px;padding:4px 12px;font-size:16px;min-width:0}
+#rgClasses{--gap:5px;display:grid;grid-template-columns:3fr 3fr 3fr 2fr 2fr;gap:14px}#rgClasses h4{font-size:17px;padding-bottom:3px}
+#rgClasses .sch{min-width:0;min-height:0;padding:5px 1px 4px;gap:2px;font-size:clamp(9.3px,.86vw,14px);overflow:hidden;white-space:nowrap}#rgClasses .sch svg{width:clamp(22px,3.6vh,34px);height:clamp(22px,3.6vh,34px)}#rgClasses .sch.on{border-color:#ffe27a;background:rgba(255,214,110,.28)}
+#rgInfo{display:none}
+@media(min-width:901px) and (min-height:621px){
+ #shop.rng #shopNav{display:none}
+ #shop.rng #shopMain{padding:12px 14px 8px;gap:8px}
+ #shop.rng #cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto 1fr;gap:12px;padding:0 0 4px;container-type:normal;scrollbar-gutter:auto}
+ #shop.rng #cards section{display:flex;flex-direction:column;gap:5px;margin:0;min-height:0}
+ #shop.rng #cards section{grid-row:1/3}#shop.rng #cards [data-part=pri]{grid-area:1/1}#shop.rng #cards [data-part=ult]{grid-area:2/1}
+ /* a group with more than six goes into two columns */
+ #shop.rng #cards:has([data-part=def] .item:nth-of-type(7)){grid-template-columns:repeat(6,minmax(0,1fr))}#shop.rng #cards [data-part=def]:has(.item:nth-of-type(7)){grid-column:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;align-content:start}#shop.rng #cards [data-part=def]:has(.item:nth-of-type(7)) h3{grid-column:1/-1}
+ #shop.rng #cards h3{font-size:20px;padding-bottom:3px;border-bottom:1px solid rgba(247,234,214,.3)}#shop.rng #cards h3 small{display:none}
+ #shop.rng .item{grid-template-columns:36px auto minmax(0,1fr);gap:1px 8px;padding:5px 7px;align-items:center}
+ #shop.rng .item .pic{width:34px;height:34px;grid-area:1/1/3/2}
+ #shop.rng .item .what{grid-area:1/2/2/4}#shop.rng .item p,#shop.rng .item .name small{display:none}
+ #shop.rng .item .name{gap:1px 6px}#shop.rng .item .name b{font-size:clamp(13px,1vw,17px);line-height:1.05}#shop.rng .item small{font-size:12px}#shop.rng .item{position:relative}#shop.rng .item kbd{position:absolute;left:86px;bottom:6px;font-size:10.5px;padding:2px 3px;border-bottom-width:2px}
+ #shop.rng .item .figs{grid-area:2/2;display:block;margin:0}#shop.rng .item .figs>:not(.rank),#shop.rng .item .rank small,#shop.rng .item .price{display:none}
+ #shop.rng .pips{gap:2px;margin:0}#shop.rng .pips i{width:9px;height:6px}
+ #shop.rng .item .pay{grid-area:2/3;display:flex;gap:5px;justify-content:flex-end}#shop.rng .item .pay button{width:30px;min-height:22px;height:22px;padding:0;font-size:0;border-radius:6px}#shop.rng .item .pay button::before{content:'+';font:800 18px/18px "Alegreya Sans",sans-serif}#shop.rng .item .pay .use{width:auto;padding:0 7px}#shop.rng .item .pay .use::before{content:'Use';font-size:12.5px}#shop.rng .item .done{font-size:12px;line-height:22px}
+ #shop.rng .item:hover{border-color:rgba(247,234,214,.6)}
+ #shop.rng #loadout{padding:12px;display:flex;flex-direction:column;gap:6px}#shop.rng #loadout h3{margin:0;font-size:22px}#shop.rng #ldMsg{margin:0;min-height:0;font-size:14px}#shop.rng #builds{margin-top:6px}#shop.rng #builds h3{font-size:18px}#shop.rng #builds>p{display:none}
+ #shop.rng #slots{gap:5px}#shop.rng .slot{min-height:0;padding:4px 6px;grid-template-columns:46px 36px minmax(0,1fr)}#shop.rng .slot .pic{width:36px;height:36px}#shop.rng .slot kbd{min-height:30px;font-size:14px}#shop.rng .slot b{font-size:15.5px}#shop.rng .slot small{font-size:12.5px}
+ #shop.rng #rgInfo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 14px;align-content:start;height:64px;flex:none;border-top:1px solid var(--line);padding-top:8px}#rgInfo b{font-size:19px;line-height:1.15}#rgInfo p{margin:0;grid-column:1/-1;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.5em}#rgInfo span{font-size:15px;color:#ffd9a0;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:901px) and (min-height:621px) and (max-height:790px){
+ #shop.rng{gap:7px;padding-top:12px;padding-bottom:12px}#shop.rng #shopTop :is(button,#rgTools button){min-height:34px}
+ #rgClasses{--gap:4px}#rgClasses h4{font-size:15px}#rgClasses .sch{padding:3px 1px 2px;gap:1px;line-height:1}#rgClasses .sch svg{width:21px;height:21px}
+ #shop.rng #shopMain{padding:8px 12px;gap:6px}#shop.rng #cards h3{font-size:17px}#shop.rng #cards section{gap:4px}#shop.rng .item{padding:3px 6px}#shop.rng .item .pic{width:29px;height:29px}#shop.rng .item .name b{font-size:13px}#shop.rng .item .pay button{height:18px;min-height:18px}#shop.rng .item .pay button::before{line-height:15px;font-size:16px}
+ #shop.rng #rgInfo{height:61px;padding-top:5px}#rgInfo b{font-size:17px}#rgInfo p{font-size:14px;line-height:1.2;max-height:2.4em}#shop.rng .item kbd{left:80px;bottom:3px;font-size:10px;padding:1px 3px}
+ #shop.rng #loadout{padding:8px 12px}#shop.rng .slot{padding:2px 6px}#shop.rng .slot .pic{width:29px;height:29px}#shop.rng .slot kbd{min-height:26px}#shop.rng #slots{gap:4px}
+}
+/* a phone or a short window: classes as small pictures, all of them in view. The one you are is named at the top */
+@media(max-width:900px),(max-height:620px){#rgClasses{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}#rgClasses .pg{display:contents}#rgClasses h4{display:none}#rgClasses .sch{font-size:0;gap:0;padding:4px 0}#rgClasses .sch svg{width:30px;height:30px}#shopTop #rgTools{order:3;width:100%;margin:0;flex-wrap:wrap;gap:5px}#shop.rng #shopTop #rgTools button{font-size:14px;padding:3px 6px;min-height:32px;flex:1 1 40%;white-space:nowrap}#rgTools label{width:100%;font-size:15px}}
 #spClasses{--gap:6px}#spClasses>.sch{grid-column:1/-1}
 @media(min-width:901px){#spClasses{grid-template-columns:3fr 3fr 3fr 2fr 2fr;gap:12px}#spClasses .sch{font-size:11px}#drGrid .pt{height:clamp(56px,10.6vh,130px)}}
 @media(max-width:900px){#spClasses .pg{display:contents}#spClasses h4{display:none}}
@@ -535,10 +568,10 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
 <div id="podium" class="scr hide"><div id="pdHead"><small>Most valuable wizard</small><h2 id="pdName"></h2><p id="pdWhat"></p></div><div id="pdTags"></div><div id="pdFoot"><div id="pdCards" class="aw"></div><button class="go" id="pdGo">See the scores</button></div></div>
 
 <div id="shop" class="scr hide">
-  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><span id="gold"></span><div class="row"><button id="shRefund" title="Take back everything you bought since this shop opened">Refund</button><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
+  <div id="shopTop"><div><h2 id="shopT">Spell market</h2><div class="dim" id="shopS"></div></div><div class="row hide" id="rgTools"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button><button id="rgSpar">Sparring ring</button><button id="rgTrial">Time trial</button></div><span id="gold"></span><div class="row"><button id="shRefund" title="Take back everything you bought since this shop opened">Refund</button><button id="shClass">Change class</button><button id="shSet">Settings</button><button class="go" id="bReady">Ready</button></div></div>
   <div id="rdyBar" class="hide" role="status"></div>
-  <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div><div class="row"><label class="row"><input type="checkbox" id="rgFree" style="width:22px;height:22px"> Unlimited abilities</label><button id="rgLook">Change appearance</button><button id="rgReset">Reset spells</button><button id="rgSpar">Sparring ring</button><button id="rgTrial">Time trial</button></div></div>
-  <div id="shopBody"><div class="panel" id="shopMain"><div id="shopNav" role="group" aria-label="Parts of the shop"></div><div id="cards"></div></div><div class="panel" id="loadout"></div></div>
+  <div id="rgBar" class="hide"><div id="rgClasses" role="group" aria-label="Classes"></div></div>
+  <div id="shopBody"><div class="panel" id="shopMain"><div id="shopNav" role="group" aria-label="Parts of the shop"></div><div id="cards"></div><div id="rgInfo" role="status"></div></div><div class="panel" id="loadout"></div></div>
 </div>
 
 <div id="pause" class="scr hide"><div class="panel">
@@ -1596,7 +1629,7 @@ Object.assign(SPELLS, {
   // ---- main spells
   guidingflame: { name: 'Guiding Flame', el: 'lamp', cat: 'pri', kind: 'bolt', cd: .56, mana: 0, dmg: 21.5, mend: 14, speed: 46, r: .3, look: 'wisp', price: 200, d: 'A small flame that knows whose side it is on. It heals a teammate or burns an enemy, whichever you point it at.' },
   twinwicks: { name: 'Twin Wicks', el: 'lamp', cat: 'pri', kind: 'bolt', cd: .84, mana: 0, dmg: 15, mend: 10, speed: 34, r: .28, count: 2, fly: [[-.035, .02], [.035, .02]], lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, life: 2.4, look: 'wisp', price: 200, d: 'Two flames side by side. They fly to a friend you point at and heal them. Toward an enemy they only bend a little, so aim.' },
-  lamplight: { name: 'Lamplight', el: 'lamp', cat: 'pri', kind: 'lamplight', cd: .6, mana: 0, dmg: 22, mend: 14, range: 17, price: 200, d: 'Open the shutter. The light arrives at once, on friend or enemy, but it only reaches so far.' },
+  lamplight: { name: 'Lamplight', el: 'lamp', cat: 'pri', kind: 'lamplight', cd: .6, mana: 0, dmg: 22, mend: 14, range: 17, price: 200, d: 'Open the shutter. The light arrives at once, but it only reaches so far. It finds a teammate near where you point. Enemies you have to aim at.' },
 
   // ---- for a teammate
   lifeline: { name: 'Lifeline', el: 'lamp', cat: 'def', kind: 'lend', need: 'hurt', cd: 10.5, mana: 0, heal: 85, dur: 5, range: 24, price: 300, d: 'Tie a teammate to your lantern. The light heals them for as long as it holds. Walls and distance break it, so stay where you can see them.' },
@@ -1759,9 +1792,9 @@ SKIN.staff.own.marrow = { n: 'Bone', o: ['Old ivory', 'Pale ash', 'Grave clay', 
 // mend: health it gives a teammate it hits
 Object.assign(SPELLS, {
   // ---- main spells
-  mendslash: { name: 'Mending Slash', el: 'marrow', cat: 'pri', kind: 'bolt', cd: .44, mana: 0, dmg: 11, mend: 11, speed: 34, r: .55, life: .62, pierce: 1, roll: [.4, -.4, .15], look: 'mendslash', price: 200, d: 'A green slash that flies on through everybody. It heals every teammate it crosses and scratches every enemy.' },
-  longreach: { name: 'Long Reach', el: 'marrow', cat: 'pri', kind: 'longreach', cd: .6, mana: 0, dmg: 15, mend: 16, range: 6.2, ang: .95, kb: 1.5, price: 200, d: 'One wide rake of those arms. Heals every teammate in front of you and cuts every enemy, but you have to stand close.' },
-  crosscut: { name: 'Crosscut', el: 'marrow', cat: 'pri', kind: 'crosscut', cd: .86, mana: 0, dmg: 17, mend: 18, r: 2.5, delay: .26, range: 30, price: 200, d: 'Two slashes meet where you point. Teammates around the cross are healed, enemies are cut.' },
+  mendslash: { name: 'Mending Slash', el: 'marrow', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 11, mend: 11, thin: .65, speed: 34, r: .55, life: .62, pierce: 1, roll: [.4, -.4, .15], look: 'mendslash', price: 200, d: 'A green slash that flies on through everybody. It heals every teammate it crosses and scratches every enemy, but it does a third less for each one it has already been through.' },
+  longreach: { name: 'Long Reach', el: 'marrow', cat: 'pri', kind: 'longreach', cd: .6, mana: 0, dmg: 20, mend: 21, range: 7, ang: 1.05, kb: 1.5, leech: .2, price: 200, d: 'One wide rake of those arms, and it hurts. Heals every teammate in front of you, cuts every enemy, and gives you back a fifth of the damage as health. You have to stand close.' },
+  crosscut: { name: 'Crosscut', el: 'marrow', cat: 'pri', kind: 'crosscut', cd: .9, mana: 0, dmg: 22, mend: 25, r: 2.6, delay: .16, range: 30, mates: 1, price: 200, d: 'Two heavy slashes meet on whoever you point at, friend or enemy, or on the spot you point at. Teammates around the cross are healed, enemies are cut. Slow, so make it count.' },
 
   // ---- for the team
   palesun: { name: 'Pale Sun', el: 'marrow', cat: 'def', kind: 'palesun', cd: 15, mana: 0, heal: 12, hps: 1, r: 9.5, dur: 6, price: 350, d: 'Throw an orb up into the air. It hangs there and shoots a healing beam at every teammate in its circle, over and over. A roof or a wall in between blocks the beam.' },
@@ -11577,6 +11610,8 @@ function castAt(e, sp, rk, dir, tgt) {
   if (['bolt', 'beam', 'ray', 'orb', 'breath'].includes(sp.kind) && !(e.dk > .3)) { const far = o.distanceTo(tgt), pad = Math.min(.14, (sp.r || .1) * .35) + .02, k = far > 2 ? ray(o, tgt, pad) : 1, w = RH.c; if (k < 1 && k * far < 3.2 && w && w.y1 > e.pos.y + .5 && w.y1 < e.pos.y + 1.75) { const up = v3(o.x, Math.max(o.y, w.y1 + pad + .12), o.z); for (let i = 0; i < 3; i++) { if (ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) break; up.y += .12; } if (up.y < e.pos.y + 2.15 && ray(c, up, .05) >= 1 && ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) { o.copy(up); if (sp.kind !== 'bolt') dir = tgt.clone().sub(o).normalize(); } } }
   const d = sp.kind === 'bolt' ? tgt.clone().sub(o).normalize() : dir.clone(); if (sp.kind === 'bolt' && sp.g) { const L = o.distanceTo(tgt), lob = sp.fuse || sp.lob, t = sp.zero && !(lob && e.bot) ? (lob ? Math.min(L, sp.zero) : sp.zero) / sp.speed : Math.min(1.600, L / sp.speed); d.multiplyScalar(sp.speed); d.y += .5 * sp.g * t; d.normalize(); }
   let t = tgt.clone(), from = e.pos;
+  // aiming stops at enemies but looks past friends. A spell with mates: 1 stops at a friend too
+  if (sp.mates && e === me) { const u = mateAt(e, o, dir, sp.range, .985); if (u && midOf(u).distanceTo(o) < t.distanceTo(o)) t.copy(midOf(u)); }
   // aiming through a door: what lands on a spot lands on the one seen through it. Anything else stops at the door
   const thru = DOORS.length && !e.minion && t.distanceTo(o) > .2 ? doorOnWay(o, t.clone().sub(o).normalize(), t.distanceTo(o)) : null;
   if (thru && THROUGH.has(sp.kind) && !sp.self) { t = thru.o.clone().addScaledVector(thru.dir, t.distanceTo(o) - thru.L); from = thru.o; d.copy(thru.dir); }
@@ -24384,11 +24419,17 @@ for (const id of ['guidingflame', 'twinwicks']) SHOT_STEP[id] = mendShot;
 HIT_LOOK.guidingflame = (p, s) => { IMPACT.lamp(p, .7 * s); sign(p, 'sun', '#ffc27a', .55 * s, .3, { spin: 2 }); };
 HIT_LOOK.twinwicks = (p, s) => IMPACT.lamp(p, .5 * s);
 
-// ---- Lamplight: there at once, on whoever you point at
+// ---- Lamplight: there at once. It finds a teammate near where you point. An enemy is only burned if the light really crosses them
+function lightCrosses(e, o, end) {
+  let b = null, bd = 9;
+  for (const u of foes(e.team)) { const k = segUnit(o, end, u, .12); if (k >= 0 && k < bd) { bd = k; b = u; } }
+  return b;
+}
 KIND.lamplight = (c, o, dir) => {
-  const { sp, e } = c, R = sp.range * (1 + .03 * (c.rk - 1)), from = e.model.tip(v3()), end = v3();
-  const m = e.bot ? (T - (e.shootAt || -9) < .15 ? e.shootU : null) : mateAt(e, o, dir, R, .965), u = m && wantsIt(m, sp) ? m : aimedAt(e, o, dir, R, .96) || m;
-  if (u) end.copy(midOf(u)); else { end.copy(o).addScaledVector(dir, R); end.lerpVectors(o, end, Math.max(.05, ray(o, end, .05) - .01)); }
+  const { sp, e } = c, R = sp.range * (1 + .03 * (c.rk - 1)), from = e.model.tip(v3()), end = o.clone().addScaledVector(dir, R);
+  end.lerpVectors(o, end, Math.max(.05, ray(o, end, .05) - .01));
+  const m = e.bot ? (T - (e.shootAt || -9) < .15 ? e.shootU : null) : mateAt(e, o, dir, R, .965), u = m && wantsIt(m, sp) ? m : lightCrosses(e, o, end) || m;
+  if (u) end.copy(midOf(u));
   rayMesh(from, end, .34, 'lamp', .3);
   rayMesh(from, end, .1, 'lamp', .34);
   for (let i = 0; i < 9; i++) { const q = from.clone().lerp(end, Math.random()); mote(q.x + rnd(-.2, .2), q.y + rnd(-.2, .2), q.z + rnd(-.2, .2), .5); }
@@ -25753,9 +25794,10 @@ LOOK.mmdia = () => inGroup([0, 2.4, 0], new THREE.Mesh(lkGeo('mmDi', () => new T
 LOOK.mendslash = sp => { const g = new THREE.Group(); for (const [k, col, y] of [[2.3, '#35ff8c', 0], [1.9, '#b8ffcf', .03]]) { const m = new THREE.Mesh(crescentGeo(), crescentMat(col)); m.scale.setScalar(sp.r * k); m.position.y = y; m.renderOrder = 15; g.add(m); } return g; };
 CAST_FX.mendslash = c => { const e = c.e, i = e.mmN = ((e.mmN || 0) + 1) % 2; e.combo = e.combo || 0; setAct(e, 'slash', .42, i); sfx('swish', e.pos, .55, 1.25 + i * .12); };
 SHOT_STEP.mendslash = (s, dt) => {
-  const met = s.met || (s.met = new Set()), e = s.c.e;
+  const met = s.met || (s.met = new Set()), e = s.c.e, n = met.size + s.hit.size, sp = SPELLS.mendslash;
+  if (n !== s.thinned) { s.thinned = n; s.sp = Object.assign({}, sp, { dmg: sp.dmg * Math.pow(sp.thin, n) }); }   // weaker for each body it has been through
   _b.copy(s.p).addScaledVector(s.v, dt);
-  for (const u of matesOf(e)) if (!met.has(u) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { met.add(u); mendFx(s.sp, u); if (s.own) giveHeal(e, u, s.sp.mend * s.c.pw); }
+  for (const u of matesOf(e)) if (!met.has(u) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { met.add(u); mendFx(s.sp, u); if (s.own) giveHeal(e, u, sp.mend * Math.pow(sp.thin, n) * s.c.pw); }
 };
 HIT_LOOK.mendslash = (p, s) => { IMPACT.marrow(p, .8 * s); sign(p, 'cutdisc', '#4dff9a', .5 * s, .25, { spin: 4 }); };
 // heals everybody on his side that ok(u) says yes to, himself only if self
@@ -25771,20 +25813,23 @@ KIND.longreach = (c, o, dir) => {
   after(.1, () => { if (!e.dead) mendAll(c, u => inReach(e, u, dir, sp.range, Math.cos(sp.ang)), sp.mend); });
 };
 KIND.crosscut = (c, o, dir, t) => {
-  const { sp, e } = c, r = sp.r * (1 + .06 * (c.rk - 1)), p = v3(t.x, t.y + 1, t.z), f = flatDir(dir);
+  const { sp, e } = c, r = sp.r * (1 + .06 * (c.rk - 1)), p = t.clone(), f = flatDir(dir), L = p.distanceTo(o);
+  if (L > sp.range) p.lerpVectors(o, t, sp.range / L);
+  const g = groundY(p.x, p.z, p.y);
+  if (p.y - g < .9) p.y = g + .9;   // pointed at the floor: the cross still meets at chest height
   setAct(e, 'slash', .45, e.mmN = ((e.mmN || 0) + 1) % 2);
-  groundZone(t, r, 'marrow', sp.delay + .1);
+  if (p.y - g < 2) groundZone(v3(p.x, g, p.z), r, 'marrow', sp.delay + .1);
   sfx('swish', p, .7, 1.4);
   after(sp.delay, () => {
     for (const d of [1, -1]) sweep(v3(p.x, p.y, p.z).addScaledVector(f, -r * .5), f, r * 1.5, .8 * d, d, .32, EL.marrow.c, 1.2);
-    sign(v3(t.x, t.y, t.z), 'star', '#4dff9a', r * .8, .35, { flat: 1 });
+    if (p.y - g < 2) sign(v3(p.x, g, p.z), 'star', '#4dff9a', r * .8, .35, { flat: 1 });
     fxImpact(sp, p, .9); sfx('marrow_i', p, .9);
-    decal(t, r * .6, 'marrow', 5);
-    mendAll(c, u => u.pos.distanceTo(t) < r + .5, sp.mend);
-    inRadius(c, t, r, u => ctxHurt(c, u, sp.dmg));
+    if (p.y - g < 2) decal(v3(p.x, g, p.z), r * .6, 'marrow', 5);
+    mendAll(c, u => midOf(u).distanceTo(p) < r + .3, sp.mend);
+    inRadius(c, p, r, u => ctxHurt(c, u, sp.dmg));
   });
 };
-GROUNDED.add('crosscut').add('palesun').add('loom');
+GROUNDED.add('palesun').add('loom');
 REACH.push('longreach', 'hollowgaze', 'thousandhands');
 
 // ============================================================ PALE SUN: thrown up, hangs there, and shoots healing beams
@@ -30267,8 +30312,6 @@ function openRangeShop() {
   setScreen('shop');
   drawShop();
   $('cards').scrollTop = 0;
-  const on = $('rgClasses').querySelector('.on');
-  if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function closeRangeShop() {
   if (!rangeShop()) return;
@@ -30284,24 +30327,31 @@ function closeRangeShop() {
 function drawRangeShop() {
   const on = inRange();
   show('rgBar', on);
+  show('rgTools', on);
+  $('shop').classList.toggle('rng', on);
   if (!on) return;
-  setT('shopT', 'Class and spells');
-  setT('shopS', 'Every spell is yours to try. Drag any of them onto your keys.');
-  setT('gold', 'Everything is free');
+  setT('shopT', SCHOOLS[me.school].name);
+  rangeInfo(null);
   $('bReady').textContent = 'Back to the range';
-  fill('rgClasses', byRole(k => `<button class="sch ${k === me.school ? 'on' : ''}" data-s="${k}" aria-pressed="${k === me.school}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`));
+  fill('rgClasses', byRole(k => `<button class="sch ${k === me.school ? 'on' : ''}" data-s="${k}" title="${SCHOOLS[k].name}" aria-pressed="${k === me.school}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`));
   $('rgFree').checked = RANGE.free;
 }
+// what the pointer is on, in words, along the bottom. Nothing: the class itself, and how the screen works
+function rangeInfo(el) {
+  const item = el && el.closest('[data-spell],.passive'), id = item && item.dataset.spell, buy = item && item.querySelector('[data-pas]');
+  let name = SCHOOLS[me.school].name, text = SCHOOLS[me.school].blurb, nums = 'Drag any spell onto a key. Point at one to read about it.';
+  if (id) { name = SPELLS[id].name; text = SPELLS[id].d; nums = stats(id, me.build.own[id] || 1); }
+  else if (buy) { name = PASSIVES[buy.dataset.pas].name; text = PASSIVES[buy.dataset.pas].d; nums = (me.build.pas[buy.dataset.pas] || 0) + ' of ' + PASSIVES[buy.dataset.pas].max; }
+  $('rgInfo').innerHTML = `<b>${name}</b><span>${nums}</span><p>${text}</p>`;
+}
+$('shopBody').addEventListener('pointerover', e => { if (rangeShop() && !e.target.closest('#rgInfo')) rangeInfo(e.target); });   // a tap counts too
 $('rgClasses').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || !rangeShop()) return;
   letGo();
-  const x = $('rgClasses').scrollLeft, y = $('rgClasses').scrollTop;
   rangeClass(b.dataset.s);
   drawShop();
   $('cards').scrollTop = 0;
-  $('rgClasses').scrollLeft = x;
-  $('rgClasses').scrollTop = y;
 });
 $('rgFree').onchange = e => { setRangeFree(e.target.checked); sfx('ui'); };
 $('rgLook').onclick = openRangeWard;

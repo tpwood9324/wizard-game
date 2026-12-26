@@ -22,9 +22,10 @@ LOOK.mmdia = () => inGroup([0, 2.4, 0], new THREE.Mesh(lkGeo('mmDi', () => new T
 LOOK.mendslash = sp => { const g = new THREE.Group(); for (const [k, col, y] of [[2.3, '#35ff8c', 0], [1.9, '#b8ffcf', .03]]) { const m = new THREE.Mesh(crescentGeo(), crescentMat(col)); m.scale.setScalar(sp.r * k); m.position.y = y; m.renderOrder = 15; g.add(m); } return g; };
 CAST_FX.mendslash = c => { const e = c.e, i = e.mmN = ((e.mmN || 0) + 1) % 2; e.combo = e.combo || 0; setAct(e, 'slash', .42, i); sfx('swish', e.pos, .55, 1.25 + i * .12); };
 SHOT_STEP.mendslash = (s, dt) => {
-  const met = s.met || (s.met = new Set()), e = s.c.e;
+  const met = s.met || (s.met = new Set()), e = s.c.e, n = met.size + s.hit.size, sp = SPELLS.mendslash;
+  if (n !== s.thinned) { s.thinned = n; s.sp = Object.assign({}, sp, { dmg: sp.dmg * Math.pow(sp.thin, n) }); }   // weaker for each body it has been through
   _b.copy(s.p).addScaledVector(s.v, dt);
-  for (const u of matesOf(e)) if (!met.has(u) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { met.add(u); mendFx(s.sp, u); if (s.own) giveHeal(e, u, s.sp.mend * s.c.pw); }
+  for (const u of matesOf(e)) if (!met.has(u) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { met.add(u); mendFx(s.sp, u); if (s.own) giveHeal(e, u, sp.mend * Math.pow(sp.thin, n) * s.c.pw); }
 };
 HIT_LOOK.mendslash = (p, s) => { IMPACT.marrow(p, .8 * s); sign(p, 'cutdisc', '#4dff9a', .5 * s, .25, { spin: 4 }); };
 // heals everybody on his side that ok(u) says yes to, himself only if self
@@ -40,20 +41,23 @@ KIND.longreach = (c, o, dir) => {
   after(.1, () => { if (!e.dead) mendAll(c, u => inReach(e, u, dir, sp.range, Math.cos(sp.ang)), sp.mend); });
 };
 KIND.crosscut = (c, o, dir, t) => {
-  const { sp, e } = c, r = sp.r * (1 + .06 * (c.rk - 1)), p = v3(t.x, t.y + 1, t.z), f = flatDir(dir);
+  const { sp, e } = c, r = sp.r * (1 + .06 * (c.rk - 1)), p = t.clone(), f = flatDir(dir), L = p.distanceTo(o);
+  if (L > sp.range) p.lerpVectors(o, t, sp.range / L);
+  const g = groundY(p.x, p.z, p.y);
+  if (p.y - g < .9) p.y = g + .9;   // pointed at the floor: the cross still meets at chest height
   setAct(e, 'slash', .45, e.mmN = ((e.mmN || 0) + 1) % 2);
-  groundZone(t, r, 'marrow', sp.delay + .1);
+  if (p.y - g < 2) groundZone(v3(p.x, g, p.z), r, 'marrow', sp.delay + .1);
   sfx('swish', p, .7, 1.4);
   after(sp.delay, () => {
     for (const d of [1, -1]) sweep(v3(p.x, p.y, p.z).addScaledVector(f, -r * .5), f, r * 1.5, .8 * d, d, .32, EL.marrow.c, 1.2);
-    sign(v3(t.x, t.y, t.z), 'star', '#4dff9a', r * .8, .35, { flat: 1 });
+    if (p.y - g < 2) sign(v3(p.x, g, p.z), 'star', '#4dff9a', r * .8, .35, { flat: 1 });
     fxImpact(sp, p, .9); sfx('marrow_i', p, .9);
-    decal(t, r * .6, 'marrow', 5);
-    mendAll(c, u => u.pos.distanceTo(t) < r + .5, sp.mend);
-    inRadius(c, t, r, u => ctxHurt(c, u, sp.dmg));
+    if (p.y - g < 2) decal(v3(p.x, g, p.z), r * .6, 'marrow', 5);
+    mendAll(c, u => midOf(u).distanceTo(p) < r + .3, sp.mend);
+    inRadius(c, p, r, u => ctxHurt(c, u, sp.dmg));
   });
 };
-GROUNDED.add('crosscut').add('palesun').add('loom');
+GROUNDED.add('palesun').add('loom');
 REACH.push('longreach', 'hollowgaze', 'thousandhands');
 
 // ============================================================ PALE SUN: thrown up, hangs there, and shoots healing beams

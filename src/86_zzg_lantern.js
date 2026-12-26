@@ -60,11 +60,17 @@ for (const id of ['guidingflame', 'twinwicks']) SHOT_STEP[id] = mendShot;
 HIT_LOOK.guidingflame = (p, s) => { IMPACT.lamp(p, .7 * s); sign(p, 'sun', '#ffc27a', .55 * s, .3, { spin: 2 }); };
 HIT_LOOK.twinwicks = (p, s) => IMPACT.lamp(p, .5 * s);
 
-// ---- Lamplight: there at once, on whoever you point at
+// ---- Lamplight: there at once. It finds a teammate near where you point. An enemy is only burned if the light really crosses them
+function lightCrosses(e, o, end) {
+  let b = null, bd = 9;
+  for (const u of foes(e.team)) { const k = segUnit(o, end, u, .12); if (k >= 0 && k < bd) { bd = k; b = u; } }
+  return b;
+}
 KIND.lamplight = (c, o, dir) => {
-  const { sp, e } = c, R = sp.range * (1 + .03 * (c.rk - 1)), from = e.model.tip(v3()), end = v3();
-  const m = e.bot ? (T - (e.shootAt || -9) < .15 ? e.shootU : null) : mateAt(e, o, dir, R, .965), u = m && wantsIt(m, sp) ? m : aimedAt(e, o, dir, R, .96) || m;
-  if (u) end.copy(midOf(u)); else { end.copy(o).addScaledVector(dir, R); end.lerpVectors(o, end, Math.max(.05, ray(o, end, .05) - .01)); }
+  const { sp, e } = c, R = sp.range * (1 + .03 * (c.rk - 1)), from = e.model.tip(v3()), end = o.clone().addScaledVector(dir, R);
+  end.lerpVectors(o, end, Math.max(.05, ray(o, end, .05) - .01));
+  const m = e.bot ? (T - (e.shootAt || -9) < .15 ? e.shootU : null) : mateAt(e, o, dir, R, .965), u = m && wantsIt(m, sp) ? m : lightCrosses(e, o, end) || m;
+  if (u) end.copy(midOf(u));
   rayMesh(from, end, .34, 'lamp', .3);
   rayMesh(from, end, .1, 'lamp', .34);
   for (let i = 0; i < 9; i++) { const q = from.clone().lerp(end, Math.random()); mote(q.x + rnd(-.2, .2), q.y + rnd(-.2, .2), q.z + rnd(-.2, .2), .5); }

@@ -116,6 +116,8 @@ function castAt(e, sp, rk, dir, tgt) {
   if (['bolt', 'beam', 'ray', 'orb', 'breath'].includes(sp.kind) && !(e.dk > .3)) { const far = o.distanceTo(tgt), pad = Math.min(.14, (sp.r || .1) * .35) + .02, k = far > 2 ? ray(o, tgt, pad) : 1, w = RH.c; if (k < 1 && k * far < 3.2 && w && w.y1 > e.pos.y + .5 && w.y1 < e.pos.y + 1.75) { const up = v3(o.x, Math.max(o.y, w.y1 + pad + .12), o.z); for (let i = 0; i < 3; i++) { if (ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) break; up.y += .12; } if (up.y < e.pos.y + 2.15 && ray(c, up, .05) >= 1 && ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) { o.copy(up); if (sp.kind !== 'bolt') dir = tgt.clone().sub(o).normalize(); } } }
   const d = sp.kind === 'bolt' ? tgt.clone().sub(o).normalize() : dir.clone(); if (sp.kind === 'bolt' && sp.g) { const L = o.distanceTo(tgt), lob = sp.fuse || sp.lob, t = sp.zero && !(lob && e.bot) ? (lob ? Math.min(L, sp.zero) : sp.zero) / sp.speed : Math.min(1.600, L / sp.speed); d.multiplyScalar(sp.speed); d.y += .5 * sp.g * t; d.normalize(); }
   let t = tgt.clone(), from = e.pos;
+  // aiming stops at enemies but looks past friends. A spell with mates: 1 stops at a friend too
+  if (sp.mates && e === me) { const u = mateAt(e, o, dir, sp.range, .985); if (u && midOf(u).distanceTo(o) < t.distanceTo(o)) t.copy(midOf(u)); }
   // aiming through a door: what lands on a spot lands on the one seen through it. Anything else stops at the door
   const thru = DOORS.length && !e.minion && t.distanceTo(o) > .2 ? doorOnWay(o, t.clone().sub(o).normalize(), t.distanceTo(o)) : null;
   if (thru && THROUGH.has(sp.kind) && !sp.self) { t = thru.o.clone().addScaledVector(thru.dir, t.distanceTo(o) - thru.L); from = thru.o; d.copy(thru.dir); }

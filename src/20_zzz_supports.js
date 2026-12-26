@@ -25,7 +25,7 @@ Object.assign(SPELLS, {
   // ---- main spells
   guidingflame: { name: 'Guiding Flame', el: 'lamp', cat: 'pri', kind: 'bolt', cd: .56, mana: 0, dmg: 21.5, mend: 14, speed: 46, r: .3, look: 'wisp', price: 200, d: 'A small flame that knows whose side it is on. It heals a teammate or burns an enemy, whichever you point it at.' },
   twinwicks: { name: 'Twin Wicks', el: 'lamp', cat: 'pri', kind: 'bolt', cd: .84, mana: 0, dmg: 15, mend: 10, speed: 34, r: .28, count: 2, fly: [[-.035, .02], [.035, .02]], lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, life: 2.4, look: 'wisp', price: 200, d: 'Two flames side by side. They fly to a friend you point at and heal them. Toward an enemy they only bend a little, so aim.' },
-  lamplight: { name: 'Lamplight', el: 'lamp', cat: 'pri', kind: 'lamplight', cd: .6, mana: 0, dmg: 22, mend: 14, range: 17, price: 200, d: 'Open the shutter. The light arrives at once, on friend or enemy, but it only reaches so far.' },
+  lamplight: { name: 'Lamplight', el: 'lamp', cat: 'pri', kind: 'lamplight', cd: .6, mana: 0, dmg: 22, mend: 14, range: 17, price: 200, d: 'Open the shutter. The light arrives at once, but it only reaches so far. It finds a teammate near where you point. Enemies you have to aim at.' },
 
   // ---- for a teammate
   lifeline: { name: 'Lifeline', el: 'lamp', cat: 'def', kind: 'lend', need: 'hurt', cd: 10.5, mana: 0, heal: 85, dur: 5, range: 24, price: 300, d: 'Tie a teammate to your lantern. The light heals them for as long as it holds. Walls and distance break it, so stay where you can see them.' },

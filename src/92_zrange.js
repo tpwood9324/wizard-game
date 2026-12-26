@@ -97,8 +97,6 @@ function openRangeShop() {
   setScreen('shop');
   drawShop();
   $('cards').scrollTop = 0;
-  const on = $('rgClasses').querySelector('.on');
-  if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function closeRangeShop() {
   if (!rangeShop()) return;
@@ -114,24 +112,31 @@ function closeRangeShop() {
 function drawRangeShop() {
   const on = inRange();
   show('rgBar', on);
+  show('rgTools', on);
+  $('shop').classList.toggle('rng', on);
   if (!on) return;
-  setT('shopT', 'Class and spells');
-  setT('shopS', 'Every spell is yours to try. Drag any of them onto your keys.');
-  setT('gold', 'Everything is free');
+  setT('shopT', SCHOOLS[me.school].name);
+  rangeInfo(null);
   $('bReady').textContent = 'Back to the range';
-  fill('rgClasses', byRole(k => `<button class="sch ${k === me.school ? 'on' : ''}" data-s="${k}" aria-pressed="${k === me.school}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`));
+  fill('rgClasses', byRole(k => `<button class="sch ${k === me.school ? 'on' : ''}" data-s="${k}" title="${SCHOOLS[k].name}" aria-pressed="${k === me.school}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`));
   $('rgFree').checked = RANGE.free;
 }
+// what the pointer is on, in words, along the bottom. Nothing: the class itself, and how the screen works
+function rangeInfo(el) {
+  const item = el && el.closest('[data-spell],.passive'), id = item && item.dataset.spell, buy = item && item.querySelector('[data-pas]');
+  let name = SCHOOLS[me.school].name, text = SCHOOLS[me.school].blurb, nums = 'Drag any spell onto a key. Point at one to read about it.';
+  if (id) { name = SPELLS[id].name; text = SPELLS[id].d; nums = stats(id, me.build.own[id] || 1); }
+  else if (buy) { name = PASSIVES[buy.dataset.pas].name; text = PASSIVES[buy.dataset.pas].d; nums = (me.build.pas[buy.dataset.pas] || 0) + ' of ' + PASSIVES[buy.dataset.pas].max; }
+  $('rgInfo').innerHTML = `<b>${name}</b><span>${nums}</span><p>${text}</p>`;
+}
+$('shopBody').addEventListener('pointerover', e => { if (rangeShop() && !e.target.closest('#rgInfo')) rangeInfo(e.target); });   // a tap counts too
 $('rgClasses').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || !rangeShop()) return;
   letGo();
-  const x = $('rgClasses').scrollLeft, y = $('rgClasses').scrollTop;
   rangeClass(b.dataset.s);
   drawShop();
   $('cards').scrollTop = 0;
-  $('rgClasses').scrollLeft = x;
-  $('rgClasses').scrollTop = y;
 });
 $('rgFree').onchange = e => { setRangeFree(e.target.checked); sfx('ui'); };
 $('rgLook').onclick = openRangeWard;

@@ -11,9 +11,9 @@ SKIN.staff.own.marrow = { n: 'Bone', o: ['Old ivory', 'Pale ash', 'Grave clay', 
 // mend: health it gives a teammate it hits
 Object.assign(SPELLS, {
   // ---- main spells
-  mendslash: { name: 'Mending Slash', el: 'marrow', cat: 'pri', kind: 'bolt', cd: .44, mana: 0, dmg: 11, mend: 11, speed: 34, r: .55, life: .62, pierce: 1, roll: [.4, -.4, .15], look: 'mendslash', price: 200, d: 'A green slash that flies on through everybody. It heals every teammate it crosses and scratches every enemy.' },
-  longreach: { name: 'Long Reach', el: 'marrow', cat: 'pri', kind: 'longreach', cd: .6, mana: 0, dmg: 15, mend: 16, range: 6.2, ang: .95, kb: 1.5, price: 200, d: 'One wide rake of those arms. Heals every teammate in front of you and cuts every enemy, but you have to stand close.' },
-  crosscut: { name: 'Crosscut', el: 'marrow', cat: 'pri', kind: 'crosscut', cd: .86, mana: 0, dmg: 17, mend: 18, r: 2.5, delay: .26, range: 30, price: 200, d: 'Two slashes meet where you point. Teammates around the cross are healed, enemies are cut.' },
+  mendslash: { name: 'Mending Slash', el: 'marrow', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 11, mend: 11, thin: .65, speed: 34, r: .55, life: .62, pierce: 1, roll: [.4, -.4, .15], look: 'mendslash', price: 200, d: 'A green slash that flies on through everybody. It heals every teammate it crosses and scratches every enemy, but it does a third less for each one it has already been through.' },
+  longreach: { name: 'Long Reach', el: 'marrow', cat: 'pri', kind: 'longreach', cd: .6, mana: 0, dmg: 20, mend: 21, range: 7, ang: 1.05, kb: 1.5, leech: .2, price: 200, d: 'One wide rake of those arms, and it hurts. Heals every teammate in front of you, cuts every enemy, and gives you back a fifth of the damage as health. You have to stand close.' },
+  crosscut: { name: 'Crosscut', el: 'marrow', cat: 'pri', kind: 'crosscut', cd: .9, mana: 0, dmg: 22, mend: 25, r: 2.6, delay: .16, range: 30, mates: 1, price: 200, d: 'Two heavy slashes meet on whoever you point at, friend or enemy, or on the spot you point at. Teammates around the cross are healed, enemies are cut. Slow, so make it count.' },
 
   // ---- for the team
   palesun: { name: 'Pale Sun', el: 'marrow', cat: 'def', kind: 'palesun', cd: 15, mana: 0, heal: 12, hps: 1, r: 9.5, dur: 6, price: 350, d: 'Throw an orb up into the air. It hangs there and shoots a healing beam at every teammate in its circle, over and over. A roof or a wall in between blocks the beam.' },
