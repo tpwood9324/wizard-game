@@ -60,8 +60,8 @@ function swingRod(e, over) {
 }
 
 // ---- Fly Cast
-// who the line catches: the first enemy it passes through, or passes this close to, in metres. The same at any distance, so it has to be aimed
-const CAST_SLACK = .3;
+// who the line catches: the first enemy it passes through. Below 0, it has to pass this far inside their outline, in metres
+const CAST_SLACK = -.18;
 function lineCatch(e, o, dir, range, thru = true) {
   const far = o.clone().addScaledVector(dir, range);
   let best = null, near = range;
@@ -97,7 +97,8 @@ const onHook = e => e.catch && T < e.catch.until && alive(e.catch.u) && !(e.catc
 const slotsWith = (e, id) => Object.keys(SLOTS).filter(k => e.build.slots[k] === id);
 KIND.sethook = (c, o, dir, t) => {
   const { sp, e } = c, u = onHook(e);
-  if (!u) { e.catch = null; addShot(c, o.clone(), dir.clone().multiplyScalar(sp.speed), 0); lineOut(c, 'sh' + e.id, { w: .024, g: .9, sag: .5 }); return; }
+  if (!u) { e.catch = null; const v = t.clone().sub(o), far = v.length(); if (far < 1.2) v.copy(dir); v.normalize().multiplyScalar(sp.speed); v.y += .5 * sp.g * Math.min(sp.life, far / sp.speed); addShot(c, o.clone(), v, 0);   // from the hand to exactly where he is pointing
+    lineOut(c, 'sh' + e.id, { w: .024, g: .9, sag: .5 }); return; }
   // looking at them still: they come here. Looking anywhere else: they go there
   e.catch = null;
   const p = midOf(u), to = v3(t.x - u.pos.x, 0, t.z - u.pos.z), me2 = v3(e.pos.x - u.pos.x, 0, e.pos.z - u.pos.z), at = p.clone().sub(o).normalize().dot(dir) > .985, v = at || to.length() < 2 ? me2 : to, L = v.length() || 1;

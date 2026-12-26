@@ -93,7 +93,7 @@ function aim() {
   const d = camDir(), o = camera.position.clone().add(me.pos).sub(bodyAt(me)), a = o.clone().addScaledVector(d, Math.max(.5, CAM.d - .3)), b = o.clone().addScaledVector(d, 90); HAVEN.thru = lookOut(); let f = ray(a, b, .02), t = a.clone().lerp(b, f), bl = a.distanceTo(t);
   for (const u of foes(me.team)) { if (segUnit(a, b, u, .12) >= 0) { const L = a.distanceTo(u.pos); if (L < bl) { bl = L; t = a.clone().addScaledVector(d, L); } } }
   if (DOORS.length) t = aimThrough(a, d, bl) || t;
-  if (TOUCH.on) { let bs = .985; for (const u of foes(me.team)) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(), s = v.normalize().dot(d); if (s > bs && L < 45 && los(o, q)) { bs = s; const k = L / ((SPELLS[me.build.slots.pri] || {}).speed || 400) * .8; t = q.addScaledVector(_a.set(u.vel.x, 0, u.vel.z), k); } } }
+  if (TOUCH.on && me.school !== 'angler') { let bs = .985; for (const u of foes(me.team)) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(), s = v.normalize().dot(d); if (s > bs && L < 45 && los(o, q)) { bs = s; const k = L / ((SPELLS[me.build.slots.pri] || {}).speed || 400) * .8; t = q.addScaledVector(_a.set(u.vel.x, 0, u.vel.z), k); } } }
   HAVEN.thru = false;
   const e = v3(me.pos.x, me.pos.y + 1.35 - duckBy(me) * .8, me.pos.z), dir = t.clone().sub(e); if (dir.length() < 1.2) dir.copy(d); return { dir: dir.normalize(), t };
 }

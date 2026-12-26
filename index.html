@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-IBiEQTrcCMpOvPrrD6SEgGrvHztPRzDLokx6wG16yZo=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-9yDebvOj6KV2794aYomW9h52DnS6hJ0WajGHbGZGVK4=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 133';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 134';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1560,17 +1560,18 @@ Object.assign(SPELLS, {
   thousandcranes: { name: 'A Thousand Cranes', el: 'paper', cat: 'ult', kind: 'cranestorm', cd: 40, mana: 0, dmg: 23, last: 46, r: 7.6, delay: 1.1, dur: 4, price: 900, d: 'Fold a thousand cranes and you are granted one wish. This is what most people wish for.' },
 
   // ============ ANGLER
+  // He has to be aimed. body: how much a shot adds to the width of the person it hits, in place of r. Below 0 it has to land well inside the outline
   // ---- main spells
-  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 16, speed: 90, life: .8, r: .28, g: 1.5, barb: 1, look: 'sinker', price: 200, d: 'A barbed hook, thrown flat and fast. The third one to land is bait: a pike comes up through the floor under them, bites, and throws them toward you.' },
+  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 16, speed: 90, life: .8, r: .28, body: -.18, g: 1.5, barb: 1, look: 'sinker', price: 200, d: 'A barbed hook, thrown flat and fast. The third one to land is bait: a pike comes up through the floor under them, bites, and throws them toward you.' },
   flycast: { name: 'Fly Cast', el: 'angler', cat: 'pri', kind: 'flycast', cd: .5, mana: 0, dmg: 20, range: 15, tip: .5, price: 200, d: 'Crack the line like a whip. It catches whoever you are pointing at, straight away. The far end of the line cracks, and hits half again as hard.' },
-  livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .9, mana: 0, dmg: 24, dmg2: 9, speed: 42, r: .28, g: 11, zero: 17, lob: 1, splash: 2.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and then the piranhas smell it. Anybody still standing there is bitten twice more.' },
+  livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: .9, mana: 0, dmg: 24, dmg2: 9, speed: 42, r: .28, body: -.12, g: 11, zero: 17, lob: 1, splash: 1.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and then the piranhas smell it. Anybody still standing there is bitten twice more.' },
 
   // ---- attacks
-  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 8, mana: 0, dmg: 20, dmg2: 24, speed: 66, life: 1.05, r: .4, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 300, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a wall, one of their friends. Walls and friends hurt. Keep looking at them and they come to you.' },
-  castnet: { name: 'Cast Net', el: 'angler', cat: 'off', kind: 'bolt', cd: 9.5, mana: 0, dmg: 26, dmg2: 16, speed: 34, r: .4, g: 13, zero: 15, lob: 1, splash: 3.4, kb: .01, st: ['root', 1.5, 1], look: 'netball', price: 300, d: 'It opens in the air and comes down over all of them. Then the rope pulls tight, and they are all in the middle of it together.' },
+  sethook: { name: 'Set the Hook', el: 'angler', cat: 'off', kind: 'sethook', cd: 8, mana: 0, dmg: 20, dmg2: 24, speed: 66, life: 1.05, r: .4, body: -.15, g: 3, hold: 3.2, st: ['slow', 3.2, .72], look: 'greathook', price: 300, d: 'Land the hook, then press again to pull. They fly toward whatever you are looking at: a drop, a hazard, a wall, one of their friends. Walls and friends hurt. Keep looking at them and they come to you.' },
+  castnet: { name: 'Cast Net', el: 'angler', cat: 'off', kind: 'bolt', cd: 9.5, mana: 0, dmg: 26, dmg2: 16, speed: 34, r: .4, body: -.12, g: 13, zero: 15, lob: 1, splash: 2.4, kb: .01, st: ['root', 1.5, 1], look: 'netball', price: 300, d: 'It opens in the air and comes down over all of them. Then the rope pulls tight, and they are all in the middle of it together.' },
   crabpot: { name: 'Crab Pot', el: 'angler', cat: 'off', kind: 'crabpot', cd: 7, mana: 0, dmg: 42, dur: 28, st: ['root', 1.4, 1], price: 300, d: 'Leave a trap with a crab in it. The crab has been waiting for somebody. You can have three out, but none on a spawn platform.' },
-  swordfish: { name: 'Swordfish', el: 'angler', cat: 'off', kind: 'bolt', cd: 8.5, mana: 0, dmg: 46, speed: 60, r: .55, pierce: 1, kb: 24, big: 1, life: 1.1, look: 'swordfish', price: 300, d: 'Point it at somebody and let go. It carries them off their feet, and a wall behind them hurts as much as the fish did.' },
-  piranharun: { name: 'Piranha Run', el: 'angler', cat: 'off', kind: 'fissure', cd: 9.5, mana: 0, dmg: 38, len: 21, w: 1.9, launch: 8, st: ['bleed', 3, 7], price: 350, d: 'A stream opens across the floor, and it is full of teeth. Whoever is in the way comes up out of it with the fish.' },
+  swordfish: { name: 'Swordfish', el: 'angler', cat: 'off', kind: 'bolt', cd: 8.5, mana: 0, dmg: 46, speed: 60, r: .55, body: -.05, pierce: 1, kb: 24, big: 1, life: 1.1, look: 'swordfish', price: 300, d: 'Point it at somebody and let go. It carries them off their feet, and a wall behind them hurts as much as the fish did.' },
+  piranharun: { name: 'Piranha Run', el: 'angler', cat: 'off', kind: 'fissure', cd: 9.5, mana: 0, dmg: 38, len: 21, w: 1.1, launch: 8, st: ['bleed', 3, 7], price: 350, d: 'A stream opens across the floor, and it is full of teeth. Whoever is in the way comes up out of it with the fish.' },
 
   // ---- defences
   netfence: { name: 'Drift Net', el: 'angler', cat: 'def', kind: 'netfence', cd: 13, mana: 0, w: 9, h: 3.8, dur: 7.5, price: 300, d: 'A net between two poles. Enemy shots are caught in it, and people are not.' },
@@ -11779,7 +11780,7 @@ function stepShots(dt0) {
     if (curtainStops(s, s.p, _p) || spearStops(s, s.p, _p)) { end = true; nrm = null; s.blocked = true; }
     for (const D of domes) if (D.team !== s.team && D.u > T && s.p.distanceTo(D.p) > D.r && _p.distanceTo(D.p) <= D.r) { end = true; nrm = null; D.hit = 1; s.blocked = true; }
     for (const q of guards) if (q.team !== s.team && q.u > T && q.block < T && _p.distanceTo(q.p) < (q.r || 3.700)) { q.block = T + .3; end = true; nrm = null; s.blocked = true; q.swat(_p); }
-    if (!s.blocked) for (const u of foes(s.team)) { if (s.hit.has(u)) continue; if (segUnit(s.p, _p, u, sp.r) >= 0) { if (parryShot(s, u)) { _p.copy(s.p); break; } s.hit.add(u); hitU = u; if (!sp.splash && s.own) hurt(s.c.e, u, sp, sp.dmg * s.c.pw * farK(s), { st: sp.st, kb: sp.popup ? popUp(u) : sp.hook ? hookKb(u, s.c.e) : sp.kb ? away(u, s.c.e.pos, sp.kb) : null, leech: sp.leech }); if (sp.hook) tether(s.c.e, u, sp.el); if (sp.pierce) { fxImpact(sp, _p.clone(), 1.2); sfx(sp.el + '_i', _p, .8); } else { end = true; break; } } }
+    if (!s.blocked) for (const u of foes(s.team)) { if (s.hit.has(u)) continue; if (segUnit(s.p, _p, u, sp.body ?? sp.r) >= 0) { if (parryShot(s, u)) { _p.copy(s.p); break; } s.hit.add(u); hitU = u; if (!sp.splash && s.own) hurt(s.c.e, u, sp, sp.dmg * s.c.pw * farK(s), { st: sp.st, kb: sp.popup ? popUp(u) : sp.hook ? hookKb(u, s.c.e) : sp.kb ? away(u, s.c.e.pos, sp.kb) : null, leech: sp.leech }); if (sp.hook) tether(s.c.e, u, sp.el); if (sp.pierce) { fxImpact(sp, _p.clone(), 1.2); sfx(sp.el + '_i', _p, .8); } else { end = true; break; } } }
     if (!s.near && me && s.team !== me.team && !end && s.age > .12 && camera.position.distanceTo(_p) < 5) { s.near = true; sfx('flyby', _p, sp.big ? 1.3 : .9, sp.big ? .7 : 1); }   // one that missed you
     s.p.copy(_p); s.m.position.copy(s.p); if ((sp.el === 'earth' && !sp.look) || sp.id === 'entangle') { s.m.rotation.x += dt * 9; s.m.rotation.y += dt * 5; } else s.m.lookAt(_n.copy(s.p).add(s.v)); if (sp.look) spinLook(s.m, dt, s.n); if (sp.fade) dimShot(s); s.tr && s.tr.step(s.p); if (sp.el !== 'nature' || s.n === 0) holdLight(s, s.p, EL[sp.el].c, sp.big ? 40 : 18, 9);
     if (!sp.look || sp.look === 'ember') P(s.p.x, s.p.y, s.p.z, 0, 0, 0, .045, sp.r * 2.600, sp.r * 2.200, 0, EL[sp.el].l, .34, { hdr: 1.500 });
@@ -23414,8 +23415,8 @@ function swingRod(e, over) {
 }
 
 // ---- Fly Cast
-// who the line catches: the first enemy it passes through, or passes this close to, in metres. The same at any distance, so it has to be aimed
-const CAST_SLACK = .3;
+// who the line catches: the first enemy it passes through. Below 0, it has to pass this far inside their outline, in metres
+const CAST_SLACK = -.18;
 function lineCatch(e, o, dir, range, thru = true) {
   const far = o.clone().addScaledVector(dir, range);
   let best = null, near = range;
@@ -23451,7 +23452,8 @@ const onHook = e => e.catch && T < e.catch.until && alive(e.catch.u) && !(e.catc
 const slotsWith = (e, id) => Object.keys(SLOTS).filter(k => e.build.slots[k] === id);
 KIND.sethook = (c, o, dir, t) => {
   const { sp, e } = c, u = onHook(e);
-  if (!u) { e.catch = null; addShot(c, o.clone(), dir.clone().multiplyScalar(sp.speed), 0); lineOut(c, 'sh' + e.id, { w: .024, g: .9, sag: .5 }); return; }
+  if (!u) { e.catch = null; const v = t.clone().sub(o), far = v.length(); if (far < 1.2) v.copy(dir); v.normalize().multiplyScalar(sp.speed); v.y += .5 * sp.g * Math.min(sp.life, far / sp.speed); addShot(c, o.clone(), v, 0);   // from the hand to exactly where he is pointing
+    lineOut(c, 'sh' + e.id, { w: .024, g: .9, sag: .5 }); return; }
   // looking at them still: they come here. Looking anywhere else: they go there
   e.catch = null;
   const p = midOf(u), to = v3(t.x - u.pos.x, 0, t.z - u.pos.z), me2 = v3(e.pos.x - u.pos.x, 0, e.pos.z - u.pos.z), at = p.clone().sub(o).normalize().dot(dir) > .985, v = at || to.length() < 2 ? me2 : to, L = v.length() || 1;
@@ -32499,7 +32501,7 @@ function aim() {
   const d = camDir(), o = camera.position.clone().add(me.pos).sub(bodyAt(me)), a = o.clone().addScaledVector(d, Math.max(.5, CAM.d - .3)), b = o.clone().addScaledVector(d, 90); HAVEN.thru = lookOut(); let f = ray(a, b, .02), t = a.clone().lerp(b, f), bl = a.distanceTo(t);
   for (const u of foes(me.team)) { if (segUnit(a, b, u, .12) >= 0) { const L = a.distanceTo(u.pos); if (L < bl) { bl = L; t = a.clone().addScaledVector(d, L); } } }
   if (DOORS.length) t = aimThrough(a, d, bl) || t;
-  if (TOUCH.on) { let bs = .985; for (const u of foes(me.team)) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(), s = v.normalize().dot(d); if (s > bs && L < 45 && los(o, q)) { bs = s; const k = L / ((SPELLS[me.build.slots.pri] || {}).speed || 400) * .8; t = q.addScaledVector(_a.set(u.vel.x, 0, u.vel.z), k); } } }
+  if (TOUCH.on && me.school !== 'angler') { let bs = .985; for (const u of foes(me.team)) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(), s = v.normalize().dot(d); if (s > bs && L < 45 && los(o, q)) { bs = s; const k = L / ((SPELLS[me.build.slots.pri] || {}).speed || 400) * .8; t = q.addScaledVector(_a.set(u.vel.x, 0, u.vel.z), k); } } }
   HAVEN.thru = false;
   const e = v3(me.pos.x, me.pos.y + 1.35 - duckBy(me) * .8, me.pos.z), dir = t.clone().sub(e); if (dir.length() < 1.2) dir.copy(d); return { dir: dir.normalize(), t };
 }
