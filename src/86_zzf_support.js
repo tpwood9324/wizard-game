@@ -2,6 +2,7 @@
 // A helping spell picks one teammate on the caster's machine and tells everybody who it was (the 'aid' message).
 // Every machine then runs the same HELP entry for it. What changes damage is decided by the host, further down.
 const isHelper = e => !!(SCHOOLS[e.school] || {}).helps;
+const lends = e => isHelper(e) || Object.values(e.build.slots).some(id => id && SPELLS[id].kind === 'lend');   // also a class that carries just one helping spell
 const HELP = {};                         // spell id -> (c, u): what it does to u. c is the same bundle a spell gets
 const AIDED_FOR = 6;                     // seconds in which help still counts towards somebody's kill
 const PLATE_CAP = 45, PLATE_DUR = 6;     // the armour that main spells build up, and how long it stays
@@ -209,7 +210,7 @@ for (const k of ['sting', 'flypop', 'spared']) FROM_HOST.add(k);
 // a ring under the teammate my next helping spell would go to
 const AIMED = { o: null, u: null, t: 0 };
 function aimRing(dt) {
-  const on = me && isHelper(me) && !me.dead && MS && MS.ph === 'fight' && screenNow === 'play' && !REPLAY.on;
+  const on = me && lends(me) && !me.dead && MS && MS.ph === 'fight' && screenNow === 'play' && !REPLAY.on;
   if (!on) { if (AIMED.o) AIMED.o.visible = false; AIMED.u = null; return; }
   if (T > AIMED.t) { AIMED.t = T + .08; AIMED.u = mateAt(me, eye(me), camDir(), 28, .93); }
   if (!AIMED.o) {
@@ -300,7 +301,7 @@ const BOT_HELP = {
   masterwork: e => matesOf(e).some(inFightNow)
 };
 function botHelp(e, D) {
-  if (!isHelper(e) || e.dead || MS.ph !== 'fight' || T < (e.helpT || 0)) return;
+  if (!(lends(e) || (SPELLS[e.build.slots.pri] || {}).mend) || e.dead || MS.ph !== 'fight' || T < (e.helpT || 0)) return;
   e.helpT = T + rnd(...D.think);
   const S = e.build.slots, E = eye(e), at = u => midOf(u).sub(E).normalize();
   for (const k of ['r', 'q', 'rmb', 'f', 'e']) {

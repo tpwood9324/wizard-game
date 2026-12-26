@@ -52,7 +52,7 @@ Object.assign(SPELLS, {
   stormking: { name: 'Crown of Storms', el: 'storm', cat: 'ult', kind: 'aura', cd: 42, mana: 45, dmg: 28.8, dps: 1, r: 9, dur: 8, zap: 1, haste: 1.35, price: 900, d: 'For eight seconds you are the storm. Move fast and let the lightning do the aiming.' },
   // ---- nature
   razorleaf: { name: 'Razor Leaf', el: 'nature', cat: 'pri', kind: 'bolt', cd: .38, mana: 4.5, dmg: 14, speed: 50, r: .3, pierce: 1, sway: 5, look: 'leaf', price: 200, d: 'Weaving leaves that slice through everyone in line.' },
-  bramblebomb: { name: 'Bramble Seed', el: 'nature', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 21.6, speed: 32, r: .34, g: 12, splash: 2.2, split: 5, look: 'seed', price: 200, d: 'Lob a seed pod. It bursts into five smaller ones.' },
+  bramblebomb: { name: 'Bramble Seed', el: 'nature', cat: 'pri', kind: 'bolt', cd: .95, mana: 8, dmg: 21.6, speed: 32, r: .34, g: 12, splash: 2.2, split: 5, mend: 8, bits: { mend: 2 }, look: 'seed', price: 200, d: 'Lob a seed pod. It bursts into five smaller ones. Every burst hurts enemies and heals teammates a little.' },
   brambles: { name: 'Bramble Path', el: 'nature', cat: 'off', kind: 'fissure', cd: 10, mana: 24, dmg: 32, len: 19, w: 1.8, launch: 0, st: ['root', 1.1, 1], price: 300, d: 'Thorned vines race along the ground and grab ankles.' },
   vinelash: { name: 'Vine Lash', el: 'nature', cat: 'off', kind: 'beam', cd: 9, mana: 20, dmg: 30, range: 22, hook: 1, price: 350, d: 'A whipping vine that snatches an enemy and hauls them in.' },
   wasps: { name: 'Wasp Swarm', el: 'nature', cat: 'off', kind: 'bolt', cd: 11, mana: 28, dmg: 9, speed: 30, r: .24, count: 7, spread: .08, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, st: ['poison', 2, 4], look: 'wasp', price: 350, d: 'Seven furious wasps in a tight swarm. They bend a little toward the enemy you aimed at.' },
@@ -99,7 +99,7 @@ Object.assign(SPELLS, {
 // ---- the Spellblade, and the punch every other school carries
 Object.assign(SPELLS, {
   bladecombo: { name: 'Blade Combo', el: 'blade', cat: 'pri', kind: 'swing', cd: .44, mana: 2, dmg: 22, range: 3.7, ang: 1.15, kb: 2.5, price: 200, d: 'Hold for three cuts in a row. The third comes straight down and hits half again as hard.' },
-  crescent: { name: 'Crescent Cut', el: 'blade', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 21.3, speed: 40, r: .7, look: 'slash', roll: [.2, -.5, .6, -.15], price: 200, d: 'Every swing throws a small blade of light. Weaker than steel, but it reaches.' },
+  crescent: { name: 'Crescent Cut', el: 'blade', cat: 'pri', kind: 'bolt', cd: .6, mana: 6, dmg: 21.3, speed: 40, r: .7, look: 'slash', roll: [.2, -.5, .6, -.15], fade: 16, price: 200, d: 'Every swing throws a small blade of light. Weaker than steel, but it reaches. It loses strength past 16 metres.' },
   flurry: { name: 'Flurry', el: 'blade', cat: 'pri', kind: 'swing', cd: .2, mana: 2.2, dmg: 9.8, range: 3.2, ang: .85, kb: .6, fast: 1, price: 200, d: 'Hold for a blur of short cuts. Nobody walks out of it unmarked.' },
   moonslash: { name: 'Moon Slash', el: 'blade', cat: 'off', kind: 'bolt', cd: 5.5, mana: 18, dmg: 40, speed: 32, r: 1.3, look: 'slash', roll: [.12], pierce: 1, kb: 6, price: 300, d: 'Throw a wide crescent of light that passes through everyone in its way.' },
   crossslash: { name: 'Cross Slash', el: 'blade', cat: 'off', kind: 'bolt', cd: 8, mana: 24, dmg: 27, speed: 44, r: 1, count: 2, spread: 0, look: 'slash', roll: [.79, -.79], pierce: 1, kb: 4, price: 300, d: 'Two slashes thrown as one. Both can land.' },

@@ -21,7 +21,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 125 graphics test';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 127 graphics test';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -31,7 +31,7 @@ const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save));
 // up: how much of the full size the scene is really drawn at, when it is put together from several frames (0: never).
 // air: samples for corner shading (0: no corner shading or mist). mist: steps through the mist. mir: size of the mirrored picture (0: none). fine: close-up grain on stone.
 // gi: samples for light bouncing between things nearby. deep: joints and gaps in stone have real depth. blur: motion blur
-let Q = save.q === 'auto' ? (IS_TOUCH ? 1 : 2) : +save.q;
+// Q, the level in use, is chosen in 11_device.js
 const QUAL = [
   { up: 0, pr: .8, shadow: 1024, bloom: false, msaa: 0, parts: 1200, lights: 2, grass: 500, air: 0, mist: 0, mir: 0, fine: false, gi: 0, deep: false, blur: false },
   { up: .7, pr: 1.25, shadow: 1024, bloom: true, msaa: 2, parts: 2200, lights: 3, grass: 1200, air: 8, mist: 8, mir: 0, fine: true, gi: 0, deep: false, blur: false },

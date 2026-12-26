@@ -266,7 +266,7 @@ function drawMirror(dt) {
   renderer.clear();
   renderer.render(scene, cam);
   u.uPlain.value = 0;
-  TINY.px = TINY.usual;
+  TINY.px = EASE.tiny[easeNow()];
   renderer.setRenderTarget(old);
   sh.autoUpdate = auto; sh.needsUpdate = due;
   if (p.sea) seaMesh.visible = true;

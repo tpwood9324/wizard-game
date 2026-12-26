@@ -12,7 +12,7 @@ Object.assign(SPELLS, {
   // ---- with no mask on
   chisel: { name: 'Chisel', el: 'carver', cat: 'pri', kind: 'chisel', cd: .36, mana: 0, dmg: 18, range: 3.4, closeLock: 4.8, ang: .95, kb: 1.2, price: 200, d: 'Quick stabs up close. Every third one is a mallet blow that hits harder and knocks them back.' },
   splinterfan: { name: 'Splinter Fan', el: 'carver', cat: 'pri', kind: 'bolt', cd: .82, mana: 0, dmg: 9.2, speed: 44, r: .22, count: 5, life: .4, fly: [[0, 0], [-.09, .01], [.09, .01], [-.18, -.01], [.18, -.01]], look: 'splinter', price: 200, d: 'Five shards of wood in a fan. Good for about 17 metres, and best from much closer.' },
-  hollowface: { name: 'Hollow Face', el: 'carver', cat: 'pri', kind: 'bolt', cd: .8, mana: 0, dmg: 23, speed: 40, r: .36, splash: 2.2, look: 'hollowface', price: 200, d: 'Throws an unpainted mask. It bites whatever it lands on, and anyone standing beside it.' },
+  hollowface: { name: 'Hollow Face', el: 'carver', cat: 'pri', kind: 'bolt', cd: .8, mana: 0, dmg: 23, speed: 40, r: .36, splash: 2.2, look: 'hollowface', fade: 16, price: 200, d: 'Throws an unpainted mask. It bites whatever it lands on, and anyone standing beside it. It loses strength past 16 metres.' },
 
   // ---- the masks
   maskbull: { name: 'Bull Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'bull', cd: 18, mana: 0, dmg: 14, r: 4, fill: 180, price: 300, d: 'Become the bull. Stomps as it arrives, then swings its horns in wide, heavy sweeps. Charged: Horn Charge carries everyone in the way.' },

@@ -78,6 +78,10 @@ To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js`
 - **King of the Hill:** a glowing platform travels round the arena. A team scores a point for every second it has the platform to itself. The host picks a new route each round (`hillRoute` in `src/83_zhill.js`), and size, speed and waiting time are at the top of that file.
 - **Class Swap:** free for all where every kill turns you into the next class, with a full set of spells and no shop. Everybody climbs the same shuffled order. The two supports are left out because they need a team, and the Riftwalker is left out while there are computer wizards. The rules are in `src/83_zladder.js`.
 
+## Class groups
+
+Every list of classes is sorted into Damage, Melee, Zone control, Trickster and Support. The groups are only labels: they limit nothing and change no spell. They are set in `src/20_zzzz_roles.js`. A new class goes in with Damage until it is given a group there.
+
 ## Class draft
 
 **Class draft** in the match settings is off by default. When it is on, each team votes to ban one to three classes, then the teams take turns picking, and no class is played twice. Banned and taken classes stay that way for class changes between rounds. In the modes without teams everybody votes together, and only a player whose class was banned picks again. It is in `src/83_zdraft.js`.
@@ -150,3 +154,5 @@ The stone, cloth, metal and wood are pictures in `textures/`, which has to sit n
 Nothing is drawn until the graphics driver has finished building its shader (`src/94_zgate.js`), so new effects never freeze the game. To have something ready before it is first seen, pass it to `prime()`.
 
 On some Windows computers Chrome takes about a quarter of a second for each half of every new shader, and stops all drawing now and then while it does. `gaugeDriver()` measures that at the start. There the title screen comes up with only what it shows, the rest is built behind the menus, and whatever is left when somebody goes in to play is finished behind a bar (`startHold`). Shaders are kept by the browser, so this happens once for each new version. Add `?cold` to the address to see what a first visit is like.
+
+**Automatic graphics** (`src/11_device.js`, `autoScale()` in `src/95_main.js`). On the first three visits the game times the graphics card for a tenth of a second and starts at Low, Medium or High. Slow fights then lower the resolution, or, when the processor is what holds things up, the number of separate things drawn. What that teaches is kept in `save.device` for two weeks, and picking Automatic in the settings starts over. A computer without a graphics card, such as one running tests, starts at Low: set `q` in the saved settings to test another level.

@@ -217,7 +217,6 @@ function stepStill(dt) {
 }
 
 // ---- 4. a wizard far away: at every joint all that is not cloth in motion becomes one piece of metal and one of everything else, coloured instead of textured
-const FAR_ON = 30, FAR_OFF = 26;
 function buildFar(m) {
   if (m.far) return;
   const F = m.far = { full: [], few: [], on: false }, lit = o => { const c = o.material; return !c.isMeshStandardMaterial || c.transparent || c.emissiveMap || c.userData.sway || c.userData.cape || (c.emissiveIntensity > 1 && c.emissive.getHex()) || c.alphaTest > 0; };
@@ -249,10 +248,12 @@ function buildFar(m) {
   const gone = m.dispose; m.dispose = function () { gone.call(this); mats.forEach(q => q.dispose()); };
 }
 function stepFar() {
+  const far = EASE.far[easeNow()];
+  TINY.px = EASE.tiny[easeNow()];
   for (const e of ents.values()) {
     const F = e.model && e.model.far;
     if (!F || !F.few.length || e.dummy) continue;
-    const d = e.model.root.position.distanceTo(camera.position), want = d > (F.on ? FAR_OFF : FAR_ON) && e !== me && !e.model.ghosted;
+    const d = e.model.root.position.distanceTo(camera.position), want = d > (F.on ? far - 4 : far) && e !== me && !e.model.ghosted;
     if (want === F.on || (want && GATE.on && !F.few.every(o => gateReady(o.material, o) || (gateAsk(o.material, o, GATE.later), false)))) continue;
     F.on = want;
     for (const o of F.full) o.layers.set(want ? 1 : 0);
