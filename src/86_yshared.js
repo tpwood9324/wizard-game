@@ -26,7 +26,7 @@ function countMarks(u, by, sp, st, bid) {
   if (sp.stitch) u.st.stitch = { u: T + 9, v: Math.min(STITCH_MAX, stitchesOf(u) + sp.stitch), by: bid, si };
   if (sp.barb) addBarb(u, by, sp);
   if (HIT_SEEN[sp.id]) HIT_SEEN[sp.id](u, by, sp);
-  if (by && by.local && sp.el === 'music' && sp.cat === 'pri') {
+  if (by && by.local && sp.el === 'music' && sp.cat === 'pri' && !sp.quiet) {
     const was = Math.floor(marksOf(by, 'tempo')), n = Math.min(TEMPO_MAX, was + 1);
     by.st.tempo = { u: T + TEMPO_FOR, v: n };
     if (by === me && n === TEMPO_MAX && was < n) sfx('note', null, 1, 2);

@@ -14,7 +14,7 @@ for (const k of ['food', 'music', 'venom', 'thread']) {
 
 Object.assign(SCHOOLS, {
   food: { name: 'Gastromancer', blurb: 'Feeds people until they roll. Every helping makes an enemy rounder, slower and easier to hit. Five helpings and they turn into a ball that you can knock into walls, off ledges and through their own friends.', start: ['meatball', 'ghostpepper', 'pancakes'], hp: 15 },
-  music: { name: 'Maestro', blurb: 'Fights up close, with the air itself, a whip of sheet music or a pair of drumsticks. Main spells that hit build a crescendo, up to five notes. The next attack or ultimate spends it and hits up to half again as hard. Silences casters, drops pianos and makes people dance.', start: ['resonance', 'bassdrop', 'hush'], hp: 20, spd: 1.07 },
+  music: { name: 'Maestro', blurb: 'Fights up close, with the air itself, a whip of sheet music or a pair of drumsticks. The whip and the drumsticks build a crescendo as they hit, up to five notes. The next attack or ultimate spends it and hits up to half again as hard. Silences casters, drops pianos and makes people dance.', start: ['resonance', 'bassdrop', 'hush'], hp: 20, spd: 1.07 },
   venom: { name: 'Venomancer', blurb: 'Almost every hit adds venom, which stacks to eight, hurts all the while and weakens healing. Rupture sets it all off at once. Anyone who dies poisoned passes it on to whoever is standing nearby.', start: ['venomspit', 'toxicflask', 'rupture'] },
   thread: { name: 'Seamstress', blurb: 'Every needle leaves a stitch, and every stitch is a thread tied back to you. Pull them all at once, sew two enemies together so they share the pain, or string up a whole team like puppets.', start: ['needle', 'pullthread', 'quilt'], spd: 1.03 }
 });
@@ -39,8 +39,8 @@ Object.assign(SPELLS, {
   buffet: { name: 'All You Can Eat', el: 'food', cat: 'ult', kind: 'rain', cd: 40, mana: 45, dmg: 36, n: 18, r: 9.5, splash: 3, dur: 4.5, stuff: 1.5, price: 900, d: 'Burgers, doughnuts and whole cakes fall out of the sky. It is not optional.' },
 
   // ---- music
-  // no swell on this one: it fills the crescendo so fast that a bonus from it was always at its highest
-  resonance: { name: 'Resonance', el: 'music', cat: 'pri', kind: 'resonate', cd: .28, mana: 3, dmg: 10.8, range: 7, price: 200, d: 'Hold to fill the air around you with sound. It keeps hurting every enemy you can see within 7 metres, with no aiming. Each hit builds your crescendo.' },
+  // quiet: does not build the crescendo. It hits so often that his other attacks were always at full strength
+  resonance: { name: 'Resonance', el: 'music', cat: 'pri', kind: 'resonate', cd: .28, mana: 3, dmg: 10.8, range: 7, quiet: 1, price: 200, d: 'Hold to fill the air around you with sound. It keeps hurting every enemy you can see within 7 metres, with no aiming. It does not build your crescendo.' },
   stanzawhip: { name: 'Stanza Whip', el: 'music', cat: 'pri', kind: 'stanzawhip', cd: .44, mana: 5, dmg: 13, chord: 2.7, range: 7, closeLock: 7.5, ang: .45, kb: 1, price: 200, d: 'A whip made of a line of sheet music, with a 7 metre reach. Each crack writes one more note on it. The fourth plays them all as one chord, which hits much harder and wider and throws people back.' },
   drumsticks: { name: 'Drumsticks', el: 'music', cat: 'pri', kind: 'drumsticks', cd: .23, mana: 3, dmg: 11, rim: 2, range: 3.5, closeLock: 4.8, ang: 1, kb: .6, price: 200, d: 'A stick in each hand, swung like batons. Left, right, left, right, then both at once for double damage. Very fast, very close, and it builds your crescendo quickest of all.' },
   bassdrop: { name: 'Bass Line', el: 'music', cat: 'off', kind: 'bassline', cd: 7.5, mana: 24, dmg: 50, r: 2, n: 6, gap: 2.5, delay: .3, beat: .12, launch: 12, price: 300, d: 'Speakers punch up out of the floor in a line in front of you, one beat after another. Each one throws enemies into the air.' },
