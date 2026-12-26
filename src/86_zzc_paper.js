@@ -547,7 +547,7 @@ addLayers({
 }, { foldup: -16, bigcut: -13, spearoff: -16.5, wallopen: -13, paperrip: -15, flatten: -17, glide: -19, ribbit: -17, scroll: -12.5, dragonroar: -10 });
 
 // ============================================================ FOLDED CRANES
-// A crane that misses perches where it lands. They wait until the next cast that is aimed at an enemy, and then all of them go for that enemy, in a straight line from where they sat
+// A crane that misses perches where it lands. They wait until the next cast that is aimed at an enemy, and then all of them go for that enemy, from where they sat
 SHOT_END.papercranes = (s, nrm) => {
   if (!nrm || s.hit.size || DRY.on) return;
   const e = s.c.e, sp = s.sp, L = e.perched = (e.perched || []).filter(q => T < q.u);
@@ -571,20 +571,40 @@ SHOT_END.papercranes = (s, nrm) => {
   sfx('foldup', p, .7, 1.4);
   L.push(Q0);
 };
+// who the perched cranes go for: the first enemy the aim passes this close to, in metres. The same at any distance
+const CRANE_NEAR = 1.3;
+function craneMark(e, o, dir, range) {
+  let b = null, near = range;
+  for (const u of foes(e.team)) {
+    if (has(u, 'hidden')) continue;
+    const q = midOf(u), v = q.clone().sub(o), along = v.dot(dir);
+    if (along < 0 || along > near || v.addScaledVector(dir, -along).length() > CRANE_NEAR || !exposed(o, u, q)) continue;
+    near = along;
+    b = u;
+  }
+  return b;
+}
 CAST_FX.papercranes = (c, o, dir) => {
   const e = c.e, L = (e.perched || []).filter(q => T < q.u);
   if (!L.length) return;
-  const u = aimedAt(e, o, dir, 45, .99), sp = SPELLS.perchedcrane;   // as close to the aim as the Huntress needs
+  const u = craneMark(e, o, dir, 45), sp = SPELLS.perchedcrane;
   if (!u) return;
   const at = midOf(u);
-  e.perched = [];
-  for (const q of L) {
+  // one with something in its way keeps its place and waits for a clear shot
+  // it hops up first if that lets it see over a step or a low wall
+  const go = L.filter(q => {
+    for (const up of [0, .8, 1.6]) { const p = q.p.clone().setY(q.p.y + up); if ((!up || los(q.p, p)) && los(p, at)) { q.from = p; return true; } }
+    return false;
+  });
+  e.perched = L.filter(q => !go.includes(q));
+  if (!go.length) return;
+  for (const q of go) {
     q.live.dead = true;
-    const v = at.clone().sub(q.p);
+    const v = at.clone().sub(q.from);
     if (v.lengthSq() < .25) continue;
     burst(q.p, 5, { spd: [1, 3], up: 1, life: [.3, .6], s0: .08, s1: .03, tile: 14, c: EL.paper.l, grav: 3 });
-    addShot(Object.assign({}, c, { sp }), q.p.clone(), v.setLength(sp.speed), 0);
+    addShot(Object.assign({}, c, { sp }), q.from, v.setLength(sp.speed), 0);
   }
-  sfx('flap', L[0].p, 1, 1.3);
+  sfx('flap', go[0].p, 1, 1.3);
 };
 ON_CLEAR.push(() => { for (const e of ents.values()) { for (const q of e.perched || []) q.live.dead = true; e.perched = []; } });

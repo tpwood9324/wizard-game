@@ -21,7 +21,7 @@ SKIN.staff.own.angler = { n: 'Rod', o: ['Bamboo rod', 'Deep-sea rod', 'Coral rod
 Object.assign(SPELLS, {
   // ============ ORIGAMIST
   // ---- main spells
-  papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 14.5, speed: 46, r: .28, count: 2, fly: [[-.03, .01], [.03, .01]], perch: 8, most: 6, look: 'papercrane', price: 200, d: 'Two cranes that never waste a miss. One that hits a wall or the floor perches there for up to 8 seconds. Fire at an enemy, and every perched crane takes off and dives at them too. Keep up to six.' },
+  papercranes: { name: 'Folded Cranes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 14.5, speed: 46, r: .28, count: 2, fly: [[-.03, .01], [.03, .01]], perch: 8, most: 6, look: 'papercrane', price: 200, d: 'Two cranes that never waste a miss. One that hits a wall or the floor perches there for up to 8 seconds. Fire at an enemy, and every perched crane with a clear path takes off and flies at them too. Keep up to six.' },
   paperstar: { name: 'Paper Star', el: 'paper', cat: 'pri', kind: 'bolt', cd: .5, mana: 0, dmg: 21, speed: 88, r: .3, look: 'paperstar', price: 200, d: 'A square of paper folds itself into a throwing star over your hand, and the next sheet is folding before it lands.' },
   paperdarts: { name: 'Paper Planes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 11.5, speed: 54, r: .2, count: 3, fly: [[0, 0], [-.045, .012], [.045, .012]], sway: 1.6, look: 'paperdart', price: 200, d: 'Three sharp planes in formation. They wobble a little, as paper planes do.' },
 
@@ -73,7 +73,7 @@ Object.assign(SPELLS, {
   deeplure: { name: 'A Light in the Deep', el: 'angler', cat: 'ult', kind: 'deeplure', cd: 42, mana: 0, dmg: 116, r: 8, bite: 4.4, delay: .7, dur: 2.7, pull: 8.2, price: 900, d: 'A small, kind light hangs over the water, and everybody finds that they are walking toward it. Then what is holding it shuts its mouth.' },
 
   // ---- what the others set off. Nobody can buy these
-  perchedcrane: { name: 'Folded Cranes', el: 'paper', cat: 'innate', kind: 'bolt', cd: 1, mana: 0, dmg: 9, speed: 46, r: .28, look: 'papercrane', d: 'A crane that was waiting for its moment.' },
+  perchedcrane: { name: 'Folded Cranes', el: 'paper', cat: 'innate', kind: 'bolt', cd: 1, mana: 0, dmg: 9, speed: 22, home: 1.6, r: .28, look: 'papercrane', d: 'A crane that was waiting for its moment.' },
   pikebite: { name: 'Pike', el: 'angler', cat: 'innate', kind: 'pike', cd: 1, mana: 0, dmg: 22, d: 'What takes the bait.' },
   wallsplat: { name: 'Thrown at a Wall', el: 'angler', cat: 'innate', kind: 'splat', cd: 1, mana: 0, dmg: 26, st: ['stun', .5, 1], d: 'Where the line was going to end.' }
 });
