@@ -103,7 +103,7 @@ function closeSpar() {
 }
 function drawSpar() {
   const k = save.sparK || '', d = save.sparD ?? 1;
-  fill('spClasses', `<button class="sch ${k ? '' : 'on'}" data-s="">${icon('nova', 'arcane')}Surprise me</button>` + sparClasses().map(q => `<button class="sch ${q === k ? 'on' : ''}" data-s="${q}" aria-pressed="${q === k}">${icon(SCH_ICON[q], q)}${SCHOOLS[q].name}</button>`).join(''));
+  fill('spClasses', `<button class="sch ${k ? '' : 'on'}" data-s="">${icon('nova', 'arcane')}Surprise me</button>` + byRole(q => `<button class="sch ${q === k ? 'on' : ''}" data-s="${q}" aria-pressed="${q === k}">${icon(SCH_ICON[q], q)}${SCHOOLS[q].name}</button>`, q => !NOT_FOR_BOTS.includes(q)));
   fill('spDiff', DIFF.map((q, i) => `<button class="${i === d ? 'on' : ''}" data-d="${i}" aria-pressed="${i === d}">${q.n}</button>`).join(''));
   setT('spGo', SPAR.on ? 'Start a new fight' : 'Fight');
   show('spStop', SPAR.on);

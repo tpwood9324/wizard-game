@@ -174,7 +174,7 @@ function drawDraft() {
   $('drB').innerHTML = MS.ps.filter((r, i) => solo ? i % 2 === 1 : r[2] === 1).map(draftSeat).join('');
   const votes = {};
   if (ban) for (const r of MS.ps) if (me && r[0] !== me.id && (solo || r[2] === row(me.id)[2])) for (const k of String(r[15] || '').split(',')) if (k) (votes[k] = votes[k] || []).push(r[1]);
-  for (const b of $('drGrid').children) {
+  for (const b of $('drGrid').querySelectorAll('.pt')) {
     const k = b.dataset.s, gone = isBanned(k), taken = !ban && !gone && !canTake(k, me && row(me.id));
     b.classList.toggle('on', DRAFT.sel.includes(k));
     b.classList.toggle('ban', ban);

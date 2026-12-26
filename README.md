@@ -76,6 +76,10 @@ To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js`
 - **King of the Hill:** a glowing platform travels round the arena. A team scores a point for every second it has the platform to itself. The host picks a new route each round (`hillRoute` in `src/83_zhill.js`), and size, speed and waiting time are at the top of that file.
 - **Class Swap:** free for all where every kill turns you into the next class, with a full set of spells and no shop. Everybody climbs the same shuffled order. The two supports are left out because they need a team, and the Riftwalker is left out while there are computer wizards. The rules are in `src/83_zladder.js`.
 
+## Class groups
+
+Every list of classes is sorted into Damage, Melee, Zone control, Trickster and Support. The groups are only labels: they limit nothing and change no spell. They are set in `src/20_zzzz_roles.js`. A new class goes in with Damage until it is given a group there.
+
 ## Class draft
 
 **Class draft** in the match settings is off by default. When it is on, each team votes to ban one to three classes, then the teams take turns picking, and no class is played twice. Banned and taken classes stay that way for class changes between rounds. In the modes without teams everybody votes together, and only a player whose class was banned picks again. It is in `src/83_zdraft.js`.

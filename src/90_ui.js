@@ -128,8 +128,8 @@ lobWide.addEventListener('change', placeLobby); placeLobby();
 // every spell a class can use, to read before choosing. Looking at a class here does not pick it
 const BOOK = { k: 'fire' };
 function drawBook() {
-  const k = BOOK.k, C = SCHOOLS[k], who = { school: k, build: { pas: {} }, st: {} }, hp = BASE_HP + (C.hp || 0), traits = [hp + ' health', C.spd ? (C.spd > 1 ? '+' : '') + Math.round((C.spd - 1) * 100) + '% speed' : 'Normal speed', (C.dashes || 1) + (C.dashes > 1 ? ' dashes' : ' dash')]; if (C.jumps) traits.push(C.jumps + 2 + ' jumps'); if (C.blood) traits.push('Spells cost health');
-  $('bookTabs').innerHTML = Object.keys(SCHOOLS).map(q => `<button class="sch ${q === k ? 'on' : ''}" data-s="${q}">${icon(SCH_ICON[q], q)}${SCHOOLS[q].name}</button>`).join('');
+  const k = BOOK.k, C = SCHOOLS[k], who = { school: k, build: { pas: {} }, st: {} }, hp = BASE_HP + (C.hp || 0), traits = [roleText(k), hp + ' health', C.spd ? (C.spd > 1 ? '+' : '') + Math.round((C.spd - 1) * 100) + '% speed' : 'Normal speed', (C.dashes || 1) + (C.dashes > 1 ? ' dashes' : ' dash')]; if (C.jumps) traits.push(C.jumps + 2 + ' jumps'); if (C.blood) traits.push('Spells cost health');
+  $('bookTabs').innerHTML = byRole(q => `<button class="sch ${q === k ? 'on' : ''}" data-s="${q}">${icon(SCH_ICON[q], q)}${SCHOOLS[q].name}</button>`);
   const ids = SPELL_IDS.filter(id => SPELLS[id].cat !== 'innate' && !SPELLS[id].hue && SPELLS[id].el === k && !SPELLS[id].any), any = SPELL_IDS.filter(id => SPELLS[id].cat !== 'innate' && SPELLS[id].any);
   const card = id => `<div class="card">${spellIcon(id)}<b>${SPELLS[id].name}</b><small>${SPELLS[id].price} gold</small><p>${SPELLS[id].d}</p><small style="grid-column:1/-1">${stats(id, 1, who)}</small></div>`;
   let h = `<p class="lead">${C.blurb}</p><p class="lead dim">${traits.join(' · ')}</p>`; for (const [c, n] of [['pri', 'Main spells'], ['off', 'Attacks'], ['def', 'Defences'], ['util', 'Movement'], ['ult', 'Ultimates']]) { const L = ids.filter(i => SPELLS[i].cat === c); if (L.length) h += `<h3>${n}</h3>` + L.map(card).join(''); }

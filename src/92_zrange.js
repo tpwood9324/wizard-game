@@ -119,7 +119,7 @@ function drawRangeShop() {
   setT('shopS', 'Every spell is yours to try. Drag any of them onto your keys.');
   setT('gold', 'Everything is free');
   $('bReady').textContent = 'Back to the range';
-  fill('rgClasses', Object.keys(SCHOOLS).map(k => `<button class="sch ${k === me.school ? 'on' : ''}" data-s="${k}" aria-pressed="${k === me.school}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`).join(''));
+  fill('rgClasses', byRole(k => `<button class="sch ${k === me.school ? 'on' : ''}" data-s="${k}" aria-pressed="${k === me.school}">${icon(SCH_ICON[k], k)}${SCHOOLS[k].name}</button>`));
   $('rgFree').checked = RANGE.free;
 }
 $('rgClasses').addEventListener('click', e => {
