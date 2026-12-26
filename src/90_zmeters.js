@@ -30,9 +30,9 @@ function ownMeter(e) {
     if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
     if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };
     const b = wornBy(e);
-    if (!b) return null;
-    const q = maskCharge(e), k = maskSlot(e, b);
-    return { id: 'mask' + b, name: BEASTS[b].name + ' Mask', says: q < 1 ? Math.floor(q * 100) + '%' : TOUCH.on || !k ? 'Ready' : 'Press ' + keyOf(k), col: PAINT[b][4], fill: q, left: 0, hot: q >= 1, gains: true };
+    const q = maskCharge(e), kept = Math.round(soakOf(e));
+    if (!b) return q > 0 ? { id: 'maskoff', name: 'Mask charge', says: q < 1 ? Math.floor(q * 100) + '%' : 'Put a mask on', col: '#ff8a3c', fill: q, left: 0, hot: q >= 1, gains: true } : null;
+    return { id: 'mask' + b, name: BEASTS[b].name + ' Mask' + (kept ? ', ' + kept + ' stored' : ''), says: q < 1 ? Math.floor(q * 100) + '%' : TOUCH.on ? 'Ready' : 'Press ' + keyOf('punch'), col: PAINT[b][4], fill: q, left: 0, hot: q >= 1, gains: true };
   }
   if (e.school === 'fist') {
     const n = comboOf(e);

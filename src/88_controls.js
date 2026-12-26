@@ -1,5 +1,5 @@
 // ============================================================ CONTROLS: remappable, with a mirrored left-handed layout
-const ACTIONS = { fwd: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump', dodge: 'Dodge', duck: 'Crouch', punch: 'Punch', pri: 'Spell slot 1 (hold)', rmb: 'Spell slot 2', q: 'Spell slot 3', e: 'Spell slot 4', f: 'Spell slot 5', r: 'Spell slot 6', view: 'First or third person', board: 'Scores', swap: 'Class and spells (shooting range)' };
+const ACTIONS = { fwd: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump', dodge: 'Dodge', duck: 'Crouch', punch: 'Punch (Mask Carver: finisher)', pri: 'Spell slot 1 (hold)', rmb: 'Spell slot 2', q: 'Spell slot 3', e: 'Spell slot 4', f: 'Spell slot 5', r: 'Spell slot 6', view: 'First or third person', board: 'Scores', swap: 'Class and spells (shooting range)' };
 // The left-handed layout mirrors the right-handed one across the keyboard: mouse in the left hand, right hand on I J K L
 const BIND_DEF = {
   right: { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', dodge: 'ShiftLeft', duck: 'KeyX', punch: 'KeyC', pri: 'Mouse0', rmb: 'Mouse2', q: 'KeyQ', e: 'KeyE', f: 'KeyF', r: 'KeyR', view: 'KeyV', board: 'Tab', swap: 'KeyB' },

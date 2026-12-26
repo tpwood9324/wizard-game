@@ -6,65 +6,91 @@ const formOf = e => totemOn(e) ? 'totem' : wornBy(e);
 const isForm = (e, b) => wornBy(e) === b && !totemOn(e);
 const totemBy = u => u.st && has(u, 'colossal') ? smooth01(T - u.st.colossal.t0, .2, .8) * smooth01(u.st.colossal.u - T, 0, .35) : 0;
 const lowBy = u => u.st && has(u, 'baby') ? .85 : u.st && isForm(u, 'cobra') ? .62 : 0;   // the cobra stays down behind low cover, and a baby is a baby
-const beastSpeed = e => totemOn(e) ? .95 : masqOn(e) ? 1.18 : wornBy(e) ? BEASTS[wornBy(e)].spd : 1;
+const beastSpeed = e => totemOn(e) ? .95 : masqOn(e) ? 1.18 : wornBy(e) ? BEASTS[wornBy(e)].spd * (1 + RUN_FAST * (isForm(e, 'bull') ? e.run || 0 : 0)) : 1;
 const formSpeed = e => carrying(e) ? Math.min(1, beastSpeed(e)) : beastSpeed(e);
 const cursed = u => !!has(u, 'blind') && u.st.blind.si === SPELLS.cursedmask.i;
 
 // which spell a key really casts right now. '' means the key does nothing
 function formSpell(e, slot) {
   const id = e.build.slots[slot];
-  if (e.school !== 'carver' || !id) return id;
+  if (e.school !== 'carver') return id;
+  if (slot === 'punch') return totemOn(e) || !wornBy(e) ? '' : BEASTS[masqOn(e) ? BEAST_KEYS[(e.masqN || 0) % 6] : wornBy(e)].end;   // one key for every finisher
+  if (!id) return id;
   const sp = SPELLS[id], b = wornBy(e);
   if (totemOn(e)) return sp.cat === 'pri' ? 'sixfaces' : sp.kind === 'wear' ? '' : id;
-  if (masqOn(e)) return sp.cat === 'pri' ? BEASTS[BEAST_KEYS[(e.masqN || 0) % 6]].hit : sp.kind === 'wear' ? BEASTS[sp.beast].end : id;
+  if (masqOn(e)) return sp.cat === 'pri' ? BEASTS[BEAST_KEYS[(e.masqN || 0) % 6]].hit : sp.kind === 'wear' ? '' : id;
   if (!b) return id;
   if (sp.cat === 'pri') return BEASTS[b].hit;
-  return sp.beast === b ? (e.shedding ? 'maskoff' : BEASTS[b].end) : id;
+  return sp.beast === b ? 'maskoff' : id;
 }
 
-// ---- the charge. A mask stays on until he takes it off. The damage he deals while wearing it fills it (st.worn.n), and only a full mask has a finisher.
-// Every machine counts this from the hits it hears about
-const MASK_POWER = .3;    // how much harder a beast's main attack hits when its mask is full
+// ---- the charge. There is one, and it stays with him when he changes masks. The damage he deals fills it (st.carve.n), and a full one lets the
+// punch key do the finisher of whichever mask is on. Every machine counts this from the hits it hears about
 const TURTLE_FILL = .6;   // the turtle also charges from what it soaks up
-const maskNeed = (e, b) => { const id = 'mask' + b; return SPELLS[id].fill * quick(e, e.build.own[id] || 1); };
-const maskCharge = e => { const b = wornBy(e); return b ? clamp((e.st.worn.n || 0) / maskNeed(e, b), 0, 1) : 0; };
+const chargeOf = e => has(e, 'carve') ? e.st.carve.n : 0;
+const maskNeed = e => { const id = 'mask' + (wornBy(e) || 'bull'); return SPELLS[id].fill * quick(e, e.build.own[id] || 1); };
+const maskCharge = e => clamp(chargeOf(e) / maskNeed(e), 0, 1);
 const maskFull = e => masqOn(e) || maskCharge(e) >= 1;
 function fillMask(e, n) {
-  const w = e.st.worn;
-  if (e.school !== 'carver' || !wornBy(e) || w.done || masqOn(e) || totemOn(e) || !(n > 0)) return;
-  const was = maskFull(e);
-  w.n = (w.n || 0) + n;
+  if (e.school !== 'carver' || masqOn(e) || totemOn(e) || !(n > 0)) return;
+  const was = maskFull(e), b = wornBy(e);
+  e.st.carve = { u: T + FOREVER, v: 1, n: Math.min(chargeOf(e) + n, 999) };
   if (was || !maskFull(e)) return;
-  paintDust(midUp(e, 1.4), 18, w.b, { spd: [2, 6] });
-  shock(e.pos, 2, PAINT[w.b][4], .4);
+  paintDust(midUp(e, 1.4), 18, b || 'bull', { spd: [2, 6] });
+  shock(e.pos, 2, PAINT[b || 'bull'][4], .4);
   if (e !== me) return;
-  const k = maskSlot(e, w.b);
   sfx('ready');
-  ui.banner('', SPELLS[BEASTS[w.b].end].name + ' is ready' + (TOUCH.on || !k ? '' : '. Press ' + keyOf(k)), 2);
+  ui.banner('', b ? SPELLS[BEASTS[b].end].name + ' is ready' + (TOUCH.on ? '' : '. Press ' + keyOf('punch')) : 'Fully charged. Put a mask on', 2);
 }
+const soakOf = e => isForm(e, 'turtle') ? e.st.worn.soak || 0 : 0;
 function maskHit(u, by, sp, amt) {
-  if (by && !by.minion && by !== u && !u.minion) fillMask(by, amt);
-  if (!u.minion && isForm(u, 'turtle')) fillMask(u, amt * TURTLE_FILL);
+  if (by && !by.minion && by !== u && !u.minion && !sp.finish) fillMask(by, amt);
+  if (u.minion || !isForm(u, 'turtle')) return;
+  fillMask(u, amt * TURTLE_FILL);
+  u.st.worn.soak = Math.min(SPELLS.turtlebash.store, soakOf(u) + amt * 1.2);
 }
-// pressing the key of a mask that is not charged says how far along it is. Holding it takes the mask off
+// what the form adds to its own main attack
+function formPower(e, sp) {
+  if (sp.beast === 'bull') return 1 + (e.run || 0);
+  if (sp.beast === 'monkey') return e.g ? 1 : 1.25;
+  if (sp.beast === 'turtle') return 1 + soakOf(e) / sp.dmg;
+  return 1;
+}
+// ---- the bull's run: 0 to 1. It builds while he keeps going the same way, and is spent on whoever he hits
+const RUN_UP = 1.3, RUN_FAST = .4;   // seconds to full speed, and how much faster that is
+function stepRun(e, dt) {
+  if (!isForm(e, 'bull') || carrying(e)) { e.run = 0; return; }
+  const v = e.vel, s = Math.hypot(v.x, v.z), way = Math.atan2(v.x, v.z), was = e.run || 0;
+  const going = s > SPEED * .6 && Math.abs(angDiff(e.runWay ?? way, way)) < .5;
+  e.run = clamp(was + (going ? dt / RUN_UP : -dt * 3), 0, 1);
+  e.runWay = (e.runWay ?? way) + clamp(angDiff(e.runWay ?? way, way), -dt * 5, dt * 5);
+  if (e.run > .5 && e.g && Math.random() < dt * 50 * e.run) P(e.pos.x + rnd(-.4, .4), e.pos.y + .15, e.pos.z + rnd(-.4, .4), -v.x * .15, rnd(.6, 1.8), -v.z * .15, rnd(.4, .8), .25, .8, 2, [.5, .4, .3], .4, { add: 0, drag: 2 });
+  if (was < 1 && e.run >= 1) { sfx('growl', e.pos, .7, .8); if (e === me) ui.banner('', 'Full speed', .7, 1); }
+  // at full speed, running into somebody is an attack
+  if (!e.local || e.run < 1 || e.dash) return;
+  const f = v3(Math.sin(way), 0, Math.cos(way));
+  for (const u of foes(e.team)) if (Math.abs(u.pos.y - e.pos.y) < 1.8 && inReach(e, u, f, 2.6, .6)) { const q = midOf(u); tryCast(e, 'pri', q.clone().sub(eye(e)).normalize(), q); break; }
+}
+// pressing the key of the mask he has on: holding it takes the mask off
 const SHED = { k: '', t: 0 }, SHED_HOLD = .45;
 function maskNotYet(k) {
+  if (k === 'punch') { oom(Math.floor(maskCharge(me) * 100) + '% charged'); return; }
   SHED.k = k;
   SHED.t = T;
-  oom(Math.floor(maskCharge(me) * 100) + '% charged. Hold to take the mask off');
+  oom('Hold to take the mask off');
 }
 EACH_FRAME.push(() => {
   if (!SHED.k) return;
-  if (!me || me.dead || !wornBy(me) || maskFull(me) || !stillHeld(SHED.k)) { SHED.k = ''; return; }
+  if (!me || me.dead || !wornBy(me) || !stillHeld(SHED.k)) { SHED.k = ''; return; }
   if (T - SHED.t < SHED_HOLD) return;
   const a = aim();
   me.shedding = true;
   const done = tryCast(me, SHED.k, a.dir, a.t);
   me.shedding = false;
-  if (done) SHED.k = '';
+  if (done > 0) SHED.k = '';
 });
-// seconds until the key can be pressed again. Putting a mask on is nearly free: its wait starts when it is used up or taken off, charged or not
-const castWait = (e, sp) => sp.kind === 'wear' ? .5 : sp.finish && masqOn(e) ? 3 : sp.cd;
+// seconds until the key can be pressed again. Putting a mask on is nearly free: its wait starts when it is swapped or taken off
+const castWait = (e, sp) => sp.kind === 'wear' ? .5 : sp.finish && masqOn(e) ? 1.4 : sp.cd;
 const maskSlot = (e, b) => Object.keys(SLOTS).find(k => { const id = e.build.slots[k]; return id && SPELLS[id].kind === 'wear' && SPELLS[id].beast === b; });
 function coolMask(e, b) {
   const k = maskSlot(e, b);
@@ -127,13 +153,8 @@ function jaws(p, size) {
 function putOn(e, b, sec) {
   const w = e.st.worn;
   if (w && has(e, 'worn') && w.b !== b && !w.done && e.local) coolMask(e, w.b);
-  e.st.worn = { u: T + sec, v: 1, b, t0: T, n: 0 };
-}
-// the mask is spent: it stays on for the length of the last move, then breaks
-function spend(e, sec) {
-  if (masqOn(e)) return;
-  const w = e.st.worn;
-  if (w) { w.u = T + sec; w.done = true; }
+  e.st.worn = { u: T + sec, v: 1, b, t0: T };
+  e.run = 0;
 }
 const midUp = (e, y = 1) => v3(e.pos.x, e.pos.y + y, e.pos.z);
 KIND.maskoff = c => {
@@ -181,12 +202,33 @@ function nextBeast(e, b) {
 KIND.formblow = (c, o, dir) => {
   const { sp, e } = c, b = sp.beast, n = e.swing = ((e.swing || 0) + 1) % 2, d = n ? 1 : -1;
   nextBeast(e, b);
-  if (b === 'bull') { setAct(e, 'mhorn', .6, n); sfx('swish', e.pos, 1, .6); lunge(c, dir, 4); after(.1, () => !e.dead && beastArc(e, dir, sp.range * .82 * reachOf(e), .12 * d, d, b, .1)); strike(c, dir, { delay: .15, size: 1.2, shake: .32, sound: 'knock', pitch: .7, up: 3 }); }
-  else if (b === 'monkey') { setAct(e, 'mjab', .27, n); sfx('swish', e.pos, .5, 1.4); lunge(c, dir, 2.6); strike(c, dir, { delay: .07, size: .7, shake: .13, pitch: 1.1 + n * .15 }); }
-  else if (b === 'turtle') { setAct(e, 'mbash', .55); sfx('swish', e.pos, .8, .55); lunge(c, dir, 5); strike(c, dir, { delay: .16, size: 1.2, shake: .3, sound: 'knock', pitch: .6, up: 2 }); }
+  if (b === 'bull') { const run = e.run || 0; e.run = 0; setAct(e, 'mhorn', .6, n); sfx('swish', e.pos, 1, .6); if (run > .6) sfx('growl', e.pos, .8, .7); lunge(c, dir, 4); after(.1, () => !e.dead && beastArc(e, dir, sp.range * .82 * reachOf(e), .12 * d, d, b, .1)); strike(c, dir, { delay: run > .6 ? .06 : .15, size: 1.2 + run, shake: .32 + run * .2, sound: 'knock', pitch: .7, kb: sp.kb * (1 + run), up: 3 + run * 6 }); }
+  else if (b === 'monkey') spring(c, o, dir, n);
+  else if (b === 'turtle') { 
+    const back = clamp(soakOf(e) / sp.store, 0, 1), r = sp.range * reachOf(e);
+    if (e.st.worn) e.st.worn.soak = 0;
+    setAct(e, 'mbash', .55); sfx('swish', e.pos, .8, .55);
+    after(.16, () => { if (e.dead) return; sfx('stomp', e.pos, .8 + back * .8, 1 - back * .3); shock(e.pos, r, PAINT.turtle[4], .35 + back * .2); if (back > .3) { shock(e.pos, r * .7, '#ffffff', .3); wave(midUp(e), .7 * back, .35); shakeAt(e.pos, .5 * back); } debris(e.pos, 4 + Math.round(back * 10), 5, .14, '#8a6a4a'); });
+    strike(c, dir, { delay: .16, size: 1 + back, shake: .3, sound: 'knock', pitch: .6, kb: sp.kb * (1 + back * 1.6), up: 2 + back * 4 });
+  }
   else if (b === 'spider') { setAct(e, 'mjab', .36, n); sfx('swish', e.pos, .6, 1.6); const a = midUp(e, 1.1).addScaledVector(dir, .6); after(.08, () => !e.dead && rayMesh(a, a.clone().addScaledVector(dir, sp.range * .8 * reachOf(e)), .05, 'carver', .15)); strike(c, dir, { delay: .1, size: .8, shake: .14, pitch: 1.3 }); }
   else { setAct(e, 'mtongue', .36); sfx('tongue', e.pos, .7, 1.2); lickOut(e, dir, sp.range * reachOf(e), .26); strike(c, dir, { delay: .09, size: .8, shake: .12, pitch: 1.2 }); }
 };
+// the monkey's attack: onto somebody and off again. With nobody in reach, or no way to jump, it is a plain punch
+function spring(c, o, dir, n) {
+  const { sp, e } = c, u = aimedAt(e, o, dir, sp.range, Math.cos(sp.ang * .6)), stuck = has(e, 'root') || carrying(e) || has(e, 'heavy');
+  const L = u ? midOf(u).distanceTo(midUp(e)) : 0, far = !stuck && L > 2.2, D = far ? clamp(L / 34, .08, .24) : .05;
+  setAct(e, 'mjab', D + .22, n);
+  sfx('swish', e.pos, .5, 1.4);
+  if (far) { sfx('chatter', e.pos, .35, 1.3); shock(e.pos, 1, PAINT.monkey[4], .25); }
+  if (far && c.own) { const v = midOf(u).sub(midUp(e)), k = Math.max(0, L - 1.3) / L / D; v.multiplyScalar(k); v.y += .5 / D; e.g = false; e.dash = { u: T + D, v, hit: new Set() }; }
+  if (!far) lunge(c, dir, 2.6);
+  strike(c, dir, { delay: D + .02, range: far ? 4.4 : sp.near, ang: far ? 1.6 : 1, size: .9, shake: .15, pitch: 1.1 + n * .15, then: any => {
+    if (!any || !c.own || stuck) return;
+    e.dash = null; e.g = false; e.gT = -9; e.jumps = 0;
+    e.vel.set(-dir.x * 3, 7.6, -dir.z * 3);
+  } });
+}
 CAST_FX.cobraspit = c => { nextBeast(c.e, 'cobra'); setAct(c.e, 'mspit', .4); sfx('hiss', c.e.pos, .5, 1.5); };
 // the tongue: a pink rope with a pad on the end. to: somebody it has hold of, or null for a miss
 const tongueMat = () => lkMat('mkTgM', () => new THREE.MeshStandardMaterial({ color: '#f0579f', emissive: '#a01c58', emissiveIntensity: .7, roughness: .25 }));
@@ -205,33 +247,36 @@ function lickOut(e, dir, L, sec, to = null) {
 
 // ============================================================ THE FINISHERS
 const FINISH = {
-  bull(c, o, dir) { const f = v3(dir.x, clamp(dir.y, -.1, .2), dir.z).normalize(); setAct(c.e, 'mcharge', c.sp.time + .15); KIND.dash(c, o, f); sfx('growl', c.e.pos, 1.3, .6); sfx('stampede', c.e.pos, .6, 1.3); spend(c.e, c.sp.time + .12); },
+  bull(c, o, dir) { const f = v3(dir.x, clamp(dir.y, -.1, .2), dir.z).normalize(); setAct(c.e, 'mcharge', c.sp.time + .15); KIND.dash(c, o, f); sfx('growl', c.e.pos, 1.3, .6); sfx('stampede', c.e.pos, .6, 1.3); },
   monkey(c, o, dir, t) {
     const e = c.e, f = flatDir(dir), D = clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), 2, 13);
     setAct(e, 'msmash', 1.05);
     KIND.leap(c, o, f);
     if (c.own) e.vel.set(f.x * D, 11.5, f.z * D);   // about a second in the air, so it comes down where he pointed
-    sfx('chatter', c.e.pos, 1.2, .8); spend(e, 1.2);
+    sfx('chatter', c.e.pos, 1.2, .8);
   },
-  turtle(c, o, dir) { const e = c.e; setAct(e, 'mspin', c.sp.time + .1); KIND.dash(c, o, flatDir(dir)); e.st.guard = { u: T + c.sp.time, v: .6 }; sfx('spearring', e.pos, .8, .6); spend(e, c.sp.time + .1); const t0 = T; zones.push({ custom: true, step(dt) { if (e.dead || T - t0 > c.sp.time) return false; const a = T * 27; for (let i = 0; i < 2; i++) P(e.pos.x + Math.cos(a + i * 3.1) * .8, e.pos.y + .35, e.pos.z + Math.sin(a + i * 3.1) * .8, -Math.sin(a) * 4, rnd(.5, 2), Math.cos(a) * 4, .4, .1, .05, 10, [.75, .6, .3], 1, { add: 0, grav: 9, spin: 9 }); return true; } }); },
+  turtle(c, o, dir) { const e = c.e; setAct(e, 'mspin', c.sp.time + .1); KIND.dash(c, o, flatDir(dir)); e.st.guard = { u: T + c.sp.time, v: .8 }; sfx('spearring', e.pos, .8, .6); const t0 = T; let clear = T + c.sp.again; zones.push({ custom: true, step(dt) { if (e.dead || T - t0 > c.sp.time) return false; const h = c.own && e.dash; if (h && h.c === c) { h.v.set(Math.sin(e.yaw) * c.sp.spd, e.g ? 0 : -9, Math.cos(e.yaw) * c.sp.spd); if (T > clear) { clear = T + c.sp.again; h.hit.clear(); } } const a = T * 27; for (let i = 0; i < 2; i++) P(e.pos.x + Math.cos(a + i * 3.1) * .8, e.pos.y + .35, e.pos.z + Math.sin(a + i * 3.1) * .8, -Math.sin(a) * 4, rnd(.5, 2), Math.cos(a) * 4, .4, .1, .05, 10, [.75, .6, .3], 1, { add: 0, grav: 9, spin: 9 }); return true; } }); },
   spider(c, o, dir, t, R) {
     const e = c.e, x = t.x - e.pos.x, z = t.z - e.pos.z, L = Math.hypot(x, z), k = Math.min(1, 20 / (L || 1)), q = v3(e.pos.x + x * k, 0, e.pos.z + z * k);
     q.y = groundY(q.x, q.z, t.y + .3);
-    setAct(e, 'mweb', .6); sfx('zip', e.pos, 1, .8); KIND.burst(c, o, dir, q, R); spend(e, .55);
+    setAct(e, 'mweb', .6); sfx('zip', e.pos, 1, .8); KIND.burst(c, o, dir, q, R);
   },
   chameleon(c, o, dir) {
     const { sp, e } = c, u = aimedAt(e, o, dir, sp.range, sp.ang);
-    setAct(e, 'mtongue', .55); sfx('tongue', e.pos, 1.2, .8); lickOut(e, dir, sp.range * .8, .5, u); spend(e, .55);
-    if (u) after(.13, () => { if (e.dead || !alive(u)) return; fxImpact(sp, midOf(u), 1.2); ctxHurt(c, u, sp.dmg, { kb: hookKb(u, e) }); });
+    setAct(e, 'mtongue', .55); sfx('tongue', e.pos, 1.2, .8); lickOut(e, dir, sp.range * .8, .5, u);
+    if (!masqOn(e)) after(.6, () => { if (!e.dead && isForm(e, 'chameleon')) fadeOut(e); });
+    if (u) after(.13, () => { if (e.dead || !alive(u)) return; fxImpact(sp, midOf(u), 1.2); ctxHurt(c, u, sp.dmg, { kb: hookKb(u, e), st: sp.st }); });
   },
   cobra(c, o, dir) {
     const { sp, e } = c, r = sp.range * (1 + .05 * (c.rk - 1));
-    setAct(e, 'mstare', .8); sfx('hiss', e.pos, 1.5, .55); sfx('hushed', e.pos, 1); spend(e, .8);
+    setAct(e, 'mstare', .8); sfx('hiss', e.pos, 1.5, .55); sfx('hushed', e.pos, 1);
     for (let i = 0; i < 6; i++) after(i * .06, () => soundRing(o.clone().addScaledVector(dir, 1 + i * r / 7), dir, .6 + i * .8, i % 2 ? PAINT.cobra[4] : PAINT.cobra[0], .5));
     after(.14, () => { if (e.dead) return; for (const u of foes(e.team)) { const q = midOf(u), v = q.clone().sub(o), L = v.length(); if (L > r || !(L < 1.6 || v.normalize().dot(dir) > Math.cos(sp.ang)) || !exposed(o, u, q)) continue; sign(q, 'spiral', PAINT.cobra[4], 1.1, .8, { spin: 7, grow: .3 }); ctxHurt(c, u, sp.dmg, { st: sp.st }); } });
   }
 };
-KIND.finish = (c, o, dir, t, R) => { nextBeast(c.e, c.sp.beast); FINISH[c.sp.beast](c, o, dir, t, R); };
+// out of sight again, with the first strike hitting harder
+function fadeOut(e) { e.st.hidden = { u: e.st.worn.u, v: 1 }; if (e.local) e.st.edge = { u: e.st.worn.u, v: 1 }; sfx('hushed', e.pos, .6); }
+KIND.finish = (c, o, dir, t, R) => { nextBeast(c.e, c.sp.beast); if (!masqOn(c.e)) delete c.e.st.carve; FINISH[c.sp.beast](c, o, dir, t, R); };
 
 // ---- the web
 const webGeo = () => lkGeo('mkWeb', () => {
@@ -332,7 +377,7 @@ KIND.masquerade = c => {
   sfx('drumroll', p, 1.4); sfx('growl', p, 1.2, .6);
   for (const [i, b] of BEAST_KEYS.entries()) after(i * .07, () => { paintDust(midUp(e, 1.2), 14, b, { spd: [3, 9] }); shock(e.pos, 2 + i * .9, PAINT[b][0], .5); });
   shakeAt(p, .5);
-  if (e === me) { maskOver('bull'); ui.banner('Grand Masquerade', 'Every attack is a different beast. Mask keys fire their finishers', 2.4); }
+  if (e === me) { maskOver('bull'); ui.banner('Grand Masquerade', 'Every attack is a different beast. ' + (TOUCH.on ? 'The punch button' : keyOf('punch')) + ' fires finishers', 2.4); }
 };
 KIND.unfinishedface = c => {
   const { sp, e } = c, D = sp.dur * (1 + .08 * (c.rk - 1)), p = midUp(e);
@@ -387,6 +432,7 @@ const TOTEM_SIZE = 2.35;
 function stepCarver(e, dt) {
   const m = e.model, A = m.A, w0 = e.st.worn, mine = seeFp(e);
   m.teamCol = TEAMS[e.team].col;
+  stepRun(e, dt);
   if (w0 && T >= w0.u) {
     if (e.local && !w0.done) coolMask(e, w0.b);
     if (w0.b === 'chameleon') delete e.st.edge;
@@ -394,7 +440,7 @@ function stepCarver(e, dt) {
     delete e.st.hidden;
   }
   // the chameleon fades again once it has kept still for a while
-  if (isForm(e, 'chameleon') && !masqOn(e) && !has(e, 'hidden') && !e.st.worn.done && T - (e.lastCast || 0) > 2.6 && T - (e.hurtT || -9) > 2.6) { e.st.hidden = { u: e.st.worn.u, v: 1 }; if (e.local) e.st.edge = { u: e.st.worn.u, v: 1 }; }
+  if (isForm(e, 'chameleon') && !masqOn(e) && !has(e, 'hidden') && !e.st.worn.done && T - (e.lastCast || 0) > 2.6 && T - (e.hurtT || -9) > 2.6) fadeOut(e);
   const form = formOf(e), was = m.formNow || '';
   if (form !== was) {
     m.formNow = form;
@@ -546,11 +592,16 @@ EACH_FRAME.push(() => {
 
 // ============================================================ COMPUTER WIZARDS, AND THE SOUNDS
 const WANTS = { bull: [0, 12], monkey: [0, 15], turtle: [0, 9], spider: [3, 16], chameleon: [5, 26], cobra: [5, 32] }, FINISH_AT = { bull: 11, monkey: 9, turtle: 9, spider: 16, chameleon: 14, cobra: 11 };
+// a computer wizard's press of the punch key
+function botFinish(e, dist, d, aim) {
+  const id = e.school === 'carver' ? formSpell(e, 'punch') : '';
+  return !!id && maskFull(e) && !flagLocked(e, SPELLS[id]) && dist < FINISH_AT[SPELLS[id].beast] && tryCast(e, 'punch', d, aim) > 0;
+}
 Object.assign(BOT_USE, {
   wear(e, t, s, dist) {
     const b = wornBy(e);
-    if (masqOn(e) || b === s.beast) return dist < FINISH_AT[s.beast] && maskFull(e);
-    if (b || totemOn(e)) return false;
+    if (masqOn(e) || b === s.beast || totemOn(e)) return false;
+    if (b && (Math.random() > .12 || dist >= WANTS[b][0] && dist < WANTS[b][1])) return false;   // changes when the one he has on does not suit the distance
     return dist >= WANTS[s.beast][0] && dist < WANTS[s.beast][1];
   },
   quickchange: (e, t, s, dist) => !carrying(e) && dist > 4 && dist < 14 && BEAST_KEYS.some(b => { const k = maskSlot(e, b); return k && (e.cd[k] || 0) - T > 3; }),

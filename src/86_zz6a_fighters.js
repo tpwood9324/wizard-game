@@ -74,7 +74,7 @@ function fighterPower(e, sp) {
   if (sp.spends) { k *= 1 + .12 * comboOf(e); delete e.st.combo; }
   if (sp.kind === 'letitout') return sp.dur + 7 * rageOf(e) / 100;   // for this one, power is how many seconds it lasts
   if (sp.dmg && masqOn(e)) k *= sp.finish ? .5 : 1.2;
-  else if (sp.formHit && sp.beast) k *= 1 + MASK_POWER * maskCharge(e);
+  else if (sp.formHit && sp.beast) k *= formPower(e, sp);
   if (sp.dmg && moonstruck(e)) k *= sp.kind === 'howlblast' ? 1 : 1.3;
   else if (sp.dmg && beastly(e)) k *= 1.25;
   return k;
@@ -87,7 +87,7 @@ function hardened(u, by, sp, a) {
   if (moonstruck(u)) a *= .7;
   else if (beastly(u)) a *= .82;
   else if (totemOn(u)) a *= .75;
-  else if (isForm(u, 'turtle')) a *= .67;
+  else if (isForm(u, 'turtle')) a *= by && facing(u, by.pos, -.1) ? .55 : .8;   // the shell takes more from the front
   return a;
 }
 // every machine, once for each hit that is not a lingering burn

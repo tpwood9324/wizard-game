@@ -4,10 +4,10 @@ Object.assign(EL, { carver: { c: '#ff8a3c', c2: '#ffe9b8', dk: '#4a2413' } });
 { const e = EL.carver; e.l = colLin(e.c); e.l2 = colLin(e.c2); e.ld = colLin(e.dk); }
 
 Object.assign(SCHOOLS, {
-  carver: { name: 'Mask Carver', blurb: 'Whichever mask is on, that is what he is. Press a mask’s key to become its beast, and stay that way for as long as you like. Damage charges the mask and makes the beast stronger. When it is full, press the same key for a huge finisher that uses the mask up. Six masks, six bodies, no staff.', start: ['chisel', 'maskbull', 'maskspider'], hp: 25, spd: 1.06 }
+  carver: { name: 'Mask Carver', blurb: 'Whichever mask is on, that is what he is. Press a mask’s key to become its beast, and stay that way for as long as you like. Everything you hit adds to one charge, which you keep when you change masks. When it is full, the punch key unleashes a huge finisher, and the mask you have on decides which. Six masks, six bodies, no staff.', start: ['chisel', 'maskbull', 'maskspider'], hp: 25, spd: 1.06 }
 });
 
-// beast: the mask this belongs to. formHit: a beast's main attack. finish: what a second press does. of: whose rank it uses
+// beast: the mask this belongs to. formHit: a beast's main attack. finish: what the punch key does when he is charged. of: whose rank it uses
 Object.assign(SPELLS, {
   // ---- with no mask on
   chisel: { name: 'Chisel', el: 'carver', cat: 'pri', kind: 'chisel', cd: .36, mana: 0, dmg: 18, range: 3.4, closeLock: 4.8, ang: .95, kb: 1.2, price: 200, d: 'Quick stabs up close. Every third one is a mallet blow that hits harder and knocks them back.' },
@@ -15,48 +15,48 @@ Object.assign(SPELLS, {
   hollowface: { name: 'Hollow Face', el: 'carver', cat: 'pri', kind: 'bolt', cd: .8, mana: 0, dmg: 23, speed: 40, r: .36, splash: 2.2, look: 'hollowface', fade: 16, price: 200, d: 'Throws an unpainted mask. It bites whatever it lands on, and anyone standing beside it. It loses strength past 16 metres.' },
 
   // ---- the masks
-  maskbull: { name: 'Bull Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'bull', cd: 18, mana: 0, dmg: 14, r: 4, fill: 180, price: 300, d: 'Become the bull. Stomps as it arrives, then swings its horns in wide, heavy sweeps. Charged: Horn Charge carries everyone in the way.' },
-  maskmonkey: { name: 'Monkey Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'monkey', cd: 18, mana: 0, fill: 180, price: 300, d: 'Become the monkey. Backflips out of trouble, runs much faster, jumps once more in the air, and never stops punching. Charged: a leaping two-fisted smash.' },
-  maskturtle: { name: 'Turtle Mask', el: 'carver', cat: 'def', kind: 'wear', beast: 'turtle', cd: 20, mana: 0, fill: 180, guard: 1.5, price: 300, d: 'Become the turtle. Blocks most damage from the front for a moment, then takes a third less from everywhere. Slow. Taking hits charges it too. Charged: tuck in and spin through them.' },
-  maskspider: { name: 'Spider Mask', el: 'carver', cat: 'util', kind: 'wear', beast: 'spider', cd: 20, mana: 0, fill: 180, price: 300, d: 'Become the spider. Leaps where you look, and climbs any wall you walk into. Stabs with a long reach. Charged: a wide web that roots everyone it lands on.' },
-  maskchameleon: { name: 'Chameleon Mask', el: 'carver', cat: 'util', kind: 'wear', beast: 'chameleon', cd: 22, mana: 0, fill: 180, price: 300, d: 'Become the chameleon, and fade from sight until you attack. Keep quiet for a moment to fade again. The first strike out of hiding hits half again as hard. Charged: your tongue pulls somebody in.' },
-  maskcobra: { name: 'Cobra Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'cobra', cd: 20, mana: 0, fill: 180, price: 350, d: 'Become the cobra. Darts forward, stays low enough to hide behind short cover, and spits from range. Charged: a stare that slows everyone in front of you.' },
+  maskbull: { name: 'Bull Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'bull', cd: 7, mana: 0, dmg: 14, r: 4, fill: 120, price: 300, d: 'Become the bull. Stomps as it arrives. Keep running and it speeds up, and at full speed it gores whoever it runs into. The faster it is going, the harder its horns hit. Charged: a long charge that carries and stuns everyone in the way.' },
+  maskmonkey: { name: 'Monkey Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'monkey', cd: 7, mana: 0, fill: 120, price: 300, d: 'Become the monkey. Backflips out of trouble, runs fast and jumps once more in the air. Its attack springs onto somebody up to 8 metres away and bounces off them, back into the air, ready to spring again. Charged: a leaping smash that stuns.' },
+  maskturtle: { name: 'Turtle Mask', el: 'carver', cat: 'def', kind: 'wear', beast: 'turtle', cd: 7, mana: 0, fill: 120, guard: 1.5, price: 300, d: 'Become the turtle. Slow, and very hard to hurt from the front. It stores the damage it takes, and the next stomp gives it all back to everyone around it. Taking hits adds charge too. Charged: spin through them for two seconds, steering as you go.' },
+  maskspider: { name: 'Spider Mask', el: 'carver', cat: 'util', kind: 'wear', beast: 'spider', cd: 7, mana: 0, fill: 120, price: 300, d: 'Become the spider. Leaps where you look, and climbs any wall you walk into. Its long stabs slow people down. Charged: a wide web that roots everyone it lands on.' },
+  maskchameleon: { name: 'Chameleon Mask', el: 'carver', cat: 'util', kind: 'wear', beast: 'chameleon', cd: 7, mana: 0, fill: 120, price: 300, d: 'Become the chameleon, and fade from sight until you attack. Keep quiet for a moment to fade again. The first strike out of hiding hits half again as hard. Charged: your tongue pulls somebody in and stuns them, and you fade away again.' },
+  maskcobra: { name: 'Cobra Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'cobra', cd: 7, mana: 0, fill: 120, price: 350, d: 'Become the cobra. Darts forward, stays low enough to hide behind short cover, and spits from range. Charged: a stare that freezes everyone in front of you where they stand.' },
 
   // ---- tricks, in any shape
-  quickchange: { name: 'Quick Change', el: 'carver', cat: 'util', kind: 'quickchange', cd: 8, mana: 0, spd: 29, time: .28, back: 8, price: 300, d: 'A quick dash, and the mask with the longest wait is ready 8 seconds sooner. Works in any shape.' },
+  quickchange: { name: 'Quick Change', el: 'carver', cat: 'util', kind: 'quickchange', cd: 8, mana: 0, spd: 29, time: .28, back: 5, price: 300, d: 'A quick dash, and the mask with the longest wait is ready 5 seconds sooner. Works in any shape.' },
   falseface: { name: 'False Face', el: 'carver', cat: 'def', kind: 'summon', unit: 'falseface', n: 1, cd: 13, mana: 0, dmg: 0, burst: 32, br: 4, dur: 8, price: 300, d: 'Leaves a carved copy of you standing there. It bursts into splinters when it breaks, or when its time is up.' },
   totemwall: { name: 'Totem Wall', el: 'carver', cat: 'def', kind: 'totemwall', cd: 14, mana: 0, dmg: 13, w: 6.6, h: 2.9, reach: 2.1, dur: 8, price: 350, d: 'Three stacked totems rise side by side. They stop shots, and the faces bite anybody who comes close.' },
   cursedmask: { name: 'Cursed Mask', el: 'carver', cat: 'off', kind: 'bolt', cd: 11, mana: 0, dmg: 20, speed: 44, r: .42, st: ['blind', 2, 1], look: 'cursedmask', price: 350, d: 'Throw a mask that clamps onto somebody’s face. For two seconds, all they can see is what fits through its eyeholes.' },
 
   // ---- ultimates
-  masquerade: { name: 'Grand Masquerade', el: 'carver', cat: 'ult', kind: 'masquerade', cd: 40, mana: 0, dur: 12, price: 900, d: 'All six masks circle you for 12 seconds. Every attack is a different beast, with more reach and more force, and your finishers need no charge, at half their strength.' },
+  masquerade: { name: 'Grand Masquerade', el: 'carver', cat: 'ult', kind: 'masquerade', cd: 40, mana: 0, dur: 12, price: 900, d: 'All six masks circle you for 12 seconds. Every attack is a different beast, with more reach and more force, and the punch key fires finisher after finisher with no charge, at half their strength.' },
   unfinishedface: { name: 'The Unfinished Face', el: 'carver', cat: 'ult', kind: 'unfinishedface', cd: 42, mana: 0, dur: 11, amt: 160, price: 900, d: 'Put on the one mask you never finished. You become a towering totem with six faces, a bull’s horns, a spider’s legs and a cobra’s tail.' },
 
   // ---- what each beast does with the main attack
-  bullhorn: { name: 'Horn Swing', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'bull', formHit: 1, of: 'maskbull', cd: .72, mana: 0, dmg: 34, range: 3.9, closeLock: 5, ang: 1.25, kb: 7, d: 'Wide, heavy sweeps that shove people back.' },
-  monkeyfists: { name: 'Monkey Fists', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'monkey', formHit: 1, of: 'maskmonkey', cd: .3, mana: 0, dmg: 15.5, range: 3.4, closeLock: 4.8, ang: 1, kb: .8, d: 'Very fast punches.' },
-  turtlebash: { name: 'Shell Bash', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'turtle', formHit: 1, of: 'maskturtle', cd: .7, mana: 0, dmg: 28, range: 3.2, closeLock: 4.6, ang: 1.1, kb: 5, d: 'A slow, solid shove.' },
-  spiderleg: { name: 'Leg Stab', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'spider', formHit: 1, of: 'maskspider', cd: .42, mana: 0, dmg: 19, range: 4.8, closeLock: 6, ang: .5, kb: 1, d: 'A long, quick stab.' },
-  tonguelash: { name: 'Tongue Lash', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'chameleon', formHit: 1, of: 'maskchameleon', cd: .5, mana: 0, dmg: 22, range: 6, closeLock: 7, ang: .3, kb: 0, d: 'A whip of the tongue, with a long reach.' },
+  bullhorn: { name: 'Horn Swing', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'bull', formHit: 1, of: 'maskbull', cd: .72, mana: 0, dmg: 25, range: 3.9, closeLock: 5, ang: 1.25, kb: 7, d: 'Wide sweeps that hit up to twice as hard when you are at a full run.' },
+  monkeyfists: { name: 'Spring Punch', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'monkey', formHit: 1, of: 'maskmonkey', cd: .46, mana: 0, dmg: 20, range: 8, near: 3.4, closeLock: 8, ang: .5, kb: .8, d: 'Springs onto somebody, hits, and bounces off. Hits a quarter harder in the air.' },
+  turtlebash: { name: 'Shell Stomp', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'turtle', formHit: 1, of: 'maskturtle', cd: .85, mana: 0, dmg: 25, range: 4.3, closeLock: 4.6, ang: 3.14, kb: 5, store: 60, d: 'Hits everyone around you, and adds all the damage you have soaked up.' },
+  spiderleg: { name: 'Leg Stab', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'spider', formHit: 1, of: 'maskspider', cd: .42, mana: 0, dmg: 19, range: 4.8, closeLock: 6, ang: .5, kb: 1, st: ['slow', .9, .72], d: 'A long, quick stab that slows.' },
+  tonguelash: { name: 'Tongue Lash', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'chameleon', formHit: 1, of: 'maskchameleon', cd: .5, mana: 0, dmg: 22, range: 7, closeLock: 8, ang: .3, kb: 0, d: 'A whip of the tongue, with a long reach.' },
   cobraspit: { name: 'Cobra Spit', el: 'carver', cat: 'innate', kind: 'bolt', beast: 'cobra', formHit: 1, of: 'maskcobra', cd: .56, mana: 0, dmg: 21, speed: 56, r: .3, look: 'cobraspit', d: 'Spits at whatever you point at.' },
   sixfaces: { name: 'Six Faces', el: 'carver', cat: 'innate', kind: 'sixfaces', formHit: 1, of: 'unfinishedface', cd: .72, mana: 0, dmg: 36, range: 7, ang: 1.1, r: 5.4, kb: 11, d: 'Horns, then legs, then a spray of venom, over and over.' },
 
-  // taking a mask off before it is charged: hold its key
+  // taking a mask off: hold its key
   maskoff: { name: 'Take the mask off', el: 'carver', cat: 'innate', kind: 'maskoff', cd: .3, mana: 0, d: 'Hold the key of the mask you are wearing.' },
 
-  // ---- the finishers. A mask has to be charged before it can do this. fill, on the mask, is how much damage that takes
-  hornscharge: { name: 'Horn Charge', el: 'carver', cat: 'innate', kind: 'finish', beast: 'bull', finish: 1, of: 'maskbull', cd: 18, mana: 0, dmg: 85, spd: 30, time: .7, kb: 17, d: 'Head down. Carries everyone in the way.' },
-  monkeysmash: { name: 'Monkey Smash', el: 'carver', cat: 'innate', kind: 'finish', beast: 'monkey', finish: 1, of: 'maskmonkey', cd: 18, mana: 0, dmg: 85, r: 5.8, kb: 9, d: 'Up, over, and down with both fists.' },
-  shellspin: { name: 'Shell Spin', el: 'carver', cat: 'innate', kind: 'finish', beast: 'turtle', finish: 1, of: 'maskturtle', cd: 20, mana: 0, dmg: 72, spd: 21, time: 1.3, kb: 12, d: 'Tucks in and spins through everybody.' },
-  spiderweb: { name: 'Web Burst', el: 'carver', cat: 'innate', kind: 'finish', beast: 'spider', finish: 1, of: 'maskspider', cd: 20, mana: 0, dmg: 60, r: 5.4, delay: .45, st: ['root', 2.3, 1], d: 'A web comes down where you point and roots everyone under it.' },
-  tongueyank: { name: 'Tongue Yank', el: 'carver', cat: 'innate', kind: 'finish', beast: 'chameleon', finish: 1, of: 'maskchameleon', cd: 22, mana: 0, dmg: 80, range: 20, ang: .955, d: 'Pulls somebody all the way in.' },
-  cobrastare: { name: 'Hypnotic Stare', el: 'carver', cat: 'innate', kind: 'finish', beast: 'cobra', finish: 1, of: 'maskcobra', cd: 20, mana: 0, dmg: 64, range: 18, ang: .5, st: ['slow', 3.4, .38], d: 'Everyone in front of you forgets how to run.' }
+  // ---- the finishers, all on the punch key. fill, on the mask, is how much damage it takes to charge one. The mask stays on afterwards
+  hornscharge: { name: 'Horn Charge', el: 'carver', cat: 'innate', kind: 'finish', beast: 'bull', finish: 1, of: 'maskbull', cd: 1, mana: 0, dmg: 95, spd: 30, time: .95, kb: 17, st: ['stun', .8, 1], d: 'Head down. Carries everyone in the way and leaves them stunned.' },
+  monkeysmash: { name: 'Monkey Smash', el: 'carver', cat: 'innate', kind: 'finish', beast: 'monkey', finish: 1, of: 'maskmonkey', cd: 1, mana: 0, dmg: 95, r: 6.6, kb: 9, st: ['stun', .7, 1], d: 'Up, over, and down with both fists. Stuns whoever is underneath.' },
+  shellspin: { name: 'Shell Spin', el: 'carver', cat: 'innate', kind: 'finish', beast: 'turtle', finish: 1, of: 'maskturtle', cd: 1, mana: 0, dmg: 38, spd: 19, time: 2, again: .5, kb: 9, d: 'Two seconds of spinning. Steer it by looking. It can hit the same person again and again, and very little hurts you.' },
+  spiderweb: { name: 'Web Burst', el: 'carver', cat: 'innate', kind: 'finish', beast: 'spider', finish: 1, of: 'maskspider', cd: 1, mana: 0, dmg: 75, r: 6.4, delay: .45, st: ['root', 2.6, 1], d: 'A web comes down where you point and roots everyone under it.' },
+  tongueyank: { name: 'Tongue Yank', el: 'carver', cat: 'innate', kind: 'finish', beast: 'chameleon', finish: 1, of: 'maskchameleon', cd: 1, mana: 0, dmg: 95, range: 22, ang: .955, st: ['stun', .8, 1], d: 'Pulls somebody all the way in, stunned, while you fade from sight.' },
+  cobrastare: { name: 'Hypnotic Stare', el: 'carver', cat: 'innate', kind: 'finish', beast: 'cobra', finish: 1, of: 'maskcobra', cd: 1, mana: 0, dmg: 75, range: 18, ang: .5, st: ['stun', 1.2, 1], d: 'Everyone in front of you stops dead.' }
 });
 
 // the masks in the order the Masquerade goes through them
 const BEASTS = {
-  bull: { hit: 'bullhorn', end: 'hornscharge', spd: 1.06, name: 'Bull', glyph: 'mkBull' },
-  monkey: { hit: 'monkeyfists', end: 'monkeysmash', spd: 1.28, name: 'Monkey', glyph: 'mkMonkey' },
+  bull: { hit: 'bullhorn', end: 'hornscharge', spd: 1.02, name: 'Bull', glyph: 'mkBull' },
+  monkey: { hit: 'monkeyfists', end: 'monkeysmash', spd: 1.2, name: 'Monkey', glyph: 'mkMonkey' },
   turtle: { hit: 'turtlebash', end: 'shellspin', spd: .8, name: 'Turtle', glyph: 'mkTurtle' },
   spider: { hit: 'spiderleg', end: 'spiderweb', spd: 1.1, name: 'Spider', glyph: 'mkSpider' },
   chameleon: { hit: 'tonguelash', end: 'tongueyank', spd: 1.12, name: 'Chameleon', glyph: 'mkCham' },
