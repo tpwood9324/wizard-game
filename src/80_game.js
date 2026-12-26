@@ -563,7 +563,7 @@ NET.onState = (from, s) => {
 
 // ============================================================ HOST: match flow
 function hostNew(solo) {
-  MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, hold: 60, steps: 10, bans: clamp(save.bans | 0, 0, 3), rounds: 3, teams: save.teams ? 1 : 0 }, ps: [], n: 0 }; H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
+  MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, hold: 60, steps: 10, bans: clamp(save.bans | 0, 0, 3), rounds: 3, teams: save.teams ? 1 : 0 }, ps: [], n: 0 }; BOT_CLASS.clear(); H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
 }
 const bestMap = (mode, size) => { const L = mapsFor(mode), fit = L.filter(m => !!MAPS[m].big === size >= 4); return pick(fit.length ? fit : L); };   // big grounds for full teams
 const ANY_MAP = ['ffa', 'swap', 'hill'];   // modes that are played on every arena
@@ -576,6 +576,7 @@ const teamCount = (t, bots = true) => MS.ps.filter(r => r[2] === t && (bots || !
 function addPlayer(peer, card) { card = cleanCard(card); const a = teamCount(0, false), b = teamCount(1, false), t = card[3] === 0 || card[3] === 1 ? card[3] : a <= b ? 0 : 1; const bi = MS.ps.findIndex(r => r[5] && r[2] === t); if (bi >= 0 && teamCount(t) >= MS.cfg.size) MS.ps.splice(bi, 1); const r = [H.next++, card[0], t, card[1], card[2], 0, 0, 0, 0, 0, peer, 0]; MS.ps.push(r); return r; }
 // a class for a computer wizard: never one a real player has, on either team, and no doubles on its own team while there are others left
 const NOT_FOR_BOTS = ['rift'];   // bots do not know how to use the Riftwalker's doors
+const BOT_CLASS = new Map();       // player id: the class the host gave that computer wizard in the lobby. It keeps it whoever else has it
 const botSchool = t => { const K = Object.keys(SCHOOLS).filter(s => !NOT_FOR_BOTS.includes(s) && canTake(s)), free = K.filter(s => !MS.ps.some(r => !r[5] && r[3] === s)), solo = free.filter(s => !MS.ps.some(r => r[2] === t && r[3] === s)); return pick(solo.length ? solo : free.length ? free : K); };
 // a match always has room for every real player, and nobody is left out when the teams shrink: whoever joined last changes sides
 const minSize = () => clamp(Math.ceil(MS.ps.filter(r => !r[5]).length / 2), 1, 4);
@@ -583,7 +584,7 @@ function evenTeams(gap) { for (let i = 0; i < 8; i++) { const a = teamCount(0, f
 function fillBots() {
   if (MS.ph === 'lobby') { MS.cfg.size = Math.max(MS.cfg.size, minSize()); evenTeams(9); }
   for (const t of [0, 1]) { while (teamCount(t) > MS.cfg.size) { const i = MS.ps.findIndex(r => r[5] && r[2] === t); if (i < 0) break; MS.ps.splice(i, 1); } while (MS.cfg.diff >= 0 && teamCount(t) < MS.cfg.size) { const used = MS.ps.map(r => r[1]); const name = pick(BOT_NAMES.filter(n => !used.includes(n))) || 'Wizard'; MS.ps.push([H.next++, name, t, botSchool(t), randSkin(HER_NAMES.has(name) ? 1 : 0), 1, 0, 0, 0, 0, '', 0]); } if (MS.cfg.diff < 0) MS.ps = MS.ps.filter(r => !r[5]); }
-  if (MS.ph === 'lobby') for (const r of MS.ps) if (r[5] && MS.ps.some(q => !q[5] && q[3] === r[3])) r[3] = botSchool(r[2]);   // someone real just took that class
+  if (MS.ph === 'lobby') for (const r of MS.ps) if (r[5]) { const k = BOT_CLASS.get(r[0]); if (k) r[3] = k; else if (MS.ps.some(q => !q[5] && q[3] === r[3])) r[3] = botSchool(r[2]); }   // someone real just took that class
   { const used = new Set(); for (const r of MS.ps) { let c = r[13]; if (!(c >= 0) || used.has(c)) { c = 0; while (used.has(c) || MS.ps.some(q => q !== r && q[13] === c)) c++; r[13] = c % 8; } used.add(r[13]); } }   // a colour each, kept for as long as they stay
   syncRoster(); pushRoster();
 }

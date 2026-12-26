@@ -59,6 +59,10 @@ Their names and numbers are in `src/20_zzz_supports.js` and the rules are in `sr
 
 ## Meters
 
+In the lobby the host can click a computer wizard to give it a class (`openBotPick` in `src/92_select.js`). `BOT_CLASS` in `src/80_game.js` remembers the choice until the host picks Random for it.
+
+The **Maestro** puts his instrument away for the Stanza Whip and the Drumsticks. `e.tool` says which he has out (the last main attack he used), and the props, poses and both attacks are in `src/86_zzo_maestro.js`.
+
 Rage, the Mask Carver's charge, the Runefist's combo and the Maestro's crescendo each have a small meter in the bottom right corner. The thin line under it shows how long until it is lost. Venom, stitches, helpings and hooks stacked on you appear there too, and on anybody else as rows of blocks above their name. All of it is in `src/90_zmeters.js`: a class's own meter goes in `ownMeter`, and something stacked on a target goes in `STACKS`.
 
 ## Wardrobe

@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-km3/zimTEcOnenZMJPmnbwRY6asJDWjDOR+QcaIbYlk=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-kDu0ULwFvO4S856iYG9T5xSADi+MmhLvkjkh/pe7HAo=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -124,6 +124,8 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 .team.s h3{color:var(--sol)}.team.u h3{color:var(--umb)}
 .pl{display:flex;gap:6px;align-items:center;padding:3px 0;font-size:16px}
 .pl em{margin-left:auto;flex:none;font-style:normal;font-size:14px;color:var(--dim)}.pl em.ok{color:#8dffab;font-weight:700}
+#pick.forbot #pkBlurb{display:none}
+[data-bot]{cursor:pointer;margin:0 -6px;padding:3px 6px;border-radius:6px}[data-bot]:is(:hover,:focus-visible){background:rgba(255,255,255,.12)}[data-bot] em{text-decoration:underline;text-underline-offset:3px}
 .pl svg{width:20px;height:20px;flex:none}
 .pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .set{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -677,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 131';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 132';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1072,7 +1074,7 @@ for (const k of ['food', 'music', 'venom', 'thread']) {
 
 Object.assign(SCHOOLS, {
   food: { name: 'Gastromancer', blurb: 'Feeds people until they roll. Every helping makes an enemy rounder, slower and easier to hit. Five helpings and they turn into a ball that you can knock into walls, off ledges and through their own friends.', start: ['meatball', 'ghostpepper', 'pancakes'], hp: 15 },
-  music: { name: 'Maestro', blurb: 'Stand close and the air itself does the damage. Main spells that hit build a crescendo, up to five notes. The next attack or ultimate spends it and hits up to half again as hard. Silences casters, drops pianos and makes people dance.', start: ['resonance', 'bassdrop', 'hush'], hp: 20, spd: 1.07 },
+  music: { name: 'Maestro', blurb: 'Fights up close, with the air itself, a whip of sheet music or a pair of drumsticks. Main spells that hit build a crescendo, up to five notes. The next attack or ultimate spends it and hits up to half again as hard. Silences casters, drops pianos and makes people dance.', start: ['resonance', 'bassdrop', 'hush'], hp: 20, spd: 1.07 },
   venom: { name: 'Venomancer', blurb: 'Almost every hit adds venom, which stacks to eight, hurts all the while and weakens healing. Rupture sets it all off at once. Anyone who dies poisoned passes it on to whoever is standing nearby.', start: ['venomspit', 'toxicflask', 'rupture'] },
   thread: { name: 'Seamstress', blurb: 'Every needle leaves a stitch, and every stitch is a thread tied back to you. Pull them all at once, sew two enemies together so they share the pain, or string up a whole team like puppets.', start: ['needle', 'pullthread', 'quilt'], spd: 1.03 }
 });
@@ -1097,10 +1099,10 @@ Object.assign(SPELLS, {
   buffet: { name: 'All You Can Eat', el: 'food', cat: 'ult', kind: 'rain', cd: 40, mana: 45, dmg: 36, n: 18, r: 9.5, splash: 3, dur: 4.5, stuff: 1.5, price: 900, d: 'Burgers, doughnuts and whole cakes fall out of the sky. It is not optional.' },
 
   // ---- music
-  // swell: how much harder it hits for each note of the crescendo. It never spends them
-  resonance: { name: 'Resonance', el: 'music', cat: 'pri', kind: 'resonate', cd: .28, mana: 3, dmg: 10.8, range: 7, swell: .06, price: 200, d: 'Hold to fill the air around you with sound. It keeps hurting every enemy you can see within 7 metres, with no aiming. Each hit builds your crescendo, and the louder that is, the harder this hits.' },
-  arpeggio: { name: 'Arpeggio', el: 'music', cat: 'pri', kind: 'bolt', cd: .78, mana: 7, dmg: 10.5, speed: 50, r: .28, count: 3, spread: .07, lock: 40, pick: .99, turn: 2.5, snap: 10, lean: .5, weave: 2, look: 'note', price: 200, d: 'Three notes at once that bend a little toward the enemy you aimed at.' },
-  cymbal: { name: 'Crash Cymbal', el: 'music', cat: 'pri', kind: 'bolt', cd: .82, mana: 7, dmg: 25, speed: 56, r: .42, splash: 3, kb: 3, look: 'cymbal', fade: 16, price: 200, d: 'A cymbal thrown flat and fast. It crashes on the first thing it meets, and the ring of sound hurts everyone within 3 metres. It loses strength past 16 metres.' },
+  // no swell on this one: it fills the crescendo so fast that a bonus from it was always at its highest
+  resonance: { name: 'Resonance', el: 'music', cat: 'pri', kind: 'resonate', cd: .28, mana: 3, dmg: 10.8, range: 7, price: 200, d: 'Hold to fill the air around you with sound. It keeps hurting every enemy you can see within 7 metres, with no aiming. Each hit builds your crescendo.' },
+  stanzawhip: { name: 'Stanza Whip', el: 'music', cat: 'pri', kind: 'stanzawhip', cd: .44, mana: 5, dmg: 13, chord: 2.7, range: 7, closeLock: 7.5, ang: .45, kb: 1, price: 200, d: 'A whip made of a line of sheet music, with a 7 metre reach. Each crack writes one more note on it. The fourth plays them all as one chord, which hits much harder and wider and throws people back.' },
+  drumsticks: { name: 'Drumsticks', el: 'music', cat: 'pri', kind: 'drumsticks', cd: .23, mana: 3, dmg: 11, rim: 2, range: 3.5, closeLock: 4.8, ang: 1, kb: .6, price: 200, d: 'A stick in each hand, swung like batons. Left, right, left, right, then both at once for double damage. Very fast, very close, and it builds your crescendo quickest of all.' },
   bassdrop: { name: 'Bass Line', el: 'music', cat: 'off', kind: 'bassline', cd: 7.5, mana: 24, dmg: 50, r: 2, n: 6, gap: 2.5, delay: .3, beat: .12, launch: 12, price: 300, d: 'Speakers punch up out of the floor in a line in front of you, one beat after another. Each one throws enemies into the air.' },
   piano: { name: 'Falling Piano', el: 'music', cat: 'off', kind: 'burst', cd: 11, mana: 30, dmg: 70, r: 3.4, delay: 1, st: ['stun', .8, 1], price: 350, d: 'It is always a piano. Anyone under it is flattened and stunned.' },
   powerchord: { name: 'Power Chord', el: 'music', cat: 'off', kind: 'gust', cd: 9, mana: 22, dmg: 36, range: 12, ang: .7, kb: 19, turn: 1, price: 300, d: 'Hit every string at once. It throws enemies back and turns their spells around.' },
@@ -1160,9 +1162,11 @@ Object.assign(GLYPH, {
   snake: 'M4 20c5 3 13 1 13-4s-10-3-10-8 7-7 11-4c2 2 1 5-2 5M16 9l-3 2M20 5v.1M4 20l-3-2', dartblow: 'M2 22L14 10M12 6l6 6M22 2l-7 5 2 2zM5 15l4 4M3 18l3 3', flask: 'M9 2h6M10 2v7L4 19c-1 2 0 3 2 3h12c2 0 3-1 2-3L14 9V2M7 15h10M10 18v.1M14 19v.1', burstdrop: 'M12 6c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8zM4 4l3 3M20 4l-3 3M2 13h3M22 13h-3M5 21l2-2M19 21l-2-2M12 3V0', scorpion: 'M4 20c-3-8 3-9 5-6M9 14c4 0 8-1 9-5 1-5-5-7-8-4l3 3-5 1 0-4M12 14v6M16 13l3 6M8 15l-1 6', plague: 'M6 16a4 4 0 0 1 1-8 5 5 0 0 1 10 0 4 4 0 0 1 1 8zM8 19v3M12 18v4M16 19v3M10 11v.1M14 11v.1', husk: 'M8 2c6 2 10 6 8 10s-10 4-9 10M12 4c4 2 5 5 3 7M5 10l3 1M4 16l3 0M14 15l3 2', frog: 'M5 9a3 3 0 1 1 4-3h6a3 3 0 1 1 4 3c3 3 3 9-2 11H7c-5-2-5-8-2-11zM8 14c2 3 6 3 8 0M6 6v.1M18 6v.1', hydra: 'M12 22c0-8-1-8-6-12M6 10L2 8l3-5 4 4zM12 22V7M12 7L9 3l3-3 3 3zM12 22c0-8 1-8 6-12M18 10l4-2-3-5-4 4z', flood: 'M2 9c3-3 5 3 8 0s5 3 8 0 3 0 4 0M2 15c3-3 5 3 8 0s5 3 8 0 3 0 4 0M2 21c3-3 5 3 8 0s5 3 8 0 3 0 4 0M12 1v4M7 3v2M17 3v2',
   needle: 'M22 2L8 16M22 2l-2 5M22 2l-5 2M8 16l-3 3M5 16a2.500 2.500 0 1 0 3 3M4 21c-5-2 0-10 5-8s8-3 5-6', pins: 'M4 20L11 9M12 22V9M20 20L13 9M3 21a1 1 0 1 0 .1 0M12 5a2 2 0 1 0 .1 0M6 6l2 2M18 6l-2 2', spool: 'M5 2h14v4H5zM5 18h14v4H5zM8 6v12M16 6v12M8 9l8 2M8 12l8 2M8 15l8 2M16 17c4 0 5 2 6 5', yank: 'M22 4L8 12M22 12H8M22 20L8 12M8 8l-6 4 6 4z', sew: 'M6 3a3 3 0 1 0 .1 0zM18 3a3 3 0 1 0 .1 0zM2 21c0-7 1-10 4-10s4 3 4 10M14 21c0-7 1-10 4-10s4 3 4 10M8 13l8 3M8 17l8-3', shears: 'M6 16a3 3 0 1 0 .1 0zM18 16a3 3 0 1 0 .1 0zM8 17L17 2M16 17L7 2', cradle: 'M3 3l18 18M21 3L3 21M12 1v22M1 12h22M7 7h10v10H7zM12 3l9 9-9 9-9-9z', doll: 'M12 2a4 4 0 1 0 .1 0zM8 10L3 13l1 3 4-2v8h3v-4h2v4h3v-8l4 2 1-3-5-3zM10 5v.1M14 5v.1M22 2l-7 11', quilt: 'M3 3h18v18H3zM12 3v18M3 12h18M7.500 5v5M5 7.500h5M14 5l5 5M19 5l-5 5M5 14l5 5M10 14l-5 5M16.500 14v5M14 16.500h5', thimble: 'M7 21L8 7c0-6 8-6 8 0l1 14zM5 21h14M10 9v.1M14 9v.1M10 13v.1M14 13v.1M12 11v.1M12 6v.1', puppet: 'M3 2h18M6 2v8M18 2v8M12 2v4M12 6a3 3 0 1 0 .1 0zM12 12v5M12 13l-6-3M12 13l6-3M12 17l-4 6M12 17l4 6'
 });
+GLYPH.stavewhip = 'M2 22l4-4M6 18C2 8 10 4 13 9s8 4 9-6M8 20C5 11 11 7 13 12s9 4 10-5M12 14v-6M18 13v-6M11 15a1.6 1.6 0 1 0 .1 0M17 14a1.6 1.6 0 1 0 .1 0';
+GLYPH.sticks = 'M3 21L17 5M17 5a2 2 0 1 1 2-2M21 21L7 5M7 5a2 2 0 1 0-2-2M9 22h6';
 Object.assign(ICON, {
   meatball: 'meat', peas: 'pea', baguette: 'bread', ghostpepper: 'pepper', creampie: 'pie', syrup: 'drops', spaghetti: 'noodle', popcorn: 'popcorn', pancakes: 'stack', waffle: 'waffle', soup: 'bowl', butterslide: 'dash', sodarocket: 'soda', bigpot: 'pot', buffet: 'burger',
-  resonance: 'note', arpeggio: 'notes3', cymbal: 'cymbal', bassdrop: 'speaker', piano: 'piano', powerchord: 'guitar', facemelter: 'guitar', dancefloor: 'disco', hush: 'mute', hymn: 'notes3', wallofsound: 'speaker', allegro: 'boot', stagedive: 'leap', orchestra: 'batonwave', fortissimo: 'organ',
+  resonance: 'note', stanzawhip: 'stavewhip', drumsticks: 'sticks', bassdrop: 'speaker', piano: 'piano', powerchord: 'guitar', facemelter: 'guitar', dancefloor: 'disco', hush: 'mute', hymn: 'notes3', wallofsound: 'speaker', allegro: 'boot', stagedive: 'leap', orchestra: 'batonwave', fortissimo: 'organ',
   venomspit: 'drops', blowdart: 'dartblow', sprayer: 'drops', toxicflask: 'flask', rupture: 'burstdrop', snakes: 'snake', scorpion: 'scorpion', plaguebloom: 'plague', shedskin: 'husk', toxichide: 'frog', miasma: 'plague', toadleap: 'frog', fumestep: 'plague', hydra: 'hydra', toxicflood: 'flood', acidpool: 'flask', fumes: 'plague',
   needle: 'needle', pincushion: 'pins', bobbin: 'spool', pullthread: 'yank', sewtogether: 'sew', shears: 'shears', cradle: 'cradle', voodoo: 'doll', quilt: 'quilt', mendseams: 'needle', thimble: 'thimble', threadswing: 'hook', needledash: 'dash', marionette: 'puppet', grandstitch: 'needle'
 });
@@ -12057,7 +12061,7 @@ NET.onState = (from, s) => {
 
 // ============================================================ HOST: match flow
 function hostNew(solo) {
-  MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, hold: 60, steps: 10, bans: clamp(save.bans | 0, 0, 3), rounds: 3, teams: save.teams ? 1 : 0 }, ps: [], n: 0 }; H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
+  MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, hold: 60, steps: 10, bans: clamp(save.bans | 0, 0, 3), rounds: 3, teams: save.teams ? 1 : 0 }, ps: [], n: 0 }; BOT_CLASS.clear(); H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
 }
 const bestMap = (mode, size) => { const L = mapsFor(mode), fit = L.filter(m => !!MAPS[m].big === size >= 4); return pick(fit.length ? fit : L); };   // big grounds for full teams
 const ANY_MAP = ['ffa', 'swap', 'hill'];   // modes that are played on every arena
@@ -12070,6 +12074,7 @@ const teamCount = (t, bots = true) => MS.ps.filter(r => r[2] === t && (bots || !
 function addPlayer(peer, card) { card = cleanCard(card); const a = teamCount(0, false), b = teamCount(1, false), t = card[3] === 0 || card[3] === 1 ? card[3] : a <= b ? 0 : 1; const bi = MS.ps.findIndex(r => r[5] && r[2] === t); if (bi >= 0 && teamCount(t) >= MS.cfg.size) MS.ps.splice(bi, 1); const r = [H.next++, card[0], t, card[1], card[2], 0, 0, 0, 0, 0, peer, 0]; MS.ps.push(r); return r; }
 // a class for a computer wizard: never one a real player has, on either team, and no doubles on its own team while there are others left
 const NOT_FOR_BOTS = ['rift'];   // bots do not know how to use the Riftwalker's doors
+const BOT_CLASS = new Map();       // player id: the class the host gave that computer wizard in the lobby. It keeps it whoever else has it
 const botSchool = t => { const K = Object.keys(SCHOOLS).filter(s => !NOT_FOR_BOTS.includes(s) && canTake(s)), free = K.filter(s => !MS.ps.some(r => !r[5] && r[3] === s)), solo = free.filter(s => !MS.ps.some(r => r[2] === t && r[3] === s)); return pick(solo.length ? solo : free.length ? free : K); };
 // a match always has room for every real player, and nobody is left out when the teams shrink: whoever joined last changes sides
 const minSize = () => clamp(Math.ceil(MS.ps.filter(r => !r[5]).length / 2), 1, 4);
@@ -12077,7 +12082,7 @@ function evenTeams(gap) { for (let i = 0; i < 8; i++) { const a = teamCount(0, f
 function fillBots() {
   if (MS.ph === 'lobby') { MS.cfg.size = Math.max(MS.cfg.size, minSize()); evenTeams(9); }
   for (const t of [0, 1]) { while (teamCount(t) > MS.cfg.size) { const i = MS.ps.findIndex(r => r[5] && r[2] === t); if (i < 0) break; MS.ps.splice(i, 1); } while (MS.cfg.diff >= 0 && teamCount(t) < MS.cfg.size) { const used = MS.ps.map(r => r[1]); const name = pick(BOT_NAMES.filter(n => !used.includes(n))) || 'Wizard'; MS.ps.push([H.next++, name, t, botSchool(t), randSkin(HER_NAMES.has(name) ? 1 : 0), 1, 0, 0, 0, 0, '', 0]); } if (MS.cfg.diff < 0) MS.ps = MS.ps.filter(r => !r[5]); }
-  if (MS.ph === 'lobby') for (const r of MS.ps) if (r[5] && MS.ps.some(q => !q[5] && q[3] === r[3])) r[3] = botSchool(r[2]);   // someone real just took that class
+  if (MS.ph === 'lobby') for (const r of MS.ps) if (r[5]) { const k = BOT_CLASS.get(r[0]); if (k) r[3] = k; else if (MS.ps.some(q => !q[5] && q[3] === r[3])) r[3] = botSchool(r[2]); }   // someone real just took that class
   { const used = new Set(); for (const r of MS.ps) { let c = r[13]; if (!(c >= 0) || used.has(c)) { c = 0; while (used.has(c) || MS.ps.some(q => q !== r && q[13] === c)) c++; r[13] = c % 8; } used.add(r[13]); } }   // a colour each, kept for as long as they stay
   syncRoster(); pushRoster();
 }
@@ -15675,7 +15680,6 @@ LOOK.note = () => {
   const k = LOOK.noteN = ((LOOK.noteN || 0) + 1) % 2, g = lkGeo('muNote', () => mergeGeometries([new THREE.SphereGeometry(.17, 16, 12).scale(1.25, .85, .7).rotateZ(.35), new THREE.CylinderGeometry(.03, .03, .72, 8).translate(.17, .36, 0), new THREE.CylinderGeometry(.03, .03, .34, 8).rotateZ(.9).translate(.29, .62, 0), new THREE.CylinderGeometry(.03, .03, .22, 8).rotateZ(.3).translate(.41, .44, 0)].map(q => q.toNonIndexed())).translate(-.08, -.25, 0));
   return inGroup([0, 5, 0], new THREE.Mesh(g, neon(k)));
 };
-LOOK.cymbal = () => { const g = lkGeo('muCym', () => lathe([[0, .1], [.09, .09], [.12, .04], [.4, .01], [.56, -.03]], 40)), o = new THREE.Mesh(g, goldM()), q = new THREE.Mesh(g, goldM()); q.rotation.x = Math.PI; o.castShadow = true; return inGroup([0, 30, 0], o, q); };
 
 // ---- how sound looks
 TRAIL.music = (x, y, z, v, big) => { P(x, y, z, rnd(-.4, .4), rnd(-.2, .6), rnd(-.4, .4), rnd(.3, .6), .08 * big, .02, 14, pick(NOTE_COLS), 1, { hdr: 2 }); };
@@ -15688,8 +15692,6 @@ DECALS.music = (g, blot) => { blot('#120a2c', 30, 66, 26); g.strokeStyle = '#7fe
 // each cast of a main spell plays the next note of the tune. A pause starts it over
 function nextNote(e, o, loud) { e.noteN = T - (e.noteT || -9) < 1.6 ? (e.noteN + 1) % TUNE.length : 0; e.noteT = T; sfx('note', o, loud, TUNE[e.noteN]); }
 CAST_FX.resonance = (c, o) => nextNote(c.e, o, .5);
-CAST_FX.arpeggio = (c, o) => { nextNote(c.e, o, .85); const n = c.e.noteN; for (const i of [1, 2]) after(i * .07, () => sfx('note', o, .6, TUNE[(n + i * 2) % TUNE.length])); };
-CAST_FX.cymbal = (c, o) => { nextNote(c.e, o, .85); sfx('parry', o, .3, .8); };
 CAST_FX.allegro = c => { for (let i = 0; i < 5; i++) after(i * .07, () => sfx('note', c.e.pos, .7, TUNE[i] * 1.5)); };
 const rings3 = (o, dir, r, n = 4, gap = .06) => { for (let i = 0; i < n; i++) after(i * gap, () => soundRing(o.clone().addScaledVector(dir, 1 + i * 2.2), dir, r * (.35 + i / n), i % 2 ? EL.music.c2 : EL.music.c, .5)); };
 // a ring of sound standing in the air, facing along dir
@@ -27043,6 +27045,215 @@ function stepStorm(dt) {
   }
 }
 ON_CLEAR.push(() => { STORM.u = 0; if (!STORM.o) return; const g = STORM.o.puds.geometry; g.attributes.iT.array.fill(0); g.attributes.iT.needsUpdate = true; STORM.o.drops.count = 0; });
+// ============================================================ THE MAESTRO UP CLOSE: a whip made of sheet music, and a pair of drumsticks
+// His instrument is put away while he has either of them out. e.tool: 'whip', 'sticks', or '' for the instrument. It follows the last main attack he used
+for (const k of ['stanzawhip', 'drumsticks']) BLOWS.add(k);
+REACH.push('stanzawhip', 'drumsticks');
+const NOTE_HEX = ['#35e6ff', '#ff73e6', '#ffd94d', '#8cff80'];
+const TOOL_OF = { stanzawhip: 'whip', drumsticks: 'sticks' };
+const CHORD = [1, 1.25, 1.5, 2];   // the notes the whip writes, one for each crack
+
+// ---- where a combo has got to. A pause starts it over
+function comboStep(e, key, most, gap) {
+  const q = e[key] && T - e[key].t < gap ? e[key] : { n: -1 };
+  e[key] = { n: (q.n + 1) % most, t: T };
+  return e[key].n;
+}
+
+// ============================================================ THE STANZA WHIP
+const WHIP_SEG = 26, WHIP_LINES = 5;
+const staveMat = () => lkMat('msStave', () => new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe9b0').multiplyScalar(1.05), side: THREE.DoubleSide }));
+const wnote = () => lkGeo('msNote', () => mergeGeometries([new THREE.SphereGeometry(.17, 14, 10).scale(1.25, .85, .7).rotateZ(.35), new THREE.CylinderGeometry(.034, .034, .72, 8).translate(.17, .36, 0), new THREE.CylinderGeometry(.034, .034, .34, 8).rotateZ(.9).translate(.29, .62, 0)].map(q => q.toNonIndexed())));
+const wnoteMat = i => lkMat('msNoteM' + i, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(...NOTE_COLS[i]).multiplyScalar(1.15) }));
+// five lines side by side, as flat ribbons. The points are filled in every frame
+function staveGeo() {
+  const g = new THREE.BufferGeometry(), ix = [];
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WHIP_LINES * (WHIP_SEG + 1) * 6), 3));
+  for (let l = 0; l < WHIP_LINES; l++) for (let i = 0; i < WHIP_SEG; i++) { const a = (l * (WHIP_SEG + 1) + i) * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  g.setIndex(ix);
+  g.own = true;
+  return g;
+}
+// n: 0 to 3, which crack this is. L: how far it reaches
+function crackWhip(e, dir, n, L) {
+  const big = n === 3, D = big ? .46 : .34, g = new THREE.Group(), geo = staveGeo(), rib = new THREE.Mesh(geo, staveMat()), side = v3(-dir.z, 0, dir.x).normalize(), up = side.clone().cross(dir).normalize(), sw = big ? 0 : n % 2 ? -1 : 1, P0 = geo.attributes.position, notes = [];
+  rib.frustumCulled = false;
+  g.add(rib);
+  for (let i = 0; i <= n; i++) { const o = new THREE.Mesh(wnote(), wnoteMat(i)); notes.push(o); g.add(o); }
+  const at = (s, k, out) => {   // a point on the whip: s from the hand to the tip
+    const reach = lerp(.25, 1, out), curl = 1 - out, bend = Math.sin(s * Math.PI) * (.75 + curl * 1.7), wave = Math.sin(s * 9 - k * 16) * .16 * s * (1 - k);
+    return v3().copy(from).addScaledVector(dir, L * reach * s).addScaledVector(side, sw * bend + wave).addScaledVector(up, (big ? bend * 1.25 : bend * .3) + wave - .25 * s * (1 - out));
+  };
+  const from = v3(), q = v3(), t = v3(), w = v3();
+  addLive(g, D, k => {
+    g.visible = !e.dead;
+    if (seeFp(e)) from.copy(camera.position).addScaledVector(camDir(), .75).addScaledVector(side, .3).addScaledVector(up, -.26);
+    else from.set(e.pos.x, e.pos.y + 1.3, e.pos.z).addScaledVector(side, .3).addScaledVector(dir, .55);
+    const out = easeOut(clamp(k / .36, 0, 1)), fade = 1 - smooth01(k, .62, 1), gap = (big ? .15 : .1) * (.35 + .65 * out) * fade, thick = (big ? .016 : .012) * fade;
+    for (let i = 0; i <= WHIP_SEG; i++) {
+      const s = i / WHIP_SEG;
+      q.copy(at(s, k, out));
+      t.copy(at(Math.min(1, s + .02), k, out)).sub(at(Math.max(0, s - .02), k, out)).normalize();
+      w.copy(up).addScaledVector(t, -up.dot(t)).normalize();   // across the lines
+      const open = Math.min(1, s * 5) * (1 - .3 * s);          // drawn together at the hand, and narrower at the tip
+      for (let l = 0; l < WHIP_LINES; l++) {
+        const y = (l - 2) * gap * open, a = (l * (WHIP_SEG + 1) + i) * 2;
+        P0.setXYZ(a, q.x + w.x * (y - thick), q.y + w.y * (y - thick), q.z + w.z * (y - thick));
+        P0.setXYZ(a + 1, q.x + w.x * (y + thick), q.y + w.y * (y + thick), q.z + w.z * (y + thick));
+      }
+    }
+    P0.needsUpdate = true;
+    notes.forEach((o, i) => {
+      const s = .42 + i * .17, pop = big ? 1 + .7 * Math.sin(clamp((k - .3) / .4, 0, 1) * Math.PI) : i === n ? 1 + .8 * (1 - out) : 1;
+      o.position.copy(at(s, k, out)).addScaledVector(up, ((i * 2) % 5 - 2) * gap * .6);
+      o.quaternion.copy(camera.quaternion);
+      o.scale.setScalar((big ? .8 : .62) * pop * fade * Math.min(1, out * 2) + .001);
+    });
+  });
+}
+KIND.stanzawhip = (c, o, dir) => {
+  const { sp, e } = c, n = comboStep(e, 'whipN', 4, 1.5), big = n === 3, L = sp.range * (1 + .03 * (c.rk - 1));
+  e.tool = 'whip';
+  setAct(e, 'whip', big ? .5 : .36, n);
+  sfx('swish', e.pos, big ? .9 : .6, big ? .7 : 1.25);
+  crackWhip(e, dir, n, L);
+  lunge(c, dir, big ? 2.4 : 1);
+  after(.1, () => {
+    if (e.dead) return;
+    const tip = midUp(e, 1.25).addScaledVector(dir, L * .85);
+    for (let i = 0; i <= n; i++) after(big ? 0 : i * .035, () => sfx('note', e.pos, (big ? .9 : .75) - (n - i) * .12, CHORD[i]));   // every note so far, and the new one loudest
+    if (!big) { musicBit(tip, 1.2); return; }
+    sfx('chord', e.pos, 1.2, 1);
+    for (let i = 0; i < 3; i++) after(i * .05, () => soundRing(midUp(e, 1.25).addScaledVector(dir, 1.5 + i * 2.1), dir, .9 + i * .55, i % 2 ? EL.music.c2 : EL.music.c, .4));
+    for (let i = 0; i < 6; i++) musicBit(v3(tip.x + rnd(-1, 1), tip.y + rnd(-.4, .6), tip.z + rnd(-1, 1)), 1.6);
+    flash(tip, EL.music.c2, 40, .3, 9);
+  });
+  strike(c, dir, { delay: .1, dmg: sp.dmg * (big ? sp.chord : 1), ang: big ? .8 : sp.ang, kb: big ? 9 : sp.kb, up: big ? 4 : .6, size: big ? 1.2 : .5, shake: big ? .34 : .12, loud: big ? 1 : .5 });
+};
+BOT_USE.stanzawhip = (e, t, s, dist) => dist < s.range;
+
+// ============================================================ THE DRUMSTICKS
+KIND.drumsticks = (c, o, dir) => {
+  const { sp, e } = c, n = comboStep(e, 'stickN', 5, .9), both = n === 4;
+  e.tool = 'sticks';
+  setAct(e, both ? 'flam' : 'stick', both ? .36 : .23, n % 2);
+  sfx('swish', e.pos, both ? .7 : .4, both ? .9 : 1.7);
+  lunge(c, dir, both ? 3.4 : 1.8);
+  after(.06, () => {
+    if (e.dead) return;
+    const at = v3(e.pos.x, e.pos.y + 1.15, e.pos.z).addScaledVector(dir, .35), a = seen(e);
+    if (both) for (const d of [-1, 1]) sweep(at.clone(), dir, sp.range * .62, Math.PI / 2 + d * .4, d, .24, EL.music.c2, .9 * a);
+    else sweep(at, dir, sp.range * .55, (n % 2 ? 1 : -1) * .55, n % 2 ? 1 : -1, .16, NOTE_HEX[n], .75 * a);
+  });
+  strike(c, dir, { delay: both ? .09 : .06, dmg: sp.dmg * (both ? sp.rim : 1), kb: both ? 5 : sp.kb, size: both ? 1 : .5, shake: both ? .28 : .09, sound: 'tock', pitch: both ? .7 : 1 + (n % 2) * .25, loud: both ? 1.3 : .8, then: any => {
+    if (!any) return;
+    sfx('knock', e.pos, both ? .8 : .35, both ? 1 : 1.7);
+    if (both) { sfx('bass', e.pos, .7, 1.4); soundRing(midUp(e, 1.2).addScaledVector(dir, 1.6), dir, 1, EL.music.c, .35); }
+  } });
+};
+
+BOT_USE.drumsticks = (e, t, s, dist) => dist < s.range;
+CAST_FX.resonance = (f => (c, ...a) => { c.e.tool = ''; f(c, ...a); })(CAST_FX.resonance);
+
+// ============================================================ THE PROPS. The business end is toward -y, as gripTool wants it
+const stickWood = () => lkMat('msStick', () => new THREE.MeshStandardMaterial({ color: '#e8c48e', roughness: .45 }));
+const wrapM = () => lkMat('msWrap', () => new THREE.MeshStandardMaterial({ color: '#1d1a26', roughness: .6 }));
+function drumstick(i) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(lkGeo('msSt', () => lathe([[0, -.6], [.018, -.594], [.026, -.575], [.024, -.55], [.013, -.53], [.017, -.42], [.022, -.2], [.022, .13], [.016, .145], [0, .148]].reverse(), 16)), stickWood()),
+    new THREE.Mesh(lkGeo('msWr', () => new THREE.CylinderGeometry(.0245, .0245, .16, 14).translate(0, .03, 0)), wrapM()),
+    new THREE.Mesh(lkGeo('msBd', () => mergeGeometries([-.12, -.15].map(y => new THREE.TorusGeometry(.023, .004, 6, 18).rotateX(Math.PI / 2).translate(0, y, 0)))), neon(i)));
+  return g;
+}
+// a brass-capped handle, and the stave coiled up under the hand until it is cracked
+function whipHandle() {
+  const g = new THREE.Group(), coil = new THREE.Group();
+  g.add(new THREE.Mesh(lkGeo('msHd', () => new THREE.CylinderGeometry(.021, .026, .36, 14)), wrapM()), new THREE.Mesh(lkGeo('msHb', () => mergeGeometries([new THREE.SphereGeometry(.034, 14, 10).translate(0, .19, 0), new THREE.TorusGeometry(.025, .007, 7, 20).rotateX(Math.PI / 2).translate(0, -.17, 0)].map(q => q.toNonIndexed()))), goldM()));
+  coil.add(new THREE.Mesh(lkGeo('msCo', () => mergeGeometries([0, 1, 2, 3, 4].map(i => new THREE.TorusGeometry(.09 + i * .021, .006, 5, 40)))), staveMat()));
+  [[.5, 0], [2.6, 1], [4.4, 2]].forEach(([a, i]) => { const o = new THREE.Mesh(wnote(), wnoteMat(i)); o.position.set(Math.cos(a) * .145, Math.sin(a) * .145, .01); o.rotation.z = Math.PI; o.scale.setScalar(.17); coil.add(o); });
+  coil.position.set(0, -.31, 0);
+  coil.scale.setScalar(.78);
+  g.add(coil);
+  g.userData.coil = coil;
+  return g;
+}
+function showTool(m, tool) {
+  if ((m.tool || '') === tool) return;
+  m.tool = tool;
+  if (tool && !m.props) {
+    m.props = { whip: [whipHandle()], sticks: [drumstick(0), drumstick(1)] };
+    m.props.whip.forEach(o => m.arms[0].H.add(o));
+    m.props.sticks.forEach((o, i) => m.arms[i].H.add(o));
+    for (const L of [m.props.whip, m.props.sticks]) for (const o of L) o.traverse(q => { if (q.isMesh) { q.castShadow = !FPV.m || m !== FPV.m; q.frustumCulled = false; } });
+  }
+  m.staff.visible = !tool;
+  if (m.props) for (const k in m.props) for (const o of m.props[k]) o.visible = k === tool;
+  m.arms[0].H.userData.tool = tool ? m.props[tool][0] : null;
+  m.arms[1].H.userData.tool = tool === 'sticks' ? m.props.sticks[1] : null;
+  if (!tool) { armsPlain(m.arms); for (const a of m.arms) a.H.quaternion.identity(); }
+}
+// how far through a blow each hand is: up and back, then through
+const beat = k => k < .2 ? -k * 2.2 : k < .5 ? lerp(-.44, 1, easeOut((k - .2) / .3)) : 1 - smooth01(k, .55, 1);
+function maestroPose(m, pitch) {
+  const A = m.A, c = act(A), k = c.k, M = { body: m.body, chest: m.chest, arms: m.arms, staff: m.staff }, y = m.body.position.y, aim = [0, Math.sin(pitch), Math.cos(pitch)], w = Math.sin(A.ph) * Math.min(1, A.mv) * .08;
+  let R = [-.3, 1.12 + y, .36 + w], L = [.3, 1.1 + y, .34 - w], pr = [.15, .8, .6], pl = [-.15, .8, .6], cy = 0;
+  if (m.tool === 'whip') {
+    L = [.36, .92 + y, .12 - w];
+    pr = [.1, .3, .95];
+    if (c.n === 'whip') { const v = beat(k), f = Math.max(0, v), back = Math.max(0, -v * 2.2), s = c.i === 3 ? 0 : c.i % 2 ? 1 : -1; R = blend3(blend3(R, [-.42, 1.85 + y, -.18], back), [s * .12 - .12, 1.4 + y + aim[1] * .4, .68], f); pr = blend3(blend3(pr, [-.1, .8, -.6], back), [0, aim[1], 1], f); cy = f * .5 - back * .5; }
+  } else {
+    for (const i of [0, 1]) {
+      if (c.n !== 'flam' && !(c.n === 'stick' && c.i === i)) continue;
+      const v = beat(k), f = Math.max(0, v), back = Math.max(0, -v * 2.2), s = i ? 1 : -1, H = blend3(blend3(i ? L : R, [s * .4, 1.72 + y, .05], back), [s * .02, 1.22 + y + aim[1] * .4, .62], f), p = blend3(blend3(i ? pl : pr, [s * .3, .9, -.5], back), [-s * .35, -.15 + aim[1], .95], f);
+      if (i) { L = H; pl = p; } else { R = H; pr = p; }
+      if (c.n === 'stick') cy = -s * f * .4;
+    }
+  }
+  m.chest.rotation.y = cy;
+  m.head.rotation.y = -cy * .8;
+  placeHands(M, R, L, null);
+  _gh.copy(m.body.quaternion).multiply(m.chest.quaternion);
+  gripTool(m.arms[0], -1, _gh, pr);
+  gripTool(m.arms[1], 1, _gh, pl);
+  if (m.props) m.props.whip[0].userData.coil.visible = c.n !== 'whip';
+}
+// the same, through his own eyes
+function maestroView(m, A, wide, bx, by) {
+  const c = act(A), k = c.k;
+  let R = [-.33 * wide + bx, -.36 + by, .64], L = [.33 * wide + bx, -.36 + by, .64], pr = [.12, .85, .5], pl = [-.12, .85, .5];
+  if (m.tool === 'whip') {
+    L = [.4 * wide + bx, -.62 + by, .55];
+    R[1] += .06;
+    pr = [.14, 1, .3];
+    if (c.n === 'whip') { const v = beat(k), f = Math.max(0, v), back = Math.max(0, -v * 2.2), s = c.i === 3 ? 0 : c.i % 2 ? 1 : -1; R = blend3(blend3(R, [-.42 * wide, -.06, .5], back), [(-.22 + s * .1) * wide, -.24, .92], f); pr = blend3(blend3(pr, [-.1, 1, -.4], back), [0, .1, 1], f); }
+    m.props.whip[0].userData.coil.visible = c.n !== 'whip';
+  } else for (const i of [0, 1]) {
+    if (c.n !== 'flam' && !(c.n === 'stick' && c.i === i)) continue;
+    const v = beat(k), f = Math.max(0, v), back = Math.max(0, -v * 2.2), s = i ? 1 : -1, H = blend3(blend3(i ? L : R, [s * .4 * wide, -.12, .56], back), [s * .1 * wide, -.24, .9], f), p = blend3(blend3(i ? pl : pr, [s * .25, 1, -.2], back), [-s * .5, .12, .9], f);
+    if (i) { L = H; pl = p; } else { R = H; pr = p; }
+  }
+  fpReach(m.arms[0], -1, -.37 * wide, -.58, .05, ...R);
+  fpReach(m.arms[1], 1, .37 * wide, -.58, .05, ...L);
+  gripTool(m.arms[0], -1, null, pr);
+  gripTool(m.arms[1], 1, null, pl);
+  FPV.sign = null;
+}
+HELD.music = m => {
+  const step = m.update.bind(m);
+  m.update = (dt, v, yaw, pitch, g, st) => {
+    step(dt, v, yaw, pitch, g, st);
+    if (m.tool && !(st && st.emo)) maestroPose(m, pitch || 0);
+  };
+};
+// which one he has out. Before his first attack it is whichever main spell is on the first key
+EACH_FRAME.push(() => {
+  for (const e of ents.values()) {
+    if (e.school !== 'music' || !e.model || !e.model.arms) continue;
+    const S = e.build && e.build.slots, tool = e.tool ?? (S && TOOL_OF[S.pri] || '');
+    showTool(e.model, tool);
+    if (e === me && FPV.m && FPV.key.endsWith('music')) showTool(FPV.m, tool);
+  }
+});
 // ============================================================ WHAT HOLDS YOU
 // Every spell that pins somebody in place shows its own hold around them, for exactly as long as they are held.
 // Druids keep their roots (rootFx in 80_game.js). None of this touches damage or how long a hold lasts.
@@ -27523,8 +27734,6 @@ HIT_LOOK.baguette = (p, s) => { bits(p, 'crumb', 10, 5); puffs(p, 3 * s, 2, [.9,
 HIT_LOOK.creampie = (p, s) => { sign(p, 'splat', '#fff4e0', .95 * s, .5, { hdr: 1.1, grow: .4 }); drops(p, 30 * s, 6, [1, .97, .9], [1, .9, .75], .2); bits(p, 'crumb', 7, 5); };
 HIT_LOOK.popcorn = (p, s) => { shock(p, 2 * s, '#ffe9a0', .28); sign(p, 'star', '#ffe9a0', .35 * s, .18, { hdr: 1.6 }); burst(p, 8, { spd: [2, 6], up: 2, life: [.5, .9], s0: .13, s1: .11, tile: 10, c: [1, .95, .75], add: 0, grav: 13, spin: 10 }); };
 // ---- Maestro
-HIT_LOOK.arpeggio = (p, s) => { sign(p, 'ripple', '#7ff0ff', .4 * s, .3, { grow: 1.1 }); musicBit(p, 1.5); sparks(p, 5, 6, EL.music.l); };
-HIT_LOOK.cymbal = (p, s) => { sign(p, 'brass', '#ffd766', .95 * s, .45, { spin: 9, grow: .3 }); sparks(p, 24 * s, 13, [1, .8, .35], [1, 1, .85]); };
 // ---- Venomancer
 HIT_LOOK.blowdart = (p, s) => { sign(p, 'aim', '#c86aff', .4 * s, .28, { grow: -.4 }); puffs(p, 4, 1.8, [.42, .14, .55], .22, .5); drops(p, 5, 3, [.6, .2, .9]); };
 HIT_LOOK.toxicflask = (p, s) => { bits(p, 'glass', 14, 7); puffs(p, 10 * s, 4, [.36, .5, .02], .7, .5, .12); drops(p, 24 * s, 7, EL.venom.l); };
@@ -27870,14 +28079,6 @@ SHOT_STEP.ripsaw = (s, dt) => {
   fxImpact(s.sp, s.p.clone(), .9);
   sfx('craft_i', s.p, .7, 1 + s.cuts * .1);
   if (s.own) hurt(s.c.e, u, s.sp, s.sp.dmg * s.c.pw);
-};
-
-// ---- Crash Cymbal: the crash
-SHOT_END.cymbal = s => {
-  const r = s.sp.splash;
-  sfx('parry', s.p, .6, .7);
-  shock(s.p, r, EL.music.c, .4, false);
-  shock(s.p, r * .7, '#ffd766', .3);
 };
 
 // ---- Flying Bobbin: a wooden spool wound with thread, on a line back to your hand
@@ -28454,6 +28655,7 @@ function stepView(dt, on) {
   const tea = me.school === 'tea' && !pu; if (tea) { hx -= .07 * wide; hy -= .12; hz += .16; }   // the teapot is carried upright and low, so you look down on it and not up at the tray
   if (m.A.bare) hy -= .2;   // an empty hand rests as low as the other one
   if (me.school === 'hunt') bowView(m, A, wide, bx, by, q, pu);
+  else if (m.tool) maestroView(m, A, wide, bx, by);
   else if (FP_STANCE[me.school]) FP_STANCE[me.school](m, A, wide, bx, by);
   else {
   fpReach(m.arms[0], -1, sxr, -.6, .12, hx, hy, hz); if (tea) _d.set(.1 - th * .1, 1, -.02 + th * .4); _d.normalize();
@@ -29096,7 +29298,7 @@ function drawLobby() {
   const hostId = host ? NET.id : (hostPeer() || {}).id;
   { const k = save.school; fill('schools', `<button class="mine" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><span><b>${SCHOOLS[k].name}</b><small>Choose your class</small></span></button>`); }
   $('schoolInfo').textContent = SCHOOLS[save.school].blurb;
-  [0, 1].forEach(t => { $(t ? 'tB' : 'tA').innerHTML = MS.ps.filter(r => r[2] === t).map(r => `<div class="pl">${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : r[5] ? ' <span class="dim">bot</span>' : ''}</span>${solo || r[5] ? '' : r[10] === hostId ? '<em>Host</em>' : (r[10] === NET.id ? readyFlag : r[12]) ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`).join('') || '<div class="dim">Waiting for a wizard</div>'; });
+  [0, 1].forEach(t => { $(t ? 'tB' : 'tA').innerHTML = MS.ps.filter(r => r[2] === t).map(r => `<div class="pl"${host && r[5] ? ` data-bot="${r[0]}" role="button" tabindex="0" title="Choose a class for ${esc(r[1])}"` : ''}>${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : r[5] ? ' <span class="dim">bot</span>' : ''}</span>${r[5] ? host ? '<em>Change</em>' : '' : solo ? '' : r[10] === hostId ? '<em>Host</em>' : (r[10] === NET.id ? readyFlag : r[12]) ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`).join('') || '<div class="dim">Waiting for a wizard</div>'; });
   { const ffa = noTeams() || mixed(), h = document.querySelectorAll('.team h3'); h[0].textContent = ffa ? 'Wizards' : 'Sol'; h[1].textContent = ffa ? '\u00a0' : 'Umbra'; show('bSwap', !ffa); document.querySelector('.teams').classList.toggle('solo', ffa); }
   const C = MS.cfg, sel = (id, n, o, v) => `<div class="fld"><span>${n}</span><select id="c-${id}" hidden ${host ? '' : 'disabled'}>${o.map(([a, b]) => `<option value="${a}" ${String(a) === String(v) ? 'selected' : ''}>${b}</option>`).join('')}</select><button class="dd" data-dd="c-${id}" ${host ? '' : 'disabled'}>${(o.find(q => String(q[0]) === String(v)) || o[0])[1]}</button></div>`;
   const M = modeOf(); $('modeRow').innerHTML = Object.keys(MODES).map(k => `<button data-m="${k}" class="${C.mode === k ? 'on' : ''}" ${host ? '' : 'disabled'}>${MODES[k].name}</button>`).join(''); $('modeInfo').textContent = M.d;
@@ -29670,7 +29872,7 @@ function buildsOf(school) {
   return save.builds[school];
 }
 // a spell that was replaced by another: a saved build gets the new one in its place
-const REPLACED = { spearthrust: 'spearflurry', hourglass: 'childhood', temper: 'rivets', spikes: 'patchkit', masterwork: 'goodasnew' };
+const REPLACED = { spearthrust: 'spearflurry', hourglass: 'childhood', temper: 'rivets', spikes: 'patchkit', masterwork: 'goodasnew', arpeggio: 'stanzawhip', cymbal: 'drumsticks' };
 function renewBuild(b) {
   for (const old in REPLACED) {
     if (!b.own || !b.own[old]) continue;
@@ -30184,7 +30386,21 @@ function buildPick() {
 // changing class between rounds, from the shop. on: this screen is open for that. sel: the class picked so far, which changes nothing until it is confirmed.
 // want, n: what a guest has asked the host for, and in which phase
 const SWAP = { on: false, sel: '', want: '', n: -1 };
-const pickNow = () => SWAP.on ? SWAP.sel : save.school;
+// the host choosing for a computer wizard, from the lobby. id: which one, or 0
+const FOR_BOT = { id: 0 };
+const botRow = () => FOR_BOT.id && MS && isHost() && MS.ph === 'lobby' ? MS.ps.find(r => r[0] === FOR_BOT.id && r[5]) : null;
+function openBotPick(id) { FOR_BOT.id = id; if (botRow()) openPick(); else FOR_BOT.id = 0; }
+function setBotClass(k) {   // '?' lets the game choose again
+  const r = botRow();
+  if (!r || NOT_FOR_BOTS.includes(k)) { sfx('no'); return; }
+  if (k === '?') { BOT_CLASS.delete(r[0]); r[3] = botSchool(r[2]); } else { BOT_CLASS.set(r[0], k); r[3] = k; }
+  fillBots();
+  lookAt(r[3]);
+  setPreview();
+  drawPick();
+  sfx('ui');
+}
+const pickNow = () => { const r = botRow(); return SWAP.on ? SWAP.sel : r ? r[3] : save.school; };
 const swapPending = () => !!SWAP.want && !!MS && SWAP.n === MS.n;
 function openSwap() {
   if (!me || !MS || MS.ph !== 'shop' || swapPending() || phLeft < 2) return;
@@ -30196,7 +30412,10 @@ function openSwap() {
 function drawSwap() {
   const on = SWAP.on, other = on && SWAP.sel !== me.school;
   $('pick').classList.toggle('swap', on);
-  show('pkNote', on);
+  const bot = botRow();
+  show('pkNote', on || !!bot);
+  $('pick').classList.toggle('forbot', !!bot);
+  if (bot) setT('pkNote', `Choosing a class for ${bot[1]}, a computer wizard. Random lets the game decide`);
   show('pkKeep', other);
   setT('pkBack', !on ? 'Done' : other ? 'Switch to ' + SCHOOLS[SWAP.sel].name : 'Back to the shop');
   if (!on) return;
@@ -30232,7 +30451,7 @@ function openPick(swap) { SWAP.on = swap === true; audioStart(); sfx('ui'); setS
 function closePick() {
   READY.want = ''; endCut(); sfx('ui');
   if (SWAP.on) { SWAP.on = false; show('book', false); setScreen('shop'); setPreview(); drawShop(); return; }
-  setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview();
+  FOR_BOT.id = 0; setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview();
 }
 // the words on the left follow whichever portrait you are pointing at
 function lookAt(k) {
@@ -30243,17 +30462,19 @@ function lookAt(k) {
 }
 // who has chosen what, kept up to date as friends change their minds
 function drawPick() {
-  const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? pickNow() : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
-  for (const b of $('pkGrid').querySelectorAll('.pt')) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.classList.toggle('gone', SWAP.on && k !== '?' && !canTake(k, row(me.id))); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
+  const L = MS ? MS.ps.filter(r => !r[5] || botRow()).map(r => [r[10] === NET.id && SWAP.on ? pickNow() : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
+  for (const b of $('pkGrid').querySelectorAll('.pt')) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.classList.toggle('gone', SWAP.on && k !== '?' && !canTake(k, row(me.id)) || !!botRow() && NOT_FOR_BOTS.includes(k)); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
 }
 function stepPick(dt) {
   if (screenNow !== 'pick') { READY.want = ''; return; }
+  if (FOR_BOT.id && !botRow()) { closePick(); return; }   // somebody real took its place
   if (SWAP.on && phLeft < 1.5) { closePick(); return; }   // out of time: you stay as you are
   if (T > PICK.t) { PICK.t = T + .25; drawPick(); if (SWAP.on) drawSwap(); }
   if (READY.want) { waitForCut(); return; }
   if (CUT.on) PICK.quiet = T + .8; else if (rosterLate && T > (PICK.quiet || 0)) syncRoster(true);
 }
 function chooseClass(k) {
+  if (FOR_BOT.id && screenNow === 'pick') { setBotClass(k); return; }
   if (!SCHOOLS[k]) return;
   if (SWAP.on) { if (!canTake(k, row(me.id))) { sfx('no'); return; } SWAP.sel = k; lookAt(k); setPreview(); drawPick(); drawSwap(); sfx('ui'); playCut(k); return; }
   if (MS && MS.ph !== 'lobby') return;
@@ -30261,8 +30482,12 @@ function chooseClass(k) {
   if (screenNow === 'pick') { lookAt(k); setPreview(); drawPick(); sfx('ui'); PICK.quiet = T + .8; playCut(k); } else { setPreview(); sfx(k + '_c', null, .7); drawLobby(); previewFx(); }
 }
 buildPick(); $('drGrid').innerHTML = byRole(pickTile); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
+for (const id of ['tA', 'tB']) {
+  $(id).addEventListener('click', e => { const b = e.target.closest('[data-bot]'); if (b) openBotPick(+b.dataset.bot); });
+  $(id).addEventListener('keydown', e => { const b = e.target.closest('[data-bot]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBotPick(+b.dataset.bot); } });
+}
 $('schools').addEventListener('click', e => { if (e.target.closest('button')) openPick(); });
-$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== pickNow() && (!SWAP.on || canTake(q, row(me.id))))) : k); });
+$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' && !FOR_BOT.id ? pick(pickKeys().filter(q => q !== pickNow() && (!SWAP.on || canTake(q, row(me.id))))) : k); });
 $('pkGrid').addEventListener('pointerover', e => { const b = e.target.closest('.pt'); if (b && e.pointerType === 'mouse') lookAt(b.dataset.s); });
 $('pkGrid').addEventListener('pointerleave', () => lookAt(pickNow()));
 $('pkGrid').addEventListener('focusin', e => { const b = e.target.closest('.pt'); if (b) lookAt(b.dataset.s); });

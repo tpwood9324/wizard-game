@@ -167,8 +167,6 @@ HIT_LOOK.baguette = (p, s) => { bits(p, 'crumb', 10, 5); puffs(p, 3 * s, 2, [.9,
 HIT_LOOK.creampie = (p, s) => { sign(p, 'splat', '#fff4e0', .95 * s, .5, { hdr: 1.1, grow: .4 }); drops(p, 30 * s, 6, [1, .97, .9], [1, .9, .75], .2); bits(p, 'crumb', 7, 5); };
 HIT_LOOK.popcorn = (p, s) => { shock(p, 2 * s, '#ffe9a0', .28); sign(p, 'star', '#ffe9a0', .35 * s, .18, { hdr: 1.6 }); burst(p, 8, { spd: [2, 6], up: 2, life: [.5, .9], s0: .13, s1: .11, tile: 10, c: [1, .95, .75], add: 0, grav: 13, spin: 10 }); };
 // ---- Maestro
-HIT_LOOK.arpeggio = (p, s) => { sign(p, 'ripple', '#7ff0ff', .4 * s, .3, { grow: 1.1 }); musicBit(p, 1.5); sparks(p, 5, 6, EL.music.l); };
-HIT_LOOK.cymbal = (p, s) => { sign(p, 'brass', '#ffd766', .95 * s, .45, { spin: 9, grow: .3 }); sparks(p, 24 * s, 13, [1, .8, .35], [1, 1, .85]); };
 // ---- Venomancer
 HIT_LOOK.blowdart = (p, s) => { sign(p, 'aim', '#c86aff', .4 * s, .28, { grow: -.4 }); puffs(p, 4, 1.8, [.42, .14, .55], .22, .5); drops(p, 5, 3, [.6, .2, .9]); };
 HIT_LOOK.toxicflask = (p, s) => { bits(p, 'glass', 14, 7); puffs(p, 10 * s, 4, [.36, .5, .02], .7, .5, .12); drops(p, 24 * s, 7, EL.venom.l); };

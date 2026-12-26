@@ -67,14 +67,6 @@ SHOT_STEP.ripsaw = (s, dt) => {
   if (s.own) hurt(s.c.e, u, s.sp, s.sp.dmg * s.c.pw);
 };
 
-// ---- Crash Cymbal: the crash
-SHOT_END.cymbal = s => {
-  const r = s.sp.splash;
-  sfx('parry', s.p, .6, .7);
-  shock(s.p, r, EL.music.c, .4, false);
-  shock(s.p, r * .7, '#ffd766', .3);
-};
-
 // ---- Flying Bobbin: a wooden spool wound with thread, on a line back to your hand
 LOOK.bobbin = () => {
   const wood = new THREE.Mesh(lkGeo('thSp', () => lathe([[0, -.34], [.3, -.34], [.32, -.29], [.3, -.24], [.13, -.2], [.13, .2], [.3, .24], [.32, .29], [.3, .34], [0, .34]], 28)), lkMat('thSpM', () => pbr('wood', '#d9a566')));

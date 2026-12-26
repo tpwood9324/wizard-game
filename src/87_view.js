@@ -56,6 +56,7 @@ function stepView(dt, on) {
   const tea = me.school === 'tea' && !pu; if (tea) { hx -= .07 * wide; hy -= .12; hz += .16; }   // the teapot is carried upright and low, so you look down on it and not up at the tray
   if (m.A.bare) hy -= .2;   // an empty hand rests as low as the other one
   if (me.school === 'hunt') bowView(m, A, wide, bx, by, q, pu);
+  else if (m.tool) maestroView(m, A, wide, bx, by);
   else if (FP_STANCE[me.school]) FP_STANCE[me.school](m, A, wide, bx, by);
   else {
   fpReach(m.arms[0], -1, sxr, -.6, .12, hx, hy, hz); if (tea) _d.set(.1 - th * .1, 1, -.02 + th * .4); _d.normalize();

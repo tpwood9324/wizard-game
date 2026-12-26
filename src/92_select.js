@@ -363,7 +363,21 @@ function buildPick() {
 // changing class between rounds, from the shop. on: this screen is open for that. sel: the class picked so far, which changes nothing until it is confirmed.
 // want, n: what a guest has asked the host for, and in which phase
 const SWAP = { on: false, sel: '', want: '', n: -1 };
-const pickNow = () => SWAP.on ? SWAP.sel : save.school;
+// the host choosing for a computer wizard, from the lobby. id: which one, or 0
+const FOR_BOT = { id: 0 };
+const botRow = () => FOR_BOT.id && MS && isHost() && MS.ph === 'lobby' ? MS.ps.find(r => r[0] === FOR_BOT.id && r[5]) : null;
+function openBotPick(id) { FOR_BOT.id = id; if (botRow()) openPick(); else FOR_BOT.id = 0; }
+function setBotClass(k) {   // '?' lets the game choose again
+  const r = botRow();
+  if (!r || NOT_FOR_BOTS.includes(k)) { sfx('no'); return; }
+  if (k === '?') { BOT_CLASS.delete(r[0]); r[3] = botSchool(r[2]); } else { BOT_CLASS.set(r[0], k); r[3] = k; }
+  fillBots();
+  lookAt(r[3]);
+  setPreview();
+  drawPick();
+  sfx('ui');
+}
+const pickNow = () => { const r = botRow(); return SWAP.on ? SWAP.sel : r ? r[3] : save.school; };
 const swapPending = () => !!SWAP.want && !!MS && SWAP.n === MS.n;
 function openSwap() {
   if (!me || !MS || MS.ph !== 'shop' || swapPending() || phLeft < 2) return;
@@ -375,7 +389,10 @@ function openSwap() {
 function drawSwap() {
   const on = SWAP.on, other = on && SWAP.sel !== me.school;
   $('pick').classList.toggle('swap', on);
-  show('pkNote', on);
+  const bot = botRow();
+  show('pkNote', on || !!bot);
+  $('pick').classList.toggle('forbot', !!bot);
+  if (bot) setT('pkNote', `Choosing a class for ${bot[1]}, a computer wizard. Random lets the game decide`);
   show('pkKeep', other);
   setT('pkBack', !on ? 'Done' : other ? 'Switch to ' + SCHOOLS[SWAP.sel].name : 'Back to the shop');
   if (!on) return;
@@ -411,7 +428,7 @@ function openPick(swap) { SWAP.on = swap === true; audioStart(); sfx('ui'); setS
 function closePick() {
   READY.want = ''; endCut(); sfx('ui');
   if (SWAP.on) { SWAP.on = false; show('book', false); setScreen('shop'); setPreview(); drawShop(); return; }
-  setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview();
+  FOR_BOT.id = 0; setScreen('lobby'); if (rosterLate) syncRoster(true); drawLobby(); setPreview();
 }
 // the words on the left follow whichever portrait you are pointing at
 function lookAt(k) {
@@ -422,17 +439,19 @@ function lookAt(k) {
 }
 // who has chosen what, kept up to date as friends change their minds
 function drawPick() {
-  const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? pickNow() : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
-  for (const b of $('pkGrid').querySelectorAll('.pt')) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.classList.toggle('gone', SWAP.on && k !== '?' && !canTake(k, row(me.id))); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
+  const L = MS ? MS.ps.filter(r => !r[5] || botRow()).map(r => [r[10] === NET.id && SWAP.on ? pickNow() : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
+  for (const b of $('pkGrid').querySelectorAll('.pt')) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.classList.toggle('gone', SWAP.on && k !== '?' && !canTake(k, row(me.id)) || !!botRow() && NOT_FOR_BOTS.includes(k)); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
 }
 function stepPick(dt) {
   if (screenNow !== 'pick') { READY.want = ''; return; }
+  if (FOR_BOT.id && !botRow()) { closePick(); return; }   // somebody real took its place
   if (SWAP.on && phLeft < 1.5) { closePick(); return; }   // out of time: you stay as you are
   if (T > PICK.t) { PICK.t = T + .25; drawPick(); if (SWAP.on) drawSwap(); }
   if (READY.want) { waitForCut(); return; }
   if (CUT.on) PICK.quiet = T + .8; else if (rosterLate && T > (PICK.quiet || 0)) syncRoster(true);
 }
 function chooseClass(k) {
+  if (FOR_BOT.id && screenNow === 'pick') { setBotClass(k); return; }
   if (!SCHOOLS[k]) return;
   if (SWAP.on) { if (!canTake(k, row(me.id))) { sfx('no'); return; } SWAP.sel = k; lookAt(k); setPreview(); drawPick(); drawSwap(); sfx('ui'); playCut(k); return; }
   if (MS && MS.ph !== 'lobby') return;
@@ -440,8 +459,12 @@ function chooseClass(k) {
   if (screenNow === 'pick') { lookAt(k); setPreview(); drawPick(); sfx('ui'); PICK.quiet = T + .8; playCut(k); } else { setPreview(); sfx(k + '_c', null, .7); drawLobby(); previewFx(); }
 }
 buildPick(); $('drGrid').innerHTML = byRole(pickTile); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
+for (const id of ['tA', 'tB']) {
+  $(id).addEventListener('click', e => { const b = e.target.closest('[data-bot]'); if (b) openBotPick(+b.dataset.bot); });
+  $(id).addEventListener('keydown', e => { const b = e.target.closest('[data-bot]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBotPick(+b.dataset.bot); } });
+}
 $('schools').addEventListener('click', e => { if (e.target.closest('button')) openPick(); });
-$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== pickNow() && (!SWAP.on || canTake(q, row(me.id))))) : k); });
+$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' && !FOR_BOT.id ? pick(pickKeys().filter(q => q !== pickNow() && (!SWAP.on || canTake(q, row(me.id))))) : k); });
 $('pkGrid').addEventListener('pointerover', e => { const b = e.target.closest('.pt'); if (b && e.pointerType === 'mouse') lookAt(b.dataset.s); });
 $('pkGrid').addEventListener('pointerleave', () => lookAt(pickNow()));
 $('pkGrid').addEventListener('focusin', e => { const b = e.target.closest('.pt'); if (b) lookAt(b.dataset.s); });

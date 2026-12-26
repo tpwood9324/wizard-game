@@ -7,7 +7,6 @@ LOOK.note = () => {
   const k = LOOK.noteN = ((LOOK.noteN || 0) + 1) % 2, g = lkGeo('muNote', () => mergeGeometries([new THREE.SphereGeometry(.17, 16, 12).scale(1.25, .85, .7).rotateZ(.35), new THREE.CylinderGeometry(.03, .03, .72, 8).translate(.17, .36, 0), new THREE.CylinderGeometry(.03, .03, .34, 8).rotateZ(.9).translate(.29, .62, 0), new THREE.CylinderGeometry(.03, .03, .22, 8).rotateZ(.3).translate(.41, .44, 0)].map(q => q.toNonIndexed())).translate(-.08, -.25, 0));
   return inGroup([0, 5, 0], new THREE.Mesh(g, neon(k)));
 };
-LOOK.cymbal = () => { const g = lkGeo('muCym', () => lathe([[0, .1], [.09, .09], [.12, .04], [.4, .01], [.56, -.03]], 40)), o = new THREE.Mesh(g, goldM()), q = new THREE.Mesh(g, goldM()); q.rotation.x = Math.PI; o.castShadow = true; return inGroup([0, 30, 0], o, q); };
 
 // ---- how sound looks
 TRAIL.music = (x, y, z, v, big) => { P(x, y, z, rnd(-.4, .4), rnd(-.2, .6), rnd(-.4, .4), rnd(.3, .6), .08 * big, .02, 14, pick(NOTE_COLS), 1, { hdr: 2 }); };
@@ -20,8 +19,6 @@ DECALS.music = (g, blot) => { blot('#120a2c', 30, 66, 26); g.strokeStyle = '#7fe
 // each cast of a main spell plays the next note of the tune. A pause starts it over
 function nextNote(e, o, loud) { e.noteN = T - (e.noteT || -9) < 1.6 ? (e.noteN + 1) % TUNE.length : 0; e.noteT = T; sfx('note', o, loud, TUNE[e.noteN]); }
 CAST_FX.resonance = (c, o) => nextNote(c.e, o, .5);
-CAST_FX.arpeggio = (c, o) => { nextNote(c.e, o, .85); const n = c.e.noteN; for (const i of [1, 2]) after(i * .07, () => sfx('note', o, .6, TUNE[(n + i * 2) % TUNE.length])); };
-CAST_FX.cymbal = (c, o) => { nextNote(c.e, o, .85); sfx('parry', o, .3, .8); };
 CAST_FX.allegro = c => { for (let i = 0; i < 5; i++) after(i * .07, () => sfx('note', c.e.pos, .7, TUNE[i] * 1.5)); };
 const rings3 = (o, dir, r, n = 4, gap = .06) => { for (let i = 0; i < n; i++) after(i * gap, () => soundRing(o.clone().addScaledVector(dir, 1 + i * 2.2), dir, r * (.35 + i / n), i % 2 ? EL.music.c2 : EL.music.c, .5)); };
 // a ring of sound standing in the air, facing along dir
