@@ -355,6 +355,7 @@ const newLabels = u => ({
 
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks
 const LINES = new Map();
+const LINE_THIN = .0011;   // fishing line: half its thickness for each metre away, so it is always about as thin as a hair on the screen
 function threadMat(col) {
   const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, uniforms: { c: { value: new THREE.Color(col) }, L: { value: 1 }, g: { value: 0 }, f: { value: 1 } },
     vertexShader: 'attribute float al,sd;varying float A,S;void main(){A=al;S=sd;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
@@ -383,7 +384,7 @@ function line3(key, a, b, o = {}) {
     if (o.wob) { q.pts[i].x += Math.sin(T * 19 + t * 14) * k * o.wob; q.pts[i].y += Math.sin(T * 23 + t * 11) * k * o.wob; }
     if (o.curl) { q.pts[i].x += Math.sin(t * 26 + T * 5) * k * o.curl; q.pts[i].y += Math.cos(t * 26 + T * 5) * k * o.curl; }
   }
-  layRibbon(q.g, q.pts, q.n, (o.w || .02) * far);
+  layRibbon(q.g, q.pts, q.n, (o.c || '') === LINEC ? t => clamp(camera.position.distanceTo(q.pts[Math.round(t * (q.n - 1))]) * LINE_THIN, .0016, .03) : (o.w || .02) * far);
   q.m.uniforms.L.value = L;
   q.m.uniforms.g.value = o.g || 0;
   q.m.uniforms.f.value = o.f ?? 1;

@@ -261,7 +261,7 @@ function shotModel(sp, by) {
 }
 function addShot(c, p, v, i) {
   const { sp, e } = c; const m = shotModel(sp, e); if (sp.roll) m.userData.roll = sp.roll[(sp.roll.length > 2 ? c.e.combo + (c.e.rollN = (c.e.rollN || 0) + 1) : i) % sp.roll.length]; m.position.copy(p); scene.add(m); const el = EL[sp.el];
-  shots.push({ c, sp, own: c.own, team: e.team, p, v, m, life: sp.fuse ? fuseOf(sp, i) : sp.life ? sp.life : sp.boom ? 3 : sp.bounce ? 3.500 : sp.speed > 30 ? 2.200 : 4.500, age: 0, bounce: sp.bounce || 0, back: false, home: sp.home || 0, wait: sp.fan ? .12 : sp.home > 3 ? .12 : 0, hit: new Set(), tr: sp.el === 'earth' || ['hail', 'fly', 'wasp', 'fish', 'bubble', 'eye', 'slash'].includes(sp.look) || sp.fuse ? null : new Trail(el.c, sp.big ? .5 : sp.el === 'nature' ? .07 : sp.el === 'storm' ? .12 : .24, sp.fan ? 20 : 12), fx: 0, n: i });
+  shots.push({ c, sp, own: c.own, team: e.team, p, v, m, life: sp.fuse ? fuseOf(sp, i) : sp.life ? sp.life : sp.boom ? 3 : sp.bounce ? 3.500 : sp.speed > 30 ? 2.200 : 4.500, age: 0, bounce: sp.bounce || 0, back: false, home: sp.home || 0, wait: sp.fan ? .12 : sp.home > 3 ? .12 : 0, hit: new Set(), tr: sp.el === 'earth' || ['hail', 'fly', 'wasp', 'fish', 'bubble', 'eye', 'slash'].includes(sp.look) || sp.fuse ? null : new Trail(el.c, sp.big ? .5 : sp.el === 'angler' ? .035 : sp.el === 'nature' ? .07 : sp.el === 'storm' ? .12 : .24, sp.fan ? 20 : 12), fx: 0, n: i });
 }
 const _p = v3(), _n = v3();
 function segUnit(a, b, u, r) { // closest approach of a segment to an upright capsule
