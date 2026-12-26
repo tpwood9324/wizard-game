@@ -146,7 +146,7 @@ function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].include
 function previewFx() { if (stageOn() && me) stageFlourish(me); if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
 
 // ============================================================ RENDERER AND FINAL GRADE
-let composer, bloom, grade, airPass = null, dyn = 1;
+let composer, bloom, grade, airPass = null, dyn = save.q === 'auto' ? DEVICE.dyn : 1;
 const GRADE = {
   uniforms: { tDiffuse: { value: null }, uE: { value: 1 }, uAs: { value: 1 }, uHurt: { value: 0 }, uCh: { value: 0 }, uFl: { value: 0 }, uFC: { value: new THREE.Color() }, uT: { value: 0 }, uBl: { value: 0 }, uBT: { value: 0 }, uDk: { value: 0 }, uLo: { value: 0 }, uSun: { value: new THREE.Vector3() }, uSC: { value: new THREE.Color() }, uPx: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector4() }, uCrt: { value: 0 }, uRes: { value: 1 }, uW: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: `uniform sampler2D tDiffuse;uniform float uE,uAs,uHurt,uCh,uFl,uT,uBl,uBT,uDk,uLo,uCrt,uRes;uniform vec3 uFC;uniform vec4 uLens;uniform vec3 uSun,uSC;uniform vec2 uPx;uniform vec4 uW[3];varying vec2 vUv;
@@ -172,16 +172,65 @@ function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * (up
 addEventListener('resize', resize);
 // a different resolution. While upscaling, only the size the scene is drawn at changes, which is quick and hardly shows
 function rescale() { if (!upscaling() || !airPass) { resize(); return; } const d = renderer.getDrawingBufferSize(_v2); airPass.setSize(d.x, d.y); }
-function setQuality(q) { if (q === Q) return; Q = q; gateReset(); REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
-const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0 };
-// Changing resolution costs a hitch, so in a match it only ever goes down, in one well-judged step. It comes back up between fights
+function setQuality(q) { if (q === Q) return; Q = q; gateReset(); REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = save.q === 'auto' ? DEVICE.dyn : 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
+const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0, busy: false, from: 0, dynFrom: 1, flat: false, good: 0, need: 45 };
+const AUTO_NAMES = ['Low', 'Medium', 'High', 'Ultra'];
+function nameAuto() { $('sQ').options[0].textContent = save.q === 'auto' ? 'Automatic (' + AUTO_NAMES[Q] + ')' : 'Automatic'; }
+// Every two seconds. Changing resolution costs a hitch, so in a match it only ever goes down. It comes back up between fights, as far as fights are known to run well.
+// Only fights teach anything lasting (sure), and only while no shaders are being built, since that is slow on any device
 function autoScale(dt) {
-  if (save.q !== 'auto' || document.hidden) return; perf.t += dt; perf.n++; if (perf.t < 2) return;
-  const own = perf.cpu / perf.t; perf.cpu = 0;   // the share of the time spent in our own code. When that is most of it, fewer pixels would not help
-  const f = perf.n / perf.t, menu = ['home', 'lobby', 'ward', 'shop', 'pick'].includes(screenNow) && !CUT.on, busy = !menu; perf.t = perf.n = 0;
-  if (f < 45 && own > .6) { perf.bad = perf.slow = 0; return; }
-  if (f < 45) { perf.bad = 0; if (++perf.slow < 2 && f > 34) return; perf.slow = 0; if (dyn > .55) { dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92)); rescale(); } else if (f < 28 && Q > 0 && !busy) setQuality(Q - 1); return; }
-  perf.slow = 0; if (f > 57 && dyn < 1 && menu) { if (++perf.bad > 2) { perf.bad = 0; dyn = Math.min(1, dyn * 1.06); rescale(); } }
+  if (save.q !== 'auto' || document.hidden) return;
+  perf.t += dt;
+  perf.n++;
+  if (GATEHOLD.on || GATE.building.length || GATE.now.length) perf.busy = true;
+  if (perf.t < 2) return;
+  const f = perf.n / perf.t, own = perf.cpu / perf.t;   // own: the share of the time spent in our own code
+  const menu = ['home', 'lobby', 'ward', 'shop', 'pick'].includes(screenNow) && !CUT.on;
+  const sure = !perf.busy && screenNow === 'play' && !!MS && MS.ph === 'fight';
+  perf.t = perf.n = perf.cpu = 0;
+  perf.busy = false;
+  if (menu) perf.from = 0;
+  if (screenNow === 'home' && Q > autoLevel()) { perf.flat = false; setQuality(autoLevel()); nameAuto(); return; }   // the last fights were too slow at this level
+  if (f < 45) {
+    perf.bad = perf.good = 0;
+    if (++perf.slow < 2 && f > 34) return;
+    perf.slow = 0;
+    tooSlow(f, own, sure, menu);
+    return;
+  }
+  perf.slow = 0;
+  if (f <= 57) return;
+  perf.from = 0;
+  if (menu && dyn < DEVICE.dyn && ++perf.bad > 2) { perf.bad = 0; dyn = Math.min(DEVICE.dyn, dyn * 1.06); rescale(); }
+  if (sure && ++perf.good >= perf.need) { perf.good = 0; roomToSpare(); }
+}
+function tooSlow(f, own, sure, menu) {
+  // a good deal fewer dots, and hardly any faster: then the dots are not what takes the time
+  if (perf.from && dyn < perf.dynFrom * .8 && f < perf.from * 1.12) {
+    perf.flat = true;
+    if (sure && DEVICE.top >= Q) DEVICE.dyn = perf.dynFrom;   // so the sharper picture comes back after the fight
+  }
+  const cpu = own > .6 || perf.flat;
+  if (cpu && !sure) return;
+  if (cpu && DEVICE.ease < 3) { DEVICE.ease++; learned(); return; }
+  if (!cpu && dyn > .55) {
+    if (!perf.from) { perf.from = f; perf.dynFrom = dyn; }
+    dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92));
+    rescale();
+    if (sure) { DEVICE.dyn = dyn; learned(); }
+    return;
+  }
+  if (Q === 0) return;
+  if (sure && DEVICE.top >= Q) { DEVICE.top = Q - 1; DEVICE.dyn = 1; learned(); }   // changing level takes long, so it waits for the title screen
+  else if (menu && f < 28) { DEVICE.top = Q - 1; DEVICE.dyn = 1; learned(); setQuality(Q - 1); nameAuto(); }
+}
+function learned() { DEVICE.at = Date.now(); perf.need = Math.min(360, perf.need * 2); keepDevice(); }
+// a minute and a half of smooth fighting, or longer after each setback: try one step back up
+function roomToSpare() {
+  if (DEVICE.ease > 0) { DEVICE.ease--; perf.flat = false; }
+  else if (DEVICE.dyn < 1) DEVICE.dyn = Math.min(1, DEVICE.dyn * 1.06);
+  else return;
+  keepDevice();
 }
 // Three.js throws a shader away when the last effect using it ends, then rebuilds it on the next cast. Holding one extra claim on each keeps it
 const kept = new WeakSet();
@@ -224,7 +273,7 @@ const BOOTED = [];   // when each part of the loading began
 async function boot() {
   const say = async (p, m) => { BOOTED.push([m, Math.round(performance.now()), renderer ? renderer.info.programs.length : 0]); $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
   try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('loadmsg').textContent = 'This browser cannot draw 3D graphics (WebGL is off or unsupported). Try a current Chrome, Edge, Firefox or Safari.'; return; }
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; gaugeDriver(); watchHalves(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; checkDevice(renderer.getContext()); gaugeDriver(); watchHalves(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); LOADTALLY.off = true; show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
   await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); await loadGiant(); readyCaustics(); readyBounce(); LIT.uMir.value = noMirror(); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
   await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
@@ -371,7 +420,7 @@ function warmPasses() {
   spare.dispose();
 }
 async function warm(say) { if (GATE.stage) await gateTitle(say); const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); if (GATE.stage) askAll(scene); else { await gateAll(scene, say); drawFrame(.016); warmPasses(); } keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { ECL, COLOSS, makeGiant, bendBone, GATEHOLD, BOOTED, HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
+window.__ley = { DEVICE, EASE, autoScale, autoLevel, levelFor, gaugeCard, perf, level: () => Q, ECL, COLOSS, makeGiant, bendBone, GATEHOLD, BOOTED, HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
 Object.assign(window.__ley, { LOOMS, LCAM, looming, SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); LOADTALLY.off = true; $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });

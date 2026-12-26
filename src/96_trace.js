@@ -180,7 +180,7 @@ function trSecond(now) {
   const F = TR.frames.slice(0, TR.nf).sort(), secs = (now - TR.secAt) / 1000, I = renderer.info, parts = {};
   if (F.length) TR.median = F[F.length >> 1];
   for (const i of trParts(TR.sum, 1, 8)) parts[TR.names[i]] = [trRound(TR.sum[i]), trRound(TR.top[i])];
-  const o = { k: 'sec', fps: trRound(TR.nf / secs), mid: trRound(TR.median), p95: trRound(F.length ? F[Math.floor(F.length * .95)] : 0), max: trRound(F.length ? F[F.length - 1] : 0), own: trRound(TR.own / Math.max(1, TR.nf)), gpu: trRound(TR.gpu), gpuMax: trRound(TR.gpuMax), parts, n: trCounts(), mem: [I.memory.geometries, I.memory.textures, I.programs.length], heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, q: Q, res: trRound(dyn, 100), draw: airPass ? [airPass.view.width, airPass.view.height] : 0, up: upscaling() ? 1 : 0, mirror: MIR.of ? 1 : 0, load: trRound(LOAD.k, 100), ph: MS ? MS.ph : screenNow, trace: trRound(TR.costSum / Math.max(1, TR.nf), 1000) };
+  const o = { k: 'sec', fps: trRound(TR.nf / secs), mid: trRound(TR.median), p95: trRound(F.length ? F[Math.floor(F.length * .95)] : 0), max: trRound(F.length ? F[F.length - 1] : 0), own: trRound(TR.own / Math.max(1, TR.nf)), gpu: trRound(TR.gpu), gpuMax: trRound(TR.gpuMax), parts, n: trCounts(), mem: [I.memory.geometries, I.memory.textures, I.programs.length], heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, q: Q, res: trRound(dyn, 100), ease: easeNow(), draw: airPass ? [airPass.view.width, airPass.view.height] : 0, up: upscaling() ? 1 : 0, mirror: MIR.of ? 1 : 0, load: trRound(LOAD.k, 100), ph: MS ? MS.ph : screenNow, trace: trRound(TR.costSum / Math.max(1, TR.nf), 1000) };
   if (Object.keys(TR.counts).length) o.ev = TR.counts;
   if (TR.hushed) o.moreSpikes = TR.hushed;
   if (document.hidden) o.hidden = 1;
@@ -349,7 +349,7 @@ function trStart() {
   const g = gl.getExtension('WEBGL_debug_renderer_info');
   TR.secAt = TR.start = performance.now();
   TR.on = true;
-  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, gpuTimer: !!TR.ext });
+  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, device: DEVICE, gpuTimer: !!TR.ext });
   if (!TR.watch && window.PerformanceObserver && PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')) {   // Chrome's own account of a slow frame, naming the function
     TR.watch = new PerformanceObserver(l => {
       if (TR.on) for (const f of l.getEntries().slice(0, 4)) if (f.duration > 70) trWrite({ k: 'slow', at: trRound(f.startTime / 1000, 100), ms: Math.round(f.duration), blocked: Math.round(f.blockingDuration), scripts: f.scripts.filter(s => s.duration > 5).slice(0, 4).map(s => [s.invoker, s.sourceFunctionName, Math.round(s.duration), Math.round(s.forcedStyleAndLayoutDuration)]) });

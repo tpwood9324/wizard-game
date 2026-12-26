@@ -174,8 +174,8 @@ function makeTentacle(el, p, L, dur, ph = 0) {
   let k = 0; addLive(o, dur, (q, dt) => { const s = q * dur; U.tG.value = (1 - Math.pow(1 - clamp(s * 2.200, 0, 1), 3)) * clamp((dur - s) * 2.500, 0, 1); k = Math.max(0, k - dt * 2.300); U.tK.value = Math.sin(Math.min(1, (1 - k) * 3.200) * Math.PI / 2) * Math.min(1, k * 2.200); });
   return { p, strike(to) { const x = to.x - p.x, z = to.z - p.z, l = Math.hypot(x, z) || 1; U.tD.value.set(x / l, z / l); k = 1; }, get busy() { return k > .25; } };
 }
-KIND.tentacles = c => {
-  const { sp, e } = c, p = e.pos.clone(), D = sp.dur * (1 + .15 * (c.rk - 1)), A = []; waterDisc(p, 3.400, D); groundZone(p, sp.r, 'water', D); sfx('water_i', p, 1.5); sfx('wall', p, .8); decal(p, 3.600, 'water', D + 4);
+KIND.tentacles = (c, o, dir, t) => {
+  const { sp, e } = c, p = t.clone(), D = sp.dur * (1 + .15 * (c.rk - 1)), A = []; waterDisc(p, 3.400, D); groundZone(p, sp.r, 'water', D); sfx('water_i', p, 1.5); sfx('wall', p, .8); decal(p, 3.600, 'water', D + 4);
   for (let i = 0; i < sp.n; i++) { const a = i / sp.n * 6.283 + .3, q = v3(p.x + Math.cos(a) * 2.300, p.y, p.z + Math.sin(a) * 2.300), g = groundAt(q.x, q.z, p.y + 1); if (g > p.y - 2) q.y = g; A.push(makeTentacle('water', q, 4.300, D, i * 1.900)); fxImpact('water', q, 1.2); }
   const near = q => A.slice().sort((a, b) => (a.busy - b.busy) * 50 + Math.hypot(a.p.x - q.x, a.p.z - q.z) - Math.hypot(b.p.x - q.x, b.p.z - q.z))[0];
   guards.push({ team: e.team, p: v3(p.x, p.y + 1.2, p.z), u: T + D, block: 0, swat(q) { near(q).strike(q); } });
