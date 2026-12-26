@@ -51,7 +51,7 @@ Object.assign(SPELLS, {
   // ---- main spells
   sparkhammer: { name: 'Throwing Hammer', el: 'smith', cat: 'pri', kind: 'bolt', cd: .62, mana: 0, dmg: 22, mend: 13, speed: 48, r: .32, g: 5, look: 'minihammer', price: 200, d: 'It knocks a dent in an enemy, or knocks one out of a teammate. Friends it hits are healed, and what they do not need becomes armour, up to 45.' },
   hotfilings: { name: 'Hot Filings', el: 'smith', cat: 'pri', kind: 'bolt', cd: .88, mana: 0, dmg: 7.5, mend: 4.2, speed: 44, r: .22, count: 5, spread: .055, life: .62, look: 'filing', price: 200, d: 'Five glowing scraps off the anvil. Strong up close. Each one that finds a teammate heals them, and what they do not need becomes armour.' },
-  strikingrune: { name: 'Striking Rune', el: 'smith', cat: 'pri', kind: 'bolt', cd: 1, mana: 0, dmg: 31, mend: 14.5, speed: 33, r: .3, g: 11, splash: 2.6, look: 'smithrune', price: 200, d: 'Lob a heavy stamped rune. It bursts on enemies, and heals every teammate standing in the burst. What they do not need becomes armour.' },
+  strikingrune: { name: 'Striking Rune', el: 'smith', cat: 'pri', kind: 'bolt', cd: 1, mana: 0, dmg: 31, mend: 14.5, speed: 33, r: .3, g: 11, zero: 16, lob: 1, splash: 2.6, look: 'smithrune', price: 200, d: 'Lob a heavy stamped rune. It bursts on enemies, and heals every teammate standing in the burst. What they do not need becomes armour.' },
 
   // ---- for a teammate
   runeplate: { name: 'Rune Plate', el: 'smith', cat: 'def', kind: 'lend', need: 'front', cd: 9.5, mana: 0, amt: 70, dur: 7, range: 28, price: 300, d: 'Throw a full set of plates. They clamp on in mid-air and soak up damage.' },

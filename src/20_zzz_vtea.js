@@ -26,9 +26,9 @@ for (const k in BREWS) { BREWS[k].l = colLin(BREWS[k].col); }
 // mend: health it gives a teammate it hits. reach: how far away a pot can be put down
 Object.assign(SPELLS, {
   // ---- main spells: potions, thrown
-  hotbrew: { name: 'Hot Brew', el: 'tea', cat: 'pri', kind: 'bolt', cd: .74, mana: 0, dmg: 28, mend: 15, speed: 30, r: .28, g: 15, splash: 2.5, look: 'flask', price: 200, d: 'Lob a bottle that bursts. Enemies are scalded and teammates in the splash are healed. It takes on the flavour of whatever potion you brewed last.' },
+  hotbrew: { name: 'Hot Brew', el: 'tea', cat: 'pri', kind: 'bolt', cd: .74, mana: 0, dmg: 28, mend: 15, speed: 30, r: .28, g: 15, zero: 15, lob: 1, splash: 2.5, look: 'flask', price: 200, d: 'Lob a bottle that bursts. Enemies are scalded and teammates in the splash are healed. It takes on the flavour of whatever potion you brewed last.' },
   saucers: { name: 'Flying Saucers', el: 'tea', cat: 'pri', kind: 'bolt', cd: .52, mana: 0, dmg: 20.5, mend: 11, speed: 46, r: .3, look: 'saucer', price: 200, d: 'A cup and saucer, thrown flat and fast in a straight line. Cuts an enemy or heals a teammate, with the flavour of your last potion.' },
-  doublepour: { name: 'Double Pour', el: 'tea', cat: 'pri', kind: 'bolt', cd: .98, mana: 0, dmg: 17.5, mend: 9, speed: 27, r: .24, g: 15, splash: 2, count: 2, fly: [[-.075, .01], [.075, .01]], look: 'flask', price: 200, d: 'Two smaller bottles, side by side. They cover more floor, and both carry the flavour of your last potion.' },
+  doublepour: { name: 'Double Pour', el: 'tea', cat: 'pri', kind: 'bolt', cd: .98, mana: 0, dmg: 17.5, mend: 9, speed: 27, r: .24, g: 15, zero: 14, lob: 1, splash: 2, count: 2, fly: [[-.075, .01], [.075, .01]], look: 'flask', price: 200, d: 'Two smaller bottles, side by side. They cover more floor, and both carry the flavour of your last potion.' },
 
   // ---- potions for her team
   mendtea: { name: 'Mending Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 8.5, mana: 0, heal: 50, dur: 60, reach: 16, price: 300, d: 'Set down a pot that heals the first hurt teammate to touch it. Steeps for ten seconds, up to half again as strong. Crouch on your own pots to drink them yourself.' },

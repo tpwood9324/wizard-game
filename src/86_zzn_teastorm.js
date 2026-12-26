@@ -11,6 +11,7 @@ const RAIN = [
   { n: 'chai', col: '#ff7a1e', good: { st: 'spice', v: 1.15 } }
 ];
 for (const q of RAIN) q.l = colLin(q.col);
+const RAIN_NEAR = [0, .34, .66, .97];   // where the three arms begin and end, as a share of the way to the edge
 const RAIN_MOST = 96, PUD_FOR = 5, DROP_FOR = .95, CLOSES = 1.7;   // CLOSES: seconds until the dome meets at the top and it starts to rain
 const glslCols = RAIN.map(q => `vec3(${q.l.map(x => x.toFixed(4)).join()})`);
 
@@ -66,6 +67,13 @@ function rainGround() {
   if (STORM.of !== W.nodes) { STORM.of = W.nodes; STORM.L = mainGround().map(n => v3(n.x, n.y, n.z)).filter(p => !onSpawn(p)); STORM.R = Math.max(24, Math.min(W.fallR, STORM.L.reduce((a, p) => Math.max(a, Math.hypot(p.x, p.z)), 0) + 4)); }
   return STORM.L;
 }
+// the floor closest to a spot. Where floors lie above each other, pick (0 to 1) decides which one
+function rainSpot(L, x, z, pick) {
+  let bd = 1e9;
+  for (const q of L) bd = Math.min(bd, Math.hypot(q.x - x, q.z - z));
+  const near = L.filter(q => Math.hypot(q.x - x, q.z - z) < bd + .8);
+  return near[Math.floor(pick * near.length)] || null;
+}
 KIND.teastorm = (c, o, dir, t, R) => {
   const { sp, e } = c, L = rainGround(), far = STORM.R, D = sp.dur * (1 + .08 * (c.rk - 1)), t0 = T, end = T + D, r = sp.r * (1 + .05 * (c.rk - 1)), gap = clamp(.13 * Math.pow(38 / far, 1.3), .06, .19), P2 = [], fly = [], top = v3();
   if (STORM.u < T) { STORM.t0 = T; STORM.p = 0; }
@@ -77,11 +85,10 @@ KIND.teastorm = (c, o, dir, t, R) => {
   let n = 0, next = T + CLOSES, tick = T + CLOSES;
   zones.push({ c, custom: true, step(dt) {
     if (REPLAY.on ? false : ents.get(e.id) !== e) return false;
-    // the sprinkler: three arms go round, and each throws near, then far, then near again
+    // the sprinkler: three arms go round. One waters the middle, where most of the fighting is, one the ground around it and one the edge
     while (T >= next && next < end - .8) {
-      const arm = n % 3, ang = (next - t0) * 1.15 + arm * 2.094, out = far * (.16 + .8 * Math.abs(Math.sin(n * .37 + arm))), x = Math.cos(ang) * out, z = Math.sin(ang) * out;
-      let b = null, bd = 1e9;
-      for (let i = 0; i < 14; i++) { const q = L[Math.floor(R() * L.length)]; if (!q) break; const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; b = q; } }
+      const arm = n % 3, ang = (next - t0) * 1.15 + arm * 2.094, out = far * lerp(RAIN_NEAR[arm], RAIN_NEAR[arm + 1], R()), x = Math.cos(ang) * out, z = Math.sin(ang) * out;
+      const b = rainSpot(L, x, z, R());
       const k = RAIN[(n + Math.floor(R() * 3)) % 6], sd = R() * 90, jx = (R() - .5) * 1.4, jz = (R() - .5) * 1.4;
       if (b) { const g = groundAt(b.x + jx, b.z + jz, b.y + .8, .1), ok = Math.abs(g - b.y) < .6; fly.push({ k, sd, t: next, p: ok ? v3(b.x + jx, g, b.z + jz) : b.clone() }); }
       n++;
