@@ -32,7 +32,7 @@ function ownMeter(e) {
     const b = wornBy(e);
     const q = maskCharge(e), kept = Math.round(soakOf(e));
     if (!b) return q > 0 ? { id: 'maskoff', name: 'Mask charge', says: q < 1 ? Math.floor(q * 100) + '%' : 'Put a mask on', col: '#ff8a3c', fill: q, left: 0, hot: q >= 1, gains: true } : null;
-    return { id: 'mask' + b, name: BEASTS[b].name + ' Mask' + (kept ? ', ' + kept + ' stored' : ''), says: q < 1 ? Math.floor(q * 100) + '%' : TOUCH.on ? 'Ready' : 'Press ' + keyOf('punch'), col: PAINT[b][4], fill: q, left: 0, hot: q >= 1, gains: true };
+    return { id: 'mask' + b, name: BEASTS[b].name + (kept ? ', ' + kept + ' stored' : ' Mask'), says: q < 1 ? Math.floor(q * 100) + '%' : TOUCH.on ? 'Ready' : 'Press ' + keyOf('punch'), col: PAINT[b][4], fill: q, left: 0, hot: q >= 1, gains: true };
   }
   if (e.school === 'fist') {
     const n = comboOf(e);

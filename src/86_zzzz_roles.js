@@ -13,6 +13,12 @@ HELP.barkskin = (c, u) => {
   if (u !== c.e) lightning(midOf(c.e), midOf(u), EL.nature.c, .12, .4, .03);
 };
 // Bramble Seed: the pod and each of its pieces heal teammates where they burst
+// the pod also bursts on a hurt teammate it touches, instead of flying through them
+SHOT_STEP.bramblebomb = (s, dt) => {
+  if (!s.sp.split || s.age < .06) return;
+  const next = s.p.clone().addScaledVector(s.v, dt);
+  for (const u of ents.values()) if (u !== s.c.e && u.team === s.team && !u.dead && u.hp < u.maxHp - 1 && segUnit(s.p, next, u, s.sp.r) >= 0) { s.life = 0; return; }
+};
 SHOT_END.bramblebomb = s => {
   if (!s.own || !s.sp.mend) return;
   const p = s.p.clone().setY(s.p.y + .2);
