@@ -36,7 +36,7 @@ Object.assign(SPELLS, {
   dimlights: { name: 'Dim the Lamp', el: 'lamp', cat: 'def', kind: 'dimlights', cd: 19, mana: 0, r: 8, dur: 3.2, price: 350, d: 'Everyone near you fades out of sight, until they attack or the light comes back. Not for flag carriers.' },
 
   // ---- attacks
-  flare: { name: 'Nothing in the Dark', el: 'lamp', cat: 'off', kind: 'bolt', cd: 11, mana: 0, dmg: 28, speed: 32, r: .34, g: 11, splash: 5, st: ['lit', 6, 1], look: 'flarepot', price: 300, d: 'Lob a light that sticks to every enemy near it. Your whole team sees them through walls, hiding does not work, and every hit on them does 12% more.' },
+  flare: { name: 'Nothing in the Dark', el: 'lamp', cat: 'off', kind: 'bolt', cd: 11, mana: 0, dmg: 28, speed: 32, r: .34, g: 11, zero: 16, lob: 1, splash: 5, st: ['lit', 6, 1], look: 'flarepot', price: 300, d: 'Lob a light that sticks to every enemy near it. Your whole team sees them through walls, hiding does not work, and every hit on them does 12% more.' },
   snuff: { name: 'Snuff', el: 'lamp', cat: 'off', kind: 'gust', cd: 10, mana: 0, dmg: 30, range: 8, ang: .75, kb: 13, st: ['blind', .9, 1], price: 300, d: 'Blow. Enemies in front of you are thrown back and see nothing for a moment.' },
 
   // ---- movement
