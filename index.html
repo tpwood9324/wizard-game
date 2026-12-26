@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-c8EWzDUvBWrrsubX/OA3VKaubEK8IDGnoGGXUGaH7Uo=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-1hBNttsyTGMiJ/Ns33E+K0++DLo29jXNKtfP5TlCdro=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 137';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 138';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1988,7 +1988,7 @@ Object.assign(SPELLS, {
   shroud: { name: 'Death Shroud', el: 'necro', cat: 'def', kind: 'hide', cd: 17, mana: 22, dur: 4, price: 300, d: 'Vanish from enemy sight until you cast or it wears off.' },
   soullantern: { name: 'Soul Lantern', el: 'necro', cat: 'def', kind: 'totem', cd: 17, mana: 30, dmg: 11, dps: 1, heal: 12, r: 7.5, dur: 9, price: 350, d: 'A hanging lantern that drinks from enemies nearby and feeds your team.' },
   wraithwalk: { name: 'Wraith Walk', el: 'necro', cat: 'util', kind: 'haste', cd: 13, mana: 16, dur: 3.6, val: 1.6, price: 300, d: 'Run like something with no bones to break.' },
-  bonelord: { name: 'Raise the Bone Lord', el: 'necro', cat: 'ult', kind: 'colossus', cd: 42, mana: 45, dmg: 80, dps: 1, dur: 3.6, range: 70, w: 1, turn: .72, price: 900, d: 'A giant tears out of the ground to its waist and breathes a beam of grave-light. It follows your crosshair, so keep looking at whoever you want gone. Walls stop it.' },
+  bonelord: { name: 'Raise the Bone Lord', el: 'necro', cat: 'ult', kind: 'colossus', cd: 42, mana: 45, dmg: 80, dps: 1, dur: 3.6, range: 70, w: 1, turn: .72, price: 900, d: 'A giant tears out of the ground to its waist and breathes a beam of grave-light. It picks its own targets and follows them, starting with whoever is closest to where it faces. Walls stop it.' },
   // ---- earth
   rockshards: { name: 'Rock Shards', el: 'earth', cat: 'pri', kind: 'bolt', cd: .62, mana: 6, dmg: 8, speed: 56, r: .24, count: 4, spread: 0, fly: [[0, 0], [-.03, -.012], [.03, -.012], [0, .024]], look: 'rshard', price: 200, d: 'Four splinters of stone in a tight cluster.' },
   stalagmite: { name: 'Stalagmite', el: 'earth', cat: 'pri', kind: 'burst', cd: .92, mana: 8, dmg: 28, r: 1.9, delay: .4, price: 200, d: 'Stone spikes stab up out of the floor where you point. Works over walls and behind cover.' },
@@ -14619,7 +14619,7 @@ KIND.exsang = c => { const { sp, e } = c, r = sp.r * (1 + .05 * (c.rk - 1)); run
 KIND.avatar = c => { const { sp, e } = c; e.st.frenzy = { u: T + sp.dur, v: 1 }; KIND.aura(c); fxImpact('blood', heart(e), 2.500, true); };
 BURST_IN.blood = (c, t, r, delay) => { runeCircle(t, EL.blood.c, r, delay + .3); zones.push({ custom: true, u: T + delay, step() { for (let i = 0; i < 3; i++) { const a = rnd(6.283), q = Math.sqrt(Math.random()) * r; P(t.x + Math.cos(a) * q, t.y + .1, t.z + Math.sin(a) * q, 0, rnd(.5, 2.500), 0, rnd(.3, .6), rnd(.12, .3), .02, 14, EL.blood.l, .9, { add: .3, hdr: 1.200 }); } return T < this.u; } }); };
 BURST_OUT.blood = (c, t, r, mid) => { burst(v3(t.x, t.y + .2, t.z), 60, { spd: [2, 6], rad: r * .7, up: 7, life: [.5, .9], s0: .16, s1: .03, tile: 14, c: EL.blood.l, c2: EL.blood.l2, add: .3, hdr: 1.400, grav: 13 }); };
-// ============================================================ RAISE THE BONE LORD: a giant tears out of the ground to its waist and breathes a beam you steer
+// ============================================================ RAISE THE BONE LORD: a giant tears out of the ground to its waist and breathes a beam that hunts by itself
 const BL = { a: 3.1, b: 3.3, sh: [2, 5.1, 0], hand: [3.1, .15, 3.1], neck: [0, 5.45, .35], up: 1.15, open: .55 };   // arm lengths, shoulder, planted hand, neck, seconds to rise, seconds of roar before the beam
 function boneParts() {
   if (boneParts.p) return boneParts.p; const M = (L, x) => mergeGeometries(L.map(g => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; })), T2 = (g, x, y, z) => g.translate(x, y, z), body = [], iron = [], skull = [], jaw = [], hand = [];
@@ -14657,21 +14657,38 @@ function makeColossus(team) {
   return { root, rise, head, jaw, maw, heart, eye, pose(up, hands) { // up: 0 underground, 1 at full height. hands: how far the hands have broken through
     rise.position.y = -8.6 * (1 - up); for (const A of arms) { sh.set(A.s * BL.sh[0], BL.sh[1] + rise.position.y, BL.sh[2]); hp.set(A.s * BL.hand[0], BL.hand[1] - 2.4 * (1 - hands), BL.hand[2]); A.h.position.copy(hp); d.subVectors(sh, hp); const D = Math.min(d.length(), (BL.a + BL.b) * .995); d.normalize(); const x = (BL.b * BL.b - BL.a * BL.a + D * D) / (2 * D), y = Math.sqrt(Math.max(0, BL.b * BL.b - x * x)); pole.set(A.s, .25, -.1); pole.addScaledVector(d, -pole.dot(d)).normalize(); el.copy(hp).addScaledVector(d, x).addScaledVector(pole, y); aim(A.f, hp.setY(hp.y + .15), el, BL.b); aim(A.u, sh, el, BL.a); A.h.rotation.y = A.s * .25; } } };
 }
-const _bd = v3(), _bq = v3();
-// where the caster is looking: my own crosshair, or what I can tell of somebody else's
-function gazePoint(e) { if (e === me && !me.dead) return aim().t; const d = v3(Math.sin(e.yaw) * Math.cos(e.pitch), Math.sin(e.pitch), Math.cos(e.yaw) * Math.cos(e.pitch)), a = eye(e), b = a.clone().addScaledVector(d, 60), L = ray(a, b, .02) * 60; let near = L, p = null; for (const u of foes(e.team)) if (segUnit(a, b, u, .7) >= 0) { const q = u.pos.distanceTo(e.pos); if (q < near) { near = q; p = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z); } } return p || a.addScaledVector(d, L); }
+const _bd = v3(), _bq = v3(), _bt = new THREE.Quaternion(), _b0 = new THREE.Quaternion();
+// swing a direction part of the way to another at a steady rate, even when they point opposite ways
+const turnTo = (d, to, k) => d.applyQuaternion(_b0.identity().slerp(_bt.setFromUnitVectors(d, to), k)).normalize();
+// who the giant goes for: whoever it can see and swing onto soonest, wizards before their summons. It stays on them until they die, hide or get behind a wall
+function bonePrey(team, mouth, dNow, range, was) {
+  let best = null, low = 1e9;
+  for (const u of foes(team)) {
+    if (has(u, 'hidden')) continue;
+    const p = midOf(u);
+    if (p.distanceTo(mouth) > range || !los(mouth, p)) continue;
+    let score = p.sub(mouth).angleTo(dNow);
+    if (u.minion) score += 4;
+    if (u === was) score -= 3.5;
+    if (score < low) { low = score; best = u; }
+  }
+  return best;
+}
 KIND.colossus = (c, o, dir, t) => {
   const { sp, e } = c, el = EL.necro, D = sp.dur, t1 = BL.up + BL.open, t2 = t1 + D, end = t2 + 1.3, M = makeColossus(e.team), yaw0 = Math.atan2(dir.x, dir.z), at = t.clone(); M.root.position.copy(at); M.root.rotation.y = yaw0; M.pose(0, 0);
   const beam = new THREE.Group(), g = lkGeo('bcC', () => new THREE.CylinderGeometry(1, 1, 1, 22, 40, true).rotateX(Math.PI / 2).translate(0, 0, .5)), out = new THREE.Mesh(g, beamMat(1, false)), core = new THREE.Mesh(g, beamMat(1, true)); beam.add(out, core); out.renderOrder = 15; core.renderOrder = 16; beam.visible = DRY.on; const live1 = addLive(M.root, end + 1), live2 = addLive(beam, end + 1);
   groundZone(at, 4.6, 'necro', t2); decal(at, 5, 'necro', end + 6); runeCircle(at, el.c, 4.4, BL.up); sfx('bone_rise', at, 2.4); shakeAt(at, .7, 60); debris(at, 14, 9, .34, '#8a8272');
-  const dNow = v3(dir.x, 0, dir.z).normalize(), mouth = v3(), hit = v3(); let s = 0, tick = 0, roar = 0, fired = 0, burnT = 0, slam = 0, cut = 0;
+  const dNow = v3(dir.x, 0, dir.z).normalize(), mouth = v3(), hit = v3(); let s = 0, tick = 0, roar = 0, fired = 0, burnT = 0, slam = 0, cut = 0, prey = null, look = 0;
   zones.push({ c, custom: true, u: T + end + 1, step(dt) {
     s += dt; if (e.dead && !cut && s < t2) { cut = 1; s = Math.max(s, t2); } if (s > end) { live1.dead = live2.dead = true; return false; }
     const ez = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3), sink = clamp((s - t2 - .15) / 1.1, 0, 1), up = ez((s - .22) / (BL.up - .22)) * (1 - sink * sink), hands = ez(s / .3) * (1 - clamp((s - t2 - .75) / .5, 0, 1)); M.pose(up, hands);
     if (s < BL.up || sink > 0) { shakeAt(at, dt * 1.6, 45); for (let i = 0; i < (Q ? 5 : 2); i++) { const a = rnd(6.28), r = rnd(1, 3.4); P(at.x + Math.cos(a) * r, at.y + .2, at.z + Math.sin(a) * r, Math.cos(a) * 2, rnd(2, 6), Math.sin(a) * 2, rnd(.5, 1.1), .5, 1.7, 2, [.3, .27, .22], .6, { add: 0, grav: 7 }); } }
     if (!slam && s > .35) { slam = 1; fxImpact('earth', at, 1.5, true); shock(at, 5, el.c, .5); inRadius(c, at, 3.6, u => ctxHurt(c, u, 26, { kb: away(u, at, 11, 7) }), 5); }
-    // it turns its head after you, never faster than sp.turn, and the body follows when the neck runs out
-    const charge = clamp((s - BL.up) / BL.open, 0, 1), on = s > t1 && s < t2; M.head.localToWorld(mouth.set(0, .42, 1.1)); if (s > BL.up * .6 && s < t2 && !e.dead) { _bd.copy(gazePoint(e)).sub(mouth).normalize(); const an = Math.acos(clamp(_bd.dot(dNow), -1, 1)), m = sp.turn * dt * (on ? 1 : 2.5); if (an > 1e-4) dNow.lerp(_bd, Math.min(1, m / an)).normalize(); }
+    // it turns its head after its prey: at sp.turn once it is nearly on them, faster while swinging round to somebody new. The body follows when the neck runs out
+    const charge = clamp((s - BL.up) / BL.open, 0, 1), on = s > t1 && s < t2; M.head.localToWorld(mouth.set(0, .42, 1.1)); if (s > BL.up * .6 && s < t2 && !e.dead) {
+      if (s > look || (prey && !alive(prey))) { look = s + .15; prey = bonePrey(e.team, mouth, dNow, sp.range, prey); }
+      if (prey) { _bd.copy(midOf(prey)).sub(mouth).normalize(); const an = dNow.angleTo(_bd), m = sp.turn * dt * (on && an < .3 ? 1 : 2.5); if (an > 1e-4) turnTo(dNow, _bd, Math.min(1, m / an)); }
+    }
     const y = Math.atan2(dNow.x, dNow.z), off = angDiff(M.root.rotation.y, y); if (Math.abs(off) > .5) M.root.rotation.y += off - Math.sign(off) * .5; const k = angDiff(M.root.rotation.y, y), pitch = -Math.asin(clamp(dNow.y, -1, 1)); M.head.rotation.set(pitch - .5 * Math.sin(charge * Math.PI) * (on ? 0 : 1), k, 0, 'YXZ'); M.jaw.rotation.x = (.12 + .62 * (on ? 1 : charge * charge)) * (1 - sink); if (on) { M.head.rotation.x += rnd(-.012, .012); M.head.rotation.y += rnd(-.012, .012); }
     M.eye.emissiveIntensity = 4 + Math.sin(T * 9) + charge * 2.5 * (1 - sink); M.heart.scale.setScalar(.36 + .12 * Math.sin(T * 7) + charge * .12); M.maw.scale.setScalar(Math.max(.01, on ? .5 + rnd(.12) : charge * .42 * (1 - sink))); holdLight(this, v3(at.x, at.y + 4 * up, at.z), el.c, 40 + charge * 45, 16);
     if (!roar && s > BL.up) { roar = 1; sfx('bone_roar', mouth, 2.6); shakeAt(at, .8, 60); wave(mouth, 1.2, .6); } if (charge > 0 && !on && s < t1) for (let i = 0; i < (Q ? 6 : 3); i++) { const a = rnd(6.28), b = rnd(-1, 1), r = rnd(1.5, 3.2), x = Math.cos(a) * r, z = Math.sin(a) * r; P(mouth.x + x, mouth.y + b * 2, mouth.z + z, -x * 3, -b * 6, -z * 3, .3, .12, .3, 14, el.l, 1, { hdr: 3 }); }
