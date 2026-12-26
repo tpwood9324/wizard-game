@@ -122,7 +122,7 @@ KIND.frenzyclaws = (c, o, dir) => {
   e.st.haste = { u: T + sp.dur, v: sp.haste };
   sfx('growl', e.pos, 1.2, .9);
   for (let i = 0; i < sp.n; i++) after(.04 + i / sp.n * sp.dur, () => {
-    if (e.dead || has(e, 'stun') || has(e, 'freeze')) return;
+    if (e.dead || has(e, 'stun') || has(e, 'baby') || has(e, 'freeze')) return;
     const d = e === me ? camDir() : v3(Math.sin(e.yaw) * Math.cos(e.pitch), Math.sin(e.pitch), Math.cos(e.yaw) * Math.cos(e.pitch)), n = i % 2, b = reachOf(e);
     setAct(e, 'claw', .26, n);
     sfx('swish', e.pos, .6, rnd(1.1, 1.5));
@@ -254,6 +254,7 @@ KIND.letitout = c => {
 function growBeast(e) { const m = e.model; m.beast = makeBeast(m.kit.staff % COATS.length, TEAMS[e.team].col, SKIN.c1.c[m.kit.c1]); m.beast.root.visible = false; m.root.add(m.beast.root); return m.beast.root; }
 function growGiant(e) { const m = e.model; m.giant = makeWolf({ coat: m.kit.staff % COATS.length, team: TEAMS[e.team].col }); m.giant.root.visible = false; m.root.add(m.giant.root); return m.giant.root; }
 function readyBeasts() {
+  if (readyMasks() || readyLooms()) return true;
   for (const e of ents.values()) {
     if (e.school !== 'wolf' || !e.model || !e.model.kit) continue;
     if (!e.model.beast) { prime(growBeast(e)); return true; }
@@ -266,7 +267,7 @@ function readyBeasts() {
 function stepWolfForm(e, dt) {
   const m = e.model, A = m.A, form = moonstruck(e) ? 2 : beastly(e) ? 1 : 0, v = e.vel, flat = Math.hypot(v.x, v.z);
   // full rage does not ask
-  if (e.local && !form && rageOf(e) >= 100 && MS.ph === 'fight' && !has(e, 'stun') && !has(e, 'freeze') && !has(e, 'float') && !e.beastWait) { delete e.st.rage; castAt(e, SPELLS.beastout, 1, v3(Math.sin(e.yaw), 0, Math.cos(e.yaw)), e.pos.clone()); }
+  if (e.local && !form && rageOf(e) >= 100 && MS.ph === 'fight' && !has(e, 'stun') && !has(e, 'baby') && !has(e, 'freeze') && !has(e, 'float') && !e.beastWait) { delete e.st.rage; castAt(e, SPELLS.beastout, 1, v3(Math.sin(e.yaw), 0, Math.cos(e.yaw)), e.pos.clone()); }
   if (form === 1 && !m.beast) growBeast(e);
   if (form === 2 && !m.giant) growGiant(e);
   if (m.beast) m.beast.root.visible = form === 1;

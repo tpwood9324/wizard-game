@@ -49,6 +49,10 @@ const SIGN = {
   fist: [['fist', UPW, INW, [0, 0, .02]], ['fist', AWAY, DOWNW, [0, .02, .06]], ['fist', AWAY, DOWNW, [0, .03, .18]]],
   drake: [['fist', ACROSS, DOWNW, [.04, 0, .02]], ['claw', UPW, AWAY, [0, .05, .04]], ['open', AWAY, DOWNW, [0, .03, .16]]],
   wolf: [['claw', UPW, BACK, [0, .02, .02]], ['claw', [-.4, .6, .6], AWAY, [-.05, .06, .04]], ['claw', AWAY, DOWNW, [.06, -.04, .16]]],
+  // the tea witch pinches, lifts the lid and pours
+  tea: [['pinch', AWAY, DOWNW, [0, .02, .04]], ['pinch', UPW, INW, [0, .08, .04]], ['flat', [.4, .1, 1], INW, [.04, .02, .14], .7]],
+  // the marrowmender shows an open hand, rakes, and lets go
+  marrow: [['open', UPW, AWAY, [0, -.02, .02]], ['claw', [-.5, .6, .6], DOWNW, [-.06, .04, .06]], ['open', AWAY, DOWNW, [0, .02, .16]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
 };
 // how a sign starts. The same gesture opens differently for different spells
@@ -106,7 +110,7 @@ const GESTURE_FOR = {
   bigdice: 'drop', pickup52: 'spread', roulette: 'turn', cardhouse: 'raise', fold: 'vanish', jackpot: 'pull', royalflush: 'fall',
   greatblade: 'crack', spears: 'raise', paperwall: 'raise', turnflat: 'vanish', rideplane: 'jump', paperdragon: 'call', cranestorm: 'fall',
   flycast: 'pull', sethook: 'pull', crabpot: 'drop', netfence: 'raise', reelin: 'pull', leviathan: 'call', deeplure: 'press',
-  lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', masterwork: 'spread'
+  lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', goodasnew: 'spread'
 };
 const SIGN_GATHER = [
   [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],

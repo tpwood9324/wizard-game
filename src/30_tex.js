@@ -1,6 +1,6 @@
 // ============================================================ TEXTURES
-// The stone, cloth, metal and wood are pictures in textures/. They were painted by the shader below, which takes some Windows computers over ten seconds
-// to build. It is only used when the pictures cannot be loaded, for example when index.html is opened on its own.
+// The stone, cloth, metal and wood are photo scans in textures/, made by tools/make-textures.py. The shader below paints simpler ones,
+// which takes some Windows computers over ten seconds. It is only used when the pictures cannot be loaded, for example when index.html is opened on its own.
 const NOISE = /* glsl */`
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n+7.1));}
@@ -65,13 +65,15 @@ void main(){
  float ao=kind==3||kind==4?1.:mix(.5,1.,smoothstep(.05,.55,h.x));
  gl_FragColor=vec4(ao,ro,kind==4?1.:0.,1.);
 }`;
-const TEX = {}, TEX_NAMES = ['flag', 'block', 'rock', 'cloth', 'metal', 'wood', 'marble'], TEX_MAPS = ['map', 'normalMap', 'orm'];
+const TEX = {}, TEX_NAMES = ['flag', 'block', 'rock', 'cloth', 'metal', 'wood', 'marble', 'bark'], TEX_MAPS = ['map', 'normalMap', 'orm'];
 const FLAT_VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+// these also come in twice the size, for Ultra
+const TEX_HI = /^(flag|block|rock|marble)-(map|normalMap)$/;
 async function texPicture(name) {
-  const im = new Image();
-  im.src = 'textures/' + name + '.avif';
+  const im = new Image(), hi = Q > 2 && TEX_HI.test(name);
+  im.src = 'textures/' + (hi ? 'hi/' : '') + name + '.avif';
   await im.decode();
-  const size = Q >= 2 ? 1024 : 512;
+  const size = hi ? 2048 : Q >= 2 ? 1024 : 512;
   return createImageBitmap(im, { colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: size, resizeHeight: size, resizeQuality: 'high' });
 }
 // asked for at once, so they arrive while the rest is being set up
@@ -90,6 +92,7 @@ async function loadTextures(r) {
       t.anisotropy = Q >= 2 ? 8 : 4;
       t.needsUpdate = true;
       r.initTexture(t);
+      packTexture(r, t, i === 0);
     });
   });
 }
@@ -114,7 +117,7 @@ function makeTextures(r) {
     TEX[n] = {};
     TEX_MAPS.forEach((m, i) => {
       const rt = new THREE.WebGLRenderTarget(size, size, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, colorSpace: i === 0 ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: Q >= 2 ? 8 : 4 });
-      mat.uniforms.kind.value = k; mat.uniforms.mode.value = i;
+      mat.uniforms.kind.value = n === 'bark' ? 5 : k; mat.uniforms.mode.value = i;
       r.setRenderTarget(rt); r.render(sc, cam); TEX[n][m] = rt.texture;
     });
   });
@@ -135,19 +138,30 @@ const BORE_GLSL = `uniform vec4 uBA[6],uBB[6];uniform vec2 uBC[6];
       float boreAt(vec3 p,out float heat){float best=9.;heat=0.;for(int i=0;i<6;i++){float r=uBA[i].w;if(r<=0.)continue;vec3 d=p-uBA[i].xyz,x=uBB[i].xyz;float u=dot(d,x);if(u<-.8||u>uBB[i].w)continue;
        float up=step(.5,abs(x.y)),l=mix(d.x*x.z-d.z*x.x,d.x,up),v=mix(d.y,d.z,up);if(max(abs(l),abs(v))>r*2.)continue;float n=mix(pow(pow(abs(l),3.5)+pow(abs(v),3.5),1./3.5),length(vec2(l,v)),up),a=atan(v,l),s=uBC[i].y;
        float q=n/(r*(1.+.05*sin(5.*a+s)+.035*sin(9.*a-2.*s+u*1.3)+.02*sin(17.*a+u*3.+s)));if(q<best){best=q;heat=uBC[i].x;}}return best;}`;
-// lets a plain material be cut by holes too
-function borable(m) {
+// Metal that has stood outside: rust and green tarnish in patches and in streaks that run down, dull where they are and still bright between.
+// It goes by the place on the piece itself (vRp), not in the arena, so that it stays put on blades, lifts and gears while they move
+const RUST = `{vec3 p=vRp;vec2 q=vec2(p.x+p.z,p.y);
+      float a=texture2D(nz,q*.11).r*.55+texture2D(nz,q*vec2(.5,.09)+3.).r*.45,b=texture2D(nz,q*.9).r,r=smoothstep(.47,.62,a+(b-.5)*.35),g=smoothstep(.45,.62,texture2D(nz,q*vec2(.31,.12)+7.).r);
+      vec3 c=mix(mix(vec3(.07,.028,.014),vec3(.30,.11,.035),b),mix(vec3(.05,.13,.10),vec3(.16,.36,.28),b),g*.75);
+      c=mix(c,vec3(.5,.58,.66),uSnow*.5*r);
+      diffuseColor.rgb=mix(diffuseColor.rgb*mix(.62,1.08,smoothstep(.3,.6,b)),c,r*.85);metalnessFactor*=1.-r*.88;roughnessFactor=mix(clamp(roughnessFactor*mix(.7,1.25,b),.12,1.),.86,r);}`;
+// lets a plain material be cut by holes too. rust: weathers it as well
+function borable(m, rust = false) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uBA: WEATHER.uBA, uBB: WEATHER.uBB, uBC: WEATHER.uBC });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${BORE_GLSL}`).replace('#include <map_fragment>', '#include <map_fragment>\n{float bh;if(boreAt(vBp,bh)<1.)discard;}');
+    Object.assign(s.uniforms, { uBA: WEATHER.uBA, uBB: WEATHER.uBB, uBC: WEATHER.uBC, nz: NZ, uSnow: WEATHER.uSnow, uProbe: PROBE.u });
+    if (rust) s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', nearEnv('vBp'));
+    if (rust) s.fragmentShader = s.fragmentShader.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + RUST);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${rust ? 'varying vec3 vRp;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvBp=(modelMatrix*vec4(transformed,1.)).xyz;${rust ? 'vRp=transformed;' : ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBp;${rust ? 'varying vec3 vRp;uniform sampler2D nz;uniform float uSnow;' : ''}${BORE_GLSL}`).replace('#include <map_fragment>', '#include <map_fragment>\n{float bh;if(boreAt(vBp,bh)<1.)discard;}');
   };
-  m.customProgramCacheKey = () => 'borable';
+  m.customProgramCacheKey = () => 'borable' + (rust ? 'r' : '');
   return m;
 }
 function weathered(m, amt = 1) {
+  const deep = QUAL[Q].deep && ['flag', 'block', 'rock'].find(n => m.map === TEX[n].map);   // the scans of these have a height, so that you look into the gaps between stones
+  const fine = QUAL[Q].fine;   // close up, noise adds grain that the pictures are too coarse for: small bumps, and patches that shine more or less
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, WEATHER);
+    Object.assign(s.uniforms, WEATHER, LIT, { uMk: MARKS_ON.uMk, uMs: MARKS_ON.uMs, uMn: MARKS_ON.uMn, uProbe: PROBE.u });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;varying vec3 vWn;').replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
       vWp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);
@@ -155,8 +169,25 @@ function weathered(m, amt = 1) {
       vWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*normal);
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vWp;varying vec3 vWn;uniform float uSnow,uMossA,uWet;uniform vec3 uMossC;uniform vec3 uHole[10];uniform vec4 uCor[4];uniform float uCT,uAS;uniform sampler2D uAO;float wetM,covM,corM,corV,borH;${RNOISE}${BORE_GLSL}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
+      varying vec3 vWp;varying vec3 vWn;uniform float uSnow,uMossA,uWet;uniform vec3 uMossC;uniform vec3 uHole[10];uniform vec4 uCor[4];uniform float uCT,uAS;uniform sampler2D uAO;float wetM,covM,corM,corV,borH;${RNOISE}${BORE_GLSL}
+      uniform sampler2D uMir,uCaus;uniform mat4 uMirVP;uniform float uMirY,uMirOn;uniform vec4 uPool[4];uniform vec2 uPoolY[4];uniform vec3 uSunW;
+#define SHARP ${upscaling() ? '-.6' : '0.'}
+      vec3 fineN;float fineK;uniform float uBio,uPlain;float fineAt(vec2 p,vec2 a,vec2 b){return textureGrad(nz,p*.125,a*.125,b*.125).r;}uniform vec3 uBioC;${BOUNCE_VARS}${MARK_VARS}`)
+      .replace('#include <envmap_physical_pars_fragment>', nearEnv('vWp'))
+      .replace('#include <uv_pars_fragment>', `#include <uv_pars_fragment>
+      vec2 ownUv(){return vMapUv;}vec2 pUv;
+      #define vMapUv pUv
+      #define vRoughnessMapUv pUv
+      #define vAoMapUv pUv`)
+      .replace('#include <aomap_fragment>', THREE.ShaderChunk.aomap_fragment.replace('texture2D( aoMap, vAoMapUv )', 'texelRoughness'))   // it is the same picture, read once already
+      .replace('#include <roughnessmap_pars_fragment>', '')
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
+      uniform sampler2D roughnessMap;`)
+      .replace('#include <map_fragment>', `pUv=ownUv();
+      ${deep ? `{vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),n=normalize(vNormal);vec2 s=dFdx(pUv),t=dFdy(pUv);vec3 b1=cross(b,n),a1=cross(n,a);float det=dot(a,b1),far=length(vViewPosition),k=(1.-smoothstep(9.,18.,far))*(1.-uPlain);
+       if(k>0.&&abs(det)>1e-12){vec3 V=vViewPosition/far;vec2 dir=vec2(dot(V,b1*s.x+a1*t.x),dot(V,b1*s.y+a1*t.y))/det/max(abs(dot(V,n)),.3)*k*${{ flag: '.035', block: '.06', rock: '.07' }[deep]};vec2 o=pUv;
+        float h=textureGrad(roughnessMap,o,s,t).b;pUv=o-dir*(1.-h);h=mix(h,textureGrad(roughnessMap,pUv,s,t).b,.6);pUv=o-dir*(1.-h);h=mix(h,textureGrad(roughnessMap,pUv,s,t).b,.5);pUv=o-dir*(1.-h);}}` : ''}
+      ${THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, SHARP )')}
       if(vWp.y<.02&&vWp.y>-3.06)for(int i=0;i<10;i++)if(uHole[i].z>0.&&length(vWp.xz-uHole[i].xy)<uHole[i].z)discard;
       float borQ=boreAt(vWp,borH);if(borQ<1.)discard;borQ=1.-smoothstep(1.,1.5,borQ);borH*=borQ*borQ*borQ;
       {vec2 q=vWp.xz+vWp.y*.7;float n=fbm(q*.13+7.,999.),n2=fbm(q*.7+3.,999.);float up=smoothstep(.55,.9,vWn.y);
@@ -170,12 +201,25 @@ function weathered(m, amt = 1) {
        wetM=uWet*up*smoothstep(.55,.62,fbm(q*.21+31.,999.))*(1.-covM)*${amt.toFixed(2)};
        diffuseColor.rgb*=mix(1.,.5,wetM);
        corM=corV=0.;for(int i=0;i<4;i++)if(uCor[i].w>0.){float d=length(vWp.xz-uCor[i].xy)+(fbm(q*.35+3.,999.)-.5)*5.;corM=max(corM,(1.-smoothstep(uCor[i].z-1.2,uCor[i].z,d))*uCor[i].w);}
+       ${Q > 0 ? MARK_GLSL : 'mHot=mIce=mCr=0.;'}
        if(corM>0.){vec2 z=q*.42+fbm(q*.3,999.)*1.4;float v1=pow(max(0.,1.-abs(2.*fbm(z,999.)-1.)),13.),v2=pow(max(0.,1.-abs(2.*fbm(z*2.3+5.,999.)-1.)),11.);float pu=.55+.45*sin(uCT*2.4+n*9.);corV=(v1+v2*.45)*pu*corM;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022,.012,.018)*(1.+lum),corM*.95);wetM=mix(wetM,.35*up,corM);covM*=1.-corM;}
-       diffuseColor.rgb*=1.-.82*borQ;wetM*=1.-borQ;covM*=1.-borQ;}`)
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.95,.025,.05)*corV+vec3(2.6,.62,.07)*borH;')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.07,wetM);roughnessFactor=mix(roughnessFactor,.95,covM);')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,max(wetM*.96,covM*uSnow*.7)));');
+       diffuseColor.rgb*=1.-.82*borQ;wetM*=1.-borQ;covM*=1.-borQ;}
+      fineN=vec3(0.);fineK=.5;
+      ${fine ? `{vec2 q=vMapUv*20.,gx=dFdx(q),gy=dFdy(q),sx=gx*.31,sy=gy*.31;float near=(1.-smoothstep(12.,30.,length(vViewPosition)))*(1.-uPlain);
+       if(near>0.){float a=fineAt(q,gx,gy),b=fineAt(q*.31+5.,sx,sy);   // far away none of this is worked out at all
+       fineN=vec3(vec2(fineAt(q+vec2(.04,0.),gx,gy)-a,fineAt(q+vec2(0.,.04),gx,gy)-a)*5.+vec2(fineAt(q*.31+vec2(5.04,5.),sx,sy)-b,fineAt(q*.31+vec2(5.,5.04),sx,sy)-b)*4.,0.)*near;
+       fineK=mix(.5,a*.5+b*.5,near);diffuseColor.rgb*=mix(1.,${(1 - .1 * amt).toFixed(2)}+${(.18 * amt).toFixed(2)}*smoothstep(.25,.7,fineK),near);}}` : ''}`)
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.95,.025,.05)*corV+vec3(2.6,.62,.07)*borH;\n' + MARK_LIGHT + '{float g=fbm(vWp.xz*2.1+vWp.y*1.7,999.),d=fbm(vWp.xz*9.+vWp.y*7.,999.);totalEmissiveRadiance+=uBioC*uBio*covM*(1.-uSnow)*(smoothstep(.5,.72,g)*.35+smoothstep(.6,.78,d)*1.6)*(.55+.45*sin(uCT*1.1+vWp.x*.35+vWp.z*.27));}')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(fineK-.5)*.7,.12,1.);roughnessFactor=mix(roughnessFactor,.07,wetM);roughnessFactor=mix(roughnessFactor,.95,covM);roughnessFactor=mix(roughnessFactor,.16+.3*mCr,mIce);')
+      .replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
+      {vec3 mapN=texture2D(normalMap,pUv,SHARP).xyz*2.-1.;mapN.xy=mapN.xy*normalScale-fineN.xy;normal=normalize(tbn*mapN);}
+      #endif
+      normal=normalize(mix(normal,nonPerturbedNormal,max(wetM*.96,covM*uSnow*.7)));`)
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+      {float k=wetM*uMirOn*(1.-smoothstep(.1,.2,abs(vWp.y-uMirY)));if(k>.01){vec4 q=uMirVP*vec4(vWp,1.);radiance=mix(radiance,min(texture2D(uMir,clamp(q.xy/q.w*.5+.5,.002,.998)).rgb,vec3(12.)),k);}
+       material.specularColor=mix(material.specularColor,vec3(.11),wetM);}`)
+      .replace('#include <lights_fragment_end>', BOUNCE('vWp', 'vWn') + '#include <lights_fragment_end>' + (Q > 0 ? CAUSTICS : ''));
   };
-  m.customProgramCacheKey = () => 'weather' + amt;
+  m.customProgramCacheKey = () => 'weather' + amt + (fine ? 'f' : '') + (Q > 0 ? 'c' : '') + (deep || '') + (upscaling() ? 'u' : '');
   return m;
 }

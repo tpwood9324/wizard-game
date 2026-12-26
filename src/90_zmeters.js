@@ -21,6 +21,19 @@ function ownMeter(e) {
     const r = rageOf(e);
     return { id: 'rage', name: 'Rage', says: Math.floor(r) + '%', col: '#ff5a2e', fill: r / 100, left: leftOf(e, 'rage', RAGE_FOR), hot: r >= 75 };
   }
+  if (e.school === 'marrow') return looming(e) ? { id: 'loom', name: 'Looming', says: secsOf(e, 'loom'), col: '#4dff9a', fill: leftOf(e, 'loom', e.st.loom.u - e.st.loom.t0), left: 0, hot: true } : null;
+  if (e.school === 'tea') {
+    const n = potsOf(e).length, b = BREWS[e.brew];
+    return b ? { id: 'pots' + e.brew, name: 'Pots', says: b.n, col: b.col, n, most: POTS_MOST, left: 0, hot: n >= POTS_MOST } : null;
+  }
+  if (e.school === 'carver') {
+    if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
+    if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };
+    const b = wornBy(e);
+    if (!b) return null;
+    const q = maskCharge(e), k = maskSlot(e, b);
+    return { id: 'mask' + b, name: BEASTS[b].name + ' Mask', says: q < 1 ? Math.floor(q * 100) + '%' : TOUCH.on || !k ? 'Ready' : 'Press ' + keyOf(k), col: PAINT[b][4], fill: q, left: 0, hot: q >= 1, gains: true };
+  }
   if (e.school === 'fist') {
     const n = comboOf(e);
     return { id: 'combo', name: 'Combo', says: `Finisher +${n * 12}%`, col: '#ffc95a', n, most: COMBO_MAX, left: leftOf(e, 'combo', COMBO_FOR), hot: n >= COMBO_MAX };
@@ -56,7 +69,7 @@ function drawOwnMeter(on) {
   box.classList.toggle('hot', !!q.hot);
   box.classList.toggle('fade', q.left > 0 && q.left < .3);
   if (q.most) [...box.querySelectorAll('.marks svg')].forEach((s, i) => { s.classList.toggle('on', i < q.n); if (i < q.n && i >= mtrWas) replayClass(s, 'got'); });
-  else if (q.id === 'rage' && now > mtrWas + .03) replayClass(box, 'gain');
+  else if ((q.id === 'rage' || q.gains) && now > mtrWas + .03) replayClass(box, 'gain');
   mtrWas = now;
 }
 

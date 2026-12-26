@@ -137,7 +137,7 @@ function stepStage(dt) {
   stepRoom();
   if (T > LSTAGE.t || !LSTAGE.g) { LSTAGE.t = T + .4; fitStage(); }
   LSTAGE.g.visible = true;
-  const free = isMode('ffa') || mixed(), here = new Set(); let tags = '';
+  const free = noTeams() || mixed(), here = new Set(); let tags = '';
   for (const s of LSTAGE.spots) {
     const r = stageRow(s), e = r && ents.get(r[0]), y = s.p.y + Math.sin(T * .9 + s.off) * .035;
     s.o.position.y = y; s.ring.material.emissive.set(mixed() ? '#ffe2b0' : r ? TEAMS[sideOf(r)].col : free ? '#8a7a70' : TEAMS[s.team].col); s.ring.material.emissiveIntensity = e ? 1.8 : .5;

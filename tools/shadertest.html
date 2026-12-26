@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shader speed test</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;text-align:center;background:#23121a;color:#f7ead6;font:20px/1.5 system-ui,sans-serif;padding:20px}h1{font-size:28px;margin:0}#ms{font-size:96px;line-height:1.1;font-weight:700;color:#ff8a3d}p{margin:0}#info{font-size:15px;opacity:.75;max-width:70ch}</style></head>
+<body><h1>Shader speed test</h1><div id="ms">...</div><p id="say">Building 20 tiny shaders</p><p id="info"></p>
+<script>
+// Builds 20 very small shaders that no browser has kept from before, one after another, and shows the middle time
+const gl = document.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' }), times = [];
+const $ = id => document.getElementById(id);
+function build() {
+  const n = Math.random().toFixed(7), t = performance.now(), p = gl.createProgram();
+  for (const [type, text] of [[gl.VERTEX_SHADER, `void main(){gl_Position=vec4(${n});}`], [gl.FRAGMENT_SHADER, `precision highp float;out vec4 c;void main(){c=vec4(gl_FragCoord.x+${n});}`]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, '#version 300 es\n' + text);
+    gl.compileShader(s);
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  gl.getProgramParameter(p, gl.LINK_STATUS);
+  return performance.now() - t;
+}
+function next() {
+  times.push(build());
+  const mid = [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)];
+  $('ms').textContent = (mid < 10 ? mid.toFixed(1) : Math.round(mid)) + ' ms';
+  $('say').textContent = times.length < 20 ? `Built ${times.length} of 20` : 'Finished: the usual time for one tiny shader';
+  if (times.length < 20) setTimeout(next, 20);
+  else $('info').textContent += ' | each: ' + times.map(x => Math.round(x)).join(', ');
+}
+if (!gl) $('say').textContent = 'This browser cannot draw 3D graphics';
+else {
+  const e = gl.getExtension('WEBGL_debug_renderer_info'), b = navigator.userAgent.match(/(Edg|Firefox|Chrome)\/[\d.]+/g) || ['unknown browser'];
+  $('info').textContent = b[b.length - 1] + ' | ' + (e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'graphics card not shown');
+  setTimeout(next, 300);
+}
+</script></body></html>

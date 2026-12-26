@@ -81,6 +81,7 @@ const BIT = {
   crumb: [() => new THREE.DodecahedronGeometry(.085), () => new THREE.MeshStandardMaterial({ color: '#d99a4a', roughness: .95, emissive: '#4a2406', emissiveIntensity: .25 })],
   scale: [() => new THREE.CircleGeometry(.1, 9), () => new THREE.MeshStandardMaterial({ color: '#a8dce6', metalness: .7, roughness: .2, emissive: '#1c5a6a', emissiveIntensity: .5, side: THREE.DoubleSide })],
   shard: [() => new THREE.TetrahedronGeometry(.15).scale(.5, 1.5, .5), () => new THREE.MeshStandardMaterial({ color: '#0c0418', roughness: .1, emissive: '#2fe09c', emissiveIntensity: .8, flatShading: true })],
+  cup: [() => new THREE.TetrahedronGeometry(.09).scale(1, 1.3, .22), () => new THREE.MeshStandardMaterial({ color: '#fff4e6', roughness: .15, emissive: '#6a4a2a', emissiveIntensity: .25, flatShading: true })],
   goo: [() => new THREE.SphereGeometry(.1, 9, 7), () => new THREE.MeshStandardMaterial({ color: '#ff5fae', roughness: .15, emissive: '#8a1250', emissiveIntensity: .5 })]
 };
 function bits(p, k, n, spd, o = {}) {
@@ -196,7 +197,7 @@ HIT_LOOK.gutpunch = (p, s) => { sign(p, 'ripple', '#ffc05a', 1.1 * s, .4, { grow
 HIT_LOOK.uppercut = (p, s) => { sign(p, 'star', '#fff0c0', 1 * s, .35, { roll: 0, rise: 1.8, grow: .4 }); burst(p, 26, { spd: [1, 3], up: 13, life: [.2, .45], s0: .06, s1: .01, tile: 1, c: EL.fist.l2, c2: EL.fist.l, hdr: 4, str: .14 }); };
 HIT_LOOK.hammerfist = (p, s) => { sign(p, 'crack', '#ffb84a', 1.2 * s, .5, { grow: .2 }); bits(p, 'stone', 9, 7); sparks(p, 18 * s, 13, EL.fist.l2, EL.fist.l); };
 HIT_LOOK.thousandfists = (p, s) => { sign(v3(p.x + rnd(-.3, .3), p.y + rnd(-.4, .4), p.z + rnd(-.3, .3)), 'star', '#ffd98a', .45 * s, .15, { roll: rnd(3) }); sparks(p, 5, 11, EL.fist.l2); };
-HIT_LOOK.spearthrust = (p, s) => { sign(p, 'star', '#ffd0a0', .6 * s, .2, { roll: 0 }); sparks(p, 12 * s, 13, EL.drake.l2, EL.drake.l); };
+HIT_LOOK.spearflurry = (p, s) => { sparks(p, 12 * s, 13, EL.drake.l2, EL.drake.l); };
 HIT_LOOK.widesweep = (p, s) => { sign(p, 'slash', '#ff9a5a', 1.1 * s, .28, { roll: 0 }); sparks(p, 14 * s, 12, EL.drake.l2, EL.drake.l); };
 HIT_LOOK.pinspear = (p, s) => { sign(p, 'cross', '#ff7a4a', .95 * s, .45, { roll: .78, grow: -.5 }); sparks(p, 14 * s, 11, EL.drake.l2, EL.drake.l); bits(p, 'stone', 5, 4); };
 HIT_LOOK.rendclaws = (p, s) => { sign(p, 'claws', '#eaf2ff', .75 * s, .26, { roll: rnd(-.7, .7), grow: .2 }); drops(p, 9 * s, 5, [.7, .03, .04]); };

@@ -52,7 +52,7 @@ function initParticles() {
 // how far behind the graphics card is, from 0 to 1. It rises within a few frames of trouble and eases off slowly.
 // While it is up, the things nobody misses in a big fight are done less often: shadows, light shafts, some of the sparks
 const LOAD = { k: 0, n: 0, avg: .016 };
-function feelLoad(raw) { if (raw > .5 || document.hidden) return; LOAD.avg += (Math.min(raw, .12) - LOAD.avg) * .2; const want = clamp((LOAD.avg - 1 / 52) / (1 / 30 - 1 / 52), 0, 1); LOAD.k = want > LOAD.k ? Math.min(want, LOAD.k + .12) : Math.max(want, LOAD.k - raw * .22); }
+function feelLoad(raw) { if (raw > .5 || document.hidden) return; LOAD.avg += (Math.min(raw, .12) - LOAD.avg) * .2; const want = Math.max(EASE.load[easeNow()], clamp((LOAD.avg - 1 / 52) / (1 / 30 - 1 / 52), 0, 1)); LOAD.k = want > LOAD.k ? Math.min(want, LOAD.k + .12) : Math.max(want, LOAD.k - raw * .22); }
 function P(x, y, z, vx, vy, vz, life, s0, s1, tile, c, a, o) { if (DRY.on || (LOAD.k > .3 && Math.random() < LOAD.k * .55)) return;
   if (PT.n >= PT.max) { if (Math.random() < .5) return; PT.n = PT.max - 1; }
   const d = PT.d, i = PT.n++ * PT.F; o = o || P0;
@@ -195,6 +195,7 @@ const glowTex = () => DEC.glow || (DEC.glow = cvTex(256, 256, g => { const R = s
 function initDecals() { for (let i = 0; i < 48; i++) { const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, roughness: .8 }); const o = new THREE.Mesh(G.plane, m); o.visible = false; o.renderOrder = 2; o.receiveShadow = true; scene.add(o); DEC.list.push({ o, t: 0 }); } }
 function decal(pos, r, k, dur = 14) { if (DRY.on) return;
   const g = groundAt(pos.x, pos.z, pos.y + .8, .1); if (g < pos.y - 1.6) return;
+  markGround(pos.x, g, pos.z, r, k);
   const D = DEC.list[DEC.i = (DEC.i + 1) % DEC.list.length]; D.o.visible = true; if (D.o.material.map !== decalTex(k)) { D.o.material.map = decalTex(k); D.o.material.needsUpdate = true; }
   D.o.material.roughness = k === 'ice' ? .15 : k === 'water' ? .05 : .85; const hot = { blood: '#c80a28', fire: '#ff5a14', holy: '#ffc24a', storm: '#6f8cff', gravity: '#8a3cff', void: '#c00a20', necro: '#1fae50', tickle: '#e0309c', music: '#22b8e0', venom: '#8ac000', lore: '#2f7bff', bomb: '#ff7a14', rift: '#20d890', card: '#d89a10' }[k]; D.hot = hot ? 1 : 0; D.o.material.emissiveMap = hot ? glowTex() : null; if (!!D.wasHot !== !!hot) D.o.material.needsUpdate = true; D.wasHot = !!hot; if (hot) D.o.material.emissive.set(hot); else D.o.material.emissive.set(0); D.o.position.set(pos.x, g + .02 + DEC.i * .0006, pos.z); D.ro = W.rotors.length ? rotorUnder(D.o.position) : null; D.o.rotation.y = rnd(6.28); D.o.scale.setScalar(r); D.t = D.d = dur;
 }
@@ -255,6 +256,7 @@ function fxTrail(el, p, v, big = 1) {
 const DOMED = new Set(['gravity', 'holy', 'time', 'arcane', 'music', 'rift']);   // whose big blasts are a dome of light. The others leave it at the ring along the floor
 // el: the name of an element, or a whole spell, so that spells with a look of their own can use it
 function fxImpact(el, p, s = 1, big = false) {
+  if (!DRY.on) ripple(p, clamp(.8 * s, .5, 2), 1.4);
   const own = el.id && HIT_LOOK[el.id];
   if (el.id) el = el.el;
   const e = EL[el]; flash(p, e.c, (own ? 24 : 55) * s, .3 + .15 * s, 9 + 6 * s);

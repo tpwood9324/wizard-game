@@ -60,8 +60,22 @@ function swingRod(e, over) {
 }
 
 // ---- Fly Cast
+// who the line catches: the first enemy it passes through, or passes this close to, in metres. The same at any distance, so it has to be aimed
+const CAST_SLACK = .3;
+function lineCatch(e, o, dir, range, thru = true) {
+  const far = o.clone().addScaledVector(dir, range);
+  let best = null, near = range;
+  for (const u of foes(e.team)) {
+    if (has(u, 'hidden')) continue;
+    const q = midOf(u), L = q.distanceTo(o);
+    if (L < near && segUnit(o, far, u, CAST_SLACK) >= 0 && exposed(o, u, q)) { near = L; best = u; }
+  }
+  // nobody on this side: look through a door
+  if (!best && thru && DOORS.length && !e.minion) { const G = doorOnWay(o, dir, range); if (G) return lineCatch(e, G.o, G.dir, range - G.L, false); }
+  return best;
+}
 KIND.flycast = (c, o, dir) => {
-  const { sp, e } = c, R = sp.range * (1 + .03 * (c.rk - 1)), u = aimedAt(e, o, dir, R, .955), far = o.clone().addScaledVector(dir, R), end = u ? midOf(u) : far.lerpVectors(o, far, Math.max(.05, ray(o, far, .05) - .01)), side = v3(-dir.z, 0, dir.x).normalize(), key = 'fc' + e.id + ':' + (e.fcN = ((e.fcN || 0) + 1) % 3), t0 = T, hand = e.fcN % 2 ? 1 : -1;
+  const { sp, e } = c, R = sp.range * (1 + .03 * (c.rk - 1)), u = lineCatch(e, v3(e.pos.x, e.pos.y + 1.35 - duckBy(e) * .8, e.pos.z), dir, R), far = o.clone().addScaledVector(dir, R), end = u ? midOf(u) : far.lerpVectors(o, far, Math.max(.05, ray(o, far, .05) - .01)), side = v3(-dir.z, 0, dir.x).normalize(), key = 'fc' + e.id + ':' + (e.fcN = ((e.fcN || 0) + 1) % 3), t0 = T, hand = e.fcN % 2 ? 1 : -1;
   const far2 = u && midOf(u).distanceTo(o) > R * .6;   // only the end of a whip cracks
   sfx('whip', o, 1);
   const fly = new THREE.Mesh(lkGeo('agFly', () => welded([new THREE.SphereGeometry(.05, 8, 6), ...[0, 1, 2, 3, 4].map(i => new THREE.ConeGeometry(.03, .26, 4).rotateX(-Math.PI / 2).translate(0, 0, -.14).rotateY((i - 2) * .32)), ...[0, 1, 2].map(i => new THREE.ConeGeometry(.02, .2, 4).rotateX(-Math.PI / 2 + .6).translate(0, .05, -.08).rotateY((i - 1) * .5))])), sinkerMat()), at = v3();
@@ -318,7 +332,7 @@ KIND.reelin = (c, o, dir) => {
     if (e.dead) return;
     sfx('reelfast', e.pos, 1.2);
     e.dashFx = { u: T + D, el: 'angler' };
-    if (!c.own || has(e, 'stun') || has(e, 'freeze') || has(e, 'root')) return;
+    if (!c.own || has(e, 'stun') || has(e, 'baby') || has(e, 'freeze') || has(e, 'root')) return;
     if (e.g) e.pos.y += .1;
     e.g = false;
     e.jumps = 0;

@@ -10,15 +10,15 @@ for (const k of ['fist', 'drake', 'wolf']) { EL[k].l = colLin(EL[k].c); EL[k].l2
 
 Object.assign(SCHOOLS, {
   fist: { name: 'Runefist', blurb: 'No staff, just two rune-lit gauntlets. Every hit builds a combo, up to five, and finishers spend it to hit far harder. Punch people into the air, follow them up and spike them into the floor. Nothing here works from far away.', start: ['onetwo', 'uppercut', 'runedash'], hp: 40, spd: 1.1, dashes: 2 },
-  drake: { name: 'Dragoon', blurb: 'The longest reach of any fighter, and never on the ground for long. Hits hardest at the very tip of the spear. Spins it to swat every projectile out of the air, and drops out of the sky on whoever fired them.', start: ['spearthrust', 'dragondive', 'spearspin'], hp: 20, spd: 1.07, jumps: 1 },
+  drake: { name: 'Dragoon', blurb: 'The longest reach of any fighter, and never on the ground for long. Hits hardest at the very tip of the spear. Spins it to swat every projectile out of the air, and drops out of the sky on whoever fired them.', start: ['spearflurry', 'dragondive', 'spearspin'], hp: 20, spd: 1.07, jumps: 1 },
   wolf: { name: 'Werewolf', blurb: 'Fragile in a robe, terrible out of one. Hitting and being hit builds rage, and full rage lets the beast out: faster, tougher, stronger, and every bite heals. Under a full moon it becomes something much larger.', start: ['rendclaws', 'pounce', 'letitout'], spd: 1.06 }
 });
 
-// closeLock: how close an enemy has to be for the view to follow them. See stepLock in 86_zz6fist.js
+// closeLock: how close an enemy has to be for the aim to steady on them. See stepLock in 86_zz6fist.js
 // builds: a hit adds to the combo. spends: uses the combo up, and is stronger for it. tip: how much harder the end of the spear hits
 Object.assign(SPELLS, {
   // ================================================================ RUNEFIST
-  onetwo: { name: 'One-Two', el: 'fist', cat: 'pri', kind: 'jab', cd: .34, mana: 0, dmg: 17.5, range: 3.6, closeLock: 5.5, ang: 1.05, kb: 1.5, builds: 1, price: 200, d: 'Hold for left, right, and a hook that hits half again as hard. Every punch that lands adds to your combo. Hold it with your crosshair on someone close and it helps you stay on them.' },
+  onetwo: { name: 'One-Two', el: 'fist', cat: 'pri', kind: 'jab', cd: .34, mana: 0, dmg: 17.5, range: 3.6, closeLock: 5.5, ang: 1.05, kb: 1.5, builds: 1, price: 200, d: 'Hold for left, right, and a hook that hits half again as hard. Every punch that lands adds to your combo. Your aim steadies while your crosshair is on someone close.' },
   hammerfist: { name: 'Hammer Fists', el: 'fist', cat: 'pri', kind: 'hammerfist', cd: .8, mana: 0, dmg: 40, range: 3.7, closeLock: 5.5, ang: 1.05, r: 2.6, kb: 6, builds: 2, price: 200, d: 'Both fists, overhead. Slow, but it cracks the floor, hits everyone around the crack and builds the combo twice as fast.' },
   ghosthands: { name: 'Ghost Hands', el: 'fist', cat: 'pri', kind: 'ghosthand', cd: .42, mana: 0, dmg: 16, range: 7, closeLock: 8, ang: .32, kb: 1, builds: 1, price: 200, d: 'Your punches throw a glowing fist ahead of them. Twice the reach, a little less behind it.' },
   uppercut: { name: 'Rising Uppercut', el: 'fist', cat: 'off', kind: 'uppercut', cd: 6, mana: 0, dmg: 34, range: 4, ang: 1.1, lift: 12.5, builds: 1, price: 300, d: 'Launches whoever it hits, and you go up with them. Keep punching: hits in the air keep you both there.' },
@@ -35,9 +35,9 @@ Object.assign(SPELLS, {
   titanfist: { name: 'Fist of the Titan', el: 'fist', cat: 'ult', kind: 'bolt', cd: 40, mana: 0, dmg: 98, speed: 27, r: 2.1, life: 1.35, pierce: 1, kb: 30, big: 1, look: 'titanfist', price: 900, d: 'You throw a punch, and a stone fist the size of a house goes with it. Everyone in its way leaves with it.' },
 
   // ================================================================ DRAGOON
-  spearthrust: { name: 'Spear Thrust', el: 'drake', cat: 'pri', kind: 'thrust', cd: .48, mana: 0, dmg: 24, range: 7, closeLock: 8.7, ang: .3, kb: 2, tip: .5, price: 200, d: 'A long, quick stab that goes through everyone in line. The last third of the spear hits half again as hard, so keep your distance. Hold it with your crosshair on someone close and it helps you stay on them.' },
+  spearflurry: { name: 'Spear Flurry', el: 'drake', cat: 'pri', kind: 'flurry', cd: .14, mana: 0, dmg: 6.5, range: 7, closeLock: 8.7, ang: .42, tip: .35, price: 200, d: 'Hold to stab seven times a second, all over a cone 7 metres long. Every stab hits everyone in the cone. The last third of the spear hits a third harder, so keep them at the end of it. You walk a little slower while you do it.' },
   widesweep: { name: 'Wide Sweep', el: 'drake', cat: 'pri', kind: 'spearsweep', cd: .7, mana: 0, dmg: 26, range: 5.1, closeLock: 7, ang: 1.3, kb: 5, tip: .35, price: 200, d: 'Swings the whole spear in a wide arc and pushes everybody back to where you want them.' },
-  javelin: { name: 'Javelin', el: 'drake', cat: 'pri', kind: 'bolt', cd: .8, mana: 0, dmg: 27, speed: 60, r: .26, g: 6, look: 'javelin', price: 200, d: 'Throws a spear of light and pulls another out of the air. It drops a little on the way.' },
+  javelin: { name: 'Javelin', el: 'drake', cat: 'pri', kind: 'bolt', cd: .8, mana: 0, dmg: 27, speed: 60, r: .26, g: 6, look: 'javelin', fade: 16, price: 200, d: 'Throws a spear of light and pulls another out of the air. It drops a little on the way, and loses strength past 16 metres.' },
   dragondive: { name: 'Dragon Dive', el: 'drake', cat: 'off', kind: 'dive', cd: 6.5, mana: 0, dmg: 42, r: 4.4, kb: 9, price: 300, d: 'Jump, and hold the key to hang in the air while you move the mark. Let go to drop on it, spear first. The further you fall the harder it hits.' },
   skewer: { name: 'Skewer', el: 'drake', cat: 'off', kind: 'skewer', cd: 8, mana: 0, dmg: 38, spd: 34, time: .3, kb: 15, price: 300, d: 'Charge with the spear levelled and carry whoever is on the end of it.' },
   pinspear: { name: 'Pinning Throw', el: 'drake', cat: 'off', kind: 'bolt', cd: 9.5, mana: 0, dmg: 32, speed: 62, r: .32, g: 4, st: ['root', 1.7, 1], look: 'greatspear', price: 300, d: 'Nails somebody to the floor by the coat. They stay there until they get it out.' },
@@ -81,7 +81,7 @@ Object.assign(GLYPH, {
 });
 Object.assign(ICON, {
   onetwo: 'jab', hammerfist: 'slamfist', ghosthands: 'gauntlet', uppercut: 'upper', meteorspike: 'spikedown', gutpunch: 'gut', thousandfists: 'fists', groundpound: 'slamfist', ironguard: 'guardx', stoneform: 'shield', secondwind: 'breath2', runedash: 'dash', flyingknee: 'knee', hundredfists: 'fists', titanfist: 'titan',
-  spearthrust: 'spear', widesweep: 'spearsweep', javelin: 'javelin', dragondive: 'dive', skewer: 'skewer', pinspear: 'pin', drakebreath: 'drake', spearfield: 'spearsup', spearspin: 'spinspear', dragonscale: 'scale', dragonblood: 'vial', polevault: 'vault', wyvernleap: 'wings', dragonfall: 'dragonfall', wyrmflight: 'wyrm',
+  spearflurry: 'spear', widesweep: 'spearsweep', javelin: 'javelin', dragondive: 'dive', skewer: 'skewer', pinspear: 'pin', drakebreath: 'drake', spearfield: 'spearsup', spearspin: 'spinspear', dragonscale: 'scale', dragonblood: 'vial', polevault: 'vault', wyvernleap: 'wings', dragonfall: 'dragonfall', wyrmflight: 'wyrm',
   rendclaws: 'claws', savagebite: 'bite', razorwind: 'clawwind', pounce: 'pounce', dreadhowl: 'howl', throatrip: 'throat', feralfrenzy: 'claws', callpack: 'pack', thickhide: 'hide', lickwounds: 'lick', shakeoff: 'shake', letitout: 'beast', prowl: 'prowl', fullmoon: 'fullmoon', moonhowl: 'howlwave', stampede: 'stampede', beastout: 'beast'
 });
 Object.assign(SKIN.staff.own, {

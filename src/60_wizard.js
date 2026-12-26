@@ -26,20 +26,23 @@ const UNSEEN_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: 
 // team-coloured rim light and hit flash, added to every character material
 function charMat(m, U) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U); const dye = m.userData.dye; if (dye) s.uniforms.uDye = { value: dye };
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform vec3 uSw;uniform float wt;\n${m.userData.sway ? '#define SWAY' : ''}\n${m.userData.cape ? '#define CAPE' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>
+    Object.assign(s.uniforms, U, { uGrain: NZ }); const dye = m.userData.dye; if (dye) s.uniforms.uDye = { value: dye };
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vCp,vWq;uniform vec3 uSw;uniform float wt;\n${m.userData.sway ? '#define SWAY' : ''}\n${m.userData.cape ? '#define CAPE' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>
+     vCp=position;vWq=(modelMatrix*vec4(position,1.)).xyz;
      #ifdef SWAY
      {float k=clamp((1.02-position.y)/.92,0.,1.);float q=k*k;transformed.x-=uSw.x*q;transformed.z-=uSw.z*q;transformed.y+=length(uSw.xz)*q*.25;float a=atan(position.z,position.x);float f=sin(a*3.+wt*3.)*.018*q+sin(a*5.-wt*7.)*.05*q*min(1.,length(uSw.xz)*3.);transformed.xz*=1.+f*2.;}
      #endif
      #ifdef CAPE
      {float k=clamp(.5-position.y/1.22,0.,1.);float q=k*k;transformed.z-=q*(.1+uSw.y)+k*.05*sin(wt*5.+k*6.+position.x*3.)*(1.+uSw.y*3.);transformed.x-=uSw.x*q*.8;transformed.y+=uSw.y*q*.55;}
      #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;uniform float uHit;uniform vec3 uTint;uniform float uTA;' + (dye ? 'uniform vec3 uDye;float dyeK;' : ''))
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCp,vWq;' + BOUNCE_VARS + 'uniform sampler2D uGrain;uniform vec3 uRim;uniform float uHit;uniform vec3 uTint;uniform float uTA;' + (dye ? 'uniform vec3 uDye;float dyeK;' : ''))
       .replace('#include <map_fragment>', '#include <map_fragment>' + (dye ? '\ndyeK=texture2D(emissiveMap,vEmissiveMapUv).r;diffuseColor.rgb=mix(diffuseColor.rgb,uDye,dyeK);' : ''))
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(.45+1.1*texture2D(uGrain,vCp.xy*.9+vCp.z*.5).r),.05,1.);')   // worn and polished in patches
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>' + (m.userData.thread ? '\nmetalnessFactor=mix(metalnessFactor,.9,dyeK);roughnessFactor=mix(roughnessFactor,.34,dyeK);' : ''))
-      .replace('#include <opaque_fragment>', `{float fr=pow(max(0.,1.-saturate(dot(normal,normalize(vViewPosition)))),3.);outgoingLight=mix(outgoingLight,uTint*(.25+dot(outgoingLight,vec3(.5))),uTA);outgoingLight+=uRim*fr*.85+vec3(uHit)*(.35+fr*1.5);}\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `{float fr=pow(max(0.,1.-saturate(dot(normal,normalize(vViewPosition)))),3.);outgoingLight=mix(outgoingLight,uTint*(.25+dot(outgoingLight,vec3(.5))),uTA);outgoingLight+=uRim*(fr*1.15+pow(max(0.,1.-saturate(dot(normal,normalize(vViewPosition)))),1.6)*.1)+vec3(uHit)*(.35+fr*1.5);}\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'char' + (m.userData.sway ? 1 : 0) + (m.userData.cape ? 1 : 0) + (m.userData.dye ? m.userData.thread ? 2 : 1 : 0);
+  const before = m.onBeforeCompile; m.onBeforeCompile = s => { before(s); const stuff = Q > 0 && stuffOf(m); if (stuff) closeUp(s, stuff); s.uniforms.uBnc = LIT.uBnc; s.uniforms.uBS = LIT.uBS; scatter(s, scatterOf(m)); if (s.fragmentShader.includes('uBnc')) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', BOUNCE('vWq', 'inverseTransformDirection(normal,viewMatrix)') + '#include <lights_fragment_end>'); };
+  m.customProgramCacheKey = () => 'char' + (Q > 0 && stuffOf(m) || '') + (m.userData.sway ? 1 : 0) + (m.userData.cape ? 1 : 0) + (m.userData.dye ? m.userData.thread ? 2 : 1 : 0);
   return m;
 }
 // a pattern is drawn to go once round a full skirt. On a sleeve or a leg only part of it is used, so that it stays the same size.
@@ -82,14 +85,14 @@ function makeWizard(code, teamCol, school) {
   // what a material needs to know to show the pattern dyed or stitched. on: which colour the cloth itself is, so the pattern takes the other one
   const dyed = on => !pat || !k.dye ? {} : { dye: new THREE.Color(k.dye === 2 ? C('met') : on === 'c1' ? C('c2') : C('c1')), thread: k.dye === 2 };
   const CL = 3; const tile = (g, a, b) => { a *= CL; b *= CL; const u = g.attributes.uv; if (!g.attributes.uv1) g.setAttribute('uv1', u.clone()); for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * a, u.getY(i) * b); return g; };
-  const robe = M('cloth', C('c1'), { side: THREE.DoubleSide }), skirtM = M('cloth', C('c1'), Object.assign({ side: THREE.DoubleSide }, em), Object.assign({ sway: 1 }, dyed('c1'))), tabM = M('cloth', C('c2'), { side: THREE.DoubleSide }, { sway: 1 }), man = M('cloth', C('c2'), { side: THREE.DoubleSide }), gold = M('metal', C('met'), { envMapIntensity: 1.5 }), goldS = M('metal', C('met'), { envMapIntensity: 1.5, side: THREE.DoubleSide }, { sway: 1 }), leather = plain('#3a231a', { roughness: .7 }), skin = plain(C('skin'), { roughness: .62 }), hair = plain(C('hairc'), { roughness: .85 }), glow = new THREE.MeshStandardMaterial({ color: '#111', emissive: glowC, emissiveIntensity: 3.4 }), wood = M('wood', '#c9a184');
+  const robe = M('cloth', C('c1'), { side: THREE.DoubleSide }), skirtM = M('cloth', C('c1'), Object.assign({ side: THREE.DoubleSide }, em), Object.assign({ sway: 1 }, dyed('c1'))), tabM = M('cloth', C('c2'), { side: THREE.DoubleSide }, { sway: 1 }), man = M('cloth', C('c2'), { side: THREE.DoubleSide }), gold = M('metal', C('met'), { envMapIntensity: 1.5 }), goldS = M('metal', C('met'), { envMapIntensity: 1.5, side: THREE.DoubleSide }, { sway: 1 }), leather = Object.assign(plain('#4a2c1f', { roughness: .62 }), { userData: { stuff: 'leather' } }), skin = Object.assign(plain(C('skin'), { roughness: .55 }), { userData: { scat: [1.1, .42, .3], stuff: 'skin' } }), hair = Object.assign(plain(C('hairc'), { roughness: .6 }), { userData: { stuff: 'hair', scat: [.4, .36, .3] } }), glow = new THREE.MeshStandardMaterial({ color: '#111', emissive: glowC, emissiveIntensity: 3.4 }), wood = M('wood', '#c9a184');
   [robe, man, tabM, skirtM].forEach(m => m.normalScale.setScalar(.38));
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const mesh = (g, m, p, x = 0, y = 0, z = 0) => { if (m.emissiveMap && !g.attributes.uv1) g.setAttribute('uv1', g.attributes.uv.clone()); if (m.emissiveMap && k.fit > 3) fitPattern(g); const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };
 
   const fit = k.fit; let legs, arms; const chest = new THREE.Group(); chest.position.y = 1; body.add(chest);
   // a hand, hung from a forearm
-  const handOn = (E, s, m) => { const H = new THREE.Group(); H.position.y = -.385; E.add(H); mesh(new RoundedBoxGeometry(.075, .1, .05, 3, .022), m, H); for (let i = 0; i < 4; i++) { const f = mesh(new THREE.CapsuleGeometry(.012, .045, 3, 6), m, H, -.027 + i * .018, -.065, .012); f.rotation.x = -.5; } mesh(new THREE.CapsuleGeometry(.014, .04, 3, 6), m, H, s * -.045, -.02, .02).rotation.z = s * .7; return H; };
+  const handOn = (E, s, m) => { const H = new THREE.Group(); H.position.y = -.385; E.add(H); mesh(handGeo(s), m, H); return H; };
   const X = { k, C, M, plain, mesh, tile, gold, leather, skin, hair, glow, em, dyed, mats, body, chest, handOn, lip: fit === 2 ? plain(new THREE.Color(C('skin')).multiplyScalar(.62), { roughness: .7 }) : null };
   if (fit) ({ legs, arms } = dress(fit, X));
   else {
@@ -112,10 +115,10 @@ function makeWizard(code, teamCol, school) {
   }
   // head
   const head = new THREE.Group(); head.position.y = .62; chest.add(head); mesh(new THREE.CylinderGeometry(.06, .075, .12, 12), skin, head, 0, -.04, 0);
-  const helmed = HIDES_FACE.has(k.hat), masked = MASKS.has(k.face) && !helmed; const dark = k.face === 4, fm = dark ? plain('#07060a', { roughness: 1 }) : skin; const hg = new THREE.SphereGeometry(.145, 32, 24); { const p = hg.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y < 0) { x *= 1 + y * 1.6; z *= 1 + y * .9; } if (z > .05 && y > -.01 && y < .05) z -= .012 * (1 - Math.abs(y - .02) / .03); p.setXYZ(i, x * .93, y * 1.2, z); } hg.computeVertexNormals(); } mesh(hg, fm, head, 0, .12, 0);
+  const helmed = HIDES_FACE.has(k.hat), masked = MASKS.has(k.face) && !helmed; const dark = k.face === 4, fm = dark ? plain('#07060a', { roughness: 1 }) : skin; const sculpt = !dark && !k.form, hg = new THREE.SphereGeometry(.145, sculpt ? 88 : 32, sculpt ? 72 : 24); { const p = hg.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y < 0) { x *= 1 + y * 1.6; z *= 1 + y * .9; } if (z > .05 && y > -.01 && y < .05) z -= .012 * (1 - Math.abs(y - .02) / .03); x *= .93; y *= 1.2; if (sculpt) z += facePush(x, y, z); p.setXYZ(i, x, y, z); } hg.computeVertexNormals(); } mesh(hg, fm, head, 0, .12, 0);
   const bare = !dark && !helmed && !masked;
   if (bare && k.form) femaleFace(X, head);
-  if (bare) { const nz = mesh(new THREE.ConeGeometry(k.form ? .019 : .026, k.form ? .066 : .085, 8).rotateX(-.35), skin, head, 0, k.form ? .108 : .12, k.form ? .144 : .148); [-1, 1].forEach(s => { mesh(new THREE.SphereGeometry(.03, 10, 8).scale(.5, 1.3, .8), skin, head, s * .135, .12, 0); if (k.form) return; const b = mesh(new THREE.CapsuleGeometry(.011, .05, 3, 6), hair, head, s * .053, .172, .13); b.rotation.z = Math.PI / 2 - s * .22; }); }
+  if (bare) { if (k.form) mesh(new THREE.ConeGeometry(.019, .066, 8).rotateX(-.35), skin, head, 0, .108, .144); else [-1, 1].forEach(s => { const lid = mesh(new THREE.SphereGeometry(.0195, 14, 8, 0, Math.PI * 2, 0, 1.15).scale(1.3, .95, .8), skin, head, s * .05, .1425, .1295); lid.rotation.x = .5; mesh(new THREE.TorusGeometry(.023, .0055, 6, 16, 4.6).scale(1, 1.35, 1), skin, head, s * .143, .122, -.004).rotation.set(0, s * 1.35, .6); }); [-1, 1].forEach(s => { mesh(new THREE.SphereGeometry(.03, 10, 8).scale(.5, 1.3, .8), skin, head, s * .135, .12, 0); if (k.form) return; const b = mesh(new THREE.CapsuleGeometry(.011, .05, 3, 6), hair, head, s * .053, .172, .13); b.rotation.z = Math.PI / 2 - s * .22; }); }
   const eyes = [-1, 1].map(s => mesh(new THREE.SphereGeometry(dark ? .022 : .016, 10, 8).scale(1.25, .8, .7), glow, head, s * .05, .142, dark ? .138 : .131)); eyes.forEach(e => e.castShadow = false);
   if (k.face <= 1 && !helmed) { const bd = lathe(k.face ? [[.0, -.42], [.03, -.38], [.055, -.22], [.11, -.07], [.135, .03], [.12, .07]] : [[0, -.52], [.05, -.4], [.12, -.2], [.15, -.04], [.142, .05], [.12, .08]], 26, .22, 13); bd.scale(.86, 1, .55); mesh(bd, hair, head, 0, .07, .075).rotation.x = -.13; const ms = curveTube([[0, .09, .165], [.06, .075, .17], [.11, .02, .14], [.12, -.06, .12]], .024, .006, 14, 6); mesh(ms, hair, head); mesh(mirrored(ms), hair, head); if (k.face) [-.28, -.17].forEach(y => mesh(new THREE.TorusGeometry(.04 + (y + .3) * .25, .012, 6, 16).rotateX(Math.PI / 2), gold, head, 0, .06 + y, .1)); }
   if (k.face === 3 && !helmed) { const ms = curveTube([[0, .085, .16], [.07, .08, .165], [.14, .1, .13], [.17, .15, .11]], .022, .004, 14, 6); mesh(ms, hair, head); mesh(mirrored(ms), hair, head); }
@@ -158,7 +161,7 @@ function makeWizard(code, teamCol, school) {
   const wards = k.staff === WARDS && !CARRIED[school] ? makeWards(arms, glowC, mats) : null;
   if (wards) { A.bare = true; A.wards = wards; }
   return {
-    kit: k, body, legs, root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
+    kit: k, body, chest, head, legs, root, gem, U, shield, iceB, glowC, A, arms, staff, glow, moveStaff, ghosted: false,
     // in first person my own body is not drawn, but it still casts its shadow
     ghost(on) {
       if (this.ghosted === on) return;
@@ -178,7 +181,8 @@ function makeWizard(code, teamCol, school) {
     update(dt, v, yaw, pitch, g, st) {
       root.rotation.y = yaw; const c = Math.cos(yaw), s = Math.sin(yaw), lx = v.x * c - v.z * s, lz = v.x * s + v.z * c, sp = Math.hypot(lx, lz); const fz = st.freeze ? 0 : 1;
       A.mv = damp(A.mv, g ? clamp(sp / 7, 0, 1.3) : .15, 10, dt); A.ph += dt * (3.4 + sp * 1.18) * fz * (lz < -.5 ? -1 : 1); A.air = damp(A.air, g ? 0 : 1, 12, dt); A.cast = Math.max(0, A.cast - dt * ({ pri: 3.6, swing: 2.700, punch: 3.4, parry: 1.650 }[A.castK] || 2.100)); A.hit = Math.max(0, A.hit - dt * 6);
-      A.sw.x = damp(A.sw.x, clamp(lx * .045, -.35, .35), 7, dt); A.sw.z = damp(A.sw.z, clamp(lz * .045, -.3, .4), 7, dt); A.sw.y = damp(A.sw.y, clamp(lz * .1 + Math.max(0, -v.y) * .05, 0, .75), 6, dt); U.uSw.value.copy(A.sw); U.uHit.value = A.hit * A.hit * 1.4;
+      { const d = Math.min(dt, .033), V = A.sv || (A.sv = v3()); for (const [q, to] of [['x', clamp(lx * .045, -.35, .35)], ['z', clamp(lz * .045, -.3, .4)]]) { V[q] += ((to - A.sw[q]) * 95 - V[q] * 9) * d; A.sw[q] = clamp(A.sw[q] + V[q] * d, -.5, .55); } }   // cloth lags behind, swings past and settles
+      A.sw.y = damp(A.sw.y, clamp(lz * .1 + Math.max(0, -v.y) * .05, 0, .75), 6, dt); U.uSw.value.copy(A.sw); U.uHit.value = A.hit * A.hit * 1.4;
       const w = Math.sin(A.ph), w2 = Math.cos(A.ph * 2), m = A.mv, idle = Math.sin(T * 1.7) * (1 - Math.min(1, m)) * fz;
       body.position.y = -.02 + Math.abs(w2) * .035 * m + idle * .008 - A.land * .18; A.land = Math.max(0, A.land - dt * 5);
       const strafe = clamp(lx / 7, -1, 1), fwd = clamp(lz / 7, -1, 1);

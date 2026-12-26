@@ -23,6 +23,12 @@ The team that loses a round gets 300 extra gold to help it catch up (`ROUND_GOLD
 
 You can also practise alone against bots.
 
+## Computer wizards
+
+They play with a person's limits. They only go after somebody they can see in front of them, hear close by or have just been hit by, and otherwise search where they last saw someone. They see your movements slightly late, so a quick change of direction throws off their aim. They let go of the main spell now and then, and think about one other spell at a time.
+
+Each difficulty is one line of numbers in `DIFF` in `src/80_game.js`, with a note above it saying what each number does. The rules are in `src/82_people.js`. To make a difficulty easier, raise `lag` and `err` first.
+
 ## Shooting range
 
 **Shooting range** on the title screen is a place to try things out alone. Nothing there goes over the network. Some dummies stand still and some move, and they come back two seconds after they break. Press **B** (or **Class and spells** on screen) to change class, put any spell on any key and raise its rank, all for free. The top of the screen shows your damage a second.
@@ -39,13 +45,21 @@ The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there
 
 ## Supports
 
+The **Mask Carver** turns into whichever mask he has on. Press a mask's key to wear it, which changes his main attack and how he moves. It stays on until he uses it up, swaps it or holds its key to take it off. Damage dealt charges it (`fill` in the numbers), a fuller mask hits harder, and a full one lets the same key do that beast's finisher. The mask's wait starts when it comes off, charged or not. The numbers are in `src/20_zzz_tcarver.js`, the bodies in `src/66_zzmasks.js` and the spells in `src/86_zzi_carver.js`.
+
+The **Marrowmender** is a support who floats, wearing whatever is picked in the wardrobe. His ultimate, Looming, turns him into a giant with a body of its own beside the arena, under a solar eclipse. The bone on the weapon page is that body's colour: the movement keys slide the left hand (healing) and the mouse slides the right hand (damage). The numbers are in `src/20_zzz_umender.js`, how he holds himself in `src/66_zzzmender.js`, the giant's body in `src/66_zzzz_giant.js` (sculpted by `tools/giant/sculpt.py`, which writes `src/65_giant_data.js`), the eclipse in `src/86_zzl_eclipse.js`, the spells in `src/86_zzj_mender.js` and Looming in `src/86_zzk_loom.js`.
+
+The **Tea Witch** leaves potions around the arena. A pot steeps for ten seconds (`STEEP_FOR`) and gets up to half again as strong (`STEEP_UP`), and she can have six standing (`POTS_MOST`). The host decides who touched one first and tells everybody (the `sip` message). Teammates see what is in each pot, even through walls. Enemies see a plain pot whether it is a potion or a trap, and kick potions over by walking into them. Her last potion also flavours what she throws (`DOSE`). The numbers are in `src/20_zzz_vtea.js`, what she carries in `src/66_zzztea.js`, the potions in `src/86_zzm_tea.js` and her ultimate, Storm in a Teacup, in `src/86_zzn_teastorm.js`. The dome swells to take in a Marrowmender who is Looming, and an eclipse or a full moon shines through it. Puddles that do nothing to you are drawn duller.
+
 The **Lanternkeeper** and the **Runesmith** mostly help other people. A helping spell goes to the teammate you look at, who is marked with a green ring, or to yourself if nobody is in view. Healing, armour that soaks up damage and boosts all charge the helper's ultimate, and helping somebody within six seconds of their kill pays like an assist. That goes for every class that shields or heals its team.
+
+The Runesmith is the plain healer: what he throws heals, and healing somebody does not need becomes armour (`fixUp` in `src/86_zzh_smith.js`). A Patch Kit is opened by the host, the moment its wearer drops below 45% health.
 
 Their names and numbers are in `src/20_zzz_supports.js` and the rules are in `src/86_zzf_support.js`. The range has two hurt friends to practise on.
 
 ## Meters
 
-Rage, the Runefist's combo and the Maestro's crescendo each have a small meter in the bottom right corner. The thin line under it shows how long until it is lost. Venom, stitches, helpings and hooks stacked on you appear there too, and on anybody else as rows of blocks above their name. All of it is in `src/90_zmeters.js`: a class's own meter goes in `ownMeter`, and something stacked on a target goes in `STACKS`.
+Rage, the Mask Carver's charge, the Runefist's combo and the Maestro's crescendo each have a small meter in the bottom right corner. The thin line under it shows how long until it is lost. Venom, stitches, helpings and hooks stacked on you appear there too, and on anybody else as rows of blocks above their name. All of it is in `src/90_zmeters.js`: a class's own meter goes in `ownMeter`, and something stacked on a target goes in `STACKS`.
 
 ## Wardrobe
 
@@ -63,6 +77,26 @@ To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js`
 - **Capture the Flag:** bring the enemy flag back to your own.
 - **Kill Confirmed:** collect the soul tags fallen wizards leave behind.
 - **Free For All:** no teams. First to the kill goal wins the round.
+- **King of the Hill:** a glowing platform travels round the arena. A team scores a point for every second it has the platform to itself. The host picks a new route each round (`hillRoute` in `src/83_zhill.js`), and size, speed and waiting time are at the top of that file.
+- **Class Swap:** free for all where every kill turns you into the next class, with a full set of spells and no shop. Everybody climbs the same shuffled order. The two supports are left out because they need a team, and the Riftwalker is left out while there are computer wizards. The rules are in `src/83_zladder.js`.
+
+## Class groups
+
+Every list of classes is sorted into Damage, Melee, Zone control, Trickster and Support. The groups are only labels: they limit nothing and change no spell. They are set in `src/20_zzzz_roles.js`. A new class goes in with Damage until it is given a group there.
+
+## Class draft
+
+**Class draft** in the match settings is off by default. When it is on, each team votes to ban one to three classes, then the teams take turns picking, and no class is played twice. Banned and taken classes stay that way for class changes between rounds. In the modes without teams everybody votes together, and only a player whose class was banned picks again. It is in `src/83_zdraft.js`.
+
+## Saved builds
+
+The shop's **Saved builds** keep up to four sets of spells, ranks, passives and keys for each class, plus the set from your last match. One press buys everything that is missing, in the order you learned it, for as long as the gold lasts. They are stored in your browser. The code is in `src/91_zbuilds.js`.
+
+## Kill cam, death recap and highlights
+
+When you fall, a panel lists every spell that hit you and what you dealt back, and the kill cam shows your last seconds over your killer's shoulder. Click or press Space to skip it, or turn it off in the settings. It is drawn only on your own screen, from the film each browser already keeps for the play of the match (`src/87_killcam.js`).
+
+After the play of the match, a podium shows the best three wizards and a few silly awards. To add an award, add a line to `FUN` in `src/87_podium.js`.
 
 ## Arenas
 
@@ -72,6 +106,8 @@ There are 30 arenas. The host picks one from a screen of pictures, which can be 
 - **Hazards:** lava and tides that rise, blades, beams, hammers, vents and things that fall from the sky. Knock somebody into a hazard and the kill is yours.
 - **Warnings:** black and yellow tape marks ground that is always dangerous. A shape on the floor fills before something hits it, and what it covers is what gets hit. If you are in danger, the screen says from what and what to do. The death card names whatever killed you.
 - **Jump pads:** always green, and their arrows point to where they can take you.
+
+**Spawn rooms (being tried out in The Crucible):** a team comes back inside a walled room with three doorways and a hatch in the roof. A barrier in each stops every spell from both sides. You are safe inside, cannot cast there, and are walked out after 10 seconds. Outside you have 1.5 seconds of protection, or until you attack, and you cannot go back in. A jump pad at the back throws you out through a fourth barrier in the roof, and that time only starts once you land. The roof is too steep to stand on. It is all in `src/57_rooms.js`, with the times in `HAVEN`. To give another arena one, call `havenRoom` right after `S.home`, and put `W.bases` outside the room. Free For All leaves the rooms shut.
 
 Everything that moves follows the round clock, so all players see it in the same place.
 
@@ -84,6 +120,22 @@ Five recordings in `music/`: `lobby` for the title screen and lobby, `select` fo
 To add a battle song, put the file in `music/`, add it to `TRACKS` with its length in seconds, and add its name to `ARENA_SONGS`. For a clean loop, the file needs one full pass followed by the first second of the song again.
 
 The orchestra and percussion are recordings from Versilian Studios' VSCO 2 Community Edition (public domain, CC0). The choir, electric piano, guitars and drum kit are from GeneralUser GS by S. Christian Collins.
+
+## Lighting
+
+Soft shadows, bounced light, light through skin and cloth, rim light, water and waves, mirrors, caustics, mist, corner shading and motion blur are in `src/45_lighting.js`. Moss, grain, depth in the joints of stone (`weathered`) and rust (`RUST`) are in `src/30_tex.js`. The final colours (ACES), vignette and the old TV screen are in `GRADE`, in `src/95_main.js`. `SWELLS` in `src/45_lighting.js` sets the waves of the open sea.
+
+Hit-stop, squash and stretch, and the ring around your feet (health outside, ultimate inside) are in `src/87_zjuice.js`. They are only for the eye and change nothing about the match.
+
+The textures are photo scans from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), which both give them away under CC0. `tools/make-textures.py` lists which ones and turns them into the files in `textures/`. The files in `textures/hi/` are only loaded on Ultra.
+
+`QUAL` in `src/10_core.js` sets what each graphics setting gets. Low has the soft shadows, skin and rim light. Medium adds grain, corner shading, mist and caustics. High and Ultra add depth in stone, light bouncing between things nearby, motion blur, and mirrors, which draw the arena a second time and are dropped first when a machine struggles.
+
+What keeps this fast is in `src/46_fast.js`. The arena is drawn at about 70% size and built up to full size over several frames (**Smooth edges** in the settings turns that off), depth is drawn first, shadows of things that never move are kept, wizards more than 30 metres away are drawn with fewer pieces, and the textures are packed into BC7 on the graphics card as they load. Anything new that moves in a way of its own may leave a faint trail while upscaling; see `TAA_MOVERS`. Wizards, summoned creatures, the staff in first person, bubbles and the ring at your feet already have their movement followed (`findMovers`).
+
+What reacts to a match is in `src/47_touch.js`: embers, frost and wet ground where spells land (`markGround`), rings in water (`ripple`), grass that bends away from wizards, reflections of the arena you are in, and the close-up cloth, leather, skin and hair of the wizards (`STUFF`).
+
+A sky can have `mist`: 0 for none, 1 for the usual amount, 2 for twice that. New water needs `addPool`, so that light plays on the stone around it and it can be a mirror.
 
 ## Playtest tracing (temporary)
 
@@ -107,6 +159,10 @@ To try it on your own computer, run `python3 -m http.server` in this folder and 
 
 Three.js and PeerJS load from public CDNs, so the game needs an internet connection.
 
-The stone, cloth, metal and wood are pictures in `textures/`, which has to sit next to `index.html`. Without that folder the game still runs, but it paints them itself, and on some Windows computers that takes over ten seconds.
+The stone, cloth, metal and wood are pictures in `textures/`, which has to sit next to `index.html`. Without that folder the game still runs, but it paints simpler ones itself, and on some Windows computers that takes over ten seconds.
 
 Nothing is drawn until the graphics driver has finished building its shader (`src/94_zgate.js`), so new effects never freeze the game. To have something ready before it is first seen, pass it to `prime()`.
+
+On some Windows computers Chrome takes about a quarter of a second for each half of every new shader, and stops all drawing now and then while it does. `gaugeDriver()` measures that at the start. There the title screen comes up with only what it shows, the rest is built behind the menus, and whatever is left when somebody goes in to play is finished behind a bar (`startHold`). Shaders are kept by the browser, so this happens once for each new version. Add `?cold` to the address to see what a first visit is like.
+
+**Automatic graphics** (`src/11_device.js`, `autoScale()` in `src/95_main.js`). On the first three visits the game times the graphics card for a tenth of a second and starts at Low, Medium or High. Slow fights then lower the resolution, or, when the processor is what holds things up, the number of separate things drawn. What that teaches is kept in `save.device` for two weeks, and picking Automatic in the settings starts over. A computer without a graphics card, such as one running tests, starts at Low: set `q` in the saved settings to test another level.

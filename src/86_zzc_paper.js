@@ -158,7 +158,7 @@ KIND.spears = c => {
       g.visible = !e.dead;
     });
     after(at, () => {
-      if (e.dead || has(e, 'stun') || has(e, 'freeze')) return;
+      if (e.dead || has(e, 'stun') || has(e, 'baby') || has(e, 'freeze')) return;
       const d = facingOf(e), p = place(v3()), eyeAt = v3(e.pos.x, e.pos.y + 1.45, e.pos.z), far = eyeAt.clone().addScaledVector(d, 60), hit = eyeAt.clone().lerp(far, ray(eyeAt, far, .05));
       let near = hit.distanceTo(eyeAt);
       for (const u of foes(e.team)) if (segUnit(eyeAt, hit, u, .3) >= 0) near = Math.min(near, midOf(u).distanceTo(eyeAt));
@@ -317,7 +317,7 @@ EACH_FRAME.push(dt => {
 });
 
 // ---- Paper Plane: stand on it and go where you look
-const PLANE_ENDS = ['freeze', 'stun', 'root', 'float', 'grab', 'laugh', 'dance', 'roll', 'heavy'];
+const PLANE_ENDS = ['freeze', 'stun', 'root', 'float', 'grab', 'laugh', 'dance', 'roll', 'baby', 'heavy'];
 KIND.rideplane = c => {
   const { sp, e } = c, dur = sp.dur * (1 + .12 * (c.rk - 1)), f = new Folded(planeNet(), paperMat('cream'), 1.7), g = heldNose(f, 1.15), t0 = T;
   for (const n of ['slow', 'root', 'heavy']) delete e.st[n];

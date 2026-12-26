@@ -16,6 +16,7 @@ function side(K, m) {
   S.rail = (x, y, z, w, d, mat = 'marble') => K.box(m * x, y, m * z, w, .95, d, 0, mat);
   S.rubble = (x, y, z, n, sp) => K.rubble(m * x, y, m * z, n, sp);
   S.put = (mat, g, x, y, z, yaw = 0) => K.put(mat, g, m * x, y, m * z, yaw + flip);
+  S.slab = (g, y, z, mat = 'rock') => K.put(mat, K.boxUV(g), 0, y, m * z, flip);   // a shape made for the half at +z
   S.vent = (x, y, z, up) => vent(m * x, y, m * z, up);
   S.jet = (x, y, z, r, per, off, look, o) => jet(K, m * x, y, m * z, r, per, off, look, o);
   S.lift = (x, z, y0, y1, w, d, per, off, mat) => lift(K, m * x, m * z, y0, y1, w, d, per, off, mat);
@@ -33,7 +34,7 @@ function side(K, m) {
   S.home = (z, y = 0, o = {}) => {
     const w = o.w || 22, d = o.d || 7.6, h = 1.2, top = y + h, mat = o.mat || 'block', lip = o.lip || 'marble'; S.plat(0, y, z, w, h, d, mat, lip); S.stairs(0, y, z - d / 2 - 2.1, 0, w * .4, 3); for (const s of [-1, 1]) S.stairs(s * (w / 2 + 2.1), y, z + 1, -s * Math.PI / 2, 4, 3);
     if (o.wall !== 0) { const H = o.wall || 5.4; S.box(0, y, z + d / 2 + .6, w + 3, H, 1.2, 0, mat); S.box(0, y + H - .1, z + d / 2 + .6, w + 3.4, .35, 1.6, 0, lip, { ghost: 1 }); for (const s of [-1, 1]) S.banner(s * w * .24, y + H - .3, z + d / 2 - .1, H * .7); }
-    for (const s of [-1, 1]) { S.col(s * (w / 2 - 1), top, z + d / 2 - 1, o.colH || 4.4); S.fire(s * (w * .2 + 1.1), top, z - d / 2 + .8, 1); }
+    for (const s of [-1, 1]) { if (o.colH !== 0) S.col(s * (w / 2 - 1), top, z + d / 2 - 1, o.colH || 4.4); S.fire(s * (w * .2 + 1.1), top, z - d / 2 + .8, 1); }
     for (const r of [.3, Math.min(2.3, d / 2 - .8)]) for (let i = 0; i < 5; i++) W.spawns[t].push(v3(m * (i - 2) * w * .16, top, m * (z + r))); W.bases[t] = v3(0, top, m * (z - d / 2 + 1.9));
   };
   return S;

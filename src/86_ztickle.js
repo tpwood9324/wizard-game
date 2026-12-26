@@ -347,26 +347,28 @@ function laughView() {
 function holdPoint(e) {
   if (!has(e, 'grab')) return null;
   const by = unit(e.st.grab.by);
-  if (!by || by.dead || has(by, 'stun') || has(by, 'freeze')) { delete e.st.grab; return null; }
+  if (!by || by.dead || has(by, 'stun') || has(by, 'baby') || has(by, 'freeze')) { delete e.st.grab; return null; }
   return v3(by.pos.x + Math.sin(by.yaw) * 2.3, by.pos.y + .75, by.pos.z + Math.cos(by.yaw) * 2.3);
 }
 
 // ============================================================ THE SPELLS
 // ---- Swat. Right, left, right, left. Third one in a row on the same enemy sets them laughing
+const SWAT_TILT = Math.PI / 4;   // how far the fingers have tipped up when a swat ends
 KIND.swat = (c, o, dir) => {
   const { sp, e } = c, i = e.swatN = e.swatN ? 0 : 1, s = i ? 1 : -1, reach = sp.range * (1 + .03 * (c.rk - 1)), up = v3(0, 1, 0);
   const at = v3(e.pos.x, e.pos.y + 1.15, e.pos.z);
-  // A slap: the hand starts upright, tips over until it lies level with the floor, and comes across palm first with the fingers trailing a little.
-  // That keeps its back turned to its owner, so its whole shape shows. It is in the middle when the blow lands
-  handMove(e, i, .54, (k, D, W) => {
-    const a = s * (1.1 - 2.05 * smooth(k, .1, .52)), d = dir.clone().applyAxisAngle(up, a);
+  // A slap: the hand starts upright, tips over until it lies level with the floor, and comes across palm first with the thumb up.
+  // The wrist turns with the swing. Fingers trail at first, point ahead as the blow lands, and end up pointing the way the hand went,
+  // so on the far side its owner sees the palm, with the wrist nearest the middle
+  // By then the whole hand has tipped to 45 degrees
+  handMove(e, i, .6, (k, D, W) => {
+    const a = s * (1.1 - (seeFp(e) ? 1.62 : 2) * smooth(k, .1, .48)), d = dir.clone().applyAxisAngle(up, a);
     D.p.copy(W.chest).addScaledVector(d, reach * .62);
-    // it turns with the swing up to the middle, and holds that angle after, so the open cuff never faces its owner
-    const out = flatDir(dir).applyAxisAngle(up, s * Math.max(0, a * s)), across = v3(out.z, 0, -out.x).multiplyScalar(-s), level = smooth(k, .04, .22);
+    const level = smooth(k, .04, .22), turn = lerp(-.93, 1.62, smooth(k, .17, .47)), tilt = SWAT_TILT * smooth(k, .2, .47), out = flatDir(dir).applyAxisAngle(up, a * smooth(Math.abs(a), 0, .5)), across = v3(out.z, 0, -out.x).multiplyScalar(-s);
     D.p.y += seeFp(e) ? .1 : lerp(.55, .3, level);
-    D.f = out.clone().multiplyScalar(.6).addScaledVector(across, -.8).multiplyScalar(level);
-    D.f.y = 1 - level;
-    D.n = out.clone().multiplyScalar(.8).addScaledVector(across, .6);
+    D.f = out.clone().multiplyScalar(Math.cos(turn)).addScaledVector(across, Math.sin(turn)).multiplyScalar(level * Math.cos(tilt));
+    D.f.y = 1 - level + level * Math.sin(tilt);
+    D.n = across.clone().multiplyScalar(Math.cos(turn)).addScaledVector(out, -Math.sin(turn));
     D.s = 2.4 * seen(e);
     D.pose = 'open';
     D.wig = 0;
@@ -426,7 +428,7 @@ KIND.tickle = (c, o, dir) => {
   });
   zones.push({ c, custom: true, u: T + sp.dur, tick: T + .12, step() {
     const a = v3(e.pos.x, e.pos.y + 1.3, e.pos.z), b = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z);
-    if (T > this.u || e.dead || !alive(u) || has(e, 'stun') || has(e, 'freeze') || a.distanceTo(b) > sp.range + 2 || !exposed(a, u, b)) { state.on = false; return false; }
+    if (T > this.u || e.dead || !alive(u) || has(e, 'stun') || has(e, 'baby') || has(e, 'freeze') || a.distanceTo(b) > sp.range + 2 || !exposed(a, u, b)) { state.on = false; return false; }
     if (T > this.tick) {
       this.tick = T + .25;
       burst(b, 4, { spd: [1, 3], life: [.4, .8], s0: .11, s1: .04, tile: 8, c: EL.tickle.l2, c2: EL.tickle.l, hdr: 1.4, add: .3, up: 1, spin: 6 });

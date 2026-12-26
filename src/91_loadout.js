@@ -9,7 +9,7 @@ function drawLoadout() {
   $('loadout').innerHTML = `<h3>Your keys</h3><p id="ldMsg" role="status"></p><div id="slots">` + Object.keys(SLOTS).map(k => {
     const id = S[k];
     return `<button class="slot" data-slot="${k}" ${id ? `data-spell="${id}"` : ''}><kbd>${esc(slotKey(k))}</kbd><span class="pic">${id ? spellIcon(id) : ''}</span><span class="txt"><b>${id ? SPELLS[id].name : 'Empty'}</b><small>${id ? KIND_NAME[SPELLS[id].cat] : 'Drop any spell here'}</small></span></button>`;
-  }).join('') + '</div>';
+  }).join('') + '</div>' + drawBuilds();
   markSlots();
 }
 function markSlots() {

@@ -3,7 +3,7 @@
 const ROOM_R = 12.5;
 const ROOM = { on: false, root: null, g: null, dome: null, env: null, c: v3(-300, 0, -520), a: .5, mats: {},
   sky: { top: '#161a3c', mid: '#5a3a78', low: '#e2906c', sun: '#ffd9b0', sunI: 4.4, amb: 1.5, fog: '#8a6f86', stars: 0, exp: 1.15, dir: v3(.2, .5, .94).normalize() } };
-const menuRoom = () => ['home', 'ward', 'lobby', 'pick'].includes(screenNow);
+const menuRoom = () => ['home', 'ward', 'lobby', 'pick', 'draft', 'podium'].includes(screenNow);
 const skyNow = () => ROOM.on ? ROOM.sky : MAPS[W.map].sky;
 // something to stand on, so that spells shown here find the ground
 const roomFloor = () => Object.assign(cylCol(ROOM.c.x, -6, ROOM.c.z, ROOM_R, 6), { floor: true });
@@ -66,6 +66,7 @@ function lightRoom(on) {
   c.left = c.bottom = -e;
   c.right = c.top = e;
   c.updateProjectionMatrix();
+  fitSun();
 }
 // puts up the room or the arena, whichever the screen calls for. Safe to call at any time: it does nothing unless something changed
 function stepRoom() {

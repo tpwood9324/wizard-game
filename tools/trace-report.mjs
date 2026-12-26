@@ -24,7 +24,7 @@ say('Files:', files.join(', '), bad ? `(${bad} broken lines)` : '');
 for (const [name, L] of who) {
   const of = k => L.filter(o => o.k === k), secs = of('sec').filter(o => !o.hidden && o.fps > 0), fight = secs.filter(o => o.ph === 'fight');
   say(`\n================ ${name}`);
-  for (const o of of('start')) say(`${o.build} | ${o.gpu} | ${o.cores} cores | ${short(o.window)} | quality ${o.quality} (${o.q}) | ${o.when}`);
+  for (const o of of('start')) say(`${o.build} | ${o.gpu} | ${o.cores} cores | ${short(o.window)} | quality ${o.quality} (${o.q})${o.device ? `, card speed ${o.device.score}` : ''} | ${o.when}`);
   for (const o of of('phase')) say(`  ${o.t}s ${o.ph} round ${o.rd} on ${o.map} (${o.mode})`);
   const mean = (A, f) => A.length ? (A.reduce((s, o) => s + (f(o) || 0), 0) / A.length).toFixed(1) : '-';
   for (const [n, A] of [['fights', fight], ['everything', secs]]) say(`${n}: ${A.length}s, ${mean(A, o => o.fps)} fps, ${mean(A, o => o.own)} ms game code, ${mean(A, o => o.gpu)} ms graphics card, tracing itself ${A.length ? (A.reduce((s, o) => s + o.trace, 0) / A.length).toFixed(3) : '-'} ms a frame`);

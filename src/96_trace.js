@@ -15,6 +15,17 @@ const TR_PART = 400000, TR_KEEP = 6000;   // bytes in one file, and lines held w
 const trRound = (x, n = 10) => Math.round(x * n) / n;
 const trTime = () => trRound(performance.now() / 1000, 100);
 
+// ?cold at the end of the address: every shader is made a little different, so that nothing the browser kept from earlier visits is used
+// It also plays the part of a slow driver: see gaugeDriver in 94_zgate.js
+if (/[?&]cold\b/.test(location.search)) {
+  const P = WebGL2RenderingContext.prototype, was = P.shaderSource, n = (Math.random() * 9 + 1).toFixed(6);
+  P.shaderSource = function (s, src) {
+    const end = src.lastIndexOf('}'), out = src.match(/out\s+(?:highp\s+|mediump\s+)?vec4\s+(\w+)\s*;/), vert = this.getShaderParameter(s, this.SHADER_TYPE) === this.VERTEX_SHADER;
+    if (end > 0 && (vert || out)) src = src.slice(0, end) + (vert ? 'gl_Position.x+=gl_Position.w*' + n + 'e-9;' : out[1] + '.r+=' + n + 'e-9;') + src.slice(end);
+    return was.call(this, s, src);
+  };
+}
+
 // ---- putting timers around the game's functions. Each one counts only its own time, not that of a timed function inside it
 function trTimed(name, fn) {
   const i = TR.names.push(name) - 1;
@@ -169,7 +180,7 @@ function trSecond(now) {
   const F = TR.frames.slice(0, TR.nf).sort(), secs = (now - TR.secAt) / 1000, I = renderer.info, parts = {};
   if (F.length) TR.median = F[F.length >> 1];
   for (const i of trParts(TR.sum, 1, 8)) parts[TR.names[i]] = [trRound(TR.sum[i]), trRound(TR.top[i])];
-  const o = { k: 'sec', fps: trRound(TR.nf / secs), mid: trRound(TR.median), p95: trRound(F.length ? F[Math.floor(F.length * .95)] : 0), max: trRound(F.length ? F[F.length - 1] : 0), own: trRound(TR.own / Math.max(1, TR.nf)), gpu: trRound(TR.gpu), gpuMax: trRound(TR.gpuMax), parts, n: trCounts(), mem: [I.memory.geometries, I.memory.textures, I.programs.length], heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, q: Q, res: trRound(dyn, 100), ph: MS ? MS.ph : screenNow, trace: trRound(TR.costSum / Math.max(1, TR.nf), 1000) };
+  const o = { k: 'sec', fps: trRound(TR.nf / secs), mid: trRound(TR.median), p95: trRound(F.length ? F[Math.floor(F.length * .95)] : 0), max: trRound(F.length ? F[F.length - 1] : 0), own: trRound(TR.own / Math.max(1, TR.nf)), gpu: trRound(TR.gpu), gpuMax: trRound(TR.gpuMax), parts, n: trCounts(), mem: [I.memory.geometries, I.memory.textures, I.programs.length], heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, q: Q, res: trRound(dyn, 100), ease: easeNow(), draw: airPass ? [airPass.view.width, airPass.view.height] : 0, up: upscaling() ? 1 : 0, mirror: MIR.of ? 1 : 0, load: trRound(LOAD.k, 100), ph: MS ? MS.ph : screenNow, trace: trRound(TR.costSum / Math.max(1, TR.nf), 1000) };
   if (Object.keys(TR.counts).length) o.ev = TR.counts;
   if (TR.hushed) o.moreSpikes = TR.hushed;
   if (document.hidden) o.hidden = 1;
@@ -338,7 +349,7 @@ function trStart() {
   const g = gl.getExtension('WEBGL_debug_renderer_info');
   TR.secAt = TR.start = performance.now();
   TR.on = true;
-  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, gpuTimer: !!TR.ext });
+  trWrite({ k: 'start', build: BUILD, when: new Date().toString(), browser: navigator.userAgent, gpu: g ? gl.getParameter(g.UNMASKED_RENDERER_WEBGL) : '', cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, window: [innerWidth, innerHeight, devicePixelRatio], quality: save.q, q: Q, device: DEVICE, gpuTimer: !!TR.ext });
   if (!TR.watch && window.PerformanceObserver && PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')) {   // Chrome's own account of a slow frame, naming the function
     TR.watch = new PerformanceObserver(l => {
       if (TR.on) for (const f of l.getEntries().slice(0, 4)) if (f.duration > 70) trWrite({ k: 'slow', at: trRound(f.startTime / 1000, 100), ms: Math.round(f.duration), blocked: Math.round(f.blockingDuration), scripts: f.scripts.filter(s => s.duration > 5).slice(0, 4).map(s => [s.invoker, s.sourceFunctionName, Math.round(s.duration), Math.round(s.forcedStyleAndLayoutDuration)]) });

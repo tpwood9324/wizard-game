@@ -264,6 +264,19 @@ HOLDS.wetpaint = () => {
   return { o, pose(shut, t) { mound.scale.set(shut, Math.max(.01, shut), shut); strings.scale.set(1, Math.max(.01, shut) * (1 + .08 * Math.sin(t * 13)), 1); } };
 };
 
+// the Mask Carver's web: wound round the body and stuck to the floor
+HOLDS.spiderweb = () => {
+  const o = new THREE.Group(), wrap = holdMesh('MkWrap', () => { const q = []; for (let i = 0; i < 9; i++) q.push(holdLoop(.42 + (i % 2) * .05, .16 + i * .13, .016, (i % 3 - 1) * .3, i * 1.3)); return fuse(q); }, webMat()), floor = new THREE.Mesh(webGeo(), webMat());
+  o.add(wrap, floor);
+  return { o, pose(shut) { const s = 1.8 - shut * .8; wrap.scale.set(s, Math.max(.01, shut), s); floor.scale.set(1.1 * shut + .01, 1, 1.1 * shut + .01); } };
+};
+
+// ---- Marrowmender: long fingers out of the floor, closed round the legs
+HOLDS.gravegrasp = () => {
+  const o = new THREE.Group(), L = [0, 1, 2].map(i => { const J = new THREE.Group(), h = bigHand(i % 2 ? 1 : -1, .85, .42); J.rotation.y = i * 2.094; h.rotation.x = Math.PI; h.position.set(0, -.1, -.42); J.add(h); o.add(J); return h; });
+  return { o, pose(shut) { L.forEach((h, i) => { h.position.y = -1 + shut * .92; h.position.z = -.62 + shut * .22; h.rotation.x = Math.PI + .3 * shut + Math.sin(T * 8 + i) * .03; }); } };
+};
+
 // any other class that comes to hold somebody: shackles of light in its own colour, chained to the floor
 function plainHold(el) {
   const o = new THREE.Group(), m = holdGlow(el, EL[el].c, 2.2);

@@ -13,7 +13,7 @@ const shuttle = (t, per, off = 0, rest = .3) => { const p = cycleOf(t, per, off)
 // ---- shared looks, made once an arena and freed with it
 function partMat(name) {
   const M = MAPS[W.map]; if (W.mats[name]) return W.mats[name];
-  const make = { stone: () => pbr('flag', M.stone), block: () => pbr('block', M.block), rock: () => pbr('rock', M.rock), marble: () => pbr('marble', M.marble), metal: () => pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), plank: () => plankMat(M), wood: () => pbr('wood', '#fff'), glow: () => glowMat(M.glow || '#ffb04a'), gem: () => gemMat(M.gem || '#7ad0ff'), steel: () => pbr('metal', '#c9d2dc', { envMapIntensity: 1.6 }), cloth: () => pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), hedge: () => pbr('cloth', '#22401a') };
+  const make = { stone: () => pbr('flag', M.stone), block: () => pbr('block', M.block), rock: () => pbr('rock', M.rock), marble: () => pbr('marble', M.marble), metal: () => borable(pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), true), plank: () => plankMat(M), wood: () => pbr('wood', '#fff'), glow: () => glowMat(M.glow || '#ffb04a'), gem: () => gemMat(M.gem || '#7ad0ff'), steel: () => borable(pbr('metal', '#c9d2dc', { envMapIntensity: 1.6 }), true), cloth: () => pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), hedge: () => pbr('cloth', '#22401a') };
   return W.mats[name] = make[name]();
 }
 const plankMat = M => { const m = pbr('wood', M.plank || '#ffffff'); m.color.multiplyScalar(1.9); return m; };
@@ -140,13 +140,14 @@ function skyfall(K, look, o) {
 }
 
 // lava, water or acid, seen from above. flow: how fast it runs along z
-const poolMat = (look, flow = 0) => new THREE.ShaderMaterial({ transparent: look > 0, depthWrite: look === 0, uniforms: { nz: NZ, t: WIND, k: { value: look }, fl: { value: flow }, sd: { value: new V3(...MAPS[W.map].sky.dir).normalize() } }, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `varying vec3 w;uniform float t,k,fl;uniform vec3 sd;${RNOISE}void main(){vec2 z=(w.xz-vec2(0.,t*fl))*.16;float q=fbm(z+t*.05+fbm(z*1.7-t*.04,999.)*1.3,999.),v=pow(max(0.,1.-abs(2.*q-1.)),4.),h=smoothstep(.5,.75,fbm(z*.6-t*.03,999.));vec3 c;float a=1.;if(k<.5)c=mix(vec3(.1,.018,.01),vec3(2.2,.5,.05),clamp(v*.9+h*.8,0.,1.));else if(k<1.5){vec3 V=normalize(cameraPosition-w);float f=pow(1.-max(V.y,0.),3.);c=mix(vec3(.02,.14,.18),vec3(.55,.8,.85),f*.7)+vec3(.8,.95,1.)*smoothstep(.72,.95,v)*.5;a=.8;}else{c=mix(vec3(.08,.16,.02),vec3(.55,1.1,.12),clamp(v*.7+h*.5,0.,1.));a=.86;}gl_FragColor=vec4(c,a);}` });
+const poolMat = (look, flow = 0) => new THREE.ShaderMaterial({ transparent: look > 0, depthWrite: look === 0, uniforms: { ...waterUniforms(), nz: NZ, t: WIND, k: { value: look }, fl: { value: flow }, sd: { value: new V3(...MAPS[W.map].sky.dir).normalize() } }, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `varying vec3 w;uniform float t,k,fl;uniform vec3 sd;${RNOISE}${WATER_GLSL}void main(){vec2 z=(w.xz-vec2(0.,t*fl))*.16;float q=fbm(z+t*.05+fbm(z*1.7-t*.04,999.)*1.3,999.),v=pow(max(0.,1.-abs(2.*q-1.)),4.),h=smoothstep(.5,.75,fbm(z*.6-t*.03,999.));vec3 c;float a=1.;if(k<.5)c=mix(vec3(.1,.018,.01),vec3(2.2,.5,.05),clamp(v*.9+h*.8,0.,1.));else if(k<1.5){float foam=smoothstep(.74,.97,v)*.45;vec4 q2=water(w,vec2(0.,t*fl),t,.55,2.2,vec2(0.));c=q2.rgb+vec3(.8,.95,1.)*foam*.8;a=min(1.,q2.a+foam);}else{c=mix(vec3(.08,.16,.02),vec3(.55,1.1,.12),clamp(v*.7+h*.5,0.,1.));a=.86;}gl_FragColor=vec4(c,a);}` });
 // a pool that rises over low ground and drains again. kind: 'lava' | 'water' | 'acid'. o: x, z, w, d (or r for a round one)
 const TIDE = { lava: ['Lava', '#ff6a1a', 15, 0], water: ['Flood', '#4ac8d8', 7, 1], acid: ['Poison spores', '#8fe04a', 11, 2] };
 function tide(K, kind, o) {
   const [name, col, dmg, look] = TIDE[kind], { x = 0, z = 0, lo = -.6, hi, per, off = 0, hold = 7 } = o, warn = 4, rise = 3;
   const m = poolMat(look);
   const s = new THREE.Mesh((o.r ? new THREE.CircleGeometry(o.r, 72) : new THREE.PlaneGeometry(o.w, o.d)).rotateX(-Math.PI / 2), m); s.position.set(x, lo, z); s.renderOrder = 4; W.root.add(s);
+  if (kind === 'water') addPool({ x, z, hx: o.r || o.w / 2, hz: o.r || o.d / 2, r: o.r || 0, level: () => s.position.y, on: () => s.visible });
   const over = p => o.r ? Math.hypot(p.x - x, p.z - z) < o.r : Math.abs(p.x - x) < o.w / 2 && Math.abs(p.z - z) < o.d / 2;
   const at = t => { const p = cycleOf(t, per, off)[1]; return p < warn ? lo : p < warn + rise ? lerp(lo, hi, ease3((p - warn) / rise)) : p < warn + rise + hold ? hi : lerp(hi, lo, ease3(clamp((p - warn - rise - hold) / rise, 0, 1))); };
   let bell = -1; const h = haz({ code: hazCode(name), every: .5, foot: () => false, tide: true, over, hi, level: at,
@@ -159,7 +160,7 @@ function tide(K, kind, o) {
 
 // a heavy blade on a long arm, swinging across a lane. yaw: the line it swings along
 function pendulum(K, x, y, z, L, amp, per, yaw, off = 0, r = 1.7) {
-  const parts = [['metal', new THREE.CylinderGeometry(.11, .11, L - r * .6, 8).translate(0, -(L - r * .6) / 2, 0)], ['metal', new THREE.SphereGeometry(.36, 14, 10)], ['steel', new THREE.CylinderGeometry(r, r, .16, 36, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(-Math.PI / 2).translate(0, -L + .3, 0)], ['metal', new THREE.CylinderGeometry(r * .5, r * .5, .34, 24).rotateX(Math.PI / 2).translate(0, -L + .5, 0)]], g = partGroup(parts), ang = t => amp * Math.sin(t / per * Math.PI * 2 + off); g.position.set(x, y, z); g.rotation.order = 'YXZ'; const sx = Math.cos(yaw), sz = -Math.sin(yaw); let side = 0;
+  const parts = [['metal', new THREE.CylinderGeometry(.11, .11, L - r * .6, 8).translate(0, -(L - r * .6) / 2, 0)], ['metal', new THREE.SphereGeometry(.36, 14, 10)], ['steel', new THREE.CylinderGeometry(r, r, .16, 36, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(-Math.PI / 2).translate(0, -L + .3, 0)], ['metal', new THREE.CylinderGeometry(r * .5, r * .5, .34, 24).rotateX(Math.PI / 2).translate(0, -L + .5, 0)]], g = partGroup(parts), ang = t => amp * Math.sin(t / per * Math.PI * 2 + off); g.position.set(x, y, z); g.rotation.order = 'YXZ'; W.swings.push({ g, L, r, at: v3() }); const sx = Math.cos(yaw), sz = -Math.sin(yaw); let side = 0;
   const near = (p, t, R) => { const a = ang(t), q = Math.sin(a) * L, bx = x + sx * q, bz = z + sz * q, by = y - Math.cos(a) * L; const dx = p.x - bx, dz = p.z - bz, al = dx * sx + dz * sz, ac = -dx * sz + dz * sx; return Math.abs(al) < r + R && Math.abs(ac) < .4 + R && p.y < by + r && p.y + PH > by - r * .8; };
   // the taped lane is as long as the blade is low enough to touch somebody
   W.tape.push(() => { const gy = groundAt(x, z, y - L + .5, .02), a = Math.min(amp, Math.acos(clamp((y - gy - PH - r * .8) / L, 0, 1))); tapeBox(x, z, 1.7, 2 * (Math.sin(a) * L + r), gy, yaw + Math.PI / 2); });
@@ -170,9 +171,15 @@ function pendulum(K, x, y, z, L, amp, per, yaw, off = 0, r = 1.7) {
 }
 
 // beams that turn about a post. low ones are jumped, high ones are ducked under
+// a beam that is white hot in the middle and keeps its colour toward the edges
+function sweepMat(col) {
+  return new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(col) }, t: WIND },
+    vertexShader: 'varying vec3 n,v,p;void main(){vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-q.xyz;p=position;gl_Position=projectionMatrix*q;}',
+    fragmentShader: 'varying vec3 n,v,p;uniform vec3 c;uniform float t;void main(){float f=max(0.,dot(normalize(n),normalize(v)));f*=f;f*=.85+.15*sin(t*14.+(p.x+p.y+p.z)*5.);gl_FragColor=vec4(c*(.55+2.2*f)+vec3(1.,.75,.5)*pow(f,4.)*3.,1.);}' });
+}
 function sweeper(K, x, y, z, ri, R, n, w, o = {}) {
-  const col = o.col || '#ff5a3a', hgt = o.y ?? .55, m = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(3) }), m2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(col), transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false }), g = new THREE.Group();
-  for (let i = 0; i < n; i++) { const a = i / n * 6.2832; for (const [q, mm] of [[.07, m], [.26, m2]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(q, q, R - ri, 10).rotateX(Math.PI / 2).translate(0, 0, (R + ri) / 2), mm); b.rotation.y = a; g.add(b); } const e = new THREE.Mesh(new THREE.OctahedronGeometry(.34), m); e.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.add(e); } g.position.set(x, y + hgt, z); W.root.add(g); if (hgt < 1) tapeRing(x, z, R + .3, y);
+  const col = o.col || '#ff5a3a', hgt = o.y ?? .55, m = sweepMat(col), m2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(col), transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false }), g = new THREE.Group();
+  for (let i = 0; i < n; i++) { const a = i / n * 6.2832; for (const [q, mm] of [[.07, m], [.26, m2]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(q, q, R - ri, 10).rotateX(Math.PI / 2).translate(0, 0, (R + ri) / 2), mm); b.rotation.y = a; g.add(b); } const e = new THREE.Mesh(new THREE.SphereGeometry(.24, 18, 12), m); e.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.add(e); } g.position.set(x, y + hgt, z); W.root.add(g); if (hgt < 1) tapeRing(x, z, R + .3, y);
   const near = (e, t, pad) => { const dx = e.pos.x - x, dz = e.pos.z - z, d = Math.hypot(dx, dz); if (d < ri - .3 || d > R + .5 || e.pos.y > y + hgt + .12 || bodyTop(e) < y + hgt || e.pos.y < y - 2) return false; const a = Math.atan2(dx, dz) - w * t; for (let i = 0; i < n; i++) { const q = angDiff(i / n * 6.2832, a); if (Math.abs(q) < 1.5 && Math.abs(Math.sin(q) * d) < pad) return true; } return false; };
   haz({ code: hazCode('Energy beam'), every: .8, foot: () => false, beam: true, tell: e => soon(.6, k => near(e, W.clk + k, .6)) ? hgt > 1 ? 'Crouch under it' : 'Jump over it' : null, high: hgt > 1, near: (e, k) => near(e, W.clk + k, .8),
     hit: e => { if (!near(e, W.clk, .5)) return null; const dx = e.pos.x - x, dz = e.pos.z - z, d = Math.hypot(dx, dz) || 1, s = Math.sign(w); return [20, dz / d * 7 * s, 6, -dx / d * 7 * s]; }, bad: () => null, step: () => { g.rotation.y = w * W.clk; m2.opacity = .22 + .1 * Math.sin(T * 9); } });
@@ -247,7 +254,7 @@ function hazTell(e) { for (const h of W.haz) { const t = h.tell && h.tell(e); if
 // paths go around dangerous ground when there is another way
 function markHazards() { for (const n of W.nodes) if (W.haz.some(h => h.foot(n))) n.hz = true; for (const n of W.nodes) for (const e of n.e) if (W.nodes[e[0]].hz) e[1] += 6; }
 // somewhere dry to run to while a pool is up, or null
-function dryGoal(e) { for (const h of W.haz) if (h.tide && h.soon() && h.over(e.pos) && e.pos.y < h.hi + .2) { if (!h.dry) { const a = nearNode(W.spawns[0][0]), seen = new Set([a.i]), q = [a.i]; while (q.length) for (const [n] of W.nodes[q.pop()].e) if (!seen.has(n)) { seen.add(n); q.push(n); } h.dry = [...seen].map(i => W.nodes[i]).filter(n => n.y > h.hi + .3 && n.e.length > 2); } let b = null, bd = 1e9; for (const n of h.dry) { const d = Math.hypot(n.x - e.pos.x, n.z - e.pos.z) + (n.y - e.pos.y) * 1.8; if (d < bd) { bd = d; b = n; } } return b; } return null; }
+function dryGoal(e) { for (const h of W.haz) if (h.tide && h.soon() && h.over(e.pos) && e.pos.y < h.hi + .2) { if (!h.dry) { const a = nearNode(W.out || W.spawns[0][0]), seen = new Set([a.i]), q = [a.i]; while (q.length) for (const [n] of W.nodes[q.pop()].e) if (!seen.has(n)) { seen.add(n); q.push(n); } h.dry = [...seen].map(i => W.nodes[i]).filter(n => n.y > h.hi + .3 && n.e.length > 2); } let b = null, bd = 1e9; for (const n of h.dry) { const d = Math.hypot(n.x - e.pos.x, n.z - e.pos.z) + (n.y - e.pos.y) * 1.8; if (d < bd) { bd = d; b = n; } } return b; } return null; }
 const drowned = p => W.haz.some(h => h.tide && h.soon() && h.over(p) && p.y < h.hi);
 function botDodge(e, mx, mz) {
   for (const h of W.haz) {

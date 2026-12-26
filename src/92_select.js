@@ -354,10 +354,11 @@ function waitForCut() {
 
 // ---- the screen itself
 const PICK = { look: '', sig: '', t: 0 };
-const pickKeys = () => Object.keys(SCHOOLS);
+const pickKeys = roleKeys;
 const portrait = k => PORTRAIT[k] ? `<img src="${PORTRAIT[k]}" alt="" draggable="false">` : icon(SCH_ICON[k], k);
+const pickTile = k => `<button class="pt" data-s="${k}" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><b>${SCHOOLS[k].name}</b><span class="who"></span></button>`;
 function buildPick() {
-  $('pkGrid').innerHTML = pickKeys().map(k => `<button class="pt" data-s="${k}" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><b>${SCHOOLS[k].name}</b><span class="who"></span></button>`).join('') + '<button class="pt any" data-s="?" style="--el:#ff8fd0;--dk:#5a2145"><span class="face">?</span><b>Random</b><span class="who"></span></button>';
+  $('pkGrid').innerHTML = byRole(pickTile) + '<button class="pt any" data-s="?" style="--el:#ff8fd0;--dk:#5a2145"><span class="face">?</span><b>Random</b><span class="who"></span></button>';
 }
 // changing class between rounds, from the shop. on: this screen is open for that. sel: the class picked so far, which changes nothing until it is confirmed.
 // want, n: what a guest has asked the host for, and in which phase
@@ -383,7 +384,7 @@ function drawSwap() {
 }
 function confirmSwap() {
   const k = SWAP.sel;
-  if (k === me.school) { closePick(); return; }
+  if (k === me.school || !canTake(k, row(me.id))) { closePick(); return; }
   closePick();
   if (isHost()) {
     row(me.id)[3] = k;
@@ -406,7 +407,7 @@ function classChanged() {
   $('cards').scrollTop = 0;
   sfx(me.school + '_c', null, .7);
 }
-function openPick(swap) { SWAP.on = swap === true; audioStart(); sfx('ui'); setScreen('pick'); setPreview(); PICK.look = PICK.sig = ''; lookAt(pickNow()); drawPick(); drawSwap(); const b = $('pkGrid').querySelector(`[data-s=${pickNow()}]`); if (b) b.focus({ preventScroll: true }); }
+function openPick(swap) { SWAP.on = swap === true; audioStart(); sfx('ui'); setScreen('pick'); setPreview(); PICK.look = PICK.sig = ''; lookAt(pickNow()); drawPick(); drawSwap(); const b = $('pkGrid').querySelector(`[data-s=${pickNow()}]`); if (b) { b.focus({ preventScroll: true }); const G = $('pkGrid'); G.scrollTop += b.getBoundingClientRect().top - G.getBoundingClientRect().top - G.clientHeight / 2; } }
 function closePick() {
   READY.want = ''; endCut(); sfx('ui');
   if (SWAP.on) { SWAP.on = false; show('book', false); setScreen('shop'); setPreview(); drawShop(); return; }
@@ -416,13 +417,13 @@ function closePick() {
 function lookAt(k) {
   if (PICK.look === k) return; PICK.look = k; if (screenNow === 'pick' && !CUT.on && k !== '?') { setPreview(); if (T > (PICK.fx || 0)) { PICK.fx = T + .2; PV.m.cast('off'); runeCircle(PV.pos, EL[k].c, 1.7, .8); } } const any = k === '?', C = SCHOOLS[k], P = $('pick'); P.style.setProperty('--el', any ? '#ff8fd0' : EL[k].c);
   $('pkName').textContent = any ? 'Random' : C.name; $('pkBlurb').textContent = any ? 'Let the leylines decide.' : C.blurb;
-  $('pkTraits').textContent = any ? '' : [BASE_HP + (C.hp || 0) + ' health', C.spd ? '+' + Math.round((C.spd - 1) * 100) + '% speed' : 'Normal speed', (C.dashes || 1) + (C.dashes > 1 ? ' dashes' : ' dash')].join(' · ');
+  $('pkTraits').textContent = any ? '' : [roleText(k), BASE_HP + (C.hp || 0) + ' health', C.spd ? '+' + Math.round((C.spd - 1) * 100) + '% speed' : 'Normal speed', (C.dashes || 1) + (C.dashes > 1 ? ' dashes' : ' dash')].join(' · ');
   $('pkStart').innerHTML = any ? '' : C.start.map(s => `<span>${spellIcon(s)}${SPELLS[s].name}</span>`).join('');
 }
 // who has chosen what, kept up to date as friends change their minds
 function drawPick() {
   const L = MS ? MS.ps.filter(r => !r[5]).map(r => [r[10] === NET.id ? pickNow() : r[3], r[10] === NET.id ? 'You' : r[1], r[10] === NET.id]) : [], sig = JSON.stringify(L); if (sig === PICK.sig) return; PICK.sig = sig;
-  for (const b of $('pkGrid').children) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
+  for (const b of $('pkGrid').querySelectorAll('.pt')) { const k = b.dataset.s, on = k === pickNow(); b.classList.toggle('on', on); b.classList.toggle('gone', SWAP.on && k !== '?' && !canTake(k, row(me.id))); b.setAttribute('aria-pressed', on); b.querySelector('.who').innerHTML = L.filter(q => q[0] === k).map(q => `<i class="${q[2] ? 'me' : ''}">${esc(q[1])}</i>`).join(''); }
 }
 function stepPick(dt) {
   if (screenNow !== 'pick') { READY.want = ''; return; }
@@ -433,14 +434,14 @@ function stepPick(dt) {
 }
 function chooseClass(k) {
   if (!SCHOOLS[k]) return;
-  if (SWAP.on) { SWAP.sel = k; lookAt(k); setPreview(); drawPick(); drawSwap(); sfx('ui'); playCut(k); return; }
+  if (SWAP.on) { if (!canTake(k, row(me.id))) { sfx('no'); return; } SWAP.sel = k; lookAt(k); setPreview(); drawPick(); drawSwap(); sfx('ui'); playCut(k); return; }
   if (MS && MS.ph !== 'lobby') return;
   save.school = k; persist(); if (isHost()) { const r = MS.ps.find(q => q[10] === NET.id); r[3] = k; fillBots(); }
   if (screenNow === 'pick') { lookAt(k); setPreview(); drawPick(); sfx('ui'); PICK.quiet = T + .8; playCut(k); } else { setPreview(); sfx(k + '_c', null, .7); drawLobby(); previewFx(); }
 }
-buildPick(); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
+buildPick(); $('drGrid').innerHTML = byRole(pickTile); setT('cutSkip', IS_TOUCH ? 'Tap to skip' : 'Click to skip');
 $('schools').addEventListener('click', e => { if (e.target.closest('button')) openPick(); });
-$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== pickNow())) : k); });
+$('pkGrid').addEventListener('click', e => { const b = e.target.closest('.pt'); if (!b) return; const k = b.dataset.s; chooseClass(k === '?' ? pick(pickKeys().filter(q => q !== pickNow() && (!SWAP.on || canTake(q, row(me.id))))) : k); });
 $('pkGrid').addEventListener('pointerover', e => { const b = e.target.closest('.pt'); if (b && e.pointerType === 'mouse') lookAt(b.dataset.s); });
 $('pkGrid').addEventListener('pointerleave', () => lookAt(pickNow()));
 $('pkGrid').addEventListener('focusin', e => { const b = e.target.closest('.pt'); if (b) lookAt(b.dataset.s); });
@@ -450,7 +451,8 @@ addEventListener('keydown', e => {
   if (screenNow !== 'pick' || !$('book').classList.contains('hide') || !$('pause').classList.contains('hide')) return;
   if (CUT.on) { if (['Escape', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) endCut(); } return; }
   if (e.code === 'Escape') { e.stopImmediatePropagation(); closePick(); return; }
-  const L = [...$('pkGrid').children], i = L.indexOf(document.activeElement), step = { ArrowLeft: -1, ArrowRight: 1 }[e.code], row = { ArrowUp: -1, ArrowDown: 1 }[e.code]; if (!step && !row) return; e.preventDefault();
+  // left and right read straight across the screen, from one group into the next
+  const L = [...$('pkGrid').querySelectorAll('.pt')].map(b => [b, b.getBoundingClientRect()]).sort((p, q) => Math.abs(p[1].top - q[1].top) > 8 ? p[1].top - q[1].top : p[1].left - q[1].left).map(q => q[0]), i = L.indexOf(document.activeElement), step = { ArrowLeft: -1, ArrowRight: 1 }[e.code], row = { ArrowUp: -1, ArrowDown: 1 }[e.code]; if (!step && !row) return; e.preventDefault();
   if (i < 0) { L[0].focus(); return; } if (step) { L[(i + step + L.length) % L.length].focus(); return; }
   // up and down: the nearest portrait in the next row that way
   const a = L[i].getBoundingClientRect(), R = L.map(b => [b, b.getBoundingClientRect()]).filter(([, r]) => (r.top - a.top) * row > 8); if (!R.length) return;

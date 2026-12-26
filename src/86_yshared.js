@@ -5,7 +5,7 @@ const FULL = 5;          // helpings until somebody rolls
 const ROLL_FOR = 2.6;    // seconds spent as a ball
 const ROLL_REST = 4;     // seconds after that before they can be fed again
 const VENOM_MAX = 8, STITCH_MAX = 4, TEMPO_MAX = 5, TEMPO_FOR = 6;
-const NEW_AILS = ['stuffed', 'roll', 'venom', 'stitch', 'dance', 'silence', 'age', 'mark', 'barb'];
+const NEW_AILS = ['baby', 'stuffed', 'roll', 'venom', 'stitch', 'dance', 'silence', 'age', 'mark', 'barb'];
 const marksOf = (u, n) => has(u, n) ? u.st[n].v : 0;
 const helpings = u => marksOf(u, 'stuffed');
 const venomOf = u => marksOf(u, 'venom');
@@ -43,6 +43,7 @@ function newRules(u, by, sp, st, sd, sv, lingering) {
     if (!body(u) || has(u, 'dance') || (sp.cat !== 'ult' && T < (u.danceRest || 0))) return [0, 0, 0];
     u.danceRest = T + sd + 2;
   }
+  if (st === 'baby' && (!body(u) || tooBig(u) || T < (u.babyRest || 0))) return [0, 0, 0];
   return [st, sd, sv];
 }
 // every machine: the moment it takes hold
@@ -66,6 +67,7 @@ function struck(u, st, by) {
     sfx('groove', p, 1);
     return;
   }
+  if (st === 'baby') { babied(u); return; }
   sfx('hushed', p, .8);
 }
 
@@ -347,7 +349,7 @@ function markText(u) {
   return (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
 }
 const newLabels = u => ({
-  roll: ['Rolling', '#ffd06a'],
+  roll: ['Rolling', '#ffd06a'], baby: ['Baby: you can only roll', '#8ff0d8'],
   dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
 });
 

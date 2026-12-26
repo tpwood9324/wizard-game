@@ -20,7 +20,7 @@ document.addEventListener('pointerlockchange', () => {
   INPUT.freeAt = T; INPUT.fire = false; INPUT.keys = {}; const mine = performance.now() - INPUT.soft < 1000; INPUT.soft = 0; if (!mine && playing()) openPause();
 });
 document.addEventListener('pointerlockerror', () => { if (INPUT.refused) INPUT.refused(); });
-const lookBy = (dx, dy, k = 1) => { const z = .0022 * save.sens * k * (camera.fov / 72); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
+const lookBy = (dx, dy, k = 1) => { if (loomLook(dx * k, dy * k)) return; let z = .0022 * save.sens * k * (camera.fov / 72); z *= steadyLook(dx * z, dy * z); CAM.yaw -= dx * z; CAM.pitch = clamp(CAM.pitch - dy * z * (save.inv ? -1 : 1), -1.35, 1.35); };
 addEventListener('pointermove', e => { // a real mouse always takes over again after a stray touch on a touchscreen
   if (e.pointerType !== 'mouse' || !TOUCH.on || TOUCH.stick || TOUCH.look.size || Math.hypot(e.movementX, e.movementY) < 2) return;
   TOUCH.on = false; document.body.classList.remove('touch'); show('touch', false); barSig = '';
@@ -90,18 +90,20 @@ $('fullBack').onclick = async () => {
 // ============================================================ MY WIZARD
 const camDir = () => v3(Math.sin(CAM.yaw) * Math.cos(CAM.pitch), Math.sin(CAM.pitch), Math.cos(CAM.yaw) * Math.cos(CAM.pitch));
 function aim() {
-  const d = camDir(), o = camera.position.clone().add(me.pos).sub(bodyAt(me)), a = o.clone().addScaledVector(d, Math.max(.5, CAM.d - .3)), b = o.clone().addScaledVector(d, 90); let f = ray(a, b, .02), t = a.clone().lerp(b, f), bl = a.distanceTo(t);
+  const d = camDir(), o = camera.position.clone().add(me.pos).sub(bodyAt(me)), a = o.clone().addScaledVector(d, Math.max(.5, CAM.d - .3)), b = o.clone().addScaledVector(d, 90); HAVEN.thru = lookOut(); let f = ray(a, b, .02), t = a.clone().lerp(b, f), bl = a.distanceTo(t);
   for (const u of foes(me.team)) { if (segUnit(a, b, u, .12) >= 0) { const L = a.distanceTo(u.pos); if (L < bl) { bl = L; t = a.clone().addScaledVector(d, L); } } }
   if (DOORS.length) t = aimThrough(a, d, bl) || t;
   if (TOUCH.on) { let bs = .985; for (const u of foes(me.team)) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(), s = v.normalize().dot(d); if (s > bs && L < 45 && los(o, q)) { bs = s; const k = L / ((SPELLS[me.build.slots.pri] || {}).speed || 400) * .8; t = q.addScaledVector(_a.set(u.vel.x, 0, u.vel.z), k); } } }
+  HAVEN.thru = false;
   const e = v3(me.pos.x, me.pos.y + 1.35 - duckBy(me) * .8, me.pos.z), dir = t.clone().sub(e); if (dir.length() < 1.2) dir.copy(d); return { dir: dir.normalize(), t };
 }
 function stepMe(dt) {
   edgeLook(dt); if (REPLAY.on) return; if (!me || me.dead) { INPUT.duck = false; return; } const k = INPUT.keys, on = playing(); let r = 0, f = 0; if (on) { if (k.fwd) f++; if (k.back) f--; if (k.right) r++; if (k.left) r--; if (TOUCH.on) { r += TOUCH.sx; f -= TOUCH.sy; } } const L = Math.hypot(r, f); if (L > 1) { r /= L; f /= L; } const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), mx = s * f - c * r, mz = c * f + s * r;
+  if (looming(me)) { loomSteer(r, f, dt); INPUT.jump = INPUT.dodge = INPUT.duck = me.duck = false; stepMove(me, 0, 0, false, dt); return; }
   if (INPUT.jump || INPUT.dodge) INPUT.duck = false; me.duck = on && (TOUCH.on || save.duck ? INPUT.duck : !!k.duck); stepLock(dt); me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge && carrying(me)) oom('Not while you carry the flag'); if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, mx, mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
   if (inRange() && rangePress()) return;
-  if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); const z = tryCast(me, 'pri', a.dir, a.t); if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); } for (const q in SLOTS) if (q !== 'pri' && isHue(me.build.slots[q]) && (k[q] || [...TOUCH.look.values()].some(o => o.k === q))) INPUT.cast[q] = T;   // a colour keeps painting while its key is held
-    for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); } }
+  if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); const z = tryCast(me, 'pri', a.dir, a.t); if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); if (z === -6) oom('No spells until you step outside'); if (z === -8) oom('You are a baby. Roll away!'); } for (const q in SLOTS) if (q !== 'pri' && isHue(me.build.slots[q]) && (k[q] || [...TOUCH.look.values()].some(o => o.k === q))) INPUT.cast[q] = T;   // a colour keeps painting while its key is held
+    for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z === -7) maskNotYet(q); if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); if (z === -6) oom('No spells until you step outside'); if (z === -8) oom('You are a baby. Roll away!'); } }
 }
 function oom(why) { if (T < (oom.t || 0)) return; oom.t = T + 1; sfx('no'); const p = $('prompt'); p.style.color = '#8fdcff'; p.textContent = why; setTimeout(() => { if (p.textContent === why) p.textContent = ''; }, 900); }
 
@@ -109,9 +111,12 @@ function oom(why) { if (T < (oom.t || 0)) return; oom.t = T + 1; sfx('no'); cons
 const camP = v3(), camL = v3();
 function stepCamera(dt) {
   let fov = save.fov; const asp = innerWidth / innerHeight; let ox = 0, fp = false, asp0 = false;
-  const scene1 = cutCamera(asp);
+  const scene1 = cutCamera(asp), above = !scene1 && !REPLAY.on && !PODIUM.on && !KC.on && screenNow === 'play' && MS ? loomView(asp) : 0;
   if (REPLAY.on) fov = replayCam(dt);
+  else if (PODIUM.on) fov = podiumCam();
+  else if (KC.on) fov = killCamView(dt);
   else if (scene1) fov = scene1;
+  else if (above) fov = above;
   else if ((screenNow === 'play' || rangeShop() || sparScreen()) && MS) {
     if (stepIntro()) { for (const e of ents.values()) if (!e.dead) e.model.root.visible = true; fov = 50; asp0 = true; }
     let u = me && !me.dead ? me : null; if (asp0) u = null; CAM.spec = null; const drop = asp0 ? 0 : introDrop(); if (!asp0 && !u && me && me.dead) { if (T - CAM.dead > 2.5 || MS.ph !== 'fight') { for (const e of ents.values()) if (!e.dead && e.team === me.team) { u = e; break; } if (!u) for (const e of ents.values()) if (!e.dead) { u = e; break; } if (u) CAM.spec = u; } }
@@ -141,56 +146,107 @@ function setPreview(cast) { const on = ['home', 'ward', 'lobby', 'pick'].include
 function previewFx() { if (stageOn() && me) stageFlourish(me); if (!PV.m) return; const el = onStage(), e = EL[el]; PV.m.cast('ult'); runeCircle(PV.pos, e.c, 1.7, 1.500); const q = v3(PV.pos.x, PV.pos.y + .3, PV.pos.z); burst(q, 30, { spd: [.3, 1], rad: 1, up: 3, life: [.5, 1.2], s0: .12, s1: .02, tile: 14, c: e.l2, c2: e.l, hdr: 3 }); setTimeout(() => PV.m && fxImpact(el, PV.m.tip(v3()), .9), 260); }
 
 // ============================================================ RENDERER AND FINAL GRADE
-let composer, bloom, grade, dyn = 1;
+let composer, bloom, grade, airPass = null, dyn = save.q === 'auto' ? DEVICE.dyn : 1;
 const GRADE = {
-  uniforms: { tDiffuse: { value: null }, uE: { value: 1 }, uAs: { value: 1 }, uHurt: { value: 0 }, uCh: { value: 0 }, uFl: { value: 0 }, uFC: { value: new THREE.Color() }, uT: { value: 0 }, uBl: { value: 0 }, uBT: { value: 0 }, uDk: { value: 0 }, uLo: { value: 0 }, uSun: { value: new THREE.Vector3() }, uSC: { value: new THREE.Color() }, uPx: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector4() }, uW: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float uE,uAs,uHurt,uCh,uFl,uT,uBl,uBT,uDk,uLo;uniform vec3 uFC;uniform vec4 uLens;uniform vec3 uSun,uSC;uniform vec2 uPx;uniform vec4 uW[3];varying vec2 vUv;
+  uniforms: { tDiffuse: { value: null }, uE: { value: 1 }, uAs: { value: 1 }, uHurt: { value: 0 }, uCh: { value: 0 }, uFl: { value: 0 }, uFC: { value: new THREE.Color() }, uT: { value: 0 }, uBl: { value: 0 }, uBT: { value: 0 }, uDk: { value: 0 }, uLo: { value: 0 }, uSun: { value: new THREE.Vector3() }, uSC: { value: new THREE.Color() }, uPx: { value: new THREE.Vector2() }, uLens: { value: new THREE.Vector4() }, uCrt: { value: 0 }, uRes: { value: 1 }, uW: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float uE,uAs,uHurt,uCh,uFl,uT,uBl,uBT,uDk,uLo,uCrt,uRes;uniform vec3 uFC;uniform vec4 uLens;uniform vec3 uSun,uSC;uniform vec2 uPx;uniform vec4 uW[3];varying vec2 vUv;
   vec3 aces(vec3 v){mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777);mat3 b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);v=a*v;v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081);return clamp(b*v,0.,1.);}
   vec3 px(vec2 p){vec3 c=texture2D(tDiffuse,p).rgb;return(c.r>=0.&&c.g>=0.&&c.b>=0.)?min(c,vec3(64.)):vec3(0.);}
-  void main(){vec2 u=vUv;for(int i=0;i<3;i++){vec4 w=uW[i];if(w.w>0.){vec2 d=(vUv-w.xy)*vec2(uAs,1.);float l=length(d);float r=smoothstep(.07,0.,abs(l-w.z));u-=normalize(d+1e-5)*r*w.w*.035/vec2(uAs,1.);}}
+  void main(){vec2 u=vUv;if(uCrt>0.){vec2 q=u*2.-1.;q*=1.+vec2(q.y*q.y,q.x*q.x)*vec2(.028,.04);u=q*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}}vec2 scr=u;for(int i=0;i<3;i++){vec4 w=uW[i];if(w.w>0.){vec2 d=(vUv-w.xy)*vec2(uAs,1.);float l=length(d);float r=smoothstep(.07,0.,abs(l-w.z));u-=normalize(d+1e-5)*r*w.w*.035/vec2(uAs,1.);}}
    if(uLens.w>0.){vec2 d=(vUv-uLens.xy)*vec2(uAs,1.);float l=length(d)/uLens.z;if(l<3.){float k=uLens.w*exp(-l*1.4);float a=k*1.5;mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a));vec2 q=m*d*(1.+k*.55/(l+.35));u+=(q-d)/vec2(uAs,1.);}}
    vec2 c=u-.5;float r2=dot(c,c);float ch=(.0012+uCh*.007+uHurt*.004)*r2*4.;vec3 col=vec3(px(u-c*ch).r,px(u).g,px(u+c*ch).b);
    if(uPx.x>0.){vec3 nb=(px(u+vec2(uPx.x,0.))+px(u-vec2(uPx.x,0.))+px(u+vec2(0.,uPx.y))+px(u-vec2(0.,uPx.y)))*.25;col=max(vec3(0.),col+clamp(col-nb,-.12,.12)*.55);}
-   if(uSun.z>0.){vec2 st=(uSun.xy-u)/16.;float j=fract(sin(dot(vUv,vec2(127.1,311.7))+uT)*43758.5);vec2 p=u+st*j;float w=1.,s=0.;for(int i=0;i<16;i++){vec3 q=px(p);s+=clamp(dot(q,vec3(.333))-1.05,0.,1.6)*w*step(0.,p.x)*step(p.x,1.)*step(0.,p.y)*step(p.y,1.);p+=st;w*=.94;}col+=uSC*s*.034*uSun.z;}
-   col+=uFC*uFl;col=aces(col*uE*1.25);col=pow(col,vec3(1./2.2));float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.12-uHurt*.4);col=mix(col,col*col*(3.-2.*col),.22);
-   col+=mix(vec3(-.012,.0,.022),vec3(.018,.006,-.014),smoothstep(.15,.75,l));col*=1.-r2*.62;
+   if(uSun.z>0.){vec2 st=(uSun.xy-u)/9.;float j=fract(sin(dot(vUv,vec2(127.1,311.7))+uT)*43758.5);vec2 p=u+st*j;float w=1.,s=0.;for(int i=0;i<9;i++){vec3 q=px(p);s+=clamp(dot(q,vec3(.333))-1.05,0.,1.6)*w*step(0.,p.x)*step(p.x,1.)*step(0.,p.y)*step(p.y,1.);p+=st;w*=.9;}col+=uSC*s*.052*uSun.z;}
+   col+=uFC*uFl;col=aces(col*uE*1.25);col=pow(col,vec3(1./2.2));float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.12-uHurt*.4);col=mix(col,col*col*(3.-2.*col),.4);
+   col+=mix(vec3(-.014,.0,.026),vec3(.03,.012,-.02),smoothstep(.12,.75,l));col*=1.-r2*.78;
    if(uDk>0.)col=mix(col,vec3(l*1.12,l*.62,l*.66)*(1.-r2*.9),uDk*.5);
    if(uLo>0.){float q=length((vUv-vec2(.5,.47))*vec2(uAs,1.));col*=1.-uLo*(.3+.66*smoothstep(.13,.4,q));}
    if(uBl>0.){vec2 b=(vUv-.5)*vec2(uAs,1.);float a=atan(b.y,b.x);float q=length(b)+.035*sin(a*5.+uBT*1.7)+.03*sin(a*9.-uBT*2.3)+.02*sin(a*17.+uBT*4.);float m=smoothstep(.05,.27,q);col=mix(col,vec3(.03,.0,.006)*smoothstep(.9,.2,q),uBl*m);col+=vec3(.5,.02,.05)*uBl*smoothstep(.05,.0,abs(q-.2))*.35;}
-   float n=fract(sin(dot(vUv*vec2(917.,613.)+uT,vec2(12.98,78.23)))*43758.5);col+=(n-.5)*.018;gl_FragColor=vec4(col,1.);}` };
+   float n=fract(sin(dot(vUv*vec2(917.,613.)+uT,vec2(12.98,78.23)))*43758.5);col+=(n-.5)*.018;if(uCrt>0.){float y=scr.y*uRes;col*=.8+.32*sin(y*3.14159)*sin(y*3.14159);float m=mod(gl_FragCoord.x,3.);col*=vec3(m<1.?1.12:.93,m>=1.&&m<2.?1.12:.93,m>=2.?1.12:.93);col*=1.+.02*sin(uT*40.+scr.y*3.);}gl_FragColor=vec4(col,1.);}` };
 function buildComposer() {
-  if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); bloom && bloom.dispose(); } const w = innerWidth, h = innerHeight; const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: QUAL[Q].msaa }); composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera));
-  if (QUAL[Q].ao) { const ao = new GTAOPass(scene, camera, w, h); ao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.500, thickness: 1, scale: 1.2, samples: 12 }); const ov = ao.overrideVisibility; ao.overrideVisibility = function () { ov.call(this); const c = this._visibilityCache; for (const o of [...(FPV.on ? [me.model.root, FPV.m.root] : []), PT.mesh, seaMesh, skyMesh, ROOM.dome, ...live.map(l => l.o), ...shots.filter(s => s.tr).map(s => s.tr.o)]) { c.set(o, o.visible); o.visible = false; } }; composer.addPass(ao); }
+  if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); bloom && bloom.dispose(); } const w = innerWidth, h = innerHeight; const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: !QUAL[Q].air }); composer = new EffectComposer(renderer, rt); if (!QUAL[Q].air) composer.addPass(new RenderPass(scene, camera));
+  if (airPass) airPass.dispose(); airPass = null; if (QUAL[Q].air) { composer.addPass(airPass = makeAir(w, h)); composer.addPass(airPass.blurry); }
   bloom = null; if (QUAL[Q].bloom) { bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .42, .62, 1.05); { const m = bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); if(!(texel.r>=0.&&texel.g>=0.&&texel.b>=0.))texel=vec4(0.); texel=min(texel,vec4(40.));'); if (!m.fragmentShader.includes('vec4(40.)')) console.warn('glow guard missing'); m.needsUpdate = true; } composer.addPass(bloom); } grade = new ShaderPass(GRADE); composer.addPass(grade); resize();
 }
-function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * dyn; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
+function resize() { const pr = Math.min(devicePixelRatio || 1, QUAL[Q].pr) * (upscaling() ? 1 : dyn); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer && (composer.setPixelRatio(pr), composer.setSize(innerWidth, innerHeight)); if (bloom) bloom.setSize(innerWidth * pr * .5, innerHeight * pr * .5); }
 addEventListener('resize', resize);
-function setQuality(q) { if (q === Q) return; Q = q; gateReset(); REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
-const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0 };
-// Changing resolution costs a hitch, so in a match it only ever goes down, in one well-judged step. It comes back up between fights
+// a different resolution. While upscaling, only the size the scene is drawn at changes, which is quick and hardly shows
+function rescale() { if (!upscaling() || !airPass) { resize(); return; } const d = renderer.getDrawingBufferSize(_v2); airPass.setSize(d.x, d.y); }
+function setQuality(q) { if (q === Q) return; Q = q; gateReset(); REHEARSED.clear(); READY.done.clear(); READY.k = ''; READY.shared = false; UNSEEN.length = 0; SPARE.clear(); readyModels.v = readyModels.b = 0; dyn = save.q === 'auto' ? DEVICE.dyn : 1; PT.max = QUAL[Q].parts; for (const L of LIGHTS.splice(0)) scene.remove(L.l); initLights(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const m = W.map; W.lastMap = ''; buildMap(m); buildComposer(); setPreview(); }
+const perf = { t: 0, n: 0, bad: 0, slow: 0, cpu: 0, busy: false, from: 0, dynFrom: 1, flat: false, good: 0, need: 45 };
+const AUTO_NAMES = ['Low', 'Medium', 'High', 'Ultra'];
+function nameAuto() { $('sQ').options[0].textContent = save.q === 'auto' ? 'Automatic (' + AUTO_NAMES[Q] + ')' : 'Automatic'; }
+// Every two seconds. Changing resolution costs a hitch, so in a match it only ever goes down. It comes back up between fights, as far as fights are known to run well.
+// Only fights teach anything lasting (sure), and only while no shaders are being built, since that is slow on any device
 function autoScale(dt) {
-  if (save.q !== 'auto' || document.hidden) return; perf.t += dt; perf.n++; if (perf.t < 2) return;
-  const own = perf.cpu / perf.t; perf.cpu = 0;   // the share of the time spent in our own code. When that is most of it, fewer pixels would not help
-  const f = perf.n / perf.t, menu = ['home', 'lobby', 'ward', 'shop', 'pick'].includes(screenNow) && !CUT.on, busy = !menu; perf.t = perf.n = 0;
-  if (f < 45 && own > .6) { perf.bad = perf.slow = 0; return; }
-  if (f < 45) { perf.bad = 0; if (++perf.slow < 2 && f > 34) return; perf.slow = 0; if (dyn > .55) { dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92)); resize(); } else if (f < 28 && Q > 0 && !busy) setQuality(Q - 1); return; }
-  perf.slow = 0; if (f > 57 && dyn < 1 && menu) { if (++perf.bad > 2) { perf.bad = 0; dyn = Math.min(1, dyn * 1.06); resize(); } }
+  if (save.q !== 'auto' || document.hidden) return;
+  perf.t += dt;
+  perf.n++;
+  if (GATEHOLD.on || GATE.building.length || GATE.now.length) perf.busy = true;
+  if (perf.t < 2) return;
+  const f = perf.n / perf.t, own = perf.cpu / perf.t;   // own: the share of the time spent in our own code
+  const menu = ['home', 'lobby', 'ward', 'shop', 'pick'].includes(screenNow) && !CUT.on;
+  const sure = !perf.busy && screenNow === 'play' && !!MS && MS.ph === 'fight';
+  perf.t = perf.n = perf.cpu = 0;
+  perf.busy = false;
+  if (menu) perf.from = 0;
+  if (screenNow === 'home' && Q > autoLevel()) { perf.flat = false; setQuality(autoLevel()); nameAuto(); return; }   // the last fights were too slow at this level
+  if (f < 45) {
+    perf.bad = perf.good = 0;
+    if (++perf.slow < 2 && f > 34) return;
+    perf.slow = 0;
+    tooSlow(f, own, sure, menu);
+    return;
+  }
+  perf.slow = 0;
+  if (f <= 57) return;
+  perf.from = 0;
+  if (menu && dyn < DEVICE.dyn && ++perf.bad > 2) { perf.bad = 0; dyn = Math.min(DEVICE.dyn, dyn * 1.06); rescale(); }
+  if (sure && ++perf.good >= perf.need) { perf.good = 0; roomToSpare(); }
+}
+function tooSlow(f, own, sure, menu) {
+  // a good deal fewer dots, and hardly any faster: then the dots are not what takes the time
+  if (perf.from && dyn < perf.dynFrom * .8 && f < perf.from * 1.12) {
+    perf.flat = true;
+    if (sure && DEVICE.top >= Q) DEVICE.dyn = perf.dynFrom;   // so the sharper picture comes back after the fight
+  }
+  const cpu = own > .6 || perf.flat;
+  if (cpu && !sure) return;
+  if (cpu && DEVICE.ease < 3) { DEVICE.ease++; learned(); return; }
+  if (!cpu && dyn > .55) {
+    if (!perf.from) { perf.from = f; perf.dynFrom = dyn; }
+    dyn = Math.max(.55, dyn * clamp(Math.sqrt(f / 62), .7, .92));
+    rescale();
+    if (sure) { DEVICE.dyn = dyn; learned(); }
+    return;
+  }
+  if (Q === 0) return;
+  if (sure && DEVICE.top >= Q) { DEVICE.top = Q - 1; DEVICE.dyn = 1; learned(); }   // changing level takes long, so it waits for the title screen
+  else if (menu && f < 28) { DEVICE.top = Q - 1; DEVICE.dyn = 1; learned(); setQuality(Q - 1); nameAuto(); }
+}
+function learned() { DEVICE.at = Date.now(); perf.need = Math.min(360, perf.need * 2); keepDevice(); }
+// a minute and a half of smooth fighting, or longer after each setback: try one step back up
+function roomToSpare() {
+  if (DEVICE.ease > 0) { DEVICE.ease--; perf.flat = false; }
+  else if (DEVICE.dyn < 1) DEVICE.dyn = Math.min(1, DEVICE.dyn * 1.06);
+  else return;
+  keepDevice();
 }
 // Three.js throws a shader away when the last effect using it ends, then rebuilds it on the next cast. Holding one extra claim on each keeps it
 const kept = new WeakSet();
 function keepShaders() { for (const p of renderer.info.programs) if (!kept.has(p)) { kept.add(p); p.usedTimes++; } }
 const _v2 = new THREE.Vector2(), camDirV = v => v.set(0, 0, -1).transformDirection(camera.matrixWorld);
 function drawFrame(dt) {
-  const u = grade.uniforms; FX.hurt = Math.max(0, FX.hurt - dt * 1.500); FX.chroma = Math.max(0, FX.chroma - dt * 2.500); FX.flashA = Math.max(0, FX.flashA - dt * .7); u.uE.value = FX.exposure; u.uAs.value = innerWidth / innerHeight; u.uHurt.value = FX.hurt; u.uCh.value = FX.chroma; u.uFl.value = FX.flashA; u.uFC.value.copy(FX.flashC); u.uT.value = T % 7; if (Q > 0) { wp.copy(W.sunDir).multiplyScalar(300).add(camera.position).project(camera); const f = camDirV(_n).dot(W.sunDir); u.uSun.value.set(wp.x * .5 + .5, wp.y * .5 + .5, f > 0 && !ROOM.on ? clamp(f * 1.600, 0, 1) * (1 - FX.dark * .8) : 0); u.uSC.value.copy(sun.color); const d = renderer.getDrawingBufferSize(_v2); u.uPx.value.set(1 / d.x, 1 / d.y); } else { u.uSun.value.z = 0; u.uPx.value.x = 0; } FX.blind = damp(FX.blind || 0, screenNow === 'play' && me && !me.dead && has(me, 'blind') ? 1 : 0, 9, dt); u.uBl.value = FX.blind < .01 ? 0 : FX.blind; u.uBT.value = T; u.uDk.value = FX.dark < .01 ? 0 : FX.dark; FX.lights = damp(FX.lights || 0, screenNow === 'play' && me && !me.dead && (luckHurts('dark', me) || (FX.outU || 0) > T) ? 1 : 0, 5, dt); u.uLo.value = FX.lights < .01 ? 0 : FX.lights; const ln = FX.lens; if (ln && ln.u > T) { wp.copy(ln.p).project(camera); const d = camera.position.distanceTo(ln.p); u.uLens.value.set(wp.x * .5 + .5, wp.y * .5 + .5, ln.r / d, wp.z < 1 && d > 1 ? ln.k : 0); } else u.uLens.value.w = 0;
+  const u = grade.uniforms; FX.hurt = Math.max(0, FX.hurt - dt * 1.500); FX.chroma = Math.max(0, FX.chroma - dt * 2.500); FX.flashA = Math.max(0, FX.flashA - dt * .7); u.uE.value = FX.exposure; u.uAs.value = innerWidth / innerHeight; u.uHurt.value = FX.hurt; u.uCh.value = FX.chroma; u.uFl.value = FX.flashA; u.uFC.value.copy(FX.flashC); u.uT.value = T % 7; u.uCrt.value = save.crt ? 1 : 0; u.uRes.value = Math.min(innerHeight / 3, 360); if (Q > 0) { wp.copy(W.sunDir).multiplyScalar(300).add(camera.position).project(camera); const f = camDirV(_n).dot(W.sunDir); u.uSun.value.set(wp.x * .5 + .5, wp.y * .5 + .5, f > 0 && !ROOM.on ? clamp(f * 1.600, 0, 1) * (1 - FX.dark * .8) : 0); u.uSC.value.copy(sun.color); const d = renderer.getDrawingBufferSize(_v2); u.uPx.value.set(1 / d.x, 1 / d.y); } else { u.uSun.value.z = 0; u.uPx.value.x = 0; } FX.blind = damp(FX.blind || 0, screenNow === 'play' && me && !me.dead && has(me, 'blind') && !cursed(me) ? 1 : 0, 9, dt); u.uBl.value = FX.blind < .01 ? 0 : FX.blind; u.uBT.value = T; u.uDk.value = FX.dark < .01 ? 0 : FX.dark; FX.lights = damp(FX.lights || 0, screenNow === 'play' && me && !me.dead && (luckHurts('dark', me) || (FX.outU || 0) > T) ? 1 : 0, 5, dt); u.uLo.value = FX.lights < .01 ? 0 : FX.lights; const ln = FX.lens; if (ln && ln.u > T) { wp.copy(ln.p).project(camera); const d = camera.position.distanceTo(ln.p); u.uLens.value.set(wp.x * .5 + .5, wp.y * .5 + .5, ln.r / d, wp.z < 1 && d > 1 ? ln.k : 0); } else u.uLens.value.w = 0;
   for (let i = FX.waves.length - 1; i >= 0; i--) { FX.waves[i].t += dt / FX.waves[i].d; if (FX.waves[i].t >= 1) FX.waves.splice(i, 1); } for (let i = 0; i < 3; i++) { const w = FX.waves[i], v = u.uW.value[i]; if (!w) { v.w = 0; continue; } wp.copy(w.p).project(camera); if (wp.z > 1) { v.w = 0; continue; } const d = camera.position.distanceTo(w.p); v.set(wp.x * .5 + .5, wp.y * .5 + .5, w.t * 5 * w.s / Math.max(3, d), (1 - w.t) * Math.min(1.500, w.s)); }
   u.uSun.value.z *= 1 - LOAD.k; const every = INTRO.on ? 6 : CUT.on ? 3 : LOAD.k > .5 ? 3 : LOAD.k > .1 || Q < 3 ? 2 : 1, sh = renderer.shadowMap; sh.autoUpdate = false; if (++LOAD.n % every === 0 || !sun.shadow.map) sh.needsUpdate = true;   // between updates a shadow is a frame or two old, which nobody sees
-  stepGate(); drawDoors(dt); composer.render(dt); keepShaders();
+  stepGate(); stepLighting(dt); LIT.uMirOn.value = 0; stepBounce(dt); stepStill(dt); stepFar(); stepTouch(dt); drawDoors(dt); drawMirror(dt); if (airPass) airPass.blurry.ready(dt); composer.render(dt); if (airPass) airPass.blurry.done(); keepShaders();
 }
 
 // ============================================================ LOOP
 function tick(dt) {
   T += dt; stepMoving(dt); if (MS) {
-    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; if (swapPending()) { c[1] = SWAP.want; c[7] = MS.n + 1; } netSet('m', c); }
+    if (!isHost()) phLeft = Math.max(0, phLeft - dt); if (NET.mode !== 'solo' && !isHost()) { const c = myCard(); c[3] = wishTeam; c[6] = wishN; if (swapPending()) { c[1] = SWAP.want; c[7] = MS.n + 1; } if (MS.ph === 'draft') tellDraft(c); netSet('m', c); }
     if (isHost()) { const s = MS.n; hostTick(dt); if (s !== MS.n) enterPhase(); if (screenNow === 'lobby' && T > (tick.l || 0)) { tick.l = T + .5; const j = JSON.stringify(MS.ps); if (j !== tick.j) { tick.j = j; drawLobby(); } } if (MS.ph !== 'shop') for (const e of ents.values()) if (e.dummy) { if (!e.dead) dummyStep(e, dt); } else if (e.bot && !e.dead) { if (sparWaits(e)) stepMove(e, 0, 0, false, dt); else botStep(e, dt); } }
     if (!introPhase()) INTRO.key = ''; warmUp();
     if (REPLAY.on) stepReplay(dt);
@@ -201,22 +257,26 @@ function tick(dt) {
   if (PV.m) PV.m.update(dt, _a.set(0, 0, 0), screenNow === 'ward' ? .35 + Math.sin(T * .5) * .9 : FACE, 0, true, act || {});
   stepMenuHands(dt);
   stepStage(dt);
+  stepDraft();
+  stepPodium(dt);
 }
 let lastT = 0, netLast = performance.now();
 function loop(t) { requestAnimationFrame(loop); if (window.__stop) return; const raw = (t - lastT) / 1000; lastT = t; const dt = clamp(raw, .001, .05); netLast = performance.now(); if (raw < 1) autoScale(raw); feelLoad(raw); const t1 = performance.now(); step(dt); perf.cpu += (performance.now() - t1) / 1000; }
-function step(dt) { dt *= REPLAY.rate; tick(dt); stepRoom(); stepCamera(dt); stepWorld(dt); stepLive(dt); stepDebris(dt); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFullBack(); drawFrame(dt); }
+function step(dt) { dt *= REPLAY.rate; stepHold(); if (GATEHOLD.on && NET.mode === 'solo') { warmUp(); if (++GATEHOLD.n % 12) { stepGate(); return; } } else tick(dt);   // behind the bar the picture is drawn only now and then, to find out what else it needs
+  stepKillCam(dt); stepRoom(); HAVEN.thru = !(me && me.sanc); stepCamera(dt); HAVEN.thru = false; stepWorld(dt); stepLive(dt); const hush = T < FX.stopU ? .1 : 1; stepDebris(dt * hush); stepDecals(dt); stepLights(dt); stepParticles(dt * CUT.pace * hush); if (screenNow === 'play') { drawHud(dt); drawCapture(); } drawFullBack(); hideLive(); drawFrame(dt); showLive(); }
 addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 // keep the match in step while this tab is in the background
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }
   if (NET.mode !== 'solo' && MS && n - netLast > 200) { let g = Math.min(1, (n - netLast) / 1000); netLast = n; while (g > 0) { tick(Math.min(.05, g)); g -= .05; } } }, 100);
 
+const BOOTED = [];   // when each part of the loading began
 async function boot() {
-  const say = async (p, m) => { $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
+  const say = async (p, m) => { BOOTED.push([m, Math.round(performance.now()), renderer ? renderer.info.programs.length : 0]); $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
   try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('loadmsg').textContent = 'This browser cannot draw 3D graphics (WebGL is off or unsupported). Try a current Chrome, Edge, Firefox or Safari.'; return; }
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
-  $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
-  await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
-  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; checkDevice(renderer.getContext()); gaugeDriver(); watchHalves(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
+  $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); LOADTALLY.off = true; show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
+  await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); await loadGiant(); readyCaustics(); readyBounce(); LIT.uMir.value = noMirror(); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
+  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
 // asks for the graphics-card code of everything in o: see 94_zgate.js. The driver works on it in the background.
@@ -254,22 +314,23 @@ function peekNext() {
 }
 // During the match intro, every spell the players' classes could cast is set up once, out of sight, and taken away again.
 // Building a new effect for the graphics card can take a tenth of a second; better there than in the middle of a duel
-const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'bassline', 'resonate', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese', 'slit', 'lance', 'manydoors', 'swallow', 'wrongtrain', 'nowhere', 'stroke', 'canvas', 'touchup', 'masterpiece', 'bigdice', 'pickup52', 'roulette', 'cardhouse', 'royalflush', ...FIGHTER_KINDS, 'greatblade', 'spears', 'paperwall', 'paperdragon', 'cranestorm', 'crabpot', 'netfence', 'leviathan', 'deeplure', 'jackpot', 'moonshot', 'dropanvil', 'ringanvil', 'forgegate']);
+const REHEARSED = new Set(), REHEARSE = new Set(['bolt', 'cone', 'nova', 'zone', 'meteor', 'ring', 'burst', 'blackhole', 'wave', 'orb', 'ray', 'rain', 'mine', 'curtain', 'aura', 'orbit', 'beam', 'tentacles', 'exsang', 'swing', 'parry', 'colossus', 'pad', 'dome', 'wall', 'cuts', 'avatar', 'swat', 'palm', 'monster', 'gust', 'waffle', 'pot', 'hush', 'amps', 'bassline', 'resonate', 'hydra', 'quilt', 'snip', 'puppets', 'grand', 'shed', 'fissure', 'warp', 'unmake', 'kraken', 'totem', 'arrowrain', 'shush', 'bookcase', 'everyword', 'keg', 'carpet', 'sandbags', 'bigone', 'cheese', 'slit', 'lance', 'manydoors', 'swallow', 'wrongtrain', 'nowhere', 'stroke', 'canvas', 'touchup', 'masterpiece', 'bigdice', 'pickup52', 'roulette', 'cardhouse', 'royalflush', ...FIGHTER_KINDS, 'greatblade', 'spears', 'paperwall', 'paperdragon', 'cranestorm', 'crabpot', 'netfence', 'leviathan', 'deeplure', 'jackpot', 'moonshot', 'dropanvil', 'ringanvil', 'forgegate', 'totemwall', 'chisel']);
 const rehearsable = q => !REHEARSED.has(q) && !SPELLS[q].hue && (REHEARSE.has(SPELLS[q].kind) || !!flavour(CAST_FX, SPELLS[q]));   // a spell with a flourish of its own shows at least that
 // All of the getting-ready happens behind the lobby and shop menus, a little at a time, so that neither the intro nor the fight ever waits for it.
 // Whatever is left when a match starts in a hurry is finished off at the very start of the countdown
-function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
+function readyWizards() { for (const e of ents.values()) { const m = e.model; if (!m || m.ready) continue; m.ready = true; if (Q > 0 && !e.dummy) buildFar(m); prime(m.root); m.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'emissiveMap']) { const t = o.material[k]; if (t) renderer.initTexture(t); } }); return true; } return false; }
 function warmUp() {
   if (!me || document.hidden) return;
-  const shop = MS.ph === 'shop' && !SWAP.on, lobby = (SWAP.on || (MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow))) && !CUT.on, late = MS.ph === 'count' || isMode('range');   // on the range a class can change at any moment, so there it goes on quietly all the time
-  if (!shop && !lobby && !late) return;
+  const shop = MS.ph === 'shop' && !SWAP.on, lobby = (SWAP.on || (MS.ph === 'lobby' && ['lobby', 'pick'].includes(screenNow))) && !CUT.on, late = MS.ph === 'count' || MS.ph === 'draft' || isMode('range') || isMode('swap');   // on the range a class can change at any moment, so there it goes on quietly all the time
+  if (!shop && !lobby && !late) { warmUp.more = false; return; }
   if (lobby && T < (warmUp.t || 0)) return;
   // nothing holds up the countdown: a few milliseconds a frame, wizards first, since they are the first thing on screen
   const t0 = performance.now(), room = shop ? 14 : 5;
   do {
     if (peekNext()) continue;
-    if (UNSEEN.length > 5) break;   // let the driver catch up
-    if (!(readyWizards() || readyArena() || readyLines() || (lobby && (readyStage() || readyCuts())) || readyWorkshop() || readyModels() || readyBeasts() || rehearse())) break;
+    if (UNSEEN.length > 5) { warmUp.more = true; break; }   // let the driver catch up
+    if (!(readyWizards() || readyArena() || readyLines() || (lobby && (readyStage() || readyCuts())) || readyWorkshop() || readyModels() || readyBeasts() || rehearse())) { warmUp.more = false; break; }
+    warmUp.more = true;
   } while (performance.now() - t0 < room);
   if (lobby) warmUp.t = T + Math.max(.12, (performance.now() - t0) * .012);   // after a slow piece, a longer rest, so the menus stay smooth
 }
@@ -307,11 +368,14 @@ const SHOW = {
   paint: () => [new THREE.Mesh(pudGeo(), pudMat('red', 3))],
   angler: () => [Object.assign(new THREE.Mesh(pudGeo(), netMat()), { castShadow: true }), makePike().g],
   lamp: () => [new THREE.Mesh(flameGeo(), flameMat()), new THREE.Mesh(flameGeo(), ghostMat()), bigLantern()],
-  smith: () => [plateSet(), spikeSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat()), new THREE.Mesh(anvilGeo(), copyMat())],
+  smith: () => [plateSet(), kitSet(), rivetSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat())],
+  carver: () => [new THREE.Mesh(webGeo(), webMat()), LOOK.hollowface(), LOOK.cursedmask(), LOOK.cobraspit(), new THREE.Mesh(blankMask(), tongueMat())],
+  tea: () => { const S = stormShow(), L = Object.keys(BREWS).map(k => potModel(k, true)); return [S.dome, S.puds, S.drops, ...L, potModel('mendtea', false), new THREE.Mesh(barkGeo(), barkSkin()), new THREE.Sprite(potSign('mendtea'))]; },
+  marrow: () => { const L = makePillar(false), D = makePillar(true); L.g.add(new THREE.Mesh(markRing(), lkMat('mmMark' + FRIEND, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(FRIEND).multiplyScalar(1.5), transparent: true, opacity: .9, depthTest: false, depthWrite: false })))); return [L.g, D.g, ...(ECL.o ? [] : [ECL.o = makeEclipse(), ECL.o.userData.dusk]), new THREE.Mesh(ribsGeo(), menderBone()), sunOrb(), bigHand(1, 1), Object.assign(new THREE.Mesh(G.sphL, UNSEEN_MAT), { castShadow: true })]; },
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
 };
 function rehearse() {
-  if (!me) return false; const S = new Set(MS.ps.map(r => r[3])), id = SPELL_IDS.find(q => rehearsable(q) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(rehearsable)); if (!id) return false; REHEARSED.add(id);
+  if (!me) return false; const S = new Set([...MS.ps.map(r => r[3]), ...comingUp()]), id = SPELL_IDS.find(q => rehearsable(q) && (S.has(SPELLS[q].el) || SPELLS[q].any)) || (MS.ph === 'lobby' && SPELL_IDS.find(rehearsable)); if (!id) return false; REHEARSED.add(id);
   const sp = SPELLS[id], p = me.pos.clone(), o = v3(p.x, p.y + 1.4, p.z), t = v3(p.x, p.y, p.z - 5), dir = v3(0, 0, -1), e = { id: -1, team: me.team, school: sp.el, pos: p, vel: v3(), yaw: Math.PI, pitch: 0, hp: 100, maxHp: 100, st: {}, cd: {}, buf: [], g: true, dead: false, bot: true, local: false, build: { own: {}, pas: {}, slots: {} }, model: { root: Object.assign(new THREE.Group(), { visible: false }), staff: new THREE.Group(), A: {}, tip: q => q.copy(o), cast() { }, hit() { } } }, lists = [zones, live, guards, domes, curtains, W.temp, W.holes, W.cor, fields, CHARGES], was = lists.map(l => l.length), ns = shots.length, fx = Object.assign({}, FX), box = new THREE.Group();
   const c = { e, sp, rk: 1, pw: 1, own: false }, fl = flavour(CAST_FX, sp);
   DRY.on = true;
@@ -324,8 +388,40 @@ function rehearse() {
   renderer.initTexture(decalTex(sp.el));
   lists.forEach((l, i) => { l.length = Math.min(l.length, was[i]); }); shots.length = ns; Object.assign(FX, fx); DRY.on = false; return true;
 }
-async function warm(say) { const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); await gateAll(scene, say); drawFrame(.016); keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
-window.__ley = { LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
+// the effects laid over the whole picture that only come on later, such as the smear of a fast turn, built now
+function warmPasses() {
+  if (!airPass) return;
+  airPass.blurry.enabled = true;
+  composer.render(.016);
+  // the menu room has no use for these two: depth first, and the shadows that are kept. See 46_fast.js
+  const spare = new THREE.WebGLRenderTarget(4, 4), old = renderer.getRenderTarget(), sh = renderer.shadowMap, gated = GATE.on;
+  renderer.setRenderTarget(composer.renderTarget1);
+  const shown = PRE.scene.children.map(o => o.frustumCulled);
+  for (const o of PRE.scene.children) o.frustumCulled = false;
+  renderer.render(PRE.scene, camera);
+  PRE.scene.children.forEach((o, i) => { o.frustumCulled = shown[i]; });
+  if (!STILL.quad) makeStill();
+  paintFlat(STILL.copy, spare);
+  STILL.lay.uniforms.t.value = spare.texture;
+  STILL.quad.visible = true;
+  GATE.on = false;
+  sh.needsUpdate = true;
+  renderer.setRenderTarget(composer.renderTarget1);
+  renderer.render(scene, camera);
+  GATE.on = gated;
+  STILL.quad.visible = false;
+  STILL.lay.uniforms.t.value = null;
+  sh.needsUpdate = true;
+  // and what turns a picture of the arena into reflections. See stepProbe in 47_touch.js
+  const cube = new THREE.WebGLCubeRenderTarget(PROBE.size, { type: THREE.HalfFloatType }), pm = new THREE.PMREMGenerator(renderer);
+  pm.fromCubemap(cube.texture).dispose();
+  pm.dispose();
+  cube.dispose();
+  renderer.setRenderTarget(old);
+  spare.dispose();
+}
+async function warm(say) { if (GATE.stage) await gateTitle(say); const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); if (GATE.stage) askAll(scene); else { await gateAll(scene, say); drawFrame(.016); warmPasses(); } keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
+window.__ley = { DEVICE, EASE, autoScale, autoLevel, levelFor, gaugeCard, perf, level: () => Q, ECL, COLOSS, makeGiant, bendBone, GATEHOLD, BOOTED, HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
-Object.assign(window.__ley, { SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
-boot().catch(e => { console.error(e); $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
+Object.assign(window.__ley, { LOOMS, LCAM, looming, SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
+boot().catch(e => { console.error(e); LOADTALLY.off = true; $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
