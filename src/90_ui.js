@@ -13,11 +13,11 @@ const ui = {
   banT: 0,
   banner(h, p, dur = 2.2, small) { const b = $('ban'); b.children[0].textContent = h; b.children[1].textContent = p; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); b.style.opacity = 1; this.banT = T + dur; },
   warn(n) { this.banner('', 'Enemy casts ' + n + '!', 1.5); },
-  // hit: your spell landed. big: 40 damage or more. shield: absorbed. tick: burning, poison or your summons. kill: you broke them
+  // hit: your spell landed. big: 40 damage or more. shield: absorbed. tick: burning, poison or your summons. kill: you broke them. mend: your main spell reached a teammate, a green plus instead of a cross
   hitmark(kind) {
-    const M = { tick: ['#ffffff', .62, 170, 1], hit: ['#ffffff', 1, 260, 2], shield: ['#8fd4ff', 1, 280, 2], big: ['#ffb13d', 1.3, 340, 3], kill: ['#ff4038', 1.65, 620, 4] }[kind], now = performance.now(), m = $('mark');
+    const M = { tick: ['#ffffff', .62, 170, 1], hit: ['#ffffff', 1, 260, 2], shield: ['#8fd4ff', 1, 280, 2], mend: ['#4dff8f', 1.1, 300, 1.5], big: ['#ffb13d', 1.3, 340, 3], kill: ['#ff4038', 1.65, 620, 4] }[kind], now = performance.now(), m = $('mark');
     if (now < this.markU && M[3] < this.markR) return;   // a small hit never hides a big one
-    this.markU = now + M[2] * .7; this.markR = M[3]; m.style.color = M[0]; const s = M[1];
+    this.markU = now + M[2] * .7; this.markR = M[3]; m.style.color = M[0]; m.style.rotate = kind === 'mend' ? '45deg' : '0deg'; const s = M[1];
     if (this.markA) this.markA.cancel();
     this.markA = m.animate([{ opacity: 1, transform: `scale(${s * 1.55})` }, { opacity: 1, transform: `scale(${s})`, offset: .28 }, { opacity: 1, transform: `scale(${s})`, offset: .6 }, { opacity: 0, transform: `scale(${s * (kind === 'kill' ? 1.5 : 1.12)})` }], { duration: M[2], easing: 'ease-out' });
     if (kind === 'kill' || now > (this.markS || 0)) { this.markS = now + 45; sfx('mark_' + kind); }   // one sound when a blast hits several at once

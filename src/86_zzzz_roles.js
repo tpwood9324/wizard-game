@@ -24,6 +24,7 @@ SHOT_END.bramblebomb = s => {
   const p = s.p.clone().setY(s.p.y + .2);
   for (const u of matesOf(s.c.e)) {
     if (midOf(u).distanceTo(p) > s.sp.splash + .6 || !los(p, midOf(u))) continue;
+    mendMark(s.c, u);
     giveHeal(s.c.e, u, s.sp.mend * s.c.pw);
   }
 };

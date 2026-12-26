@@ -27,7 +27,7 @@ function mateAt(e, o, dir, range, wide = .955, sp = null) {
   }
   return b;
 }
-const sendHelp = (c, u) => { if (c.own && !DRY.on) bcast('aid', [c.e.id, u.id, c.sp.i, c.rk, c.pw]); };
+const sendHelp = (c, u) => { mendMark(c, u); if (c.own && !DRY.on) bcast('aid', [c.e.id, u.id, c.sp.i, c.rk, c.pw]); };
 EV.aid = d => {
   const e = unit(d[0]), u = ents.get(d[1]), sp = SPELLS[SPELL_IDS[d[2]]];
   if (!e || !u || !sp || !HELP[sp.id] || sp.el !== e.school || u.team !== e.team || !alive(u)) return;
@@ -74,7 +74,7 @@ function mendShot(s, dt) {
     if (segUnit(s.p, _b.copy(s.p).addScaledVector(s.v, dt), u, sp.r + .15) < 0) continue;
     s.mended = s.caught = s.blocked = true;
     s.life = 0;
-    if (s.own) { if (HELP[sp.id]) sendHelp(c, u); else giveHeal(e, u, sp.mend * c.pw); }
+    if (s.own) { if (HELP[sp.id]) sendHelp(c, u); else { mendMark(c, u); giveHeal(e, u, sp.mend * c.pw); } }
     mendFx(sp, u);
     return;
   }

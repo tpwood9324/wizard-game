@@ -25,12 +25,12 @@ SHOT_STEP.mendslash = (s, dt) => {
   const met = s.met || (s.met = new Set()), e = s.c.e, n = met.size + s.hit.size, sp = SPELLS.mendslash;
   if (n !== s.thinned) { s.thinned = n; s.sp = Object.assign({}, sp, { dmg: sp.dmg * Math.pow(sp.thin, n) }); }   // weaker for each body it has been through
   _b.copy(s.p).addScaledVector(s.v, dt);
-  for (const u of matesOf(e)) if (!met.has(u) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { met.add(u); mendFx(s.sp, u); if (s.own) giveHeal(e, u, sp.mend * Math.pow(sp.thin, n) * s.c.pw); }
+  for (const u of matesOf(e)) if (!met.has(u) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { met.add(u); mendFx(s.sp, u); mendMark(s.c, u); if (s.own) giveHeal(e, u, sp.mend * Math.pow(sp.thin, n) * s.c.pw); }
 };
 HIT_LOOK.mendslash = (p, s) => { IMPACT.marrow(p, .8 * s); sign(p, 'cutdisc', '#4dff9a', .5 * s, .25, { spin: 4 }); };
 // heals everybody on his side that ok(u) says yes to, himself only if self
 function mendAll(c, ok, amt, self = false) {
-  for (const u of [...matesOf(c.e), ...(self ? [c.e] : [])]) if (ok(u)) { mendFx(c.sp, u); if (c.own) giveHeal(c.e, u, amt * c.pw); }
+  for (const u of [...matesOf(c.e), ...(self ? [c.e] : [])]) if (ok(u)) { mendFx(c.sp, u); mendMark(c, u); if (c.own) giveHeal(c.e, u, amt * c.pw); }
 }
 KIND.longreach = (c, o, dir) => {
   const { sp, e } = c, i = e.mmN = ((e.mmN || 0) + 1) % 2, d = i ? 1 : -1;

@@ -362,6 +362,7 @@ recipe('bone_beam', { d: 4, lv: -12, n: 1, st: 1, far: 1, duck: .9 }, S => { cra
 
 // ---------------------------------------------------------------- HIT MARKERS: dry, short and right in front of you, so they cut through the spell that caused them
 recipe('mark_tick', { d: .06, lv: -29, n: 3 }, S => { crack(S, { v: .7, d: .003, bright: 1 }); ring(S, { f: [2100, 3400], d: .025, v: .3 }); });
+recipe('mark_mend', { d: .22, lv: -21, n: 3 }, S => { ring(S, { f: [1046, 1568, 2093], d: .09, v: .5 }); });
 recipe('mark_hit', { d: .13, lv: -19, n: 4 }, S => { crack(S, { v: 1.1, d: .004, bright: 1 }); ring(S, { f: [1650, 2540, 3900], d: .035, v: .45, rough: .03 }); punch(S, { f: [420, 190], d: .06, k: .012, v: .6 }); });
 recipe('mark_big', { d: .26, lv: -14.5, n: 3, duck: .15 }, S => { crack(S, { v: 1.6, d: .007, bright: .9 }); punch(S, { f: [310, 85], d: .15, k: .018, v: 1, drive: 2.4 }); ring(S, { f: [1180, 1830, 2760, 4200], d: .07, v: .5, rough: .03 }); crack(S, { at: .05, v: .8, d: .004, bright: 1 }); ring(S, { at: .05, f: [2350, 3600], d: .05, v: .4 }); });
 recipe('mark_shield', { d: .3, lv: -19, n: 3 }, S => { crack(S, { v: .6, d: .004, bright: 1 }); ring(S, { f: [2480, 3720, 5170, 6900], d: .24, v: .4, rough: .02 }); air(S, { f: [5000, 3000], d: .05, v: .3 }); });

@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-SMf+PV/MxKFEewGXDTv7ykPXI3YpEjn2k2wYOg8Bfx4=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-iUemYvJy5FzH99IJxtb27JoQtTWnWN+L+6bScnLe7lA=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 139';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 140';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -11079,6 +11079,7 @@ recipe('bone_beam', { d: 4, lv: -12, n: 1, st: 1, far: 1, duck: .9 }, S => { cra
 
 // ---------------------------------------------------------------- HIT MARKERS: dry, short and right in front of you, so they cut through the spell that caused them
 recipe('mark_tick', { d: .06, lv: -29, n: 3 }, S => { crack(S, { v: .7, d: .003, bright: 1 }); ring(S, { f: [2100, 3400], d: .025, v: .3 }); });
+recipe('mark_mend', { d: .22, lv: -21, n: 3 }, S => { ring(S, { f: [1046, 1568, 2093], d: .09, v: .5 }); });
 recipe('mark_hit', { d: .13, lv: -19, n: 4 }, S => { crack(S, { v: 1.1, d: .004, bright: 1 }); ring(S, { f: [1650, 2540, 3900], d: .035, v: .45, rough: .03 }); punch(S, { f: [420, 190], d: .06, k: .012, v: .6 }); });
 recipe('mark_big', { d: .26, lv: -14.5, n: 3, duck: .15 }, S => { crack(S, { v: 1.6, d: .007, bright: .9 }); punch(S, { f: [310, 85], d: .15, k: .018, v: 1, drive: 2.4 }); ring(S, { f: [1180, 1830, 2760, 4200], d: .07, v: .5, rough: .03 }); crack(S, { at: .05, v: .8, d: .004, bright: 1 }); ring(S, { at: .05, f: [2350, 3600], d: .05, v: .4 }); });
 recipe('mark_shield', { d: .3, lv: -19, n: 3 }, S => { crack(S, { v: .6, d: .004, bright: 1 }); ring(S, { f: [2480, 3720, 5170, 6900], d: .24, v: .4, rough: .02 }); air(S, { f: [5000, 3000], d: .05, v: .3 }); });
@@ -11832,6 +11833,8 @@ function hurt(by, u, sp, amt, o = {}) {
   if (MS.ph !== 'fight') return; const leech = (o.leech || sp.leech || 0) + .06 * (by.build.pas.vam || 0) + hungerOf(by), k = o.kb; const d = [by.id, u.id, sp.i, +amt.toFixed(1), k ? r2(k.x) : 0, k ? r2(k.y) : 0, k ? r2(k.z) : 0, o.st ? o.st[0] : 0, o.st ? o.st[1] : 0, o.st ? o.st[2] || 1 : 0, +leech.toFixed(2)];
   if (isHost()) EV.hit(d); else netEmit('hit', d);
 }
+// a green plus on your own screen when your main spell reaches a teammate, even one with full health
+function mendMark(c, u) { if (c.e === me && c.own && u !== me && c.sp.cat === 'pri' && !DRY.on) ui.hitmark('mend'); }
 function giveHeal(by, u, amt) { const d = [by.id, u.id, +amt.toFixed(1)]; if (isHost()) EV.hl(d); else netEmit('hl', d); }
 const unit = id => ents.get(id) || minions.get(id) || echoes.get(id);
 EV.hl = d => { const u = unit(d[1]); if (!u || !alive(u) || !body(u) || !(d[2] > 0)) return; const a = Math.min(has(u, 'venom') ? d[2] * .65 : d[2], u.maxHp - u.hp, 200); if (a <= 0) return; u.hp += a; const by = unit(d[0]), R = !d[3] && by && MS.ph === 'fight' ? row(by.minion ? by.by : by.id) : null; if (R) { R[14] = (R[14] || 0) + a; H.stats = 1; } if (by) aided(u, by.minion ? by.by : by.id); bcast('heal', [u.id, Math.round(a), d[0]]); };
@@ -23962,7 +23965,7 @@ function mateAt(e, o, dir, range, wide = .955, sp = null) {
   }
   return b;
 }
-const sendHelp = (c, u) => { if (c.own && !DRY.on) bcast('aid', [c.e.id, u.id, c.sp.i, c.rk, c.pw]); };
+const sendHelp = (c, u) => { mendMark(c, u); if (c.own && !DRY.on) bcast('aid', [c.e.id, u.id, c.sp.i, c.rk, c.pw]); };
 EV.aid = d => {
   const e = unit(d[0]), u = ents.get(d[1]), sp = SPELLS[SPELL_IDS[d[2]]];
   if (!e || !u || !sp || !HELP[sp.id] || sp.el !== e.school || u.team !== e.team || !alive(u)) return;
@@ -24009,7 +24012,7 @@ function mendShot(s, dt) {
     if (segUnit(s.p, _b.copy(s.p).addScaledVector(s.v, dt), u, sp.r + .15) < 0) continue;
     s.mended = s.caught = s.blocked = true;
     s.life = 0;
-    if (s.own) { if (HELP[sp.id]) sendHelp(c, u); else giveHeal(e, u, sp.mend * c.pw); }
+    if (s.own) { if (HELP[sp.id]) sendHelp(c, u); else { mendMark(c, u); giveHeal(e, u, sp.mend * c.pw); } }
     mendFx(sp, u);
     return;
   }
@@ -24477,7 +24480,7 @@ KIND.lamplight = (c, o, dir) => {
   rayMesh(from, end, .1, 'lamp', .34);
   for (let i = 0; i < 9; i++) { const q = from.clone().lerp(end, Math.random()); mote(q.x + rnd(-.2, .2), q.y + rnd(-.2, .2), q.z + rnd(-.2, .2), .5); }
   if (!u) { fxImpact('lamp', end, .4); return; }
-  if (u.team === e.team) { mendFx(sp, u); if (c.own) giveHeal(e, u, sp.mend * c.pw); return; }
+  if (u.team === e.team) { mendFx(sp, u); mendMark(c, u); if (c.own) giveHeal(e, u, sp.mend * c.pw); return; }
   fxImpact('lamp', end, .8);
   sfx('lamp_i', end, .8);
   ctxHurt(c, u, sp.dmg);
@@ -25891,12 +25894,12 @@ SHOT_STEP.mendslash = (s, dt) => {
   const met = s.met || (s.met = new Set()), e = s.c.e, n = met.size + s.hit.size, sp = SPELLS.mendslash;
   if (n !== s.thinned) { s.thinned = n; s.sp = Object.assign({}, sp, { dmg: sp.dmg * Math.pow(sp.thin, n) }); }   // weaker for each body it has been through
   _b.copy(s.p).addScaledVector(s.v, dt);
-  for (const u of matesOf(e)) if (!met.has(u) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { met.add(u); mendFx(s.sp, u); if (s.own) giveHeal(e, u, sp.mend * Math.pow(sp.thin, n) * s.c.pw); }
+  for (const u of matesOf(e)) if (!met.has(u) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { met.add(u); mendFx(s.sp, u); mendMark(s.c, u); if (s.own) giveHeal(e, u, sp.mend * Math.pow(sp.thin, n) * s.c.pw); }
 };
 HIT_LOOK.mendslash = (p, s) => { IMPACT.marrow(p, .8 * s); sign(p, 'cutdisc', '#4dff9a', .5 * s, .25, { spin: 4 }); };
 // heals everybody on his side that ok(u) says yes to, himself only if self
 function mendAll(c, ok, amt, self = false) {
-  for (const u of [...matesOf(c.e), ...(self ? [c.e] : [])]) if (ok(u)) { mendFx(c.sp, u); if (c.own) giveHeal(c.e, u, amt * c.pw); }
+  for (const u of [...matesOf(c.e), ...(self ? [c.e] : [])]) if (ok(u)) { mendFx(c.sp, u); mendMark(c, u); if (c.own) giveHeal(c.e, u, amt * c.pw); }
 }
 KIND.longreach = (c, o, dir) => {
   const { sp, e } = c, i = e.mmN = ((e.mmN || 0) + 1) % 2, d = i ? 1 : -1;
@@ -28155,6 +28158,7 @@ SHOT_END.bramblebomb = s => {
   const p = s.p.clone().setY(s.p.y + .2);
   for (const u of matesOf(s.c.e)) {
     if (midOf(u).distanceTo(p) > s.sp.splash + .6 || !los(p, midOf(u))) continue;
+    mendMark(s.c, u);
     giveHeal(s.c.e, u, s.sp.mend * s.c.pw);
   }
 };
@@ -29186,11 +29190,11 @@ const ui = {
   banT: 0,
   banner(h, p, dur = 2.2, small) { const b = $('ban'); b.children[0].textContent = h; b.children[1].textContent = p; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); b.style.opacity = 1; this.banT = T + dur; },
   warn(n) { this.banner('', 'Enemy casts ' + n + '!', 1.5); },
-  // hit: your spell landed. big: 40 damage or more. shield: absorbed. tick: burning, poison or your summons. kill: you broke them
+  // hit: your spell landed. big: 40 damage or more. shield: absorbed. tick: burning, poison or your summons. kill: you broke them. mend: your main spell reached a teammate, a green plus instead of a cross
   hitmark(kind) {
-    const M = { tick: ['#ffffff', .62, 170, 1], hit: ['#ffffff', 1, 260, 2], shield: ['#8fd4ff', 1, 280, 2], big: ['#ffb13d', 1.3, 340, 3], kill: ['#ff4038', 1.65, 620, 4] }[kind], now = performance.now(), m = $('mark');
+    const M = { tick: ['#ffffff', .62, 170, 1], hit: ['#ffffff', 1, 260, 2], shield: ['#8fd4ff', 1, 280, 2], mend: ['#4dff8f', 1.1, 300, 1.5], big: ['#ffb13d', 1.3, 340, 3], kill: ['#ff4038', 1.65, 620, 4] }[kind], now = performance.now(), m = $('mark');
     if (now < this.markU && M[3] < this.markR) return;   // a small hit never hides a big one
-    this.markU = now + M[2] * .7; this.markR = M[3]; m.style.color = M[0]; const s = M[1];
+    this.markU = now + M[2] * .7; this.markR = M[3]; m.style.color = M[0]; m.style.rotate = kind === 'mend' ? '45deg' : '0deg'; const s = M[1];
     if (this.markA) this.markA.cancel();
     this.markA = m.animate([{ opacity: 1, transform: `scale(${s * 1.55})` }, { opacity: 1, transform: `scale(${s})`, offset: .28 }, { opacity: 1, transform: `scale(${s})`, offset: .6 }, { opacity: 0, transform: `scale(${s * (kind === 'kill' ? 1.5 : 1.12)})` }], { duration: M[2], easing: 'ease-out' });
     if (kind === 'kill' || now > (this.markS || 0)) { this.markS = now + 45; sfx('mark_' + kind); }   // one sound when a blast hits several at once

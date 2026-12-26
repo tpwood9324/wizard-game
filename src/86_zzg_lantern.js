@@ -75,7 +75,7 @@ KIND.lamplight = (c, o, dir) => {
   rayMesh(from, end, .1, 'lamp', .34);
   for (let i = 0; i < 9; i++) { const q = from.clone().lerp(end, Math.random()); mote(q.x + rnd(-.2, .2), q.y + rnd(-.2, .2), q.z + rnd(-.2, .2), .5); }
   if (!u) { fxImpact('lamp', end, .4); return; }
-  if (u.team === e.team) { mendFx(sp, u); if (c.own) giveHeal(e, u, sp.mend * c.pw); return; }
+  if (u.team === e.team) { mendFx(sp, u); mendMark(c, u); if (c.own) giveHeal(e, u, sp.mend * c.pw); return; }
   fxImpact('lamp', end, .8);
   sfx('lamp_i', end, .8);
   ctxHurt(c, u, sp.dmg);

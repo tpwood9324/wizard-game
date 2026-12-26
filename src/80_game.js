@@ -333,6 +333,8 @@ function hurt(by, u, sp, amt, o = {}) {
   if (MS.ph !== 'fight') return; const leech = (o.leech || sp.leech || 0) + .06 * (by.build.pas.vam || 0) + hungerOf(by), k = o.kb; const d = [by.id, u.id, sp.i, +amt.toFixed(1), k ? r2(k.x) : 0, k ? r2(k.y) : 0, k ? r2(k.z) : 0, o.st ? o.st[0] : 0, o.st ? o.st[1] : 0, o.st ? o.st[2] || 1 : 0, +leech.toFixed(2)];
   if (isHost()) EV.hit(d); else netEmit('hit', d);
 }
+// a green plus on your own screen when your main spell reaches a teammate, even one with full health
+function mendMark(c, u) { if (c.e === me && c.own && u !== me && c.sp.cat === 'pri' && !DRY.on) ui.hitmark('mend'); }
 function giveHeal(by, u, amt) { const d = [by.id, u.id, +amt.toFixed(1)]; if (isHost()) EV.hl(d); else netEmit('hl', d); }
 const unit = id => ents.get(id) || minions.get(id) || echoes.get(id);
 EV.hl = d => { const u = unit(d[1]); if (!u || !alive(u) || !body(u) || !(d[2] > 0)) return; const a = Math.min(has(u, 'venom') ? d[2] * .65 : d[2], u.maxHp - u.hp, 200); if (a <= 0) return; u.hp += a; const by = unit(d[0]), R = !d[3] && by && MS.ph === 'fight' ? row(by.minion ? by.by : by.id) : null; if (R) { R[14] = (R[14] || 0) + a; H.stats = 1; } if (by) aided(u, by.minion ? by.by : by.id); bcast('heal', [u.id, Math.round(a), d[0]]); };
