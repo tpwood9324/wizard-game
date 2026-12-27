@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-E9cjLf+TY9FNhHSJw4SNCl+YyRUyOvVNdG2TGfLeJ5M=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-92KCvto8BXg6oBWV/fk9PvQMDv99zolO5qSaI34taTY=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 145';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 146';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1716,7 +1716,7 @@ Object.assign(SPELLS, {
   // ---- the masks
   maskbull: { name: 'Bull Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'bull', cd: 7, mana: 0, dmg: 14, r: 4, fill: 120, price: 300, d: 'Become the bull. Stomps as it arrives. Keep running and it speeds up, and at full speed it gores whoever it runs into. The faster it is going, the harder its horns hit. Charged: a long charge that carries and stuns everyone in the way.' },
   maskmonkey: { name: 'Monkey Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'monkey', cd: 7, mana: 0, fill: 120, price: 300, d: 'Become the monkey. Backflips out of trouble, runs fast and jumps once more in the air. Its attack springs onto somebody up to 8 metres away and bounces off them, back into the air, ready to spring again. Charged: a leaping smash that stuns.' },
-  maskturtle: { name: 'Turtle Mask', el: 'carver', cat: 'def', kind: 'wear', beast: 'turtle', cd: 7, mana: 0, fill: 120, guard: 1.5, price: 300, d: 'Become the turtle. Slow, and very hard to hurt from the front. It stores the damage it takes, and the next stomp gives it all back to everyone around it. Taking hits adds charge too. Charged: spin through them for two seconds, steering as you go.' },
+  maskturtle: { name: 'Turtle Mask', el: 'carver', cat: 'def', kind: 'wear', beast: 'turtle', cd: 7, mana: 0, fill: 120, guard: 1.5, price: 300, d: 'Become the turtle. Slow, and very hard to hurt from the front. It stores the damage it takes, and the next stomp gives some of it back to everyone around it. Taking hits adds charge too. Charged: spin through them for two seconds, steering as you go.' },
   maskspider: { name: 'Spider Mask', el: 'carver', cat: 'util', kind: 'wear', beast: 'spider', cd: 7, mana: 0, fill: 120, price: 300, d: 'Become the spider. Leaps where you look, and climbs any wall you walk into. Its long stabs slow people down. Charged: a wide web that roots everyone it lands on.' },
   maskchameleon: { name: 'Chameleon Mask', el: 'carver', cat: 'util', kind: 'wear', beast: 'chameleon', cd: 7, mana: 0, fill: 120, price: 300, d: 'Become the chameleon, and fade from sight until you attack. Keep quiet for a moment to fade again. The first strike out of hiding hits half again as hard. Charged: your tongue pulls somebody in and stuns them, and you fade away again.' },
   maskcobra: { name: 'Cobra Mask', el: 'carver', cat: 'off', kind: 'wear', beast: 'cobra', cd: 7, mana: 0, fill: 120, price: 350, d: 'Become the cobra. Darts forward, stays low enough to hide behind short cover, and spits from range. Charged: a stare that freezes everyone in front of you where they stand.' },
@@ -1734,7 +1734,7 @@ Object.assign(SPELLS, {
   // ---- what each beast does with the main attack
   bullhorn: { name: 'Horn Swing', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'bull', formHit: 1, of: 'maskbull', cd: .72, mana: 0, dmg: 25, range: 3.9, closeLock: 5, ang: 1.25, kb: 7, d: 'Wide sweeps that hit up to twice as hard when you are at a full run.' },
   monkeyfists: { name: 'Spring Punch', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'monkey', formHit: 1, of: 'maskmonkey', cd: .46, mana: 0, dmg: 20, range: 8, near: 3.4, closeLock: 8, ang: .5, kb: .8, d: 'Springs onto somebody, hits, and bounces off. Hits a quarter harder in the air.' },
-  turtlebash: { name: 'Shell Stomp', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'turtle', formHit: 1, of: 'maskturtle', cd: .85, mana: 0, dmg: 25, range: 4.3, closeLock: 4.6, ang: 3.14, kb: 5, store: 60, d: 'Hits everyone around you, and adds all the damage you have soaked up.' },
+  turtlebash: { name: 'Shell Stomp', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'turtle', formHit: 1, of: 'maskturtle', cd: .85, mana: 0, dmg: 25, range: 4.3, closeLock: 4.6, ang: 3.14, kb: 5, store: 35, d: 'Hits everyone around you, and adds the damage you have soaked up, up to 35.' },
   spiderleg: { name: 'Leg Stab', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'spider', formHit: 1, of: 'maskspider', cd: .42, mana: 0, dmg: 19, range: 4.8, closeLock: 6, ang: .5, kb: 1, st: ['slow', .9, .72], d: 'A long, quick stab that slows.' },
   tonguelash: { name: 'Tongue Lash', el: 'carver', cat: 'innate', kind: 'formblow', beast: 'chameleon', formHit: 1, of: 'maskchameleon', cd: .5, mana: 0, dmg: 22, range: 7, closeLock: 8, ang: .3, kb: 0, d: 'A whip of the tongue, with a long reach.' },
   cobraspit: { name: 'Cobra Spit', el: 'carver', cat: 'innate', kind: 'bolt', beast: 'cobra', formHit: 1, of: 'maskcobra', cd: .56, mana: 0, dmg: 21, speed: 56, r: .3, look: 'cobraspit', d: 'Spits at whatever you point at.' },
@@ -1746,7 +1746,7 @@ Object.assign(SPELLS, {
   // ---- the finishers, all on the punch key. fill, on the mask, is how much damage it takes to charge one. The mask stays on afterwards
   hornscharge: { name: 'Horn Charge', el: 'carver', cat: 'innate', kind: 'finish', beast: 'bull', finish: 1, of: 'maskbull', cd: 1, mana: 0, dmg: 95, spd: 30, time: .95, kb: 17, st: ['stun', .8, 1], d: 'Head down. Carries everyone in the way and leaves them stunned.' },
   monkeysmash: { name: 'Monkey Smash', el: 'carver', cat: 'innate', kind: 'finish', beast: 'monkey', finish: 1, of: 'maskmonkey', cd: 1, mana: 0, dmg: 95, r: 6.6, kb: 9, st: ['stun', .7, 1], d: 'Up, over, and down with both fists. Stuns whoever is underneath.' },
-  shellspin: { name: 'Shell Spin', el: 'carver', cat: 'innate', kind: 'finish', beast: 'turtle', finish: 1, of: 'maskturtle', cd: 1, mana: 0, dmg: 38, spd: 19, time: 2, again: .5, kb: 9, d: 'Two seconds of spinning. Steer it by looking. It can hit the same person again and again, and very little hurts you.' },
+  shellspin: { name: 'Shell Spin', el: 'carver', cat: 'innate', kind: 'finish', beast: 'turtle', finish: 1, of: 'maskturtle', cd: 1, mana: 0, dmg: 18, spd: 19, time: 2, again: .5, kb: 9, d: 'Two seconds of spinning. Steer it by looking. It can hit the same person again and again, and very little hurts you.' },
   spiderweb: { name: 'Web Burst', el: 'carver', cat: 'innate', kind: 'finish', beast: 'spider', finish: 1, of: 'maskspider', cd: 1, mana: 0, dmg: 75, r: 6.4, delay: .45, st: ['root', 2.6, 1], d: 'A web comes down where you point and roots everyone under it.' },
   tongueyank: { name: 'Tongue Yank', el: 'carver', cat: 'innate', kind: 'finish', beast: 'chameleon', finish: 1, of: 'maskchameleon', cd: 1, mana: 0, dmg: 95, range: 22, ang: .955, st: ['stun', .8, 1], d: 'Pulls somebody all the way in, stunned, while you fade from sight.' },
   cobrastare: { name: 'Hypnotic Stare', el: 'carver', cat: 'innate', kind: 'finish', beast: 'cobra', finish: 1, of: 'maskcobra', cd: 1, mana: 0, dmg: 75, range: 18, ang: .5, st: ['stun', 1.2, 1], d: 'Everyone in front of you stops dead.' }
