@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-ZFRBWyDg5Ep05Ykc7H4g9/i+/FWVwptK37ncrN6WCU8=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-Q9ewq3MbH62/0ej6fAsmI8htOdKPISIg1rN5lXCydfU=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 147';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 148';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -2022,7 +2022,7 @@ Object.assign(SPELLS, {
   overgrowth: { name: 'Overgrowth', el: 'nature', cat: 'ult', kind: 'zone', cd: 42, mana: 45, dmg: 20, heal: 11, r: 11, dur: 9, delay: .5, st: ['slow', .8, .55], trees: 1, price: 900, d: 'A forest reclaims the arena. It shelters your team and strangles theirs.' },
   // ---- gravity
   binary: { name: 'Binary Stars', el: 'gravity', cat: 'pri', kind: 'bolt', cd: .54, mana: 6, dmg: 12.5, speed: 48, r: .42, count: 2, spread: 0, sway: 4, pierce: 1, look: 'star', price: 200, d: 'Two small stars that circle each other all the way to the target.' },
-  densematter: { name: 'Dense Matter', el: 'gravity', cat: 'pri', kind: 'bolt', cd: 1.15, mana: 9, dmg: 45.4, speed: 24, r: .55, splash: 3, kb: -9, drag: 3.6, look: 'dense', price: 200, d: 'Slow, heavy and hungry. It tugs at everyone it passes.' },
+  densematter: { name: 'Dense Matter', el: 'gravity', cat: 'pri', kind: 'bolt', cd: 1.15, mana: 9, dmg: 45.4, speed: 24, r: .3, splash: 1.8, kb: -9, drag: 3.6, look: 'dense', size: .58, price: 200, d: 'Slow, heavy and hungry. It tugs at everyone it passes.' },
   fallingmoon: { name: 'Falling Moon', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 28, dmg: 60, r: 4, delay: 1, kb: 8, price: 350, d: 'A small moon, dropped from a great height.' },
   tractor: { name: 'Tractor Beam', el: 'gravity', cat: 'off', kind: 'beam', cd: 9, mana: 20, dmg: 24, range: 28, hook: 1, price: 300, d: 'Lock on to an enemy and reel them in.' },
   gravitywell: { name: 'Wandering Well', el: 'gravity', cat: 'off', kind: 'orb', cd: 12, mana: 28, dmg: 10, r: 6.5, speed: 7, dur: 4, tick: .4, pull: 5, price: 350, d: 'A drifting well that gathers enemies up as it goes.' },
@@ -13652,7 +13652,7 @@ const LOOK = {
   leaf: () => { const g = lkGeo('lfG', () => { const q = new THREE.PlaneGeometry(.44, .8, 4, 6), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / .4; p.setX(i, p.getX(i) * Math.sqrt(Math.max(0, 1 - t * t))); p.setZ(i, Math.abs(p.getX(i)) * .4); } q.computeVertexNormals(); return q.rotateX(Math.PI / 2); }); return inGroup([0, 22, 3], new THREE.Mesh(g, lkMat('lfM', () => gm('#8fd93a', .8, { color: '#6fae2c', side: THREE.DoubleSide })))); },
   seed: () => { const b = new THREE.Mesh(G.rock[1], lkMat('sdM', () => gm('#5a8a1c', .7, { color: '#5b4326' }))), t = []; b.scale.setScalar(.26); for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(G.thorn, lkMat('sdT', () => gm('#a4e84a', 1.200))), a = i * 2.4; c.position.set(Math.cos(a) * .22, (i / 7 - .5) * .4, Math.sin(a) * .22); c.lookAt(c.position.clone().multiplyScalar(3)); c.scale.setScalar(.6); t.push(c); } return inGroup([9, 5, 0], b, ...t); },
   star: () => { const o = new THREE.Mesh(G.sphL, lkMat('starM', () => gm('#c99aff', 5))); o.scale.setScalar(.17); const r = new THREE.Mesh(lkGeo('starR', () => new THREE.TorusGeometry(.3, .018, 5, 24)), lkMat('starRM', () => gm('#ead6ff', 3))); return inGroup([4, 9, 0], o, r); },
-  dense: () => { const o = new THREE.Mesh(G.sph, lkMat('dnM', () => new THREE.MeshBasicMaterial({ color: '#000000' }))), s = new THREE.Mesh(G.sph, lkMat('dnS', () => shellMat('#b06cff', 2.200, { plain: 1 }))), r = new THREE.Mesh(lkGeo('dnR', () => new THREE.TorusGeometry(.72, .03, 6, 40)), lkMat('starRM', () => gm('#ead6ff', 3))); o.scale.setScalar(.4); s.scale.setScalar(.56); r.rotation.x = 1.200; return inGroup([1, 5, 0], o, s, r); },
+  dense: sp => { const o = new THREE.Mesh(G.sph, lkMat('dnM', () => new THREE.MeshBasicMaterial({ color: '#000000' }))), s = new THREE.Mesh(G.sph, lkMat('dnS', () => shellMat('#b06cff', 2.200, { plain: 1 }))), r = new THREE.Mesh(lkGeo('dnR', () => new THREE.TorusGeometry(.72, .03, 6, 40)), lkMat('starRM', () => gm('#ead6ff', 3))); o.scale.setScalar(.4); s.scale.setScalar(.56); r.rotation.x = 1.200; const g = inGroup([1, 5, 0], o, s, r); if (sp && sp.size) g.scale.setScalar(sp.size); return g; },
   moon: () => { const o = new THREE.Mesh(G.sph, lkMat('moM', () => pbr('rock', '#d8d2e6', { emissive: '#5a3a8a', emissiveIntensity: .35 }))); o.scale.setScalar(.34); o.castShadow = true; return inGroup([0, 3, 0], o); },
   bubble: () => { const o = new THREE.Mesh(G.sph, lkMat('buM', () => new THREE.MeshPhysicalMaterial({ color: '#bff6f2', transparent: true, opacity: .32, roughness: .02, clearcoat: 1, envMapIntensity: 2.500, depthWrite: false }))), s = new THREE.Mesh(G.sph, lkMat('buS', () => shellMat('#4fe0dc', 2.600, { plain: 1 }))); o.scale.setScalar(.6); s.scale.setScalar(.62); return inGroup([.5, .8, 0], o, s); },
   fish: () => { const g = lkGeo('fiG', () => { const b = new THREE.SphereGeometry(1, 12, 10).scale(.09, .16, .27).toNonIndexed(), t = new THREE.ConeGeometry(.15, .22, 4).scale(.25, 1, 1).rotateX(Math.PI / 2).translate(0, 0, -.32).toNonIndexed(), f = new THREE.ConeGeometry(.08, .2, 4).scale(.3, 1, 1).translate(0, .18, 0).toNonIndexed(); return mergeGeometries([b, t, f]); }), e = lkMat('fiE', () => gm('#ff5a2a', 5)), a = new THREE.Mesh(G.sphL, e), b = new THREE.Mesh(G.sphL, e); a.scale.setScalar(.03); b.scale.setScalar(.03); a.position.set(.075, .04, .17); b.position.set(-.075, .04, .17); const q = inGroup(null, new THREE.Mesh(g, lkMat('fiM', () => gm('#0f6a70', .8, { color: '#3aa7a8', roughness: .2 }))), a, b); q.userData.wag = 1; return q; },

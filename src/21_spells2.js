@@ -61,7 +61,7 @@ Object.assign(SPELLS, {
   overgrowth: { name: 'Overgrowth', el: 'nature', cat: 'ult', kind: 'zone', cd: 42, mana: 45, dmg: 20, heal: 11, r: 11, dur: 9, delay: .5, st: ['slow', .8, .55], trees: 1, price: 900, d: 'A forest reclaims the arena. It shelters your team and strangles theirs.' },
   // ---- gravity
   binary: { name: 'Binary Stars', el: 'gravity', cat: 'pri', kind: 'bolt', cd: .54, mana: 6, dmg: 12.5, speed: 48, r: .42, count: 2, spread: 0, sway: 4, pierce: 1, look: 'star', price: 200, d: 'Two small stars that circle each other all the way to the target.' },
-  densematter: { name: 'Dense Matter', el: 'gravity', cat: 'pri', kind: 'bolt', cd: 1.15, mana: 9, dmg: 45.4, speed: 24, r: .55, splash: 3, kb: -9, drag: 3.6, look: 'dense', price: 200, d: 'Slow, heavy and hungry. It tugs at everyone it passes.' },
+  densematter: { name: 'Dense Matter', el: 'gravity', cat: 'pri', kind: 'bolt', cd: 1.15, mana: 9, dmg: 45.4, speed: 24, r: .3, splash: 1.8, kb: -9, drag: 3.6, look: 'dense', size: .58, price: 200, d: 'Slow, heavy and hungry. It tugs at everyone it passes.' },
   fallingmoon: { name: 'Falling Moon', el: 'gravity', cat: 'off', kind: 'burst', cd: 10, mana: 28, dmg: 60, r: 4, delay: 1, kb: 8, price: 350, d: 'A small moon, dropped from a great height.' },
   tractor: { name: 'Tractor Beam', el: 'gravity', cat: 'off', kind: 'beam', cd: 9, mana: 20, dmg: 24, range: 28, hook: 1, price: 300, d: 'Lock on to an enemy and reel them in.' },
   gravitywell: { name: 'Wandering Well', el: 'gravity', cat: 'off', kind: 'orb', cd: 12, mana: 28, dmg: 10, r: 6.5, speed: 7, dur: 4, tick: .4, pull: 5, price: 350, d: 'A drifting well that gathers enemies up as it goes.' },
