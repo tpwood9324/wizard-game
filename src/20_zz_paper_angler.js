@@ -48,7 +48,7 @@ Object.assign(SPELLS, {
   // ============ ANGLER
   // He has to be aimed. body: how much a shot adds to the width of the person it hits, in place of r. Below 0 it has to land well inside the outline
   // ---- main spells
-  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 16, speed: 90, life: .8, r: .28, body: -.18, g: 1.5, barb: 1, look: 'sinker', price: 200, d: 'A barbed hook, thrown flat and fast. The third one to land is bait: a pike comes up through the floor under them, bites, and throws them toward you.' },
+  hooksinker: { name: 'Hook and Sinker', el: 'angler', cat: 'pri', kind: 'bolt', cd: .46, mana: 0, dmg: 18, speed: 125, life: .6, r: .28, body: .12, barb: 1, look: 'sinker', price: 200, d: 'A barbed hook, thrown flat and fast. The third one to land is bait: a pike comes up through the floor under them, bites, and throws them toward you.' },
   flycast: { name: 'Fly Cast', el: 'angler', cat: 'pri', kind: 'flycast', cd: .5, mana: 0, dmg: 20, range: 15, tip: .5, price: 200, d: 'Crack the line like a whip. It catches whoever you are pointing at, straight away. The far end of the line cracks, and hits half again as hard.' },
   livebait: { name: 'Live Bait', el: 'angler', cat: 'pri', kind: 'bolt', cd: 1, mana: 0, dmg: 20, dmg2: 7, speed: 42, r: .28, body: -.12, g: 11, zero: 17, lob: 1, splash: 1.5, st: ['slow', 1.1, .75], look: 'bait', price: 200, d: 'A tin of something that wriggles. It bursts, it sticks, and then the piranhas smell it. Anybody still standing there is bitten twice more.' },
 
