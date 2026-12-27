@@ -55,10 +55,17 @@ const dosed = s => {
   s.sp = Object.assign({}, s.sp, d.foe);
   if (d.foe.hot) s.sp.dmg *= d.foe.hot;
 };
-// a bottle breaks on a teammate who needs it, and flies past one who does not
+// a bottle curves to the hurt teammate it was thrown at, breaks on any who needs it, and flies past one who does not
 SHOT_STEP.hotbrew = SHOT_STEP.doublepour = (s, dt) => {
   dosed(s);
   if (s.life <= 0) return;
+  const e = s.c.e;
+  if (s.mate === undefined) s.mate = e.bot ? (T - (e.shootAt || -9) < .15 ? e.shootU : null) : mateAt(e, s.p, e === me ? camDir() : s.v.clone().normalize(), 34, .985);
+  if (s.mate && alive(s.mate) && wantsIt(s.mate, s.sp)) {
+    const V = s.v.length();
+    s.v.addScaledVector(_a.copy(midOf(s.mate)).sub(s.p).normalize(), V * 9 * dt).setLength(V);
+    s.v.y += s.sp.g * dt;
+  }
   _b.copy(s.p).addScaledVector(s.v, dt);
   for (const u of matesOf(s.c.e)) if (wantsIt(u, s.sp) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { s.life = 0; return; }
 };
@@ -69,9 +76,7 @@ SHOT_END.hotbrew = SHOT_END.doublepour = s => {
 };
 SHOT_STEP.saucers = (s, dt) => {
   dosed(s);
-  if (s.caught || s.life <= 0) return;
-  _b.copy(s.p).addScaledVector(s.v, dt);
-  for (const u of matesOf(s.c.e)) if (wantsIt(u, s.sp) && segUnit(s.p, _b, u, s.sp.r + .15) >= 0) { s.caught = s.blocked = true; s.life = 0; if (s.own) sendHelp(s.c, u); return; }
+  mendShot(s, dt);
 };
 const brokenCup = (p, s, n) => { bits(p, 'cup', n * s, 5); splashTea(p, HONEY, 10 * s, 6); };
 HIT_LOOK.hotbrew = HIT_LOOK.doublepour = (p, s) => { bits(p, 'glass', 6 * s, 5); splashTea(p, HONEY, 14 * s, 7); };
@@ -94,6 +99,13 @@ const potSign = id => lkMat('twSg' + id, () => new THREE.SpriteMaterial({ map: c
   g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(GLYPH[b.glyph]));
 }), color: new THREE.Color(2.1, 2.1, 2.1), transparent: true, opacity: 1, depthTest: false, depthWrite: false }));
 const potRing = col => new THREE.Mesh(lkGeo('twRg', () => new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2)), lkMat('twRg' + col, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(1.6), transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })));
+// how far a pot reaches, drawn on the floor for her team
+const potReach = (col, r) => {
+  const o = new THREE.Mesh(lkGeo('twRw' + r, () => new THREE.RingGeometry(r - .09, r, 72).rotateX(-Math.PI / 2)), lkMat('twRw' + col, () => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })));
+  o.position.y = .08;
+  o.renderOrder = 10;
+  return o;
+};
 const onHerSide = e => !me || me.team === e.team;
 function potModel(id, mine) {
   const g = new THREE.Group(), b = BREWS[id], pot = new THREE.Mesh(teapotGeo(), chinaMat(mine ? b.col : '')), trim = new THREE.Mesh(teaTrim(), mine ? liquidMat(b.col) : liquidMat(EL.tea.c));
@@ -106,15 +118,37 @@ function potModel(id, mine) {
   g.userData.q = q;
   return g;
 }
-// anybody on her side can drink a good one, if it would do something for them. She has to crouch, so she does not drink what she has only just made
+// anybody on her side can drink a good one, if it would do something for them
 function wouldDrink(u, q) {
   if (u.team !== q.e.team || u.dead || has(u, 'bird')) return false;
-  if (u === q.e && !(u.dk > .5) && !(u.bot && u.hp < u.maxHp * .55)) return false;
+  if (u.sips && T < (u.sips[q.sp.id] || 0)) return false;
   if (q.sp.id === 'mendtea') return u.hp < u.maxHp - 8;
   if (q.sp.id === 'barktea') return !(u.shieldU > T + 1.5 && u.shield > q.sp.amt * .5);
   if (q.sp.id === 'moonmilk') return !has(u, 'hidden') && !carrying(u);
   if (q.sp.id === 'mintrush') return !has(u, 'haste') && !carrying(u);
   return !has(u, 'spice');
+}
+// a pot sends a cup across to somebody only when it matters, so that a fight does not start with empty pots
+function needsCup(u, q) {
+  if (!wouldDrink(u, q)) return false;
+  const id = q.sp.id, busy = underFire(u);
+  if (id === 'mendtea') return u.hp < u.maxHp - 20;
+  if (id === 'moonmilk') return busy && u.hp < u.maxHp * .45;
+  if (id === 'mintrush') return busy || has(u, 'slow') || has(u, 'root');
+  if (id === 'dragonchai') return busy || foes(u.team).some(f => f.hurtT && T - f.hurtT < 1.6 && f.pos.distanceTo(u.pos) < 24 && exposed(midOf(u), f, midOf(f)));
+  return busy;
+}
+// the cup that flies across. then: what happens when it gets there
+function pourCup(q, u, then) {
+  const o = LOOK.saucer(null, { brew: q.sp.id }), from = v3(q.p.x, q.p.y + .8, q.p.z), D = .3;
+  o.scale.setScalar(1.3);
+  addLive(o, D, k => {
+    const m = midOf(u);
+    o.position.set(lerp(from.x, m.x, k), lerp(from.y, m.y, k) + Math.sin(k * Math.PI) * 1.1, lerp(from.z, m.z, k));
+    o.rotation.y = k * 9;
+    P(o.position.x, o.position.y, o.position.z, 0, 0, 0, .35, .14, .03, 14, q.b.l, .9, { hdr: 2.4 });
+  });
+  after(D, then);
 }
 KIND.brew = KIND.badbrew = (c, o, dir, t, R) => {
   const { sp, e } = c, b = BREWS[sp.id], key = Math.floor(R() * 1e6), p = t.clone(), mine = onHerSide(e);
@@ -126,13 +160,23 @@ KIND.brew = KIND.badbrew = (c, o, dir, t, R) => {
   ring.position.y = .06; ring.renderOrder = 10;
   g.add(ring);
   if (sgn) { sgn.renderOrder = 18; g.add(sgn); }
-  const pot = { e, c, sp, b, key, p, good: !!b.good, t0: T + fly, u: T + fly + sp.dur, gone: false, chk: 0 };
+  const wide = mine ? potReach(b.col, b.good ? POUR_R : TRAP_R + PR) : null, cups = [];
+  if (wide) g.add(wide);
+  if (mine && b.good) for (let i = 0; i < CUPS; i++) {   // one beside the pot for every cup left in it
+    const o = LOOK.saucer(null, { brew: sp.id }), a = i * 2.094;
+    o.position.set(Math.cos(a) * .85, .08, Math.sin(a) * .85);
+    cups.push(o);
+    g.add(o);
+  }
+  const pot = { e, c, sp, b, key, p, good: !!b.good, cups: CUPS, t0: T + fly, u: T + fly + sp.dur, gone: false, chk: 0 };
   const L = addLive(g, fly + sp.dur + .5, () => {
     const s = T - t0, f = clamp(s / fly, 0, 1), k = steepOf(pot), q = g.userData.q, pop = s > fly ? 1 + .35 * Math.exp(-(s - fly) * 7) * Math.cos((s - fly) * 22) : 1, out = clamp((pot.u - T) * 3, .001, 1);
     g.position.set(lerp(from.x, p.x, f), lerp(from.y, p.y, f) + Math.sin(f * Math.PI) * 1.7, lerp(from.z, p.z, f));
     q.rotation.set(0, key + (1 - f) * 7, k >= 1 ? Math.sin(T * 19) * .035 : 0);
     q.scale.set(1.15 * (2 - pop) * out, 1.15 * pop * out, 1.15 * (2 - pop) * out);
     ring.visible = f >= 1;
+    if (wide) wide.visible = f >= 1;
+    cups.forEach((o, i) => { o.visible = f >= 1 && i < pot.cups; });
     ring.scale.setScalar(.62 + .3 * k);
     if (sgn) {
       const D = camera.position.distanceTo(g.position), z = clamp(D * .06, .62, 2.6) * (k >= 1 ? 1 + .06 * Math.sin(T * 5) : .8 + .2 * k);
@@ -155,7 +199,7 @@ KIND.brew = KIND.badbrew = (c, o, dir, t, R) => {
     if (Math.random() < dt * (5 + 13 * k)) teaSteam(p.x + Math.cos(a) * .7, p.y + .68, p.z - Math.sin(a) * .7, .1 + .06 * k, 1 + k * .5, .16 + .12 * k);
     if (k >= 1 && mine && Math.random() < dt * 12) P(p.x + rnd(-.4, .4), p.y + rnd(.1, .6), p.z + rnd(-.4, .4), 0, rnd(.5, 1.2), 0, rnd(.5, 1), .08, .02, 14, b.l, 1, { hdr: 2.6 });
     if (!pot.full && k >= 1) { pot.full = true; if (mine) sfx('kettle', p, .5); }
-    if (isHost() && !REPLAY.on && MS && MS.ph === 'fight' && T > pot.t0 + .35 && T > pot.chk) { pot.chk = T + .06; touchPot(pot); }
+    if (isHost() && !REPLAY.on && MS && MS.ph === 'fight' && T > pot.t0 + (pot.good ? .35 : .1) && T > pot.chk) { pot.chk = T + .06; touchPot(pot); }
     return true;
   } });
 };
@@ -168,25 +212,37 @@ SHAPE.sip = span(0, 3);
 FROM_HOST.add('sip');
 function touchPot(q) {
   const near = (u, r) => Math.hypot(u.pos.x - q.p.x, u.pos.z - q.p.z) < r && u.pos.y > q.p.y - 1 && u.pos.y < q.p.y + 1.7;
-  for (const u of foes(q.e.team)) if (near(u, (q.good ? .75 : 1.25) + (u.r || PR))) { bcast('sip', [q.e.id, q.key, u.id, q.good ? 0 : r2(strengthOf(q))]); return; }
+  for (const u of foes(q.e.team)) if (near(u, (q.good ? .75 : TRAP_R) + (u.r || PR))) { bcast('sip', [q.e.id, q.key, u.id, q.good ? 0 : r2(strengthOf(q))]); return; }
   if (!q.good) return;
-  for (const u of [...matesOf(q.e), q.e]) if (alive(u) && near(u, 1.35) && wouldDrink(u, q)) { bcast('sip', [q.e.id, q.key, u.id, r2(strengthOf(q))]); return; }
+  // whoever has the least health left goes first
+  const team = [...matesOf(q.e), q.e].filter(alive).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp), spout = v3(q.p.x, q.p.y + 1, q.p.z);
+  for (const u of team) {
+    const walkedUp = u !== q.e && near(u, 1.35) && wouldDrink(u, q);
+    if (!walkedUp && !(midOf(u).distanceTo(spout) < POUR_R && needsCup(u, q) && los(spout, midOf(u)))) continue;
+    bcast('sip', [q.e.id, q.key, u.id, r2(strengthOf(q))]);
+    return;
+  }
 }
 EV.sip = d => {
   const e = ents.get(d[0]), q = POTS.find(z => z.e === e && z.key === d[1]), u = unit(d[2]);
   if (!e || !q || q.gone) return;
   const k = clamp(d[3], 0, STEEP_UP);
-  q.gone = true;
-  if (!q.good) { springPot(q, k); return; }
+  if (!q.good) { q.gone = true; springPot(q, k); return; }
   if (!k || !u) {
+    q.gone = true;
     const p = v3(q.p.x, q.p.y + .4, q.p.z);
     bits(p, 'cup', 9, 5); splashTea(p, HONEY, 14, 4); sfx('teabreak', p, 1);
     if (me === e) ui.banner('', (u && u.name ? u.name : 'Somebody') + ' kicked over your ' + q.b.n, 1.4);
     return;
   }
-  drinkTea(q.c, u, q.sp.id, k);
-  sfx('teabreak', q.p, .3, 1.5);
-  if (u === me) ui.banner('', q.b.n + (k >= STEEP_UP - .02 ? ', perfectly steeped' : ''), 1.3);
+  q.cups--;
+  if (q.cups <= 0) { q.gone = true; sfx('teabreak', q.p, .3, 1.5); }
+  (u.sips || (u.sips = {}))[q.sp.id] = T + SIP_GAP;
+  sfx('teaset', q.p, .5, 1.3);
+  pourCup(q, u, () => {
+    drinkTea(q.c, u, q.sp.id, k);
+    if (u === me && alive(u)) ui.banner('', q.b.n + (k >= STEEP_UP - .02 ? ', perfectly steeped' : ''), 1.3);
+  });
 };
 // a potion takes effect. k: how strong
 const FAST_OFF = ['slow', 'root', 'heavy'];
@@ -254,7 +310,7 @@ KIND.overboil = c => {
       if (!q.good) { springPot(q, k); return; }
       const p = v3(at.x, at.y + .6, at.z), r = sp.r * (1 + .06 * (c.rk - 1));
       bits(p, 'cup', 9, 7); splashTea(p, q.b.l, 34, 10); shock(at, sp.wide, q.b.col, .5); bubble(p, r, q.b.col, .35); decal(at, r * .7, 'tea', 7); sfx('teabreak', at, 1.3);
-      for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(at) < sp.wide) drinkTea(q.c, u, q.sp.id, k);
+      for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(at) < sp.wide) drinkTea(q.c, u, q.sp.id, q.sp.id === 'mendtea' && q.cups > 1 ? k * 1.5 : k);   // what is left in the pot, all at once
       inRadius(c, at, r, u => { fxImpact(sp, midOf(u), .8); ctxHurt(c, u, sp.dmg, { kb: away(u, at, 6, 3) }); });
     });
   });
@@ -283,7 +339,7 @@ KIND.teaparty = c => {
       if (!alive(u)) return;
       lightPillar(u.pos, .9, .5);
       brokenCup(midOf(u), 1, 6);
-      ['mendtea', 'barktea', 'mintrush', 'dragonchai'].forEach((id, n) => after(n * .11, () => drinkTea(c, u, id, sp.k)));
+      ['mendtea', 'barktea', 'mintrush', 'dragonchai'].forEach((id, n) => after(n * .11, () => drinkTea(c, u, id, id === 'mendtea' ? sp.k * 1.5 : sp.k)));
       if (u === me && u !== e) ui.banner('', e.name + ' poured you a cup of everything', 1.6);
     });
   });
@@ -312,7 +368,7 @@ Object.assign(BOT_USE, {
 });
 PLACED.add('badbrew');
 Object.assign(supportLabels, { spice: ['Dragon breath', '#ff9a6a'] });
-ON_CLEAR.push(() => { POTS.length = 0; });
+ON_CLEAR.push(() => { POTS.length = 0; for (const e of ents.values()) e.sips = null; });
 
 addLayers({
   tea_c: [['n', .12, 'bandpass', 1200, 2600, 1.6, .4], ['o', .14, 'sine', 620, 980, 0, .22]],

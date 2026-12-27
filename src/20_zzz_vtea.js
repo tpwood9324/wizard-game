@@ -4,12 +4,15 @@ Object.assign(EL, { tea: { c: '#f0a84a', c2: '#ffe9c4', dk: '#3a2414' } });
 { const e = EL.tea; e.l = colLin(e.c); e.l2 = colLin(e.c2); e.ld = colLin(e.dk); }
 
 Object.assign(SCHOOLS, {
-  tea: { name: 'Tea Witch', blurb: 'Leaves potions standing around the arena for her team to pick up. The longer one steeps, the stronger it gets. Enemies can kick a pot over, but some of them are traps, and they all look the same from the other side. Whatever she brewed last flavours what she throws.', start: ['hotbrew', 'mendtea', 'bitterbrew'], hp: 15, helps: 1 }
+  tea: { name: 'Tea Witch', blurb: 'Leaves pots standing around the arena that pour for any teammate nearby who needs it, and for her. The longer one steeps, the stronger it gets. Enemies can kick a pot over, but some of them are traps, and they all look the same from the other side. Whatever she brewed last flavours what she throws.', start: ['hotbrew', 'mendtea', 'bitterbrew'], hp: 15, helps: 1 }
 });
 SKIN.staff.own.tea = { n: 'Teapot', o: ['Rose china', 'Brown Betty', 'Cast iron', 'Copper kettle', 'Glass pot', 'Little cauldron'] };
 
 // A potion that has just been put down works at full strength. STEEP_FOR seconds later it is STEEP_UP times as strong
-const STEEP_FOR = 10, STEEP_UP = 1.5, POTS_MOST = 6;
+const STEEP_FOR = 6, STEEP_UP = 1.5, POTS_MOST = 6;
+// A good pot sends a cup to anybody on her team within POUR_R metres who needs it. It holds CUPS of them, and nobody gets the same tea twice within SIP_GAP seconds
+const POUR_R = 7, CUPS = 3, SIP_GAP = 2.5;
+const TRAP_R = 2;   // how close to a trap sets it off, measured from the edge of the enemy
 // good: for her team. Everything else is a trap. glyph: the picture over the pot, which only her team sees
 const BREWS = {
   mendtea: { n: 'Mending Tea', col: '#4dff8f', good: 1, glyph: 'twHeart' },
@@ -26,22 +29,22 @@ for (const k in BREWS) { BREWS[k].l = colLin(BREWS[k].col); }
 // mend: health it gives a teammate it hits. reach: how far away a pot can be put down
 Object.assign(SPELLS, {
   // ---- main spells: potions, thrown
-  hotbrew: { name: 'Hot Brew', el: 'tea', cat: 'pri', kind: 'bolt', cd: .74, mana: 0, dmg: 28, mend: 15, speed: 30, r: .28, g: 15, zero: 15, lob: 1, splash: 2.5, look: 'flask', price: 200, d: 'Lob a bottle that bursts. Enemies are scalded and teammates in the splash are healed. It takes on the flavour of whatever potion you brewed last.' },
-  saucers: { name: 'Flying Saucers', el: 'tea', cat: 'pri', kind: 'bolt', cd: .52, mana: 0, dmg: 20.5, mend: 11, speed: 46, r: .3, look: 'saucer', price: 200, d: 'A cup and saucer, thrown flat and fast in a straight line. Cuts an enemy or heals a teammate, with the flavour of your last potion.' },
-  doublepour: { name: 'Double Pour', el: 'tea', cat: 'pri', kind: 'bolt', cd: .98, mana: 0, dmg: 17.5, mend: 9, speed: 27, r: .24, g: 15, zero: 14, lob: 1, splash: 2, count: 2, fly: [[-.075, .01], [.075, .01]], look: 'flask', price: 200, d: 'Two smaller bottles, side by side. They cover more floor, and both carry the flavour of your last potion.' },
+  hotbrew: { name: 'Hot Brew', el: 'tea', cat: 'pri', kind: 'bolt', cd: .74, mana: 0, dmg: 32, mend: 19, speed: 40, r: .28, g: 15, zero: 22, lob: 1, splash: 2.9, look: 'flask', price: 200, d: 'Lob a bottle that bursts. Enemies are scalded and teammates in the splash are healed. Aim at a hurt teammate and it curves to them. It takes on the flavour of whatever potion you brewed last.' },
+  saucers: { name: 'Flying Saucers', el: 'tea', cat: 'pri', kind: 'bolt', cd: .52, mana: 0, dmg: 22.5, mend: 14, speed: 50, r: .3, look: 'saucer', price: 200, d: 'A cup and saucer, thrown flat and fast in a straight line. Cuts an enemy or heals a teammate, with the flavour of your last potion.' },
+  doublepour: { name: 'Double Pour', el: 'tea', cat: 'pri', kind: 'bolt', cd: .98, mana: 0, dmg: 20, mend: 12, speed: 36, r: .24, g: 15, zero: 20, lob: 1, splash: 2.4, count: 2, fly: [[-.075, .01], [.075, .01]], look: 'flask', price: 200, d: 'Two smaller bottles, side by side. They cover more floor, and both carry the flavour of your last potion.' },
 
   // ---- potions for her team
-  mendtea: { name: 'Mending Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 8.5, mana: 0, heal: 50, dur: 60, reach: 16, price: 300, d: 'Set down a pot that heals the first hurt teammate to touch it. Steeps for ten seconds, up to half again as strong. Crouch on your own pots to drink them yourself.' },
-  barktea: { name: 'Ironbark Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 10, mana: 0, amt: 38, last: 8, dur: 60, reach: 16, price: 300, d: 'Set down a pot that grows bark over whoever drinks it, which soaks up damage. Stronger the longer it steeps.' },
-  moonmilk: { name: 'Moonmilk', el: 'tea', cat: 'def', kind: 'brew', cd: 13, mana: 0, last: 4, dur: 60, reach: 16, price: 300, d: 'Set down a pot that makes whoever drinks it invisible until they attack. Lasts longer the longer it steeps.' },
-  mintrush: { name: 'Mint Rush', el: 'tea', cat: 'util', kind: 'brew', cd: 8.5, mana: 0, val: 1.35, last: 5, dur: 60, reach: 16, price: 300, d: 'Set down a pot that makes whoever drinks it fast and shakes off slows and roots. Lasts longer the longer it steeps.' },
-  dragonchai: { name: 'Dragon Chai', el: 'tea', cat: 'off', kind: 'brew', cd: 11, mana: 0, up: 1.2, last: 6, dur: 60, reach: 16, price: 300, d: 'Set down a pot that makes everything the drinker does hit 20% harder. Lasts longer the longer it steeps.' },
+  mendtea: { name: 'Mending Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 8.5, mana: 0, heal: 34, dur: 60, reach: 22, price: 300, d: 'Set down a pot with three cups in it. It sends one to anybody hurt within 7 metres, you included, and heals them. Steeps for six seconds, up to half again as strong.' },
+  barktea: { name: 'Ironbark Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 10, mana: 0, amt: 38, last: 8, dur: 60, reach: 22, price: 300, d: 'A pot with three cups. Teammates nearby who are being shot at get one, and grow bark that soaks up damage. Stronger the longer it steeps.' },
+  moonmilk: { name: 'Moonmilk', el: 'tea', cat: 'def', kind: 'brew', cd: 13, mana: 0, last: 4, dur: 60, reach: 22, price: 300, d: 'A pot with three cups. Teammates nearby in real trouble get one and turn invisible until they attack. Anybody else can walk up and take one. Lasts longer the longer it steeps.' },
+  mintrush: { name: 'Mint Rush', el: 'tea', cat: 'util', kind: 'brew', cd: 8.5, mana: 0, val: 1.35, last: 5, dur: 60, reach: 22, price: 300, d: 'A pot with three cups. Teammates nearby who are slowed, rooted or shot at get one. It makes them fast and shakes off slows and roots. Lasts longer the longer it steeps.' },
+  dragonchai: { name: 'Dragon Chai', el: 'tea', cat: 'off', kind: 'brew', cd: 11, mana: 0, up: 1.2, last: 6, dur: 60, reach: 22, price: 300, d: 'A pot with three cups. Teammates nearby who are fighting get one, and everything they do hits 20% harder. Lasts longer the longer it steeps.' },
 
   // ---- potions for everybody else. From the other side they look just like the good ones
-  bitterbrew: { name: 'Bitter Brew', el: 'tea', cat: 'off', kind: 'badbrew', cd: 9, mana: 0, dmg: 38, r: 3, st: ['poison', 3, 6], dur: 45, reach: 16, price: 300, d: 'A trap. Bursts in the face of the first enemy to come near and poisons everybody around it. To the enemy it looks like any other pot.' },
-  chamomile: { name: 'Sleepy Chamomile', el: 'tea', cat: 'off', kind: 'badbrew', cd: 12, mana: 0, dmg: 15, r: 3.2, st: ['root', 1.3, 1], dur: 45, reach: 16, price: 300, d: 'A trap. Heavy yellow steam roots every enemy around it to the spot.' },
-  gingerfizz: { name: 'Ginger Fizz', el: 'tea', cat: 'off', kind: 'badbrew', cd: 10, mana: 0, dmg: 24, r: 2.8, toss: 12.5, dur: 45, reach: 16, price: 300, d: 'A trap. It has been shaken. Enemies who set it off are fired straight up into the air.' },
-  overboil: { name: 'Overboil', el: 'tea', cat: 'off', kind: 'overboil', cd: 13, mana: 0, dmg: 26, r: 3.2, wide: 4.6, price: 350, d: 'Every pot you have standing goes off at once. Traps spring, and good potions splash everybody on your team nearby and scald the enemy.' },
+  bitterbrew: { name: 'Bitter Brew', el: 'tea', cat: 'off', kind: 'badbrew', cd: 9, mana: 0, dmg: 42, r: 3.6, st: ['poison', 3, 6], dur: 45, reach: 22, price: 300, d: 'A trap. Bursts at the first enemy to come near and poisons everybody around it. Throw it right at somebody and it goes off as it lands. To the enemy it looks like any other pot.' },
+  chamomile: { name: 'Sleepy Chamomile', el: 'tea', cat: 'off', kind: 'badbrew', cd: 12, mana: 0, dmg: 24, r: 3.6, st: ['root', 1.3, 1], dur: 45, reach: 22, price: 300, d: 'A trap. Heavy yellow steam roots every enemy around it to the spot.' },
+  gingerfizz: { name: 'Ginger Fizz', el: 'tea', cat: 'off', kind: 'badbrew', cd: 10, mana: 0, dmg: 32, r: 3.3, toss: 12.5, dur: 45, reach: 22, price: 300, d: 'A trap. It has been shaken. Enemies who set it off are fired straight up into the air.' },
+  overboil: { name: 'Overboil', el: 'tea', cat: 'off', kind: 'overboil', cd: 13, mana: 0, dmg: 36, r: 3.6, wide: 7, price: 350, d: 'Every pot you have standing goes off at once. Traps spring, and good potions splash everybody on your team nearby and scald the enemy.' },
 
   // ---- movement
   kettlehop: { name: 'Kettle Hop', el: 'tea', cat: 'util', kind: 'kettlehop', cd: 9, mana: 0, dmg: 18, r: 3, kb: 7, price: 300, d: 'Ride a burst of steam up and forward. Enemies where you stood are scalded and pushed away.' },

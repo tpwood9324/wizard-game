@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-wI2z75OjFAzk6E9F7BD1Jki4iNB1pCPEf4tKESLixcQ=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-9j7n0p7W2dAP+96FWWgql0KkEVyRmVkcxeOST//EzPY=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 143';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 144';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1841,12 +1841,15 @@ Object.assign(EL, { tea: { c: '#f0a84a', c2: '#ffe9c4', dk: '#3a2414' } });
 { const e = EL.tea; e.l = colLin(e.c); e.l2 = colLin(e.c2); e.ld = colLin(e.dk); }
 
 Object.assign(SCHOOLS, {
-  tea: { name: 'Tea Witch', blurb: 'Leaves potions standing around the arena for her team to pick up. The longer one steeps, the stronger it gets. Enemies can kick a pot over, but some of them are traps, and they all look the same from the other side. Whatever she brewed last flavours what she throws.', start: ['hotbrew', 'mendtea', 'bitterbrew'], hp: 15, helps: 1 }
+  tea: { name: 'Tea Witch', blurb: 'Leaves pots standing around the arena that pour for any teammate nearby who needs it, and for her. The longer one steeps, the stronger it gets. Enemies can kick a pot over, but some of them are traps, and they all look the same from the other side. Whatever she brewed last flavours what she throws.', start: ['hotbrew', 'mendtea', 'bitterbrew'], hp: 15, helps: 1 }
 });
 SKIN.staff.own.tea = { n: 'Teapot', o: ['Rose china', 'Brown Betty', 'Cast iron', 'Copper kettle', 'Glass pot', 'Little cauldron'] };
 
 // A potion that has just been put down works at full strength. STEEP_FOR seconds later it is STEEP_UP times as strong
-const STEEP_FOR = 10, STEEP_UP = 1.5, POTS_MOST = 6;
+const STEEP_FOR = 6, STEEP_UP = 1.5, POTS_MOST = 6;
+// A good pot sends a cup to anybody on her team within POUR_R metres who needs it. It holds CUPS of them, and nobody gets the same tea twice within SIP_GAP seconds
+const POUR_R = 7, CUPS = 3, SIP_GAP = 2.5;
+const TRAP_R = 2;   // how close to a trap sets it off, measured from the edge of the enemy
 // good: for her team. Everything else is a trap. glyph: the picture over the pot, which only her team sees
 const BREWS = {
   mendtea: { n: 'Mending Tea', col: '#4dff8f', good: 1, glyph: 'twHeart' },
@@ -1863,22 +1866,22 @@ for (const k in BREWS) { BREWS[k].l = colLin(BREWS[k].col); }
 // mend: health it gives a teammate it hits. reach: how far away a pot can be put down
 Object.assign(SPELLS, {
   // ---- main spells: potions, thrown
-  hotbrew: { name: 'Hot Brew', el: 'tea', cat: 'pri', kind: 'bolt', cd: .74, mana: 0, dmg: 28, mend: 15, speed: 30, r: .28, g: 15, zero: 15, lob: 1, splash: 2.5, look: 'flask', price: 200, d: 'Lob a bottle that bursts. Enemies are scalded and teammates in the splash are healed. It takes on the flavour of whatever potion you brewed last.' },
-  saucers: { name: 'Flying Saucers', el: 'tea', cat: 'pri', kind: 'bolt', cd: .52, mana: 0, dmg: 20.5, mend: 11, speed: 46, r: .3, look: 'saucer', price: 200, d: 'A cup and saucer, thrown flat and fast in a straight line. Cuts an enemy or heals a teammate, with the flavour of your last potion.' },
-  doublepour: { name: 'Double Pour', el: 'tea', cat: 'pri', kind: 'bolt', cd: .98, mana: 0, dmg: 17.5, mend: 9, speed: 27, r: .24, g: 15, zero: 14, lob: 1, splash: 2, count: 2, fly: [[-.075, .01], [.075, .01]], look: 'flask', price: 200, d: 'Two smaller bottles, side by side. They cover more floor, and both carry the flavour of your last potion.' },
+  hotbrew: { name: 'Hot Brew', el: 'tea', cat: 'pri', kind: 'bolt', cd: .74, mana: 0, dmg: 32, mend: 19, speed: 40, r: .28, g: 15, zero: 22, lob: 1, splash: 2.9, look: 'flask', price: 200, d: 'Lob a bottle that bursts. Enemies are scalded and teammates in the splash are healed. Aim at a hurt teammate and it curves to them. It takes on the flavour of whatever potion you brewed last.' },
+  saucers: { name: 'Flying Saucers', el: 'tea', cat: 'pri', kind: 'bolt', cd: .52, mana: 0, dmg: 22.5, mend: 14, speed: 50, r: .3, look: 'saucer', price: 200, d: 'A cup and saucer, thrown flat and fast in a straight line. Cuts an enemy or heals a teammate, with the flavour of your last potion.' },
+  doublepour: { name: 'Double Pour', el: 'tea', cat: 'pri', kind: 'bolt', cd: .98, mana: 0, dmg: 20, mend: 12, speed: 36, r: .24, g: 15, zero: 20, lob: 1, splash: 2.4, count: 2, fly: [[-.075, .01], [.075, .01]], look: 'flask', price: 200, d: 'Two smaller bottles, side by side. They cover more floor, and both carry the flavour of your last potion.' },
 
   // ---- potions for her team
-  mendtea: { name: 'Mending Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 8.5, mana: 0, heal: 50, dur: 60, reach: 16, price: 300, d: 'Set down a pot that heals the first hurt teammate to touch it. Steeps for ten seconds, up to half again as strong. Crouch on your own pots to drink them yourself.' },
-  barktea: { name: 'Ironbark Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 10, mana: 0, amt: 38, last: 8, dur: 60, reach: 16, price: 300, d: 'Set down a pot that grows bark over whoever drinks it, which soaks up damage. Stronger the longer it steeps.' },
-  moonmilk: { name: 'Moonmilk', el: 'tea', cat: 'def', kind: 'brew', cd: 13, mana: 0, last: 4, dur: 60, reach: 16, price: 300, d: 'Set down a pot that makes whoever drinks it invisible until they attack. Lasts longer the longer it steeps.' },
-  mintrush: { name: 'Mint Rush', el: 'tea', cat: 'util', kind: 'brew', cd: 8.5, mana: 0, val: 1.35, last: 5, dur: 60, reach: 16, price: 300, d: 'Set down a pot that makes whoever drinks it fast and shakes off slows and roots. Lasts longer the longer it steeps.' },
-  dragonchai: { name: 'Dragon Chai', el: 'tea', cat: 'off', kind: 'brew', cd: 11, mana: 0, up: 1.2, last: 6, dur: 60, reach: 16, price: 300, d: 'Set down a pot that makes everything the drinker does hit 20% harder. Lasts longer the longer it steeps.' },
+  mendtea: { name: 'Mending Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 8.5, mana: 0, heal: 34, dur: 60, reach: 22, price: 300, d: 'Set down a pot with three cups in it. It sends one to anybody hurt within 7 metres, you included, and heals them. Steeps for six seconds, up to half again as strong.' },
+  barktea: { name: 'Ironbark Tea', el: 'tea', cat: 'def', kind: 'brew', cd: 10, mana: 0, amt: 38, last: 8, dur: 60, reach: 22, price: 300, d: 'A pot with three cups. Teammates nearby who are being shot at get one, and grow bark that soaks up damage. Stronger the longer it steeps.' },
+  moonmilk: { name: 'Moonmilk', el: 'tea', cat: 'def', kind: 'brew', cd: 13, mana: 0, last: 4, dur: 60, reach: 22, price: 300, d: 'A pot with three cups. Teammates nearby in real trouble get one and turn invisible until they attack. Anybody else can walk up and take one. Lasts longer the longer it steeps.' },
+  mintrush: { name: 'Mint Rush', el: 'tea', cat: 'util', kind: 'brew', cd: 8.5, mana: 0, val: 1.35, last: 5, dur: 60, reach: 22, price: 300, d: 'A pot with three cups. Teammates nearby who are slowed, rooted or shot at get one. It makes them fast and shakes off slows and roots. Lasts longer the longer it steeps.' },
+  dragonchai: { name: 'Dragon Chai', el: 'tea', cat: 'off', kind: 'brew', cd: 11, mana: 0, up: 1.2, last: 6, dur: 60, reach: 22, price: 300, d: 'A pot with three cups. Teammates nearby who are fighting get one, and everything they do hits 20% harder. Lasts longer the longer it steeps.' },
 
   // ---- potions for everybody else. From the other side they look just like the good ones
-  bitterbrew: { name: 'Bitter Brew', el: 'tea', cat: 'off', kind: 'badbrew', cd: 9, mana: 0, dmg: 38, r: 3, st: ['poison', 3, 6], dur: 45, reach: 16, price: 300, d: 'A trap. Bursts in the face of the first enemy to come near and poisons everybody around it. To the enemy it looks like any other pot.' },
-  chamomile: { name: 'Sleepy Chamomile', el: 'tea', cat: 'off', kind: 'badbrew', cd: 12, mana: 0, dmg: 15, r: 3.2, st: ['root', 1.3, 1], dur: 45, reach: 16, price: 300, d: 'A trap. Heavy yellow steam roots every enemy around it to the spot.' },
-  gingerfizz: { name: 'Ginger Fizz', el: 'tea', cat: 'off', kind: 'badbrew', cd: 10, mana: 0, dmg: 24, r: 2.8, toss: 12.5, dur: 45, reach: 16, price: 300, d: 'A trap. It has been shaken. Enemies who set it off are fired straight up into the air.' },
-  overboil: { name: 'Overboil', el: 'tea', cat: 'off', kind: 'overboil', cd: 13, mana: 0, dmg: 26, r: 3.2, wide: 4.6, price: 350, d: 'Every pot you have standing goes off at once. Traps spring, and good potions splash everybody on your team nearby and scald the enemy.' },
+  bitterbrew: { name: 'Bitter Brew', el: 'tea', cat: 'off', kind: 'badbrew', cd: 9, mana: 0, dmg: 42, r: 3.6, st: ['poison', 3, 6], dur: 45, reach: 22, price: 300, d: 'A trap. Bursts at the first enemy to come near and poisons everybody around it. Throw it right at somebody and it goes off as it lands. To the enemy it looks like any other pot.' },
+  chamomile: { name: 'Sleepy Chamomile', el: 'tea', cat: 'off', kind: 'badbrew', cd: 12, mana: 0, dmg: 24, r: 3.6, st: ['root', 1.3, 1], dur: 45, reach: 22, price: 300, d: 'A trap. Heavy yellow steam roots every enemy around it to the spot.' },
+  gingerfizz: { name: 'Ginger Fizz', el: 'tea', cat: 'off', kind: 'badbrew', cd: 10, mana: 0, dmg: 32, r: 3.3, toss: 12.5, dur: 45, reach: 22, price: 300, d: 'A trap. It has been shaken. Enemies who set it off are fired straight up into the air.' },
+  overboil: { name: 'Overboil', el: 'tea', cat: 'off', kind: 'overboil', cd: 13, mana: 0, dmg: 36, r: 3.6, wide: 7, price: 350, d: 'Every pot you have standing goes off at once. Traps spring, and good potions splash everybody on your team nearby and scald the enemy.' },
 
   // ---- movement
   kettlehop: { name: 'Kettle Hop', el: 'tea', cat: 'util', kind: 'kettlehop', cd: 9, mana: 0, dmg: 18, r: 3, kb: 7, price: 300, d: 'Ride a burst of steam up and forward. Enemies where you stood are scalded and pushed away.' },
@@ -26652,10 +26655,17 @@ const dosed = s => {
   s.sp = Object.assign({}, s.sp, d.foe);
   if (d.foe.hot) s.sp.dmg *= d.foe.hot;
 };
-// a bottle breaks on a teammate who needs it, and flies past one who does not
+// a bottle curves to the hurt teammate it was thrown at, breaks on any who needs it, and flies past one who does not
 SHOT_STEP.hotbrew = SHOT_STEP.doublepour = (s, dt) => {
   dosed(s);
   if (s.life <= 0) return;
+  const e = s.c.e;
+  if (s.mate === undefined) s.mate = e.bot ? (T - (e.shootAt || -9) < .15 ? e.shootU : null) : mateAt(e, s.p, e === me ? camDir() : s.v.clone().normalize(), 34, .985);
+  if (s.mate && alive(s.mate) && wantsIt(s.mate, s.sp)) {
+    const V = s.v.length();
+    s.v.addScaledVector(_a.copy(midOf(s.mate)).sub(s.p).normalize(), V * 9 * dt).setLength(V);
+    s.v.y += s.sp.g * dt;
+  }
   _b.copy(s.p).addScaledVector(s.v, dt);
   for (const u of matesOf(s.c.e)) if (wantsIt(u, s.sp) && segUnit(s.p, _b, u, s.sp.r + .1) >= 0) { s.life = 0; return; }
 };
@@ -26666,9 +26676,7 @@ SHOT_END.hotbrew = SHOT_END.doublepour = s => {
 };
 SHOT_STEP.saucers = (s, dt) => {
   dosed(s);
-  if (s.caught || s.life <= 0) return;
-  _b.copy(s.p).addScaledVector(s.v, dt);
-  for (const u of matesOf(s.c.e)) if (wantsIt(u, s.sp) && segUnit(s.p, _b, u, s.sp.r + .15) >= 0) { s.caught = s.blocked = true; s.life = 0; if (s.own) sendHelp(s.c, u); return; }
+  mendShot(s, dt);
 };
 const brokenCup = (p, s, n) => { bits(p, 'cup', n * s, 5); splashTea(p, HONEY, 10 * s, 6); };
 HIT_LOOK.hotbrew = HIT_LOOK.doublepour = (p, s) => { bits(p, 'glass', 6 * s, 5); splashTea(p, HONEY, 14 * s, 7); };
@@ -26691,6 +26699,13 @@ const potSign = id => lkMat('twSg' + id, () => new THREE.SpriteMaterial({ map: c
   g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(GLYPH[b.glyph]));
 }), color: new THREE.Color(2.1, 2.1, 2.1), transparent: true, opacity: 1, depthTest: false, depthWrite: false }));
 const potRing = col => new THREE.Mesh(lkGeo('twRg', () => new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2)), lkMat('twRg' + col, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(1.6), transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })));
+// how far a pot reaches, drawn on the floor for her team
+const potReach = (col, r) => {
+  const o = new THREE.Mesh(lkGeo('twRw' + r, () => new THREE.RingGeometry(r - .09, r, 72).rotateX(-Math.PI / 2)), lkMat('twRw' + col, () => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })));
+  o.position.y = .08;
+  o.renderOrder = 10;
+  return o;
+};
 const onHerSide = e => !me || me.team === e.team;
 function potModel(id, mine) {
   const g = new THREE.Group(), b = BREWS[id], pot = new THREE.Mesh(teapotGeo(), chinaMat(mine ? b.col : '')), trim = new THREE.Mesh(teaTrim(), mine ? liquidMat(b.col) : liquidMat(EL.tea.c));
@@ -26703,15 +26718,37 @@ function potModel(id, mine) {
   g.userData.q = q;
   return g;
 }
-// anybody on her side can drink a good one, if it would do something for them. She has to crouch, so she does not drink what she has only just made
+// anybody on her side can drink a good one, if it would do something for them
 function wouldDrink(u, q) {
   if (u.team !== q.e.team || u.dead || has(u, 'bird')) return false;
-  if (u === q.e && !(u.dk > .5) && !(u.bot && u.hp < u.maxHp * .55)) return false;
+  if (u.sips && T < (u.sips[q.sp.id] || 0)) return false;
   if (q.sp.id === 'mendtea') return u.hp < u.maxHp - 8;
   if (q.sp.id === 'barktea') return !(u.shieldU > T + 1.5 && u.shield > q.sp.amt * .5);
   if (q.sp.id === 'moonmilk') return !has(u, 'hidden') && !carrying(u);
   if (q.sp.id === 'mintrush') return !has(u, 'haste') && !carrying(u);
   return !has(u, 'spice');
+}
+// a pot sends a cup across to somebody only when it matters, so that a fight does not start with empty pots
+function needsCup(u, q) {
+  if (!wouldDrink(u, q)) return false;
+  const id = q.sp.id, busy = underFire(u);
+  if (id === 'mendtea') return u.hp < u.maxHp - 20;
+  if (id === 'moonmilk') return busy && u.hp < u.maxHp * .45;
+  if (id === 'mintrush') return busy || has(u, 'slow') || has(u, 'root');
+  if (id === 'dragonchai') return busy || foes(u.team).some(f => f.hurtT && T - f.hurtT < 1.6 && f.pos.distanceTo(u.pos) < 24 && exposed(midOf(u), f, midOf(f)));
+  return busy;
+}
+// the cup that flies across. then: what happens when it gets there
+function pourCup(q, u, then) {
+  const o = LOOK.saucer(null, { brew: q.sp.id }), from = v3(q.p.x, q.p.y + .8, q.p.z), D = .3;
+  o.scale.setScalar(1.3);
+  addLive(o, D, k => {
+    const m = midOf(u);
+    o.position.set(lerp(from.x, m.x, k), lerp(from.y, m.y, k) + Math.sin(k * Math.PI) * 1.1, lerp(from.z, m.z, k));
+    o.rotation.y = k * 9;
+    P(o.position.x, o.position.y, o.position.z, 0, 0, 0, .35, .14, .03, 14, q.b.l, .9, { hdr: 2.4 });
+  });
+  after(D, then);
 }
 KIND.brew = KIND.badbrew = (c, o, dir, t, R) => {
   const { sp, e } = c, b = BREWS[sp.id], key = Math.floor(R() * 1e6), p = t.clone(), mine = onHerSide(e);
@@ -26723,13 +26760,23 @@ KIND.brew = KIND.badbrew = (c, o, dir, t, R) => {
   ring.position.y = .06; ring.renderOrder = 10;
   g.add(ring);
   if (sgn) { sgn.renderOrder = 18; g.add(sgn); }
-  const pot = { e, c, sp, b, key, p, good: !!b.good, t0: T + fly, u: T + fly + sp.dur, gone: false, chk: 0 };
+  const wide = mine ? potReach(b.col, b.good ? POUR_R : TRAP_R + PR) : null, cups = [];
+  if (wide) g.add(wide);
+  if (mine && b.good) for (let i = 0; i < CUPS; i++) {   // one beside the pot for every cup left in it
+    const o = LOOK.saucer(null, { brew: sp.id }), a = i * 2.094;
+    o.position.set(Math.cos(a) * .85, .08, Math.sin(a) * .85);
+    cups.push(o);
+    g.add(o);
+  }
+  const pot = { e, c, sp, b, key, p, good: !!b.good, cups: CUPS, t0: T + fly, u: T + fly + sp.dur, gone: false, chk: 0 };
   const L = addLive(g, fly + sp.dur + .5, () => {
     const s = T - t0, f = clamp(s / fly, 0, 1), k = steepOf(pot), q = g.userData.q, pop = s > fly ? 1 + .35 * Math.exp(-(s - fly) * 7) * Math.cos((s - fly) * 22) : 1, out = clamp((pot.u - T) * 3, .001, 1);
     g.position.set(lerp(from.x, p.x, f), lerp(from.y, p.y, f) + Math.sin(f * Math.PI) * 1.7, lerp(from.z, p.z, f));
     q.rotation.set(0, key + (1 - f) * 7, k >= 1 ? Math.sin(T * 19) * .035 : 0);
     q.scale.set(1.15 * (2 - pop) * out, 1.15 * pop * out, 1.15 * (2 - pop) * out);
     ring.visible = f >= 1;
+    if (wide) wide.visible = f >= 1;
+    cups.forEach((o, i) => { o.visible = f >= 1 && i < pot.cups; });
     ring.scale.setScalar(.62 + .3 * k);
     if (sgn) {
       const D = camera.position.distanceTo(g.position), z = clamp(D * .06, .62, 2.6) * (k >= 1 ? 1 + .06 * Math.sin(T * 5) : .8 + .2 * k);
@@ -26752,7 +26799,7 @@ KIND.brew = KIND.badbrew = (c, o, dir, t, R) => {
     if (Math.random() < dt * (5 + 13 * k)) teaSteam(p.x + Math.cos(a) * .7, p.y + .68, p.z - Math.sin(a) * .7, .1 + .06 * k, 1 + k * .5, .16 + .12 * k);
     if (k >= 1 && mine && Math.random() < dt * 12) P(p.x + rnd(-.4, .4), p.y + rnd(.1, .6), p.z + rnd(-.4, .4), 0, rnd(.5, 1.2), 0, rnd(.5, 1), .08, .02, 14, b.l, 1, { hdr: 2.6 });
     if (!pot.full && k >= 1) { pot.full = true; if (mine) sfx('kettle', p, .5); }
-    if (isHost() && !REPLAY.on && MS && MS.ph === 'fight' && T > pot.t0 + .35 && T > pot.chk) { pot.chk = T + .06; touchPot(pot); }
+    if (isHost() && !REPLAY.on && MS && MS.ph === 'fight' && T > pot.t0 + (pot.good ? .35 : .1) && T > pot.chk) { pot.chk = T + .06; touchPot(pot); }
     return true;
   } });
 };
@@ -26765,25 +26812,37 @@ SHAPE.sip = span(0, 3);
 FROM_HOST.add('sip');
 function touchPot(q) {
   const near = (u, r) => Math.hypot(u.pos.x - q.p.x, u.pos.z - q.p.z) < r && u.pos.y > q.p.y - 1 && u.pos.y < q.p.y + 1.7;
-  for (const u of foes(q.e.team)) if (near(u, (q.good ? .75 : 1.25) + (u.r || PR))) { bcast('sip', [q.e.id, q.key, u.id, q.good ? 0 : r2(strengthOf(q))]); return; }
+  for (const u of foes(q.e.team)) if (near(u, (q.good ? .75 : TRAP_R) + (u.r || PR))) { bcast('sip', [q.e.id, q.key, u.id, q.good ? 0 : r2(strengthOf(q))]); return; }
   if (!q.good) return;
-  for (const u of [...matesOf(q.e), q.e]) if (alive(u) && near(u, 1.35) && wouldDrink(u, q)) { bcast('sip', [q.e.id, q.key, u.id, r2(strengthOf(q))]); return; }
+  // whoever has the least health left goes first
+  const team = [...matesOf(q.e), q.e].filter(alive).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp), spout = v3(q.p.x, q.p.y + 1, q.p.z);
+  for (const u of team) {
+    const walkedUp = u !== q.e && near(u, 1.35) && wouldDrink(u, q);
+    if (!walkedUp && !(midOf(u).distanceTo(spout) < POUR_R && needsCup(u, q) && los(spout, midOf(u)))) continue;
+    bcast('sip', [q.e.id, q.key, u.id, r2(strengthOf(q))]);
+    return;
+  }
 }
 EV.sip = d => {
   const e = ents.get(d[0]), q = POTS.find(z => z.e === e && z.key === d[1]), u = unit(d[2]);
   if (!e || !q || q.gone) return;
   const k = clamp(d[3], 0, STEEP_UP);
-  q.gone = true;
-  if (!q.good) { springPot(q, k); return; }
+  if (!q.good) { q.gone = true; springPot(q, k); return; }
   if (!k || !u) {
+    q.gone = true;
     const p = v3(q.p.x, q.p.y + .4, q.p.z);
     bits(p, 'cup', 9, 5); splashTea(p, HONEY, 14, 4); sfx('teabreak', p, 1);
     if (me === e) ui.banner('', (u && u.name ? u.name : 'Somebody') + ' kicked over your ' + q.b.n, 1.4);
     return;
   }
-  drinkTea(q.c, u, q.sp.id, k);
-  sfx('teabreak', q.p, .3, 1.5);
-  if (u === me) ui.banner('', q.b.n + (k >= STEEP_UP - .02 ? ', perfectly steeped' : ''), 1.3);
+  q.cups--;
+  if (q.cups <= 0) { q.gone = true; sfx('teabreak', q.p, .3, 1.5); }
+  (u.sips || (u.sips = {}))[q.sp.id] = T + SIP_GAP;
+  sfx('teaset', q.p, .5, 1.3);
+  pourCup(q, u, () => {
+    drinkTea(q.c, u, q.sp.id, k);
+    if (u === me && alive(u)) ui.banner('', q.b.n + (k >= STEEP_UP - .02 ? ', perfectly steeped' : ''), 1.3);
+  });
 };
 // a potion takes effect. k: how strong
 const FAST_OFF = ['slow', 'root', 'heavy'];
@@ -26851,7 +26910,7 @@ KIND.overboil = c => {
       if (!q.good) { springPot(q, k); return; }
       const p = v3(at.x, at.y + .6, at.z), r = sp.r * (1 + .06 * (c.rk - 1));
       bits(p, 'cup', 9, 7); splashTea(p, q.b.l, 34, 10); shock(at, sp.wide, q.b.col, .5); bubble(p, r, q.b.col, .35); decal(at, r * .7, 'tea', 7); sfx('teabreak', at, 1.3);
-      for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(at) < sp.wide) drinkTea(q.c, u, q.sp.id, k);
+      for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(at) < sp.wide) drinkTea(q.c, u, q.sp.id, q.sp.id === 'mendtea' && q.cups > 1 ? k * 1.5 : k);   // what is left in the pot, all at once
       inRadius(c, at, r, u => { fxImpact(sp, midOf(u), .8); ctxHurt(c, u, sp.dmg, { kb: away(u, at, 6, 3) }); });
     });
   });
@@ -26880,7 +26939,7 @@ KIND.teaparty = c => {
       if (!alive(u)) return;
       lightPillar(u.pos, .9, .5);
       brokenCup(midOf(u), 1, 6);
-      ['mendtea', 'barktea', 'mintrush', 'dragonchai'].forEach((id, n) => after(n * .11, () => drinkTea(c, u, id, sp.k)));
+      ['mendtea', 'barktea', 'mintrush', 'dragonchai'].forEach((id, n) => after(n * .11, () => drinkTea(c, u, id, id === 'mendtea' ? sp.k * 1.5 : sp.k)));
       if (u === me && u !== e) ui.banner('', e.name + ' poured you a cup of everything', 1.6);
     });
   });
@@ -26909,7 +26968,7 @@ Object.assign(BOT_USE, {
 });
 PLACED.add('badbrew');
 Object.assign(supportLabels, { spice: ['Dragon breath', '#ff9a6a'] });
-ON_CLEAR.push(() => { POTS.length = 0; });
+ON_CLEAR.push(() => { POTS.length = 0; for (const e of ents.values()) e.sips = null; });
 
 addLayers({
   tea_c: [['n', .12, 'bandpass', 1200, 2600, 1.6, .4], ['o', .14, 'sine', 620, 980, 0, .22]],
