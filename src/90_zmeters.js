@@ -26,6 +26,11 @@ function ownMeter(e) {
     const n = potsOf(e).length, b = BREWS[e.brew];
     return b ? { id: 'pots' + e.brew, name: 'Pots', says: b.n, col: b.col, n, most: POTS_MOST, left: 0, hot: n >= POTS_MOST } : null;
   }
+  if (e.school === 'swarm') {
+    if (has(e, 'greatswarm')) return { id: 'great', name: 'The Great Swarm', says: secsOf(e, 'greatswarm'), col: '#ffd86a', fill: leftOf(e, 'greatswarm', SPELLS.greatswarm.dur), left: 0, hot: true };
+    const n = nestsOf(e).length;
+    return { id: 'nests', name: 'Swarms out', says: n + ' of ' + SWARMS_MOST, col: EL.swarm.c, n, most: SWARMS_MOST, left: 0, hot: n >= SWARMS_MOST };
+  }
   if (e.school === 'carver') {
     if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
     if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };

@@ -207,7 +207,7 @@ function aimRing(dt) {
 const LITS = new Map();
 function litMarks() {
   for (const u of allUnits()) {
-    if (!has(u, 'lit') || !alive(u)) continue;
+    if (!(has(u, 'lit') || has(u, 'glow')) || !alive(u)) continue;
     if (!u.minion) delete u.st.hidden;
     if (!me || u.team === me.team) { if (Math.random() < .2) P(u.pos.x + rnd(-.4, .4), u.pos.y + rnd(.2, 1.8), u.pos.z + rnd(-.4, .4), 0, .8, 0, .6, .08, .02, 14, EL.lamp.l, 1, { hdr: 2.4 }); continue; }
     let o = LITS.get(u.id);

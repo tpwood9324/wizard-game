@@ -73,7 +73,7 @@ function struck(u, st, by) {
 
 // ---- moving while full, rolling or dancing
 const fullness = e => 1 - .06 * helpings(e);
-const girth = u => has(u, 'roll') ? .4 : .055 * helpings(u);                  // how much easier to hit
+const girth = u => has(u, 'roll') ? .4 : has(u, 'greatswarm') ? .5 : .055 * helpings(u);                  // how much easier to hit
 const shoveK = u => has(u, 'roll') ? 2.2 : 1 + .14 * helpings(u);             // how much further a knock sends them
 const hurry = (e, sp) => has(e, 'quick') && sp.cat === 'pri' ? e.st.quick.v : 1;
 const danceStep = e => { const t = (T - (e.danceT || 0)) * 3.2 + e.id * 1.7; return [Math.sin(t), Math.cos(t * .73)]; };
@@ -350,7 +350,7 @@ function markText(u) {
 }
 const newLabels = u => ({
   roll: ['Rolling', '#ffd06a'], baby: ['Baby: you can only roll', '#8ff0d8'],
-  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: ['Hawk ' + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
+  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: [(u.school === 'swarm' ? 'Crows ' : 'Hawk ') + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
 });
 
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks

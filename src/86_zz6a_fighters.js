@@ -80,13 +80,14 @@ function fighterPower(e, sp) {
   return k;
 }
 const fighterSpeed = e => moonstruck(e) ? 1.05 : beastly(e) ? 1.2 : flurrying(e) ? .85 : formSpeed(e);
-const steady = u => moonstruck(u) ? .12 : beastly(u) ? .7 : has(u, 'guard') ? .4 : totemOn(u) ? .2 : isForm(u, 'turtle') ? .35 : isForm(u, 'bull') ? .55 : 1;   // how far a knock sends them
+const steady = u => moonstruck(u) ? .12 : beastly(u) ? .7 : has(u, 'guard') ? .4 : totemOn(u) || has(u, 'greatswarm') ? .2 : isForm(u, 'turtle') ? .35 : isForm(u, 'bull') ? .55 : 1;   // how far a knock sends them
 // host only: how much of a hit gets through
 function hardened(u, by, sp, a) {
   if (has(u, 'guard') && by && facing(u, by.pos, -.1)) a *= 1 - u.st.guard.v;
   if (moonstruck(u)) a *= .7;
   else if (beastly(u)) a *= .82;
   else if (totemOn(u)) a *= .75;
+  else if (has(u, 'greatswarm')) a *= .5;
   else if (isForm(u, 'turtle')) a *= by && facing(u, by.pos, -.1) ? .55 : .8;   // the shell takes more from the front
   return a;
 }
