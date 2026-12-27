@@ -599,6 +599,29 @@ function fillBots() {
   { const used = new Set(); for (const r of MS.ps) { let c = r[13]; if (!(c >= 0) || used.has(c)) { c = 0; while (used.has(c) || MS.ps.some(q => q !== r && q[13] === c)) c++; r[13] = c % 8; } used.add(r[13]); } }   // a colour each, kept for as long as they stay
   syncRoster(); pushRoster();
 }
+// the host moving somebody to the other team. A full team gives up one of its computer wizards in exchange, who keeps its name and class.
+// Returns false when the other team is full of real players: then somebody has to be chosen to trade places
+function moveAcross(id) {
+  const r = row(id);
+  if (!r || !isHost() || MS.ph !== 'lobby') return true;
+  const from = r[2], to = 1 - from;
+  if (teamCount(to) >= MS.cfg.size) {
+    const bot = MS.ps.findLast(q => q[5] && q[2] === to);
+    if (!bot) return false;
+    bot[2] = from;
+  }
+  r[2] = to;
+  fillBots();
+  return true;
+}
+function tradePlaces(a, b) {
+  const p = row(a), q = row(b);
+  if (!p || !q || !isHost() || MS.ph !== 'lobby' || p[2] === q[2]) return;
+  const t = p[2];
+  p[2] = q[2];
+  q[2] = t;
+  fillBots();
+}
 function hostPeers() { // react to what guests publish about themselves
   let ch = false; for (const p of NET.peers.values()) {
     const m = p.d.m; if (!Array.isArray(m)) continue; let r = MS.ps.find(q => q[10] === p.id); const c = cleanCard(m);
