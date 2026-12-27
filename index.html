@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-UAyBt2ZBb8XXI2LWaHAR7KRZldXRkaugy3i3OJCkd1Y=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-fqhK9L+ef4ZhyB9E83ADwv3rsp84bU45OiYyz1lUi7Y=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -2071,8 +2071,8 @@ const withArms = code => code.split('_')[0] + '_' + WEAPONS.map(kind => save.arm
 const ROLES = {
   damage: { n: 'Damage', w: 3, k: ['fire', 'storm', 'necro', 'venom', 'blood', 'hunt', 'card', 'bomb', 'paper'] },
   melee: { n: 'Melee', w: 3, k: ['blade', 'fist', 'drake', 'wolf', 'carver', 'tickle', 'music'] },
-  zone: { n: 'Zone control', w: 3, k: ['ice', 'earth', 'water', 'gravity', 'craft', 'lore', 'rift'] },
-  trick: { n: 'Trickster', w: 2, k: ['void', 'time', 'thread', 'angler', 'paint', 'food', 'puzzle'] },
+  zone: { n: 'Zone control', w: 3, k: ['ice', 'earth', 'water', 'gravity', 'craft', 'lore', 'rift', 'puzzle'] },
+  trick: { n: 'Trickster', w: 2, k: ['void', 'time', 'thread', 'angler', 'paint', 'food'] },
   support: { n: 'Support', w: 3, k: ['lamp', 'smith', 'marrow', 'tea', 'divine', 'holy', 'nature'] }
 };
 // a second thing the class is good at, shown after its group
@@ -2080,7 +2080,7 @@ const ROLE_ALSO = {
   necro: 'zone', venom: 'zone', bomb: 'zone', paper: 'trick',
   carver: 'trick', tickle: 'trick', music: 'support',
   gravity: 'trick', lore: 'trick', rift: 'trick',
-  time: 'support', angler: 'zone', puzzle: 'zone', paint: 'support',
+  time: 'support', angler: 'zone', puzzle: 'trick', paint: 'support',
   holy: 'damage', nature: 'zone', divine: 'trick'
 };
 // a class nobody has sorted yet still has to be on screen, so it goes in with Damage
