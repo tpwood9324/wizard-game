@@ -26,6 +26,10 @@ function ownMeter(e) {
     const n = potsOf(e).length, b = BREWS[e.brew];
     return b ? { id: 'pots' + e.brew, name: 'Pots', says: b.n, col: b.col, n, most: POTS_MOST, left: 0, hot: n >= POTS_MOST } : null;
   }
+  if (e.school === 'divine') {
+    const n = foresightOf(e);
+    return { id: 'foresight', name: 'Foresight', says: n >= FORESIGHT ? 'Next prophecy +50%' : '', col: '#c8b8ff', n, most: FORESIGHT, left: 0, hot: n >= FORESIGHT };
+  }
   if (e.school === 'carver') {
     if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
     if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };

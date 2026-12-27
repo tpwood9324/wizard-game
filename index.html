@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-Q9ewq3MbH62/0ej6fAsmI8htOdKPISIg1rN5lXCydfU=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-Odl8kJB7K59kD/teYcVPw4Hw1IxaFR3njKTEjw0IVxA=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -98,7 +98,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #pkInfo{max-width:min(440px,42vw)}#pkInfo h2{font-size:clamp(46px,6.4vw,92px);line-height:.88;text-shadow:0 0 34px var(--el),0 3px 0 rgba(20,6,10,.6)}
 #pkInfo p{margin:12px 0 0;font-size:18px;line-height:1.35;text-shadow:0 1px 6px rgba(20,6,10,.9)}#pkTraits{font-weight:800}
 #pkStart{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;min-height:34px}#pkStart span{display:flex;align-items:center;gap:7px;font-weight:700;font-size:16px}#pkStart svg{width:34px;height:34px;border-radius:7px}
-#pkGrid{display:grid;grid-template-columns:3fr 3fr 3fr 2fr 2fr .72fr;width:min(max(1480px,68vw),100%);margin:0 auto;gap:calc(var(--gap)*2)}
+#pkGrid{display:grid;grid-template-columns:3fr 3fr 3fr 2fr 3fr .72fr;width:min(max(1480px,68vw),100%);margin:0 auto;gap:calc(var(--gap)*2)}
 /* a group of classes: its name, then its portraits */
 .pg{display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:var(--gap);align-content:start;min-width:0}.pg h4{grid-column:1/-1;margin:0;font:700 20px/1 "Grenze Gotisch",serif;white-space:nowrap;padding-bottom:4px;border-bottom:1px solid rgba(247,234,214,.3);text-shadow:0 1px 6px rgba(20,6,10,.9)}
 @media(min-width:761px){#pkGrid .pt b{font-size:clamp(8px,.92vw,13px)}}
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 148';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 149';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1903,6 +1903,64 @@ Object.assign(ICON, {
   hotbrew: 'twFlask', saucers: 'twSaucer', doublepour: 'twTwo', mendtea: 'twHeart', barktea: 'twBark', moonmilk: 'twMoon', mintrush: 'twMint', dragonchai: 'twFlame',
   bitterbrew: 'twSkull', chamomile: 'twSleep', gingerfizz: 'twFizz', overboil: 'twBoil', kettlehop: 'twHop', teastorm: 'twStorm', teaparty: 'twParty'
 });
+// ============================================================ THE DIVINER: names, numbers and pictures only
+// Her crystal ball and how she holds it are in 66_zzzz_diviner.js. The spells are in 86_zzp_diviner.js, The Grand Vision is in 86_zzq_vision.js and the class select scene is in 93_scenes_zdiviner.js
+Object.assign(EL, { divine: { c: '#9d92ff', c2: '#ffe6a6', dk: '#1a1338' } });
+{ const e = EL.divine; e.l = colLin(e.c); e.l2 = colLin(e.c2); e.ld = colLin(e.dk); }
+
+Object.assign(SCHOOLS, {
+  divine: { name: 'Diviner', blurb: 'Sees trouble coming and stops it before it lands. She can send her crystal ball across the arena, look through it and cast from it. Every time a prediction comes true she gains Foresight, and three of those make her next prophecy much stronger. She heals little: she keeps people from needing it.', start: ['starlance', 'foretold', 'illomen'], hp: 15, helps: 1 }
+});
+SKIN.staff.own.divine = { n: 'Crystal ball', o: ['Violet mist', 'Rose quartz', 'Smoked glass', 'Deep sea', 'Ember glass', 'Moonstone'] };
+
+const ORB_HP = 45, ORB_FOR = 25;          // how much the ball can take while it is out, and how many seconds it stays
+const ORB_AWAY = 8, ORB_BROKEN = 13;      // seconds until it can be sent again after it came back, and after somebody knocked it out
+const ORB_SEES = 4, ORB_SHOWS = 1.6;      // it looks around every ORB_SEES seconds. What it finds shows through walls for ORB_SHOWS
+const FORESIGHT = 3, FORETOLD = 1.5;      // predictions that fill the meter, and how much stronger the next prophecy is then
+const PROPHECIES = new Set(['doomsaid', 'omencircle', 'crossedstars', 'illomen']);
+const FROM_BALL = new Set(['starlance', 'illomen']);   // thrown from the ball whenever it has a clear line to what she points at
+
+Object.assign(SPELLS, {
+  // ---- main spell
+  starlance: { name: 'Starlight Lance', el: 'divine', cat: 'pri', kind: 'bolt', cd: .6, mana: 0, dmg: 24, speed: 76, r: .3, st: ['starmark', 5, 1], tithe: 6, look: 'starlance', price: 200, d: 'A straight lance of starlight that marks whoever it hits for five seconds. Teammates who hit a marked enemy are healed a little each time. While your ball is out it is thrown from there, if the ball has a clear line.' },
+
+  // ---- scrying
+  sendorb: { name: 'Send the Orb', el: 'divine', cat: 'util', kind: 'sendorb', cd: ORB_AWAY, mana: 0, r: 11, reach: 30, dur: ORB_FOR, price: 300, d: 'Send your crystal ball to where you point. Every few seconds it shows your team the enemies near it, through walls. Cast it again to call it back. Enemies can shoot it down, and then it takes longer to return.' },
+  scrypool: { name: 'Scrying Pool', el: 'divine', cat: 'util', kind: 'scry', cd: 12, mana: 0, dur: 8, reach: 30, price: 350, d: 'Look out through the ball and cast from it, wherever it is. If you are still holding it, it goes where you point first. Your body stands still and can be hurt. Jump, dash or cast it again to stop.' },
+  thirdeye: { name: 'Third Eye', el: 'divine', cat: 'def', kind: 'lend', need: 'fight', cd: 13, mana: 0, dur: 4, range: 34, price: 300, d: 'For four seconds, a teammate sees every enemy around them through walls.' },
+  allglare: { name: 'All-Seeing Glare', el: 'divine', cat: 'off', kind: 'allglare', cd: 14, mana: 0, dmg: 24, r: 15, delay: .55, st: ['blind', 1.7, 1], price: 300, d: 'The ball opens like an eye and flashes. Enemies who are looking at it are hurt and blinded. Looking away in time saves them.' },
+
+  // ---- foresight
+  foretold: { name: 'Foretold Wound', el: 'divine', cat: 'def', kind: 'lend', need: 'front', cd: 10, mana: 0, dur: 8, least: 14, stop: .75, range: 34, price: 300, d: 'You have already seen the blow. The next big hit on a teammate loses 75% of its damage.' },
+  glimpse: { name: 'Glimpse Ahead', el: 'divine', cat: 'def', kind: 'glimpse', cd: 14, mana: 0, r: 11, dur: 5, val: 1.15, price: 300, d: 'You and teammates near you or your ball see where every enemy projectile will fly and land, and move 15% faster to get out of the way.' },
+  secondchance: { name: 'Second Chance', el: 'divine', cat: 'def', kind: 'lend', need: 'danger', cd: 17, mana: 0, dur: 3, left: .35, range: 34, price: 350, d: 'Leaves an afterimage where a teammate stands. If they would die in the next three seconds, they are back there instead, with a third of their health. A fall counts too.' },
+  lentmoment: { name: 'Borrowed Moment', el: 'divine', cat: 'def', kind: 'lend', need: 'fight', must: 1, cd: 15, mana: 0, back: 4, range: 34, price: 300, d: 'Four seconds of waiting are taken off every spell a teammate is waiting for. Not for yourself.' },
+  fatestep: { name: 'Sidestep Fate', el: 'divine', cat: 'util', kind: 'fatestep', unit: 'falseimage', cd: 9, mana: 0, time: .2, spd: 32, dur: 5, price: 300, d: 'A short dash. Where you stood, an image of you stays behind for five seconds and draws fire.' },
+
+  // ---- prophecies. A full Foresight meter makes the next one stronger
+  doomsaid: { name: 'Prophecy of Doom', el: 'divine', cat: 'off', kind: 'doomsaid', cd: 14, mana: 0, dmg: 16, heal: 45, r: 15, dur: 8, range: 38, st: ['doom', 8, 1], price: 350, d: 'Name an enemy. If they fall within eight seconds, every teammate near them or near you is healed.' },
+  omencircle: { name: 'Circle of Omens', el: 'divine', cat: 'off', kind: 'burst', cd: 11, mana: 0, dmg: 40, mend: 36, r: 5, delay: 2, kb: 5, price: 300, d: 'A ring of stars is drawn on the floor. Two seconds later it hurts every enemy inside it and heals every teammate.' },
+  crossedstars: { name: 'Crossed Stars', el: 'divine', cat: 'off', kind: 'crossedstars', cd: 13, mana: 0, dmg: 14, dur: 6, share: .5, near: 14, range: 36, price: 350, d: 'Ties the fate of the enemy you point at to the one nearest them. For six seconds, half of what hurts one hurts the other too.' },
+  illomen: { name: 'Ill Omen', el: 'divine', cat: 'off', kind: 'bolt', cd: 12, mana: 0, dmg: 20, speed: 46, r: .42, big: 1, st: ['jinx', 6, 1], look: 'illomen', price: 300, d: 'A dark star. The next spell of whoever it hits fizzles out, if they cast it within six seconds. Main spells still work, and an ultimate keeps its charge.' },
+
+  // ---- ultimate
+  grandvision: { name: 'The Grand Vision', el: 'divine', cat: 'ult', kind: 'grandvision', cd: 46, mana: 0, dur: 8, left: .4, price: 900, d: 'The sky turns into the inside of a crystal ball, with your eye looking down through it. For eight seconds your team sees every enemy through walls, and the first death of each of you does not happen.' }
+});
+
+Object.assign(SCH_ICON, { divine: 'dvBall' });
+Object.assign(GLYPH, {
+  dvBall: 'M12 2a8 8 0 1 0 .1 0zM6 18l-2 4h16l-2-4M8 8c1-2 3-3 5-3M12 8l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z',
+  dvLance: 'M3 21L15 9M17 2l1.500 3.500L22 7l-3.500 1.500L17 12l-1.500-3.500L12 7l3.500-1.500zM3 15l3-1M9 21l1-3', dvSend: 'M15 3a6 6 0 1 0 .1 0zM2 21l7-7M2 15l4-3M8 22l3-4', dvPool: 'M12 4a6 5 0 1 0 .1 0zM12 7a2 2 0 1 0 .1 0zM2 18c4-3 6 3 10 0s6 3 10 0M5 22c3-2 4 2 7 0s4 2 7 0',
+  dvThird: 'M2 14c5-7 15-7 20 0-5 7-15 7-20 0zM12 11a3 3 0 1 0 .1 0zM12 2v4M6 3l2 3M18 3l-2 3', dvGlare: 'M4 12c4-5 12-5 16 0-4 5-12 5-16 0zM12 10a2 2 0 1 0 .1 0zM12 1v4M12 19v4M3 4l3 3M21 4l-3 3M3 20l3-3M21 20l-3-3',
+  dvWound: 'M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5zM9 7l4 4-3 3 4 4', dvGlimpse: 'M2 20C6 8 12 4 18 6M18 6l-5-1M18 6l-3 4M18 16a3 3 0 1 0 .1 0zM18 12v2M18 22v1M12 19h2M22 19h1', dvSecond: 'M9 3a3 3 0 1 0 .1 0zM4 21c0-7 2-10 5-10s5 3 5 10M16 6c4 1 6 5 5 10M21 16l2-3M21 16l-3-2',
+  dvMoment: 'M6 2h12M6 22h12M7 2c0 6 3 7 5 10-2 3-5 4-5 10M17 2c0 6-3 7-5 10 2 3 5 4 5 10M9 19h6', dvStep: 'M8 3a2.500 2.500 0 1 0 .1 0zM4 21c0-7 1-10 4-10s4 3 4 10M15 12h7M22 12l-3-3M22 12l-3 3M15 7h3M15 17h3',
+  dvDoom: 'M12 2c5 0 8 3 8 8 0 3-1 4-3 5v4H7v-4c-2-1-3-2-3-5 0-5 3-8 8-8zM9 10v1.500M15 10v1.500M12 13v2M2 22l3-2M22 22l-3-2', dvCircle: 'M12 2a10 10 0 1 0 .1 0zM12 6l5 9H7zM12 2v2M22 12h-2M2 12h2M12 20v2', dvCrossed: 'M5 3l1 2.500L8.500 6.500 6 7.500 5 10 4 7.500 1.500 6.500 4 5.500zM19 14l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1zM8 9l8 7M14 4l-2 3M10 17l-2 3',
+  dvOmen: 'M15 3a9 9 0 1 0 5 13A8 8 0 0 1 15 3zM6 13l3-1 1-3 2 5 3-1', dvVision: 'M1 13C6 4 18 4 23 13 18 21 6 21 1 13zM12 8a5 5 0 1 0 .1 0zM12 11v4M3 5L1 3M21 5l2-2M12 4V1'
+});
+Object.assign(ICON, {
+  starlance: 'dvLance', sendorb: 'dvSend', scrypool: 'dvPool', thirdeye: 'dvThird', allglare: 'dvGlare', foretold: 'dvWound', glimpse: 'dvGlimpse', secondchance: 'dvSecond', lentmoment: 'dvMoment', fatestep: 'dvStep',
+  doomsaid: 'dvDoom', omencircle: 'dvCircle', crossedstars: 'dvCrossed', illomen: 'dvOmen', grandvision: 'dvVision'
+});
 // ============================================================ WEAPONS: every class remembers its own
 // A look code is one letter for each part in SKIN, then _ and one letter for each kind of weapon, in the order of WEAPONS.
 // All of them travel together, so a change of class in the middle of a match already knows what to put in the hands.
@@ -1935,7 +1993,7 @@ const ROLES = {
   melee: { n: 'Melee', w: 3, k: ['blade', 'fist', 'drake', 'wolf', 'carver', 'tickle', 'music'] },
   zone: { n: 'Zone control', w: 3, k: ['ice', 'earth', 'water', 'gravity', 'craft', 'lore', 'rift'] },
   trick: { n: 'Trickster', w: 2, k: ['void', 'time', 'thread', 'angler', 'paint', 'food'] },
-  support: { n: 'Support', w: 2, k: ['lamp', 'smith', 'marrow', 'tea', 'holy', 'nature'] }
+  support: { n: 'Support', w: 3, k: ['lamp', 'smith', 'marrow', 'tea', 'divine', 'holy', 'nature'] }
 };
 // a second thing the class is good at, shown after its group
 const ROLE_ALSO = {
@@ -1943,7 +2001,7 @@ const ROLE_ALSO = {
   carver: 'trick', tickle: 'trick', music: 'support',
   gravity: 'trick', lore: 'trick', rift: 'trick',
   time: 'support', angler: 'zone', paint: 'support',
-  holy: 'damage', nature: 'zone'
+  holy: 'damage', nature: 'zone', divine: 'trick'
 };
 // a class nobody has sorted yet still has to be on screen, so it goes in with Damage
 for (const k in SCHOOLS) if (!Object.values(ROLES).some(r => r.k.includes(k))) ROLES.damage.k.push(k);
@@ -3899,6 +3957,7 @@ function stepWorld(dt) {
   stepMoon(dt);
   stepEclipse(dt);
   stepStorm(dt);
+  stepVision(dt);
   if (ROOM.on) { WIND.value += dt; const c = ROOM.c; if (Math.random() < dt * 7) P(c.x + rnd(-6, 6), rnd(.2, 4), c.z + rnd(-6, 6), rnd(-.2, .2), rnd(.02, .15), rnd(-.2, .2), 5, .025, .025, 14, [1, .75, .5], .6, { hdr: 1.6, fin: .3 }); return; }   // none of the arena is on show
   WIND.value += dt; skyMesh.material.uniforms.t.value += dt; seaMesh.material.uniforms.t.value += dt; for (const f of W.anim) if (typeof f === 'function') f();
   for (const p of W.packs) { p.in.visible = p.up; p.in.rotation.y = T * 1.4; p.in.position.y = .45 + Math.sin(T * 2 + p.p.x) * .1; if (p.up && Math.random() < dt * 5) { const c = p.k === 'hp' ? [1, .16, .16] : EL.arcane.l; P(p.p.x + rnd(-.5, .5), p.p.y + .1, p.p.z + rnd(-.5, .5), 0, rnd(.5, 1.2), 0, 1.1, .06, .01, 14, c, .9, { hdr: 2.500 }); } }
@@ -10380,6 +10439,100 @@ function trayPot(B, wood, mats, o) {
   };
 }
 CARRIED.tea = TEAPOTS;
+// ============================================================ WHAT THE DIVINER CARRIES: a crystal ball that floats between her hands
+// deep: the dark inside, mist: what drifts in it, spark: the stars, band: the metal hoop round it
+const BALLS = [
+  { deep: '#160b3a', mist: '#8a6cff', spark: '#ffe6a6', band: '#e8b64c' },
+  { deep: '#3a0f2a', mist: '#ff8fbe', spark: '#fff2e0', band: '#f0c8b0' },
+  { deep: '#08080c', mist: '#7c8496', spark: '#d8e4ff', band: '#8a8f9c' },
+  { deep: '#02203a', mist: '#2fb8d8', spark: '#d2fff4', band: '#d8b468' },
+  { deep: '#2c0a04', mist: '#ff7a34', spark: '#ffe08a', band: '#c98a4b' },
+  { deep: '#5a6484', mist: '#e6ecff', spark: '#ffffff', band: '#dfe6f2' }
+];
+// looks deep although it is one solid ball: what is inside is worked out from the way the light bends going in. hot: how brightly it burns
+function ballMat(style) {
+  const B = BALLS[style % BALLS.length], m = new THREE.ShaderMaterial({ uniforms: { nz: NZ, t: WIND, hot: { value: 0 }, a: { value: new THREE.Color(B.deep) }, b: { value: new THREE.Color(B.mist) }, c: { value: new THREE.Color(B.spark) } },
+    vertexShader: 'varying vec3 n,v,o;void main(){vec4 w=modelMatrix*vec4(position,1.);n=normalize(mat3(modelMatrix)*normal);o=normalize(position);v=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: `varying vec3 n,v,o;uniform float t,hot;uniform vec3 a,b,c;${RNOISE}
+    void main(){vec3 N=normalize(n),V=normalize(v),R=refract(-V,N,.68);float f=max(0.,dot(N,V));
+     vec3 q=N+R*(1.1*f+.3),s=N+R*(1.9*f+.2);
+     float w=fbm(q.xy*3.4+vec2(t*.09,q.z*2.6),999.),x=fbm(q.zy*5.5+vec2(w*3.2-t*.13,t*.06),999.),m=smoothstep(.36,.72,w*.5+x*.5);
+     vec3 k=a*.6+b*b*(m*m*(1.05+1.1*hot))+b*pow(max(0.,1.-abs(x-.52)*9.),2.)*.35;
+     vec2 g=s.xy*7.+s.z*3.,i=floor(g),h=fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5);
+     float st=smoothstep(.16,0.,length(fract(g)-.2-h*.6))*step(.62,h.x)*(.6+.4*sin(t*3.+h.y*40.));
+     k+=c*st*(1.6+1.8*hot)*f;k+=c*exp(-length(q.xy)*3.2)*(.28+1.1*hot);
+     float r=pow(1.-f,3.2);k+=mix(b,vec3(1.),.2)*r*(1.+hot);
+     vec3 L=normalize(vec3(.45,.8,.35)),H=normalize(L+V);k+=vec3(1.)*pow(max(0.,dot(N,H)),90.)*2.6;k+=vec3(.9,.92,1.)*.22*smoothstep(.8,.95,dot(N,normalize(vec3(-.35,.8,.2)+V*.5)))*smoothstep(1.,.93,dot(N,normalize(vec3(-.35,.62,.2)+V*.62)));
+     gl_FragColor=vec4(k,1.);}` });
+  m.own = true;
+  return m;
+}
+const bandMat = style => lkMat('dvBd' + style, () => new THREE.MeshStandardMaterial({ color: BALLS[style].band, metalness: .92, roughness: .24, envMapIntensity: 1.5, emissive: BALLS[style].band, emissiveIntensity: .16 }));
+// r: half its width in metres. Two hoops turn round it, a small moon on one and a small star on the other
+function makeBall(style, r) {
+  style %= BALLS.length;
+  const g = new THREE.Group(), m = ballMat(style), core = new THREE.Mesh(lkGeo('dvSp', () => new THREE.SphereGeometry(1, 40, 28)), m), hoops = [];
+  core.castShadow = true;
+  g.add(core);
+  for (let i = 0; i < 2; i++) {
+    const h = new THREE.Mesh(lkGeo('dvHp' + i, () => welded([
+      new THREE.TorusGeometry(1.24 + i * .16, .028, 7, 60),
+      i ? new THREE.OctahedronGeometry(.13).scale(.6, 1.3, .6).translate(1.4, 0, 0) : new THREE.TorusGeometry(.1, .04, 7, 18, 4.2).translate(1.24, 0, 0)
+    ])), bandMat(style));
+    g.add(h);
+    hoops.push(h);
+  }
+  g.scale.setScalar(r);
+  g.userData = { core, hoops, m, r };
+  g.turn = () => { hoops[0].rotation.set(1.2 + .16 * Math.sin(T * .7), 0, T * .8); hoops[1].rotation.set(-1.1, .5 + .16 * Math.sin(T * .9), -T * .6); };
+  g.turn();
+  return g;
+}
+
+// ---- how she stands: the ball in front of her, a hand cupped under each side of it
+const CUPPED = 1.35;
+STANCE.divine = (M, p, w, m) => {
+  const { A, chest, head, body } = M, c = act(A), k = c.k, run = Math.min(1, m), y = body.position.y, slow = Math.sin(T * 1.6) * .015, aim3 = [0, Math.sin(p), Math.cos(p)];
+  let B = [0, 1.24 + y + slow, .47 - .05 * run], gap = .2, cx = .06, low = .1, open = A.ballOut ? 1 : 0;
+  if (c.n === 'push') { const v = inOut(k, .14, .5); B = blend3(B, along3([0, 1.36 + y, .12], aim3, .56), v); cx = lerp(cx, .16, v); low = lerp(low, .02, v); }
+  else if (c.n === 'raise') { const v = inOut(k, .24, .72); B = blend3(B, [0, 1.98 + y, .34], v); cx = lerp(cx, -.2, v); head.rotation.x -= .3 * v; }
+  else if (c.n === 'spread') { const v = inOut(k, .2, .7); B = blend3(B, [0, 1.5 + y, .4], v); gap = lerp(gap, .62, v); cx = lerp(cx, -.12, v); }
+  else if (c.n === 'send') { const s = smooth01(k, .1, .36), v = inOut(k, .1, .6); B = blend3(B, blend3([0, 1.1 + y, .2], along3([0, 1.42 + y, .1], aim3, .62), s), v); cx = lerp(cx, .2 * s, v); }
+  else if (c.n === 'gaze') { const v = inOut(k, .06, .94); B = blend3(B, [0, 1.42 + y, .36], v); gap = lerp(gap, .34, v); cx = lerp(cx, .2, v); head.rotation.x += .16 * v; }
+  A.ballAt = B;
+  gap = lerp(gap, gap + .1, open);
+  chest.rotation.y = 0;
+  head.rotation.y = 0;
+  chest.rotation.x += cx;
+  let L = [gap, B[1] - low, B[2]];
+  if (A.castK === 'punch' && A.cast > 0) { const v = Math.max(0, punchK(1 - A.cast)); L = blend3(L, along3([.05, 1.36 + y, .1], aim3, .62), v); chest.rotation.y = -.5 * v; head.rotation.y = .4 * v; }
+  placeHands(M, [-gap, B[1] - low, B[2]], L, null);
+  M.arms[0].H.rotation.set(0, CUPPED, 0);
+  M.arms[1].H.rotation.set(0, -CUPPED, 0);
+};
+const FP_BALL = { r: .115 };
+FP_STANCE.divine = (m, A, wide, bx, by) => {
+  const c = act(A), k = c.k;
+  let B = [bx, -.4 + by + Math.sin(T * 1.6) * .008, .82], gap = .19, push = 0;
+  if (c.n === 'push') { const v = inOut(k, .14, .5); B = blend3(B, [0, -.31, 1.02], v); push = .4 * v; }
+  else if (c.n === 'raise') { const v = inOut(k, .24, .72); B = blend3(B, [0, -.12, .95], v); push = .5 * v; }
+  else if (c.n === 'spread') { const v = inOut(k, .2, .7); B = blend3(B, [0, -.24, .9], v); gap = lerp(gap, .42, v); push = .3 * v; }
+  else if (c.n === 'send') { const s = smooth01(k, .1, .36), v = inOut(k, .1, .6); B = blend3(B, blend3([0, -.46, .7], [0, -.2, 1.08], s), v); push = .5 * v; }
+  push *= .3;
+  fpReach(m.arms[0], -1, -.4 * wide, -.76, .1 + push, B[0] - gap, B[1] - .07, B[2]);
+  let L = [B[0] + gap, B[1] - .07, B[2]];
+  if (A.castK === 'punch' && A.cast > 0) { const v = Math.max(0, punchK(1 - A.cast)); L = blend3(L, [.08, -.2, 1.05], v); push += .3 * v; }
+  fpReach(m.arms[1], 1, .4 * wide, -.76, .1 + push, ...L);
+  m.arms[0].H.rotation.set(0, CUPPED, 0);
+  m.arms[1].H.rotation.set(0, -CUPPED, 0);
+  const o = m.orb;
+  if (!o) return;
+  o.visible = !(me && me.orb);
+  o.position.set(...B);
+  o.scale.setScalar(FP_BALL.r);
+  o.userData.m.uniforms.hot.value = A.cast;
+  o.turn();
+};
 // ============================================================ THE COLOSS: the Marrowmender's body in his ultimate
 // One solid shape with 35 bones, fingers included. Its numbers and pictures are GIANT_DATA in 65_giant_data.js, made by tools/giant/sculpt.py
 const GB = { body: 0, chest: 1, head: 2, A: [3, 6], E: [4, 7], H: [5, 8], L: [9, 12], K: [10, 13], F: [11, 14], finger: 15, n: 35 };   // which bone is which. [his right, his left]
@@ -11612,16 +11765,18 @@ function chargeUlt(e, amt) {
 function tryCast(e, slot, dir, tgt) {
   const id = slot === 'punch' && e.school !== 'carver' ? (noHook(e) ? null : 'punch') : slot === 'pri' && has(e, 'rig') ? 'rigcannon' : slot === 'pri' && moonstruck(e) ? 'moonhowl' : formSpell(e, slot); if (!id || e.dead || MS.ph !== 'fight' || e.gcd > T) return 0; if (e.sanc) return -6; if (has(e, 'freeze') || has(e, 'stun')) return 0; if (has(e, 'baby')) return -8; if (has(e, 'shushed') && id !== 'punch') return -5; if (has(e, 'silence') && id !== 'punch' && SPELLS[id].cat !== 'pri' && !SPELLS[id].formHit) return -4; if ((has(e, 'float') || has(e, 'laugh') || has(e, 'grab') || has(e, 'dance') || has(e, 'roll')) && ['dash', 'leap', 'rocket', 'grapple', 'vault', 'birdform', ...LEGWORK, 'rideplane', 'reelin'].includes(SPELLS[id].kind)) return 0; if (has(e, 'aloft') || e.poise || has(e, 'loom')) return 0; if (has(e, 'bird') && T - e.st.bird.t0 < (e.bot ? 2.6 : .5)) return 0;   // lifted wizards can fight and teleport free, just not move
   const sp = SPELLS[id], rk = e.build.own[sp.of || id] || 1, cost = SCHOOLS[e.school].blood && !rangeFree(e) ? bloodCost(e, sp) : 0; if ((e.cd[slot] || 0) > T) return 0; if (flagLocked(e, sp)) return -3; const ult = sp.cat === 'ult'; if (ult && !ultReady(e, id)) return -2; if (sp.kind === 'finish' ? !maskFull(e) : sp.kind === 'maskoff' && !e.shedding) return -7; if (cost && (e.hp <= cost + 1 || (e.bot && sp.cat !== 'pri' && cost > e.hp * .25))) return -1;
+  if (fizzles(e, sp, slot)) return 1;
   if (ult) e.ult = 0; else { const cdr = quick(e, rk) * hurry(e, sp) * (luckHelps('bolt', e) ? .6 : 1); const wait = castWait(e, sp) * cdr; e.cd[slot] = T + wait; e.cd[slot + 'L'] = wait; if (sp.cat === 'pri' || sp.formHit || id === 'rigcannon' || id === 'moonhowl') for (const k in SLOTS) if (k !== slot && e.build.slots[k] && SPELLS[e.build.slots[k]].cat === 'pri') { e.cd[k] = Math.max(e.cd[k] || 0, e.cd[slot]); e.cd[k + 'L'] = sp.cd * cdr; } }   // main spells share one trigger: firing any of them holds back the rest
   e.gcd = T + (sp.cat === 'pri' || sp.formHit || slot === 'punch' ? .08 : .25);
   castAt(e, sp, rk, dir, tgt); payBlood(e, cost); return 1;
 }
 function castAt(e, sp, rk, dir, tgt) {
-  const c = v3(e.pos.x, e.pos.y + 1.35 - duckBy(e) * .8, e.pos.z), rt = v3(-dir.z, 0, dir.x).normalize(); const o = c.clone().addScaledVector(rt, .32).addScaledVector(dir, .55); const f = ray(c, o, .05); if (f < 1) o.lerpVectors(c, o, Math.max(0, f - .1));
+  const seat = orbSeat(e, sp, tgt); if (seat) dir = tgt.clone().sub(seat).normalize();   // a Diviner casting out of her ball
+  const c = seat || v3(e.pos.x, e.pos.y + 1.35 - duckBy(e) * .8, e.pos.z), rt = v3(-dir.z, 0, dir.x).normalize(); const o = c.clone().addScaledVector(rt, .32).addScaledVector(dir, .55); const f = ray(c, o, .05); if (f < 1) o.lerpVectors(c, o, Math.max(0, f - .1));
   // Low cover right in front of me: raise the hand over it, so that whoever I can see over the top I can also hit
-  if (['bolt', 'beam', 'ray', 'orb', 'breath'].includes(sp.kind) && !(e.dk > .3)) { const far = o.distanceTo(tgt), pad = Math.min(.14, (sp.r || .1) * .35) + .02, k = far > 2 ? ray(o, tgt, pad) : 1, w = RH.c; if (k < 1 && k * far < 3.2 && w && w.y1 > e.pos.y + .5 && w.y1 < e.pos.y + 1.75) { const up = v3(o.x, Math.max(o.y, w.y1 + pad + .12), o.z); for (let i = 0; i < 3; i++) { if (ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) break; up.y += .12; } if (up.y < e.pos.y + 2.15 && ray(c, up, .05) >= 1 && ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) { o.copy(up); if (sp.kind !== 'bolt') dir = tgt.clone().sub(o).normalize(); } } }
+  if (!seat && ['bolt', 'beam', 'ray', 'orb', 'breath'].includes(sp.kind) && !(e.dk > .3)) { const far = o.distanceTo(tgt), pad = Math.min(.14, (sp.r || .1) * .35) + .02, k = far > 2 ? ray(o, tgt, pad) : 1, w = RH.c; if (k < 1 && k * far < 3.2 && w && w.y1 > e.pos.y + .5 && w.y1 < e.pos.y + 1.75) { const up = v3(o.x, Math.max(o.y, w.y1 + pad + .12), o.z); for (let i = 0; i < 3; i++) { if (ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) break; up.y += .12; } if (up.y < e.pos.y + 2.15 && ray(c, up, .05) >= 1 && ray(up, tgt, pad) * up.distanceTo(tgt) > 3.4) { o.copy(up); if (sp.kind !== 'bolt') dir = tgt.clone().sub(o).normalize(); } } }
   const d = sp.kind === 'bolt' ? tgt.clone().sub(o).normalize() : dir.clone(); if (sp.kind === 'bolt' && sp.g) { const L = o.distanceTo(tgt), lob = sp.fuse || sp.lob, t = sp.zero && !(lob && e.bot) ? (lob ? Math.min(L, sp.zero) : sp.zero) / sp.speed : Math.min(1.600, L / sp.speed); d.multiplyScalar(sp.speed); d.y += .5 * sp.g * t; d.normalize(); }
-  let t = tgt.clone(), from = e.pos;
+  let t = tgt.clone(), from = seat || e.pos;
   // aiming stops at enemies but looks past friends. A spell with mates: 1 stops at a friend too
   if (sp.mates && e === me) { const u = mateAt(e, o, dir, sp.range, .985); if (u && midOf(u).distanceTo(o) < t.distanceTo(o)) t.copy(midOf(u)); }
   // aiming through a door: what lands on a spot lands on the one seen through it. Anything else stops at the door
@@ -11632,7 +11787,7 @@ function castAt(e, sp, rk, dir, tgt) {
   if (sp.kind === 'wall') { const fl = v3(dir.x, 0, dir.z).normalize(), D = clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), 3, 9); t.copy(e.pos).addScaledVector(fl, D); const g = groundAt(t.x, t.z, e.pos.y + 2.5, .2); t.y = g < -5 ? e.pos.y : g; }
   if (sp.kind === 'blink') { const fl = v3(dir.x, Math.max(0, dir.y), dir.z).normalize(); t = blinkTo(e, fl, sp.dist * (1 + .1 * (rk - 1))); }
   if (sp.kind === 'rewind') { const q = pastOf(e); t = q ? v3(q.x, q.y, q.z) : e.pos.clone(); }
-  const pw = (1 + .2 * (rk - 1)) * (1 + .07 * (e.build.pas.pow || 0)) * (has(e, 'surge') ? 1.5 : 1) * (has(e, 'edge') && sp.dmg ? 1.5 : 1) * bloodPower(e) * crescendo(e, sp) * handPower(e, sp) * fighterPower(e, sp) * boostOf(e, sp); if (sp.dmg) delete e.st.edge;
+  const pw = (1 + .2 * (rk - 1)) * (1 + .07 * (e.build.pas.pow || 0)) * (has(e, 'surge') ? 1.5 : 1) * (has(e, 'edge') && sp.dmg ? 1.5 : 1) * bloodPower(e) * crescendo(e, sp) * handPower(e, sp) * fighterPower(e, sp) * boostOf(e, sp) * foretell(e, sp); if (sp.dmg) delete e.st.edge;
   bcast('cast', [e.id, sp.i, rk, r2(o.x), r2(o.y), r2(o.z), +d.x.toFixed(4), +d.y.toFixed(4), +d.z.toFixed(4), r2(t.x), r2(t.y), r2(t.z), Math.floor(rnd(9999)), +pw.toFixed(3)]);
 }
 function blinkTo(e, d, dist) { const a = v3(e.pos.x, e.pos.y + 1, e.pos.z), b = a.clone().addScaledVector(d, dist); let f = ray(a, b, .4); for (let k = f; k > .05; k -= .08) { const p = a.clone().lerp(b, Math.max(0, k - .04)); p.y -= 1; const q = { x: p.x, z: p.z }; if (pushOut(q, PR, p.y + .3, p.y + PH)) { p.x = q.x; p.z = q.z; } const g = groundAt(p.x, p.z, p.y + 1.3); if (g > -5) { if (g > p.y) p.y = g; return p; } } return e.pos.clone(); }
@@ -11642,7 +11797,7 @@ EV.cast = d => {
   if (sp.el === 'card') playHand(e, sp, d[12]);
   if (sp.unit) (e.sumPw = e.sumPw || {})[sp.unit] = pw;   // how strong this one is, for the machine that will run it
   const ult = sp.cat === 'ult', ctx = { e, sp, rk, pw, own }; delete e.st.hidden; if (sp.kind !== 'birdform') delete e.st.bird; if (attacks(sp)) { delete e.st.safe; delete e.st.twirl; } e.model.cast(ult ? 'ult' : ['zone', 'fissure', 'wall', 'summon', 'nova', 'meteor', 'burst', 'wave', 'tentacles', 'warp', 'repulse'].includes(sp.kind) ? 'ground' : sp.cat === 'pri' ? 'pri' : 'off'); if (sp.look === 'slash') { e.model.A.castK = 'swing'; e.model.A.combo = e.combo = ((e.combo || 0) + 1) % 2; } e.lastCast = T; if (e.rig && sp.id === 'rigcannon') e.rig.fire();
-  const tip = e.model.root.visible ? e.model.tip(v3()) : o; const fp = seeFp(e); const steel = ['swing', 'punch', 'parry'].includes(sp.kind) || sp.look === 'slash' || BLOWS.has(sp.kind); if (sp.cd >= .3 && !steel) fxMuzzle(sp.el, tip, dir, (sp.cat === 'pri' ? 1 : 2) * (fp ? .45 : 1)); if (sp.cat !== 'pri' && !steel && runeTex.t && !(fp && e.model.A.wards)) castCircle(fp ? tip.clone().addScaledVector(dir, 1.2) : tip, dir, el.c, ult ? 1.350 : .72, ult ? .8 : .5); if (!steel || sp.look) { sfx(sp.el + '_c', o, sp.cd < .3 ? .5 : sp.cat === 'pri' ? .9 : 1.3); if (ult) sfx('ult', o, 1); }
+  const tip = e.model.root.visible && !seatedAt(e, o) ? e.model.tip(v3()) : o; const fp = seeFp(e); orbStruck(ctx, o, dir); const steel = ['swing', 'punch', 'parry'].includes(sp.kind) || sp.look === 'slash' || BLOWS.has(sp.kind); if (sp.cd >= .3 && !steel) fxMuzzle(sp.el, tip, dir, (sp.cat === 'pri' ? 1 : 2) * (fp ? .45 : 1)); if (sp.cat !== 'pri' && !steel && runeTex.t && !(fp && e.model.A.wards)) castCircle(fp ? tip.clone().addScaledVector(dir, 1.2) : tip, dir, el.c, ult ? 1.350 : .72, ult ? .8 : .5); if (!steel || sp.look) { sfx(sp.el + '_c', o, sp.cd < .3 ? .5 : sp.cat === 'pri' ? .9 : 1.3); if (ult) sfx('ult', o, 1); }
   if (e === me) castSign(sp);
   if (e === me) { FX.kick = Math.max(FX.kick, sp.cat === 'pri' ? .25 : ult ? 1.3 : .8); if (save.shake && sp.cat !== 'pri') FX.shake = Math.max(FX.shake, ult ? .35 : .15); }
   if (ult) { runeCircle(v3(e.pos.x, groundAt(e.pos.x, e.pos.z, e.pos.y + .6), e.pos.z), el.c, 2.8, 1.6); burst(v3(e.pos.x, e.pos.y + .2, e.pos.z), 40, { spd: [.5, 1.500], rad: 1.6, up: 4, life: [.5, 1.2], s0: .1, s1: .02, tile: 14, c: el.l2, c2: el.l, hdr: 3, drag: 1 }); if (e !== me && me && e.team !== me.team) ui.warn(sp.name); }
@@ -11784,6 +11939,7 @@ function stepShots(dt0) {
     if (s.home) { s.wait -= dt; if (s.wait <= 0) { let b = null, bs = s.sp.fan ? -1.3 : .55; for (const u of foes(s.team)) { _n.set(u.pos.x - s.p.x, u.pos.y + chestY(u) - s.p.y, u.pos.z - s.p.z); const L = _n.length(); if (L > 30) continue; const q = _n.dot(s.v) / L / s.v.length() - L * .012; if (q > bs) { bs = q; b = u; } } if (b) { _n.set(b.pos.x - s.p.x, b.pos.y + chestY(b) - s.p.y, b.pos.z - s.p.z).normalize(); const V = s.v.length(); s.v.addScaledVector(_n, V * s.home * closeTurn(s, b) * dt).setLength(V); } } }
     _p.copy(s.p).addScaledVector(s.v, dt); if (sp.sway) { const w = Math.cos(s.age * (sp.el === 'gravity' ? 13 : 9) + (s.n % 2) * Math.PI) * sp.sway * dt; _p.addScaledVector(_n.set(-s.v.z, 0, s.v.x).normalize(), w); if (sp.el === 'gravity') _p.y += Math.sin(s.age * 13 + (s.n % 2) * Math.PI) * sp.sway * dt; } if (DOORS.length) doorShot(s, _p, dt); const f = ray(s.p, _p, sp.r * .35); let nrm = null; if (f < 1) { _p.lerpVectors(s.p, _p, f); nrm = RH.n.clone(); end = true; if (RH.c && RH.c.veil) veilHit(RH.c.veil, _p); if (s.bounce > 0 && s.life > 0) { s.bounce--; end = false; const k = s.v.dot(nrm); if (k < 0) s.v.addScaledVector(nrm, -1.850 * k); if (nrm.y > .7 && sp.g) s.v.y = Math.max(s.v.y, 4.500); _p.addScaledVector(nrm, .06); s.hit.clear(); fxImpact(sp, _p.clone(), .8); sfx(sp.el + '_i', _p, .5); nrm = null; } else if (sp.boom && !s.back) { s.back = true; s.hit.clear(); s.age = 9; end = false; _p.addScaledVector(nrm, .1); fxImpact(sp, _p.clone(), .7); nrm = null; } }
     if (EATERS.length && eaten(s, s.p, _p)) { end = true; nrm = null; s.blocked = true; }
+    if (orbStops(s, s.p, _p)) { end = true; nrm = null; s.blocked = true; }
     if (curtainStops(s, s.p, _p) || spearStops(s, s.p, _p)) { end = true; nrm = null; s.blocked = true; }
     for (const D of domes) if (D.team !== s.team && D.u > T && s.p.distanceTo(D.p) > D.r && _p.distanceTo(D.p) <= D.r) { end = true; nrm = null; D.hit = 1; s.blocked = true; }
     for (const q of guards) if (q.team !== s.team && q.u > T && q.block < T && _p.distanceTo(q.p) < (q.r || 3.700)) { q.block = T + .3; end = true; nrm = null; s.blocked = true; q.swat(_p); }
@@ -11888,7 +12044,7 @@ EV.dmg = d => {
   if (u === me && a + ab > 0) { FX.hurt = Math.min(1, FX.hurt + (a + ab * .3) / 45); if (save.shake) FX.shake = Math.min(1, FX.shake + (a + ab) / 90); sfx('hurt', null, clamp(a / 40, .3, 1)); ringEars(a / 60); if (by && by !== me) ui.dir(by.pos); if (!by && hazName(si)) ui.hazHit(hazName(si), a + ab); }
 };
 function killEnt(u, lh) { // host only
-  if (u.dead) return; u.dead = true; u.hp = 0; const by = lh && T - lh.t < 7 ? lh.by : 0, si = lh ? lh.si : -1, R = row(u.id); R[7]++; const kr = row(by); if (kr && by !== u.id) { kr[6]++; if (noTeams()) MS.sc[sideOf(kr)]++; if (isMode('swap')) (H.turns = H.turns || []).push(by); bcast('gold', [by, 150, 'kill']); } for (const [id, t] of u.assist) if (id !== by && T - t < 9) { const r = row(id); if (r) { r[8]++; bcast('gold', [id, 75, 'assist']); } } thankHelpers(by, u); u.assist.clear(); u.lastHit = null; passItOn(u);
+  if (u.dead || undone(u)) return; doomPaid(u); u.dead = true; u.hp = 0; const by = lh && T - lh.t < 7 ? lh.by : 0, si = lh ? lh.si : -1, R = row(u.id); R[7]++; const kr = row(by); if (kr && by !== u.id) { kr[6]++; if (noTeams()) MS.sc[sideOf(kr)]++; if (isMode('swap')) (H.turns = H.turns || []).push(by); bcast('gold', [by, 150, 'kill']); } for (const [id, t] of u.assist) if (id !== by && T - t < 9) { const r = row(id); if (r) { r[8]++; bcast('gold', [id, 75, 'assist']); } } thankHelpers(by, u); u.assist.clear(); u.lastHit = null; passItOn(u);
   modeDeath(u, by); let resp = 0; if (!isMode('tdm')) { resp = modeOf().resp; u.respawn = T + resp; } else if (MS.pool[u.team] > 0) { MS.pool[u.team]--; resp = 4.5; u.respawn = T + resp; } else u.respawn = 0; pushRoster(); bcast('die', [u.id, by || 0, u.pos.y < -9 && si >= -1 ? -1 : si, resp, MS.pool[0], MS.pool[1], r2(u.pos.x), r2(u.pos.y), r2(u.pos.z)]);
 }
 EV.die = d => {
@@ -11960,20 +12116,20 @@ const FRIEND = '#3ddc62', ENEMY = '#ff3226', sideCol = team => !me ? TEAMS[team]
 function footMark(m) { if (m.model.foot) return; m.model.foot = 1; const col = sideCol(m.team), o = new THREE.Mesh(lkGeo('ftG', () => new THREE.RingGeometry(.8, 1, 40).rotateX(-Math.PI / 2)), lkMat('ft' + col, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(1.500), transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }))); o.renderOrder = 10; o.scale.setScalar((m.r + .3) / (m.model.root.scale.x || 1)); o.position.y = .07; m.model.root.add(o); }
 // frees a summon's own shapes. The ones everything shares, and the machines' (kept as patterns), stay
 // summoned creatures take tens of milliseconds to build, so a few of each are made before the fight, and the fallen are kept to be used again
-const SPARE = new Map(), spareKey = (kind, col) => kind + col, reusable = kind => kind !== 'echo' && !UNIT[kind].turn;
+const SPARE = new Map(), spareKey = (kind, col) => kind + col, reusable = kind => kind !== 'echo' && kind !== 'falseimage' && !UNIT[kind].turn;
 const takeModel = (kind, col, by) => { const L = reusable(kind) && SPARE.get(spareKey(kind, col)); return L && L.length ? L.pop() : Object.assign(UNIT[kind].make(col, by), { col }); };
 function keepModel(kind, M) { const k = spareKey(kind, M.col), L = SPARE.get(k) || (SPARE.set(k, []), SPARE.get(k)); if (L.length > 3) return false; M.root.visible = true; L.push(M); return true; }
 function readyModels() { const S = new Set(MS.ps.map(r => r[3])); if (S.has('bomb') && !readyModels.b) { readyModels.b = 1; prime(readyDrills()); return true; } if (S.has('void') && !readyModels.v) { readyModels.v = 1; const g = new THREE.Group(); for (const m of [voidRock(), pitRock()]) { const o = new THREE.Mesh(G.rock[0], m); o.castShadow = o.receiveShadow = true; g.add(o); } prime(g); return true; } for (const id of SPELL_IDS) { const s = SPELLS[id]; if (s.kind !== 'summon' || !S.has(s.el) || !reusable(s.unit)) continue; for (const c of [FRIEND, ENEMY]) { const k = spareKey(s.unit, c), n = Math.min(4, s.n || 1); if ((SPARE.get(k) || []).length >= n) continue; const M = Object.assign(UNIT[s.unit].make(c), { col: c }); keepModel(s.unit, M); prime(M.root); return true; } } return false; }
-function dropModel(m) { m.model.dispose(); if (reusable(m.kind) && keepModel(m.kind, m.model)) return; if (UNIT[m.kind].turn || m.kind === 'echo') return; const keep = new Set([...Object.values(LK), ...G.rock, ...Object.values(G)]); m.model.root.traverse(o => { if (o.isMesh && !keep.has(o.geometry)) o.geometry.dispose(); }); }
+function dropModel(m) { m.model.dispose(); if (reusable(m.kind) && keepModel(m.kind, m.model)) return; if (UNIT[m.kind].turn || m.kind === 'echo' || m.kind === 'falseimage') return; const keep = new Set([...Object.values(LK), ...G.rock, ...Object.values(G)]); m.model.root.traverse(o => { if (o.isMesh && !keep.has(o.geometry)) o.geometry.dispose(); }); }
 class Minion {
-  constructor(id, kind, team, p, yaw, o = {}) { this.id = id; this.minion = true; this.kind = kind; this.team = team; this.pos = p.clone(); this.yaw = yaw; this.vel = v3(); this.kv = v3(); this.st = {}; this.hp = o.hp || 60; this.maxHp = this.hp; this.by = o.by; this.dmg = o.dmg; this.u = o.u; this.sp = o.sp; this.dead = false; this.model = takeModel(kind, sideCol(team), o.by); this.home = p.clone(); if (UNIT[kind].area) this.ring = guardRing(p, UNIT[kind].area, sideCol(team), o.u ? o.u - T : 30); this.h = this.model.h; this.r = this.model.r; if (kind !== 'echo') footMark(this); scene.add(this.model.root); this.model.root.position.copy(p); this.born = T; this.at = 0; this.atN = 0; this.buf = []; this.sp2 = 0; if (kind === 'echo') asWizard(this); }
+  constructor(id, kind, team, p, yaw, o = {}) { this.id = id; this.minion = true; this.kind = kind; this.team = team; this.pos = p.clone(); this.yaw = yaw; this.vel = v3(); this.kv = v3(); this.st = {}; this.hp = o.hp || 60; this.maxHp = this.hp; this.by = o.by; this.dmg = o.dmg; this.u = o.u; this.sp = o.sp; this.dead = false; this.model = takeModel(kind, sideCol(team), o.by); this.home = p.clone(); if (UNIT[kind].area) this.ring = guardRing(p, UNIT[kind].area, sideCol(team), o.u ? o.u - T : 30); this.h = this.model.h; this.r = this.model.r; if (kind !== 'echo' && kind !== 'falseimage') footMark(this); scene.add(this.model.root); this.model.root.position.copy(p); this.born = T; this.at = 0; this.atN = 0; this.buf = []; this.sp2 = 0; if (kind === 'echo') asWizard(this); }
 }
 function killMinion(m) { if (!isHost()) return; m.dead = true; goneMinion(m); minions.delete(m.id); }
 function goneMinion(m) { const p = v3(m.pos.x, m.pos.y + m.h * .5, m.pos.z); if (m.ring) m.ring.dead = true; if (m.kind === 'echo') { echoBlast(m); m.dead = true; echoes.set(m.id, m); clockFace(p, 1.500, .7, 3, v3(Math.sin(m.yaw), 0, Math.cos(m.yaw)), 1.2); sands(m.pos, 1, 40, 1.500); } if (m.kind === 'falseface') fakeBurst(m); if (m.kind === 'tower') lightPillar(m.pos, 2.400, .9); fxImpact(UNIT[m.kind].el, p, m.kind === 'skel' || m.kind === 'echo' ? 1.2 : 2.500); if (m.kind === 'skel') burst(p, 12, { spd: [2, 5], up: 2, life: [.6, 1.1], s0: .13, s1: .1, tile: 12, c: [.75, .7, .55], add: 0, grav: 13, spin: 9 }); sfx('necro_i', p, .7); dropModel(m); }
 const padNear = p => W.pads.find(d => Math.abs(d.p.y - p.y) < 1 && Math.hypot(d.p.x - p.x, d.p.z - p.z) < 2.500);
 EV.padup = d => { if (isHost()) return; const p = v3(d[0], d[1], d[2]); sfx('jump', p, 1.500, .7); shock(p, 2, PAD_C, .35); };   // guests hear and see it too
 function minionAI(m, dt) {
-  if (m.kind === 'target' || m.kind === 'falseface') return;
+  if (m.kind === 'target' || m.kind === 'falseface' || m.kind === 'falseimage') return;
   if (m.kind === 'echo') { m.local = true; botStep(m, dt); return; } if (T - m.born < .9) return; if (UNIT[m.kind].fixed) { const o = floorCarry(m.pos); if (o) m.yaw += o.da; return UNIT[m.kind].turn ? turretAI(m) : m.kind === 'treant' ? treantAI(m, dt) : towerAI(m); } if (T - m.born < (UNIT[m.kind].wake || 0)) return; let t = null, bd = 1e9; const Y = UNIT[m.kind]; for (const u of foes(m.team)) { if (Y.area && (Math.hypot(u.pos.x - m.home.x, u.pos.z - m.home.z) > Y.area || Math.abs(u.pos.y - m.home.y) > 5)) continue; const d = u.pos.distanceTo(m.pos) + (Y.shoot && !(m.seen && m.seen.has(u)) ? 26 : 0); if (d < bd) { bd = d; t = u; } }
   if (Y.shoot) { if (T > (m.seenT || 0)) { m.seenT = T + .2; m.seen = new Set(); const a = v3(m.pos.x, m.pos.y + 1.35, m.pos.z); for (const u of foes(m.team)) if (!has(u, 'hidden') && u.pos.distanceTo(m.pos) < Y.shoot && los(a, v3(u.pos.x, u.pos.y + chestY(u), u.pos.z))) m.seen.add(u); } }
   if (m.kind === 'skel') { const q = preyOf(m); if (q) { t = q; bd = q.pos.distanceTo(m.pos) + (m.seen && m.seen.has(q) ? 0 : 26); } }
@@ -13529,7 +13685,7 @@ KIND.warp = (c, o, dir, t) => {
   zones.push({ c, p: t, r: sp.r, u: T + D, on: T + .8, tick: T + .8, fx: 0 });
 };
 KIND.unmake = (c, o, dir, t, R) => {
-  const { sp } = c, D = sp.dur * (1 + .1 * (c.rk - 1)), end = T + D, S = [...W.spawns[0], ...W.spawns[1]], used = []; FX.darkU = end - .5; W.cor.push({ x: t.x, z: t.z, r: sp.r + 2.500, t0: T, in: 2.600, u: end + 2 }); sfx('wake', null, 1.4); shakeAt(t, 1, 90); watcherEye(v3(t.x * .4, 25, t.z * .4), D, 11); wave(v3(t.x, t.y + 1, t.z), 2, .9);
+  const { sp } = c, D = sp.dur * (1 + .1 * (c.rk - 1)), end = T + D, S = [...W.spawns[0], ...W.spawns[1]], used = []; FX.darkU = end - .5; W.cor.push({ x: t.x, z: t.z, r: sp.r + 2.500, t0: T, in: 2.600, u: end + 2 }); sfx('wake', null, 1.4); shakeAt(t, 1, 90); watcherEye(v3(t.x * .4, 25, t.z * .4), D, 11); if (!DRY.on) EYES.push({ p: v3(t.x * .4, 25, t.z * .4), u: end }); wave(v3(t.x, t.y + 1, t.z), 2, .9);
   const spot = (r, gap) => { for (let i = 0; i < 40; i++) { const a = R() * 6.283, d = 2.500 + Math.sqrt(R()) * (sp.r - 3), x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d, l = Math.hypot(x, z); if (l > W.fallR - r - 2.500 || (W.kind === 'spire' && l < 10.500 + r)) continue; if (S.some(s => Math.hypot(s.x - x, s.z - z) < 8.500) || used.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + r + gap) || W.packs.some(q => Math.hypot(q.p.x - x, q.p.z - z) < r + 1) || !clearSpot(x, z, r + .3)) continue; used.push([x, z, r]); return [x, z]; } return null; };
   for (let i = 0; i < 4 && W.holes.length < 10; i++) { const r = 2.200 + R() * .9, s = spot(r, 1.600); if (s) pit(s[0], s[1], r, T + 1.500 + i * .3, end); }
   for (let i = 0; i < 8; i++) { const flat = i < 2, r = flat ? 1.900 : .9 + R() * .4, h = flat ? 1.650 : 2.400 + R() * 3.300, s = spot(r, .9); if (s) pillar(s[0], s[1], 0, h, r, T + .9 + i * .16, end - R() * .6); }
@@ -14419,7 +14575,7 @@ function statusFx(u, dt) {
   }
   if (u.sewn && u.sewn.u > T && u.id < u.sewn.id) {
     const w = unit(u.sewn.id);
-    if (w && alive(w)) line3('sw' + u.id, midOf(u), midOf(w), { sag: .12, w: .07, c: EL.thread.c, wob: .05, g: .4 });
+    if (w && alive(w)) line3((u.sewn.col ? 'st' : 'sw') + u.id, midOf(u), midOf(w), { sag: .12, w: .07, c: u.sewn.col || EL.thread.c, wob: .05, g: .4 });
   }
 }
 // what the player sees next to a name, and above their own health bar. Anything that builds up has a meter instead: see 90_zmeters.js
@@ -14947,7 +15103,7 @@ function stepRing(dt) {
   const g = RING.g, p = PV.pos, R = 1.15; RING.t += dt; const grow = 1 - Math.pow(1 - Math.min(1, RING.t * 1.6), 3); g.position.set(p.x, p.y + .82 + Math.sin(T * .9) * .04, p.z); g.rotation.set(.16 * Math.cos(T * .3), 0, .16 * Math.sin(T * .3)); g.scale.setScalar(.3 + .7 * grow); g.updateMatrixWorld(true); if (RING.flow) { const u = RING.flow.userData.flow.uniforms; u.t.value = T; u.a.value = grow; }
   const spin = { storm: 1.5, blade: .55, gravity: .5, time: .35, craft: .45 }[el] || .7; RING.list.forEach((m, i) => { const a = T * spin + i / D.n * 6.283, r = R + (el === 'gravity' ? .12 * Math.sin(i * 2.4) : el === 'earth' ? .09 * Math.sin(i * 5) : 0); m.position.set(Math.cos(a) * r, Math.sin(T * 1.7 + i * 1.9) * (el === 'blade' || el === 'time' ? .03 : .08), Math.sin(a) * r); if (el === 'blade') m.rotation.set(-Math.PI / 2, 0, 0); else if (el === 'void') { m.userData.spin = null; m.lookAt(camera.position); } else if (el === 'craft') { m.rotation.set(Math.PI / 2, 0, Math.PI / 2 - a); } else m.rotation.y = -a; spinLook(m, dt, i); });
   // loose magic thrown off as it turns
-  const at = (a, r = R, y = 0) => _n.set(Math.cos(a) * r, y, Math.sin(a) * r).applyMatrix4(g.matrixWorld), many = { tea: 22, carver: 24, marrow: 26, fire: 190, ice: 26, earth: 20, storm: 16, nature: 16, necro: 34, void: 60, holy: 34, water: 34, blood: 22, gravity: 24, blade: 16, time: 34, craft: 22, tickle: 26, food: 20, music: 26, venom: 30, thread: 20, hunt: 26, lore: 26, bomb: 30, rift: 30, paint: 16, card: 20, paper: 14, angler: 26 }[el] * (Q ? 1 : .5) * grow; RING.n += dt * many; const E = EL[el];
+  const at = (a, r = R, y = 0) => _n.set(Math.cos(a) * r, y, Math.sin(a) * r).applyMatrix4(g.matrixWorld), many = { divine: 24, tea: 22, carver: 24, marrow: 26, fire: 190, ice: 26, earth: 20, storm: 16, nature: 16, necro: 34, void: 60, holy: 34, water: 34, blood: 22, gravity: 24, blade: 16, time: 34, craft: 22, tickle: 26, food: 20, music: 26, venom: 30, thread: 20, hunt: 26, lore: 26, bomb: 30, rift: 30, paint: 16, card: 20, paper: 14, angler: 26 }[el] * (Q ? 1 : .5) * grow; RING.n += dt * many; const E = EL[el];
   while (RING.n > 1) {
     RING.n--; const a = rnd(6.283), q = at(a, R + rnd(-.05, .05)), tx = -Math.sin(a), tz = Math.cos(a);
     if (el === 'fire') P(q.x, q.y, q.z, tx * .9, rnd(.5, 1.200), tz * .9, rnd(.35, .6), rnd(.3, .42), .05, 3, Math.random() < .7 ? E.l : E.l2, .75, { hdr: 1.700, rot: rnd(-.4, .4), fin: .15 }); else if (el === 'void') P(q.x, q.y, q.z, tx * .7, rnd(-.1, .3), tz * .7, rnd(.6, 1.100), .34, .6, Math.random() < .12 ? 11 : 2, [.02, .002, .008], .85, { add: 0, hdr: 1.300, fin: .2 });
@@ -24048,7 +24204,7 @@ function mendShot(s, dt) {
 const mendFx = (sp, u) => {
   const p = midOf(u), el = EL[sp.el];
   burst(p, 14, { spd: [.6, 2.6], up: 1.4, life: [.4, .9], s0: .12, s1: .03, tile: 14, c: el.l, c2: el.l2, hdr: 2.2, drag: 2 });
-  sfx(sp.el === 'lamp' ? 'kindle' : sp.el === 'marrow' ? 'mendtone' : sp.el === 'tea' ? 'sip' : 'clamp', p, .8, rnd(.95, 1.1));
+  sfx(sp.el === 'lamp' ? 'kindle' : sp.el === 'marrow' ? 'mendtone' : sp.el === 'tea' ? 'sip' : sp.el === 'divine' ? 'scrychime' : 'clamp', p, .8, rnd(.95, 1.1));
 };
 
 // ---- armour. It adds to whatever somebody is already wearing
@@ -24112,6 +24268,7 @@ function eased(u, by, sp, a, lingering) {
     const g = has(by, 'spice') ? by.st.spice.by : 0;
     if (g && g !== by.id) owe(g, a * .22);
   }
+  if (!lingering && body(u) && !u.minion) a = foreseen(u, by, a);
   const b = has(u, 'burden') && !lingering ? u.st.burden : null;
   if (!b) return a;
   const h = ents.get(b.by);
@@ -24126,6 +24283,7 @@ function eased(u, by, sp, a, lingering) {
 // after the shield. a: what got through and what it stopped, together
 function answered(u, by, sp, a, lingering) {
   if (a > 0) openKit(u);
+  if (a > 0) starTithe(u, by, lingering);
   if (lingering || !(a > 1) || !body(u)) return;
   if (has(u, 'flies') && u.hp > 0 && T > (u.flyT || 0)) {
     const q = u.st.flies;
@@ -24155,7 +24313,7 @@ const AIMED = { o: null, u: null, t: 0 };
 function aimRing(dt) {
   const on = me && lends(me) && !me.dead && MS && MS.ph === 'fight' && screenNow === 'play' && !REPLAY.on;
   if (!on) { if (AIMED.o) AIMED.o.visible = false; AIMED.u = null; return; }
-  if (T > AIMED.t) { AIMED.t = T + .08; AIMED.u = mateAt(me, eye(me), camDir(), 28, .93); }
+  if (T > AIMED.t) { AIMED.t = T + .08; AIMED.u = mateAt(me, scrying(me) ? me.orb.p : eye(me), camDir(), 28, .93); }
   if (!AIMED.o) {
     AIMED.o = new THREE.Mesh(lkGeo('aidR', () => mergeGeometries([new THREE.RingGeometry(.92, 1, 48), ...[0, 1, 2, 3].map(i => new THREE.CircleGeometry(.13, 3).rotateZ(Math.PI).translate(0, 1.2, 0).rotateZ(i * 1.5708))]).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: new THREE.Color(FRIEND).multiplyScalar(1.8), transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
     AIMED.o.renderOrder = 11;
@@ -25262,7 +25420,7 @@ EACH_FRAME.push(() => {
   if (done > 0) SHED.k = '';
 });
 // seconds until the key can be pressed again. Putting a mask on is nearly free: its wait starts when it is swapped or taken off
-const castWait = (e, sp) => sp.kind === 'wear' ? .5 : sp.finish && masqOn(e) ? 1.4 : sp.cd;
+const castWait = (e, sp) => sp.kind === 'wear' ? .5 : sp.finish && masqOn(e) ? 1.4 : orbCd(e, sp);
 const maskSlot = (e, b) => Object.keys(SLOTS).find(k => { const id = e.build.slots[k]; return id && SPELLS[id].kind === 'wear' && SPELLS[id].beast === b; });
 function coolMask(e, b) {
   const k = maskSlot(e, b);
@@ -27381,6 +27539,864 @@ EACH_FRAME.push(() => {
     if (e === me && FPV.m && FPV.key.endsWith('music')) showTool(FPV.m, tool);
   }
 });
+// ============================================================ THE DIVINER: her crystal ball and her spells. Her ultimate is in 86_zzq_vision.js
+// While the ball is out, e.orb says where it is. The spell message tells every machine that, so nothing else has to be sent until somebody hits it
+const NIGHT = EL.divine.l, STARGOLD = EL.divine.l2;
+const starMote = (x, y, z, up = .5) => P(x, y, z, rnd(-.2, .2), rnd(.1, .7) * up, rnd(-.2, .2), rnd(.6, 1.2), rnd(.06, .13), .02, Math.random() < .45 ? 9 : 14, Math.random() < .5 ? NIGHT : STARGOLD, 1, { hdr: 2.4, fin: .2, spin: 1 });
+TRAIL.divine = (x, y, z, v, big) => { P(x, y, z, v.x * .03 + rnd(-.25, .25), rnd(-.2, .3), v.z * .03 + rnd(-.25, .25), rnd(.3, .6), .13 * big, .02, Math.random() < .4 ? 9 : 14, Math.random() < .55 ? NIGHT : STARGOLD, 1, { hdr: 2.4, spin: 2 }); };
+IMPACT.divine = (p, s) => {
+  burst(p, 14 * s, { spd: [2, 8 * s], life: [.2, .45], s0: .07, s1: .01, tile: 1, c: STARGOLD, c2: NIGHT, hdr: 4, str: .13, drag: 3 });
+  burst(p, 12 * s, { spd: [.6, 3.5 * s], up: 1, life: [.5, 1], s0: .15, s1: .03, tile: 9, c: NIGHT, c2: STARGOLD, hdr: 2.2, drag: 2, spin: 2 });
+};
+DECALS.divine = (g, blot, cracks, R) => {
+  blot('#1a1338', 18, 56, 22);
+  g.strokeStyle = 'rgba(200,190,255,.8)'; g.fillStyle = 'rgba(255,232,176,.95)';
+  g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 88, 0, 7); g.stroke();
+  const L = Array.from({ length: 9 }, (_, i) => { const a = i * .698 + R() * .4, r = 26 + R() * 52; return [Math.cos(a) * r, Math.sin(a) * r]; });
+  g.lineWidth = 1.5; g.beginPath(); L.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke();
+  for (const [x, y] of L) { g.beginPath(); g.arc(x, y, 3 + R() * 3, 0, 7); g.fill(); }
+};
+RINGS.divine = { flow: [.02, '#8a7cff', '#ffe6a6', .01, 0], look: 'dvstar', n: 9, s: 1 };
+const starShape = () => lkGeo('dvSt', () => { const s = new THREE.Shape(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? .26 : 1; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } return new THREE.ExtrudeGeometry(s, { depth: .16, bevelSize: .07, bevelThickness: .1, bevelSegments: 1 }).translate(0, 0, -.08); });
+const starGold = () => lkMat('dvSg', () => gm(EL.divine.c2, 2.6, { color: '#7a5a1c' }));
+const nightGlow = () => lkMat('dvNg', () => gm(EL.divine.c, 3.4, { color: '#1a1338' }));
+LOOK.dvstar = () => { const o = new THREE.Mesh(starShape(), starGold()); o.scale.setScalar(.085); return inGroup([0, 2.2, 0], o); };
+LOOK.starlance = () => {
+  const spear = new THREE.Mesh(lkGeo('dvLn', () => new THREE.OctahedronGeometry(.1).scale(.8, .8, 8)), nightGlow()), s = new THREE.Mesh(starShape(), starGold());
+  s.scale.setScalar(.24); s.position.z = .5;
+  return inGroup([0, 0, 9], spear, s);
+};
+LOOK.illomen = () => {
+  const core = new THREE.Mesh(starShape(), lkMat('dvBk', () => gm('#4a1f8a', .7, { color: '#07040e', roughness: .15 }))), ring = new THREE.Mesh(lkGeo('dvOr', () => new THREE.TorusGeometry(.62, .035, 7, 44, 5.2)), nightGlow());
+  core.scale.setScalar(.6);
+  return inGroup([0, 0, -7], core, ring);
+};
+
+// ---- a wheel of stars and small constellations, laid on the floor or on the sky
+const omenArt = () => lkMat('dvZo', () => cvTex(1024, 1024, g => {
+  const R = seeded(41), ring = (r, w) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); };
+  g.clearRect(0, 0, 1024, 1024); g.translate(512, 512); g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 9;
+  ring(500, 7); ring(478, 2.5); ring(338, 5); ring(322, 2);
+  for (let i = 0; i < 12; i++) {
+    g.save(); g.rotate(i * .5236);
+    g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 338); g.lineTo(0, 478); g.stroke();
+    g.rotate(.2618);
+    const L = Array.from({ length: 5 }, (_, k) => [-62 + k * 31 + (R() - .5) * 16, 408 + (R() - .5) * 86]);
+    g.lineWidth = 2; g.beginPath(); L.forEach((q, k) => k ? g.lineTo(...q) : g.moveTo(...q)); g.stroke();
+    for (const [x, y] of L) { g.beginPath(); g.arc(x, y, 4 + R() * 5, 0, 7); g.fill(); }
+    g.restore();
+  }
+  for (let i = 0; i < 48; i++) { g.save(); g.rotate(i * .1309); g.fillRect(-1.5, 484, 3, 13); g.restore(); }
+  g.lineWidth = 3; for (const o of [0, 1]) { g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * 2.0944 + o * 1.0472; g.lineTo(Math.cos(a) * 320, Math.sin(a) * 320); } g.stroke(); }
+  ring(150, 3); g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * .3927, r = i % 2 ? 34 : i % 4 ? 80 : 138; g.lineTo(Math.sin(a) * r, Math.cos(a) * r); } g.closePath(); g.stroke();
+}));
+const omenRing = r => { const o = new THREE.Mesh(lkGeo('dvZg', () => new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2)), Object.assign(new THREE.MeshBasicMaterial({ map: omenArt(), color: new THREE.Color(EL.divine.c).lerp(new THREE.Color(EL.divine.c2), .3).multiplyScalar(2), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), { own: true })); o.scale.setScalar(r); o.renderOrder = 10; return o; };
+
+// ============================================================ FORESIGHT: what a prediction that came true is worth
+const foresightOf = e => marksOf(e, 'foresight');
+// only her own machine counts it
+function cameTrue(id, n = 1) {
+  const e = ents.get(id);
+  if (!e || !e.local || e.dead || e.school !== 'divine') return;
+  const was = foresightOf(e), v = Math.min(FORESIGHT, was + n);
+  e.st.foresight = { u: T + 120, v };
+  if (e === me && v > was) sfx(v >= FORESIGHT ? 'ready' : 'scrychime', null, .6, 1 + v * .12);
+}
+// runs once on her own machine, as she casts. A full meter goes into this prophecy
+function foretell(e, sp) {
+  if (!PROPHECIES.has(sp.id) || e.school !== 'divine' || foresightOf(e) < FORESIGHT) return 1;
+  delete e.st.foresight;
+  e.toldAt = T;
+  if (e === me) { ui.banner('', 'Foretold: ' + sp.name, 1.1); FX.chroma = Math.max(FX.chroma, .4); }
+  return FORETOLD;
+}
+const foretoldNow = e => T - (e.toldAt ?? -9) < .3;
+// nobody there to prophesy about: nothing is spent
+function unsaid(c, why) {
+  if (foretoldNow(c.e)) { c.e.toldAt = -9; c.e.st.foresight = { u: T + 120, v: FORESIGHT }; }
+  notUsed(c, why);
+}
+
+// ============================================================ THE BALL
+const orbOut = e => e.orb && T >= e.orb.t0 ? e.orb : null;
+const scrying = e => !!(e && e.st && has(e, 'scry') && e.orb && !e.dead);
+// where a spell starts from, if not from her
+function orbSeat(e, sp, t) {
+  const O = orbOut(e);
+  if (!O || !sp || sp.self) return null;
+  if (scrying(e)) return ['dash', 'fatestep', 'sendorb', 'scry', 'punch'].includes(sp.kind) ? null : O.p.clone();
+  if (!FROM_BALL.has(sp.id) || O.p.distanceTo(t) < 1.5) return null;
+  const f = ray(O.p, t, .1);
+  return f * O.p.distanceTo(t) > O.p.distanceTo(t) - .6 ? O.p.clone() : null;
+}
+const seatedAt = (e, o) => { const O = e.orb; return !!O && O.p.distanceTo(o) < 1.2 && o.distanceTo(e.pos) > 2.5; };
+// how long until she can use it again
+function orbWait(e, id, sec) {
+  if (!e.local) return;
+  sec *= quick(e, e.build.own[id] || 1);
+  if (rangeFree(e)) sec = Math.min(sec, .4);
+  for (const k of slotsWith(e, id)) { e.cd[k] = T + sec; e.cd[k + 'L'] = sec; }
+}
+const orbRing = () => lkMat('dvRg', () => new THREE.MeshBasicMaterial({ color: new THREE.Color(EL.divine.c).multiplyScalar(1.5), transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+// sends it off. high: how far above the floor it hangs
+function sendBall(e, t, dur, high, sees) {
+  dropBall(e);
+  if (DRY.on) return null;
+  const from = e.model.root.visible ? e.model.tip(v3()) : midOf(e), p = t.clone(), g = groundAt(p.x, p.z, p.y + .6, .1), floor = g > -5 ? g : p.y;
+  p.y = Math.max(p.y, floor + high);
+  const low = v3(p.x, Math.min(p.y, Math.max(t.y, floor) + .7), p.z), k = ray(low, p, .45);   // never up through a ceiling
+  if (k < 1) p.y = Math.max(low.y, lerp(low.y, p.y, k) - .1);
+  const fly = clamp(from.distanceTo(p) / 38, .2, .75), style = e.model.kit.staff, b = makeBall(style, .34), ring = new THREE.Mesh(lkGeo('dvRr' + SPELLS.sendorb.r, () => new THREE.RingGeometry(SPELLS.sendorb.r - .1, SPELLS.sendorb.r, 80).rotateX(-Math.PI / 2)), orbRing());
+  const O = e.orb = { e, p, from, floor, born: T, t0: T + fly, u: T + fly + dur, hp: ORB_HP, next: T + fly + .1, shown: -9, sees, b, ring, hit: 0, hum: 0 };
+  ring.visible = false; ring.renderOrder = 10; ring.position.set(p.x, floor + .08, p.z);
+  scene.add(b, ring);
+  O.live = addLive(new THREE.Group(), fly + dur + 1, () => {});   // keeps count for tidying up
+  sfx('orbsend', e.pos, 1);
+  return O;
+}
+function dropBall(e) {
+  const O = e.orb;
+  if (!O) return;
+  scene.remove(O.b, O.ring);
+  O.b.userData.m.dispose();
+  O.live.dead = true;
+  e.orb = null;
+  delete e.st.scry;
+}
+// it flies back into her hands
+function callBall(e, quiet) {
+  const O = e.orb;
+  if (!O) return;
+  const a = O.b.position.clone(), b = makeBall(e.model.kit.staff, .3), D = clamp(a.distanceTo(e.pos) / 46, .15, .6);
+  dropBall(e);
+  e.ballBack = T + D;
+  addLive(b, D, k => { const q = midOf(e); b.position.lerpVectors(a, q, k * k); b.position.y += Math.sin(k * Math.PI) * .8; b.scale.setScalar(lerp(.34, .13, k)); b.turn(); b.visible = !e.dead; starMote(b.position.x, b.position.y, b.position.z); }, () => b.userData.m.dispose());
+  if (!quiet) sfx('orbsend', a, .8, 1.35);
+}
+KIND.sendorb = (c, o, dir, t) => {
+  const { sp, e } = c;
+  setAct(e, 'send', .55);
+  if (e.orb) { callBall(e); orbWait(e, 'sendorb', ORB_AWAY); return; }
+  const p = t.clone(), L = p.distanceTo(o);
+  if (L > sp.reach) p.lerpVectors(o, t, sp.reach / L);
+  p.addScaledVector(dir, -.5);
+  sendBall(e, p, sp.dur * (1 + .2 * (c.rk - 1)), 2.6, true);
+};
+const orbCd = (e, sp) => sp.kind === 'sendorb' && !e.orb || sp.kind === 'scry' && !scrying(e) ? .7 : sp.cd;   // the first press only sends it. The wait starts when it is back
+
+// ---- somebody shot it
+OWN.add('orbhit');
+SHAPE.orbhit = [0, 1, 2];
+EV.orbhit = d => {
+  const by = unit(d[0]), e = ents.get(d[1]), O = e && e.orb;
+  if (!O || !by || by.team === e.team || !(d[2] > 0)) return;
+  O.hp -= Math.min(60, d[2]);
+  O.hit = 1;
+  fxImpact('divine', O.p.clone(), .8);
+  sfx('orbclink', O.p, 1, rnd(.95, 1.1));
+  if (by === me) { ui.hitmark(O.hp <= 0 ? 'big' : 'hit'); ui.num({ pos: O.p, h: .3 }, Math.round(d[2]), '#d8d0ff'); }
+  if (O.hp > 0) return;
+  const p = O.p.clone();
+  dropBall(e);
+  e.ballBack = T + 1.2;
+  burst(p, 34, { spd: [2, 8], up: 2, life: [.5, 1.2], s0: .16, s1: .06, tile: 5, c: NIGHT, c2: [1, 1, 1], hdr: 2.2, grav: 9, spin: 8 });
+  shock(p, 3, EL.divine.c, .4); bubble(p, 1.8, EL.divine.c, .35);
+  sfx('orbbreak', p, 1.4);
+  orbWait(e, 'sendorb', ORB_BROKEN); orbWait(e, 'scrypool', ORB_BROKEN);
+  if (e === me) ui.banner('', by.name ? by.name + ' knocked out your crystal ball' : 'Your crystal ball was knocked out', 1.8);
+};
+const _oa = v3(), _ob = v3();
+const nearLine = (p, a, b) => { _oa.subVectors(b, a); const k = clamp(_ob.subVectors(p, a).dot(_oa) / (_oa.lengthSq() || 1), 0, 1); return _oa.multiplyScalar(k).add(a).distanceTo(p); };
+// a flying spell meets a ball of the other side. b is moved to where it stops
+function orbStops(s, a, b) {
+  for (const e of ents.values()) {
+    const O = orbOut(e);
+    if (!O || e.team === s.team || nearLine(O.p, a, b) > .62 + s.sp.r) continue;
+    b.copy(O.p);
+    s.caught = true;
+    if (s.own && MS.ph === 'fight') bcast('orbhit', [s.c.e.id, e.id, Math.round((s.sp.dmg || 10) * s.c.pw)]);
+    return true;
+  }
+  return false;
+}
+// and everything that does not fly: beams, blades, fists
+function orbStruck(c, o, dir) {
+  const { e, sp } = c;
+  if (!c.own || !sp.dmg || MS.ph !== 'fight' || !REACH.includes(sp.kind)) return;
+  for (const w of ents.values()) {
+    const O = orbOut(w);
+    if (!O || w.team === e.team) continue;
+    const L = O.p.distanceTo(o), R = (sp.range || sp.r || 3.5) + .6, v = _oa.subVectors(O.p, o).normalize().dot(dir);
+    if (L > R || !(['nova', 'repulse', 'aura'].includes(sp.kind) || (sp.ang ? v > Math.cos(sp.ang) : L * Math.sqrt(Math.max(0, 1 - v * v)) < .75 && v > 0)) || !los(o, O.p)) continue;
+    bcast('orbhit', [e.id, w.id, Math.round(sp.dmg * c.pw)]);
+  }
+}
+
+// every frame
+function stepBall(e, dt) {
+  const O = e.orb, m = e.model;
+  if (m) { m.ballOut = !!O || T < (e.ballBack || 0); m.A.ballOut = m.ballOut; }
+  if (!O) return;
+  if (e.dead || e.school !== 'divine') { dropBall(e); if (e.local) orbWait(e, 'sendorb', ORB_AWAY); return; }
+  if (T > O.u) { callBall(e); orbWait(e, 'sendorb', ORB_AWAY); return; }
+  const fly = clamp((T - O.born) / (O.t0 - O.born), 0, 1), out = T >= O.t0;
+  O.hit = Math.max(0, O.hit - dt * 5);
+  const b = O.b, q = b.position;
+  q.lerpVectors(O.from, O.p, out ? 1 : easeOut(fly));
+  q.y += out ? Math.sin(T * 1.7) * .07 : Math.sin(fly * Math.PI) * .8;
+  if (O.hit) { q.x += rnd(-.06, .06) * O.hit; q.z += rnd(-.06, .06) * O.hit; }
+  b.turn();
+  b.visible = !(e === me && scrying(me));
+  const wake = clamp(1 - (T - O.shown) / ORB_SHOWS, 0, 1);
+  b.scale.setScalar(.34 * (1 + .12 * wake));
+  b.userData.m.uniforms.hot.value = .2 + wake + O.hit;
+  const mine = me && me.team === e.team;
+  O.ring.visible = out && O.sees && mine && O.floor > -5 && O.p.y - O.floor < 9;
+  if (!out) { starMote(q.x, q.y, q.z); return; }
+  holdLight(O, O.p, EL.divine.c, 26 + 40 * wake, 9);
+  if (Math.random() < dt * 14) starMote(q.x + rnd(-.4, .4), q.y + rnd(-.4, .4), q.z + rnd(-.4, .4));
+  if (O.sees && T > O.next) {
+    O.next = T + ORB_SEES;
+    O.shown = T;
+    shock(v3(O.p.x, O.floor + .1, O.p.z), SPELLS.sendorb.r, EL.divine.c, .7);
+    bubble(O.p, 1.6, EL.divine.c, .4);
+    sfx('scrychime', O.p, .8);
+  }
+}
+
+// ============================================================ SCRYING POOL: her own view goes to the ball
+OWN.add('unscry');
+SHAPE.unscry = [0];
+EV.unscry = d => { const e = ents.get(d[0]); if (e) endScry(e); };
+function endScry(e) {
+  if (!e.st.scry) return;
+  const brief = e.orb && !e.orb.sees;
+  delete e.st.scry;
+  if (brief) callBall(e, true);   // it only went out for this
+  orbWait(e, 'scrypool', SPELLS.scrypool.cd);
+  if (e === me) { CAM.jump = 1; sfx('scrychime', null, .6, .7); }
+}
+KIND.scry = (c, o, dir, t) => {
+  const { sp, e } = c;
+  if (has(e, 'scry')) { endScry(e); return; }
+  const D = sp.dur * (1 + .15 * (c.rk - 1));
+  setAct(e, 'gaze', D);
+  if (!e.orb) {
+    const p = t.clone(), L = p.distanceTo(o);
+    if (L > sp.reach) p.lerpVectors(o, t, sp.reach / L);
+    sendBall(e, p.addScaledVector(dir, -.6), D + 1, 4.2, false);
+  }
+  if (DRY.on) return;
+  e.st.scry = { u: T + D, v: 1 };
+  if (e.local) { e.dash = null; e.vel.x = e.vel.z = 0; }
+  sfx('scryin', e.pos, 1.1);
+  shock(e.pos, 1.8, EL.divine.c, .5);
+  if (e === me) { SCRY.from = camera.position.clone(); SCRY.t = T; ui.banner('', 'Looking through the ball. Jump to stop', 1.8); }
+  zones.push({ custom: true, step(dt) {
+    if (!e.st.scry) return false;
+    if (!has(e, 'scry') || !e.orb || e.dead) { endScry(e); return false; }
+    if (Math.random() < dt * 20) { const a = rnd(6.283); starMote(e.pos.x + Math.cos(a) * .8, e.pos.y + rnd(0, .4), e.pos.z + Math.sin(a) * .8, 2); }
+    return true;
+  } });
+};
+const SCRY = { from: v3(), t: 0, el: null };
+// the camera. 0 when she is looking out of her own eyes
+function scryView() {
+  if (!scrying(me)) return 0;
+  const O = me.orb, k = easeOut(clamp((T - Math.max(SCRY.t, O.t0 - .15)) / .4, 0, 1)), d = camDir();
+  camera.position.lerpVectors(SCRY.from, O.p, k);
+  camera.lookAt(_b.copy(camera.position).add(d));
+  camP.copy(camera.position);
+  CAM.d = 0;
+  CAM.jump = 1;
+  me.model.root.visible = true;
+  return save.fov + 6;
+}
+// true if her feet have to stay where they are. Jumping or dashing ends it
+function scryStill() {
+  if (!scrying(me)) return false;
+  if (INPUT.jump || INPUT.dodge) { INPUT.jump = INPUT.dodge = false; bcast('unscry', [me.id]); }
+  return true;
+}
+// the edge of the glass, round the whole picture
+function scryGlass() {
+  const on = scrying(me) && T > me.orb.t0 && screenNow === 'play' && !REPLAY.on && !KC.on;
+  if (!SCRY.el) {
+    if (!on) return;
+    SCRY.el = document.createElement('div');
+    SCRY.el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(150,136,255,.16) 66%,rgba(60,40,140,.5) 84%,rgba(14,8,40,.86) 100%);box-shadow:inset 0 0 90px rgba(190,176,255,.45)';
+    document.body.insertBefore(SCRY.el, document.body.firstChild ? document.body.firstChild.nextSibling : null);
+  }
+  const o = on ? '1' : '0';
+  if (SCRY.el.style.opacity !== o) SCRY.el.style.opacity = o;
+}
+
+// ============================================================ SEEING ENEMIES THROUGH WALLS. Only a picture, and only on the screen of whoever may see it
+const SIGHTS = new Map();
+const sightMat = () => lkMat('dvSm', () => new THREE.SpriteMaterial({ map: cvTex(64, 128, g => { g.clearRect(0, 0, 64, 128); g.filter = 'blur(4px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 26, 12, 0, 7); g.fill(); g.beginPath(); g.ellipse(32, 72, 17, 40, 0, 0, 7); g.fill(); g.filter = 'none'; g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(5px)'; g.beginPath(); g.arc(32, 26, 6, 0, 7); g.fill(); g.beginPath(); g.ellipse(32, 72, 9, 30, 0, 0, 7); g.fill(); }), color: new THREE.Color(EL.divine.c).multiplyScalar(2), transparent: true, opacity: .8, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+const orbEyes = () => [...ents.values()].filter(e => me && e.team === me.team && orbOut(e) && e.orb.sees && T - e.orb.shown < ORB_SHOWS);
+function stepSights() {
+  const on = me && !me.dead && MS && MS.ph === 'fight' && screenNow === 'play' && !REPLAY.on && !KC.on;
+  if (on) {
+    const all = visionFor(me.team), third = has(me, 'thirdeye'), E = all ? [] : orbEyes();
+    if (all || third || E.length) for (const u of foes(me.team)) {
+      if (!all && !(third && u.pos.distanceTo(me.pos) < 45) && !E.some(e => Math.hypot(u.pos.x - e.orb.p.x, u.pos.z - e.orb.p.z) < SPELLS.sendorb.r && Math.abs(u.pos.y - e.orb.p.y) < 9)) continue;
+      let o = SIGHTS.get(u.id);
+      if (!o) { o = new THREE.Sprite(sightMat()); o.renderOrder = 19; scene.add(o); SIGHTS.set(u.id, o); }
+      const h = u.minion ? u.h : 2.1 + giantBy(u) * 2.4;
+      o.position.set(u.pos.x, u.pos.y + h * .5, u.pos.z);
+      o.scale.set(h * .62, h * 1.2, 1);
+      o.seen = T;
+    }
+  }
+  for (const [id, o] of SIGHTS) if (o.seen !== T) { scene.remove(o); SIGHTS.delete(id); }
+}
+
+// ============================================================ FOR ONE TEAMMATE
+CAST_FX.thirdeye = CAST_FX.foretold = CAST_FX.secondchance = CAST_FX.lentmoment = c => setAct(c.e, 'raise', .6);
+CAST_FX.starlance = c => setAct(c.e, 'push', .4);
+CAST_FX.illomen = c => setAct(c.e, 'push', .6);
+// a thread of stars from the ball to whoever is being helped
+function starThread(c, u) {
+  const { e } = c;
+  if (u === e) return;
+  const a = scrying(e) ? e.orb.p.clone() : e.model.tip(v3()), b = midOf(u), n = Math.ceil(a.distanceTo(b) * 2);
+  for (let i = 0; i < n; i++) { const k = i / n; P(lerp(a.x, b.x, k), lerp(a.y, b.y, k) + Math.sin(k * Math.PI) * .6, lerp(a.z, b.z, k), 0, .15, 0, .35 + k * .4, .13, .02, i % 3 ? 14 : 9, i % 2 ? NIGHT : STARGOLD, 1, { hdr: 2.8 }); }
+}
+const blessed = (c, u) => { starThread(c, u); burst(midOf(u), 20, { spd: [.6, 2.6], up: 1.2, rad: .4, life: [.5, 1.1], s0: .15, s1: .03, tile: 9, c: NIGHT, c2: STARGOLD, hdr: 2.4, drag: 2, spin: 2 }); shock(u.pos, 1.8, EL.divine.c, .4); if (isHost() && u !== c.e && !DRY.on) owe(c.e.id, 10); };
+HELP.thirdeye = (c, u) => {
+  blessed(c, u);
+  sfx('scrychime', u.pos, 1.2, .8);
+  u.st.thirdeye = { u: T + c.sp.dur * (.85 + .15 * c.rk), v: 1, by: c.e.id };
+  sign(v3(u.pos.x, u.pos.y + 2.25, u.pos.z), 'eye', EL.divine.c2, .55, 1, { roll: 0, grow: .25 });
+  if (u === me && u !== c.e) ui.banner('', c.e.name + ' opened your third eye', 1.4);
+};
+HELP.foretold = (c, u) => {
+  const { sp, e } = c, D = sp.dur * (.85 + .15 * c.rk);
+  blessed(c, u);
+  sfx('scrychime', u.pos, 1.2);
+  const mine = u.st.foretold = { u: T + D, v: sp.stop, by: e.id };
+  // three splinters of glass turn round them until one of them is needed
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(lkGeo('dvSh', () => new THREE.OctahedronGeometry(.2).scale(.7, 1.5, .16)), lkMat('dvShM', () => new THREE.MeshPhysicalMaterial({ color: '#cfc6ff', roughness: .04, metalness: .1, transparent: true, opacity: .5, clearcoat: 1, flatShading: true, emissive: EL.divine.c, emissiveIntensity: 1.5, envMapIntensity: 2 }))); g.add(s); }
+  addLive(g, D, k => {
+    g.visible = u.st.foretold === mine && alive(u) && !has(u, 'hidden') && !seeFp(u);
+    g.position.set(u.pos.x, u.pos.y + 1.05, u.pos.z);
+    g.children.forEach((s, i) => { const a = T * 1.6 + i * 2.094; s.position.set(Math.cos(a) * .85, Math.sin(T * 2 + i * 2) * .2, Math.sin(a) * .85); s.rotation.set(.2, -a, .15 * Math.sin(T * 3 + i)); });
+    g.scale.setScalar(easeOut(k * D * 5) * clamp((1 - k) * D * 5, .001, 1));
+  });
+};
+FROM_HOST.add('foretold').add('undone').add('starlink').add('doomed');
+SHAPE.foretold = [0, 1, 2];
+SHAPE.undone = span(0, 6);
+SHAPE.starlink = span(0, 4);
+SHAPE.doomed = span(0, 6);
+// host only, before the shield: takes most of one big hit away
+function foreseen(u, by, a) {
+  if (!has(u, 'foretold') || a < SPELLS.foretold.least || !by) return a;
+  const q = u.st.foretold, cut = a * q.v;
+  delete u.st.foretold;
+  if (q.by !== u.id) owe(q.by, cut);
+  const R = row(q.by);
+  if (R) { R[14] = (R[14] || 0) + cut; H.stats = 1; }
+  bcast('foretold', [u.id, q.by, Math.round(cut)]);
+  return a - cut;
+}
+EV.foretold = d => {
+  const u = ents.get(d[0]);
+  if (!u) return;
+  const p = midOf(u);
+  delete u.st.foretold;
+  cameTrue(d[1]);
+  bubble(p, 1.7, EL.divine.c, .4); flash(p, EL.divine.c, 90, .35, 12);
+  burst(p, 26, { spd: [2, 7], life: [.4, .9], s0: .16, s1: .07, tile: 5, c: NIGHT, c2: [1, 1, 1], hdr: 2, grav: 8, spin: 9 });
+  sfx('orbbreak', p, 1);
+  haWord(u, 'FORETOLD', '#e8e2ff', '#2a1a5a');
+  if (me && (u === me || d[1] === me.id)) ui.num(u, '-' + d[2], '#c8bfff');
+};
+HELP.secondchance = (c, u) => {
+  const { sp, e } = c, D = sp.dur * (1 + .12 * (c.rk - 1)), p = u.pos.clone();
+  blessed(c, u);
+  sfx('scrychime', u.pos, 1.3, .7);
+  u.st.snapback = { u: T + D, v: Math.min(.6, sp.left * c.pw), by: e.id, x: p.x, y: p.y, z: p.z };
+  const G2 = ghostBody(p, u.yaw, D, null, EL.divine.c), mine = u.st.snapback, L = live[live.length - 1];
+  L.f = k => { G2.m.uniforms.a.value = (.8 + .3 * Math.sin(T * (4 + k * 10))) * (u.st.snapback === mine ? 1 : .001) * (camera.position.distanceTo(_a.set(p.x, p.y + 1.2, p.z)) > 1.6 ? 1 : .15); };
+  if (u === me) ui.banner('', 'Second Chance: death takes you back here', 1.6);
+};
+HELP.lentmoment = (c, u) => {
+  if (u === c.e) return;
+  blessed(c, u);
+  sfx('scryin', u.pos, .9, 1.4); sfx('tock', u.pos, .6, 1.4);
+  clockFace(midOf(u), 1.3, .8, 7, UPV, 1.2);
+  if (!u.local) return;
+  const sec = c.sp.back * (.85 + .15 * c.rk);
+  for (const k in SLOTS) if ((u.cd[k] || 0) > T) u.cd[k] = Math.max(T, u.cd[k] - sec);
+  if (u === me) ui.banner('', c.e.name + ' lent you ' + Math.round(sec) + ' seconds', 1.4);
+};
+
+// ============================================================ GLIMPSE AHEAD
+KIND.glimpse = c => {
+  const { sp, e } = c, O = orbOut(e);
+  setAct(e, 'spread', .7);
+  sfx('scryin', e.pos, 1, 1.2);
+  shock(e.pos, sp.r, EL.divine.c, .6);
+  if (O) shock(O.p, sp.r, EL.divine.c, .6);
+  if (c.own) for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(e.pos) < sp.r || (O && u.pos.distanceTo(O.p) < sp.r)) sendHelp(c, u);
+};
+HELP.glimpse = (c, u) => {
+  const { sp } = c, D = sp.dur * (.85 + .15 * c.rk);
+  blessed(c, u);
+  u.st.glimpse = { u: T + D, v: 1, by: c.e.id };
+  if (!(has(u, 'haste') && u.st.haste.v > sp.val)) u.st.haste = { u: T + D, v: sp.val, el: 'divine' };
+};
+// where enemy projectiles are going: beads of light along the way and a ring where each one lands
+const GLIM = { beads: null, rings: null, most: 420, spots: 26 };
+const _glm = new THREE.Matrix4(), _glq = new THREE.Quaternion(), _gls = v3(), _glp = v3(), _glv = v3(), _gln = v3(), _glc = new THREE.Color();
+const GL_NEAR = new THREE.Color('#ff5a4a').multiplyScalar(2.6), GL_FAR = new THREE.Color(EL.divine.c2).multiplyScalar(1.7);
+function glimParts() {
+  const add = (g, n) => { const o = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), n); o.setColorAt(0, GL_FAR); o.frustumCulled = false; o.count = 0; o.renderOrder = 16; return o; };
+  GLIM.beads = add(new THREE.OctahedronGeometry(.11), GLIM.most);
+  GLIM.rings = add(mergeGeometries([new THREE.RingGeometry(.86, 1, 40), new THREE.RingGeometry(.3, .36, 28)]).rotateX(-Math.PI / 2), GLIM.spots);
+  return [GLIM.beads, GLIM.rings];
+}
+function stepGlimpse() {
+  const on = me && !me.dead && has(me, 'glimpse') && MS.ph === 'fight' && screenNow === 'play' && !REPLAY.on && !KC.on;
+  if (!on) { if (GLIM.beads) GLIM.beads.visible = GLIM.rings.visible = false; return; }
+  if (!GLIM.beads) glimParts();
+  if (GLIM.beads.parent !== scene) scene.add(GLIM.beads, GLIM.rings);
+  let n = 0, r = 0;
+  for (const s of shots) {
+    if (s.team === me.team || s.p.distanceTo(camera.position) > 70 || n > GLIM.most - 60) continue;
+    const from = n, step = clamp(.9 / Math.max(6, s.v.length()), .012, .08), most = Math.min(Math.max(.1, s.life), 1.6);
+    let near = 99, landed = null, t = 0, last = 0;
+    _glp.copy(s.p); _glv.copy(s.v);
+    for (let i = 0; i < 56 && t < most; i++, t += step) {
+      if (s.sp.g) _glv.y -= s.sp.g * step;
+      _gln.copy(_glp).addScaledVector(_glv, step);
+      const f = ray(_glp, _gln, .05);
+      if (f < 1) { landed = _gln.lerpVectors(_glp, _gln, f).clone(); break; }
+      _glp.copy(_gln);
+      near = Math.min(near, Math.hypot(_glp.x - me.pos.x, _glp.y - me.pos.y - 1, _glp.z - me.pos.z));
+      if (t - last > step * 1.5 || !i) { last = t; const k = .7 + .5 * Math.sin(t * 22 - T * 16); GLIM.beads.setMatrixAt(n++, _glm.compose(_glp, _glq.identity(), _gls.setScalar(k))); }
+    }
+    const R = s.sp.splash || 0;
+    if (landed) near = Math.min(near, landed.distanceTo(_gln.set(me.pos.x, me.pos.y + 1, me.pos.z)) - R);
+    _glc.copy(near < 1.3 ? GL_NEAR : GL_FAR);
+    for (let i = from; i < n; i++) GLIM.beads.setColorAt(i, _glc);
+    if (landed && r < GLIM.spots) { const g = groundAt(landed.x, landed.z, landed.y + .8, .1), flat = g > landed.y - 1.2; GLIM.rings.setMatrixAt(r, _glm.compose(landed.setY(flat ? g + .09 : landed.y), _glq.identity(), _gls.setScalar(Math.max(.6, R)))); GLIM.rings.setColorAt(r++, _glc); }
+  }
+  for (const [o, c] of [[GLIM.beads, n], [GLIM.rings, r]]) { o.count = c; o.visible = c > 0; o.instanceMatrix.needsUpdate = true; o.instanceColor.needsUpdate = true; }
+}
+
+// ============================================================ ALL-SEEING GLARE
+const eyeCard = () => lkMat('dvEy', () => cvTex(512, 512, g => {
+  g.clearRect(0, 0, 512, 512); g.translate(256, 256);
+  const lid = () => { g.beginPath(); g.moveTo(-240, 0); g.quadraticCurveTo(0, -210, 240, 0); g.quadraticCurveTo(0, 210, -240, 0); };
+  lid(); g.save(); g.clip(); g.fillStyle = '#241a52'; g.fillRect(-256, -256, 512, 512);
+  const G2 = g.createRadialGradient(0, 0, 20, 0, 0, 104); G2.addColorStop(0, '#fff6d8'); G2.addColorStop(.35, '#ffd98a'); G2.addColorStop(.75, '#8a72ff'); G2.addColorStop(1, '#2a1a70'); g.fillStyle = G2; g.beginPath(); g.arc(0, 0, 104, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,240,200,.5)'; g.lineWidth = 2; for (let i = 0; i < 60; i++) { const a = i * .1047; g.beginPath(); g.moveTo(Math.cos(a) * 40, Math.sin(a) * 40); g.lineTo(Math.cos(a + .06) * (80 + i % 4 * 7), Math.sin(a + .06) * (80 + i % 4 * 7)); g.stroke(); }
+  g.fillStyle = '#0a0618'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * .7854, r = i % 2 ? 14 : 58; g.lineTo(Math.sin(a) * r, Math.cos(a) * r); } g.fill(); g.restore();
+  g.strokeStyle = '#ffe9b8'; g.lineWidth = 11; g.shadowColor = '#b9a8ff'; g.shadowBlur = 22; lid(); g.stroke();
+}));
+KIND.allglare = (c, o) => {
+  const { sp, e } = c, O = orbOut(e), D = sp.delay, at = () => e.orb && e.orb === O && O ? O.p.clone() : v3(e.pos.x, e.pos.y + 2.05, e.pos.z), r = sp.r * (1 + .05 * (c.rk - 1));
+  setAct(e, 'raise', D + .35);
+  const m = Object.assign(new THREE.SpriteMaterial({ map: eyeCard(), color: new THREE.Color(1.5, 1.5, 1.5), transparent: true, depthWrite: false }), { own: true }), q = new THREE.Sprite(m);
+  q.renderOrder = 18;
+  sfx('scryin', at(), 1.3, .8);
+  addLive(q, D + .35, k => { const s = k * (D + .35), open = smooth01(s, .04, D * .8), out = clamp((D + .35 - s) * 4, 0, 1); q.position.copy(at()); if (!O && e === me && FPV.on) q.position.addScaledVector(camDir(), 1.4); const w = 2.1 * (1 + .5 * smooth01(s, D, D + .3)); q.scale.set(w, Math.max(.02, w * open), 1); m.opacity = out; });
+  after(D, () => {
+    if (e.dead) return;
+    const p = at();
+    flash(p, EL.divine.c2, 320, .5, r * 1.8);
+    bubble(p, r * .5, EL.divine.c2, .35); shock(v3(p.x, groundY(p.x, p.z, p.y - 1), p.z), r, EL.divine.c2, .5); wave(p, 1, .4);
+    sfx('divine_i', p, 1.8, .7); sfx('orbbreak', p, .8, 1.5);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; rayMesh(p, v3(p.x + Math.cos(a) * r * .7, p.y + rnd(-1, .6), p.z + Math.sin(a) * r * .7), .09, 'divine', .28); }
+    if (me && !me.dead && screenNow === 'play' && camDir().dot(_a.subVectors(p, camera.position).normalize()) > .3 && camera.position.distanceTo(p) < r + 6) { FX.flashA = Math.max(FX.flashA, me.team === e.team ? .15 : .75); FX.flashC.set(EL.divine.c2); }
+    if (c.own) for (const u of [...foes(e.team)]) {
+      const h = u.minion ? midOf(u) : v3(u.pos.x, u.pos.y + 1.6 - duckBy(u), u.pos.z);
+      if (h.distanceTo(p) > r || !los(p, h)) continue;
+      if (!u.minion && facingOf(u).dot(_a.subVectors(p, h).normalize()) < .3) continue;   // looked away in time
+      ctxHurt(c, u, sp.dmg, { st: sp.st });
+    }
+  });
+};
+
+// ============================================================ SIDESTEP FATE
+function makeFalseImage(col, by) {
+  const e = ents.get(by), m = makeWizard(e ? e.skinCode : '0', e ? TEAMS[e.team].col : col, 'divine'), still = v3();
+  HELD.divine(m);
+  trimShadows(m.root);
+  return { root: m.root, h: 1.9, r: .48, hit() { m.hit(); }, attack() { }, update(dt) { m.update(dt, still, m.root.rotation.y, 0, true, {}); }, dispose() { m.dispose(); m.orb.userData.m.dispose(); } };
+}
+UNIT.falseimage = { make: makeFalseImage, el: 'divine', hp: 45, cd: 9, ahead: 0, fixed: 1, folds: 1 };
+UNIT_IDS.push('falseimage');
+KIND.fatestep = (c, o, dir) => {
+  const { sp, e } = c;
+  delete e.st.scry;
+  burst(v3(e.pos.x, e.pos.y + 1, e.pos.z), 22, { spd: [.5, 3], rad: .4, life: [.4, .9], s0: .16, s1: .03, tile: 9, c: NIGHT, c2: STARGOLD, hdr: 2.4, drag: 2, spin: 2 });
+  if (isHost() && !REPLAY.on && !DRY.on) {
+    for (const m of [...minions.values()]) if (m.kind === 'falseimage' && m.by === e.id) killMinion(m);
+    const id = H.minId++;
+    minions.set(id, new Minion(id, 'falseimage', e.team, e.pos.clone(), e.yaw, { hp: UNIT.falseimage.hp * c.pw, by: e.id, dmg: 0, u: T + sp.dur, sp }));
+  }
+  KIND.dash(c, o, dir);
+};
+MOVERS.add('fatestep');
+
+// ============================================================ PROPHECIES
+// ---- Prophecy of Doom. The mark travels with the hit, and its strength is how much it heals
+const enemyAt = (e, o, dir, range) => aimedAt(e, o, dir, range, .95);
+KIND.doomsaid = (c, o, dir) => {
+  const { sp, e } = c;
+  setAct(e, 'raise', .8);
+  sfx('omenbell', e.pos, 1);
+  if (!c.own) return;
+  const u = enemyAt(e, o, dir, sp.range);
+  if (!u) { unsaid(c, 'Look at an enemy first'); return; }
+  ctxHurt(c, u, sp.dmg, { st: ['doom', sp.dur, clamp(c.pw, .2, 4)] });
+};
+STATES.add('doom').add('jinx').add('starmark');
+NEW_AILS.push('doom', 'jinx', 'starmark');
+const DOOMCOL = '#ff8a7a';
+HIT_SEEN.doomsaid = u => {
+  const p = midOf(u), D = SPELLS.doomsaid.dur, end = T + D;
+  sfx('omenbell', p, 1.4, .8);
+  shock(u.pos, 2.4, DOOMCOL, .5);
+  const o = new THREE.Sprite(Object.assign(new THREE.SpriteMaterial({ map: omenArt(), color: new THREE.Color(DOOMCOL).multiplyScalar(2.4), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), { own: true })), skull = new THREE.Sprite(Object.assign(new THREE.SpriteMaterial({ map: signMap('skull'), color: new THREE.Color(DOOMCOL).multiplyScalar(2.6), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), { own: true }));
+  skull.scale.setScalar(.36); o.add(skull);
+  o.renderOrder = skull.renderOrder = 18;
+  addLive(o, D, k => { o.visible = has(u, 'doom') && alive(u) && !has(u, 'hidden') && !seeFp(u); o.position.set(u.pos.x, u.pos.y + (u.minion ? u.h : 2) + .85, u.pos.z); o.material.rotation = T * .8; o.scale.setScalar(1.05 + .06 * Math.sin(T * 5)); o.material.opacity = skull.material.opacity = Math.min(1, k * 20, (1 - k) * 8); });
+};
+// host only: u is really dead now
+function doomPaid(u) {
+  if (!has(u, 'doom')) return;
+  const q = u.st.doom, e = ents.get(q.by);
+  if (!e || e.team === u.team) return;
+  bcast('doomed', [u.id, e.id, r2(u.pos.x), r2(u.pos.y), r2(u.pos.z), q.v, 0]);
+  const sp = SPELLS.doomsaid;
+  for (const w of ents.values()) if (w.team === e.team && alive(w) && (w.pos.distanceTo(u.pos) < sp.r || w.pos.distanceTo(e.pos) < sp.r)) EV.hl([e.id, w.id, sp.heal * q.v]);
+}
+EV.doomed = d => {
+  const e = ents.get(d[1]), p = v3(d[2], d[3], d[4]);
+  cameTrue(d[1], 2);
+  shock(p, SPELLS.doomsaid.r * .7, EL.divine.c2, .8); lightPillar(p, .9, .8);
+  sign(v3(p.x, p.y + 2, p.z), 'star', EL.divine.c2, 1.8, .9, { roll: 0, spin: .3, grow: .5 });
+  sfx('omenbell', p, 1.8, 1.3);
+  if (e && e === me) ui.banner('', 'The prophecy came true', 1.6);
+};
+// ---- Circle of Omens
+BURST_IN.omencircle = (c, t, r, D) => {
+  const o = omenRing(r), S = [];
+  setAct(c.e, 'spread', .8);
+  o.position.set(t.x, t.y + .07, t.z);
+  sfx('omenbell', t, 1, 1.2);
+  addLive(o, D + .35, k => { const s = k * (D + .35), q = clamp(s / D, 0, 1); o.rotation.y = q * q * 3; o.scale.setScalar(r * easeOut(s * 3)); o.material.opacity = (.35 + .65 * q) * clamp((D + .35 - s) * 3, 0, 1); });
+  // twelve stars rise from the rim, one after another. When all of them are up, it happens
+  for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(starShape(), starGold()); m.scale.setScalar(.001); S.push(m); }
+  const g = new THREE.Group(); g.add(...S);
+  g.position.copy(t);
+  addLive(g, D + .12, k => { const s = k * (D + .12); S.forEach((m, i) => { const a = i * .5236 - s * .3, up = clamp((s - i * D / 13) * 3, 0, 1), fall = smooth01(s, D - .16, D); m.position.set(Math.cos(a) * r * .93 * (1 - fall), .4 + up * 1.5 - fall * 1.2, Math.sin(a) * r * .93 * (1 - fall)); m.scale.setScalar(.001 + .24 * easeOut(up)); m.rotation.y = T * 2 + i; }); });
+};
+BURST_OUT.omencircle = (c, t, r) => {
+  const { sp, e } = c;
+  let any = 0;
+  lightPillar(t, r * .8, .7);
+  shock(t, r * 1.2, EL.divine.c2, .5); decal(t, r * .85, 'divine', 10); shakeAt(t, .5); sfx('omenbell', t, 1.6, .7);
+  for (const u of foes(e.team)) if (!u.minion && Math.hypot(u.pos.x - t.x, u.pos.z - t.z) < r + PR && Math.abs(u.pos.y - t.y) < 3.5) any = 1;
+  for (const u of [...matesOf(e), e]) if (alive(u) && Math.hypot(u.pos.x - t.x, u.pos.z - t.z) < r + .4 && Math.abs(u.pos.y - t.y) < 3.5) { mendFx(sp, u); if (c.own) giveHeal(e, u, sp.mend * c.pw); }
+  if (any && c.own) cameTrue(e.id);   // somebody stood where she said they would
+};
+// ---- Crossed Stars. She picks the first, the host checks both and tells everybody
+KIND.crossedstars = (c, o, dir) => {
+  const { sp, e } = c;
+  setAct(e, 'spread', .7);
+  sfx('scryin', e.pos, 1);
+  if (!c.own) return;
+  const a = enemyAt(e, o, dir, sp.range);
+  if (!a) { unsaid(c, 'Look at an enemy first'); return; }
+  const b = [...foes(e.team)].filter(u => u !== a && u.pos.distanceTo(a.pos) < sp.near).sort((x, y) => (x.minion ? 20 : 0) - (y.minion ? 20 : 0) + x.pos.distanceTo(a.pos) - y.pos.distanceTo(a.pos))[0];
+  if (!b) { unsaid(c, 'Nobody else is near them'); return; }
+  const d = [e.id, a.id, b.id, c.pw];
+  if (isHost()) EV.starask(d); else netEmit('starask', d);
+};
+OWN.add('starask');
+SHAPE.starask = span(0, 3);
+EV.starask = d => {
+  if (!isHost() || MS.ph !== 'fight') return;
+  const e = ents.get(d[0]), a = unit(d[1]), b = unit(d[2]), sp = SPELLS.crossedstars, pw = clamp(d[3], .2, 4);
+  if (!e || !a || !b || e.school !== 'divine' || a === b || a.team === e.team || b.team === e.team || a.pos.distanceTo(b.pos) > sp.near + 4) return;
+  bcast('starlink', [a.id, b.id, sp.dur, r2(Math.min(.85, sp.share * pw)), e.id]);
+  for (const u of [a, b]) EV.hit([e.id, u.id, sp.i, sp.dmg * pw, 0, 0, 0, 0, 0, 0, 0, 1]);
+};
+EV.starlink = d => {
+  const u = unit(d[0]), w = unit(d[1]);
+  if (!u || !w) return;
+  u.sewn = { id: d[1], u: T + d[2], k: d[3], col: EL.divine.c2 };
+  w.sewn = { id: d[0], u: T + d[2], k: d[3], col: EL.divine.c2 };
+  for (const q of [u, w]) { sign(midOf(q), 'star', EL.divine.c2, 1.1, .6, { spin: .6 }); fxImpact('divine', midOf(q), .8); }
+  sfx('omenbell', midOf(u), 1.2, 1.5);
+};
+// ---- Ill Omen
+SHOT_STEP.illomen = s => {
+  if (!s.told) { s.told = 1; if (foretoldNow(s.c.e)) s.sp = Object.assign({}, s.sp, { st: ['jinx', s.sp.st[1], 2] }); }   // foretold: two spells instead of one
+  if (Math.random() < .5) P(s.p.x + rnd(-.3, .3), s.p.y + rnd(-.3, .3), s.p.z + rnd(-.3, .3), 0, .2, 0, .7, .4, 1, 2, [.05, .02, .12], .6, { add: 0 });
+};
+HIT_SEEN.illomen = u => { sign(v3(u.pos.x, u.pos.y + 2.2, u.pos.z), 'moon', EL.divine.c, .7, 1, { roll: 0, grow: .3 }); sfx('omenbell', midOf(u), 1, .6); if (u === me) ui.banner('', 'Ill Omen: your next spell will fizzle', 1.8); };
+OWN.add('fizzled');
+SHAPE.fizzled = [0];
+// on the machine of whoever is casting. True: nothing comes of this one
+function fizzles(e, sp, slot) {
+  if (!has(e, 'jinx') || sp.cat === 'pri' || sp.cat === 'innate' || slot === 'punch' || sp.formHit) return false;
+  e.cd[slot] = T + (sp.cat === 'ult' ? 1 : 2.5);
+  e.cd[slot + 'L'] = e.cd[slot] - T;
+  e.gcd = T + .3;
+  bcast('fizzled', [e.id]);
+  return true;
+}
+EV.fizzled = d => {
+  const e = unit(d[0]), q = e && e.st.jinx;
+  if (!q) return;
+  if (--q.v <= 0) delete e.st.jinx;
+  cameTrue(q.by);
+  const by = ents.get(q.by), p = midOf(e);
+  if (isHost() && by) owe(by.id, 20);
+  puffs(p, 12, 2.6, [.14, .09, .28], .5, .6);
+  burst(p, 14, { spd: [1, 4], life: [.3, .7], s0: .1, s1: .02, tile: 14, c: NIGHT, hdr: 2, grav: 5 });
+  haWord(e, 'FIZZLE', '#c8bfff', '#1a0f3a');
+  sfx('fizzle', p, 1.5);
+};
+
+// ---- Starlight Lance: host only. Somebody on her side has hit whoever she marked
+function starTithe(u, by, lingering) {
+  if (lingering || !by || !has(u, 'starmark') || T < (u.titheT || 0)) return;
+  const q = u.st.starmark, w = by.minion ? ents.get(by.by) : by, e = ents.get(q.by);
+  if (!w || !e || w === e || w.team !== e.team || !alive(w) || w.hp >= w.maxHp) return;
+  u.titheT = T + .4;
+  EV.hl([e.id, w.id, SPELLS.starlance.tithe]);
+}
+
+// ============================================================ THE FIRST DEATH THAT DOES NOT HAPPEN: Second Chance and The Grand Vision
+// somewhere to stand: the spot itself, or, if the floor there is gone (a pit, a drill, the edge), the last floor under their feet, or a place of their own to start from
+function floorFor(u, p) {
+  const ok = q => q && q.y > -5 && groundAt(q.x, q.z, q.y + 1, .1) > Math.max(-5, q.y - 3);
+  if (ok(p)) return p;
+  const past = [...(u.past || [])].reverse().find(q => q.g && ok(q));
+  return past || (W.spawns[u.team] || W.spawns[0]).find(ok) || null;
+}
+// host only, for every way of dying. True: they live
+function undone(u) {
+  if (u.minion || !body(u)) return false;
+  if (T < (u.undoneU || 0)) { if (u.hp <= 0) u.hp = 1; return true; }
+  let q, hp, p = u.pos;
+  if (has(u, 'snapback')) { q = u.st.snapback; hp = u.maxHp * q.v; p = floorFor(u, q) || q; delete u.st.snapback; }
+  else {
+    const V = visionFor(u.team);
+    if (!V || V.used.has(u.id)) return false;
+    p = floorFor(u, p);
+    if (!p) return false;
+    V.used.add(u.id);
+    q = { by: V.e.id }; hp = u.maxHp * V.left;
+  }
+  u.undoneU = T + .9;
+  u.hp = Math.max(1, Math.round(hp));
+  if (q.by !== u.id) owe(q.by, 50);
+  bcast('undone', [u.id, q.by, r2(p.x), r2(p.y), r2(p.z), u.hp, p === u.pos ? 0 : 1]);
+  return true;
+}
+EV.undone = d => {
+  const u = ents.get(d[0]), from = u && u.pos.clone();
+  if (!u) return;
+  for (const n of ['burn', 'poison', 'bleed', 'venom', 'stun', 'freeze', 'root', 'float', 'grab', 'snapback', 'doom']) delete u.st[n];
+  u.hp = d[5];
+  u.st.safe = { u: T + .9, v: 1 };
+  if (d[6]) {
+    if (isHost() && carrying(u)) dropFlag(u, from);
+    u.pos.set(d[2], d[3] + .05, d[4]);
+    u.vel.set(0, 0, 0);
+    u.dash = u.leap = null;
+    u.buf.length = 0;
+    if (!u.local) u.home = { x: d[2], y: d[3], z: d[4], u: T + 1.2 };   // news from before this, still on its way, must not drag them back
+    startWarp(u, from, 'divine');
+    fxImpact('divine', v3(from.x, from.y + 1, from.z), 1.6);
+  }
+  const p = midOf(u);
+  cameTrue(d[1]);
+  flash(p, EL.divine.c2, 220, .6, 20); bubble(p, 2.6, EL.divine.c, .5); shock(u.pos, 4, EL.divine.c2, .6);
+  sign(v3(p.x, p.y + .6, p.z), 'eye', EL.divine.c2, 1.6, .9, { roll: 0, grow: .5 });
+  haWord(u, 'NOT TODAY', '#fff0c8', '#2a1a5a');
+  sfx('undo', p, 1.7);
+  if (u === me) { FX.flashA = .4; FX.flashC.set(EL.divine.c); ui.banner('', 'That death did not happen', 1.8); }
+};
+
+// ============================================================ WHAT SHE HOLDS, EVERY FRAME, AND WHAT COMPUTER WIZARDS DO
+HELD.divine = m => {
+  noStaff(m);
+  const o = m.orb = makeBall(m.kit.staff, .14), update = m.update, tip = m.tip, gone = m.dispose;
+  m.root.add(o);
+  m.update = function (dt, v, yaw, pitch, g, st) {
+    update.call(this, dt, v, yaw, pitch, g, st);
+    const A = this.A, B = A.ballAt || [0, 1.24, .47], ball = this.ball && this.ball.visible;
+    o.visible = !this.ballOut && !this.ghosted && !st.hidden && !ball && !(CUT.on && CUT.k === 'divine' && this === PV.m && CUT.t < 5.3);
+    if (st.emo) o.position.set(.55, 1.25 + this.body.position.y + Math.sin(T * 1.6) * .05, .3);
+    else o.position.set(...B);
+    o.scale.setScalar(.14 * (1 + A.cast * .15));
+    o.userData.m.uniforms.hot.value = A.cast * 1.2;
+    o.turn();
+  };
+  m.tip = function (out) {
+    if (this.ballOut) return tip.call(this, out);
+    if (this.ghosted && FPV.on && FPV.m && FPV.m.orb) return FPV.m.orb.getWorldPosition(out).sub(camera.position).multiplyScalar(1 / FPV.k).add(camera.position);
+    return o.getWorldPosition(out);
+  };
+  m.dispose = function () { o.userData.m.dispose(); gone.call(this); };
+};
+EACH_FRAME.push(dt => {
+  for (const e of ents.values()) {
+    if (e.school === 'divine' || e.orb) stepBall(e, dt);
+    if (has(e, 'starmark') && alive(e) && !has(e, 'hidden') && !seeFp(e) && Math.random() < dt * 14) { const a = T * 3; P(e.pos.x + Math.cos(a) * .35, e.pos.y + 2.15, e.pos.z + Math.sin(a) * .35, 0, .1, 0, .4, .16, .04, 9, STARGOLD, 1, { hdr: 2.6 }); }
+    if (has(e, 'jinx') && alive(e) && !seeFp(e) && Math.random() < dt * 9) P(e.pos.x + rnd(-.3, .3), e.pos.y + 2.1, e.pos.z + rnd(-.3, .3), 0, .25, 0, .9, .3, .7, 2, [.07, .03, .18], .6, { add: 0, fin: .2 });
+  }
+  stepSights(); stepGlimpse(); scryGlass();
+});
+ON_CLEAR.push(() => {
+  for (const e of ents.values()) { dropBall(e); e.toldAt = -9; e.ballBack = 0; e.undoneU = 0; }
+  for (const o of SIGHTS.values()) scene.remove(o);
+  SIGHTS.clear();
+});
+GROUNDED.add('omencircle');
+Object.assign(BOT_HELP, { glimpse: (e, s) => shots.filter(q => q.team !== e.team && q.p.distanceTo(e.pos) < 16).length > 1 });
+Object.assign(BOT_USE, {
+  sendorb: (e, t, s, dist) => !e.orb && dist < 28,
+  scry: () => false,   // a computer wizard has no use for a second pair of eyes
+  allglare: (e, t, s, dist) => facingOf(t).dot(_a.subVectors(e.pos, t.pos).normalize()) > .5 && (orbOut(e) ? e.orb.p.distanceTo(t.pos) : dist) < s.r * .85,
+  fatestep: (e, t, s, dist, low) => low && dist < 14,
+  doomsaid: (e, t, s, dist) => dist < s.range && t.hp < t.maxHp * .7,
+  crossedstars: (e, t, s, dist) => dist < s.range && [...foes(e.team)].some(u => u !== t && u.pos.distanceTo(t.pos) < s.near),
+  grandvision: e => matesOf(e).concat(e).some(u => u.hp < u.maxHp * .6 && underFire(u))
+});
+Object.assign(WORN, { foretold: 'foretold', secondchance: 'snapback', thirdeye: 'thirdeye' });
+Object.assign(supportLabels, { scry: ['Scrying', '#c8bfff'], thirdeye: ['Third eye', '#ffe6a6'], foretold: ['Wound foretold', '#c8bfff'], snapback: ['Second chance', '#ffe6a6'], glimpse: ['Glimpse ahead', '#c8bfff'], doom: ['Doomed', '#ff9a8a'], jinx: ['Ill omen', '#b9a8ff'], starmark: ['Starmarked', '#ffe6a6'] });
+
+addLayers({
+  divine_c: [['o', .22, 'sine', 1180, 1760, 0, .2], ['o', .26, 'triangle', 1770, 2360, 0, .07, .02], ['n', .1, 'bandpass', 3600, 6200, 1.6, .25]],
+  divine_i: [['o', .45, 'sine', 1568, 1560, 0, .2], ['o', .5, 'sine', 2349, 2340, 0, .1, .02], ['n', .1, 'highpass', 3000, 4600, .9, .45], ['o', .16, 'sine', 180, 64, 0, .6]],
+  orbsend: [['o', .5, 'sine', 330, 880, 0, .3], ['o', .5, 'triangle', 495, 1320, 0, .1, .03], ['n', .4, 'bandpass', 900, 3400, 1.6, .4]],
+  scrychime: [['o', .7, 'sine', 988, 986, 0, .22], ['o', .8, 'sine', 1480, 1478, 0, .16, .07], ['o', .9, 'sine', 1976, 1973, 0, .1, .14]],
+  scryin: [['o', .8, 'sine', 220, 660, 0, .3], ['n', .8, 'lowpass', 400, 2600, 2, .5], ['o', .7, 'triangle', 662, 988, 0, .1, .1]],
+  orbclink: [['o', .28, 'triangle', 2480, 2440, 0, .28], ['o', .2, 'sine', 3700, 3650, 0, .14], ['n', .04, 'highpass', 4200, 3000, 1, .7]],
+  orbbreak: [['n', .45, 'highpass', 3000, 6000, .9, .8], ['o', .5, 'triangle', 2600, 1500, 0, .18], ['o', .45, 'sine', 3500, 2500, 0, .12, .03], ['o', .25, 'sine', 170, 50, 0, .8]],
+  omenbell: [['o', 1.8, 'sine', 262, 261, 0, .5], ['o', 1.5, 'sine', 629, 626, 0, .24], ['o', 1.1, 'triangle', 943, 938, 0, .12], ['o', .8, 'sine', 1415, 1408, 0, .1], ['n', .05, 'bandpass', 1800, 900, 1.4, .5]],
+  undo: [['o', .5, 'sine', 1760, 440, 0, .3], ['n', .5, 'bandpass', 5200, 700, 1.6, .6], ['o', .9, 'sine', 523, 1047, 0, .34, .42], ['o', .9, 'sine', 784, 1568, 0, .2, .46], ['o', .4, 'sine', 90, 45, 0, .9, .4]],
+  visionrise: [['o', 3, 'sine', 65, 98, 0, .9], ['o', 2.8, 'triangle', 196, 294, 0, .22, .2], ['n', 3, 'lowpass', 240, 2200, 1.4, .8], ['o', 2.2, 'sine', 587, 880, 0, .16, .8], ['o', 2, 'sine', 880, 1319, 0, .1, 1.1]]
+}, { orbsend: -15, scrychime: -18, scryin: -15, orbclink: -14, orbbreak: -13, omenbell: -14, undo: -10, visionrise: -7 });
+// ============================================================ THE GRAND VISION: the sky as the inside of a crystal ball, with her eye looking down through it
+// It is painted on the sky itself, behind everything, so whatever falls or hangs over the arena stays in front of it.
+// When another ultimate already has the sky (a full moon, an eclipse, a dome of tea), that one keeps it: only the eye opens, smaller, on a free part of it. See skyShare
+const VISION = { u: 0, t0: 0, k: 0, p: 0, o: null };
+const VISIONS = [];                      // whose it is, for how long, and whose first death it has already undone
+const VISION_IN = 1;                     // seconds until the eye is open
+const visionFor = team => VISIONS.find(v => v.team === team && v.u > T && v.e.st && ents.get(v.e.id) === v.e) || null;
+const visionGeo = () => lkGeo('dvDm', () => new THREE.SphereGeometry(1, 64, 32, 0, Math.PI * 2, 0, Math.PI * .54));
+// p: how far the lids are open, look: which way the eye is turned. v.y is 0 at the rim and 1 at the top
+function visionMat() {
+  return new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, uniforms: { nz: NZ, t: { value: 0 }, a: { value: 0 }, p: { value: 0 }, look: { value: new THREE.Vector2() }, share: { value: 0 }, at: { value: new THREE.Vector4(0, 0, 1, 0) }, size: { value: 1 } },
+    vertexShader: 'varying vec3 d;void main(){d=position;vec4 w=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*300.,1.);gl_Position=w.xyww;}',
+    fragmentShader: `varying vec3 d;uniform float t,a,p,share,size;uniform vec2 look;uniform vec4 at;${RNOISE}
+    float h1(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+    void main(){vec3 v=normalize(d);float y=clamp(v.y,0.,1.);vec2 q=v.xz/(y+.75);
+     float n=fbm(q*1.3+vec2(t*.014,-t*.01),999.),n2=fbm(q*3.1+vec2(n*1.6,t*.02),999.);
+     vec3 k=mix(vec3(.012,.007,.05),vec3(.12,.06,.36),smoothstep(.35,.8,n))+vec3(.42,.2,.62)*pow(smoothstep(.45,.9,n2),2.)*.4;
+     vec2 g=q*17.,i=floor(g);float r=h1(i+.5);vec2 o=vec2(h1(i),h1(i+7.3))-.5;k+=vec3(1.,.93,.78)*smoothstep(.13,0.,length(fract(g)-.5-o*.6))*step(.8,r)*(.7+.6*sin(t*2.2+r*80.));
+     float R=length(q),an=atan(q.y,q.x);
+     for(int j=0;j<2;j++){float rr=j==0?1.19:1.31;k+=vec3(.7,.62,1.)*smoothstep(.012,0.,abs(R-rr))*.7;}
+     float ti=abs(fract((an+t*.03)/6.28318*36.)-.5);k+=vec3(.7,.62,1.)*smoothstep(.03,0.,abs(ti-.5)*(R*.17*6.28318/6.))*step(1.19,R)*step(R,1.31)*.5;
+     vec2 sky=q;q-=at.xy;q=vec2(dot(q,at.zw),dot(q,vec2(-at.w,at.z)))/size;   // at: where the eye is, and which way its long side runs
+     // the eye: two lids, an iris with threads of gold in it, and a pupil like a star
+     float e=p*p*(3.-2.*p),lid=.56*e*(1.-q.x*q.x/1.21),in0=smoothstep(-.012,.012,lid-abs(q.y))*step(abs(q.x),1.1);
+     vec2 c=q-look*.16;float cr=length(c)*1.12,ca=atan(c.y,c.x),f=fbm(vec2(ca*4.2,cr*3.-t*.08),999.),f2=fbm(vec2(ca*11.,cr*5.),999.);
+     vec3 white=mix(vec3(.2,.13,.44),vec3(.46,.4,.78),smoothstep(1.1,.42,length(q)))*(.62+.5*n2);
+     vec3 iris=mix(vec3(1.5,1.02,.42),vec3(.42,.26,1.35),smoothstep(.16,.42,cr))*(.35+1.1*f*f+.6*f2)+vec3(1.5,1.1,.5)*smoothstep(.05,0.,abs(cr-.2-.05*f))*.6;iris*=smoothstep(.47,.4,cr)*.85+.15;
+     float st=pow(abs(cos(ca*2.)),8.)*.1+.075+.012*sin(t*1.4),pu=smoothstep(st+.02,st-.02,cr);
+     vec3 eye=mix(white,iris,smoothstep(.47,.44,cr));eye=mix(eye,vec3(.006,.003,.02),pu);eye+=vec3(1.6,1.5,1.3)*smoothstep(.055,.0,length(c-vec2(-.15,.16)));eye*=.55+.45*smoothstep(0.,.22,lid-abs(q.y));
+     k*=1.-.55*exp(-max(0.,abs(q.y)-lid)*6.)*e*(1.-in0)*smoothstep(1.3,.8,abs(q.x));k=mix(k,eye,in0);k+=vec3(1.3,.98,.5)*smoothstep(.02,0.,abs(abs(q.y)-lid))*step(abs(q.x),1.1)*e;k+=vec3(.9,.7,1.4)*exp(-max(0.,abs(q.y)-lid)*5.)*(1.-in0)*.22*e*smoothstep(1.4,.6,abs(q.x));
+     float glow=exp(-max(0.,abs(q.y)-lid)*7.)*smoothstep(1.35,.7,abs(q.x))*e,only=max(in0*step(.004,e),glow*.75);
+     // the glass itself: bright towards the rim, with light sliding along it
+     float rim=pow(1.-y,3.5)*(1.-share);k+=mix(vec3(.5,.42,1.),vec3(1.,.95,.9),fbm(vec2(an*1.6+t*.05,y*3.),999.))*rim*.42;k+=vec3(1.)*pow(max(0.,1.-abs(y-.3-.12*sin(an*2.+t*.2))*16.),2.)*smoothstep(.5,.8,fbm(vec2(an*1.2-t*.04,2.),999.))*.3*(1.-share);
+     gl_FragColor=vec4(k,a*smoothstep(-.06,.04,v.y)*mix(.97,only,share));}` });
+}
+const visionShow = () => VISION.o || (VISION.o = Object.assign(new THREE.Mesh(visionGeo(), visionMat()), { frustumCulled: false, renderOrder: -6.8 }));
+
+KIND.grandvision = c => {
+  const { sp, e } = c, D = sp.dur * (1 + .1 * (c.rk - 1));
+  setAct(e, 'raise', 1.1);
+  sfx('visionrise', null, 1.2); sfx('omenbell', e.pos, 1.4, .6);
+  shock(e.pos, 9, EL.divine.c, .8); lightPillar(e.pos, 1.1, 1.1);
+  const o = omenRing(4);
+  addLive(o, 1.6, k => { o.position.set(e.pos.x, groundY(e.pos.x, e.pos.z, e.pos.y) + .08, e.pos.z); o.rotation.y = k * 2; o.scale.setScalar(4 * easeOut(k * 3)); o.material.opacity = Math.min(1, (1 - k) * 2.5); });
+  if (DRY.on) return;
+  if (VISION.u < T) { VISION.t0 = T; VISION.p = 0; }
+  VISION.u = Math.max(VISION.u, T + D);
+  for (let i = VISIONS.length - 1; i >= 0; i--) if (VISIONS[i].u < T || VISIONS[i].e === e) VISIONS.splice(i, 1);
+  VISIONS.push({ e, team: e.team, u: T + D, left: Math.min(.7, sp.left * (.8 + .2 * c.pw)), used: new Set() });
+  if (me && me.team === e.team) ui.banner('', me === e ? 'Nobody on your team dies the first time' : e.name + ' sees everything. Your first death will not happen', 2.4);
+  // threads of light come down on everybody on her side
+  for (const u of [...matesOf(e), e]) { const p = midOf(u); burst(p, 20, { spd: [.4, 1.6], rad: .6, up: 3, life: [.7, 1.3], s0: .16, s1: .03, tile: 9, c: NIGHT, c2: STARGOLD, hdr: 2.6, drag: 1 }); sign(v3(p.x, u.pos.y + 2.3, p.z), 'eye', EL.divine.c2, .6, 1.4, { roll: 0, grow: .2 }); }
+  zones.push({ custom: true, u: T + D, step(dt) {
+    for (const u of ents.values()) if (u.team === e.team && alive(u) && !seeFp(u) && !has(u, 'hidden') && Math.random() < dt * 9) starMote(u.pos.x + rnd(-.5, .5), u.pos.y + rnd(.1, 1.9), u.pos.z + rnd(-.5, .5));
+    return T < this.u;
+  } });
+};
+
+// ---- the light under it
+const VIS_S = new THREE.Color('#c9b8ff'), VIS_H = new THREE.Color('#7a68d8'), VIS_G = new THREE.Color('#4a3a78'), VIS_F = new THREE.Color('#1a1238');
+function visionLight(k) {
+  if (MOON.k === 0 && ECL.k === 0 && STORM.k === 0) { const s = skyNow(); sun.color.set(s.sun); hemi.color.set(s.top).lerp(MOON_W, .3); hemi.groundColor.set(s.fog); scene.fog.color.set(s.fog); skyMesh.material.uniforms.sunC.value.set(s.sun); if (seaMesh) seaMesh.material.uniforms.f.value.set(s.low); }
+  sun.color.lerp(VIS_S, k); hemi.color.lerp(VIS_H, k); hemi.groundColor.lerp(VIS_G, k); scene.fog.color.lerp(VIS_F, k * .8);
+  sun.intensity *= 1 - .5 * k;
+  hemi.intensity *= 1 + .25 * k;
+  scene.environmentIntensity *= 1 - .35 * k;
+  skyMesh.material.uniforms.sunC.value.multiplyScalar(Math.max(0, 1 - k * 1.2));
+}
+// ---- sharing the sky. Fills in where the eye goes and how large it is, away from whatever else is up there, and returns how much of the sky is taken
+const EYES = [];                         // other eyes over the arena: the Watcher's. { p, u }
+const _sk = v3(), SKYAT = { x: 0, z: 0, size: 1, a: 0, way: null };
+const onSky = v => { const L = v.length() || 1; return [v.x / L / (Math.max(0, v.y / L) + .75), v.z / L / (Math.max(0, v.y / L) + .75)]; };   // the same flat map of the sky as in the shader
+function skyShare(dt) {
+  let x = 0, z = 0, n = 0, room = 0;
+  const from = (v, k, need) => { if (k < .02) return; const [a, b] = onSky(v); x += a * k; z += b * k; n += k; room = Math.max(room, need * k); };
+  from(MOON.dir, MOON.k, .12);
+  if (ECL.k > .02 && ECL.o) from(_sk.copy(ECL.o.position).sub(camera.position), ECL.k, .5);
+  for (let i = EYES.length - 1; i >= 0; i--) { const q = EYES[i]; if (T > q.u) EYES.splice(i, 1); else from(_sk.copy(q.p).sub(camera.position), clamp((q.u - T) * 2, 0, 1), .75); }
+  const L = Math.hypot(x, z), taken = clamp(n, 0, 1), full = Math.max(MOON.k, ECL.k, STORM.k);
+  // straight away from it, and with the long side of the eye across that line. With something right overhead there is no best way, so it keeps the last one
+  if (n && L > .06) SKYAT.way = [-x / L, -z / L];
+  const w = SKYAT.way || [0, 1], k = 1 - Math.exp(-4 * dt), size = 1 - .36 * Math.max(taken, .6 * STORM.k);
+  SKYAT.x += ((n ? w[0] * room : 0) - SKYAT.x) * k;
+  SKYAT.z += ((n ? w[1] * room : 0) - SKYAT.z) * k;
+  SKYAT.size += (size - SKYAT.size) * k;
+  if (n) { let d = (Math.atan2(-w[0], w[1]) - SKYAT.a) % Math.PI; if (d > Math.PI / 2) d -= Math.PI; if (d < -Math.PI / 2) d += Math.PI; SKYAT.a += d * k; }   // the eye is the same either way up, so never turn it more than a quarter
+  return full;
+}
+function stepVision(dt) {
+  const on = VISION.u > T && (screenNow === 'play' || REPLAY.on), o = VISION.o;
+  if (on && VISION.k === 0) { skyShare(9); }   // already in place when it opens
+  VISION.k = damp(VISION.k, on ? 1 : 0, on ? 3 : 3.4, dt);
+  if (VISION.k < .004) { VISION.k = 0; if (o && o.visible && o.parent === scene) { o.visible = false; visionLight(0); } return; }
+  const m = visionShow(), u = m.material.uniforms, sky = skyShare(dt);
+  if (m.parent !== scene) scene.add(m);
+  // the lids close again just before the end
+  VISION.p = clamp((T - VISION.t0) / VISION_IN, 0, 1) * clamp((VISION.u - T) * 2.2, 0, 1);
+  m.visible = true;
+  u.t.value = T % 600; u.p.value = VISION.p;
+  u.a.value = Math.min(1, VISION.k * 1.5);
+  u.share.value = smooth01(sky, 0, .85);
+  u.at.value.set(SKYAT.x, SKYAT.z, Math.cos(SKYAT.a), Math.sin(SKYAT.a));
+  u.size.value = SKYAT.size;
+  u.look.value.set(Math.sin(T * .7) + .5 * Math.sin(T * 1.9), Math.cos(T * .53)).multiplyScalar(.55);
+  visionLight(VISION.k * (1 - .85 * sky) * (1 - .6 * FX.dark));   // whoever has the sky also has the light, and night never gets darker than night
+}
+ON_CLEAR.push(() => { VISION.u = 0; VISIONS.length = 0; EYES.length = 0; });
 // ============================================================ WHAT HOLDS YOU
 // Every spell that pins somebody in place shows its own hold around them, for exactly as long as they are held.
 // Druids keep their roots (rootFx in 80_game.js). None of this touches damage or how long a hold lasts.
@@ -28957,6 +29973,8 @@ const SIGN = {
   wolf: [['claw', UPW, BACK, [0, .02, .02]], ['claw', [-.4, .6, .6], AWAY, [-.05, .06, .04]], ['claw', AWAY, DOWNW, [.06, -.04, .16]]],
   // the tea witch pinches, lifts the lid and pours
   tea: [['pinch', AWAY, DOWNW, [0, .02, .04]], ['pinch', UPW, INW, [0, .08, .04]], ['flat', [.4, .1, 1], INW, [.04, .02, .14], .7]],
+  // the diviner cups the ball, lifts it to her eye and shows the palm
+  divine: [['cup', [-.3, .3, .9], SKYW, [-.04, -.06, .04]], ['bless', UPW, INW, [0, .1, .02]], ['open', [0, .5, .9], AWAY, [0, .04, .15]]],
   // the marrowmender shows an open hand, rakes, and lets go
   marrow: [['open', UPW, AWAY, [0, -.02, .02]], ['claw', [-.5, .6, .6], DOWNW, [-.06, .04, .06]], ['open', AWAY, DOWNW, [0, .02, .16]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
@@ -29780,6 +30798,10 @@ function ownMeter(e) {
     const n = potsOf(e).length, b = BREWS[e.brew];
     return b ? { id: 'pots' + e.brew, name: 'Pots', says: b.n, col: b.col, n, most: POTS_MOST, left: 0, hot: n >= POTS_MOST } : null;
   }
+  if (e.school === 'divine') {
+    const n = foresightOf(e);
+    return { id: 'foresight', name: 'Foresight', says: n >= FORESIGHT ? 'Next prophecy +50%' : '', col: '#c8b8ff', n, most: FORESIGHT, left: 0, hot: n >= FORESIGHT };
+  }
   if (e.school === 'carver') {
     if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
     if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };
@@ -29999,6 +31021,7 @@ const PORTRAIT = {
   smith: 'data:image/webp;base64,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',
   carver: 'data:image/webp;base64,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',
   marrow: 'data:image/webp;base64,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',
+  divine: 'data:image/webp;base64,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',
   tea: 'data:image/webp;base64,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'
 };
 // ============================================================ SAVED BUILDS: a set of spells, ranks, passives and keys, kept for each class and bought back with one press
@@ -31953,6 +32976,47 @@ CUTS.carver = { D: 6.2, hit: 3.5,
     if (t > 3.5) often(dt, 26, () => swirl(colLin(PAINT[pick(BEAST_KEYS)][4]), 1.6, 14, .055));
     holdLight(CUT, t < 2.5 ? spot(.7, .2, 1.5) : spot(1.8, .4, 2.2), t < 2.5 ? '#ffc27a' : EL.carver.c, t < 2.5 ? 7 : 22, t < 2.5 ? 4 : 9);
   } };
+// ============================================================ CLASS SELECT SCENE for the Diviner. How a scene works is at the top of 92_select.js
+// She bends over the ball in the dark. It lights her face, floats up out of her hands, and the sky it was showing opens over the stage: an eye, looking down
+const PEERING = { cx: .3, hx: .5, Rx: -.95, Rz: .1, Re: -.75, Lx: -.95, Lz: -.1, Le: -.75 };
+CUTS.divine = { D: 5.8, hit: 3.2,
+  keys: [[0, PEERING], [1.3, PEERING], [1.9, mix(PEERING, { hx: .1, cx: .1 })], [2.5, mix(BOTH, { up: .04, Rz: -.3, Lz: .3 })], [3.2, mix(FLOAT, WIDE, { up: .28 })], [4.6, mix(FLOAT, WIDE, { up: .22 })], [5.3, mix(HERO, { hx: -.05 })], [5.8, mix(HERO, { hx: -.05 })]],
+  shots: [[0, [.5, 2, 1.45, 1.35], [.2, 1.55, 1.5, 1.4], 42], [2.1, [-.45, 3.6, .7, 1.5], [-.15, 4, .5, 2], 50], [3.1, [.06, 5, .3, 2.3], [.3, 6.2, .5, 2.2], 60]],
+  ev: [[0, () => {
+    FX.darkU = T + 3;
+    const o = makeBall(PV.m.kit.staff, .16), m = o.userData.m;
+    addProp({ root: o, update() { }, dispose() { scene.remove(o); m.dispose(); } }, spot(.5, 0, 1.3), () => {
+      const t = CUT.t, up = ss(t, 1.8, 3.1), back = ss(t, 4.6, 5.3);
+      o.position.copy(spot(lerp(.5, .1, up), 0, lerp(1.27, 2.95, up) - back * .4 + Math.sin(T * 1.7) * .03));
+      o.scale.setScalar(lerp(.16, .3, up));
+      m.uniforms.hot.value = lerp(.25, 1.3, ss(t, .5, 3.1)) * (1 - .5 * back);
+      o.turn();
+    });
+    const ring = omenRing(2.5), rm = ring.material;
+    addProp({ root: ring, update() { }, dispose() { scene.remove(ring); rm.dispose(); } }, spot(0, 0, .04), () => { ring.rotation.y = CUT.t * .25; rm.opacity = .9 * ss(CUT.t, 2.2, 3.1) * (1 - ss(CUT.t, 5.2, 5.8)); });
+    // the sky inside the ball, just large enough for the stage
+    const dm = visionMat(), d = new THREE.Mesh(visionGeo(), dm);
+    d.renderOrder = -6.8; d.frustumCulled = false;
+    addProp({ root: d, update() { }, dispose() { scene.remove(d); dm.dispose(); } }, spot(0), () => {
+      const p = clamp((CUT.t - 2.9) / .8, 0, 1);
+      d.visible = p > 0;
+      dm.uniforms.t.value = T % 600; dm.uniforms.p.value = p; dm.uniforms.a.value = Math.min(1, p * 2, (CUTS.divine.D - CUT.t) * 3);
+      dm.uniforms.look.value.set(Math.sin(FACE), Math.cos(FACE)).multiplyScalar(-.5);
+    });
+  }],
+  [.5, () => sfx('scrychime', null, .7)],
+  [1.8, () => sfx('orbsend', null, .8)],
+  [2.9, () => sfx('visionrise', null, .7)],
+  [3.2, () => {
+    slam('divine', 5, .8);
+    decal(PV.pos, 2.4, 'divine', 4);
+    sign(spot(0, 0, 2.95), 'star', EL.divine.c2, 1.4, .7, { spin: .4, grow: .5 });
+  }]],
+  flow(t, dt) {
+    if (t < 1.8) often(dt, 26, () => gather(spot(.5, 0, 1.3), Math.random() < .5 ? EL.divine.l : EL.divine.l2, 1.1, 14, .04));
+    if (t > 3.1) often(dt, 40, () => { const q = spot(rnd(.4, 2.8), rnd(6.283), rnd(.2, 3)); starMote(q.x, q.y, q.z); });
+    holdLight(CUT, t < 2.2 ? spot(.8, .1, 1.35) : spot(1.5, .4, 2.6), t < 3 ? EL.divine.c : '#c8b8ff', t < .8 ? 3 : t < 2.9 ? 7 : 20, 8);
+  } };
 // ============================================================ CLASS SELECT SCENE for the Marrowmender. How a scene works is at the top of 92_select.js
 // He hangs in the air with his head bowed. The holes in the mask light up, his arms open, and two hands far too large come down out of the dark on either side
 const BOWED = { up: .16, hx: .6, cx: .22, Rx: -.15, Rz: -.08, Re: -.25, Lx: -.15, Lz: .08, Le: -.25, l0: .04, k0: .1, l1: -.4, k1: 1.28 }, OPENED = { up: .3, hx: -.18, cx: -.12, Rx: -.2, Rz: -.95, Re: -.25, Lx: -.2, Lz: .95, Le: -.25, l0: .04, k0: .1, l1: -.4, k1: 1.28 };
@@ -32643,12 +33707,13 @@ function aim() {
   if (DOORS.length) t = aimThrough(a, d, bl) || t;
   if (TOUCH.on && me.school !== 'angler') { let bs = .985; for (const u of foes(me.team)) { const q = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z), v = q.clone().sub(o), L = v.length(), s = v.normalize().dot(d); if (s > bs && L < 45 && los(o, q)) { bs = s; const k = L / ((SPELLS[me.build.slots.pri] || {}).speed || 400) * .8; t = q.addScaledVector(_a.set(u.vel.x, 0, u.vel.z), k); } } }
   HAVEN.thru = false;
-  const e = v3(me.pos.x, me.pos.y + 1.35 - duckBy(me) * .8, me.pos.z), dir = t.clone().sub(e); if (dir.length() < 1.2) dir.copy(d); return { dir: dir.normalize(), t };
+  const e = scrying(me) ? me.orb.p.clone() : v3(me.pos.x, me.pos.y + 1.35 - duckBy(me) * .8, me.pos.z), dir = t.clone().sub(e); if (dir.length() < 1.2) dir.copy(d); return { dir: dir.normalize(), t };
 }
 function stepMe(dt) {
   edgeLook(dt); if (REPLAY.on) return; if (!me || me.dead) { INPUT.duck = false; return; } const k = INPUT.keys, on = playing(); let r = 0, f = 0; if (on) { if (k.fwd) f++; if (k.back) f--; if (k.right) r++; if (k.left) r--; if (TOUCH.on) { r += TOUCH.sx; f -= TOUCH.sy; } } const L = Math.hypot(r, f); if (L > 1) { r /= L; f /= L; } const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), mx = s * f - c * r, mz = c * f + s * r;
   if (looming(me)) { loomSteer(r, f, dt); INPUT.jump = INPUT.dodge = INPUT.duck = me.duck = false; stepMove(me, 0, 0, false, dt); return; }
-  if (INPUT.jump || INPUT.dodge) INPUT.duck = false; me.duck = on && (TOUCH.on || save.duck ? INPUT.duck : !!k.duck); stepLock(dt); me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge && carrying(me)) oom('Not while you carry the flag'); if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, mx, mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
+  const still = scryStill();
+  if (INPUT.jump || INPUT.dodge) INPUT.duck = false; me.duck = on && (TOUCH.on || save.duck ? INPUT.duck : !!k.duck); stepLock(dt); me.yaw = CAM.yaw; me.pitch = CAM.pitch; if (INPUT.dodge && carrying(me)) oom('Not while you carry the flag'); if (INPUT.dodge) dodge(me, mx, mz); stepMove(me, still ? 0 : mx, still ? 0 : mz, INPUT.jump, dt); INPUT.jump = INPUT.dodge = false;
   if (inRange() && rangePress()) return;
   if (MS.ph === 'fight' && on) { if (INPUT.fire && (me.cd.pri || 0) <= T && me.gcd <= T) { const a = aim(); const z = tryCast(me, 'pri', a.dir, a.t); if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); if (z === -6) oom('No spells until you step outside'); if (z === -8) oom('You are a baby. Roll away!'); } for (const q in SLOTS) if (q !== 'pri' && isHue(me.build.slots[q]) && (k[q] || [...TOUCH.look.values()].some(o => o.k === q))) INPUT.cast[q] = T;   // a colour keeps painting while its key is held
     for (const q in INPUT.cast) { if (T - INPUT.cast[q] > .25) { delete INPUT.cast[q]; continue; } if ((me.cd[q] || 0) > T || me.gcd > T) continue; const a = aim(), z = tryCast(me, q, a.dir, a.t); if (z) delete INPUT.cast[q]; if (z === -7) maskNotYet(q); if (q === 'punch' && me.school === 'carver' && !z && !formOf(me)) { delete INPUT.cast[q]; oom('Put a mask on first'); } if (z === -1) oom('Not enough health'); if (z === -2) oom('Your ultimate is not charged yet'); if (z === -3) oom('Not while you carry the flag'); if (z === -4) oom('You are silenced'); if (z === -5) oom('Shhh! No abilities in here'); if (z === -6) oom('No spells until you step outside'); if (z === -8) oom('You are a baby. Roll away!'); } }
@@ -32659,7 +33724,7 @@ function oom(why) { if (T < (oom.t || 0)) return; oom.t = T + 1; sfx('no'); cons
 const camP = v3(), camL = v3();
 function stepCamera(dt) {
   let fov = save.fov; const asp = innerWidth / innerHeight; let ox = 0, fp = false, asp0 = false;
-  const scene1 = cutCamera(asp), above = !scene1 && !REPLAY.on && !PODIUM.on && !KC.on && screenNow === 'play' && MS ? loomView(asp) : 0;
+  const scene1 = cutCamera(asp), above = !scene1 && !REPLAY.on && !PODIUM.on && !KC.on && screenNow === 'play' && MS ? loomView(asp) || scryView() : 0;
   if (REPLAY.on) fov = replayCam(dt);
   else if (PODIUM.on) fov = podiumCam();
   else if (KC.on) fov = killCamView(dt);
@@ -32920,6 +33985,7 @@ const SHOW = {
   smith: () => [plateSet(), kitSet(), rivetSet(), bootSet(), new THREE.Mesh(anvilGeo(), ironMat()), new THREE.Mesh(anvilGeo(), hotMat())],
   carver: () => [new THREE.Mesh(webGeo(), webMat()), LOOK.hollowface(), LOOK.cursedmask(), LOOK.cobraspit(), new THREE.Mesh(blankMask(), tongueMat())],
   tea: () => { const S = stormShow(), L = Object.keys(BREWS).map(k => potModel(k, true)); return [S.dome, S.puds, S.drops, ...L, potModel('mendtea', false), new THREE.Mesh(barkGeo(), barkSkin()), new THREE.Sprite(potSign('mendtea'))]; },
+  divine: () => { const b = makeBall(0, .1), o = omenRing(1); o.material.opacity = 1; return [b, o, visionShow(), ...glimParts(), new THREE.Mesh(starShape(), starGold()), new THREE.Sprite(sightMat())]; },
   marrow: () => { const L = makePillar(false), D = makePillar(true); L.g.add(new THREE.Mesh(markRing(), lkMat('mmMark' + FRIEND, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(FRIEND).multiplyScalar(1.5), transparent: true, opacity: .9, depthTest: false, depthWrite: false })))); return [L.g, D.g, ...(ECL.o ? [] : [ECL.o = makeEclipse(), ECL.o.userData.dusk]), new THREE.Mesh(ribsGeo(), menderBone()), sunOrb(), bigHand(1, 1), Object.assign(new THREE.Mesh(G.sphL, UNSEEN_MAT), { castShadow: true })]; },
   wolf: () => MOON.o ? [] : [MOON.o = makeMoon(), MOON.o.userData.night]
 };
@@ -32972,7 +34038,7 @@ function warmPasses() {
 async function warm(say) { if (GATE.stage) await gateTitle(say); const p = PV.pos.clone().add(_a.set(0, .8, -2)); const tmp = []; for (const id of ['fireball', 'iceshard', 'soulbolt', 'boulder', 'spark', 'thornvolley', 'graviton', 'tidebolt', 'blackbolt']) { const m = shotModel(SPELLS[id]); m.position.copy(p); scene.add(m); tmp.push(m); const el = SPELLS[id].el; decal(p, 1, el, .1); } spike(p, .5, 'ice', 0, .2, 0); spike(p, .5, 'earth', 0, .2, 0); shock(p, 1, '#fff', .2); bubble(p, 1, '#fff', .2); groundZone(p, 1, 'fire', .2); runeCircle(p, '#fff', 1, .2); lightning(p, p.clone().add(_b.set(1, 1, 0)), '#fff', .1, .2); rootFx(p, 1); const sk = makeSkeleton('#fff'), tr = makeTreant('#fff'); for (const q of [sk, tr]) { q.root.position.copy(p); scene.add(q.root); } PV.m.shield.visible = PV.m.iceB.visible = true; waterDisc(p, 1, .2); waveMesh(2, 1, .2).o.position.copy(p); makeTentacle('water', p, 1, .2); makeTentacle('void', p, 1, .2); watcherEye(p, .2, .1); blackSphere(p, .2, .2); stepLive(.05); if (GATE.stage) askAll(scene); else { await gateAll(scene, say); drawFrame(.016); warmPasses(); } keepShaders(); PV.m.shield.visible = PV.m.iceB.visible = false; for (const m of tmp) scene.remove(m); sk.dispose(); tr.dispose(); for (const L of live) L.dead = true; stepLive(.01); FX.waves.length = 0; }
 window.__ley = { DEVICE, EASE, autoScale, autoLevel, levelFor, gaugeCard, perf, level: () => Q, ECL, COLOSS, makeGiant, bendBone, GATEHOLD, BOOTED, HAVEN, havenAt, drawFrame, markGround, MARKS_ON, ripple, PROBE, TAA, PRE, STILL, PACK, upK, buildFar, stepFar, dyn: () => dyn, TINY, BNC, LIT, MIR, CAUS, air: () => airPass, LIGHTS, flash, LOCK, LUCK, startLuck, clearLuck, RANGE, rangeClass, openRangeShop, closeRangeShop, aim, makeWizard, SKIN, SKIN_KEYS, SETS, parseSkin, randSkin, signPlace, FPV, castSign, SCHOOLS, SPELL_SIGN, WARDS, skinWith, UNSEEN, warmUp, T: () => T, CUTS, STAND, cutPose, PORTRAIT, KIND, HELD, has, helpings, venomOf, endCut, startCut, CUT, setQuality, REC, REPLAY, rehearse, SPARE, LOAD, readyModels, botShop, addPlayer, fillBots, STAT, fields, rotorUnder, inside, rows: () => MS.ps, bestMap, sfx, ui, SFX, TOUCH, get screen() { return screenNow; }, EV, INTRO, introT, introSkip, repreview: setPreview, PV: () => PV, FPV, setView, FLAGS, tags, MAPS, MODES, buildMap, setPh: v => { phLeft = v; }, MU, AU, BAKE, newSound, finish, BIND_DEF, get BIND() { return BIND; }, guards, curtains, SCHOOLS, get MS() { return MS; }, get me() { return me; }, ents, tryCast, minions, shots, zones, NET, CAM, INPUT, W, FX, save, SPELLS, SPELL_IDS, step, tick, castAt, buySpell, setScreen, live, PT, get composer() { return composer; }, get renderer() { return renderer; }, get scene() { return scene; }, camera: () => camera, V3, path, groundAt, H, HAZ, stepCamera, stepWorld, buildComposer, hazardTick, moverUnder, onSpawn };
 Object.assign(window.__ley, { ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
-Object.assign(window.__ley, { LOOMS, LCAM, looming, SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
+Object.assign(window.__ley, { SKYAT, EYES, STORM, MOON, VISION, VISIONS, SIGHTS, GLIM, cameTrue, foresightOf, scrying, undone, LOOMS, LCAM, looming, SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
 boot().catch(e => { console.error(e); LOADTALLY.off = true; $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });
 // ============================================================ PLAYTEST TRACING (temporary)
 // Writes what the game was doing to files in a folder the host picks, so that bugs and lag can be traced afterwards.

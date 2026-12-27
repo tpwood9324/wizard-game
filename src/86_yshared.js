@@ -340,7 +340,7 @@ function statusFx(u, dt) {
   }
   if (u.sewn && u.sewn.u > T && u.id < u.sewn.id) {
     const w = unit(u.sewn.id);
-    if (w && alive(w)) line3('sw' + u.id, midOf(u), midOf(w), { sag: .12, w: .07, c: EL.thread.c, wob: .05, g: .4 });
+    if (w && alive(w)) line3((u.sewn.col ? 'st' : 'sw') + u.id, midOf(u), midOf(w), { sag: .12, w: .07, c: u.sewn.col || EL.thread.c, wob: .05, g: .4 });
   }
 }
 // what the player sees next to a name, and above their own health bar. Anything that builds up has a meter instead: see 90_zmeters.js
