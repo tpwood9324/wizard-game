@@ -98,7 +98,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #pkInfo{max-width:min(440px,42vw)}#pkInfo h2{font-size:clamp(46px,6.4vw,92px);line-height:.88;text-shadow:0 0 34px var(--el),0 3px 0 rgba(20,6,10,.6)}
 #pkInfo p{margin:12px 0 0;font-size:18px;line-height:1.35;text-shadow:0 1px 6px rgba(20,6,10,.9)}#pkTraits{font-weight:800}
 #pkStart{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;min-height:34px}#pkStart span{display:flex;align-items:center;gap:7px;font-weight:700;font-size:16px}#pkStart svg{width:34px;height:34px;border-radius:7px}
-#pkGrid{display:grid;grid-template-columns:3fr 3fr 3fr 2fr 2fr .72fr;width:min(max(1480px,68vw),100%);margin:0 auto;gap:calc(var(--gap)*2)}
+#pkGrid{display:grid;grid-template-columns:3fr 3fr 3fr 2fr 3fr .72fr;width:min(max(1480px,68vw),100%);margin:0 auto;gap:calc(var(--gap)*2)}
 /* a group of classes: its name, then its portraits */
 .pg{display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:var(--gap);align-content:start;min-width:0}.pg h4{grid-column:1/-1;margin:0;font:700 20px/1 "Grenze Gotisch",serif;white-space:nowrap;padding-bottom:4px;border-bottom:1px solid rgba(247,234,214,.3);text-shadow:0 1px 6px rgba(20,6,10,.9)}
 @media(min-width:761px){#pkGrid .pt b{font-size:clamp(8px,.92vw,13px)}}
@@ -326,6 +326,9 @@ select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-s
 #ban p{margin:4px 0 0;font-size:20px;font-weight:700;text-shadow:0 1px 8px #1a060c}
 #ban.pop h2{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(1.7);opacity:0}100%{transform:none;opacity:1}}
 #hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 48%,rgba(200,24,20,.75) 115%)}
+#aura{position:absolute;inset:0;width:100%;height:100%}#aura.hide{display:none}
+#aidBy{position:absolute;left:13px;bottom:100%;display:grid;gap:1px;padding-bottom:4px;white-space:nowrap}#aidBy div{color:var(--c);font-size:18px;font-weight:800;line-height:1.15;text-shadow:0 0 6px #1a060c,0 1px 2px #000;transition:opacity .35s;animation:aidIn .3s cubic-bezier(.34,1.56,.64,1)}#aidBy small{font-size:15px;color:var(--ink)}#aidBy .off{opacity:0}@keyframes aidIn{from{transform:translateY(12px) scale(.8);opacity:0}}
+body.touch #aidBy{bottom:auto;top:100%;left:0}body.touch #aidBy div{font-size:15px}body.touch #aidBy small{font-size:13px}
 #dirs{position:absolute;left:50%;top:50%}
 #dirs div{position:absolute;width:130px;height:130px;margin:-65px;border-radius:50%;border:7px solid transparent;border-top-color:#ff5a44;transition:opacity .7s}
 #plates{position:absolute;inset:0;overflow:hidden}
@@ -416,7 +419,7 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
 #kcam{position:absolute;inset:0;pointer-events:none}#kcam.hide{display:none}#kcam .bar{position:absolute;left:0;right:0;top:0;height:7vh;background:#0d0508}#kcam .bar.b{top:auto;bottom:0}
 #kcHead{position:absolute;left:50%;top:calc(7vh + 10px);transform:translateX(-50%);text-align:center;text-shadow:0 1px 8px #1a060c}#kcHead small{display:block;font:700 30px/1 "Grenze Gotisch",serif;color:#ff8a7c}#kcHead b{font-size:24px}#kcHead span{display:block;font-size:17px;font-weight:700}
 #kcYou{position:absolute;left:0;top:0;padding:2px 9px 3px;border-radius:5px;background:#ff5a50;color:#2a0508;font-weight:800;font-size:15px}#kcSkip{position:absolute;right:calc(28px + var(--sar));bottom:calc(7vh + 12px);font-weight:700;text-shadow:0 1px 6px #1a060c}
-#hud.kc :is(#plates,#dirs,#bar2,#cross,#dcard,#vit,#mtr,#ban,#hurt,#top,#prompt,#hzw,#luck,#c21){visibility:hidden}
+#hud.kc :is(#aura,#plates,#dirs,#bar2,#cross,#dcard,#vit,#mtr,#ban,#hurt,#top,#prompt,#hzw,#luck,#c21){visibility:hidden}
 @media(max-width:760px){#recap{top:calc(64px + var(--sat));left:calc(10px + var(--sal));width:min(230px,60vw);padding:8px 10px;max-height:34%}#recap h3{font-size:20px}#recap .rs:nth-of-type(n+4){display:none}}
 @media(max-height:480px){#recap{top:calc(8px + var(--sat));max-height:88%;padding:8px 10px;gap:5px}#recap h3{font-size:19px}.rs svg{width:24px;height:24px}.rs{grid-template-columns:24px minmax(0,1fr)}.rs>div{font-size:13px}#kcHead small{font-size:22px}#kcHead b{font-size:18px}}
 @media(max-width:760px){#kcHead{top:auto;bottom:calc(7vh + 48px);width:92vw}#hud.kc #feed{visibility:hidden}}
@@ -534,11 +537,11 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
 <div id="cut" class="hide"><h2 id="cutName"></h2><div id="cutSkip"></div></div>
 
 <div id="hud" class="hide">
-  <div id="hurt"></div><div id="fpShield"></div><div id="plates"></div><div id="dirs"></div>
+  <div id="hurt"></div><canvas id="aura" class="hide" aria-hidden="true"></canvas><div id="fpShield"></div><div id="plates"></div><div id="dirs"></div>
   <svg id="mark" viewBox="-28 -28 56 56" aria-hidden="true" fill="none" stroke-linecap="round"><g><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="#1a060c" stroke-opacity=".8" stroke-width="6.5"/><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="currentColor" stroke-width="3.4"/></g></svg><svg id="cross" viewBox="-17 -17 34 34" aria-hidden="true"></svg>
   <div id="top"><div class="t s"><span id="pA">0</span><small id="wA"></small></div><div class="m"><span id="clk">0:00</span><small id="rnd"></small></div><div class="t u"><span id="pB">0</span><small id="wB"></small></div></div>
   <div id="feed"></div>
-  <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
+  <div id="vit"><div id="aidBy" role="status"></div><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
   <div id="c21" class="hide" role="status"></div><div id="mtr"><div id="mtOn" class="hide"></div><div id="mtOwn" class="hide"></div></div><div id="luck" class="hide" role="status"></div>
   <div id="bar2"></div><div id="prompt"></div><div id="hzw" class="hide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 23 21.5H1Z" fill="#ffc21a"/><path d="M12 9v6M12 17.4v1.6" stroke="#1a060c" stroke-width="2.4"/></svg><b id="hzA"></b><span id="hzB"></span></div>
   <div id="dcard" class="hide" role="status"></div><div id="recap" class="hide"></div>

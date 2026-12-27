@@ -52,6 +52,8 @@ const SIGN = {
   // the tea witch pinches, lifts the lid and pours
   puzzle: [['pinch', [-.4, .4, .8], INW, [-.05, 0, .02]], ['cup', [-.3, .5, .8], INW, [-.04, .02, .06]], ['pinch', [0, .2, 1], DOWNW, [0, .02, .16]]],
   tea: [['pinch', AWAY, DOWNW, [0, .02, .04]], ['pinch', UPW, INW, [0, .08, .04]], ['flat', [.4, .1, 1], INW, [.04, .02, .14], .7]],
+  // the diviner cups the ball, lifts it to her eye and shows the palm
+  divine: [['cup', [-.3, .3, .9], SKYW, [-.04, -.06, .04]], ['bless', UPW, INW, [0, .1, .02]], ['open', [0, .5, .9], AWAY, [0, .04, .15]]],
   // the marrowmender shows an open hand, rakes, and lets go
   marrow: [['open', UPW, AWAY, [0, -.02, .02]], ['claw', [-.5, .6, .6], DOWNW, [-.06, .04, .06]], ['open', AWAY, DOWNW, [0, .02, .16]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]

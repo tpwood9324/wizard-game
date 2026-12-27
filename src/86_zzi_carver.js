@@ -90,7 +90,7 @@ EACH_FRAME.push(() => {
   if (done > 0) SHED.k = '';
 });
 // seconds until the key can be pressed again. Putting a mask on is nearly free: its wait starts when it is swapped or taken off
-const castWait = (e, sp) => sp.kind === 'wear' ? .5 : sp.finish && masqOn(e) ? 1.4 : sp.cd;
+const castWait = (e, sp) => sp.kind === 'wear' ? .5 : sp.finish && masqOn(e) ? 1.4 : orbCd(e, sp);
 const maskSlot = (e, b) => Object.keys(SLOTS).find(k => { const id = e.build.slots[k]; return id && SPELLS[id].kind === 'wear' && SPELLS[id].beast === b; });
 function coolMask(e, b) {
   const k = maskSlot(e, b);

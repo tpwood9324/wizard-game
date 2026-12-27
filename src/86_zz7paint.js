@@ -145,8 +145,8 @@ function workPuddle(S) {
   for (const u of ents.values()) {
     if (u.dead || u.team !== S.team || !onPaint(u, S)) continue;
     if (S.col === 'green' && own && T > (u.greenT || 0)) { u.greenT = T + .48; giveHeal(S.c.e, u, (S.heal || 15) * .5 * S.c.pw); }   // two pools do not heal twice
-    if (S.col === 'blue') u.st.haste = { u: Math.max(T + .7, has(u, 'haste') ? u.st.haste.u : 0), v: Math.max(1.24, has(u, 'haste') ? u.st.haste.v : 0), el: 'paint' };
-    if (S.col === 'yellow') u.st.light = { u: Math.max(T + .7, has(u, 'light') ? u.st.light.u : 0), v: Math.max(1, has(u, 'light') ? u.st.light.v : 0) };
+    if (S.col === 'blue') u.st.haste = { u: Math.max(T + .7, has(u, 'haste') ? u.st.haste.u : 0), v: Math.max(1.24, has(u, 'haste') ? u.st.haste.v : 0), el: 'paint', by: S.c.e.id };
+    if (S.col === 'yellow') u.st.light = { u: Math.max(T + .7, has(u, 'light') ? u.st.light.u : 0), v: Math.max(1, has(u, 'light') ? u.st.light.v : 0), by: S.c.e.id };
   }
   if (S.col === 'green' || S.col === 'yellow') return;
   for (const u of foes(S.team)) {
