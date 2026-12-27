@@ -246,6 +246,7 @@ function makePaperTiger(col) {
     dispose() { takeAway(root); }
   };
 }
+// solo: each wizard can have only one, and summoning another replaces it
 // folds: it is made where it stands, so it does not rise out of the floor like the others
-UNIT.ptiger = { make: makePaperTiger, folds: true, el: 'paper', hp: 133, spd: 8.4, reach: 1.7, cd: 1, wind: .24, kb: 5, up: 2.5, ahead: 2.8, wake: TIGER_FOLD + .15 };
+UNIT.ptiger = { make: makePaperTiger, folds: true, solo: true, el: 'paper', hp: 133, spd: 8.4, reach: 1.7, cd: 1, wind: .24, kb: 5, up: 2.5, ahead: 2.8, wake: TIGER_FOLD + .15 };
 UNIT_IDS.push('ptiger');
