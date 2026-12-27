@@ -5,7 +5,7 @@ const ROLES = {
   damage: { n: 'Damage', w: 3, k: ['fire', 'storm', 'necro', 'venom', 'blood', 'hunt', 'card', 'bomb', 'paper'] },
   melee: { n: 'Melee', w: 3, k: ['blade', 'fist', 'drake', 'wolf', 'carver', 'tickle', 'music'] },
   zone: { n: 'Zone control', w: 3, k: ['ice', 'earth', 'water', 'gravity', 'craft', 'lore', 'rift'] },
-  trick: { n: 'Trickster', w: 2, k: ['void', 'time', 'thread', 'angler', 'paint', 'food'] },
+  trick: { n: 'Trickster', w: 2, k: ['void', 'time', 'thread', 'angler', 'paint', 'food', 'puzzle'] },
   support: { n: 'Support', w: 2, k: ['lamp', 'smith', 'marrow', 'tea', 'holy', 'nature'] }
 };
 // a second thing the class is good at, shown after its group
@@ -13,7 +13,7 @@ const ROLE_ALSO = {
   necro: 'zone', venom: 'zone', bomb: 'zone', paper: 'trick',
   carver: 'trick', tickle: 'trick', music: 'support',
   gravity: 'trick', lore: 'trick', rift: 'trick',
-  time: 'support', angler: 'zone', paint: 'support',
+  time: 'support', angler: 'zone', puzzle: 'zone', paint: 'support',
   holy: 'damage', nature: 'zone'
 };
 // a class nobody has sorted yet still has to be on screen, so it goes in with Damage

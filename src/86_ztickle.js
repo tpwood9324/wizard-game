@@ -347,7 +347,7 @@ function laughView() {
 function holdPoint(e) {
   if (!has(e, 'grab')) return null;
   const by = unit(e.st.grab.by);
-  if (!by || by.dead || has(by, 'stun') || has(by, 'baby') || has(by, 'freeze')) { delete e.st.grab; return null; }
+  if (!by || by.dead || has(by, 'stun') || changed(by) || has(by, 'freeze')) { delete e.st.grab; return null; }
   return v3(by.pos.x + Math.sin(by.yaw) * 2.3, by.pos.y + .75, by.pos.z + Math.cos(by.yaw) * 2.3);
 }
 
@@ -428,7 +428,7 @@ KIND.tickle = (c, o, dir) => {
   });
   zones.push({ c, custom: true, u: T + sp.dur, tick: T + .12, step() {
     const a = v3(e.pos.x, e.pos.y + 1.3, e.pos.z), b = v3(u.pos.x, u.pos.y + chestY(u), u.pos.z);
-    if (T > this.u || e.dead || !alive(u) || has(e, 'stun') || has(e, 'baby') || has(e, 'freeze') || a.distanceTo(b) > sp.range + 2 || !exposed(a, u, b)) { state.on = false; return false; }
+    if (T > this.u || e.dead || !alive(u) || has(e, 'stun') || changed(e) || has(e, 'freeze') || a.distanceTo(b) > sp.range + 2 || !exposed(a, u, b)) { state.on = false; return false; }
     if (T > this.tick) {
       this.tick = T + .25;
       burst(b, 4, { spd: [1, 3], life: [.4, .8], s0: .11, s1: .04, tile: 8, c: EL.tickle.l2, c2: EL.tickle.l, hdr: 1.4, add: .3, up: 1, spin: 6 });

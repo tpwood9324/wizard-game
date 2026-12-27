@@ -125,7 +125,7 @@ EACH_FRAME.push(dt => {
     if (e.local) P.show.copy(P.spot); else P.show.lerp(P.spot, 1 - Math.exp(-16 * dt));
     P.mark.o.position.set(P.show.x, P.show.y + .09, P.show.z);
     if (!e.local || REPLAY.on) continue;
-    if (!P.ult && (has(e, 'stun') || has(e, 'freeze') || has(e, 'grab') || has(e, 'float') || has(e, 'roll') || has(e, 'baby'))) { tellLeap(e, P, 2); continue; }
+    if (!P.ult && (has(e, 'stun') || has(e, 'freeze') || has(e, 'grab') || has(e, 'float') || has(e, 'roll') || changed(e))) { tellLeap(e, P, 2); continue; }
     const mine = e === me && !e.bot;
     if (mine) steerLeap(P);
     if (T >= P.at && (!mine || !stillHeld(P.key) || T > P.u)) { tellLeap(e, P, 1); continue; }

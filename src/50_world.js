@@ -1,5 +1,6 @@
 // ============================================================ ARENAS
 const W = { havens: [], veils: [], out: null, movers: [], haz: [], flow: [], vis: [], mats: {}, rotors: [], rot: [], shaft: null, low: -2, drop: 5, clk: 0, pits: [], pads: [], bases: [null, null], pv: null, seaY: -26, holes: [], bores: [], cor: [], tape: [], swings: [], cols: [], temp: [], nodes: [], packs: [], spawns: [[], []], root: null, map: '', flames: [], lastMap: '' };
+const PASS = { team: -1, view: -1 };   // whose maze walls are not there: for whoever is moving right now (pushOut), and for the camera (ray)
 const STEP = .55, PH = 1.8, PR = .45;
 
 // ---- colliders. t 0 = turned box, 1 = cylinder, 2 = ring
@@ -55,7 +56,7 @@ function colsAlong(a, b, f) {
 function pushOut(p, R, y0, y1) {
   let hit = false;
   (R > 1.2 ? allCols : f => nearCols(p.x, p.z, f))(c => {
-    if (c.y0 >= y1 || c.y1 <= y0) return; if (c.floor && W.holes.length && inside(c, p.x, p.z, -1.5)) return; const dx = p.x - c.x, dz = p.z - c.z; if (dx * dx + dz * dz > (c.br + R) * (c.br + R)) return; if (W.bores.length && c.still) { const k = throughBore(p, R, y0, y1, c); if (k) { if (k > 1) hit = true; return; } }
+    if (c.y0 >= y1 || c.y1 <= y0 || (c.pass !== undefined && c.pass === PASS.team)) return; if (c.floor && W.holes.length && inside(c, p.x, p.z, -1.5)) return; const dx = p.x - c.x, dz = p.z - c.z; if (dx * dx + dz * dz > (c.br + R) * (c.br + R)) return; if (W.bores.length && c.still) { const k = throughBore(p, R, y0, y1, c); if (k) { if (k > 1) hit = true; return; } }
     if (c.t === 0) {
       const lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c; const qx = clamp(lx, -c.hx, c.hx), qz = clamp(lz, -c.hz, c.hz); let ex = lx - qx, ez = lz - qz; const d = Math.hypot(ex, ez); if (d >= R) return; let nx, nz;
       if (d > 1e-5) { nx = lx + ex / d * (R - d); nz = lz + ez / d * (R - d); } else { const ox = c.hx - Math.abs(lx), oz = c.hz - Math.abs(lz); nx = lx; nz = lz; if (ox < oz) nx = Math.sign(lx || 1) * (c.hx + R); else nz = Math.sign(lz || 1) * (c.hz + R); }
@@ -70,6 +71,7 @@ const RH = { n: v3(), c: null };
 function ray(a, b, rad = 0) {
   let best = 1; const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z; RH.c = null;
   const hit = c => {
+    if (c.pass !== undefined && c.pass === PASS.view) return;
     const mx = (a.x + b.x) / 2 - c.x, mz = (a.z + b.z) / 2 - c.z, R = c.br + rad + Math.hypot(dx, dz) / 2; if (mx * mx + mz * mz > R * R) return;
     const y0 = c.y0 - rad, y1 = c.y1 + rad; let t0 = 0, t1 = best, nx = 0, ny = 0, nz = 0;
     const ox = a.x - c.x, oz = a.z - c.z;
