@@ -356,5 +356,5 @@ addLayers({
   shapeclose: [['o', .5, 'sine', 587, 1175, 0, .5], ['o', .5, 'triangle', 880, 1760, 0, .2]],
   shapeflash: [['o', .4, 'sine', 1760, 440, 0, .5], ['n', .3, 'bandpass', 3400, 700, 1, 1.1], ['o', .3, 'sine', 160, 50, 0, .9]]
 }, { puzzle_c: -17, puzzle_i: -15, cubedone: -18, cubethrow: -16, cubeburst: -13, dotset: -18, dotburn: -18, shapeclose: -16, shapeflash: -13 });
-LOOK.menupiece = () => { const o = new THREE.Mesh(lkGeo('pzMenu', () => jigGeo(.42, .42, [1, -1, 1, -1], .1)), pzPaint(Math.floor(Math.abs(Math.sin(T * 91)) * 6) % 6)); const g = new THREE.Group(); g.add(o); return g; };
+LOOK.menupiece = () => { const o = new THREE.Mesh(lkGeo('pzMenu', () => jigGeo(.42, .42, [1, -1, 1, -1], .1)), pzPaint(LOOK.menupiece.n = ((LOOK.menupiece.n ?? -1) + 1) % 6)); o.scale.setScalar(.45); const g = new THREE.Group(); g.add(o); return g; };
 RINGS.puzzle = { flow: [.026, '#8468ff', '#ffd84a', .02, 0], look: 'menupiece', n: 9, s: .8 };
