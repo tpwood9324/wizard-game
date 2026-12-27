@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-JMzNKp9UYvR5cq0wdKeHYC5KrrMpFaCt/M2aMfNmFXA=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-LVQNwsYWU70/u9zBrBaS6UbfgDDYuN3Teq0KusA6zis=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -119,15 +119,28 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 @media(max-width:760px){#pick.swap :is(#pkBlurb,#pkAgain){display:none}#pkNote{margin-top:4px;font-size:13px;line-height:1.25}#pick.swap #pkBar{margin-top:6px!important}}
 @media(max-height:560px) and (min-width:761px){#pkNote{margin-top:4px;font-size:13px}#pick{gap:6px}#pkInfo h2{font-size:38px}#pkInfo p{font-size:14.5px;margin-top:4px}#pkStart,#pick.swap #pkBlurb{display:none}.pt{height:60px}#pick.swap #pkBar{margin-top:6px!important}#pkBar button{min-height:38px;padding:4px 12px}}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.team{border:1px solid var(--line);border-radius:8px;padding:10px;background:rgba(20,9,14,.4)}
-.team h3{font-size:24px;margin-bottom:6px}
-.team.s h3{color:var(--sol)}.team.u h3{color:var(--umb)}
-.pl{display:flex;gap:6px;align-items:center;padding:3px 0;font-size:16px}
-.pl em{margin-left:auto;flex:none;font-style:normal;font-size:14px;color:var(--dim)}.pl em.ok{color:#8dffab;font-weight:700}
+.team{--tc:var(--sol);border:1px solid color-mix(in srgb,var(--tc) 38%,transparent);border-top:3px solid var(--tc);border-radius:10px;padding:10px 6px 6px;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 20%,transparent),transparent 62%),rgba(20,9,14,.55)}
+.team.u{--tc:var(--umb)}
+.team h3{display:flex;justify-content:space-between;align-items:baseline;font-size:25px;margin:0 2px 8px;color:var(--tc)}
+.team h3 span{font:700 14px/1 "Alegreya Sans",sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}
+#tA,#tB{display:grid;gap:5px}
+.pl{display:flex;gap:5px;align-items:center;min-height:42px;padding:4px;border:1px solid transparent;border-radius:7px;background:rgba(255,240,220,.07);font-size:15.5px;line-height:1.15}
+.pl.me{border-color:rgba(255,226,122,.6);background:rgba(255,226,122,.1)}
+.pl.open{justify-content:center;border:1px dashed var(--line);background:none;color:var(--dim);font-size:14px}
+.pl .who{flex:1;padding:1px 3px;border-radius:5px}
+.pl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl em{display:block;white-space:nowrap;font-style:normal;font-size:13px;color:var(--dim)}.pl em.ok{color:#8dffab;font-weight:700}.pl em.host{color:#ffe27a}
+.crest{position:relative;flex:none;width:30px;height:30px}
+.crest svg{display:block;width:100%;height:100%;border-radius:7px;box-shadow:0 0 0 1px rgba(255,240,220,.25);transition:box-shadow .15s}
+.crest:hover svg{box-shadow:0 0 0 2px var(--c)}
+.crest i{position:absolute;left:0;bottom:calc(100% + 6px);z-index:5;padding:4px 9px;border-radius:6px;border:1px solid var(--c);background:#1c0a12;font-style:normal;font-weight:700;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
+.crest:hover i{opacity:1}
+.pl .mv{flex:none;width:22px;min-height:32px;padding:0 0 2px;font-size:20px;line-height:1}
+.pl .mv:hover,.pl .mv.on{border-color:var(--tc);color:var(--tc)}
+.team.u .mv{order:-1}
+#tradeNote{margin:0;font-size:15px;color:#ffe27a}
 #pick.forbot #pkBlurb{display:none}
-[data-bot]{cursor:pointer;margin:0 -6px;padding:3px 6px;border-radius:6px}[data-bot]:is(:hover,:focus-visible){background:rgba(255,255,255,.12)}[data-bot] em{text-decoration:underline;text-underline-offset:3px}
-.pl svg{width:20px;height:20px;flex:none}
-.pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-bot]{cursor:pointer}[data-bot]:is(:hover,:focus-visible){background:rgba(255,255,255,.12)}[data-bot] em{text-decoration:underline;text-underline-offset:3px}
 .set{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .set label{font-size:15px;color:var(--dim);display:grid;gap:3px}
 .codebox{font-size:34px;font-weight:800;letter-spacing:.14em;line-height:1}
@@ -135,7 +148,7 @@ input[type=range]{width:100%;accent-color:var(--hot);min-height:32px}
 #shopTop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #shopTop h2{font-size:clamp(28px,4vw,44px)}
 #gold{margin-left:auto;margin-right:10px;font-size:28px;font-weight:800;color:var(--sol)}#shClass{min-width:148px}#shRefund{min-width:124px}#bReady{min-width:172px}
-.teams.solo .team h3{color:var(--ink)}
+.teams.solo .team{--tc:#cdb6a6}.teams.solo .team h3{color:var(--ink)}
 #rdyBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#rdyBar.hide{display:none}#rdyBar>b{margin-right:6px;font-size:17px}
 .rc{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-left:4px solid;border-radius:6px;background:rgba(20,9,14,.6);font-size:15.5px;line-height:1.1}.rc svg{width:24px;height:24px;border-radius:5px}.rc em{font-style:normal;font-weight:700;color:#ffc857}.rc.ok{background:rgba(40,96,54,.6)}.rc.ok em{color:#9dffb8}
 .pkt{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--a),rgba(20,6,10,.55) 0);box-shadow:0 0 0 2px rgba(20,6,10,.7);will-change:transform}.pkt::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(24,8,14,.88)}.pkt b{position:relative;font-size:19px;line-height:1}
@@ -300,7 +313,7 @@ body.touch #c21{bottom:auto;top:calc(150px + var(--sat));transform:translateX(-5
 #replay{position:fixed;inset:0;z-index:12;cursor:pointer}#replay.hide{display:none}#replay .bar{position:absolute;left:0;right:0;top:0;height:9vh;background:#0d0508}#replay .bar.b{top:auto;bottom:0}
 #rpCard{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) scale(1.35);transition:all .6s cubic-bezier(.3,.9,.3,1);background:rgba(30,10,16,.86);border:1px solid var(--line);border-radius:12px;padding:12px 24px 12px 16px;white-space:nowrap}#rpCard small{display:block;font:700 26px/1.1 "Grenze Gotisch",serif;color:#ffe27a;margin-bottom:6px}#rpCard>div{display:flex;gap:12px;align-items:center}#rpCard b{display:block;font-size:26px;line-height:1.1}#rpWhat{font-size:17px}#rpIc svg{width:52px;height:52px;border-radius:8px;display:block}
 #replay.run #rpCard{left:calc(28px + var(--sal));top:calc(9vh + 18px);transform:none}#rpSkip{position:absolute;right:calc(28px + var(--sar));bottom:calc(9vh + 14px);font-weight:700;text-shadow:0 1px 6px #1a060c}
-#lobTags{position:fixed;inset:0;z-index:9;overflow:hidden;pointer-events:none}#lobTags>div{position:absolute;left:0;top:0;text-align:center;line-height:1.1;white-space:nowrap;padding:3px 7px 4px;border-radius:6px;background:rgba(24,9,15,.72);border:1px solid transparent}#lobTags .me{border-color:#ffe27a}#lobTags b{display:block;font-size:15px}#lobTags small{display:block;font-size:12.5px;color:var(--dim)}#lobTags em{display:block;font-style:normal;font-size:12px;color:var(--dim)}#lobTags em.ok{color:#8fe08a}@media(max-width:1500px){#lobTags b{font-size:13px}#lobTags small{font-size:11px}#lobTags>div{padding:2px 4px 3px}}@media(max-width:1119px){#lobTags>div{padding:1px 3px}#lobTags b{font-size:11.5px}#lobTags small,#lobTags em{font-size:10px}}
+#lobTags{position:fixed;inset:0;z-index:9;overflow:hidden;pointer-events:none}#lobTags>div{position:absolute;left:0;top:0;text-align:center;line-height:1.1;white-space:nowrap;padding:3px 7px 4px;border-radius:6px;background:rgba(24,9,15,.72);border:1px solid transparent}#lobTags .me{border-color:#ffe27a}#lobTags b{display:block;font-size:15px}#lobTags small{display:flex;justify-content:center;align-items:center;gap:4px;font-size:12.5px;color:var(--dim)}#lobTags svg{width:1.45em;height:1.45em;flex:none;border-radius:3px}#lobTags em{display:block;font-style:normal;font-size:12px;color:var(--dim)}#lobTags em.ok{color:#8fe08a}@media(max-width:1500px){#lobTags b{font-size:13px}#lobTags small{font-size:11px}#lobTags>div{padding:2px 4px 3px}}@media(max-width:1119px){#lobTags>div{padding:1px 3px}#lobTags b{font-size:11.5px}#lobTags small,#lobTags em{font-size:10px}}
 #emoBar{position:absolute;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:auto}#emoBar button{min-height:36px;padding:3px 8px 3px 5px;font-size:14px;white-space:nowrap;background:var(--panel)}#emoBar button:hover{background:rgba(120,66,76,.9)}#emoBar kbd{margin-right:4px}
 @media(max-width:1119px),(max-height:559px){#emoBar{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#emoBar button{flex:none}}
 @media(min-width:1120px){#lobby .side{width:410px}#lobby .side>.row:last-child button{flex:1}#lStart{flex:1 0 100%!important}}
@@ -522,8 +535,9 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
   <div class="row" style="justify-content:space-between"><h2 id="lobT">Match lobby</h2><div id="codeWrap" class="row"><span class="codebox" id="codeShow"></span><button id="bCopy">Copy</button></div></div>
   <div class="panel" style="flex:1;display:grid;gap:14px;align-content:start">
     <div id="lobMode"><div class="chips seg" id="modeRow"></div><p id="modeInfo" class="dim" style="margin:8px 0 0;font-size:15.5px"></p></div>
-    <div id="schools"></div><p id="schoolInfo"></p><button id="bBook">See every class’s spells and powers</button>
-    <div class="teams"><div class="team s"><h3>Sol</h3><div id="tA"></div></div><div class="team u"><h3>Umbra</h3><div id="tB"></div></div></div>
+    <div id="schools"></div><p id="schoolInfo"></p>
+    <div class="teams"><div class="team s"><h3>Sol<span id="nA"></span></h3><div id="tA"></div></div><div class="team u"><h3>Umbra<span id="nB"></span></h3><div id="tB"></div></div></div>
+    <p id="tradeNote" class="hide" role="status"></p>
     <button id="bSwap">Switch team</button>
     <div class="set" id="cfg"></div>
   </div>
@@ -682,7 +696,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 151';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 152';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -12256,6 +12270,29 @@ function fillBots() {
   if (MS.ph === 'lobby') for (const r of MS.ps) if (r[5]) { const k = BOT_CLASS.get(r[0]); if (k) r[3] = k; else if (MS.ps.some(q => !q[5] && q[3] === r[3])) r[3] = botSchool(r[2]); }   // someone real just took that class
   { const used = new Set(); for (const r of MS.ps) { let c = r[13]; if (!(c >= 0) || used.has(c)) { c = 0; while (used.has(c) || MS.ps.some(q => q !== r && q[13] === c)) c++; r[13] = c % 8; } used.add(r[13]); } }   // a colour each, kept for as long as they stay
   syncRoster(); pushRoster();
+}
+// the host moving somebody to the other team. A full team gives up one of its computer wizards in exchange, who keeps its name and class.
+// Returns false when the other team is full of real players: then somebody has to be chosen to trade places
+function moveAcross(id) {
+  const r = row(id);
+  if (!r || !isHost() || MS.ph !== 'lobby') return true;
+  const from = r[2], to = 1 - from;
+  if (teamCount(to) >= MS.cfg.size) {
+    const bot = MS.ps.findLast(q => q[5] && q[2] === to);
+    if (!bot) return false;
+    bot[2] = from;
+  }
+  r[2] = to;
+  fillBots();
+  return true;
+}
+function tradePlaces(a, b) {
+  const p = row(a), q = row(b);
+  if (!p || !q || !isHost() || MS.ph !== 'lobby' || p[2] === q[2]) return;
+  const t = p[2];
+  p[2] = q[2];
+  q[2] = t;
+  fillBots();
 }
 function hostPeers() { // react to what guests publish about themselves
   let ch = false; for (const p of NET.peers.values()) {
@@ -30442,7 +30479,7 @@ function drawBook() {
   if (any.length) h += '<h3>Open to every class</h3>' + any.map(card).join(''); h += '<h3>Passive powers</h3>' + passivesFor(k).map(id => { const q = PASSIVES[id]; return `<div class="card">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${q.price} gold, up to ${q.max}</small><p>${q.d}</p></div>`; }).join('');
   $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; const now = pickNow(); $('bookPick').textContent = now === k ? (SWAP.on ? 'Chosen: ' : 'Playing ') + C.name : (SWAP.on ? 'Choose ' : 'Play ') + C.name; $('bookPick').disabled = now === k || (MS && MS.ph !== 'lobby' && !SWAP.on);
 }
-$('bBook').onclick = () => { sfx('ui'); BOOK.k = save.school; drawBook(); show('book'); }; $('bookBack').onclick = () => { sfx('ui'); show('book', false); };
+$('bookBack').onclick = () => { sfx('ui'); show('book', false); };
 $('bookTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BOOK.k = b.dataset.s; sfx('ui'); drawBook(); });
 $('bookPick').onclick = () => { if (screenNow === 'pick') show('book', false); chooseClass(BOOK.k); drawBook(); };
 addEventListener('keydown', e => { if (e.code === 'Escape' && !$('book').classList.contains('hide')) show('book', false); });
@@ -30458,13 +30495,70 @@ document.addEventListener('click', e => {
   const under = innerHeight - r.bottom - 12, over = r.top - 12; if (under > 260 || under > over) { L.style.top = r.bottom + 4 + 'px'; L.style.maxHeight = under + 'px'; } else { L.style.bottom = innerHeight - r.top + 4 + 'px'; L.style.maxHeight = over + 'px'; } show('ddList'); const on = L.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 });
 addEventListener('keydown', e => { if (e.code === 'Escape' && DD.sel) { closeDD(); e.stopImmediatePropagation(); } }, true); addEventListener('resize', closeDD);
+// a class's emblem. Kept once made, because icon() gives every new one a different id and the page would be redrawn for nothing.
+// where: 'list' or 'tag', so the two never share an id
+const CREST = { list: {}, tag: {} };
+const crest = (where, k) => CREST[where][k] || (CREST[where][k] = icon(SCH_ICON[k], k));
+// the team boxes. TRADE.id: who the host is moving onto a team that is full of real players, or 0
+const TRADE = { id: 0 };
+const canMove = () => isHost() && MS.ph === 'lobby' && !noTeams() && !mixed();
+function tradeRow() {
+  const r = TRADE.id && canMove() ? row(TRADE.id) : null;
+  if (r && teamCount(1 - r[2], false) >= MS.cfg.size) return r;
+  TRADE.id = 0;
+  return null;
+}
+function moveButton(r, trade) {
+  if (!canMove()) return '';
+  const name = esc(r[1]), to = TEAMS[1 - r[2]].name;
+  if (trade && trade[0] === r[0]) return `<button class="mv on" data-move="${r[0]}" title="Cancel" aria-label="Cancel moving ${name}">\u00d7</button>`;
+  if (trade && trade[2] !== r[2]) return `<button class="mv on" data-trade="${r[0]}" title="Trade places with ${esc(trade[1])}" aria-label="Trade ${name} with ${esc(trade[1])}">\u21c4</button>`;
+  return `<button class="mv" data-move="${r[0]}" title="Move to ${to}" aria-label="Move ${name} to ${to}">${r[2] ? '\u2039' : '\u203a'}</button>`;
+}
+function teamRow(r, hostId, trade) {
+  const host = isHost(), mine = r[10] === NET.id, k = r[3], cls = SCHOOLS[k].name;
+  let state = '';
+  if (r[5]) state = host ? '<em class="pickbot">Bot \u00b7 Change</em>' : '<em>Bot</em>';
+  else if (NET.mode === 'solo') state = '<em>You</em>';
+  else if (r[10] === hostId) state = '<em class="host">Host</em>';
+  else if (mine ? readyFlag : r[12]) state = '<em class="ok">Ready</em>';
+  else state = '<em>Choosing</em>';
+  const pickBot = host && r[5] ? ` data-bot="${r[0]}" role="button" tabindex="0" title="Choose a class for ${esc(r[1])}"` : '';
+  return `<div class="pl${mine ? ' me' : ''}"><div class="crest" style="--c:${EL[k].c}" role="img" aria-label="${cls}">${crest('list', k)}<i>${cls}</i></div><div class="who"${pickBot || ` title="${esc(r[1])}"`}><b>${esc(r[1])}</b>${state}</div>${moveButton(r, trade)}</div>`;
+}
+function drawTeams(hostId) {
+  const trade = tradeRow();
+  for (const t of [0, 1]) {
+    const L = MS.ps.filter(r => r[2] === t);
+    let h = L.map(r => teamRow(r, hostId, trade)).join('');
+    for (let i = L.length; i < MS.cfg.size; i++) h += '<div class="pl open">Open spot</div>';
+    fill(t ? 'tB' : 'tA', h);
+    setT(t ? 'nB' : 'nA', L.length + ' / ' + MS.cfg.size);
+  }
+  show('tradeNote', !!trade);
+  if (trade) setT('tradeNote', `${TEAMS[1 - trade[2]].name} is full. Choose who trades places with ${trade[1]}`);
+}
+document.querySelector('.teams').addEventListener('click', e => {
+  const b = e.target.closest('.mv');
+  if (!b || !MS || !canMove()) return;
+  sfx('ui');
+  if (b.dataset.trade) {
+    tradePlaces(TRADE.id, +b.dataset.trade);
+    TRADE.id = 0;
+  } else {
+    const id = +b.dataset.move;
+    if (TRADE.id === id) TRADE.id = 0;
+    else TRADE.id = moveAcross(id) ? 0 : id;
+  }
+  drawLobby();
+});
 function drawLobby() {
   if (!MS) return; const host = isHost(), solo = NET.mode === 'solo'; setT('lobT', solo ? 'Practice match' : 'Match lobby'); show('codeWrap', !solo); setT('codeShow', NET.code);
   const hostId = host ? NET.id : (hostPeer() || {}).id;
   { const k = save.school; fill('schools', `<button class="mine" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><span><b>${SCHOOLS[k].name}</b><small>Choose your class</small></span></button>`); }
   $('schoolInfo').textContent = SCHOOLS[save.school].blurb;
-  [0, 1].forEach(t => { $(t ? 'tB' : 'tA').innerHTML = MS.ps.filter(r => r[2] === t).map(r => `<div class="pl"${host && r[5] ? ` data-bot="${r[0]}" role="button" tabindex="0" title="Choose a class for ${esc(r[1])}"` : ''}>${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : r[5] ? ' <span class="dim">bot</span>' : ''}</span>${r[5] ? host ? '<em>Change</em>' : '' : solo ? '' : r[10] === hostId ? '<em>Host</em>' : (r[10] === NET.id ? readyFlag : r[12]) ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`).join('') || '<div class="dim">Waiting for a wizard</div>'; });
-  { const ffa = noTeams() || mixed(), h = document.querySelectorAll('.team h3'); h[0].textContent = ffa ? 'Wizards' : 'Sol'; h[1].textContent = ffa ? '\u00a0' : 'Umbra'; show('bSwap', !ffa); document.querySelector('.teams').classList.toggle('solo', ffa); }
+  drawTeams(hostId);
+  { const ffa = noTeams() || mixed(), h = document.querySelectorAll('.team h3'); h[0].firstChild.textContent = ffa ? 'Wizards' : 'Sol'; h[1].firstChild.textContent = ffa ? '\u00a0' : 'Umbra'; show('bSwap', !ffa); document.querySelector('.teams').classList.toggle('solo', ffa); }
   const C = MS.cfg, sel = (id, n, o, v) => `<div class="fld"><span>${n}</span><select id="c-${id}" hidden ${host ? '' : 'disabled'}>${o.map(([a, b]) => `<option value="${a}" ${String(a) === String(v) ? 'selected' : ''}>${b}</option>`).join('')}</select><button class="dd" data-dd="c-${id}" ${host ? '' : 'disabled'}>${(o.find(q => String(q[0]) === String(v)) || o[0])[1]}</button></div>`;
   const M = modeOf(); $('modeRow').innerHTML = Object.keys(MODES).map(k => `<button data-m="${k}" class="${C.mode === k ? 'on' : ''}" ${host ? '' : 'disabled'}>${MODES[k].name}</button>`).join(''); $('modeInfo').textContent = M.d;
   fill('cfg', mapButton(C.map, host) + sel('size', noTeams() ? 'Players' : 'Team size', [1, 2, 3, 4].filter(n => n >= minSize()).map(n => [n, noTeams() ? n * 2 + ' wizards' : n + ' v ' + n]), C.size) + sel('diff', 'Computer wizards', [...DIFF.map((d, i) => [i, d.n]), ...(solo ? [] : [[-1, 'None']])], C.diff) + sel(M.key, M.goal, M.opts.map(n => [n, n]), C[M.key]) + (noTeams() ? '' : sel('teams', 'Teams', [[0, 'Pick your own'], [1, 'Random each match']], C.teams ? 1 : 0)) + sel('rounds', 'Rounds to win', [1, 2, 3, 4].map(n => [n, n]), C.rounds) + sel('bans', 'Class draft', draftOptions(), C.bans));
@@ -33311,6 +33405,123 @@ const skyNow = () => ROOM.on ? ROOM.sky : MAPS[W.map].sky;
 // something to stand on, so that spells shown here find the ground
 const roomFloor = () => Object.assign(cylCol(ROOM.c.x, -6, ROOM.c.z, ROOM_R, 6), { floor: true });
 
+// ---- the menu sky: dusk over a mountain range, with a moon, drifting clouds, stars and a distant castle.
+// Everything is worked out from the direction looked in. The clouds are the only costly part, so their noise is drawn once, into a small picture that repeats
+const SKY = {
+  moon: { a: .15, h: .168, r: .046 },   // a: to the right of straight ahead, h: up, r: size, all in radians
+  castle: -.21,                        // where the castle stands, to the right of straight ahead
+  drift: .0011,                        // how fast the clouds move
+  meteor: 11,                          // seconds from one shooting star to the next
+};
+function cloudNoise() {
+  const S = 256, px = new Uint8Array(S * S * 4), seed = (x, y, p) => { const n = Math.sin((x % p) * 127.1 + (y % p) * 311.7 + p * 7.3) * 43758.5453; return n - Math.floor(n); };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    let v = 0, amp = .5;
+    for (let p = 4; p <= 128; p *= 2) {
+      const fx = x / S * p, fy = y / S * p, ix = Math.floor(fx), iy = Math.floor(fy);
+      const tx = fx - ix, ty = fy - iy, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+      const a = lerp(seed(ix, iy, p), seed(ix + 1, iy, p), sx), b = lerp(seed(ix, iy + 1, p), seed(ix + 1, iy + 1, p), sx);
+      v += lerp(a, b, sy) * amp;
+      amp *= .5;
+    }
+    const i = (y * S + x) * 4;
+    px[i] = px[i + 1] = px[i + 2] = clamp(v * 255, 0, 255);
+    px[i + 3] = 255;
+  }
+  const t = new THREE.DataTexture(px, S, S);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
+const SKY_FRAG = `varying vec3 d;
+uniform vec3 top,mid,low;uniform vec2 view;uniform vec4 moon;uniform float t,drift,castle,meteor;uniform sampler2D noise;
+const float TAU=6.2831853;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+// the picture's own mip choice breaks where the angle wraps round, so the detail is picked by hand
+float N(vec2 p){return textureLod(noise,p,0.).r;}
+float stars(vec2 p,float size,float rare){
+ vec2 i=floor(p),q=fract(p)-.5;float r=h2(i);
+ q-=(vec2(h2(i+3.1),h2(i+7.7))-.5)*.6;
+ float tw=.65+.35*sin(t*(1.+r*2.5)+r*90.);
+ return step(rare,h2(i+1.3))*smoothstep(size,0.,length(q))*tw*(.35+.65*r);}
+float tower(float x,float c,float w,float h){float k=abs(x-c);return k<w?h:k<w*1.5?h+(w*1.5-k)*-9.:-1.;}
+float roof(float x,float c,float w,float h,float tall){float k=abs(x-c);return k<w*1.3?h+tall*(1.-k/(w*1.3)):-1.;}
+void main(){
+ vec3 v=normalize(d);float h=v.y;vec2 g=normalize(v.xz+1e-5);
+ float a=atan(g.x*-view.y+g.y*view.x,dot(g,view)),el=asin(clamp(h,-1.,1.)),f=dot(g,view)*.5+.5,glow=f*f*f;
+ // dusk, from gold at the hills to deep blue overhead
+ vec3 rose=mix(mid,vec3(.62,.13,.25),.55*glow),c=mix(low*(.4+.95*glow),rose,smoothstep(0.,.17,h));
+ c=mix(c,mid*.8,smoothstep(.12,.32,h));c=mix(c,top,smoothstep(.22,.72,h));
+ float night=smoothstep(.07,.4,h);
+ // a pale band of far stars across the sky, then the stars themselves
+ float band=dot(v,normalize(vec3(view.x*.35+.5,.62,view.y*.35-.5))),dust=N(vec2(a/TAU*3.,el*.6)),milk=exp(-band*band*26.)*smoothstep(.3,.75,dust);
+ c+=mix(vec3(.16,.13,.42),vec3(.42,.2,.4),dust)*milk*night*.75;
+ vec2 q=vec2(a*cos(el),el);
+ c+=vec3(.85,.9,1.)*stars(q*46.,.09,.72)*night*1.5+vec3(1.,.86,.72)*stars(q*21.+9.,.055,.8)*night*3.;
+ // the moon, with a soft halo
+ vec2 m=vec2((a-moon.x)*cos(el),el-moon.y)/moon.z;float md=length(m);
+ float disc=smoothstep(1.02,.98,md),sea=N(m*.17+.31);
+ vec3 mc=vec3(1.,.86,.72)*(1.15-.5*smoothstep(.42,.62,sea))*(1.-.25*md*md);
+ c+=vec3(1.,.6,.45)*(.26*exp(-max(md-1.,0.)*1.1)+.1*exp(-md*.28));
+ c=mix(c,mc*1.25,disc);
+ // two sheets of cloud, thin and high over thick and low. Their undersides catch the last of the sun
+ float w=t*drift;
+ vec2 hi=vec2(a/TAU*4.+w*.6,el*2.1+.13);float th=smoothstep(.5,.78,N(hi+N(hi*3.)*.05))*smoothstep(.04,.16,h)*smoothstep(1.2,.4,h);
+ c=mix(c,mix(mid*1.1,vec3(1.,.42,.36),.75*glow)*1.05,th*.5);
+ vec2 lo=vec2(a/TAU*7.-w,el*3.1);float n=N(lo)*.72+N(lo*3.+w)*.28,up=N(lo+vec2(.0,.035))*.72+N((lo+vec2(.0,.012))*3.+w)*.28;
+ float bank=smoothstep(.53,.68,n+.08*smoothstep(.2,.05,abs(h-.1))-.12*smoothstep(.2,.5,h))*smoothstep(-.01,.05,h);
+ float lit=clamp(.5+(up-n)*7.,0.,1.);
+ vec3 dark=mix(top*1.3,mid*.75,.6),gold=mix(vec3(.75,.24,.32),vec3(1.35,.66,.34),glow);
+ c=mix(c,mix(dark,gold,lit*(.35+.65*glow))+vec3(1.,.8,.6)*exp(-md*.7)*.35,bank*.82);
+ // now and then, a shooting star
+ float k=floor(t/meteor),s=(t-k*meteor)/.9;
+ if(k>0.&&s<1.){vec2 o=vec2(h2(vec2(k,1.))*1.1-.55,.2+h2(vec2(k,2.))*.12),dr=normalize(vec2(h2(vec2(k,3.))>.5?1.:-1.,-.38)),z=q-o-dr*s*.5;float al=dot(z,dr),ac=length(z-dr*al);
+  c+=vec3(1.,.93,.85)*2.6*smoothstep(.0004+.0014*smoothstep(-.16,0.,al),0.,ac)*smoothstep(-.16,0.,al)*step(al,0.)*sin(s*3.14159)*(1.-disc)*(1.-bank);}
+ // three rows of mountains, paler and mistier the farther off they are
+ float r1=.088+.05*(N(vec2(a/TAU*5.,.37))-.5)*2.+.022*abs(fract(a*2.9)-.5)+.014*(N(vec2(a/TAU*32.,.71))-.5);
+ float r2=.05+.055*(N(vec2(a/TAU*7.,.62))-.5)*2.+.012*(N(vec2(a/TAU*40.,.17))-.5);
+ float r3=.012+.04*(N(vec2(a/TAU*9.,.88))-.5)*2.+.008*(N(vec2(a/TAU*60.,.45))-.5);
+ r2+=.026*exp(-pow((a-castle)/.05,2.));   // the hill the castle stands on
+ float e=.0016;
+ vec3 haze=mix(mid,low,.25+.55*glow);
+ float snow=smoothstep(.0,.03,h-r1+.022)*smoothstep(.44,.56,N(vec2(a/TAU*30.+h*3.,h*9.)));
+ vec3 c1=mix(mix(haze*.5,mid*.72,smoothstep(.0,.09,h)),vec3(1.,.55,.45)*(.35+.55*glow),snow*.55);
+ c=mix(c,c1,smoothstep(e,-e,h-r1));
+ // the castle stands on the middle row
+ float x=(a-castle)/.72,b=r2-.004,y=b+(h-b)/.72,cs=max(max(tower(x,0.,.007,b+.075),roof(x,0.,.007,b+.075,.03)),max(tower(x,-.024,.005,b+.05),roof(x,-.024,.005,b+.05,.022)));
+ cs=max(cs,max(max(tower(x,.022,.0055,b+.058),roof(x,.022,.0055,b+.058,.024)),max(tower(x,.043,.004,b+.036),roof(x,.043,.004,b+.036,.018))));
+ cs=max(cs,abs(x-.008)<.036?b+.03+.003*step(.5,fract(x*170.)):-1.);
+ vec3 c2=mix(haze*.42,mid*.36,smoothstep(-.01,.06,h));
+ c=mix(c,mix(c2,mid*.26,smoothstep(-.01,.03,y-b)),smoothstep(e,-e,y-cs));
+ vec2 wn=vec2(x*170.,(y-b)*110.);float win=step(y,cs-.006)*step(b+.012,y)*step(.7,h2(floor(wn)))*smoothstep(.32,.2,max(abs(fract(wn.x)-.5),abs(fract(wn.y)-.5)*.8));
+ c+=vec3(1.7,.85,.3)*win*(.75+.25*sin(t*1.3+h2(floor(wn))*40.));
+ c=mix(c,c2,smoothstep(e,-e,h-r2));
+ c=mix(c,haze*.75,.4*smoothstep(.05,.0,abs(h-.012))*smoothstep(.35,.7,N(vec2(a/TAU*5.+w*2.,h*4.))));
+ // the nearest row is wooded along the top, with mist lying in the valley below it
+ r3+=.0045*N(vec2(a/TAU*240.,.29));
+ float vale=smoothstep(.02,-.1,h-r3)*(.55+.9*N(vec2(a/TAU*3.-w*2.,h*4.)));
+ c=mix(c,mix(mid*.17,mix(mid,haze,.35)*.42,clamp(vale,0.,1.)*.8),smoothstep(e,-e,h-r3));
+ gl_FragColor=vec4(mix(c,top*.35,smoothstep(-.12,-.45,h)),1.);}`;
+function roomSky() {
+  const s = ROOM.sky, u = {
+    top: { value: new THREE.Color(s.top) }, mid: { value: new THREE.Color(s.mid) }, low: { value: new THREE.Color(s.low) },
+    view: { value: new THREE.Vector2(-Math.sin(ROOM.a), -Math.cos(ROOM.a)) },
+    moon: { value: new THREE.Vector4(SKY.moon.a, SKY.moon.h, SKY.moon.r, 0) },
+    castle: { value: SKY.castle }, drift: { value: SKY.drift }, meteor: { value: SKY.meteor },
+    noise: { value: cloudNoise() }, t: { value: 0 },
+  };
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: u, fragmentShader: SKY_FRAG,
+    vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}' });
+  const o = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 16), m);
+  o.frustumCulled = false;
+  o.renderOrder = 10;   // after the solid things, so what they cover is never worked out
+  o.onBeforeRender = () => { if (!calm.matches) u.t.value = T % 7200; };
+  return o;
+}
+
 function buildRoom() {
   const g = ROOM.g = new THREE.Group(), s = ROOM.sky, M = ROOM.mats;
   M.floor = borable(pbr('flag', '#cdbcc4'));
@@ -33335,19 +33546,7 @@ function buildRoom() {
   add(M.glow, new THREE.TorusGeometry(6.6, .03, 6, 96).rotateX(Math.PI / 2)).castShadow = false;
   g.position.copy(ROOM.c);
   scene.add(g);
-  // the sky is a few blended colours, some stars and two rows of hills: next to nothing to draw
-  ROOM.dome = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: new THREE.Color(s.top) }, mid: { value: new THREE.Color(s.mid) }, low: { value: new THREE.Color(s.low) }, view: { value: new THREE.Vector2(-Math.sin(ROOM.a), -Math.cos(ROOM.a)) } },
-    vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
-    fragmentShader: `varying vec3 d;uniform vec3 top,mid,low;uniform vec2 view;
-     float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-     void main(){vec3 v=normalize(d);float h=v.y,f=dot(normalize(v.xz+1e-5),view)*.5+.5,a=atan(v.x,v.z);
-      vec3 c=mix(low*(.35+.65*f*f),mid,smoothstep(-.02,.26,h));c=mix(c,top,smoothstep(.16,.7,h));
-      vec2 q=v.xz/(abs(h)+.35)*60.,i=floor(q);float r=h2(i);c+=vec3(.8,.88,1.)*step(.95,r)*smoothstep(.1,.0,length(fract(q)-.5))*smoothstep(.15,.5,h);
-      float far=.075+.03*sin(a*7.+1.)+.018*sin(a*17.),near=.02+.028*sin(a*5.+4.)+.014*sin(a*13.+2.);
-      c=mix(c,mix(mid,low,.3)*.62,smoothstep(.004,-.004,h-far));c=mix(c,mid*.3,smoothstep(.004,-.004,h-near));
-      gl_FragColor=vec4(mix(c,top*.35,smoothstep(0.,-.35,h)),1.);}` }));
-  ROOM.dome.frustumCulled = false;
-  ROOM.dome.renderOrder = -10;
+  ROOM.dome = roomSky();
   const es = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
   es.add(ROOM.dome.clone());
   ROOM.env = pm.fromScene(es, .02, 1, 800);
@@ -33551,7 +33750,7 @@ function stepStage(dt) {
     if (r[3] === 'tickle') { if (e.hands && e.hands.style !== handStyle(e)) dropPair(e); if (!e.hands) e.hands = newPair(e); e.hands.L.forEach(h => { h.g.visible = true; }); placePair(e.hands, m.root.position, s.yaw, 0, dt); e.hands.L.forEach(h => { h.g.position.lerp(_a.set(s.p.x, y + 1.2, s.p.z), .3); h.g.scale.multiplyScalar(.6); }); }   // smaller and closer in than in a fight, so they do not cover the neighbours
     else if (!m.A.bare) { m.tip(_p); const c = m.glowC; P(_p.x, _p.y, _p.z, 0, 0, 0, .05, .3 + m.A.cast * .4, .26, 0, [c.r, c.g, c.b], .3, { hdr: 1.3 }); }
     const mine = r[10] === NET.id, solo = NET.mode === 'solo', ready = mine ? readyFlag : r[12], host = r[10] === (isHost() ? NET.id : (hostPeer() || {}).id);
-    tags += `<div data-id="${e.id}" class="${mine ? 'me' : ''}"><b>${esc(r[1])}</b><small>${SCHOOLS[r[3]].name}</small>${solo || r[5] ? '' : host ? '<em>Host</em>' : ready ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`;
+    tags += `<div data-id="${e.id}" class="${mine ? 'me' : ''}"><b>${esc(r[1])}</b><small>${crest('tag', r[3])}${SCHOOLS[r[3]].name}</small>${solo || r[5] ? '' : host ? '<em>Host</em>' : ready ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`;
   }
   for (const id of LSTAGE.was.keys()) if (!here.has(id)) LSTAGE.was.delete(id);
   fill('lobTags', tags);

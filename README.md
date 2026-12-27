@@ -23,6 +23,8 @@ The team that loses a round gets 300 extra gold to help it catch up (`ROUND_GOLD
 
 You can also practise alone against bots.
 
+The host can move anybody to the other team with the arrow beside their name (`moveAcross` in `src/80_game.js`). A full team sends a computer wizard back in exchange. If it is full of real players, the host picks who trades places. There are no arrows when teams are random or the mode has none.
+
 ## Computer wizards
 
 They play with a person's limits. They only go after somebody they can see in front of them, hear close by or have just been hit by, and otherwise search where they last saw someone. They see your movements slightly late, so a quick change of direction throws off their aim. They let go of the main spell now and then, and think about one other spell at a time.
@@ -126,6 +128,10 @@ Five recordings in `music/`: `lobby` for the title screen and lobby, `select` fo
 To add a battle song, put the file in `music/`, add it to `TRACKS` with its length in seconds, and add its name to `ARENA_SONGS`. For a clean loop, the file needs one full pass followed by the first second of the song again.
 
 The orchestra and percussion are recordings from Versilian Studios' VSCO 2 Community Edition (public domain, CC0). The choir, electric piano, guitars and drum kit are from GeneralUser GS by S. Christian Collins.
+
+## Menu sky
+
+The dusk sky behind the title, lobby, wardrobe and class screens is `SKY` and `SKY_FRAG` in `src/94_room.js`. `SKY` sets where the moon and castle are, how fast the clouds drift and how often a shooting star falls. It stands still for anybody whose computer asks for reduced motion.
 
 ## Lighting
 
