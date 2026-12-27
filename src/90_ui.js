@@ -65,7 +65,7 @@ function drawHud(dt) {
   if (me && !me.dead || MS.ph !== 'fight') { show('dcard', false); show('recap', false); } if (T > ui.banT) $('ban').style.opacity = Math.max(0, +$('ban').style.opacity - dt * 4); $('hurt').style.opacity = Math.max(FX.hurt, me && !me.dead && me.hp < me.maxHp * .3 ? .35 + .15 * Math.sin(T * 6) : 0);
   if (me) {
     const k = clamp(me.hp / me.maxHp, 0, 1); $('hpn').innerHTML = `${Math.ceil(Math.max(0, me.hp))} <small>/ ${me.maxHp}${me.shieldU > T && me.shield > 0 ? ' + ' + Math.round(me.shield) : ''}</small>`; const b = $('hpb').children; b[0].style.transform = b[1].style.transform = `scaleX(${k})`; b[2].style.transform = `scaleX(${me.shieldU > T ? clamp(me.shield / me.maxHp, 0, 1) : 0})`; barMood(k);
-    const L = { safe: [me.sanc && MS.ph === 'fight' ? sancLeft(me) > 0 ? 'Safe in here for ' + Math.ceil(sancLeft(me)) : 'Time to go' : 'Protected ' + (MS.ph === 'fight' && me.st.safe ? Math.max(1, Math.ceil(me.st.safe.u - T)) : ''), '#ffffff'], burn: ['Burning', '#ff8a4a'], poison: ['Poisoned', '#b6f05a'], slow: ['Slowed', '#8fdcff'], root: ['Rooted', '#c2e86a'], freeze: ['Frozen', '#c8f1ff'], stun: ['Stunned', '#ffe27a'], haste: ['Quick', '#ff9fd8'], surge: ['Ley surge', '#ff8fd0'], float: ['Suspended', '#d3b0ff'], heavy: ['Crushed', '#b98bff'], light: ['Weightless', '#ead6ff'], blind: ['Blinded', '#ff7a86'], hidden: ['Unseen', '#9dffb8'], encase: ['Untouchable', '#c8f1ff'], parry: ['Parrying', '#bfe0ff'], edge: ['Sharpened', '#ffe27a'], bleed: ['Bleeding', '#ff8a96'], frenzy: ['Frenzy', '#ff5a72'], rig: ['War Rig', '#9ff2ff'], age: ['Ageing', '#ffd9a0'], mark: ['Marked', '#ffd9a0'], borrow: ['Borrowed time', '#8ff0d8'], laugh: ['Laughing', '#ff9fe6'], grab: ['Grabbed', '#ff9fe6'], ...newLabels(me) }; const s = Object.keys(L).filter(n => has(me, n)).map(n => `<span style="color:${L[n][1]}">${L[n][0]}</span>`).join(''); if ($('sts').innerHTML !== s) $('sts').innerHTML = s;
+    const L = { safe: [me.sanc && MS.ph === 'fight' ? sancLeft(me) > 0 ? 'Safe in here for ' + Math.ceil(sancLeft(me)) : 'Time to go' : 'Protected ' + (MS.ph === 'fight' && me.st.safe ? Math.max(1, Math.ceil(me.st.safe.u - T)) : ''), '#ffffff'], burn: ['Burning', '#ff8a4a'], poison: ['Poisoned', '#b6f05a'], slow: ['Slowed', '#8fdcff'], root: ['Rooted', '#c2e86a'], freeze: ['Frozen', '#c8f1ff'], stun: ['Stunned', '#ffe27a'], haste: ['Quick', '#ffe14a'], surge: ['Ley surge', '#ff8272'], float: ['Suspended', '#d3b0ff'], heavy: ['Crushed', '#b98bff'], light: ['Weightless', '#ead6ff'], blind: ['Blinded', '#ff7a86'], hidden: ['Unseen', '#9dffb8'], encase: ['Untouchable', '#c8f1ff'], parry: ['Parrying', '#bfe0ff'], edge: ['Sharpened', '#ff8272'], bleed: ['Bleeding', '#ff8a96'], frenzy: ['Frenzy', '#ff5a72'], rig: ['War Rig', '#9ff2ff'], age: ['Ageing', '#ffd9a0'], mark: ['Marked', '#ffd9a0'], borrow: ['Borrowed time', '#8ff0d8'], laugh: ['Laughing', '#ff9fe6'], grab: ['Grabbed', '#ff9fe6'], ...newLabels(me) }; const s = Object.keys(L).filter(n => has(me, n)).map(n => `<span style="color:${L[n][1]}">${L[n][0]}</span>`).join(''); if ($('sts').innerHTML !== s) $('sts').innerHTML = s;
     drawBar(); drawFlagMe();
     if (me.dead && MS.ph === 'fight' && !KC.on) { if (T > ui.banT - .4) { $('ban').style.opacity = 1; ui.banT = T + .4; const h = $('ban').children; h[0].textContent = me.respawn ? Math.max(1, Math.ceil(me.respawn - T)) : 'Out this round'; h[1].textContent = me.respawn ? 'until you return' : 'Your team has no respawns left. Watching ' + ((CAM.spec && CAM.spec.name) || 'the arena'); } }
   }
@@ -102,7 +102,7 @@ function drawFlagMe() {
 // what the bar shows for the Mask Carver: a worn mask keeps its own picture, and the punch key shows the finisher it would do
 const ownFace = id => id === 'maskoff' ? '' : id, punchFace = e => e.school === 'carver' ? formSpell(e, 'punch') || 'maskoff' : 'punch';
 function drawBar() {
-  const S = moonstruck(me) ? Object.assign({}, me.build.slots, { pri: 'moonhowl' }) : me.school === 'carver' ? Object.fromEntries(Object.keys(SLOTS).map(k => [k, ownFace(formSpell(me, k)) || me.build.slots[k]])) : me.build.slots, sig = me.id + me.school + punchFace(me) + JSON.stringify(S) + TOUCH.on; if (sig !== barSig) { barSig = sig; $('bar2').innerHTML = Object.keys(SLOTS).filter(k => S[k]).map(k => `<div class="sl" id="sl-${k}">${spellIcon(S[k])}<i></i><kbd>${keyOf(k)}</kbd><b></b></div>`).join('') + `<div class="sl" id="sl-dodge">${icon('dash', 'arcane')}<i></i><kbd>${keyOf('dodge')}</kbd><b></b></div>` + (noHook(me) && me.school !== 'carver' ? '' : `<div class="sl" id="sl-punch">${spellIcon(punchFace(me))}<i></i><kbd>${keyOf('punch')}</kbd><b></b></div>`); if (TOUCH.on) buildTouch(); }
+  const S = moonstruck(me) ? Object.assign({}, me.build.slots, { pri: 'moonhowl' }) : me.school === 'carver' ? Object.fromEntries(Object.keys(SLOTS).map(k => [k, ownFace(formSpell(me, k)) || me.build.slots[k]])) : me.build.slots, sig = jumbleKey(me) + me.id + me.school + punchFace(me) + JSON.stringify(S) + TOUCH.on; if (sig !== barSig) { barSig = sig; $('bar2').innerHTML = Object.keys(SLOTS).map(k => jumbled(me, k)).filter(k => S[k]).map(k => `<div class="sl${has(me, 'scramble') ? ' jumble' : ''}" id="sl-${k}">${spellIcon(S[k])}<i></i><kbd>${keyOf(keyFor(me, k))}</kbd><b></b></div>`).join('') + `<div class="sl" id="sl-dodge">${icon('dash', 'arcane')}<i></i><kbd>${keyOf('dodge')}</kbd><b></b></div>` + (noHook(me) && me.school !== 'carver' ? '' : `<div class="sl" id="sl-punch">${spellIcon(punchFace(me))}<i></i><kbd>${keyOf('punch')}</kbd><b></b></div>`); if (TOUCH.on) buildTouch(); }
   const f = (id, left, total, no, txt, ult) => { for (const el of [$('sl-' + id), $('tb-' + id)]) if (el) { const c = left > 0; el.children[1].style.setProperty('--a', c ? (left / total * 360).toFixed(0) + 'deg' : '0deg'); const b = el.lastElementChild; const t = txt !== undefined ? txt : left > .95 ? Math.ceil(left) : ''; if (b.textContent !== String(t)) b.textContent = t; if (el._c && !c && (total > 2 || ult)) { el.classList.remove('rdy'); void el.offsetWidth; el.classList.add('rdy'); } el._c = c; el.classList.toggle('no', !!no); el.classList.toggle('lock', no === 2); } };
   for (const k in S) if (S[k]) {
     const id = S[k], sp = SPELLS[id], ult = sp.cat === 'ult'; let full = false;
@@ -144,7 +144,7 @@ function drawBook() {
   if (any.length) h += '<h3>Open to every class</h3>' + any.map(card).join(''); h += '<h3>Passive powers</h3>' + passivesFor(k).map(id => { const q = PASSIVES[id]; return `<div class="card">${icon(q.ic, 'arcane')}<b>${q.name}</b><small>${q.price} gold, up to ${q.max}</small><p>${q.d}</p></div>`; }).join('');
   $('bookBody').innerHTML = h; $('bookBody').scrollTop = 0; const now = pickNow(); $('bookPick').textContent = now === k ? (SWAP.on ? 'Chosen: ' : 'Playing ') + C.name : (SWAP.on ? 'Choose ' : 'Play ') + C.name; $('bookPick').disabled = now === k || (MS && MS.ph !== 'lobby' && !SWAP.on);
 }
-$('bBook').onclick = () => { sfx('ui'); BOOK.k = save.school; drawBook(); show('book'); }; $('bookBack').onclick = () => { sfx('ui'); show('book', false); };
+$('bookBack').onclick = () => { sfx('ui'); show('book', false); };
 $('bookTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BOOK.k = b.dataset.s; sfx('ui'); drawBook(); });
 $('bookPick').onclick = () => { if (screenNow === 'pick') show('book', false); chooseClass(BOOK.k); drawBook(); };
 addEventListener('keydown', e => { if (e.code === 'Escape' && !$('book').classList.contains('hide')) show('book', false); });
@@ -160,13 +160,70 @@ document.addEventListener('click', e => {
   const under = innerHeight - r.bottom - 12, over = r.top - 12; if (under > 260 || under > over) { L.style.top = r.bottom + 4 + 'px'; L.style.maxHeight = under + 'px'; } else { L.style.bottom = innerHeight - r.top + 4 + 'px'; L.style.maxHeight = over + 'px'; } show('ddList'); const on = L.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 });
 addEventListener('keydown', e => { if (e.code === 'Escape' && DD.sel) { closeDD(); e.stopImmediatePropagation(); } }, true); addEventListener('resize', closeDD);
+// a class's emblem. Kept once made, because icon() gives every new one a different id and the page would be redrawn for nothing.
+// where: 'list' or 'tag', so the two never share an id
+const CREST = { list: {}, tag: {} };
+const crest = (where, k) => CREST[where][k] || (CREST[where][k] = icon(SCH_ICON[k], k));
+// the team boxes. TRADE.id: who the host is moving onto a team that is full of real players, or 0
+const TRADE = { id: 0 };
+const canMove = () => isHost() && MS.ph === 'lobby' && !noTeams() && !mixed();
+function tradeRow() {
+  const r = TRADE.id && canMove() ? row(TRADE.id) : null;
+  if (r && teamCount(1 - r[2], false) >= MS.cfg.size) return r;
+  TRADE.id = 0;
+  return null;
+}
+function moveButton(r, trade) {
+  if (!canMove()) return '';
+  const name = esc(r[1]), to = TEAMS[1 - r[2]].name;
+  if (trade && trade[0] === r[0]) return `<button class="mv on" data-move="${r[0]}" title="Cancel" aria-label="Cancel moving ${name}">\u00d7</button>`;
+  if (trade && trade[2] !== r[2]) return `<button class="mv on" data-trade="${r[0]}" title="Trade places with ${esc(trade[1])}" aria-label="Trade ${name} with ${esc(trade[1])}">\u21c4</button>`;
+  return `<button class="mv" data-move="${r[0]}" title="Move to ${to}" aria-label="Move ${name} to ${to}">${r[2] ? '\u2039' : '\u203a'}</button>`;
+}
+function teamRow(r, hostId, trade) {
+  const host = isHost(), mine = r[10] === NET.id, k = r[3], cls = SCHOOLS[k].name;
+  let state = '';
+  if (r[5]) state = host ? '<em class="pickbot">Bot \u00b7 Change</em>' : '<em>Bot</em>';
+  else if (NET.mode === 'solo') state = '<em>You</em>';
+  else if (r[10] === hostId) state = '<em class="host">Host</em>';
+  else if (mine ? readyFlag : r[12]) state = '<em class="ok">Ready</em>';
+  else state = '<em>Choosing</em>';
+  const pickBot = host && r[5] ? ` data-bot="${r[0]}" role="button" tabindex="0" title="Choose a class for ${esc(r[1])}"` : '';
+  return `<div class="pl${mine ? ' me' : ''}"><div class="crest" style="--c:${EL[k].c}" role="img" aria-label="${cls}">${crest('list', k)}<i>${cls}</i></div><div class="who"${pickBot || ` title="${esc(r[1])}"`}><b>${esc(r[1])}</b>${state}</div>${moveButton(r, trade)}</div>`;
+}
+function drawTeams(hostId) {
+  const trade = tradeRow();
+  for (const t of [0, 1]) {
+    const L = MS.ps.filter(r => r[2] === t);
+    let h = L.map(r => teamRow(r, hostId, trade)).join('');
+    for (let i = L.length; i < MS.cfg.size; i++) h += '<div class="pl open">Open spot</div>';
+    fill(t ? 'tB' : 'tA', h);
+    setT(t ? 'nB' : 'nA', L.length + ' / ' + MS.cfg.size);
+  }
+  show('tradeNote', !!trade);
+  if (trade) setT('tradeNote', `${TEAMS[1 - trade[2]].name} is full. Choose who trades places with ${trade[1]}`);
+}
+document.querySelector('.teams').addEventListener('click', e => {
+  const b = e.target.closest('.mv');
+  if (!b || !MS || !canMove()) return;
+  sfx('ui');
+  if (b.dataset.trade) {
+    tradePlaces(TRADE.id, +b.dataset.trade);
+    TRADE.id = 0;
+  } else {
+    const id = +b.dataset.move;
+    if (TRADE.id === id) TRADE.id = 0;
+    else TRADE.id = moveAcross(id) ? 0 : id;
+  }
+  drawLobby();
+});
 function drawLobby() {
   if (!MS) return; const host = isHost(), solo = NET.mode === 'solo'; setT('lobT', solo ? 'Practice match' : 'Match lobby'); show('codeWrap', !solo); setT('codeShow', NET.code);
   const hostId = host ? NET.id : (hostPeer() || {}).id;
   { const k = save.school; fill('schools', `<button class="mine" style="--el:${EL[k].c};--dk:${EL[k].dk}"><span class="face">${portrait(k)}</span><span><b>${SCHOOLS[k].name}</b><small>Choose your class</small></span></button>`); }
   $('schoolInfo').textContent = SCHOOLS[save.school].blurb;
-  [0, 1].forEach(t => { $(t ? 'tB' : 'tA').innerHTML = MS.ps.filter(r => r[2] === t).map(r => `<div class="pl"${host && r[5] ? ` data-bot="${r[0]}" role="button" tabindex="0" title="Choose a class for ${esc(r[1])}"` : ''}>${icon(SCH_ICON[r[3]], r[3])}<span>${esc(r[1])}${r[10] === NET.id ? ' (you)' : r[5] ? ' <span class="dim">bot</span>' : ''}</span>${r[5] ? host ? '<em>Change</em>' : '' : solo ? '' : r[10] === hostId ? '<em>Host</em>' : (r[10] === NET.id ? readyFlag : r[12]) ? '<em class="ok">Ready</em>' : '<em>Choosing</em>'}</div>`).join('') || '<div class="dim">Waiting for a wizard</div>'; });
-  { const ffa = noTeams() || mixed(), h = document.querySelectorAll('.team h3'); h[0].textContent = ffa ? 'Wizards' : 'Sol'; h[1].textContent = ffa ? '\u00a0' : 'Umbra'; show('bSwap', !ffa); document.querySelector('.teams').classList.toggle('solo', ffa); }
+  drawTeams(hostId);
+  { const ffa = noTeams() || mixed(), h = document.querySelectorAll('.team h3'); h[0].firstChild.textContent = ffa ? 'Wizards' : 'Sol'; h[1].firstChild.textContent = ffa ? '\u00a0' : 'Umbra'; show('bSwap', !ffa); document.querySelector('.teams').classList.toggle('solo', ffa); }
   const C = MS.cfg, sel = (id, n, o, v) => `<div class="fld"><span>${n}</span><select id="c-${id}" hidden ${host ? '' : 'disabled'}>${o.map(([a, b]) => `<option value="${a}" ${String(a) === String(v) ? 'selected' : ''}>${b}</option>`).join('')}</select><button class="dd" data-dd="c-${id}" ${host ? '' : 'disabled'}>${(o.find(q => String(q[0]) === String(v)) || o[0])[1]}</button></div>`;
   const M = modeOf(); $('modeRow').innerHTML = Object.keys(MODES).map(k => `<button data-m="${k}" class="${C.mode === k ? 'on' : ''}" ${host ? '' : 'disabled'}>${MODES[k].name}</button>`).join(''); $('modeInfo').textContent = M.d;
   fill('cfg', mapButton(C.map, host) + sel('size', noTeams() ? 'Players' : 'Team size', [1, 2, 3, 4].filter(n => n >= minSize()).map(n => [n, noTeams() ? n * 2 + ' wizards' : n + ' v ' + n]), C.size) + sel('diff', 'Computer wizards', [...DIFF.map((d, i) => [i, d.n]), ...(solo ? [] : [[-1, 'None']])], C.diff) + sel(M.key, M.goal, M.opts.map(n => [n, n]), C[M.key]) + (noTeams() ? '' : sel('teams', 'Teams', [[0, 'Pick your own'], [1, 'Random each match']], C.teams ? 1 : 0)) + sel('rounds', 'Rounds to win', [1, 2, 3, 4].map(n => [n, n]), C.rounds) + sel('bans', 'Class draft', draftOptions(), C.bans));

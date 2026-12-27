@@ -23,6 +23,8 @@ The team that loses a round gets 300 extra gold to help it catch up (`ROUND_GOLD
 
 You can also practise alone against bots.
 
+The host can move anybody to the other team with the arrow beside their name (`moveAcross` in `src/80_game.js`). A full team sends a computer wizard back in exchange. If it is full of real players, the host picks who trades places. There are no arrows when teams are random or the mode has none.
+
 ## Computer wizards
 
 They play with a person's limits. They only go after somebody they can see in front of them, hear close by or have just been hit by, and otherwise search where they last saw someone. They see your movements slightly late, so a quick change of direction throws off their aim. They let go of the main spell now and then, and think about one other spell at a time.
@@ -50,6 +52,10 @@ The **Mask Carver** turns into whichever mask he has on. Press a mask's key to w
 The **Marrowmender** is a support who floats, wearing whatever is picked in the wardrobe. His ultimate, Looming, turns him into a giant with a body of its own beside the arena, under a solar eclipse. The bone on the weapon page is that body's colour: the movement keys slide the left hand (healing) and the mouse slides the right hand (damage). The numbers are in `src/20_zzz_umender.js`, how he holds himself in `src/66_zzzmender.js`, the giant's body in `src/66_zzzz_giant.js` (sculpted by `tools/giant/sculpt.py`, which writes `src/65_giant_data.js`), the eclipse in `src/86_zzl_eclipse.js`, the spells in `src/86_zzj_mender.js` and Looming in `src/86_zzk_loom.js`.
 
 The **Tea Witch** leaves potions around the arena. A pot holds three cups (`CUPS`) and sends one to anybody on her team within seven metres (`POUR_R`) who needs it, her included. `needsCup` says when that is. It steeps for six seconds (`STEEP_FOR`) and gets up to half again as strong (`STEEP_UP`), and she can have six standing (`POTS_MOST`). The host decides who gets a cup and tells everybody (the `sip` message). Teammates see what is in each pot, even through walls. Enemies see a plain pot whether it is a potion or a trap, and kick potions over by walking into them. Her last potion also flavours what she throws (`DOSE`). The numbers are in `src/20_zzz_vtea.js`, what she carries in `src/66_zzztea.js`, the potions in `src/86_zzm_tea.js` and her ultimate, Storm in a Teacup, in `src/86_zzn_teastorm.js`. The dome swells to take in a Marrowmender who is Looming, and an eclipse or a full moon shines through it. Puddles that do nothing to you are drawn duller.
+
+The **Puzzlewright** turns everything into a puzzle. Her cube solves itself over her left hand between throws (`CUBE_SOLVES` seconds), and a solved one does double damage. **Jigsaw Prison** turns somebody into a flat picture, photographed from their own model at that moment (`photograph` in `src/86_zzq_puzzle.js`), and drops it as four pieces. Nothing can hurt them until they are whole. They slide into the other three pieces to get back, their teammates can fetch them too, and the picture mends itself after five and a half seconds. The same wizard cannot be turned again for `PZ_REST` seconds. **Riddle** and **Scramble** are in the same file. The host decides where pieces and signs go and who has reached them (the `jigset`, `jiggot`, `jigdone`, `ridset` and `ridans` messages). **The Labyrinth** builds two mazes from the seed that comes with the cast, so every machine gets the same walls. A wall's `pass` is the team that walks through it. Her names and numbers are in `src/20_zzz_vupuzzle.js`, her cube and main spells in `src/86_zzp_cube.js`, her defences and movement in `src/86_zzr_tiles.js`, and her ultimates in `src/86_zzs_bigpuzzles.js`.
+
+The **Diviner** keeps people from getting hurt instead of healing them. She sends out her crystal ball (`e.orb`), which shows enemies near it through walls every four seconds (`ORB_SEES`), can be shot down (`ORB_HP`) and can be cast from. Scrying Pool puts her own camera in it. Foretold hits, undone deaths, fizzled spells, fulfilled dooms and enemies caught in a Circle of Omens each give Foresight (`cameTrue`), and three of those make her next prophecy half again as strong (`foretell`). Every way of dying goes through `undone` first, which is where Second Chance and her ultimate, The Grand Vision, step in. What her team sees through walls is only drawn on their own screens (`stepSights`). The numbers are in `src/20_zzz_wdiviner.js`, the ball in `src/66_zzzz_diviner.js`, the spells in `src/86_zzp_diviner.js` and the ultimate in `src/86_zzq_vision.js`. The Grand Vision is painted on the sky, behind everything else. If a full moon, an eclipse or the tea dome already has the sky, only the eye opens, smaller and out of its way, and the light stays theirs. The Watcher's eye pushes it aside too. That is `skyShare`; a new ultimate that fills the sky should be added there.
 
 The **Lanternkeeper** and the **Runesmith** mostly help other people. A helping spell goes to the teammate you look at, who is marked with a green ring, or to yourself if nobody is in view. Healing, armour that soaks up damage and boosts all charge the helper's ultimate, and helping somebody within six seconds of their kill pays like an assist. That goes for every class that shields or heals its team.
 
@@ -124,6 +130,10 @@ Five recordings in `music/`: `lobby` for the title screen and lobby, `select` fo
 To add a battle song, put the file in `music/`, add it to `TRACKS` with its length in seconds, and add its name to `ARENA_SONGS`. For a clean loop, the file needs one full pass followed by the first second of the song again.
 
 The orchestra and percussion are recordings from Versilian Studios' VSCO 2 Community Edition (public domain, CC0). The choir, electric piano, guitars and drum kit are from GeneralUser GS by S. Christian Collins.
+
+## Menu sky
+
+The dusk sky behind the title, lobby, wardrobe and class screens is `SKY` and `SKY_FRAG` in `src/94_room.js`. `SKY` sets where the moon and castle are, how fast the clouds drift and how often a shooting star falls. It stands still for anybody whose computer asks for reduced motion.
 
 ## Lighting
 

@@ -5,7 +5,7 @@ const FULL = 5;          // helpings until somebody rolls
 const ROLL_FOR = 2.6;    // seconds spent as a ball
 const ROLL_REST = 4;     // seconds after that before they can be fed again
 const VENOM_MAX = 8, STITCH_MAX = 4, TEMPO_MAX = 5, TEMPO_FOR = 6;
-const NEW_AILS = ['baby', 'stuffed', 'roll', 'venom', 'stitch', 'dance', 'silence', 'age', 'mark', 'barb'];
+const NEW_AILS = ['baby', 'puzzled', 'riddle', 'scramble', 'stuffed', 'roll', 'venom', 'stitch', 'dance', 'silence', 'age', 'mark', 'barb'];
 const marksOf = (u, n) => has(u, n) ? u.st[n].v : 0;
 const helpings = u => marksOf(u, 'stuffed');
 const venomOf = u => marksOf(u, 'venom');
@@ -44,6 +44,7 @@ function newRules(u, by, sp, st, sd, sv, lingering) {
     u.danceRest = T + sd + 2;
   }
   if (st === 'baby' && (!body(u) || tooBig(u) || T < (u.babyRest || 0))) return [0, 0, 0];
+  if (PZ_STATES.has(st) && !mayPuzzle(u, st)) return [0, 0, 0];
   return [st, sd, sv];
 }
 // every machine: the moment it takes hold
@@ -68,6 +69,7 @@ function struck(u, st, by) {
     return;
   }
   if (st === 'baby') { babied(u); return; }
+  if (PZ_STATES.has(st)) { puzzled(u, st, by); return; }
   sfx('hushed', p, .8);
 }
 
@@ -340,7 +342,7 @@ function statusFx(u, dt) {
   }
   if (u.sewn && u.sewn.u > T && u.id < u.sewn.id) {
     const w = unit(u.sewn.id);
-    if (w && alive(w)) line3('sw' + u.id, midOf(u), midOf(w), { sag: .12, w: .07, c: EL.thread.c, wob: .05, g: .4 });
+    if (w && alive(w)) line3((u.sewn.col ? 'st' : 'sw') + u.id, midOf(u), midOf(w), { sag: .12, w: .07, c: u.sewn.col || EL.thread.c, wob: .05, g: .4 });
   }
 }
 // what the player sees next to a name, and above their own health bar. Anything that builds up has a meter instead: see 90_zmeters.js
@@ -349,7 +351,7 @@ function markText(u) {
   return (has(u, 'silence') ? ' (silenced)' : '') + (has(u, 'shushed') ? ' (shushed)' : '');
 }
 const newLabels = u => ({
-  roll: ['Rolling', '#ffd06a'], baby: ['Baby: you can only roll', '#8ff0d8'],
+  roll: ['Rolling', '#ffd06a'], baby: ['Baby: you can only roll', '#8ff0d8'], puzzled: ['Slide into your missing pieces', '#ffd84a'], riddle: [riddleSays(u), '#ffd84a'], scramble: ['Scrambled', '#b9a4ff'],
   dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: [(u.school === 'swarm' ? 'Crows ' : 'Hawk ') + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
 });
 

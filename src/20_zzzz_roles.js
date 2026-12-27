@@ -5,19 +5,21 @@ const ROLES = {
   damage: { n: 'Damage', w: 3, k: ['fire', 'storm', 'necro', 'venom', 'blood', 'hunt', 'card', 'bomb', 'paper'] },
   melee: { n: 'Melee', w: 3, k: ['blade', 'fist', 'drake', 'wolf', 'carver', 'tickle', 'music'] },
   zone: { n: 'Zone control', w: 3, k: ['ice', 'earth', 'water', 'gravity', 'craft', 'lore', 'rift', 'swarm'] },
-  trick: { n: 'Trickster', w: 2, k: ['void', 'time', 'thread', 'angler', 'paint', 'food'] },
-  support: { n: 'Support', w: 2, k: ['lamp', 'smith', 'marrow', 'tea', 'holy', 'nature'] }
+  trick: { n: 'Trickster', w: 3, k: ['void', 'time', 'thread', 'angler', 'paint', 'food', 'puzzle'] },
+  support: { n: 'Support', w: 3, k: ['lamp', 'smith', 'marrow', 'tea', 'divine', 'holy', 'nature'] }
 };
 // a second thing the class is good at, shown after its group
 const ROLE_ALSO = {
   necro: 'zone', venom: 'zone', bomb: 'zone', paper: 'trick',
   carver: 'trick', tickle: 'trick', music: 'support',
   gravity: 'trick', lore: 'trick', rift: 'trick', swarm: 'trick',
-  time: 'support', angler: 'zone', paint: 'support',
-  holy: 'damage', nature: 'zone'
+  time: 'support', angler: 'zone', puzzle: 'zone', paint: 'support',
+  holy: 'damage', nature: 'zone', divine: 'trick'
 };
 // a class nobody has sorted yet still has to be on screen, so it goes in with Damage
 for (const k in SCHOOLS) if (!Object.values(ROLES).some(r => r.k.includes(k))) ROLES.damage.k.push(k);
+// the screens that list classes take their column widths from w above, so a group can grow without touching the page
+document.documentElement.style.setProperty('--roles', Object.values(ROLES).map(r => r.w + 'fr').join(' '));
 const roleKeys = () => Object.values(ROLES).flatMap(r => r.k);
 const roleOf = k => Object.keys(ROLES).find(r => ROLES[r].k.includes(k));
 const roleText = k => ROLES[roleOf(k)].n + (ROLE_ALSO[k] ? ', some ' + ROLES[ROLE_ALSO[k]].n.toLowerCase() : '');

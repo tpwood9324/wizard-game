@@ -71,6 +71,7 @@ function addRage(e, n) {
 // what a fighter's state does to the spell they are casting now. Runs once, on their own machine, so the answer travels with the spell
 function fighterPower(e, sp) {
   let k = 1;
+  if (sp.id === 'solvecube') k *= cubePower(e);
   if (sp.spends) { k *= 1 + .12 * comboOf(e); delete e.st.combo; }
   if (sp.kind === 'letitout') return sp.dur + 7 * rageOf(e) / 100;   // for this one, power is how many seconds it lasts
   if (sp.dmg && masqOn(e)) k *= sp.finish ? .5 : 1.2;

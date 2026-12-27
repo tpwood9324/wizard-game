@@ -22,9 +22,18 @@ function ownMeter(e) {
     return { id: 'rage', name: 'Rage', says: Math.floor(r) + '%', col: '#ff5a2e', fill: r / 100, left: leftOf(e, 'rage', RAGE_FOR), hot: r >= 75 };
   }
   if (e.school === 'marrow') return looming(e) ? { id: 'loom', name: 'Looming', says: secsOf(e, 'loom'), col: '#4dff9a', fill: leftOf(e, 'loom', e.st.loom.u - e.st.loom.t0), left: 0, hot: true } : null;
+  if (e.school === 'puzzle') {
+    if (!Object.values(e.build.slots).includes('solvecube')) return null;
+    const k = cubeAge(e);
+    return { id: 'cube', name: 'Puzzle Cube', says: k >= 1 ? 'Solved' : Math.floor(k * 100) + '%', col: '#a892ff', fill: k, left: 0, hot: k >= 1 };
+  }
   if (e.school === 'tea') {
     const n = potsOf(e).length, b = BREWS[e.brew];
     return b ? { id: 'pots' + e.brew, name: 'Pots', says: b.n, col: b.col, n, most: POTS_MOST, left: 0, hot: n >= POTS_MOST } : null;
+  }
+  if (e.school === 'divine') {
+    const n = foresightOf(e);
+    return { id: 'foresight', name: 'Foresight', says: n >= FORESIGHT ? 'Next prophecy +50%' : '', col: '#c8b8ff', n, most: FORESIGHT, left: 0, hot: n >= FORESIGHT };
   }
   if (e.school === 'swarm') {
     if (has(e, 'greatswarm')) return { id: 'great', name: 'The Great Swarm', says: secsOf(e, 'greatswarm'), col: '#ffd86a', fill: leftOf(e, 'greatswarm', SPELLS.greatswarm.dur), left: 0, hot: true };

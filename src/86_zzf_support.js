@@ -82,7 +82,7 @@ function mendShot(s, dt) {
 const mendFx = (sp, u) => {
   const p = midOf(u), el = EL[sp.el];
   burst(p, 14, { spd: [.6, 2.6], up: 1.4, life: [.4, .9], s0: .12, s1: .03, tile: 14, c: el.l, c2: el.l2, hdr: 2.2, drag: 2 });
-  sfx(sp.el === 'lamp' ? 'kindle' : sp.el === 'marrow' ? 'mendtone' : sp.el === 'tea' ? 'sip' : 'clamp', p, .8, rnd(.95, 1.1));
+  sfx(sp.el === 'lamp' ? 'kindle' : sp.el === 'marrow' ? 'mendtone' : sp.el === 'tea' ? 'sip' : sp.el === 'divine' ? 'scrychime' : 'clamp', p, .8, rnd(.95, 1.1));
 };
 
 // ---- armour. It adds to whatever somebody is already wearing
@@ -146,6 +146,7 @@ function eased(u, by, sp, a, lingering) {
     const g = has(by, 'spice') ? by.st.spice.by : 0;
     if (g && g !== by.id) owe(g, a * .22);
   }
+  if (!lingering && body(u) && !u.minion) a = foreseen(u, by, a);
   const b = has(u, 'burden') && !lingering ? u.st.burden : null;
   if (!b) return a;
   const h = ents.get(b.by);
@@ -160,6 +161,7 @@ function eased(u, by, sp, a, lingering) {
 // after the shield. a: what got through and what it stopped, together
 function answered(u, by, sp, a, lingering) {
   if (a > 0) openKit(u);
+  if (a > 0) starTithe(u, by, lingering);
   if (lingering || !(a > 1) || !body(u)) return;
   if (has(u, 'flies') && u.hp > 0 && T > (u.flyT || 0)) {
     const q = u.st.flies;
@@ -189,7 +191,7 @@ const AIMED = { o: null, u: null, t: 0 };
 function aimRing(dt) {
   const on = me && lends(me) && !me.dead && MS && MS.ph === 'fight' && screenNow === 'play' && !REPLAY.on;
   if (!on) { if (AIMED.o) AIMED.o.visible = false; AIMED.u = null; return; }
-  if (T > AIMED.t) { AIMED.t = T + .08; AIMED.u = mateAt(me, eye(me), camDir(), 28, .93); }
+  if (T > AIMED.t) { AIMED.t = T + .08; AIMED.u = mateAt(me, scrying(me) ? me.orb.p : eye(me), camDir(), 28, .93); }
   if (!AIMED.o) {
     AIMED.o = new THREE.Mesh(lkGeo('aidR', () => mergeGeometries([new THREE.RingGeometry(.92, 1, 48), ...[0, 1, 2, 3].map(i => new THREE.CircleGeometry(.13, 3).rotateZ(Math.PI).translate(0, 1.2, 0).rotateZ(i * 1.5708))]).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: new THREE.Color(FRIEND).multiplyScalar(1.8), transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
     AIMED.o.renderOrder = 11;
@@ -319,5 +321,5 @@ function supportNums(s, p) {
 }
 const supportLabels = {
   burden: ['Burden shared', '#ffd9a8'], candle: ['Last candle', '#ffe6b8'], flies: ['Fireflies', '#e6ff9a'], vigil: ['In the light', '#fff0c8'], lit: ['Lit up', '#ffc27a'],
-  rivets: ['Riveted', '#ffb08a'], patch: ['Patch kit', '#ffd97a'], boots: ['Rocket boots', '#ffd97a']
+  rivets: ['Riveted', '#ffb08a'], patch: ['Patch kit', '#ffd97a'], boots: ['Rocket boots', '#ffe14a']
 };

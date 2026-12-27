@@ -4,6 +4,7 @@
 const BABY_REST = 4;      // seconds after growing up before the same wizard can be turned again
 const BABY_SPEED = .62;   // how fast it rolls, beside a walk
 const BABY_R = .4;        // the radius it rolls on
+const changed = u => !!(has(u, 'baby') || has(u, 'puzzled'));   // not themselves for a moment: no casting, jumping or dashing
 const isBaby = u => !!has(u, 'baby');
 const tooBig = u => moonstruck(u) || totemOn(u) || !!has(u, 'loom') || !!u.rig;
 

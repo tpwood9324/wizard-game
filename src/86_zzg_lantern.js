@@ -219,7 +219,7 @@ KIND.dimlights = c => {
   if (c.own) for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(e.pos) < sp.r && !carrying(u)) sendHelp(c, u);
 };
 HELP.dimlights = (c, u) => {
-  u.st.hidden = { u: T + c.sp.dur * (.85 + .15 * c.rk), v: 1 };
+  u.st.hidden = { u: T + c.sp.dur * (.85 + .15 * c.rk), v: 1, by: c.e.id };
   const p = v3(u.pos.x, u.pos.y + 1, u.pos.z);
   burst(p, 22, { spd: [.4, 2], rad: .5, life: [.6, 1.4], s0: .6, s1: 1.5, tile: 2, c: [.05, .04, .1], a: .7, add: 0, drag: 2 });
   for (let i = 0; i < 8; i++) mote(p.x + rnd(-.5, .5), p.y + rnd(-.8, .8), p.z + rnd(-.5, .5), 1.6);
@@ -265,7 +265,7 @@ HELP.sparktospark = (c, u) => {
   sfx('kindle', e.pos, 1);
   e.dashFx = { u: T + D, el: 'lamp' };
   addLive(f, D + .15, k => { const s = k * (D + .15); f.position.set(e.pos.x, e.pos.y + .95, e.pos.z); f.visible = !seeFp(e); flicker(f, .42 * clamp((D + .15 - s) * 9, .001, 1)); });
-  if (e.local && !has(e, 'stun') && !has(e, 'baby') && !has(e, 'freeze')) {
+  if (e.local && !has(e, 'stun') && !changed(e) && !has(e, 'freeze')) {
     delete e.st.root;
     if (e.g) e.pos.y += .12;
     e.g = false;
