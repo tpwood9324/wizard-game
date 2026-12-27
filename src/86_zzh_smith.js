@@ -303,7 +303,7 @@ CAST_FX.bellows = c => {
   if (c.own) for (const u of matesOf(e)) if (u.pos.distanceTo(e.pos) < sp.r && !carrying(u)) sendHelp(c, u);
 };
 HELP.bellows = (c, u) => {
-  u.st.haste = { u: T + c.sp.dur, v: 1 + (c.sp.val - 1) * (.85 + .15 * c.rk), el: 'smith' };
+  u.st.haste = { u: T + c.sp.dur, v: 1 + (c.sp.val - 1) * (.85 + .15 * c.rk), el: 'smith', by: c.e.id };
   delete u.st.slow;
   shock(u.pos, 1.6, EL.smith.c2, .35);
   burst(v3(u.pos.x, u.pos.y + .3, u.pos.z), 10, { spd: [1, 4], flat: .3, life: [.3, .7], s0: .3, s1: 1, tile: 2, c: [.6, .55, .5], a: .3, add: .1, drag: 3 });

@@ -55,7 +55,7 @@ function timeDebts() {
 }
 
 // ---- Fast Forward: quicker feet, and seconds off every recharge
-KIND.forward = c => { const { sp, e } = c; for (const u of ents.values()) if (u.team === e.team && !u.dead && u.pos.distanceTo(e.pos) < sp.ally) { u.st.haste = { u: T + sp.dur, v: sp.val }; u.st.quick = { u: T + sp.dur, v: .66 }; fxImpact('time', midOf(u), .8); clockFace(v3(u.pos.x, u.pos.y, u.pos.z), 1.500, .8, 4); if (u.local) for (const k in u.cd) if (!k.endsWith('L')) u.cd[k] -= sp.skip * (.8 + .2 * c.rk); } sfx('time_c', e.pos, 1, 1.5); };
+KIND.forward = c => { const { sp, e } = c; for (const u of ents.values()) if (u.team === e.team && !u.dead && u.pos.distanceTo(e.pos) < sp.ally) { u.st.haste = { u: T + sp.dur, v: sp.val, by: e.id }; u.st.quick = { u: T + sp.dur, v: .66, by: e.id }; fxImpact('time', midOf(u), .8); clockFace(v3(u.pos.x, u.pos.y, u.pos.z), 1.500, .8, 4); if (u.local) for (const k in u.cd) if (!k.endsWith('L')) u.cd[k] -= sp.skip * (.8 + .2 * c.rk); } sfx('time_c', e.pos, 1, 1.5); };
 
 // ---- Stop the World: enemies and their spells hold still, but time stopped is also a kind of armour
 const stopped = u => has(u, 'stun') && u.st.stun.si === SPELLS.stopworld.i;
