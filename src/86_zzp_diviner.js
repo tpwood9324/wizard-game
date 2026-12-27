@@ -406,7 +406,7 @@ HELP.glimpse = (c, u) => {
   const { sp } = c, D = sp.dur * (.85 + .15 * c.rk);
   blessed(c, u);
   u.st.glimpse = { u: T + D, v: 1, by: c.e.id };
-  if (!(has(u, 'haste') && u.st.haste.v > sp.val)) u.st.haste = { u: T + D, v: sp.val, el: 'divine' };
+  if (!(has(u, 'haste') && u.st.haste.v > sp.val)) u.st.haste = { u: T + D, v: sp.val, el: 'divine', by: c.e.id };
 };
 // where enemy projectiles are going: beads of light along the way and a ring where each one lands
 const GLIM = { beads: null, rings: null, most: 420, spots: 26 };

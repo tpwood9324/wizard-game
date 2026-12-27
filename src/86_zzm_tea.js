@@ -40,7 +40,7 @@ DECALS.tea = (g, blot) => { blot('#4a2a12', 26, 70, 26); g.strokeStyle = 'rgba(2
 const DOSE = {
   mendtea: { mate: (c, u) => { if (c.own) giveHeal(c.e, u, 6 * c.pw); } },
   barktea: { mate: (c, u) => armourUp(c, u, 7 * c.pw, PLATE_CAP, PLATE_DUR) },
-  mintrush: { mate: (c, u) => { if (!has(u, 'haste')) u.st.haste = { u: T + 1.5, v: 1.2, el: 'tea' }; } },
+  mintrush: { mate: (c, u) => { if (!has(u, 'haste')) u.st.haste = { u: T + 1.5, v: 1.2, el: 'tea', by: c.e.id }; } },
   moonmilk: { foe: { st: ['wither', 2, .12] } },
   dragonchai: { foe: { hot: 1.15 } },
   bitterbrew: { foe: { st: ['poison', 2, 4] } },
@@ -256,8 +256,8 @@ function drinkTea(c, u, id, k) {
   bubble(p, 1.5, b.col, .35); shock(u.pos, 1.9, b.col, .45);
   if (id === 'mendtea') { if (c.own) giveHeal(e, u, sp.heal * c.pw * k); return; }
   if (id === 'barktea') { const amt = sp.amt * c.pw * k; armourUp({ e, sp }, u, amt, Math.max(amt, PLATE_CAP), sp.last); u.shieldSp = sp; wearBark(u, sp.last); return; }
-  if (id === 'moonmilk') { u.st.hidden = { u: T + sp.last * k, v: 1 }; return; }
-  if (id === 'mintrush') { for (const n of FAST_OFF) delete u.st[n]; u.st.haste = { u: T + sp.last * k, v: sp.val, el: 'tea' }; return; }
+  if (id === 'moonmilk') { u.st.hidden = { u: T + sp.last * k, v: 1, by: e.id }; return; }
+  if (id === 'mintrush') { for (const n of FAST_OFF) delete u.st[n]; u.st.haste = { u: T + sp.last * k, v: sp.val, el: 'tea', by: e.id }; return; }
   if (id !== 'dragonchai') return;
   const st = u.st.spice = { u: T + sp.last * k, v: 1 + (sp.up - 1) * (.85 + .15 * c.rk), by: e.id };
   zones.push({ custom: true, step(dt) {   // smoke and sparks from the mouth
@@ -367,7 +367,7 @@ Object.assign(BOT_USE, {
   teastorm: () => true
 });
 PLACED.add('badbrew');
-Object.assign(supportLabels, { spice: ['Dragon breath', '#ff9a6a'] });
+Object.assign(supportLabels, { spice: ['Dragon breath', '#ff8272'] });
 ON_CLEAR.push(() => { POTS.length = 0; for (const e of ents.values()) e.sips = null; });
 
 addLayers({

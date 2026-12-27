@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-Odl8kJB7K59kD/teYcVPw4Hw1IxaFR3njKTEjw0IVxA=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-JMzNKp9UYvR5cq0wdKeHYC5KrrMpFaCt/M2aMfNmFXA=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -326,6 +326,9 @@ select[hidden]{display:none!important}.fld{display:grid;gap:4px}.fld>span{font-s
 #ban p{margin:4px 0 0;font-size:20px;font-weight:700;text-shadow:0 1px 8px #1a060c}
 #ban.pop h2{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(1.7);opacity:0}100%{transform:none;opacity:1}}
 #hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 48%,rgba(200,24,20,.75) 115%)}
+#aura{position:absolute;inset:0;width:100%;height:100%}#aura.hide{display:none}
+#aidBy{position:absolute;left:13px;bottom:100%;display:grid;gap:1px;padding-bottom:4px;white-space:nowrap}#aidBy div{color:var(--c);font-size:18px;font-weight:800;line-height:1.15;text-shadow:0 0 6px #1a060c,0 1px 2px #000;transition:opacity .35s;animation:aidIn .3s cubic-bezier(.34,1.56,.64,1)}#aidBy small{font-size:15px;color:var(--ink)}#aidBy .off{opacity:0}@keyframes aidIn{from{transform:translateY(12px) scale(.8);opacity:0}}
+body.touch #aidBy{bottom:auto;top:100%;left:0}body.touch #aidBy div{font-size:15px}body.touch #aidBy small{font-size:13px}
 #dirs{position:absolute;left:50%;top:50%}
 #dirs div{position:absolute;width:130px;height:130px;margin:-65px;border-radius:50%;border:7px solid transparent;border-top-color:#ff5a44;transition:opacity .7s}
 #plates{position:absolute;inset:0;overflow:hidden}
@@ -416,7 +419,7 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
 #kcam{position:absolute;inset:0;pointer-events:none}#kcam.hide{display:none}#kcam .bar{position:absolute;left:0;right:0;top:0;height:7vh;background:#0d0508}#kcam .bar.b{top:auto;bottom:0}
 #kcHead{position:absolute;left:50%;top:calc(7vh + 10px);transform:translateX(-50%);text-align:center;text-shadow:0 1px 8px #1a060c}#kcHead small{display:block;font:700 30px/1 "Grenze Gotisch",serif;color:#ff8a7c}#kcHead b{font-size:24px}#kcHead span{display:block;font-size:17px;font-weight:700}
 #kcYou{position:absolute;left:0;top:0;padding:2px 9px 3px;border-radius:5px;background:#ff5a50;color:#2a0508;font-weight:800;font-size:15px}#kcSkip{position:absolute;right:calc(28px + var(--sar));bottom:calc(7vh + 12px);font-weight:700;text-shadow:0 1px 6px #1a060c}
-#hud.kc :is(#plates,#dirs,#bar2,#cross,#dcard,#vit,#mtr,#ban,#hurt,#top,#prompt,#hzw,#luck,#c21){visibility:hidden}
+#hud.kc :is(#aura,#plates,#dirs,#bar2,#cross,#dcard,#vit,#mtr,#ban,#hurt,#top,#prompt,#hzw,#luck,#c21){visibility:hidden}
 @media(max-width:760px){#recap{top:calc(64px + var(--sat));left:calc(10px + var(--sal));width:min(230px,60vw);padding:8px 10px;max-height:34%}#recap h3{font-size:20px}#recap .rs:nth-of-type(n+4){display:none}}
 @media(max-height:480px){#recap{top:calc(8px + var(--sat));max-height:88%;padding:8px 10px;gap:5px}#recap h3{font-size:19px}.rs svg{width:24px;height:24px}.rs{grid-template-columns:24px minmax(0,1fr)}.rs>div{font-size:13px}#kcHead small{font-size:22px}#kcHead b{font-size:18px}}
 @media(max-width:760px){#kcHead{top:auto;bottom:calc(7vh + 48px);width:92vw}#hud.kc #feed{visibility:hidden}}
@@ -534,11 +537,11 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
 <div id="cut" class="hide"><h2 id="cutName"></h2><div id="cutSkip"></div></div>
 
 <div id="hud" class="hide">
-  <div id="hurt"></div><div id="fpShield"></div><div id="plates"></div><div id="dirs"></div>
+  <div id="hurt"></div><canvas id="aura" class="hide" aria-hidden="true"></canvas><div id="fpShield"></div><div id="plates"></div><div id="dirs"></div>
   <svg id="mark" viewBox="-28 -28 56 56" aria-hidden="true" fill="none" stroke-linecap="round"><g><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="#1a060c" stroke-opacity=".8" stroke-width="6.5"/><path d="M-19-19L-9-9M19-19L9-9M-19 19L-9 9M19 19L9 9" stroke="currentColor" stroke-width="3.4"/></g></svg><svg id="cross" viewBox="-17 -17 34 34" aria-hidden="true"></svg>
   <div id="top"><div class="t s"><span id="pA">0</span><small id="wA"></small></div><div class="m"><span id="clk">0:00</span><small id="rnd"></small></div><div class="t u"><span id="pB">0</span><small id="wB"></small></div></div>
   <div id="feed"></div>
-  <div id="vit"><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
+  <div id="vit"><div id="aidBy" role="status"></div><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
   <div id="c21" class="hide" role="status"></div><div id="mtr"><div id="mtOn" class="hide"></div><div id="mtOwn" class="hide"></div></div><div id="luck" class="hide" role="status"></div>
   <div id="bar2"></div><div id="prompt"></div><div id="hzw" class="hide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 23 21.5H1Z" fill="#ffc21a"/><path d="M12 9v6M12 17.4v1.6" stroke="#1a060c" stroke-width="2.4"/></svg><b id="hzA"></b><span id="hzB"></span></div>
   <div id="dcard" class="hide" role="status"></div><div id="recap" class="hide"></div>
@@ -679,7 +682,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 149';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 151';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -1540,7 +1543,7 @@ Object.assign(SPELLS, {
   paperdarts: { name: 'Paper Planes', el: 'paper', cat: 'pri', kind: 'bolt', cd: .78, mana: 0, dmg: 11.5, speed: 54, r: .2, count: 3, fly: [[0, 0], [-.045, .012], [.045, .012]], sway: 1.6, look: 'paperdart', price: 200, d: 'Three sharp planes in formation. They wobble a little, as paper planes do.' },
 
   // ---- attacks
-  papertiger: { name: 'Paper Tiger', el: 'paper', cat: 'off', kind: 'summon', cd: 17, mana: 0, dmg: 25, unit: 'ptiger', n: 1, dur: 19.5, price: 300, d: 'A striped sheet lands on the floor, folds up into a tiger, and goes hunting.' },
+  papertiger: { name: 'Paper Tiger', el: 'paper', cat: 'off', kind: 'summon', cd: 17, mana: 0, dmg: 25, unit: 'ptiger', n: 1, dur: 19.5, price: 300, d: 'A striped sheet lands on the floor, folds up into a tiger, and goes hunting. You can have one at a time: a new one replaces the old.' },
   greatblade: { name: 'Folded Greatblade', el: 'paper', cat: 'off', kind: 'greatblade', cd: 8.5, mana: 0, dmg: 52, range: 6.4, ang: 1.25, kb: 10, price: 300, d: 'Forty layers and one edge. A sword taller than a doorway folds over your shoulder, then clears everything in front of you.' },
   spearvolley: { name: 'Spear Volley', el: 'paper', cat: 'off', kind: 'spears', cd: 9, mana: 0, dmg: 13, n: 5, speed: 66, r: .28, gap: .13, wind: .42, look: 'paperspear', price: 300, d: 'Five spears fold in a fan behind you and leave one after another, each at wherever you are looking by then.' },
   papermallet: { name: 'Paper Mallet', el: 'paper', cat: 'off', kind: 'burst', cd: 10, mana: 0, dmg: 58, r: 3, delay: .8, st: ['stun', .6, 1], price: 350, d: 'A crate-sized hammer folds in the air above them. It is only paper. There is a lot of it.' },
@@ -11843,7 +11846,7 @@ const KIND = {
   cleanse(c) { const { sp, e } = c, p = e.pos; shock(p, sp.r, EL.holy.c, .6); sfx('heal', p, 1.4); for (const u of ents.values()) if (u.team === e.team && !u.dead && u.pos.distanceTo(p) < sp.r) { for (const n of ['burn', 'poison', 'bleed', 'slow', 'root', 'freeze', 'stun', 'float', 'heavy', 'blind', 'laugh', 'grab', ...NEW_AILS]) delete u.st[n]; healFx(u); if (c.own) giveHeal(e, u, sp.heal * c.pw); } },
   heal(c) { const { sp, e } = c; healFx(e); if (c.own) giveHeal(e, e, sp.heal * c.pw); },
   haste(c) {
-    const { sp } = c, me0 = c.e; for (const e of sp.ally ? [...ents.values()].filter(a => a.team === me0.team && !a.dead && a.pos.distanceTo(me0.pos) < sp.ally) : [me0]) { e.st.haste = { u: T + sp.dur, v: 1 + (sp.val - 1) * (.85 + .15 * c.rk), el: sp.el }; delete e.st.slow; bubble(v3(e.pos.x, e.pos.y + 1, e.pos.z), 1.7, EL[sp.el].c, .35); shock(e.pos, 2, EL[sp.el].c, .4); if (sp.ally && sp.el === 'holy') lightPillar(e.pos, .8, .5); }
+    const { sp } = c, me0 = c.e; for (const e of sp.ally ? [...ents.values()].filter(a => a.team === me0.team && !a.dead && a.pos.distanceTo(me0.pos) < sp.ally) : [me0]) { e.st.haste = { u: T + sp.dur, v: 1 + (sp.val - 1) * (.85 + .15 * c.rk), el: sp.el, by: me0.id }; delete e.st.slow; bubble(v3(e.pos.x, e.pos.y + 1, e.pos.z), 1.7, EL[sp.el].c, .35); shock(e.pos, 2, EL[sp.el].c, .4); if (sp.ally && sp.el === 'holy') lightPillar(e.pos, .8, .5); }
     if (sp.wake) { const e = me0, hit = new Map(), M = waveMesh(2.600, 1.500, sp.dur); zones.push({ c, custom: true, u: T + sp.dur, step() { const p = e.pos, a = Math.hypot(e.vel.x, e.vel.z) > 1 ? Math.atan2(e.vel.x, e.vel.z) : e.yaw; M.o.position.set(p.x - Math.sin(a) * .2, p.y - .1, p.z - Math.cos(a) * .2); M.o.rotation.y = a; if (e.dead) { M.L.dead = true; return false; } for (let i = 0; i < 3; i++) P(p.x + rnd(-1, 1), p.y + .2, p.z + rnd(-1, 1), -Math.sin(a) * 4, rnd(1, 3), -Math.cos(a) * 4, .6, .14, .05, 14, [.6, .9, .92], .8, { add: .3, grav: 9 }); inRadius(c, p, 1.900, u => { if ((hit.get(u.id) || 0) < T) { hit.set(u.id, T + 1); fxImpact('water', v3(u.pos.x, u.pos.y + 1, u.pos.z), 1.300); ctxHurt(c, u, sp.wake, { kb: away(u, p, 10, 5) }); } }, 2); return T < this.u; } }); }
   },
   dash(c, o, dir) { const { sp, e } = c; e.dashFx = { u: T + sp.time, el: sp.el }; if (c.own) { const d = v3(dir.x, clamp(dir.y, -.2, .45), dir.z).normalize(); e.dash = { u: T + sp.time, v: d.multiplyScalar(sp.spd), c, hit: new Set() }; e.buf.length = 0; } if (sp.el === 'tickle') carry(e, sp.time + .15); shock(e.pos, 2, EL[sp.el].c, .4); sfx('dodge', e.pos, 1.3); sfx(sp.el + '_c', e.pos, .8, 1.15); },
@@ -11897,7 +11900,9 @@ const KIND = {
     else { zones.push({ c, custom: true, t: 0, step(dt) { this.t += dt; if (Math.random() < dt * 40) { const a = rnd(6.28), r = Math.sqrt(Math.random()) * sp.r; P(t.x + Math.cos(a) * r, t.y + .1, t.z + Math.sin(a) * r, 0, rnd(1, 4), 0, .6, .12, .06, 10, [.45, .35, .25], 1, { add: 0, grav: 6, spin: 5 }); } shakeAt(t, dt * 2.200, 30); return this.t < sp.delay; } }); }
   },
   summon(c, o, dir, t) {
-    const { sp, e } = c; const n = sp.n + (sp.unit === 'skel' && c.rk > 2 ? 1 : 0); for (let i = 0; i < n; i++) { const a = e.yaw + (n > 1 ? (i / (n - 1) - .5) * 1.800 : 0), far = UNIT[sp.unit].aim ? clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), UNIT[sp.unit].ahead, UNIT[sp.unit].aim) : UNIT[sp.unit].ahead, q = v3(e.pos.x + Math.sin(a) * far, e.pos.y, e.pos.z + Math.cos(a) * far), g = groundAt(q.x, q.z, (UNIT[sp.unit].aim ? Math.max(t.y, e.pos.y) : e.pos.y) + 1.500); if (g < -5) q.copy(e.pos); else q.y = g; if (UNIT[sp.unit].fixed) pushOut(q, 1.1, q.y + STEP, q.y + 3); const big = sp.unit !== 'skel'; runeCircle(q, EL[sp.el].c, big ? 2.6 : 1.3, 1.300); decal(q, big ? 2.600 : 1.300, sp.el, 10); fxImpact(sp, q, UNIT[sp.unit].folds ? .4 : big ? 1.800 : 1.2, big && !UNIT[sp.unit].folds); if (sp.unit === 'tower') { lightPillar(q, 3, 1.400); flash(v3(q.x, q.y + 3, q.z), EL.holy.c, 160, 1.2, 26); wave(v3(q.x, q.y + 2, q.z), 1.600, .7); } if (!UNIT[sp.unit].folds) debris(q, 6, 5, .15, '#6a5a48');   // paper folds up on the floor, it does not break out of it
+    const { sp, e } = c;
+    if (UNIT[sp.unit].solo && isHost() && !REPLAY.on) for (const m of [...minions.values()]) if (m.by === e.id && m.kind === sp.unit) killMinion(m);   // one at a time: the new one replaces the old
+    const n = sp.n + (sp.unit === 'skel' && c.rk > 2 ? 1 : 0); for (let i = 0; i < n; i++) { const a = e.yaw + (n > 1 ? (i / (n - 1) - .5) * 1.800 : 0), far = UNIT[sp.unit].aim ? clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), UNIT[sp.unit].ahead, UNIT[sp.unit].aim) : UNIT[sp.unit].ahead, q = v3(e.pos.x + Math.sin(a) * far, e.pos.y, e.pos.z + Math.cos(a) * far), g = groundAt(q.x, q.z, (UNIT[sp.unit].aim ? Math.max(t.y, e.pos.y) : e.pos.y) + 1.500); if (g < -5) q.copy(e.pos); else q.y = g; if (UNIT[sp.unit].fixed) pushOut(q, 1.1, q.y + STEP, q.y + 3); const big = sp.unit !== 'skel'; runeCircle(q, EL[sp.el].c, big ? 2.6 : 1.3, 1.300); decal(q, big ? 2.600 : 1.300, sp.el, 10); fxImpact(sp, q, UNIT[sp.unit].folds ? .4 : big ? 1.800 : 1.2, big && !UNIT[sp.unit].folds); if (sp.unit === 'tower') { lightPillar(q, 3, 1.400); flash(v3(q.x, q.y + 3, q.z), EL.holy.c, 160, 1.2, 26); wave(v3(q.x, q.y + 2, q.z), 1.600, .7); } if (!UNIT[sp.unit].folds) debris(q, 6, 5, .15, '#6a5a48');   // paper folds up on the floor, it does not break out of it
       if (isHost() && !REPLAY.on) { const id = H.minId++; const hp = UNIT[sp.unit].hp * c.pw; minions.set(id, new Minion(id, sp.unit, e.team, q, a, { hp, by: e.id, dmg: sp.dmg * c.pw, u: T + sp.dur, sp })); } }
     if (!UNIT[sp.unit].folds) sfx(sp.unit === 'skel' ? 'necro_i' : 'boom', e.pos, 1.2);
   }
@@ -14083,7 +14088,7 @@ function timeDebts() {
 }
 
 // ---- Fast Forward: quicker feet, and seconds off every recharge
-KIND.forward = c => { const { sp, e } = c; for (const u of ents.values()) if (u.team === e.team && !u.dead && u.pos.distanceTo(e.pos) < sp.ally) { u.st.haste = { u: T + sp.dur, v: sp.val }; u.st.quick = { u: T + sp.dur, v: .66 }; fxImpact('time', midOf(u), .8); clockFace(v3(u.pos.x, u.pos.y, u.pos.z), 1.500, .8, 4); if (u.local) for (const k in u.cd) if (!k.endsWith('L')) u.cd[k] -= sp.skip * (.8 + .2 * c.rk); } sfx('time_c', e.pos, 1, 1.5); };
+KIND.forward = c => { const { sp, e } = c; for (const u of ents.values()) if (u.team === e.team && !u.dead && u.pos.distanceTo(e.pos) < sp.ally) { u.st.haste = { u: T + sp.dur, v: sp.val, by: e.id }; u.st.quick = { u: T + sp.dur, v: .66, by: e.id }; fxImpact('time', midOf(u), .8); clockFace(v3(u.pos.x, u.pos.y, u.pos.z), 1.500, .8, 4); if (u.local) for (const k in u.cd) if (!k.endsWith('L')) u.cd[k] -= sp.skip * (.8 + .2 * c.rk); } sfx('time_c', e.pos, 1, 1.5); };
 
 // ---- Stop the World: enemies and their spells hold still, but time stopped is also a kind of armour
 const stopped = u => has(u, 'stun') && u.st.stun.si === SPELLS.stopworld.i;
@@ -21302,8 +21307,8 @@ function workPuddle(S) {
   for (const u of ents.values()) {
     if (u.dead || u.team !== S.team || !onPaint(u, S)) continue;
     if (S.col === 'green' && own && T > (u.greenT || 0)) { u.greenT = T + .48; giveHeal(S.c.e, u, (S.heal || 15) * .5 * S.c.pw); }   // two pools do not heal twice
-    if (S.col === 'blue') u.st.haste = { u: Math.max(T + .7, has(u, 'haste') ? u.st.haste.u : 0), v: Math.max(1.24, has(u, 'haste') ? u.st.haste.v : 0), el: 'paint' };
-    if (S.col === 'yellow') u.st.light = { u: Math.max(T + .7, has(u, 'light') ? u.st.light.u : 0), v: Math.max(1, has(u, 'light') ? u.st.light.v : 0) };
+    if (S.col === 'blue') u.st.haste = { u: Math.max(T + .7, has(u, 'haste') ? u.st.haste.u : 0), v: Math.max(1.24, has(u, 'haste') ? u.st.haste.v : 0), el: 'paint', by: S.c.e.id };
+    if (S.col === 'yellow') u.st.light = { u: Math.max(T + .7, has(u, 'light') ? u.st.light.u : 0), v: Math.max(1, has(u, 'light') ? u.st.light.v : 0), by: S.c.e.id };
   }
   if (S.col === 'green' || S.col === 'yellow') return;
   for (const u of foes(S.team)) {
@@ -22814,8 +22819,9 @@ function makePaperTiger(col) {
     dispose() { takeAway(root); }
   };
 }
+// solo: each wizard can have only one, and summoning another replaces it
 // folds: it is made where it stands, so it does not rise out of the floor like the others
-UNIT.ptiger = { make: makePaperTiger, folds: true, el: 'paper', hp: 133, spd: 8.4, reach: 1.7, cd: 1, wind: .24, kb: 5, up: 2.5, ahead: 2.8, wake: TIGER_FOLD + .15 };
+UNIT.ptiger = { make: makePaperTiger, folds: true, solo: true, el: 'paper', hp: 133, spd: 8.4, reach: 1.7, cd: 1, wind: .24, kb: 5, up: 2.5, ahead: 2.8, wake: TIGER_FOLD + .15 };
 UNIT_IDS.push('ptiger');
 // ============================================================ THE ORIGAMIST: it was a flat sheet a moment ago
 TRAIL.paper = (x, y, z, v, big) => {
@@ -24443,7 +24449,7 @@ function supportNums(s, p) {
 }
 const supportLabels = {
   burden: ['Burden shared', '#ffd9a8'], candle: ['Last candle', '#ffe6b8'], flies: ['Fireflies', '#e6ff9a'], vigil: ['In the light', '#fff0c8'], lit: ['Lit up', '#ffc27a'],
-  rivets: ['Riveted', '#ffb08a'], patch: ['Patch kit', '#ffd97a'], boots: ['Rocket boots', '#ffd97a']
+  rivets: ['Riveted', '#ffb08a'], patch: ['Patch kit', '#ffd97a'], boots: ['Rocket boots', '#ffe14a']
 };
 // ============================================================ THE ANGLER'S FOLLOW-THROUGH: what happens after the hook, the net or the fish has landed
 // ---- the pike: about three metres, a third of it mouth. Nose along +z
@@ -24810,7 +24816,7 @@ KIND.dimlights = c => {
   if (c.own) for (const u of [...matesOf(e), e]) if (u.pos.distanceTo(e.pos) < sp.r && !carrying(u)) sendHelp(c, u);
 };
 HELP.dimlights = (c, u) => {
-  u.st.hidden = { u: T + c.sp.dur * (.85 + .15 * c.rk), v: 1 };
+  u.st.hidden = { u: T + c.sp.dur * (.85 + .15 * c.rk), v: 1, by: c.e.id };
   const p = v3(u.pos.x, u.pos.y + 1, u.pos.z);
   burst(p, 22, { spd: [.4, 2], rad: .5, life: [.6, 1.4], s0: .6, s1: 1.5, tile: 2, c: [.05, .04, .1], a: .7, add: 0, drag: 2 });
   for (let i = 0; i < 8; i++) mote(p.x + rnd(-.5, .5), p.y + rnd(-.8, .8), p.z + rnd(-.5, .5), 1.6);
@@ -25267,7 +25273,7 @@ CAST_FX.bellows = c => {
   if (c.own) for (const u of matesOf(e)) if (u.pos.distanceTo(e.pos) < sp.r && !carrying(u)) sendHelp(c, u);
 };
 HELP.bellows = (c, u) => {
-  u.st.haste = { u: T + c.sp.dur, v: 1 + (c.sp.val - 1) * (.85 + .15 * c.rk), el: 'smith' };
+  u.st.haste = { u: T + c.sp.dur, v: 1 + (c.sp.val - 1) * (.85 + .15 * c.rk), el: 'smith', by: c.e.id };
   delete u.st.slow;
   shock(u.pos, 1.6, EL.smith.c2, .35);
   burst(v3(u.pos.x, u.pos.y + .3, u.pos.z), 10, { spd: [1, 4], flat: .3, life: [.3, .7], s0: .3, s1: 1, tile: 2, c: [.6, .55, .5], a: .3, add: .1, drag: 3 });
@@ -26798,7 +26804,7 @@ DECALS.tea = (g, blot) => { blot('#4a2a12', 26, 70, 26); g.strokeStyle = 'rgba(2
 const DOSE = {
   mendtea: { mate: (c, u) => { if (c.own) giveHeal(c.e, u, 6 * c.pw); } },
   barktea: { mate: (c, u) => armourUp(c, u, 7 * c.pw, PLATE_CAP, PLATE_DUR) },
-  mintrush: { mate: (c, u) => { if (!has(u, 'haste')) u.st.haste = { u: T + 1.5, v: 1.2, el: 'tea' }; } },
+  mintrush: { mate: (c, u) => { if (!has(u, 'haste')) u.st.haste = { u: T + 1.5, v: 1.2, el: 'tea', by: c.e.id }; } },
   moonmilk: { foe: { st: ['wither', 2, .12] } },
   dragonchai: { foe: { hot: 1.15 } },
   bitterbrew: { foe: { st: ['poison', 2, 4] } },
@@ -27014,8 +27020,8 @@ function drinkTea(c, u, id, k) {
   bubble(p, 1.5, b.col, .35); shock(u.pos, 1.9, b.col, .45);
   if (id === 'mendtea') { if (c.own) giveHeal(e, u, sp.heal * c.pw * k); return; }
   if (id === 'barktea') { const amt = sp.amt * c.pw * k; armourUp({ e, sp }, u, amt, Math.max(amt, PLATE_CAP), sp.last); u.shieldSp = sp; wearBark(u, sp.last); return; }
-  if (id === 'moonmilk') { u.st.hidden = { u: T + sp.last * k, v: 1 }; return; }
-  if (id === 'mintrush') { for (const n of FAST_OFF) delete u.st[n]; u.st.haste = { u: T + sp.last * k, v: sp.val, el: 'tea' }; return; }
+  if (id === 'moonmilk') { u.st.hidden = { u: T + sp.last * k, v: 1, by: e.id }; return; }
+  if (id === 'mintrush') { for (const n of FAST_OFF) delete u.st[n]; u.st.haste = { u: T + sp.last * k, v: sp.val, el: 'tea', by: e.id }; return; }
   if (id !== 'dragonchai') return;
   const st = u.st.spice = { u: T + sp.last * k, v: 1 + (sp.up - 1) * (.85 + .15 * c.rk), by: e.id };
   zones.push({ custom: true, step(dt) {   // smoke and sparks from the mouth
@@ -27125,7 +27131,7 @@ Object.assign(BOT_USE, {
   teastorm: () => true
 });
 PLACED.add('badbrew');
-Object.assign(supportLabels, { spice: ['Dragon breath', '#ff9a6a'] });
+Object.assign(supportLabels, { spice: ['Dragon breath', '#ff8272'] });
 ON_CLEAR.push(() => { POTS.length = 0; for (const e of ents.values()) e.sips = null; });
 
 addLayers({
@@ -27947,7 +27953,7 @@ HELP.glimpse = (c, u) => {
   const { sp } = c, D = sp.dur * (.85 + .15 * c.rk);
   blessed(c, u);
   u.st.glimpse = { u: T + D, v: 1, by: c.e.id };
-  if (!(has(u, 'haste') && u.st.haste.v > sp.val)) u.st.haste = { u: T + D, v: sp.val, el: 'divine' };
+  if (!(has(u, 'haste') && u.st.haste.v > sp.val)) u.st.haste = { u: T + D, v: sp.val, el: 'divine', by: c.e.id };
 };
 // where enemy projectiles are going: beads of light along the way and a ring where each one lands
 const GLIM = { beads: null, rings: null, most: 420, spots: 26 };
@@ -30357,7 +30363,7 @@ function drawHud(dt) {
   if (me && !me.dead || MS.ph !== 'fight') { show('dcard', false); show('recap', false); } if (T > ui.banT) $('ban').style.opacity = Math.max(0, +$('ban').style.opacity - dt * 4); $('hurt').style.opacity = Math.max(FX.hurt, me && !me.dead && me.hp < me.maxHp * .3 ? .35 + .15 * Math.sin(T * 6) : 0);
   if (me) {
     const k = clamp(me.hp / me.maxHp, 0, 1); $('hpn').innerHTML = `${Math.ceil(Math.max(0, me.hp))} <small>/ ${me.maxHp}${me.shieldU > T && me.shield > 0 ? ' + ' + Math.round(me.shield) : ''}</small>`; const b = $('hpb').children; b[0].style.transform = b[1].style.transform = `scaleX(${k})`; b[2].style.transform = `scaleX(${me.shieldU > T ? clamp(me.shield / me.maxHp, 0, 1) : 0})`; barMood(k);
-    const L = { safe: [me.sanc && MS.ph === 'fight' ? sancLeft(me) > 0 ? 'Safe in here for ' + Math.ceil(sancLeft(me)) : 'Time to go' : 'Protected ' + (MS.ph === 'fight' && me.st.safe ? Math.max(1, Math.ceil(me.st.safe.u - T)) : ''), '#ffffff'], burn: ['Burning', '#ff8a4a'], poison: ['Poisoned', '#b6f05a'], slow: ['Slowed', '#8fdcff'], root: ['Rooted', '#c2e86a'], freeze: ['Frozen', '#c8f1ff'], stun: ['Stunned', '#ffe27a'], haste: ['Quick', '#ff9fd8'], surge: ['Ley surge', '#ff8fd0'], float: ['Suspended', '#d3b0ff'], heavy: ['Crushed', '#b98bff'], light: ['Weightless', '#ead6ff'], blind: ['Blinded', '#ff7a86'], hidden: ['Unseen', '#9dffb8'], encase: ['Untouchable', '#c8f1ff'], parry: ['Parrying', '#bfe0ff'], edge: ['Sharpened', '#ffe27a'], bleed: ['Bleeding', '#ff8a96'], frenzy: ['Frenzy', '#ff5a72'], rig: ['War Rig', '#9ff2ff'], age: ['Ageing', '#ffd9a0'], mark: ['Marked', '#ffd9a0'], borrow: ['Borrowed time', '#8ff0d8'], laugh: ['Laughing', '#ff9fe6'], grab: ['Grabbed', '#ff9fe6'], ...newLabels(me) }; const s = Object.keys(L).filter(n => has(me, n)).map(n => `<span style="color:${L[n][1]}">${L[n][0]}</span>`).join(''); if ($('sts').innerHTML !== s) $('sts').innerHTML = s;
+    const L = { safe: [me.sanc && MS.ph === 'fight' ? sancLeft(me) > 0 ? 'Safe in here for ' + Math.ceil(sancLeft(me)) : 'Time to go' : 'Protected ' + (MS.ph === 'fight' && me.st.safe ? Math.max(1, Math.ceil(me.st.safe.u - T)) : ''), '#ffffff'], burn: ['Burning', '#ff8a4a'], poison: ['Poisoned', '#b6f05a'], slow: ['Slowed', '#8fdcff'], root: ['Rooted', '#c2e86a'], freeze: ['Frozen', '#c8f1ff'], stun: ['Stunned', '#ffe27a'], haste: ['Quick', '#ffe14a'], surge: ['Ley surge', '#ff8272'], float: ['Suspended', '#d3b0ff'], heavy: ['Crushed', '#b98bff'], light: ['Weightless', '#ead6ff'], blind: ['Blinded', '#ff7a86'], hidden: ['Unseen', '#9dffb8'], encase: ['Untouchable', '#c8f1ff'], parry: ['Parrying', '#bfe0ff'], edge: ['Sharpened', '#ff8272'], bleed: ['Bleeding', '#ff8a96'], frenzy: ['Frenzy', '#ff5a72'], rig: ['War Rig', '#9ff2ff'], age: ['Ageing', '#ffd9a0'], mark: ['Marked', '#ffd9a0'], borrow: ['Borrowed time', '#8ff0d8'], laugh: ['Laughing', '#ff9fe6'], grab: ['Grabbed', '#ff9fe6'], ...newLabels(me) }; const s = Object.keys(L).filter(n => has(me, n)).map(n => `<span style="color:${L[n][1]}">${L[n][0]}</span>`).join(''); if ($('sts').innerHTML !== s) $('sts').innerHTML = s;
     drawBar(); drawFlagMe();
     if (me.dead && MS.ph === 'fight' && !KC.on) { if (T > ui.banT - .4) { $('ban').style.opacity = 1; ui.banT = T + .4; const h = $('ban').children; h[0].textContent = me.respawn ? Math.max(1, Math.ceil(me.respawn - T)) : 'Out this round'; h[1].textContent = me.respawn ? 'until you return' : 'Your team has no respawns left. Watching ' + ((CAM.spec && CAM.spec.name) || 'the arena'); } }
   }
@@ -30896,6 +30902,217 @@ function plateStacks(p, u) {
   p.stacks = h;
   p.lastChild.innerHTML = h;
 }
+// ============================================================ WHAT IS ON ME, SHOWN AROUND THE EDGE OF THE SCREEN
+// Every boost and every ailment has its own shape, colour and way of moving. Help rises or pushes outward, harm sinks.
+// A strong burst when it lands, a few quiet ones for as long as it lasts, and nothing in its last moments.
+// Only for the eye. It reads what is already on me and changes none of it.
+
+// move: up, down, out (away from the middle) or stay. deep: how strongly the edge itself is tinted. word: what a teammate is thanked for
+// path: drawn in a box from -10 to 10. line: drawn as strokes instead of filled in
+const AURAS = {
+  heal: { col: '#4dff8a', move: 'up', deep: .5, word: 'Healing', path: 'M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z' },
+  power: { col: '#ff3527', move: 'up', deep: 0, word: 'Damage up', path: 'M0-10 9 0H4V9H-4V0H-9Z' },   // no tint: a red edge already means you are hurt
+  speed: { col: '#ffe14a', move: 'out', deep: .12, word: 'Speed', path: 'M-8 0 0-8 8 0V5L0-3-8 5ZM-8 8 0 0 8 8V13L0 5-8 13Z' },
+  ward: { col: '#8fc8ff', move: 'stay', deep: .28, word: 'Protection', path: 'M0-10 8-7V0C8 5 4 8 0 10-4 8-8 5-8 0V-7Z' },
+  quick: { col: '#4de8d0', move: 'up', deep: .12, word: 'Fast hands', line: 1, path: 'M7-5A8.500 8.500 0 1 0 8.500 1M8.500-10V-4H2.500M0-4V1L4 3' },
+  unseen: { col: '#cfc6ff', move: 'stay', deep: .4, word: 'Hidden', line: 1, path: 'M-9-2C-5 5 5 5 9-2M-6 2-8 6M0 4V8M6 2 8 6' },
+  sight: { col: '#ffe6a6', move: 'stay', deep: .12, word: 'Third eye', line: 1, path: 'M-10 0C-5-7 5-7 10 0 5 7-5 7-10 0ZM0-2.500A2.500 2.500 0 1 0 0 2.500 2.500 2.500 0 1 0 0-2.500' },
+  light: { col: '#ead6ff', move: 'up', deep: .12, word: 'Light feet', line: 1, path: 'M-6 9C-6-2 0-8 8-9 8 0 3 5-4 5M-4 5 4-4' },
+
+  slow: { col: '#5f9dff', move: 'down', deep: .3, path: 'M-8 0 0 8 8 0V-5L0 3-8-5ZM-8-8 0 0 8-8V-13L0-5-8-13Z' },
+  burn: { col: '#ff8a3c', move: 'up', deep: .4, path: 'M0-10C1-5 7-3 7 3 7 7 4 10 0 10-4 10-7 7-7 3-7 0-5-2-4-5-3-3-2-2-1-2 0-4-1-7 0-10Z' },
+  toxic: { col: '#b6f05a', move: 'down', deep: .35, path: 'M0-9C6-9 9-5 9-1 9 2 7 4 5 5V9H-5V5C-7 4-9 2-9-1-9-5-6-9 0-9ZM-6-1A2.500 2.500 0 1 0-1-1 2.500 2.500 0 1 0-6-1ZM1-1A2.500 2.500 0 1 0 6-1 2.500 2.500 0 1 0 1-1Z' },
+  bleed: { col: '#e0284a', move: 'down', deep: 0, path: 'M0-10C3-4 7-1 7 4 7 8 4 10 0 10-4 10-7 8-7 4-7-1-3-4 0-10Z' },
+  root: { col: '#a3d060', move: 'stay', deep: .25, line: 1, path: 'M0-5A3.500 5 0 1 0 0 5 3.500 5 0 1 0 0-5M0-10V-5M0 5V10' },
+  frost: { col: '#c8f1ff', move: 'stay', deep: .6, line: 1, path: 'M0-9V9M-8-4.500 8 4.500M-8 4.500 8-4.500M-3-8 0-5 3-8M-3 8 0 5 3 8' },
+  held: { col: '#fff0a8', move: 'stay', deep: .2, path: 'M0-10 2.600-3.500 9.500-3 4.200 1.400 5.900 8.100 0 4.400-5.900 8.100-4.200 1.400-9.500-3-2.600-3.500Z' },
+  mute: { col: '#b9b9e6', move: 'down', deep: .25, line: 1, path: 'M-8-7H8V4H0L-4 8V4H-8ZM-3-4 3 1M3-4-3 1' },
+  weak: { col: '#a79aa8', move: 'down', deep: .2, path: 'M0 10 9 0H4V-9H-4V0H-9Z' },
+  shown: { col: '#ffb13d', move: 'stay', deep: .2, line: 1, path: 'M0-6A6 6 0 1 0 0 6 6 6 0 1 0 0-6M0-10V-3M0 3V10M-10 0H-3M3 0H10' }
+};
+// which one each state belongs to. Blindness has the whole screen already, and what is stacked on you or built by your class has a meter: see 90_zmeters.js
+const AURA_OF = {
+  haste: 'speed', boots: 'speed',
+  surge: 'power', spice: 'power', edge: 'power', frenzy: 'power', masq: 'power', beast: 'power', moonwolf: 'power',
+  mend: 'heal', rivets: 'heal', hunger: 'heal',
+  guard: 'ward', burden: 'ward', candle: 'ward', flies: 'ward', patch: 'ward', vigil: 'ward', ribs: 'ward', foretold: 'ward', snapback: 'ward', thirdeye: 'sight', encase: 'ward', parry: 'ward', borrow: 'ward', twirl: 'ward', colossal: 'ward',
+  quick: 'quick', hidden: 'unseen', flat: 'unseen', light: 'light', glide: 'light',
+  slow: 'slow', heavy: 'slow', burn: 'burn', poison: 'toxic', venom: 'toxic', age: 'toxic', bleed: 'bleed', root: 'root', freeze: 'frost',
+  stun: 'held', float: 'held', dance: 'held', laugh: 'held', grab: 'held', roll: 'held', baby: 'held',
+  silence: 'mute', shushed: 'mute', jinx: 'mute', wither: 'weak', lit: 'shown', mark: 'shown', starmark: 'shown', doom: 'shown'
+};
+const AURA_CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);   // then they fade in and out where they are
+const AUR = { on: {}, motes: [], who: 0, armour: 0, hp: 0, healed: 0, mendK: 0, drip: 0, blank: true, w: 0, h: 0 };
+
+// ---- pictures: each shape and each tint is drawn once and then only copied
+const auraPic = k => AURAS[k].pic || (AURAS[k].pic = cv(112, 112, g => {
+  const a = AURAS[k], p = new Path2D(a.path);
+  g.translate(56, 56);
+  g.scale(3.2, 3.2);
+  g.lineJoin = g.lineCap = 'round';
+  g.shadowColor = a.col;
+  g.shadowBlur = 20;
+  g.strokeStyle = 'rgba(26,6,12,.85)';
+  g.lineWidth = a.line ? 5 : 3;
+  g.stroke(p);   // a dark rim, so it can be read against a bright sky
+  g.shadowBlur = 0;
+  if (a.line) { g.strokeStyle = a.col; g.lineWidth = 2.4; g.stroke(p); return; }
+  g.fillStyle = a.col;
+  g.fill(p, 'evenodd');
+  g.clip(p, 'evenodd');
+  const s = g.createLinearGradient(0, -10, 0, 10);
+  s.addColorStop(0, 'rgba(255,255,255,.55)');
+  s.addColorStop(.55, 'rgba(255,255,255,0)');
+  g.fillStyle = s;
+  g.fillRect(-14, -14, 28, 28);
+}));
+const auraTint = k => AURAS[k].tint || (AURAS[k].tint = cv(128, 128, g => {
+  const s = g.createRadialGradient(64, 64, 44, 64, 64, 90);
+  s.addColorStop(0, AURAS[k].col + '00');
+  s.addColorStop(1, AURAS[k].col);
+  g.fillStyle = s;
+  g.fillRect(0, 0, 128, 128);
+}));
+
+// ---- one shape. at: 0 to 1 across and down the screen
+function addMote(k, big, wait = 0) {
+  if (AUR.motes.length >= (Q ? 80 : 40)) return;
+  const a = AURAS[k], side = Math.random() < .5 ? -1 : 1;
+  const m = { k, t: -wait, life: rnd(1.1, 1.7) * (a.move === 'out' ? .7 : 1), s: rnd(.75, 1.15) * (big ? 1.35 : 1), a: big ? 1 : .72, x: .5 + side * (.5 - rnd(.025, .115)), y: 0, rot: 0, w: rnd(6.28) };
+  if (a.move === 'up') m.y = rnd(.32, .76);   // the bottom corners belong to the health bar and the meters
+  else if (a.move === 'down') m.y = rnd(-.02, .5);
+  else if (a.move === 'stay') m.y = rnd(.1, .72);
+  else do m.w = rnd(6.283); while (Math.sin(m.w) > Math.abs(Math.cos(m.w)) * .5);
+  AUR.motes.push(m);
+}
+function auraBurst(k, n = 16) { for (let i = 0; i < n; i++) addMote(k, true, i / n * .4); }
+
+// ---- who to thank, above the health bar. Several heals in a row from one person add up in one line
+const THANKS = new Map();
+function thank(id, k, amt = 0) {
+  const by = ents.get(id);
+  if (!by || by === me || by.team !== me.team) return;
+  const key = id + k;
+  let o = THANKS.get(key);
+  if (!o) {
+    if (THANKS.size >= 3) { const [k0, o0] = THANKS.entries().next().value; o0.el.remove(); THANKS.delete(k0); }
+    const el = document.createElement('div');
+    el.style.setProperty('--c', AURAS[k].col);
+    $('aidBy').append(el);
+    THANKS.set(key, o = { el, sum: 0 });
+  }
+  o.sum += amt;
+  o.u = T + 2.2;
+  o.el.innerHTML = `${o.sum ? '+' + Math.round(o.sum) + ' health' : AURAS[k].word} <small>from ${esc(by.name)}</small>`;
+}
+function clearAuras() {
+  AUR.on = {};
+  AUR.motes.length = 0;
+  AUR.mendK = AUR.drip = AUR.healed = AUR.armour = 0;
+  for (const o of THANKS.values()) o.el.remove();
+  THANKS.clear();
+}
+
+{ const was = EV.heal;
+  EV.heal = d => {
+    was(d);
+    if (!me || d[0] !== me.id || me.dead || REPLAY.on || !(d[1] > 0)) return;
+    AUR.healed += d[1];
+    feelHeal(d[1]);
+    thank(d[2], 'heal', d[1]);
+  }; }
+// a big heal fills the edges, a small one sends up a few
+function feelHeal(n) {
+  AUR.mendK = Math.min(1, AUR.mendK + clamp(n / 45, .25, 1));
+  auraBurst('heal', Math.round(clamp(n / 3, 3, 18)));
+}
+
+// what is on me now: aura -> { left: seconds, by: who gave it }
+function aurasOn(u) {
+  const L = {}, put = (k, left, by) => { const o = L[k]; if (!o) L[k] = { left, by }; else if (left > o.left) { o.left = left; o.by = by; } };
+  for (const n in AURA_OF) if (has(u, n)) put(AURA_OF[n], u.st[n].u - T, u.st[n].by);
+  if (u.shieldU > T && u.shield > 0) put('ward', u.shieldU - T, u.shieldBy);
+  if (luckHelps('bolt', u)) put('speed', LUCK.bolt.u - T, 0);
+  if (luckHelps('pay', u)) put('power', LUCK.pay.u - T, 0);
+  return L;
+}
+
+function stepAuras(dt) {
+  const L = aurasOn(me), n = Object.keys(L).length;
+  for (const k in L) {
+    const o = AUR.on[k], q = L[k];
+    if (!o) { AUR.on[k] = { t0: T, seen: T, left: q.left, next: T + .5 }; auraBurst(k); thank(q.by, k); continue; }
+    if (q.left > o.left + 1.5) { o.t0 = T; auraBurst(k, 10); thank(q.by, k); }   // given again while it was still on
+    o.seen = T;
+    o.left = q.left;
+    if (T < o.next || q.left < .7) continue;
+    o.next = T + (T - o.t0 < 1.5 ? .12 : .2 + .07 * n) * rnd(.7, 1.3);   // the more there is on you, the less of each
+    addMote(k, false);
+  }
+  // some are given again every few frames, like a puddle you stand in, so a short gap is not an end
+  for (const k in AUR.on) if (T - AUR.on[k].seen > .4) delete AUR.on[k];
+  const arm = me.shieldU > T ? me.shield : 0;
+  if (arm > AUR.armour + 4 && AUR.on.ward && T - AUR.on.ward.t0 > .5) { AUR.on.ward.t0 = T; auraBurst('ward', 8); thank(me.shieldBy, 'ward'); }
+  AUR.armour = arm;
+  // healing that comes in drops too small to be announced one by one
+  AUR.drip = Math.max(0, AUR.drip + Math.max(0, me.hp - AUR.hp - AUR.healed) - dt * 1.5);
+  AUR.healed = 0;
+  AUR.hp = me.hp;
+  if (AUR.drip > 4) { AUR.drip = 0; feelHeal(5); }
+  AUR.mendK = Math.max(0, AUR.mendK - dt * 1.1);
+}
+
+function drawAuras(dt) {
+  const c = $('aura'), tints = Object.keys(AUR.on).filter(k => AURAS[k].deep);
+  const blank = !AUR.motes.length && !tints.length && !AUR.mendK;
+  if (blank !== AUR.blank) { AUR.blank = blank; show('aura', !blank); }
+  if (blank) return;
+  const W0 = innerWidth, H0 = innerHeight;
+  if (AUR.w !== W0 || AUR.h !== H0) { AUR.w = c.width = W0; AUR.h = c.height = H0; }
+  const g = AUR.g || (AUR.g = c.getContext('2d'));
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, W0, H0);
+  for (const k of tints) {
+    const o = AUR.on[k], a = AURAS[k].deep * (.3 + .7 * Math.exp(-(T - o.t0) * 1.6)) * clamp((T - o.t0) * 8, 0, 1) * clamp(o.left * 2, 0, 1);
+    g.globalAlpha = a / Math.sqrt(tints.length);
+    g.drawImage(auraTint(k), 0, 0, W0, H0);
+  }
+  if (AUR.mendK) { g.globalAlpha = AURAS.heal.deep * AUR.mendK; g.drawImage(auraTint('heal'), 0, 0, W0, H0); }
+  const size = clamp(Math.min(W0, H0) * .058, 26, 60);
+  for (let i = AUR.motes.length - 1; i >= 0; i--) {
+    const m = AUR.motes[i], how = AURAS[m.k].move;
+    m.t += dt;
+    if (m.t >= m.life) { AUR.motes.splice(i, 1); continue; }
+    if (m.t < 0) continue;
+    const k = m.t / m.life, go = AURA_CALM ? .4 : k;
+    let x = m.x, y = m.y, rot = 0;
+    if (how === 'out') {
+      const a = Math.cos(m.w), b = Math.sin(m.w), r = (.37 + .13 * go) / Math.max(Math.abs(a), Math.abs(b));
+      x = .5 + a * r;
+      y = .5 + b * r;
+      rot = Math.atan2(b * H0, a * W0) + Math.PI / 2;
+    } else if (how === 'up') y -= go * .3;
+    else if (how === 'down') y += go * .24;
+    if (how !== 'out' && !AURA_CALM) x += Math.sin(m.w + m.t * 2.4) * .006;
+    const pop = Math.min(1, m.t * 7), s = size * m.s * (how === 'stay' ? .8 + .25 * Math.sin(k * Math.PI) : 1) * (.5 + .5 * pop);
+    g.globalAlpha = m.a * pop * Math.min(1, (1 - k) * 2.6);
+    g.setTransform(Math.cos(rot), Math.sin(rot), -Math.sin(rot), Math.cos(rot), x * W0, y * H0);
+    g.drawImage(auraPic(m.k), -s * .85, -s * .85, s * 1.7, s * 1.7);
+  }
+  g.globalAlpha = 1;
+}
+
+EACH_FRAME.push(dt => {
+  const on = !!me && !me.dead && !!MS && MS.ph === 'fight' && screenNow === 'play' && !REPLAY.on;
+  if (!on) { if (!AUR.blank || THANKS.size || AUR.who) { clearAuras(); drawAuras(dt); AUR.who = 0; } return; }
+  if (AUR.who !== me.id) { clearAuras(); AUR.who = me.id; AUR.hp = me.hp; }
+  stepAuras(dt);
+  drawAuras(dt);
+  for (const [k, o] of THANKS) {
+    o.el.classList.toggle('off', T > o.u - .35);
+    if (T > o.u) { o.el.remove(); THANKS.delete(k); }
+  }
+});
 // ============================================================ LOADOUT: drag a spell onto the key that should cast it
 // Mouse: drag anywhere on a spell you own. Touch: drag its picture. Tap or keyboard: pick the picture, then the slot.
 const DRAG = { id: null, from: null, on: false, x: 0, y: 0, ghost: null, msg: '', t: 0 };

@@ -321,5 +321,5 @@ function supportNums(s, p) {
 }
 const supportLabels = {
   burden: ['Burden shared', '#ffd9a8'], candle: ['Last candle', '#ffe6b8'], flies: ['Fireflies', '#e6ff9a'], vigil: ['In the light', '#fff0c8'], lit: ['Lit up', '#ffc27a'],
-  rivets: ['Riveted', '#ffb08a'], patch: ['Patch kit', '#ffd97a'], boots: ['Rocket boots', '#ffd97a']
+  rivets: ['Riveted', '#ffb08a'], patch: ['Patch kit', '#ffd97a'], boots: ['Rocket boots', '#ffe14a']
 };
