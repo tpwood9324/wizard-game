@@ -113,15 +113,15 @@ function stepStageEmote(e, p, dt) {
   if (q.n === 9) emoteMotes(e, p, dt);
   return { n: q.n, t: T - q.from, v: clamp(Math.min((T - q.from) * 5, (q.end - T) * 5), 0, 1) };
 }
-$('emoBar').innerHTML = EMOTES.map((E, n) => E ? `<button data-n="${n}"><kbd>${n}</kbd>${E.n}</button>` : '').join('');
+$('emoBar').innerHTML = EMOTES.map((E, n) => E ? `<button data-n="${n}"><kbd>${n % 10}</kbd>${E.n}</button>` : '').join('');
 $('emoBar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audioStart(); lobbyEmote(+b.dataset.n); });
 addEventListener('keydown', e => {
-  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+  const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
   if (!m || e.repeat || e.ctrlKey || e.altKey || e.metaKey || !stageOn()) return;
   if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   if (['pause', 'keys', 'book', 'maps', 'help', 'over', 'replay'].some(id => !$(id).classList.contains('hide'))) return;
   audioStart();
-  lobbyEmote(+m[1]);
+  lobbyEmote(+m[1] || 10);
 });
 // in the middle of the space between the menus, along its lower edge
 function placeEmoteBar(gap) {

@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-4k65yhJmmnuaqQOXhGRkc+ArMGujeSpFThMm9/3lKdI=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-5Yy1aMJhpxk/wx1dfGg0tC0cXN/qcFvohDEfnb0r0dI=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -606,7 +606,7 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
   <div class="seg row"><button id="handR" style="flex:1">Right-handed</button><button id="handL" style="flex:1">Left-handed</button></div>
   <div id="keyMsg" class="dim" role="status"></div>
   <div id="keyList"></div>
-  <div class="dim">Emotes, in the lobby and in a match: 1 Wave, 2 Bow, 3 Cheer, 4 Laugh, 5 Dance, 6 Come at me, 7 Flex, 8 Facepalm, 9 Meditate</div>
+  <div class="dim">Emotes, in the lobby and in a match: 1 Wave, 2 Bow, 3 Cheer, 4 Laugh, 5 Dance, 6 Come at me, 7 Flex, 8 Facepalm, 9 Meditate, 0 Point down</div>
   <div class="row"><button id="keySwap">Swap mouse buttons</button><button id="keyReset">Reset</button><button class="go" id="keyBack" style="flex:1">Done</button></div>
 </div></div>
 <div id="book" class="scr hide"><div class="panel"><div id="bookTabs"></div><div id="bookBody"></div><div class="row"><button id="bookBack">Back</button><button class="go" id="bookPick" style="flex:1"></button></div></div></div>
@@ -679,7 +679,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 141';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 142';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -6003,7 +6003,7 @@ function makeWizard(code, teamCol, school) {
       if (A.castK === 'punch' && k1 > 0) { const v = punchK(1 - k1); R0.A.rotation.x = -.62 + v * .2; R0.E.rotation.x = -.85; staff.rotation.x = 1.5; chest.rotation.y = -v * .75; head.rotation.y = v * .6; chest.rotation.x += Math.max(0, v) * .12; L0.A.rotation.x = lerp(-.7, -1.500 - pitch * .8, Math.max(0, v)); L0.A.rotation.z = .1 - Math.max(0, v) * .2; L0.E.rotation.x = lerp(-1.700, -.05, Math.max(0, v)); }
       if (bow || STANCE[school]) armsPlain(arms);
       if (STANCE[school]) staff.rotation.y = 0;
-      if (st.emo || A.emo) { A.emo = !!st.emo; body.position.x = body.position.z = body.rotation.y = 0; head.rotation.z = chest.rotation.z = 0; arms.forEach(a => { a.E.rotation.z = 0; }); if (fit) legs.forEach(g => { g.userData.K.rotation.z = 0; }); if (st.emo) emotePose({ body, chest, head, legs, arms, staff, fit }, st.emo); }
+      if (st.emo || A.emo) { A.emo = !!st.emo; body.position.x = body.position.z = body.rotation.y = 0; head.rotation.z = chest.rotation.z = 0; arms.forEach(a => { a.E.rotation.z = 0; if (a.finger) a.finger.visible = false; }); if (fit) legs.forEach(g => { g.userData.K.rotation.z = 0; }); if (st.emo) emotePose({ body, chest, head, legs, arms, staff, fit }, st.emo); }
       if (bow) bowPose({ body, chest, head, arms, staff, A }, pitch, w, m, th, !!st.emo);
       if (STANCE[school] && (!st.emo || A.fight)) STANCE[school]({ body, chest, head, legs, arms, staff, A, fit, tail: X.wolfTail }, pitch, w, m);
       if (A.wards) stepWards(A.wards, k1);
@@ -11121,6 +11121,7 @@ recipe('emo_dance', { d: 1.5, lv: -19, n: 1 }, S => { for (const at of [0, .8]) 
 recipe('emo_taunt', { d: .75, lv: -18 }, S => { voice(S, { f: [135, 168], d: .2, a: .02, v: .9, mouth: MOUTH_O, breath: .3, rough: .1 }); voice(S, { at: .23, f: [175, 98], d: .45, a: .02, v: .9, mouth: MOUTH_A, to: MOUTH_O, breath: .3, rough: .12 }); });
 recipe('emo_flex', { d: 1.1, lv: -19 }, S => { voice(S, { f: [92, 132], d: .5, a: .06, h: .1, v: .9, mouth: MOUTH_U, to: MOUTH_O, breath: .4, rough: .2 }); ring(S, { at: .5, f: [1480, 2960, 4440], d: .55, v: .3, a: .01, rough: .002 }); });
 recipe('emo_no', { d: 1.1, lv: -19 }, S => { crack(S, { at: .22, v: 1, d: .012, bright: .4 }); air(S, { at: .22, f: [1500, 800], d: .05, v: .8 }); voice(S, { at: .42, f: [170, 92], d: .6, a: .05, v: .7, mouth: MOUTH_U, to: MOUTH_O, breath: .6, rough: .06 }); });
+recipe('emo_point', { d: .9, lv: -18 }, S => { for (const at of [0, .5]) voice(S, { at, f: at ? [205, 128] : [165, 190], d: at ? .3 : .16, a: .02, v: .9, mouth: MOUTH_A, to: MOUTH_O, breath: .25, rough: .06 }); });
 recipe('emo_om', { d: 3.4, lv: -21, n: 1, st: 1 }, S => { voice(S, { f: 98, d: 3.3, a: .5, h: 1.2, v: .8, mouth: MOUTH_O, to: MOUTH_U, breath: .1, rough: .01, n: 3, det: 8 }); ring(S, { f: [196, 392, 588, 1060], d: 3, v: .25, a: .02, rough: .002 }); });
 
 // ---------------------------------------------------------------- GROUND THAT GOES ON HURTING: these run for as long as the spell lies there
@@ -13180,11 +13181,12 @@ function asTheyWere(C) {
   }
   return ents.get(C.id);
 }
-// ============================================================ EMOTES: number keys 1 to 9. Anyone can see them. Moving, casting or being hit ends one early
+// ============================================================ EMOTES: number keys 1 to 9, then 0 for the tenth. Anyone can see them. Moving, casting or being hit ends one early
 const EMOTES = [null,
   { n: 'Wave', d: 2.4, s: 'emo_hey' }, { n: 'Bow', d: 2.4, s: 'emo_bow' }, { n: 'Cheer', d: 2.8, s: 'emo_cheer' },
   { n: 'Laugh', d: 2.6, s: 'emo_laugh' }, { n: 'Dance', d: 60, s: 'emo_dance', every: 1.6 }, { n: 'Come at me', d: 2.4, s: 'emo_taunt' },
-  { n: 'Flex', d: 2.8, s: 'emo_flex' }, { n: 'Facepalm', d: 2.6, s: 'emo_no' }, { n: 'Meditate', d: 60, s: 'emo_om', every: 4 }];
+  { n: 'Flex', d: 2.8, s: 'emo_flex' }, { n: 'Facepalm', d: 2.6, s: 'emo_no' }, { n: 'Meditate', d: 60, s: 'emo_om', every: 4 },
+  { n: 'Point down', d: 3, s: 'emo_point' }];
 const canEmote = e => !e.dead && !has(e, 'laugh') && !has(e, 'grab') && !e.rig && e.g && !e.dash && !e.low && Math.hypot(e.vel.x, e.vel.z) < 1.5 && !has(e, 'float') && !has(e, 'freeze') && !has(e, 'stun') && !has(e, 'baby');
 function emote(n) { if (!me || !EMOTES[n] || T < (me.emoT || 0) || INPUT.fire || !canEmote(me)) return; me.emoT = T + .5; bcast('emo', [me.id, n]); }
 SHAPE.emo = [0, 1];
@@ -13203,6 +13205,17 @@ function stepEmote(e, dt) {
   e.emoV = damp(e.emoV || 0, e.emo ? 1 : 0, 11, dt); if (e.emoV < .004) e.emoV = 0;
   if (e.jig > .01) return { n: 4, t: T - (e.laughT || 0), v: e.jig };   // tickled: the same belly laugh, whether they like it or not
   return e.emoV ? { n: e.emoN, t: e.emoS, v: e.emoV } : null;
+}
+// the hands are always half closed, so pointing brings out a straight finger. s: -1 or 1, the arm's side. Made the first time it is needed
+function pointFinger(arm, s) {
+  if (!arm.finger) {
+    const hand = arm.H.children.find(o => o.isMesh);
+    if (!hand) return;
+    arm.finger = new THREE.Mesh(new THREE.CapsuleGeometry(.0125, .1, 3, 8), hand.material);
+    arm.finger.position.set(s * -.0285, -.09, 0);
+    arm.H.add(arm.finger);
+  }
+  arm.finger.visible = true;
 }
 // arms[0] is the staff hand, on the wizard's right. v fades the pose in and out over whatever the body was doing
 function emotePose(M, m) {
@@ -13223,6 +13236,16 @@ function emotePose(M, m) {
   else if (n === 9) {
     body.position.y += (-.34 + s(t * 1.6) * .06) * v; arm(L, -.75, .5, -.75); arm(R, -.75, -.5, -.75); to(staff.rotation, 'x', 1.5); to(head.rotation, 'x', .16); to(chest.rotation, 'x', 0);
     legs.forEach((g, i) => { const o = i ? 1 : -1; if (fit) { to(g.rotation, 'x', -1.45); g.rotation.y = 0; to(g.rotation, 'z', o * .62); to(g.userData.K.rotation, 'x', .5); g.userData.K.rotation.z = -o * 2.05 * v; } else to(g.rotation, 'x', -.9); });
+  }
+  else if (n === 10) {   // the free hand jabs twice at the ground in front, then stays there while the head comes up
+    const right = staff.parent === R.H, A = right ? L : R, o = right ? 1 : -1;   // an archer's bow is in the left hand
+    const jab = t < 1.1 ? .5 - .5 * Math.cos(t / .55 * Math.PI * 2) : 0, up = THREE.MathUtils.smoothstep(t, 1.4, 1.8);
+    arm(A, -.72 - jab * .12, o * .1, -.06 - jab * .5);
+    to(chest.rotation, 'x', .2 - jab * .1);
+    to(chest.rotation, 'y', o * -.22);
+    to(head.rotation, 'x', lerp(.42, -.1, up));
+    to(head.rotation, 'y', o * .15);
+    pointFinger(A, o);
   }
 }
 // ============================================================ MATCH INTRO: a flight over the arena, each team lined up, then the countdown
@@ -29143,10 +29166,10 @@ addEventListener('keydown', e => { if (!capture) return; e.preventDefault(); e.s
 addEventListener('mousedown', e => { if (!capture) return; e.preventDefault(); e.stopImmediatePropagation(); captured('Mouse' + e.button); }, true);
 addEventListener('wheel', e => { if (!capture || !e.deltaY) return; e.stopImmediatePropagation(); captured(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); }, true);
 
-function pressAct(a) { if (INTRO.on) { if (a === 'jump') introSkip(); return; } if (/^Digit/.test(a)) { emote(+a[5]); return; } if (a === 'swap') { openRangeShop(); return; } INPUT.keys[a] = true; if (a === 'jump') INPUT.jump = true; else if (a === 'dodge') INPUT.dodge = true; else if (a === 'duck') INPUT.duck = !INPUT.duck; else if (a === 'view') { setView(!save.fp); sfx('ui'); } else if (a === 'pri') INPUT.fire = true; else if (a === 'board') { $('board').innerHTML = drawBoard() + drawMySpells(); show('board'); } else if (SLOTS[a] || a === 'punch') INPUT.cast[a] = T; }
+function pressAct(a) { if (INTRO.on) { if (a === 'jump') introSkip(); return; } if (/^Digit/.test(a)) { emote(+a[5] || 10); return; } if (a === 'swap') { openRangeShop(); return; } INPUT.keys[a] = true; if (a === 'jump') INPUT.jump = true; else if (a === 'dodge') INPUT.dodge = true; else if (a === 'duck') INPUT.duck = !INPUT.duck; else if (a === 'view') { setView(!save.fp); sfx('ui'); } else if (a === 'pri') INPUT.fire = true; else if (a === 'board') { $('board').innerHTML = drawBoard() + drawMySpells(); show('board'); } else if (SLOTS[a] || a === 'punch') INPUT.cast[a] = T; }
 function releaseAct(a) { INPUT.keys[a] = false; if (a === 'pri') INPUT.fire = false; if (a === 'board') show('board', false); }
 const ARROWS = { ArrowUp: 'fwd', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right' };   // always move, unless rebound
-const actOf = c => ACT_OF[c] || ARROWS[c] || (/^Digit[1-9]$/.test(c) ? c : undefined);   // the number keys play emotes unless rebound
+const actOf = c => ACT_OF[c] || ARROWS[c] || (/^Digit[0-9]$/.test(c) ? c : undefined);   // the number keys play emotes unless rebound
 
 // ---- full screen. While it is on, a tap of Esc opens the menu instead of leaving, in browsers that allow it
 const canFull = () => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
@@ -32150,15 +32173,15 @@ function stepStageEmote(e, p, dt) {
   if (q.n === 9) emoteMotes(e, p, dt);
   return { n: q.n, t: T - q.from, v: clamp(Math.min((T - q.from) * 5, (q.end - T) * 5), 0, 1) };
 }
-$('emoBar').innerHTML = EMOTES.map((E, n) => E ? `<button data-n="${n}"><kbd>${n}</kbd>${E.n}</button>` : '').join('');
+$('emoBar').innerHTML = EMOTES.map((E, n) => E ? `<button data-n="${n}"><kbd>${n % 10}</kbd>${E.n}</button>` : '').join('');
 $('emoBar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; audioStart(); lobbyEmote(+b.dataset.n); });
 addEventListener('keydown', e => {
-  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+  const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
   if (!m || e.repeat || e.ctrlKey || e.altKey || e.metaKey || !stageOn()) return;
   if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   if (['pause', 'keys', 'book', 'maps', 'help', 'over', 'replay'].some(id => !$(id).classList.contains('hide'))) return;
   audioStart();
-  lobbyEmote(+m[1]);
+  lobbyEmote(+m[1] || 10);
 });
 // in the middle of the space between the menus, along its lower edge
 function placeEmoteBar(gap) {

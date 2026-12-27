@@ -38,10 +38,10 @@ addEventListener('keydown', e => { if (!capture) return; e.preventDefault(); e.s
 addEventListener('mousedown', e => { if (!capture) return; e.preventDefault(); e.stopImmediatePropagation(); captured('Mouse' + e.button); }, true);
 addEventListener('wheel', e => { if (!capture || !e.deltaY) return; e.stopImmediatePropagation(); captured(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); }, true);
 
-function pressAct(a) { if (INTRO.on) { if (a === 'jump') introSkip(); return; } if (/^Digit/.test(a)) { emote(+a[5]); return; } if (a === 'swap') { openRangeShop(); return; } INPUT.keys[a] = true; if (a === 'jump') INPUT.jump = true; else if (a === 'dodge') INPUT.dodge = true; else if (a === 'duck') INPUT.duck = !INPUT.duck; else if (a === 'view') { setView(!save.fp); sfx('ui'); } else if (a === 'pri') INPUT.fire = true; else if (a === 'board') { $('board').innerHTML = drawBoard() + drawMySpells(); show('board'); } else if (SLOTS[a] || a === 'punch') INPUT.cast[a] = T; }
+function pressAct(a) { if (INTRO.on) { if (a === 'jump') introSkip(); return; } if (/^Digit/.test(a)) { emote(+a[5] || 10); return; } if (a === 'swap') { openRangeShop(); return; } INPUT.keys[a] = true; if (a === 'jump') INPUT.jump = true; else if (a === 'dodge') INPUT.dodge = true; else if (a === 'duck') INPUT.duck = !INPUT.duck; else if (a === 'view') { setView(!save.fp); sfx('ui'); } else if (a === 'pri') INPUT.fire = true; else if (a === 'board') { $('board').innerHTML = drawBoard() + drawMySpells(); show('board'); } else if (SLOTS[a] || a === 'punch') INPUT.cast[a] = T; }
 function releaseAct(a) { INPUT.keys[a] = false; if (a === 'pri') INPUT.fire = false; if (a === 'board') show('board', false); }
 const ARROWS = { ArrowUp: 'fwd', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right' };   // always move, unless rebound
-const actOf = c => ACT_OF[c] || ARROWS[c] || (/^Digit[1-9]$/.test(c) ? c : undefined);   // the number keys play emotes unless rebound
+const actOf = c => ACT_OF[c] || ARROWS[c] || (/^Digit[0-9]$/.test(c) ? c : undefined);   // the number keys play emotes unless rebound
 
 // ---- full screen. While it is on, a tap of Esc opens the menu instead of leaving, in browsers that allow it
 const canFull = () => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);

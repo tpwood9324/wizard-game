@@ -1,8 +1,9 @@
-// ============================================================ EMOTES: number keys 1 to 9. Anyone can see them. Moving, casting or being hit ends one early
+// ============================================================ EMOTES: number keys 1 to 9, then 0 for the tenth. Anyone can see them. Moving, casting or being hit ends one early
 const EMOTES = [null,
   { n: 'Wave', d: 2.4, s: 'emo_hey' }, { n: 'Bow', d: 2.4, s: 'emo_bow' }, { n: 'Cheer', d: 2.8, s: 'emo_cheer' },
   { n: 'Laugh', d: 2.6, s: 'emo_laugh' }, { n: 'Dance', d: 60, s: 'emo_dance', every: 1.6 }, { n: 'Come at me', d: 2.4, s: 'emo_taunt' },
-  { n: 'Flex', d: 2.8, s: 'emo_flex' }, { n: 'Facepalm', d: 2.6, s: 'emo_no' }, { n: 'Meditate', d: 60, s: 'emo_om', every: 4 }];
+  { n: 'Flex', d: 2.8, s: 'emo_flex' }, { n: 'Facepalm', d: 2.6, s: 'emo_no' }, { n: 'Meditate', d: 60, s: 'emo_om', every: 4 },
+  { n: 'Point down', d: 3, s: 'emo_point' }];
 const canEmote = e => !e.dead && !has(e, 'laugh') && !has(e, 'grab') && !e.rig && e.g && !e.dash && !e.low && Math.hypot(e.vel.x, e.vel.z) < 1.5 && !has(e, 'float') && !has(e, 'freeze') && !has(e, 'stun') && !has(e, 'baby');
 function emote(n) { if (!me || !EMOTES[n] || T < (me.emoT || 0) || INPUT.fire || !canEmote(me)) return; me.emoT = T + .5; bcast('emo', [me.id, n]); }
 SHAPE.emo = [0, 1];
@@ -21,6 +22,17 @@ function stepEmote(e, dt) {
   e.emoV = damp(e.emoV || 0, e.emo ? 1 : 0, 11, dt); if (e.emoV < .004) e.emoV = 0;
   if (e.jig > .01) return { n: 4, t: T - (e.laughT || 0), v: e.jig };   // tickled: the same belly laugh, whether they like it or not
   return e.emoV ? { n: e.emoN, t: e.emoS, v: e.emoV } : null;
+}
+// the hands are always half closed, so pointing brings out a straight finger. s: -1 or 1, the arm's side. Made the first time it is needed
+function pointFinger(arm, s) {
+  if (!arm.finger) {
+    const hand = arm.H.children.find(o => o.isMesh);
+    if (!hand) return;
+    arm.finger = new THREE.Mesh(new THREE.CapsuleGeometry(.0125, .1, 3, 8), hand.material);
+    arm.finger.position.set(s * -.0285, -.09, 0);
+    arm.H.add(arm.finger);
+  }
+  arm.finger.visible = true;
 }
 // arms[0] is the staff hand, on the wizard's right. v fades the pose in and out over whatever the body was doing
 function emotePose(M, m) {
@@ -41,5 +53,15 @@ function emotePose(M, m) {
   else if (n === 9) {
     body.position.y += (-.34 + s(t * 1.6) * .06) * v; arm(L, -.75, .5, -.75); arm(R, -.75, -.5, -.75); to(staff.rotation, 'x', 1.5); to(head.rotation, 'x', .16); to(chest.rotation, 'x', 0);
     legs.forEach((g, i) => { const o = i ? 1 : -1; if (fit) { to(g.rotation, 'x', -1.45); g.rotation.y = 0; to(g.rotation, 'z', o * .62); to(g.userData.K.rotation, 'x', .5); g.userData.K.rotation.z = -o * 2.05 * v; } else to(g.rotation, 'x', -.9); });
+  }
+  else if (n === 10) {   // the free hand jabs twice at the ground in front, then stays there while the head comes up
+    const right = staff.parent === R.H, A = right ? L : R, o = right ? 1 : -1;   // an archer's bow is in the left hand
+    const jab = t < 1.1 ? .5 - .5 * Math.cos(t / .55 * Math.PI * 2) : 0, up = THREE.MathUtils.smoothstep(t, 1.4, 1.8);
+    arm(A, -.72 - jab * .12, o * .1, -.06 - jab * .5);
+    to(chest.rotation, 'x', .2 - jab * .1);
+    to(chest.rotation, 'y', o * -.22);
+    to(head.rotation, 'x', lerp(.42, -.1, up));
+    to(head.rotation, 'y', o * .15);
+    pointFinger(A, o);
   }
 }

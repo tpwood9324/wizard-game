@@ -208,7 +208,7 @@ function makeWizard(code, teamCol, school) {
       if (A.castK === 'punch' && k1 > 0) { const v = punchK(1 - k1); R0.A.rotation.x = -.62 + v * .2; R0.E.rotation.x = -.85; staff.rotation.x = 1.5; chest.rotation.y = -v * .75; head.rotation.y = v * .6; chest.rotation.x += Math.max(0, v) * .12; L0.A.rotation.x = lerp(-.7, -1.500 - pitch * .8, Math.max(0, v)); L0.A.rotation.z = .1 - Math.max(0, v) * .2; L0.E.rotation.x = lerp(-1.700, -.05, Math.max(0, v)); }
       if (bow || STANCE[school]) armsPlain(arms);
       if (STANCE[school]) staff.rotation.y = 0;
-      if (st.emo || A.emo) { A.emo = !!st.emo; body.position.x = body.position.z = body.rotation.y = 0; head.rotation.z = chest.rotation.z = 0; arms.forEach(a => { a.E.rotation.z = 0; }); if (fit) legs.forEach(g => { g.userData.K.rotation.z = 0; }); if (st.emo) emotePose({ body, chest, head, legs, arms, staff, fit }, st.emo); }
+      if (st.emo || A.emo) { A.emo = !!st.emo; body.position.x = body.position.z = body.rotation.y = 0; head.rotation.z = chest.rotation.z = 0; arms.forEach(a => { a.E.rotation.z = 0; if (a.finger) a.finger.visible = false; }); if (fit) legs.forEach(g => { g.userData.K.rotation.z = 0; }); if (st.emo) emotePose({ body, chest, head, legs, arms, staff, fit }, st.emo); }
       if (bow) bowPose({ body, chest, head, arms, staff, A }, pitch, w, m, th, !!st.emo);
       if (STANCE[school] && (!st.emo || A.fight)) STANCE[school]({ body, chest, head, legs, arms, staff, A, fit, tail: X.wolfTail }, pitch, w, m);
       if (A.wards) stepWards(A.wards, k1);

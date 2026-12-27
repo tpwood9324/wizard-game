@@ -402,6 +402,7 @@ recipe('emo_dance', { d: 1.5, lv: -19, n: 1 }, S => { for (const at of [0, .8]) 
 recipe('emo_taunt', { d: .75, lv: -18 }, S => { voice(S, { f: [135, 168], d: .2, a: .02, v: .9, mouth: MOUTH_O, breath: .3, rough: .1 }); voice(S, { at: .23, f: [175, 98], d: .45, a: .02, v: .9, mouth: MOUTH_A, to: MOUTH_O, breath: .3, rough: .12 }); });
 recipe('emo_flex', { d: 1.1, lv: -19 }, S => { voice(S, { f: [92, 132], d: .5, a: .06, h: .1, v: .9, mouth: MOUTH_U, to: MOUTH_O, breath: .4, rough: .2 }); ring(S, { at: .5, f: [1480, 2960, 4440], d: .55, v: .3, a: .01, rough: .002 }); });
 recipe('emo_no', { d: 1.1, lv: -19 }, S => { crack(S, { at: .22, v: 1, d: .012, bright: .4 }); air(S, { at: .22, f: [1500, 800], d: .05, v: .8 }); voice(S, { at: .42, f: [170, 92], d: .6, a: .05, v: .7, mouth: MOUTH_U, to: MOUTH_O, breath: .6, rough: .06 }); });
+recipe('emo_point', { d: .9, lv: -18 }, S => { for (const at of [0, .5]) voice(S, { at, f: at ? [205, 128] : [165, 190], d: at ? .3 : .16, a: .02, v: .9, mouth: MOUTH_A, to: MOUTH_O, breath: .25, rough: .06 }); });
 recipe('emo_om', { d: 3.4, lv: -21, n: 1, st: 1 }, S => { voice(S, { f: 98, d: 3.3, a: .5, h: 1.2, v: .8, mouth: MOUTH_O, to: MOUTH_U, breath: .1, rough: .01, n: 3, det: 8 }); ring(S, { f: [196, 392, 588, 1060], d: 3, v: .25, a: .02, rough: .002 }); });
 
 // ---------------------------------------------------------------- GROUND THAT GOES ON HURTING: these run for as long as the spell lies there
