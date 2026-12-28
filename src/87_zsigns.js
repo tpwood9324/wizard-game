@@ -106,7 +106,7 @@ const GESTURE_FOR = {
   burst: 'burst', rupture: 'burst', toll: 'burst', snip: 'burst',
   fissure: 'crack', wave: 'crack', bassline: 'crack',
   summon: 'call', hydra: 'call', puppets: 'call', colossus: 'call', kraken: 'call', tentacles: 'call', turret: 'call', totem: 'call', amps: 'call', pot: 'call', rig: 'call',
-  mine: 'drop', voodoo: 'drop',
+  mine: 'drop', piston: 'drop', tripwire: 'spread', longarms: 'pull', voodoo: 'drop',
   nova: 'spread', repulse: 'spread', ring: 'spread', orchestra: 'spread', avatar: 'spread',
   orb: 'shape',
   exsang: 'pull', yank: 'pull', sew: 'pull', grapple: 'pull', swingline: 'pull', feast: 'pull', transfuse: 'pull', tickle: 'pull',
