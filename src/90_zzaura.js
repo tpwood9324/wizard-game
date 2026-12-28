@@ -30,7 +30,7 @@ const AURAS = {
 };
 // which one each state belongs to. Blindness has the whole screen already, and what is stacked on you or built by your class has a meter: see 90_zmeters.js
 const AURA_OF = {
-  haste: 'speed', boots: 'speed',
+  haste: 'speed', boots: 'speed', firm: 'ward',
   surge: 'power', spice: 'power', edge: 'power', frenzy: 'power', masq: 'power', beast: 'power', moonwolf: 'power',
   mend: 'heal', rivets: 'heal', hunger: 'heal',
   guard: 'ward', burden: 'ward', candle: 'ward', flies: 'ward', patch: 'ward', vigil: 'ward', ribs: 'ward', foretold: 'ward', snapback: 'ward', thirdeye: 'sight', encase: 'ward', parry: 'ward', borrow: 'ward', twirl: 'ward', colossal: 'ward',

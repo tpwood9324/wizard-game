@@ -35,6 +35,10 @@ function ownMeter(e) {
     const n = foresightOf(e);
     return { id: 'foresight', name: 'Foresight', says: n >= FORESIGHT ? 'Next prophecy +50%' : '', col: '#c8b8ff', n, most: FORESIGHT, left: 0, hot: n >= FORESIGHT };
   }
+  if (e.school === 'tile') {
+    const n = TILES.filter(q => q.by === e.id && !q.gone && !q.big).length;
+    return n ? { id: 'tiles', name: 'Tiles up', says: n + ' of ' + SHIFT.most, col: EL.tile.c2, fill: n / SHIFT.most, left: 0, hot: n >= SHIFT.most } : null;
+  }
   if (e.school === 'swarm') {
     if (has(e, 'greatswarm')) return { id: 'great', name: 'The Great Swarm', says: secsOf(e, 'greatswarm'), col: '#ffd86a', fill: leftOf(e, 'greatswarm', SPELLS.greatswarm.dur), left: 0, hot: true };
     const n = nestsOf(e).length;

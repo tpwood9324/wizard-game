@@ -125,8 +125,8 @@ function castAt(e, sp, rk, dir, tgt) {
   const thru = DOORS.length && !e.minion && t.distanceTo(o) > .2 ? doorOnWay(o, t.clone().sub(o).normalize(), t.distanceTo(o)) : null;
   if (thru && THROUGH.has(sp.kind) && !sp.self) { t = thru.o.clone().addScaledVector(thru.dir, t.distanceTo(o) - thru.L); from = thru.o; d.copy(thru.dir); }
   else if (thru) t = thru.at;
-  if (['zone', 'meteor', 'burst', 'blackhole', 'warp', 'unmake', 'colossus', 'monster'].includes(sp.kind) || GROUNDED.has(sp.kind)) { const R = sp.kind === 'warp' || sp.kind === 'colossus' ? 9 : sp.id === 'healingbloom' || sp.id === 'krakenguard' ? 18 : sp.reach && (sp.kind === 'shush' || sp.el === 'tea' || sp.el === 'swarm') ? sp.reach : 32, L = Math.hypot(t.x - from.x, t.z - from.z); if (L > R) { t.x = lerp(from.x, t.x, R / L); t.z = lerp(from.z, t.z, R / L); } let g = groundAt(t.x, t.z, t.y + 1.2, .2); if (g < -5) g = groundAt(t.x, t.z, 30, .2); if (g < -5) { t.copy(e.pos); g = e.pos.y; } t.y = g; }
-  if (sp.kind === 'wall') { const fl = v3(dir.x, 0, dir.z).normalize(), D = clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), 3, 9); t.copy(e.pos).addScaledVector(fl, D); const g = groundAt(t.x, t.z, e.pos.y + 2.5, .2); t.y = g < -5 ? e.pos.y : g; }
+  if (['zone', 'meteor', 'burst', 'blackhole', 'warp', 'unmake', 'colossus', 'monster'].includes(sp.kind) || GROUNDED.has(sp.kind)) { const R = sp.kind === 'warp' || sp.kind === 'colossus' ? 9 : sp.id === 'healingbloom' || sp.id === 'krakenguard' ? 18 : sp.reach && (sp.kind === 'shush' || sp.el === 'tea' || sp.el === 'swarm' || sp.el === 'tile') ? sp.reach : 32, L = Math.hypot(t.x - from.x, t.z - from.z); if (L > R) { t.x = lerp(from.x, t.x, R / L); t.z = lerp(from.z, t.z, R / L); } let g = groundAt(t.x, t.z, t.y + 1.2, .2); if (g < -5) g = groundAt(t.x, t.z, 30, .2); if (g < -5) { t.copy(e.pos); g = e.pos.y; } t.y = g; }
+  if (sp.kind === 'wall') { const fl = v3(dir.x, 0, dir.z).normalize(), D = clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), 3, 9); t.copy(e.pos).addScaledVector(fl, D); const g = bareGround(t.x, t.z, e.pos.y + 2.5, .2); t.y = g < -5 ? e.pos.y : g; }
   if (sp.kind === 'blink') { const fl = v3(dir.x, Math.max(0, dir.y), dir.z).normalize(); t = blinkTo(e, fl, sp.dist * (1 + .1 * (rk - 1))); }
   if (sp.kind === 'tradeplaces') t = swarmToward(e, dir, sp) || e.pos.clone();
   if (sp.kind === 'rewind') { const q = pastOf(e); t = q ? v3(q.x, q.y, q.z) : e.pos.clone(); }
@@ -145,8 +145,12 @@ EV.cast = d => {
   if (e === me) { FX.kick = Math.max(FX.kick, sp.cat === 'pri' ? .25 : ult ? 1.3 : .8); if (save.shake && sp.cat !== 'pri') FX.shake = Math.max(FX.shake, ult ? .35 : .15); }
   if (ult) { runeCircle(v3(e.pos.x, groundAt(e.pos.x, e.pos.z, e.pos.y + .6), e.pos.z), el.c, 2.8, 1.6); burst(v3(e.pos.x, e.pos.y + .2, e.pos.z), 40, { spd: [.5, 1.500], rad: 1.6, up: 4, life: [.5, 1.2], s0: .1, s1: .02, tile: 14, c: el.l2, c2: el.l, hdr: 3, drag: 1 }); if (e !== me && me && e.team !== me.team) ui.warn(sp.name); }
   if (isHost() && ['blink', 'rewind'].includes(sp.kind) && carrying(e)) dropFlag(e, e.pos.clone());
+  const laid = live.length;
+  SHIFT.skip = FLOORED.has(sp.kind);   // walls stand on the arena's own floor, beside a raised tile and not across the top of it
   if (flavour(CAST_FX, sp)) flavour(CAST_FX, sp)(ctx, o, dir, t);
   KIND[sp.kind](ctx, o, dir, t, R);
+  SHIFT.skip = false;
+  layOn(sp, t, laid);
 };
 const ctxHurt = (c, u, amt, o = {}) => { if (c.own) hurt(c.e, u, c.sp, amt * c.pw, o); };
 const away = (u, p, k, up = 2.5) => { const v = v3(u.pos.x - p.x, 0, u.pos.z - p.z); const L = v.length() || 1; return v.multiplyScalar(k / L).setY(up); };
@@ -312,7 +316,7 @@ function stepZones(dt) {
     if (T > z.u) { zones.splice(i, 1); if (flavour(ZONE_END, sp)) flavour(ZONE_END, sp)(z.c, z.p, z.r); continue; } if (T < z.on) continue; const p = z.p, r = z.r, any = () => { const a = rnd(6.28), q = Math.sqrt(Math.random()) * r; return [p.x + Math.cos(a) * q, p.z + Math.sin(a) * q]; };
     z.fx += dt * (Q ? 1 : .45); const rate = .016 * 25 / (r * r) * (r > 12 ? 4 : sp.cat === 'ult' ? .55 : .95);
     while (z.fx > rate) {
-      z.fx -= rate; const [x, zz] = any();
+      z.fx -= rate; const [x, zz] = any(), p = TILES.length ? overTiles(z.p, x, zz) : z.p;
       if (flavour(ZONE_FX, sp)) flavour(ZONE_FX, sp)(x, p.y, zz, p, r);
       else if (sp.el === 'holy') { P(x, p.y + .1, zz, 0, rnd(1, 2.600), 0, 1.200, Math.random() < .3 ? .2 : .07, .03, Math.random() < .3 ? 9 : 14, Math.random() < .5 ? EL.holy.l : EL.holy.l2, .9, { hdr: 2, fin: .2 }); if (Math.random() < .12) P(x, p.y + 2, zz, 0, .5, 0, 1, 1, 1, 15, EL.holy.l, .3, { hdr: 1.500, rot: Math.PI / 2, fin: .4 }); }
         else if (sp.el === 'time') { P(x, p.y + rnd(2.500, 4.500), zz, 0, -2.400, 0, rnd(.9, 1.500), .05, .04, 14, Math.random() < .8 ? EL.time.l2 : EL.time.l, 1, { hdr: 1.900, fin: .2 }); }
@@ -491,13 +495,13 @@ function minionAI(m, dt) {
     else if (Y.hurl && bd < Y.hurl && bd > 6 && T > (m.hurlT || 0) && los(v3(m.pos.x, m.pos.y + 3.6, m.pos.z), v3(t.pos.x, t.pos.y + 1.2, t.pos.z))) { m.hurlT = T + 2.3; m.atN++; m.model.attack(); m.yaw = Math.atan2(t.pos.x - m.pos.x, t.pos.z - m.pos.z); const fly = .35 + bd / 26, V = t.vel || _n.set(0, 0, 0), x = t.pos.x + (V.x || 0) * fly * .75, z = t.pos.z + (V.z || 0) * fly * .75, g = groundAt(x, z, t.pos.y + 1.5), y = g > -5 ? g : t.pos.y; bcast('rock', [m.id, r2(m.pos.x), r2(m.pos.y + 4.4), r2(m.pos.z), r2(x), r2(y), r2(z), r2(fly)]); }
     else { if (T > (m.rp || 0)) { m.rp = T + .8 + rnd(.3); m.path = bd > 3.500 ? path(m.pos, t.pos, true) : null; m.pi = 1; } let gx = t.pos.x, gz = t.pos.z; if (m.path && m.path.length > 1) { let n = m.path[Math.min(m.pi, m.path.length - 1)]; if (Math.hypot(n.x - m.pos.x, n.z - m.pos.z) < .9 && m.pi < m.path.length - 1) n = m.path[++m.pi]; gx = n.x; gz = n.z; if (n.y > m.pos.y + 1.800 && m.g) { const d = padNear(m.pos); if (d) { gx = d.p.x; gz = d.p.z; if (Math.hypot(gx - m.pos.x, gz - m.pos.z) < .6) { launch(m, d); if (isHost()) bcast('padup', [r2(gx), r2(d.p.y), r2(gz)]); m.lift = { x: n.x, y: n.y, z: n.z, px: gx, pz: gz, t: T }; } } } else if (n.y > m.pos.y + STEP && m.g) m.vel.y = 8.500; } const dx = gx - m.pos.x, dz = gz - m.pos.z, L = Math.hypot(dx, dz) || 1, s = (m.dive ? Y.dive : Y.spd) * (has(m, 'slow') ? m.st.slow.v : 1); mx = dx / L * s; mz = dz / L * s; m.sp2 = s; m.yaw += angDiff(m.yaw, Math.atan2(mx, mz)) * Math.min(1, dt * 8); }
   }
-  if (m.g) floorCarry(m.pos);
+  if (m.g) { floorCarry(m.pos, true); const h = t && !stop && tileAhead(m.pos, t.pos); if (h) m.vel.y = Math.sqrt(2 * GRAV * (h + .5)); }   // creatures spring up onto a raised tile
   if (m.kind === 'skel') { _n.set(0, 0, 0); for (const z of zones) if (z.force) z.force(m, _n); mx += _n.x; mz += _n.z; } m.kv.multiplyScalar(Math.exp(-4 * dt)); m.vel.y -= GRAV * dt; m.pos.x += (mx + m.kv.x) * dt; m.pos.z += (mz + m.kv.z) * dt; pushOut(m.pos, Math.min(m.r, .6), m.pos.y + STEP, m.pos.y + 1.6); const g = groundAt(m.pos.x, m.pos.z, m.pos.y + STEP); m.pos.y += m.vel.y * dt; m.g = false; if (m.pos.y <= g) { m.pos.y = g; m.vel.y = 0; m.g = true; }
 }
 
 // ============================================================ MOVEMENT for the wizards this machine controls
 function stepMove(e, mx, mz, jump, dt) {
-  if (stopped(e)) { e.vel.set(0, 0, 0); e.dash = null; return; }   // Stop the World: not even falling
+  if (stopped(e)) { ride(e); e.vel.set(0, 0, 0); e.dash = null; return; }   // Stop the World: not even falling. The floor still moves them
   if (has(e, 'loom')) { ride(e); e.vel.set(0, 0, 0); e.dash = null; return; }   // the Marrowmender is elsewhere, and comes back to this spot
   if (DOORS.length) doorWalk(e, dt);
   if (stepAloft(e) || stepHang(e, dt)) return;   // a Dragoon on the way up, waiting there, or on the way down
@@ -801,6 +805,7 @@ function botStep(e, dt) {
   e.duck = T < (A.duckU || 0); if (e.duck) { mx = mz = 0; jump = false; }
   if (W.shaft && !e.g) { const S = W.shaft, d = Math.hypot(e.pos.x, e.pos.z); if (d < S.ri + .7) { const ox = d > .2 ? e.pos.x / d : Math.sin(e.id), oz = d > .2 ? e.pos.z / d : Math.cos(e.id); if (e.pos.y > S.y + .3) { mx = ox; mz = oz; } else if (e.vel.y > 1) { const k = Math.min(1, d); mx = -ox * k; mz = -oz * k; } } }   // up the middle, then out onto the ring
   if (W.haz.length && e.g && !has(e, 'safe')) { const q = botDodge(e, mx, mz); if (q) [mx, mz, jump] = q; }
+  if (TILES.length && !e.duck && (mx || mz) && (e.g || e.vel.y < 1) && tileAhead(e.pos, A.goal || (t && t.pos))) jump = true;   // up onto a raised tile, with the second jump at the top of the first
   { const q = dodgeBombs(e, D); if (q) [mx, mz] = q; }
   { const q = puzzleBot(e, D, mx, mz); if (q) { [mx, mz] = q; jump = false; } }
   stepMove(e, mx, mz, jump, dt);

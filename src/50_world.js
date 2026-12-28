@@ -36,7 +36,7 @@ function voidSides(k, wall) {
   g.setAttribute('color', new THREE.BufferAttribute(c, 4));
   return g;
 }
-function groundAt(x, z, top, pad = .25) { let g = -99; const cut = W.bores.length > 0, f = c => { if (cut && c.still) { if (c.y0 >= top || !inside(c, x, z, pad) || (c.floor && inHole(x, z))) return; const h = boredTop(c, x, z, top); if (h > g) g = h; return; } if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
+function groundAt(x, z, top, pad = .25) { let g = -99; const cut = W.bores.length > 0, f = c => { if (c.tile && SHIFT.skip) return; if (cut && c.still) { if (c.y0 >= top || !inside(c, x, z, pad) || (c.floor && inHole(x, z))) return; const h = boredTop(c, x, z, top); if (h > g) g = h; return; } if (c.y1 <= top && c.y1 > g && inside(c, x, z, pad) && !(c.floor && inHole(x, z))) g = c.y1; }; pad > 1.2 ? allCols(f) : nearCols(x, z, f); return g; }
 // every collider near the line from a to b, each just once: walks the 4 m squares the line crosses
 let lineN = 0;
 function colsAlong(a, b, f) {

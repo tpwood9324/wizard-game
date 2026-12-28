@@ -229,7 +229,7 @@ const parseSkin = s => { const o = {}; SKIN_KEYS.forEach((k, i) => { const L = (
 // hair used to take its colour from the robe and the skin. An older saved look keeps the hair it had
 const oldHair = k => k.skin === 5 ? 6 : (k.c1 + k.skin) % 6;
 if (typeof save.skin !== 'string' || save.skin.length < 10) save.skin = '0010000000';
-save.skin = save.skin.split('_')[0];   // the weapons after it are put back in 20_zzz_weapons.js
+save.skin = save.skin.split('_')[0];   // the weapons after it are put back in 20_zzz_zweapons.js
 { const noHair = save.skin.length <= SKIN_KEYS.indexOf('hairc'); save.skin = save.skin.padEnd(SKIN_KEYS.length, '0'); if (noHair) save.skin = skinWith(save.skin, { hairc: oldHair(parseSkin(save.skin)) }); }
 save.skin = save.skin.slice(0, SKIN_KEYS.length);
 

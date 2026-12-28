@@ -76,6 +76,7 @@ function rainSpot(L, x, z, pick) {
 }
 KIND.teastorm = (c, o, dir, t, R) => {
   const { sp, e } = c, L = rainGround(), far = STORM.R, D = sp.dur * (1 + .08 * (c.rk - 1)), t0 = T, end = T + D, r = sp.r * (1 + .05 * (c.rk - 1)), gap = clamp(.13 * Math.pow(38 / far, 1.3), .06, .19), P2 = [], fly = [], top = v3();
+  STORM.wet = { L: P2, r };
   if (STORM.u < T) { STORM.t0 = T; STORM.p = 0; }
   STORM.u = Math.max(STORM.u, end);
   sfx('teadome', null, 1.3); sfx('kettle', e.pos, 1.2, .7);
@@ -100,6 +101,7 @@ KIND.teastorm = (c, o, dir, t, R) => {
       if (T - q.t < DROP_FOR) { stormDrop(q, top); continue; }
       fly.splice(i, 1);
       q.u = q.t + DROP_FOR + PUD_FOR;
+      surface(q.p);
       P2.push(q);
       layPuddle(q, r, (me && me.team !== e.team) === !!q.k.bad);
       const near = camera.position.distanceTo(q.p) < 34;
@@ -144,7 +146,7 @@ function stormDrop(q, top) {
 }
 // mine: it does something to me. The others are drawn duller, so the bright ones are the ones to watch
 function layPuddle(q, r, mine) {
-  const S = stormShow(), g = S.puds.geometry, i = S.n = (S.n + 1) % RAIN_MOST;
+  const S = stormShow(), g = S.puds.geometry, i = q.at = S.n = (S.n + 1) % RAIN_MOST;
   g.attributes.iP.setXYZW(i, q.p.x, q.p.y + .04 + i % 9 * .004, q.p.z, r * 1.12); g.attributes.iC.setXYZ(i, ...q.k.l.map(x => x * (mine ? 1 : .34))); g.attributes.iT.setXYZ(i, T, q.u, q.sd);
   for (const k of ['iP', 'iC', 'iT']) g.attributes[k].needsUpdate = true;
 }
@@ -187,3 +189,10 @@ function stepStorm(dt) {
   }
 }
 ON_CLEAR.push(() => { STORM.u = 0; if (!STORM.o) return; const g = STORM.o.puds.geometry; g.attributes.iT.array.fill(0); g.attributes.iT.needsUpdate = true; STORM.o.drops.count = 0; });
+// puddles on a raised tile go up and down with it
+function stormOn(q) {
+  const S = STORM.wet;
+  if (!S || !S.L.length || !fits(q, S.r)) return;
+  const a = stormShow().puds.geometry.attributes.iP;
+  for (const w of S.L) if (T < w.u && carryOn(q, w.p)) { a.setXYZW(w.at, w.p.x, w.p.y + .04 + w.at % 9 * .004, w.p.z, a.getW(w.at)); a.needsUpdate = true; }
+}

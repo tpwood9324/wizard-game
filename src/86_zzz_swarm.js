@@ -87,8 +87,13 @@ function nestAI(m, dt) {
     if (k >= 1) { m.pos.copy(m.go.to); m.home.copy(m.go.to); m.go = null; m.at = T + .35; }
     return;
   }
-  floorCarry(m.pos);   // it rides on moving floors
-  floorCarry(m.home);
+  if (m.kind === 'swhive' && TILES.length) {   // a hive hangs a little above its floor
+    if (m.hang === undefined) { const h = m.pos.y - groundAt(m.pos.x, m.pos.z, m.pos.y); m.hang = h < 1.6 ? h : 0; }
+    for (const p of [m.pos, m.home]) { p.y -= m.hang; floorCarry(p); p.y += m.hang; }
+  } else {
+    floorCarry(m.pos);   // it rides on moving floors
+    floorCarry(m.home);
+  }
   leanNest(m, dt);
   if (T - m.born < NEST_WAKE || m.kind === 'swwebs' || ['freeze', 'stun', 'float'].some(n => has(m, n))) return;
   const R = nestR(m), k = frenzied(m) ? FRENZY.dmg : 1;

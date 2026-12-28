@@ -101,6 +101,7 @@ function puddle(c, p, col, r, dur, o = {}) {
     if (mix === 'green') S.heal = dabs ? 10 : 15;
     break;
   }
+  if (TILES.length) { const q = tileAt(S.p); if (q) S.r = Math.min(S.r, q.w * .62); }   // it runs to the edge of a raised tile and no further
   S.m = pudMat(S.col, (S.p.x * 1.7 + S.p.z * 3.1) % 7 + 3);
   S.o = new THREE.Mesh(pudGeo(), S.m);
   S.o.position.set(S.p.x, S.p.y + .035 + PUDS.length % 7 * .004, S.p.z);

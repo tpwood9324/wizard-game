@@ -190,8 +190,8 @@ KIND.brew = KIND.badbrew = (c, o, dir, t, R) => {
   POTS.push(pot);
   zones.push({ c, custom: true, step(dt) {
     if (pot.gone || T > pot.u || ents.get(e.id) !== e) { pot.gone = true; L.dead = true; const i = POTS.indexOf(pot); if (i >= 0) POTS.splice(i, 1); return false; }
-    if (T < pot.t0) return true;
     floorCarry(p);
+    if (T < pot.t0) return true;
     const h = groundAt(p.x, p.z, p.y + .6, .1);
     if (h < p.y - 6) { pot.gone = true; return true; }   // the floor went away
     p.y = damp(p.y, h, 14, dt);

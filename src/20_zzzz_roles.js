@@ -6,7 +6,7 @@ const ROLES = {
   melee: { n: 'Melee', w: 3, k: ['blade', 'fist', 'drake', 'wolf', 'carver', 'tickle', 'music'] },
   zone: { n: 'Zone control', w: 3, k: ['ice', 'earth', 'water', 'gravity', 'craft', 'lore', 'rift', 'swarm'] },
   trick: { n: 'Trickster', w: 3, k: ['void', 'time', 'thread', 'angler', 'paint', 'food', 'puzzle'] },
-  support: { n: 'Support', w: 3, k: ['lamp', 'smith', 'marrow', 'tea', 'divine', 'holy', 'nature'] }
+  support: { n: 'Support', w: 3, k: ['lamp', 'smith', 'marrow', 'tea', 'divine', 'tile', 'holy', 'nature'] }
 };
 // a second thing the class is good at, shown after its group
 const ROLE_ALSO = {
@@ -14,7 +14,7 @@ const ROLE_ALSO = {
   carver: 'trick', tickle: 'trick', music: 'support',
   gravity: 'trick', lore: 'trick', rift: 'trick', swarm: 'trick',
   time: 'support', angler: 'zone', puzzle: 'zone', paint: 'support',
-  holy: 'damage', nature: 'zone', divine: 'trick'
+  holy: 'damage', nature: 'zone', divine: 'trick', tile: 'zone'
 };
 // a class nobody has sorted yet still has to be on screen, so it goes in with Damage
 for (const k in SCHOOLS) if (!Object.values(ROLES).some(r => r.k.includes(k))) ROLES.damage.k.push(k);
