@@ -22,7 +22,7 @@ if (self === top) {
 </script>
 <title>Leybreak: wizard arena</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%233a1622%22/%3E%3Cpath d=%22M18 3 25 23H7Z%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M18 3 25 23H17Z%22 fill=%22%23d9602a%22/%3E%3Cpath d=%22M8.6 18.5h14.8L25 23H7Z%22 fill=%22%23ffd66e%22/%3E%3Cellipse cx=%2216%22 cy=%2224%22 rx=%2214%22 ry=%224%22 fill=%22%23ff8a45%22/%3E%3Cpath d=%22M16 9l1.5 3.5L21 14l-3.500 1.500L16 19l-1.500-3.500L11 14l3.500-1.500Z%22 fill=%22%23fff4d8%22/%3E%3C/svg%3E">
-<meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Six modes: team deathmatch, capture the flag, kill confirmed, king of the hill, free for all and class swap, across thirty arenas with moving platforms, stage hazards and several levels of play. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
+<meta name="claude:search" content="Leybreak is a 3D third-person multiplayer wizard arena game played in the browser. Friends pick a school of magic (fire, ice, necromancy, earth, storm, nature, gravity, water, black magic, holy), join teams and fight round-based team deathmatch with a shared respawn pool, health packs, platforms and cover. Between rounds players spend gold on new spells and upgrades. Six modes: team deathmatch, capture the flag, kill confirmed, king of the hill, free for all and class swap, across thirty arenas with moving platforms and several levels of play. Includes a wardrobe for wizard skins, computer-controlled opponents and touch controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
@@ -379,8 +379,6 @@ body.touch #bar2{display:none}
 body.touch #vit{bottom:auto;top:calc(64px + var(--sat));width:min(210px,40vw)}
 body.touch #hpn{font-size:22px}body.touch .vb{height:14px}
 body.touch #prompt{bottom:auto;top:60%}
-#hzw{position:absolute;left:50%;top:64%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;padding:7px 15px 7px 10px;border-radius:10px;background:rgba(34,8,10,.9);border:2px solid #ffc21a;font-size:18px;white-space:nowrap;pointer-events:none}#hzw.hide{display:none}#hzw svg{width:24px;height:24px;flex:none}#hzw b{color:#ffd76a}#hzw.hit{border-color:#ff5a50;background:rgba(74,10,14,.94)}
-@media(max-width:700px),(max-height:480px){#hzw{top:52%;font-size:15px;padding:5px 11px 5px 8px}}
 body.touch #feed{top:calc(64px + var(--sat));font-size:13px}
 @media(max-width:820px){
  #shopBody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
@@ -432,7 +430,7 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
 #kcam{position:absolute;inset:0;pointer-events:none}#kcam.hide{display:none}#kcam .bar{position:absolute;left:0;right:0;top:0;height:7vh;background:#0d0508}#kcam .bar.b{top:auto;bottom:0}
 #kcHead{position:absolute;left:50%;top:calc(7vh + 10px);transform:translateX(-50%);text-align:center;text-shadow:0 1px 8px #1a060c}#kcHead small{display:block;font:700 30px/1 "Grenze Gotisch",serif;color:#ff8a7c}#kcHead b{font-size:24px}#kcHead span{display:block;font-size:17px;font-weight:700}
 #kcYou{position:absolute;left:0;top:0;padding:2px 9px 3px;border-radius:5px;background:#ff5a50;color:#2a0508;font-weight:800;font-size:15px}#kcSkip{position:absolute;right:calc(28px + var(--sar));bottom:calc(7vh + 12px);font-weight:700;text-shadow:0 1px 6px #1a060c}
-#hud.kc :is(#aura,#plates,#dirs,#bar2,#cross,#dcard,#vit,#mtr,#ban,#hurt,#top,#prompt,#hzw,#luck,#c21){visibility:hidden}
+#hud.kc :is(#aura,#plates,#dirs,#bar2,#cross,#dcard,#vit,#mtr,#ban,#hurt,#top,#prompt,#luck,#c21){visibility:hidden}
 @media(max-width:760px){#recap{top:calc(64px + var(--sat));left:calc(10px + var(--sal));width:min(230px,60vw);padding:8px 10px;max-height:34%}#recap h3{font-size:20px}#recap .rs:nth-of-type(n+4){display:none}}
 @media(max-height:480px){#recap{top:calc(8px + var(--sat));max-height:88%;padding:8px 10px;gap:5px}#recap h3{font-size:19px}.rs svg{width:24px;height:24px}.rs{grid-template-columns:24px minmax(0,1fr)}.rs>div{font-size:13px}#kcHead small{font-size:22px}#kcHead b{font-size:18px}}
 @media(max-width:760px){#kcHead{top:auto;bottom:calc(7vh + 48px);width:92vw}#hud.kc #feed{visibility:hidden}}
@@ -557,7 +555,7 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
   <div id="feed"></div>
   <div id="vit"><div id="aidBy" role="status"></div><div id="sts"></div><div id="hpn"></div><div class="vb" id="hpb"><u></u><i></i><em></em></div></div>
   <div id="c21" class="hide" role="status"></div><div id="mtr"><div id="mtOn" class="hide"></div><div id="mtOwn" class="hide"></div></div><div id="luck" class="hide" role="status"></div>
-  <div id="bar2"></div><div id="prompt"></div><div id="hzw" class="hide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 23 21.5H1Z" fill="#ffc21a"/><path d="M12 9v6M12 17.4v1.6" stroke="#1a060c" stroke-width="2.4"/></svg><b id="hzA"></b><span id="hzB"></span></div>
+  <div id="bar2"></div><div id="prompt"></div>
   <div id="dcard" class="hide" role="status"></div><div id="recap" class="hide"></div>
   <div id="kcam" class="hide"><div class="bar"></div><div class="bar b"></div><div id="kcHead"><small>Kill cam</small><b id="kcName"></b><span id="kcWhat"></span></div><div id="kcYou">You</div><div id="kcSkip"></div></div>
   <div id="flagEdge"></div><div id="flagMe" class="hide" role="status"><span id="flagIc"></span><div><b>You have the flag</b><small id="flagTx"></small></div></div>
@@ -643,7 +641,7 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
   <p><b>Class draft.</b> The host can turn it on in the lobby. Each team bans classes, then the teams take turns picking, and no class is played twice.</p>
   <dl id="helpKeys"></dl>
   <p>Go 3 seconds without taking damage and your health slowly refills, until the next hit. Red flasks heal you. The bright shard in the middle of the arena makes your spells hit half again as hard for twelve seconds. Knock people off the edge: the fall counts as your kill.</p>
-  <p><b>The arena fights too.</b> Many arenas have lifts, ferries and turning floors that carry you, and hazards such as rising lava, swinging blades and falling rocks. A glowing circle on the floor means move. Jump over low beams, crouch under high ones. Knock someone into a hazard and the kill is yours.</p>
+  <p><b>The arena moves.</b> Many arenas have lifts, ferries, trains and turning floors that carry you. Knock someone off the edge and the kill is yours.</p>
   <p><b>Ultimates</b> charge as you damage enemy wizards. The charge stays with you when you fall and between rounds, and casting spends all of it. Damage from an ultimate does not charge the next one.</p>
   <p>Between rounds, spend gold on new spells, stronger ranks and passive powers. Save a set you like under <b>Saved builds</b> and buy it back with one press. Losing a round still pays well.</p>
   <button class="go" id="hBack">Got it</button>

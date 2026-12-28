@@ -30,7 +30,7 @@ function drawRecap(by, si) {
   }
   const people = [...who.values()].sort((a, b) => b.n - a.n), killer = by ? by.id : 0, most = Math.max(...people.map(w => Math.max(...[...w.sp.values()].map(s => s.n))));
   const line = s => {
-    const sp = s.si >= 0 ? SPELLS[SPELL_IDS[s.si]] : null, name = sp ? sp.name : hazName(s.si) || 'The arena';
+    const sp = s.si >= 0 ? SPELLS[SPELL_IDS[s.si]] : null, name = sp ? sp.name : 'The arena';
     return `<div class="rs">${sp ? spellIcon(SPELL_IDS[s.si]) : icon('fall', 'arcane')}<div><span>${esc(name)}</span><em>${Math.round(s.n)}${s.k > 1 ? ` in ${s.k} hits` : ''}</em><i><u style="width:${(s.n / most * 100).toFixed(0)}%"></u></i></div></div>`;
   };
   const part = w => {

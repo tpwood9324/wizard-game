@@ -5,7 +5,7 @@ const wornBy = e => has(e, 'worn') ? e.st.worn.b : '';
 const formOf = e => totemOn(e) ? 'totem' : wornBy(e);
 const isForm = (e, b) => wornBy(e) === b && !totemOn(e);
 const totemBy = u => u.st && has(u, 'colossal') ? smooth01(T - u.st.colossal.t0, .2, .8) * smooth01(u.st.colossal.u - T, 0, .35) : 0;
-const lowBy = u => u.st && has(u, 'baby') ? .85 : u.st && isForm(u, 'cobra') ? .62 : u.st && has(u, 'ratrun') ? 1.05 : 0;   // the cobra stays down behind low cover, and a baby is a baby
+const lowBy = u => u.st && has(u, 'baby') ? .85 : u.st && isForm(u, 'cobra') ? .62 : u.st && has(u, 'ratrun') || u.st && has(u, 'sunk') ? 1.05 : 0;   // the cobra stays down behind low cover, and a baby is a baby
 const beastSpeed = e => totemOn(e) ? .95 : masqOn(e) ? 1.18 : wornBy(e) ? BEASTS[wornBy(e)].spd * (1 + RUN_FAST * (isForm(e, 'bull') ? e.run || 0 : 0)) : 1;
 const formSpeed = e => carrying(e) ? Math.min(1, beastSpeed(e)) : beastSpeed(e);
 const cursed = u => !!has(u, 'blind') && u.st.blind.si === SPELLS.cursedmask.i;
@@ -13,6 +13,7 @@ const cursed = u => !!has(u, 'blind') && u.st.blind.si === SPELLS.cursedmask.i;
 // which spell a key really casts right now. '' means the key does nothing
 function formSpell(e, slot) {
   const id = e.build.slots[slot];
+  if (e.school === 'glass') return glassSpell(e, id);
   if (e.school !== 'carver') return id;
   if (slot === 'punch') return totemOn(e) || !wornBy(e) ? '' : BEASTS[masqOn(e) ? BEAST_KEYS[(e.masqN || 0) % 6] : wornBy(e)].end;   // one key for every finisher
   if (!id) return id;

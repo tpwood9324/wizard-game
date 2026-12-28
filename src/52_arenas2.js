@@ -12,7 +12,7 @@ const slab = (K, x, z, w, d) => { K.box(x, -3, z, w, 3, d, 0, 'stone'); W.cols[W
 const underside = (K, x, z, w, d, h) => { const g = new THREE.CylinderGeometry(1, .2, h, 56, 12, true), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), r = Math.hypot(p.getX(i), p.getZ(i)), t = .5 - p.getY(i) / h, sq = lerp(1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), 1, Math.min(1, t * 1.600)), k = r * sq * (1 + (t > .02 ? .1 * Math.sin(a * 6 + t * 9) + .08 * Math.sin(a * 13 - t * 14) : 0)); p.setX(i, Math.cos(a) * k * w / 2); p.setZ(i, Math.sin(a) * k * d / 2); if (t > .1) p.setY(i, p.getY(i) - 3 * Math.abs(Math.sin(a * 5))); u.setXY(i, u.getX(i) * 22, u.getY(i) * 4); } g.computeVertexNormals(); K.put('rock', g, x, -2.900 - h / 2, z); };
 // a permanent pit, and a vent that throws anyone upward
 const fixedPit = (x, z, r) => { W.pits.push({ x, z, r }); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .92, 3.300, 40, 3, true), Object.assign(weathered(pbr('rock', '#8a5a48'), .2), { side: THREE.BackSide })); o.position.set(x, -1.660, z); W.root.add(o); const dark = voidPit(.92, true); dark.scale.set(r, 3.3, r); dark.position.set(x, 0, z); W.root.add(dark); const t = new THREE.Mesh(new THREE.TorusGeometry(r + .12, .16, 8, 48).rotateX(Math.PI / 2), pbr('metal', '#b0733a')); t.position.set(x, .05, z); t.receiveShadow = true; W.root.add(t); };
-// Jump pads are always this green, and no hazard is. The arrows on one point to where it can take you
+// Jump pads are always this green. The arrows on one point to where it can take you
 const PAD_C = '#2fffb0', PAD_L = [.18, 1, .6];
 let padTex = null;
 const vent = (x, y, z, up) => {

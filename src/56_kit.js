@@ -18,13 +18,9 @@ function side(K, m) {
   S.put = (mat, g, x, y, z, yaw = 0) => K.put(mat, g, m * x, y, m * z, yaw + flip);
   S.slab = (g, y, z, mat = 'rock') => K.put(mat, K.boxUV(g), 0, y, m * z, flip);   // a shape made for the half at +z
   S.vent = (x, y, z, up) => vent(m * x, y, m * z, up);
-  S.jet = (x, y, z, r, per, off, look, o) => jet(K, m * x, y, m * z, r, per, off, look, o);
   S.lift = (x, z, y0, y1, w, d, per, off, mat) => lift(K, m * x, m * z, y0, y1, w, d, per, off, mat);
   S.ferry = (a, b, w, d, per, off, mat, items) => ferry(K, [m * a[0], a[1], m * a[2]], [m * b[0], b[1], m * b[2]], w, d, per, off, mat, items);
-  S.tile = (x, y, z, w, d, per, off, mat, gone) => crumble(K, m * x, y, m * z, w, d, per, off, mat, gone);
-  S.crusher = (x, z, w, d, top, per, off, y) => crusher(K, m * x, m * z, w, d, top, per, off, y);
-  S.saw = (a, b, per, off, r) => saw(K, [m * a[0], a[1], m * a[2]], [m * b[0], b[1], m * b[2]], per, off, r);
-  S.gust = (x, y, z, w, h, d, vx, vz, per, on, off) => gust(m * x, y, m * z, w, h, d, m * vx, m * vz, per, on, off);
+  S.current = (x, y, z, w, h, d, vx, vz) => current(m * x, y, m * z, w, h, d, m * vx, m * vz);
   S.belt = (x, y, z, w, d, vx, vz) => belt(K, m * x, y, m * z, w, d, m * vx, m * vz);
   S.isle = (x, z, r, h = 18, y = 0) => { K.cyl(m * x, y - 3, m * z, r, 3, 'stone', { seg: 72 }); if (!y) W.cols[W.cols.length - 1].floor = true; rootRock(K, m * x, y, m * z, r, h); };
   // a level bridge, or a stepped one, between two points

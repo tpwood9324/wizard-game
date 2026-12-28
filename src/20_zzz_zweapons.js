@@ -18,7 +18,7 @@ const withArms = code => code.split('_')[0] + '_' + WEAPONS.map(kind => save.arm
   save.arms = {};
   for (const kind of WEAPONS) {
     const n = weaponList(kind).o.length;
-    save.arms[kind] = Number.isInteger(old[kind]) && old[kind] >= 0 && old[kind] < n ? old[kind] : was % n;
+    save.arms[kind] = Number.isInteger(old[kind]) && old[kind] >= 0 && old[kind] < n ? old[kind] : kind === 'glass' ? 0 : was % n;   // the Glassblade starts with the black handle and smoked glass
   }
   save.skin = withArms(save.skin);
 }

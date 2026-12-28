@@ -341,7 +341,7 @@ KIND.birdform = c => {
   e.leap = null;
   if (c.own) { e.vel.set(e.vel.x * .5, Math.max(e.vel.y, 7), e.vel.z * .5); e.g = false; e.dash = null; e.duck = false; }
   if (e === me) { INPUT.duck = false; INPUT.fire = false; }
-  if (e.school !== 'swarm') sfx('screech', p, .9);
+  if (e.school !== 'swarm' && e.school !== 'umbra') sfx('screech', p, .9);
 };
 // the wizard folds away and the hawk takes its place, or the other way round
 function changeShape(e, bird) {
@@ -351,6 +351,7 @@ function changeShape(e, bird) {
   if (e === me) CAM.jump = 1;
   if (e.dead || has(e, 'hidden')) return;
   if (e.school === 'swarm') { specks(p, 40, 8, { rad: .5 }); sfx('flap', p, 1.2); sfx('caw', p, 1); return; }
+  if (e.school === 'umbra') { inkPuff(p, 40, 6, { rad: .5 }); sfx('flap', p, 1.2); return; }
   plumes(p, 34, { spd: [2, 7], rad: .5 });
   burst(p, 14, { spd: [2, 8], life: [.2, .45], s0: .06, s1: .01, tile: 1, c: EL.hunt.l2, hdr: 4, str: .14 });
   flash(p, EL.hunt.c, 50, .35, 11);
@@ -358,10 +359,10 @@ function changeShape(e, bird) {
   sfx('flap', p, 1.2);
 }
 function stepHawk(e, dt) {
-  if (e.school !== 'hunt' && e.school !== 'swarm' && !e.model.hawk) return;
+  if (e.school !== 'hunt' && e.school !== 'swarm' && e.school !== 'umbra' && !e.model.hawk) return;
   if (flying(e) && (carrying(e) || BIRD_ENDS.some(n => has(e, n)))) delete e.st.bird;
   const m = e.model, on = flying(e);
-  if (on && !m.hawk) { m.hawk = e.school === 'swarm' ? makeFlock() : makeHawk(false); m.hawk.ph = 0; m.hawk.root.position.y = .82; m.hawk.root.scale.setScalar(1.15); m.hawk.root.visible = false; m.root.add(m.hawk.root); }
+  if (on && !m.hawk) { m.hawk = e.school === 'swarm' ? makeFlock() : e.school === 'umbra' ? inkBird() : makeHawk(false); m.hawk.ph = 0; m.hawk.root.position.y = .82; m.hawk.root.scale.setScalar(1.15); m.hawk.root.visible = false; m.root.add(m.hawk.root); }
   if (!m.hawk) return;
   if (on !== m.hawk.root.visible) changeShape(e, on);
   if (!on) return;
@@ -379,6 +380,7 @@ function stepHawk(e, dt) {
   r.rotation.z = damp(r.rotation.z, -h.turn - clamp(side * .045, -.6, .6), 8, dt);
   r.position.y = .82 + Math.sin(h.ph + 2.4) * .05 * h.k;
   if (e.school === 'swarm') { if (Math.random() < dt * 5) P(e.pos.x, e.pos.y + .8, e.pos.z, rnd(-.5, .5), -.4, rnd(-.5, .5), 1.4, .13, .1, 8, [.05, .05, .08], 1, { add: 0, spin: 4 }); return; }
+  if (e.school === 'umbra') { if (Math.random() < dt * 12) P(e.pos.x + rnd(-.6, .6), e.pos.y + .85, e.pos.z + rnd(-.6, .6), 0, -.2, 0, .7, .22, .7, 2, INK, .7, { add: 0 }); return; }
   if (flat > 6 && Math.random() < dt * 30) P(e.pos.x + rnd(-.9, .9), e.pos.y + .85, e.pos.z + rnd(-.9, .9), v.x * .1, 0, v.z * .1, .5, .06, .01, 14, EL.hunt.l, 1, { hdr: 2.4 });
   if (Math.random() < dt * 2.5) plumes(v3(e.pos.x, e.pos.y + .8, e.pos.z), 1, { spd: [0, 1] });
   if (e.st.bird.u - T < 1.5 && Math.random() < dt * 14) plumes(v3(e.pos.x, e.pos.y + .8, e.pos.z), 1, { spd: [1, 2] });   // moulting: nearly over
