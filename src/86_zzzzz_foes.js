@@ -160,7 +160,7 @@ const isBoss = u => isFoe(u) && !!FOE_UNIT[u.kind].boss;
 // a wizard close by, or else the crystal. Returns [who, how far]. Hurting one makes it notice you from further away
 function foeTarget(m) {
   const C = SIEGE.stone, angry = T - (m.hitT || -9) < 3 ? 1.7 : 1, flat = !UNIT[m.kind].shoot && m.kind !== 'leyhawk';
-  let b = null, bd = m.foe.hunt * angry;
+  let b = null, bd = m.lost ? 120 : m.foe.hunt * angry;
   for (const u of foes(m.team)) {
     if (u === C || has(u, 'hidden') || has(u, 'encase')) continue;
     if (flat && u.pos.y > m.pos.y + 2.4 && u.g) continue;   // up on something it cannot reach
@@ -195,7 +195,7 @@ function hawkAI(m, dt) {
   const d = to.sub(m.pos), L = d.length() || 1;
   d.multiplyScalar(Math.min(1, v * dt / L));
   m.pos.add(d);
-  pushOut(m.pos, .5, m.pos.y, m.pos.y + .8);
+  if (pushOut(m.pos, .5, m.pos.y, m.pos.y + .8)) m.pos.y += v * dt * 1.2;   // up and over whatever is in the way
   const g = groundAt(m.pos.x, m.pos.z, m.pos.y + 1);
   if (g > -5 && m.pos.y < g + .6) m.pos.y = g + .6;
   m.yaw += angDiff(m.yaw, Math.atan2(d.x, d.z)) * Math.min(1, dt * 7);

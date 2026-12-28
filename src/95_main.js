@@ -435,6 +435,6 @@ window.__ley = { DEVICE, EASE, autoScale, autoLevel, levelFor, gaugeCard, perf, 
 Object.assign(window.__ley, { tileLook, bitTile: k => new THREE.Mesh(bitGeo(), k > 1 ? goldTile() : glaze(k === 1)), tileSurface, TILES, SHIFT, LAID, clearField, pushOut, tags, midOf, equip, stopped, carrying, tileSite, tileOver, bareGround, stepLive, inside, tileCol, STORM, CHARGES, POTS, PASS, HILL, setupModes, spawnEnt, enterPhase, FLAGS, isDark, wedgeOf, notchOf, BOT_USE, UNIT, foes, matesOf, giveHeal, hurt, PORTRAIT });
 Object.assign(window.__ley, { FALSEDOORS, crocs: () => zones.filter(z => z.croc), shadeOut, umFig, SHADERIM, makePuppet, ROOM, stepRoom, READY, readyCut, readyCuts, peekNext, GATE, TEX, PUDS, DOORS, zones, syncRoster });
 Object.assign(window.__ley, { SKYAT, EYES, STORM, MOON, VISION, VISIONS, SIGHTS, GLIM, cameTrue, foresightOf, scrying, undone, LOOMS, LCAM, looming, SPAR, sparStart, sparStop, openSpar, TRIAL, trialToStart, DOORWAYS: () => DOORWAYS, ray, HOLDS, showHold, stillHeld, equip, botHand, isHue, puddle, SWAP, openSwap, drawShop, drawBook, botShop });
-Object.assign(window.__ley, { SIEGE, FOES, spawnFoe, isFoe, waveList, stoneSpot, riftSpots, siegeFlow, siegeTick });
+Object.assign(window.__ley, { SIEGE, FOES, spawnFoe, isFoe, waveList, siegeFlow, lanesFor, siegeTick });
 Object.assign(window.__ley, { TWIN, SCAPE, scapeAt, isDrowsy, PART_LEN, Limb, takeLimb, giveLimb, takeTear, setTear });
 boot().catch(e => { console.error(e); LOADTALLY.off = true; $('loadmsg').textContent = 'Something went wrong while loading: ' + e.message; });

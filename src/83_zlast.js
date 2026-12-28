@@ -1,6 +1,6 @@
 // ============================================================ LAST WARD: everybody on one side, holding a crystal against waves that keep getting worse
-// One wave is one round, so the shop between waves is the usual one. The host picks where the crystal stands, once for the match, and where
-// the rifts open, again for every wave, and sends both with the match (MS.siege). Who comes through is in 86_zzzzz_foes.js
+// One wave is one round, so the shop between waves is the usual one. It is only played in arenas built for it, which say where the
+// crystal stands and where the rifts open: see 59_zzz_bastion.js. The host sends which rifts are open with the match (MS.siege). Who comes through is in 86_zzzzz_foes.js
 const SIEGE = { stone: null, flow: null, flowOf: null, queue: [], next: 0, left: 0, open: true, riftU: 0, rifts: [], hurtT: -99, low: 0, watch: 0 };
 const ENDLESS = 99;             // the goal that is never reached
 const BOSS_EVERY = 5, BOSS_ORDER = ['packmother', 'vulkar', 'hollowking'];
@@ -25,8 +25,10 @@ const waveName = w => 'Wave ' + w;
 function waveSays() {
   const S = MS.siege, tw = S && TWISTS[S.twist];
   if (isBossWave(MS.rd)) return bossesAt(MS.rd).map(k => FOES[k].n).join(' and ');
-  if (tw) return tw.n + '. ' + tw.d;
   const fresh = Object.values(FOES).find(F => F.from === MS.rd && MS.rd > 1);
+  const way = MS.rd > 1 && riftsAt(MS.rd) > riftsAt(MS.rd - 1) ? W.lanes[riftsAt(MS.rd) - 1] : null;
+  if (way) return 'A new rift opens: the ' + way.name + (fresh ? '. New enemy: ' + fresh.n : '');
+  if (tw) return tw.n + '. ' + tw.d;
   return fresh ? 'New enemy: ' + fresh.n : modeOf().how(goalN());
 }
 // how it ended, for the last screens
@@ -37,13 +39,13 @@ const siegeSize = () => Math.max(1, MS.ps.reduce((a, r) => a + (r[5] ? .35 : .6)
 // longer in later waves, so a mistake costs more
 const respawnSecs = () => isMode('last') ? Math.min(14, 5 + .4 * MS.rd) : modeOf().resp;
 
-// ---- where things stand, chosen by the host
+// ---- finding the way
 // steps from every piece of ground to the crystal, worked out once, so a crowd does not each have to look for its own way
 function flowTo(p) {
   const n0 = nearNode(p), d = new Float32Array(W.nodes.length).fill(1e9), next = new Int32Array(W.nodes.length).fill(-1);
-  if (!n0) return { d, next };
+  if (!n0) return { d, next };   // a shut gate is not a way in
   const from = W.nodes.map(() => []);
-  for (const n of W.nodes) for (const [m, w, , pad] of n.e) if (!pad) from[m].push([n.i, w]);
+  for (const n of W.nodes) if (!W.shut || !W.shut.has(n.i)) for (const [m, w, , pad] of n.e) if (!pad && !(W.shut && W.shut.has(m))) from[m].push([n.i, w]);
   d[n0.i] = 0;
   const q = [n0.i], waiting = new Uint8Array(W.nodes.length);
   for (let i = 0; i < q.length; i++) {
@@ -57,47 +59,11 @@ function flowTo(p) {
   }
   return { d, next };
 }
-const spawnMid = t => W.spawns[t].reduce((a, s) => a.add(s), v3()).multiplyScalar(1 / (W.spawns[t].length || 1));
-function stoneSpot() {
-  const all = mainGround(), home = spawnMid(0), far = (MAPS[W.map].ext || 40) * .5, L = [];
-  for (let i = 0; i < 320 && all.length; i++) {
-    const n = pick(all), p = v3(n.x, n.y, n.z);
-    if (havenAt(p, 3) || Math.min(...W.spawns.flat().map(s => s.distanceTo(p))) < 9 || W.packs.some(k => k.p.distanceTo(p) < 3) || W.pads.some(k => k.p.distanceTo(p) < 4) || moverUnder(p)) continue;
-    const D = Math.hypot(n.x - home.x, n.z - home.z);
-    L.push([hillRoom(n) * 3 - Math.abs(D - far) * .25 - Math.abs(n.y - home.y) * .6, p]);
-  }
-  L.sort((a, b) => b[0] - a[0]);
-  let best = null, most = -1;
-  for (const [, p] of L.slice(0, 8)) {
-    const F = flowTo(p), share = all.filter(n => F.d[n.i] < 1e8).length / all.length;
-    if (share > most) { most = share; best = p; }
-    if (share > .75) break;
-  }
-  return best || W.bases[0].clone();
-}
-function riftSpots(n) {
-  const S = MS.siege, C = v3(...S.c), F = siegeFlow(), out = [], L = [];
-  for (const q of mainGround()) {
-    const D = F.d[q.i], p = v3(q.x, q.y, q.z);
-    if (D > 1e8 || D < 16 || p.distanceTo(C) < 13 || havenAt(p, 2) || W.spawns[0].some(s => s.distanceTo(p) < 11)) continue;
-    L.push([q, D]);
-  }
-  while (out.length < n && L.length) {
-    let b = null, bs = -1e9;
-    for (let i = 0; i < 90; i++) {
-      const [q, D] = pick(L), a = Math.atan2(q.x - C.x, q.z - C.z);
-      const apart = out.length ? Math.min(...out.map(o => Math.abs(angDiff(o.a, a)))) : 1;
-      const s = apart * 14 - Math.abs(D - 32) * .35 + hillRoom(q) + rnd(5);
-      if (s > bs) { bs = s; b = { q, a }; }
-    }
-    out.push(b);
-  }
-  if (!out.length) return [W.bases[1]].map(p => [r2(p.x), r2(p.y), r2(p.z)]);
-  return out.map(o => [r2(o.q.x), r2(o.q.y), r2(o.q.z)]);
-}
+// the lanes open for a wave: more of them as the match goes on, and the boss's own when it has one
+const lanesFor = w => W.lanes.map((L, i) => i).filter(i => W.lanes[i].boss ? isBossWave(w) : i < riftsAt(w));
 function siegeFlow() {
-  const key = MS.siege.c.join() + W.map;
-  if (SIEGE.flowOf !== W.nodes || SIEGE.flowKey !== key) { SIEGE.flowOf = W.nodes; SIEGE.flowKey = key; SIEGE.flow = flowTo(v3(...MS.siege.c)); }
+  const key = W.map + (W.shut ? 1 : 0);
+  if (SIEGE.flowOf !== W.nodes || SIEGE.flowKey !== key) { SIEGE.flowOf = W.nodes; SIEGE.flowKey = key; SIEGE.flow = flowTo(W.ward); }
   return SIEGE.flow;
 }
 // the next stretch of the way to the crystal, in the form path() gives. Where it cannot be walked, path() may know a jump pad
@@ -133,11 +99,11 @@ function waveList(w, twist) {
 // host: at the start of every wave, before anybody comes back
 function planWave() {
   const w = MS.rd, n = MS.ps.length, max = WARDSTONE.hp + WARDSTONE.each * (n - 1);
-  if (w === 1 || !MS.siege) { const p = stoneSpot(); MS.siege = { c: [r2(p.x), r2(p.y), r2(p.z)], hp: 1 }; }
+  if (w === 1 || !MS.siege) MS.siege = { hp: 1 };
   const S = MS.siege;
   S.max = max;
   S.twist = w > 7 && !isBossWave(w) && Math.random() < .6 ? 1 + Math.floor(Math.random() * (TWISTS.length - 1)) : 0;
-  S.r = riftSpots(riftsAt(w));
+  S.r = lanesFor(w);
   SIEGE.queue = waveList(w, S.twist);
   SIEGE.left = SIEGE.queue.length;
   SIEGE.next = 0;
@@ -145,16 +111,13 @@ function planWave() {
 }
 function cleanSiege(q) {
   if (!q || typeof q !== 'object') return undefined;
-  const at = p => Array.isArray(p) && p.length === 3 && p.every(n => Number.isFinite(n) && Math.abs(n) < 2000);
-  if (!at(q.c)) return undefined;
-  return { c: q.c.map(num), hp: num(q.hp), max: num(q.max), twist: clamp(Math.floor(num(q.twist)), 0, TWISTS.length - 1), r: (Array.isArray(q.r) ? q.r : []).filter(at).slice(0, 6).map(p => p.map(num)) };
+  return { hp: num(q.hp), max: num(q.max), twist: clamp(Math.floor(num(q.twist)), 0, TWISTS.length - 1), r: (Array.isArray(q.r) ? q.r : []).slice(0, 12).map(n => clamp(Math.floor(num(n)), 0, 11)) };
 }
 function spawnFoe(k, at) {
   const F = FOES[k], w = MS.rd, X = TWISTS[MS.siege.twist] || {}, id = H.minId++, a = rnd(6.28), p = v3(at.x + Math.sin(a) * 1.3, at.y, at.z + Math.cos(a) * 1.3), K = F.boss ? Math.pow(siegeSize(), .8) * (bossesAt(w).length > 1 ? .7 : 1) : 1;
   const g = groundAt(p.x, p.z, p.y + 1.5, .1);
-  if (g < at.y - 1) p.copy(at); else p.y = g;
-  if (k === 'hawk') p.y += 5;
-  const hp = Math.round(F.hp * FOE_GROWS.hp(w) * (X.hp || 1) * K), m = new Minion(id, F.unit, 1, p, Math.atan2(MS.siege.c[0] - p.x, MS.siege.c[2] - p.z), { hp, dmg: +(F.dmg * FOE_GROWS.dmg(w) * (X.dmg || 1)).toFixed(1), by: 0, u: 1e9, sp: F.sp });
+  if (k === 'hawk' || g < at.y - 1) p.copy(at); else p.y = g;
+  const hp = Math.round(F.hp * FOE_GROWS.hp(w) * (X.hp || 1) * K), m = new Minion(id, F.unit, 1, p, Math.atan2(W.ward.x - p.x, W.ward.z - p.z), { hp, dmg: +(F.dmg * FOE_GROWS.dmg(w) * (X.dmg || 1)).toFixed(1), by: 0, u: 1e9, sp: F.sp });
   m.foe = F;
   m.quick = FOE_GROWS.spd(w) * (X.spd || 1) * (MS.ot ? 1.4 : 1);
   m.at = T + 1.2 + rnd(.6);
@@ -162,6 +125,15 @@ function spawnFoe(k, at) {
   return m;
 }
 const callFoes = (k, n) => { for (let i = 0; i < n; i++) SIEGE.queue.unshift(k); };
+
+// a boss comes through its own rift, and a golem only where it fits
+function riftFor(k) {
+  const L = SIEGE.rifts.map(r => r.lane), own = FOES[k].boss ? L.filter(q => q.boss) : L.filter(q => !q.boss && (k !== 'golem' || q.big));
+  const p = pick(own.length ? own : L).p;
+  if (k !== 'hawk') return p;
+  const D = Math.hypot(W.ward.x - p.x, W.ward.z - p.z) || 1;
+  return v3(p.x + (W.ward.x - p.x) / D * 5, p.y + 5, p.z + (W.ward.z - p.z) / D * 5);   // clear of the stone doorway round the rift
+}
 
 // ---- host rules, every step of a fight
 function siegeTick(E) {
@@ -171,8 +143,8 @@ function siegeTick(E) {
   for (const m of minions.values()) if (m.foe) L.push(m);
   if (SIEGE.queue.length && L.length < FOES_AT_ONCE && T > SIEGE.next) {
     // they come in handfuls: a few together, then a breath
-    const boss = FOES[SIEGE.queue[0]].boss;
-    spawnFoe(SIEGE.queue.shift(), SIEGE.rifts.length ? pick(SIEGE.rifts).p : W.bases[1]);
+    const k = SIEGE.queue.shift(), boss = FOES[k].boss;
+    spawnFoe(k, riftFor(k));
     SIEGE.count = (SIEGE.count || 0) + 1;
     SIEGE.next = T + (SIEGE.count % (3 + Math.floor(MS.rd / 4)) ? .35 : Math.max(1.6, 4.5 - .15 * MS.rd)) + (boss ? 1.5 : 0);
   }
@@ -206,10 +178,15 @@ function crowd(L) {
 }
 // one that has gone nowhere and hit nobody for a while starts again from a rift, so no wave is left waiting for it
 function unstick(m) {
+  m.lost = T - Math.max(m.born, m.didT || 0, m.hitT || 0) > 40;   // out of the fight for a while: it goes looking for somebody. See foeTarget
+  if (m.lost && T > (m.againT || 0)) { m.againT = T + 40; backToRift(m); return; }
   if (!m.was) { m.was = m.pos.clone(); m.wasT = T; return; }
   if (m.was.distanceTo(m.pos) > 1.2 || T - m.at < 4 || ['freeze', 'stun', 'float', 'laugh', 'blind'].some(n => has(m, n))) { m.was.copy(m.pos); m.wasT = T; return; }
   if (T - m.wasT < 7 || !SIEGE.rifts.length) return;
-  m.pos.copy(pick(SIEGE.rifts).p);
+  backToRift(m);
+}
+function backToRift(m) {
+  m.pos.copy(riftFor(Object.keys(FOES).find(k => FOES[k] === m.foe)));
   m.vel.set(0, 0, 0);
   m.path = null;
   m.was = null;
@@ -227,6 +204,7 @@ function siegeOver(E, held) {
 }
 // host: somebody hurt one of them, and one of them is gone
 function foeHurt(u, by, si, real, leech) {
+  if (isFoe(by)) by.didT = T;
   if (!by || !isFoe(u)) return;
   const o = by.minion ? by.by : by.id, R = row(o);
   u.lastHit = { by: o, si, t: T };
@@ -274,23 +252,22 @@ function stoneFell(m) {
 const RIFT_FRAG = `varying vec2 u;uniform float t;${RNOISE}
 void main(){vec2 q=u*2.-1.;q.x*=1.25;float d=length(q);if(d>1.)discard;float a=atan(q.y,q.x)+d*5.-t*1.6;float n=fbm(vec2(cos(a),sin(a))*d*2.2+t*.15,999.);
 float rim=smoothstep(.55,.95,d+n*.25)*smoothstep(1.,.9,d);vec3 c=mix(vec3(.03,0.,.05),vec3(.55,.05,.25),n*n*1.4)+vec3(1.,.18,.32)*rim*2.6;gl_FragColor=vec4(c,smoothstep(1.,.86,d));}`;
-function makeRift(p, C) {
-  const g = new THREE.Group(), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: WIND, nz: NZ }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: RIFT_FRAG });
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4.4), m);
-  door.position.y = 2.1;
+function makeRift(lane, C) {
+  const p = lane.p, k = lane.k, g = new THREE.Group(), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: WIND, nz: NZ }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: RIFT_FRAG });
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(3.7 * k, 5 * k), m);
+  door.position.y = 2.55 * k;
   door.renderOrder = 12;
   g.add(door, beam('#ff3a5a', .8, 18));
   g.position.copy(p);
   g.rotation.y = Math.atan2(C.x - p.x, C.z - p.z);
   scene.add(g);
-  return { p, g };
+  return { p, g, lane };
 }
 function raiseSiege() {
   dropSiege();
-  const S = MS.siege;
-  if (!S) return;
-  const C = v3(...S.c);
-  SIEGE.rifts = S.r.map(q => makeRift(v3(...q), C));
+  const S = MS.siege, C = W.ward;
+  if (!S || !C) return;
+  SIEGE.rifts = S.r.map(i => W.lanes[i]).filter(Boolean).map(L => makeRift(L, C));
   SIEGE.low = S.hp < .25 ? 2 : S.hp < .5 ? 1 : 0;
   SIEGE.hurtT = -99;
   if (!isHost()) return;
@@ -305,6 +282,7 @@ function dropSiege() {
   SIEGE.stone = null;
 }
 function stepSiege(dt) {
+  stepBossGate(dt);
   if (!isMode('last')) return;
   if (!SIEGE.stone || !minions.has(SIEGE.stone.id)) { const m = [...minions.values()].find(q => q.kind === 'wardstone'); if (m) SIEGE.stone = m; else if (!isHost()) SIEGE.stone = null; }
   if (SIEGE.stone) SIEGE.stone.model.left = clamp(SIEGE.stone.hp / SIEGE.stone.maxHp, 0, 1);
@@ -346,7 +324,7 @@ function bossBar() {
 function siegeMarks(L) {
   const C = SIEGE.stone;
   if (C && (T - SIEGE.hurtT < 3 || me.pos.distanceTo(C.pos) > 16)) L.push([C.pos.x, C.pos.y + 5, C.pos.z, T - SIEGE.hurtT < 3 ? '#ff5a44' : '#6ad4ff', 'Ward']);
-  if (SIEGE.riftU > T) for (const r of SIEGE.rifts) L.push([r.p.x, r.p.y + 4.6, r.p.z, '#ff5a78', 'Rift']);
+  if (SIEGE.riftU > T) for (const r of SIEGE.rifts) L.push([r.p.x, r.p.y + 4.6, r.p.z, '#ff5a78', r.lane.name]);
   if (SIEGE.left < 4) for (const m of minions.values()) if (isFoe(m)) L.push([m.pos.x, m.pos.y + m.h + .8, m.pos.z, '#ff5a44', m.name || '']);
 }
 // ---- computer wizards stay by the crystal, and go for whoever is closest to it

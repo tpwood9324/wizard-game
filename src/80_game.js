@@ -596,8 +596,8 @@ function hostNew(solo) {
   MS = { ph: 'lobby', rd: 0, win: zeros(), pool: [0, 0], sc: zeros(), ot: 0, cfg: { mode: save.mode in MODES ? save.mode : 'tdm', map: bestMap(save.mode in MODES ? save.mode : 'tdm', 3), size: 3, diff: 1, pool: 10, caps: 3, tags: 15, frags: 10, hold: 60, steps: 10, waves: 15, bans: clamp(save.bans | 0, 0, 3), rounds: 3, teams: save.teams ? 1 : 0 }, ps: [], n: 0 }; BOT_CLASS.clear(); H.next = 1; H.minId = 1000; addPlayer(NET.id, myCard()); fillBots();
 }
 const bestMap = (mode, size) => { const L = mapsFor(mode), fit = L.filter(m => !!MAPS[m].big === size >= 4); return pick(fit.length ? fit : L); };   // big grounds for full teams
-const ANY_MAP = ['ffa', 'swap', 'hill', 'last'];   // modes that are played on every arena
-const mapsFor = k => Object.keys(MAPS).filter(m => !MAPS[m].hidden && (ANY_MAP.includes(k) || (MAPS[m].made || 'tdm') === k));
+const ANY_MAP = ['ffa', 'swap', 'hill'];   // modes that are played on every arena
+const mapsFor = k => Object.keys(MAPS).filter(m => !MAPS[m].hidden && (MAPS[m].made === 'last') === (k === 'last') && (ANY_MAP.includes(k) || (MAPS[m].made || 'tdm') === k));
 const myCard = () => [save.name || 'Wizard', save.school, save.skin, -1, me ? maxHpOf(me.build) : BASE_HP, readyFlag && MS ? MS.n + 1 : 0];   // ready is tied to the phase it was pressed in, so a lobby 'ready' never counts in the shop
 let readyFlag = false;
 const cleanSkin = s => String(s || '').slice(0, 80).replace(/[^0-9a-z_]/g, '');

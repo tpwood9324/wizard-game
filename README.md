@@ -111,7 +111,9 @@ To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js`
 - **Class Swap:** free for all where every kill turns you into the next class, with a full set of spells and no shop. Everybody climbs the same shuffled order. The two supports are left out because they need a team, and the Riftwalker is left out while there are computer wizards. The rules are in `src/83_zladder.js`.
 - **Last Ward:** one to eight players on one side, holding a crystal against waves of creatures. The first waves are gentle. Every one after that is bigger, tougher and quicker, more rifts open (up to four), new kinds of enemy join in, and from wave eight some waves have a twist (`TWISTS`). Every fifth wave has a boss, and from wave twenty they come in pairs. You shop between waves, the crystal gets a fifth of its health back after each one, and the match is over when it breaks. **Waves to survive** can be set to Endless, and your best wave is kept in your browser.
 
-  The host picks where the crystal stands (`stoneSpot`) and where the rifts open (`riftSpots`), so it works on any arena. The number of enemies follows `waveBudget` and the size of the team (`siegeSize`), and `FOE_GROWS` says how much stronger they get. To make it easier or harder, change those two first. It is all in `src/83_zlast.js`. The enemies and bosses are the list `FOES` in `src/86_zzzzz_foes.js`: add a line there, with a body in `UNIT`, to add one.
+  It is only played in arenas built for it, and those are not offered in any other mode. The first is **The Last Bastion** (`src/59_zzz_bastion.js`): a walled hilltop with four ways in, which open one after another (the stair, the breach, the bridge and the forest path), and a sealed gate that only a boss breaks open. To build another, give it `made: 'last'` in `MAPS`, set `W.ward` to where the crystal stands, and call `lane` for each rift in the order they should open. `bossGate` is optional.
+
+  The number of enemies follows `waveBudget` and the size of the team (`siegeSize`), and `FOE_GROWS` says how much stronger they get. To make it easier or harder, change those two first. It is all in `src/83_zlast.js`. The enemies and bosses are the list `FOES` in `src/86_zzzzz_foes.js`: add a line there, with a body in `UNIT`, to add one.
 
 ## Class groups
 
@@ -133,7 +135,7 @@ After the play of the match, a podium shows the best three wizards and a few sil
 
 ## Arenas
 
-There are 36 arenas. The host picks one from a screen of pictures, which can be sorted by the mode an arena was built for and by size. The large ones suit full teams, and any arena works in any mode. Most of the newer arenas have three levels to fight on and moving parts:
+There are 36 arenas. The host picks one from a screen of pictures, which can be sorted by the mode an arena was built for and by size. The large ones suit full teams, and any arena works in any mode except Last Ward, which has its own. Most of the newer arenas have three levels to fight on and moving parts:
 
 - **Moving parts:** lifts, ferries, turning floors, wheels, siege towers and trains carry you along with them.
 - **No stage hazards:** nothing in an arena deals damage. The only danger is falling off, and knocking somebody off makes the kill yours. Trains slide people off the track.

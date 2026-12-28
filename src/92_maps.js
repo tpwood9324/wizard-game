@@ -1,6 +1,6 @@
 // ============================================================ ARENA SELECT: a picture of every arena, sorted by the mode it was built for and by size
 const MAPSEL = { mode: 'all', size: 'all' };
-const MAP_MODES = { all: 'All modes', tdm: 'Team Deathmatch', ctf: 'Capture the Flag', kc: 'Kill Confirmed', hill: 'King of the Hill', ffa: 'Free For All' };
+const MAP_MODES = { all: 'All modes', tdm: 'Team Deathmatch', ctf: 'Capture the Flag', kc: 'Kill Confirmed', hill: 'King of the Hill', ffa: 'Free For All', last: 'Last Ward' };
 const MAP_SIZES = { all: 'Any size', small: 'Small', large: 'Large' };
 const mapMode = k => MAPS[k].made || 'tdm';
 const mapSize = k => MAPS[k].big ? 'large' : 'small';
@@ -13,12 +13,14 @@ const mapTags = k => `${MAP_MODES[mapMode(k)]} · ${MAP_SIZES[mapSize(k)]}`;
 // the button in the lobby that shows the chosen arena
 const mapButton = (k, host) => `<div class="fld mapfld"><span>Arena</span><button id="bMap" ${host ? '' : 'disabled'}>${mapPic(k)}<span class="mtxt"><b>${MAPS[k].name}</b><small>${mapTags(k)}</small></span>${host ? '<em>Change</em>' : ''}</button></div>`;
 
+// Last Ward is only played in arenas built for it, and they are only for Last Ward
+const fitsMode = k => (mapMode(k) === 'last') === !!isMode('last');
 function mapsShown(mode, size) {
-  return Object.keys(MAPS).filter(k => !MAPS[k].hidden && (mode === 'all' || mapMode(k) === mode) && (size === 'all' || mapSize(k) === size));
+  return Object.keys(MAPS).filter(k => !MAPS[k].hidden && fitsMode(k) && (mode === 'all' || mapMode(k) === mode) && (size === 'all' || mapSize(k) === size));
 }
 function drawMaps() {
   const chip = (group, key, name, n) => `<button data-${group}="${key}" class="${MAPSEL[group] === key ? 'on' : ''}" aria-pressed="${MAPSEL[group] === key}">${name} <small>${n}</small></button>`;
-  $('mpMode').innerHTML = Object.keys(MAP_MODES).map(m => chip('mode', m, MAP_MODES[m], mapsShown(m, MAPSEL.size).length)).join('');
+  $('mpMode').innerHTML = Object.keys(MAP_MODES).filter(m => mapsShown(m, 'all').length).map(m => chip('mode', m, MAP_MODES[m], mapsShown(m, MAPSEL.size).length)).join('');
   $('mpSize').innerHTML = Object.keys(MAP_SIZES).map(z => chip('size', z, MAP_SIZES[z], mapsShown(MAPSEL.mode, z).length)).join('');
   const card = k => `<button class="mcard ${k === MS.cfg.map ? 'on' : ''}" data-map="${k}">${mapPic(k)}<b>${MAPS[k].name}</b><small>${mapTags(k)}</small></button>`;
   let h = '';
@@ -42,7 +44,7 @@ function openMaps() {
 }
 function closeMaps() { show('maps', false); const b = $('bMap'); if (b) b.focus({ preventScroll: true }); }
 function chooseMap(k) {
-  if (!Object.hasOwn(MAPS, k) || !MS || !isHost() || MS.ph !== 'lobby') return;
+  if (!Object.hasOwn(MAPS, k) || !fitsMode(k) || !MS || !isHost() || MS.ph !== 'lobby') return;
   sfx('ui');
   ownMap = true;
   MS.cfg.map = k;
