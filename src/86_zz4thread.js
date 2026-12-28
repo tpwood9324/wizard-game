@@ -100,7 +100,7 @@ KIND.snip = (c, o, dir) => {
   });
 };
 // ---- Cat's Cradle
-ZONE_IN.cradle = (c, t, r, D) => {
+ZONE_IN.catscradle = (c, t, r, D) => {
   const n = 9, A = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283; return v3(t.x + Math.cos(a) * r, groundY(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, t.y), t.z + Math.sin(a) * r); }), id = Math.floor(rnd(1e6));
   for (const p of A) { const o = new THREE.Mesh(needleGeo(), steelN()); o.scale.set(3.4, 3.4, 1.9); o.rotation.x = Math.PI / 2; standing(o, v3(p.x, p.y + .75, p.z), D, .15, .3, 2); }
   sfx('zip', t, 1.4);
@@ -111,7 +111,7 @@ ZONE_IN.cradle = (c, t, r, D) => {
     return T < this.u;
   } });
 };
-ZONE_FX.cradle = (x, y, z) => { if (Math.random() < .4) P(x, y + rnd(.3, .9), z, 0, .2, 0, .6, .07, .01, 9, EL.thread.l2, 1, { hdr: 2.200, spin: 3 }); };
+ZONE_FX.catscradle = (x, y, z) => { if (Math.random() < .4) P(x, y + rnd(.3, .9), z, 0, .2, 0, .6, .07, .01, 9, EL.thread.l2, 1, { hdr: 2.200, spin: 3 }); };
 
 // ---- Voodoo Doll
 function dollOf() {

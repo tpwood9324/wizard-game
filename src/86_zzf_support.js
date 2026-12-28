@@ -288,9 +288,9 @@ function botHelp(e, D) {
     const id = S[k], s = id && SPELLS[id];
     if (!s || (e.cd[k] || 0) > T || (s.cat === 'ult' && !ultReady(e, id)) || Math.random() > D.spell) continue;
     if (BOT_HELP[s.kind]) { if (BOT_HELP[s.kind](e, s) && tryCast(e, k, v3(Math.sin(e.yaw), 0, Math.cos(e.yaw)), midOf(e)) > 0) return; continue; }
-    if (s.kind !== 'lend' && s.kind !== 'toally' && s.kind !== 'longarms') continue;
+    if (s.kind !== 'lend' && s.kind !== 'toally') continue;
     const u = needy(e, s);
-    if (!u || (s.kind === 'longarms' && u === e) || ((s.kind === 'toally' || s.kind === 'longarms') && u.pos.distanceTo(e.pos) < 7)) continue;
+    if (!u || (s.kind === 'toally' && u.pos.distanceTo(e.pos) < 7)) continue;
     e.helpU = u;
     if (tryCast(e, k, u === e ? v3(Math.sin(e.yaw), 0, Math.cos(e.yaw)) : at(u), midOf(u)) > 0) return;
     e.helpU = null;

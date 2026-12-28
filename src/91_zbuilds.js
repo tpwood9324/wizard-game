@@ -6,16 +6,19 @@ const LAST_NAME = 'Last match';
 function buildsOf(school) {
   if (!save.builds || typeof save.builds !== 'object') save.builds = {};
   if (!Array.isArray(save.builds[school])) save.builds[school] = [];
-  save.builds[school].forEach(renewBuild);
+  save.builds[school].forEach(b => renewBuild(b, school));
   return save.builds[school];
 }
 // a spell that was replaced by another: a saved build gets the new one in its place
-const REPLACED = { spearthrust: 'spearflurry', hourglass: 'childhood', temper: 'rivets', spikes: 'patchkit', masterwork: 'goodasnew', arpeggio: 'stanzawhip', cymbal: 'drumsticks' };
-function renewBuild(b) {
-  for (const old in REPLACED) {
+const REPLACED = { spearthrust: 'spearflurry', hourglass: 'childhood', temper: 'rivets', spikes: 'patchkit', masterwork: 'goodasnew', arpeggio: 'stanzawhip', cymbal: 'drumsticks', loosethreads: 'catscradle', longarms: 'handcradle' };
+// three classes once shared the name cradle. The Dreamcaller kept it
+const CRADLES = { thread: 'catscradle', marrow: 'handcradle' };
+function renewBuild(b, school) {
+  const swap = CRADLES[school] ? { ...REPLACED, cradle: CRADLES[school] } : REPLACED;
+  for (const old in swap) {
     if (!b.own || !b.own[old]) continue;
-    b.own = Object.fromEntries(Object.entries(b.own).map(([id, rk]) => [id === old ? REPLACED[old] : id, rk]));
-    for (const k in b.slots) if (b.slots[k] === old) b.slots[k] = REPLACED[old];
+    b.own = Object.fromEntries(Object.entries(b.own).map(([id, rk]) => [id === old ? swap[old] : id, rk]));
+    for (const k in b.slots) if (b.slots[k] === old) b.slots[k] = swap[old];
   }
 }
 const packBuild = (n, b) => ({ n, own: { ...b.own }, pas: Object.fromEntries(Object.entries(b.pas).filter(q => q[1])), slots: { ...b.slots } });

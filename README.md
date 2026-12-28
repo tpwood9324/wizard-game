@@ -121,7 +121,7 @@ To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js`
 
 15 spells: 3 main spells, 2 ultimates, and usually 5 attacks, 3 defences and 2 movement spells. Supports may trade attacks for defences.
 
-The Artificer's Steam Piston, the Seamstress's Loose Threads and the Marrowmender's Long Arms are in `src/86_zzz_wfillers.js`.
+The Artificer's Steam Piston is in `src/86_zzz_wpiston.js`. Every spell needs an internal name of its own (the part before the colon in `src/2*.js`), even when two classes show the same name on screen: a second one replaces the first.
 
 The **Swarmcaller**'s Rat King (`UNIT.ratking`) is one body made of ordinary rats, drawn in `src/66_zzzuz_vratking.js`.
 

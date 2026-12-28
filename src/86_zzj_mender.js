@@ -267,7 +267,6 @@ KIND.thousandhands = c => {
 HELD.marrow = noStaff;
 Object.assign(BOT_USE, {
   longreach: (e, t, s, dist) => dist < s.range, crosscut: (e, t, s, dist) => dist < s.range, hollowgaze: (e, t, s, dist) => dist < s.range * .85,
-  longarms: () => false,   // a computer only uses it to reach a hurt teammate, through botHelp
   drift: (e, t, s, dist, low) => low || dist > 20, loom: () => true, thousandhands: (e, t, s, dist) => dist < s.r * .8, cradle: (e, t, s, dist, low) => dist > 6 && low
 });
 PLACED.add('crosscut');
