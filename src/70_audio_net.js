@@ -27,7 +27,7 @@ function guestData(d) {
     const a = d.s.e[0].slice(0, 10);
     if (a.length === 10 && a.every(n => Number.isFinite(n) && Math.abs(n) < 1e6)) o.s = { e: [a] };
     // and where the summons they run are
-    if (o.s && Array.isArray(d.s.n)) o.s.n = d.s.n.slice(0, 12).filter(q => Array.isArray(q) && q.length === 7 && q.every(n => Number.isFinite(n) && Math.abs(n) < 1e6));
+    if (o.s && Array.isArray(d.s.n)) o.s.n = d.s.n.slice(0, SUMMONS_EACH).filter(q => Array.isArray(q) && q.length === 7 && q.every(n => Number.isFinite(n) && Math.abs(n) < 1e6));
   }
   if (Array.isArray(d.e)) o.e = d.e.slice(0, LIMIT.events).filter(goodEvent).map(e => e.slice(0, 3));
   return o;
@@ -71,7 +71,7 @@ async function netStart(host, code) {
   NET.joined = true;
 }
 const hostPeer = () => { const p = NET.hostId && NET.peers.get(NET.hostId); return p && p.d.h ? p : null; };
-function netStop() { try { NET.unsub && NET.unsub(); NET.room && NET.room.leave && NET.room.leave(); NET.peer && NET.peer.destroy(); } catch (e) { } Object.assign(NET, { mode: 'solo', id: 'me', host: true, room: null, peer: null, unsub: null, conns: null, peers: new Map(), out: {}, ev: [], hostId: null }); }
+function netStop() { try { NET.unsub && NET.unsub(); NET.room && NET.room.leave && NET.room.leave(); const old = NET.peer; NET.peer = null; old && old.destroy(); } catch (e) { } Object.assign(NET, { mode: 'solo', id: 'me', host: true, room: null, peer: null, unsub: null, conns: null, peers: new Map(), out: {}, ev: [], hostId: null }); }
 // direct link through PeerJS: guests connect to the host, the host passes everything on
 const P2P_PREFIX = 'leybreak-arena-v3-gfx-';
 function loadPeer() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.integrity = 'sha256-rV2IcNHjiZFPnLqNNb4xPEMnxp7goiHkgum/diETb+U='; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('The connection library did not load')); document.head.append(s); }); }
@@ -93,7 +93,8 @@ async function p2pStart(host, code) {
   await loadPeer(); const opt = window.LEYBREAK_PEER || {}; NET.conns = new Map(); NET.mode = 'p2p';
   const peer = NET.peer = host ? new Peer(P2P_PREFIX + code, opt) : new Peer(opt);
   await new Promise((ok, no) => { peer.on('open', ok); peer.on('error', e => no(new Error(e.type === 'unavailable-id' ? 'taken' : e.type))); setTimeout(() => no(new Error('timeout')), 12000); }); NET.id = peer.id; if (host) netSet('h', 1); else NET.hostId = P2P_PREFIX + code;
-  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
+  // only while it is still in use: leaving a match must not connect again
+  peer.on('disconnected', () => { if (NET.peer !== peer) return; try { peer.reconnect(); } catch (e) { } });
   const wire = c => { const open = () => { NET.conns.set(c.peer, c); if (host) { c.send([NET.id, NET.out]); for (const p of NET.peers.values()) if (p.id !== c.peer) c.send([p.id, Object.assign({}, p.d, { e: undefined })]); } else c.send([NET.id, NET.out]); }; c.open ? open() : c.on('open', open); c.on('data', m => { if (flooding(c)) { c.close(); return; } if (!Array.isArray(m) || !m[1] || typeof m[1] !== 'object') return; if (host) { hostGot(c, m[1]); return; } if (m[2] === 'gone') return dropPeer(m[0]); peerData(m[0], m[1]); }); const bye = () => { if (!NET.conns || !NET.conns.delete(c.peer)) return; if (host) { dropPeer(c.peer); for (const o of NET.conns.values()) o.send([c.peer, {}, 'gone']); } else dropPeer(c.peer); }; c.on('close', bye); c.on('error', bye); c.on('iceStateChanged', s => { if (s === 'failed' || s === 'closed') bye(); }); };
   if (host) peer.on('connection', c => { if (welcome(c)) wire(c); else c.close(); }); else { const c = peer.connect(P2P_PREFIX + code, { reliable: true, serialization: 'json' }); wire(c); await new Promise((ok, no) => { c.on('open', ok); peer.on('error', e => no(new Error(e.type === 'peer-unavailable' ? 'nohost' : e.type))); setTimeout(() => no(new Error('timeout')), 15000); }); }
 }

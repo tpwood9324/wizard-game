@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-ihlxMfDDGluosddt60kwqFsLnYVyy67nrXi+QTvV6uo=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-ZLr1aN9PRX/0HW2qFVkB7tEjC8yHyBLyaErlnSP9t7Q=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -724,7 +724,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 165';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 166';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -14561,7 +14561,7 @@ function guestData(d) {
     const a = d.s.e[0].slice(0, 10);
     if (a.length === 10 && a.every(n => Number.isFinite(n) && Math.abs(n) < 1e6)) o.s = { e: [a] };
     // and where the summons they run are
-    if (o.s && Array.isArray(d.s.n)) o.s.n = d.s.n.slice(0, 12).filter(q => Array.isArray(q) && q.length === 7 && q.every(n => Number.isFinite(n) && Math.abs(n) < 1e6));
+    if (o.s && Array.isArray(d.s.n)) o.s.n = d.s.n.slice(0, SUMMONS_EACH).filter(q => Array.isArray(q) && q.length === 7 && q.every(n => Number.isFinite(n) && Math.abs(n) < 1e6));
   }
   if (Array.isArray(d.e)) o.e = d.e.slice(0, LIMIT.events).filter(goodEvent).map(e => e.slice(0, 3));
   return o;
@@ -14605,7 +14605,7 @@ async function netStart(host, code) {
   NET.joined = true;
 }
 const hostPeer = () => { const p = NET.hostId && NET.peers.get(NET.hostId); return p && p.d.h ? p : null; };
-function netStop() { try { NET.unsub && NET.unsub(); NET.room && NET.room.leave && NET.room.leave(); NET.peer && NET.peer.destroy(); } catch (e) { } Object.assign(NET, { mode: 'solo', id: 'me', host: true, room: null, peer: null, unsub: null, conns: null, peers: new Map(), out: {}, ev: [], hostId: null }); }
+function netStop() { try { NET.unsub && NET.unsub(); NET.room && NET.room.leave && NET.room.leave(); const old = NET.peer; NET.peer = null; old && old.destroy(); } catch (e) { } Object.assign(NET, { mode: 'solo', id: 'me', host: true, room: null, peer: null, unsub: null, conns: null, peers: new Map(), out: {}, ev: [], hostId: null }); }
 // direct link through PeerJS: guests connect to the host, the host passes everything on
 const P2P_PREFIX = 'leybreak-arena-v3-gfx-';
 function loadPeer() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.integrity = 'sha256-rV2IcNHjiZFPnLqNNb4xPEMnxp7goiHkgum/diETb+U='; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('The connection library did not load')); document.head.append(s); }); }
@@ -14627,7 +14627,8 @@ async function p2pStart(host, code) {
   await loadPeer(); const opt = window.LEYBREAK_PEER || {}; NET.conns = new Map(); NET.mode = 'p2p';
   const peer = NET.peer = host ? new Peer(P2P_PREFIX + code, opt) : new Peer(opt);
   await new Promise((ok, no) => { peer.on('open', ok); peer.on('error', e => no(new Error(e.type === 'unavailable-id' ? 'taken' : e.type))); setTimeout(() => no(new Error('timeout')), 12000); }); NET.id = peer.id; if (host) netSet('h', 1); else NET.hostId = P2P_PREFIX + code;
-  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
+  // only while it is still in use: leaving a match must not connect again
+  peer.on('disconnected', () => { if (NET.peer !== peer) return; try { peer.reconnect(); } catch (e) { } });
   const wire = c => { const open = () => { NET.conns.set(c.peer, c); if (host) { c.send([NET.id, NET.out]); for (const p of NET.peers.values()) if (p.id !== c.peer) c.send([p.id, Object.assign({}, p.d, { e: undefined })]); } else c.send([NET.id, NET.out]); }; c.open ? open() : c.on('open', open); c.on('data', m => { if (flooding(c)) { c.close(); return; } if (!Array.isArray(m) || !m[1] || typeof m[1] !== 'object') return; if (host) { hostGot(c, m[1]); return; } if (m[2] === 'gone') return dropPeer(m[0]); peerData(m[0], m[1]); }); const bye = () => { if (!NET.conns || !NET.conns.delete(c.peer)) return; if (host) { dropPeer(c.peer); for (const o of NET.conns.values()) o.send([c.peer, {}, 'gone']); } else dropPeer(c.peer); }; c.on('close', bye); c.on('error', bye); c.on('iceStateChanged', s => { if (s === 'failed' || s === 'closed') bye(); }); };
   if (host) peer.on('connection', c => { if (welcome(c)) wire(c); else c.close(); }); else { const c = peer.connect(P2P_PREFIX + code, { reliable: true, serialization: 'json' }); wire(c); await new Promise((ok, no) => { c.on('open', ok); peer.on('error', e => no(new Error(e.type === 'peer-unavailable' ? 'nohost' : e.type))); setTimeout(() => no(new Error('timeout')), 15000); }); }
 }
@@ -14807,6 +14808,7 @@ const STATES = new Set(['age', 'baby', 'bleed', 'blind', 'burn', 'dance', 'float
 function sound(t, d) { const S = SHAPE[t]; if (S) for (const i of S) if (typeof d[i] !== 'number' || !(Math.abs(d[i]) < 2e4)) return false; if (t === 'hit' && d[7] && !STATES.has(d[7])) return false; if (t === 'dmg' && d[8] && !STATES.has(d[8])) return false; if (t === 'hit') tameHit(d); if (t === 'cast' || t === 'boom') { d[2] = clamp(d[2], 1, 3); const k = t === 'cast' ? 13 : 6; d[k] = clamp(d[k], .2, 12); if (t === 'cast' && Math.hypot(d[6], d[7], d[8]) > 1.5) return false; } return true; }
 // a hit reported by a guest stays within what spells can really do
 function tameHit(d) {
+  d.length = 11;   // anything after these is a note only the host may add, such as 'this goes past guards and parries'
   for (const i of [4, 5, 6]) d[i] = clamp(d[i], -80, 80);
   d[8] = clamp(d[8], 0, 8);
   d[9] = clamp(d[9], 0, 12);
@@ -14986,7 +14988,7 @@ const KIND = {
     const { sp, e } = c;
     if (UNIT[sp.unit].solo && isHost() && !REPLAY.on) for (const m of [...minions.values()]) if (m.by === e.id && m.kind === sp.unit) killMinion(m);   // one at a time: the new one replaces the old
     const n = sp.n + (sp.unit === 'skel' && c.rk > 2 ? 1 : 0); for (let i = 0; i < n; i++) { const a = e.yaw + (n > 1 ? (i / (n - 1) - .5) * 1.800 : 0), far = UNIT[sp.unit].aim ? clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), UNIT[sp.unit].ahead, UNIT[sp.unit].aim) : UNIT[sp.unit].ahead, q = v3(e.pos.x + Math.sin(a) * far, e.pos.y, e.pos.z + Math.cos(a) * far), g = groundAt(q.x, q.z, (UNIT[sp.unit].aim ? Math.max(t.y, e.pos.y) : e.pos.y) + 1.500); if (g < -5) q.copy(e.pos); else q.y = g; if (UNIT[sp.unit].fixed) pushOut(q, 1.1, q.y + STEP, q.y + 3); const big = sp.unit !== 'skel'; runeCircle(q, EL[sp.el].c, big ? 2.6 : 1.3, 1.300); decal(q, big ? 2.600 : 1.300, sp.el, 10); fxImpact(sp, q, UNIT[sp.unit].folds ? .4 : big ? 1.800 : 1.2, big && !UNIT[sp.unit].folds); if (sp.unit === 'tower') { lightPillar(q, 3, 1.400); flash(v3(q.x, q.y + 3, q.z), EL.holy.c, 160, 1.2, 26); wave(v3(q.x, q.y + 2, q.z), 1.600, .7); } if (!UNIT[sp.unit].folds) debris(q, 6, 5, .15, '#6a5a48');   // paper folds up on the floor, it does not break out of it
-      if (isHost() && !REPLAY.on) { const id = H.minId++; const hp = UNIT[sp.unit].hp * c.pw; minions.set(id, new Minion(id, sp.unit, e.team, q, a, { hp, by: e.id, dmg: sp.dmg * c.pw, u: T + sp.dur, sp })); } }
+      if (isHost() && !REPLAY.on) { roomForSummon(e); const id = H.minId++; const hp = UNIT[sp.unit].hp * c.pw; minions.set(id, new Minion(id, sp.unit, e.team, q, a, { hp, by: e.id, dmg: sp.dmg * c.pw, u: T + sp.dur, sp })); } }
     if (!UNIT[sp.unit].folds) sfx(sp.unit === 'skel' ? 'necro_i' : 'boom', e.pos, 1.2);
   }
 };
@@ -15178,6 +15180,14 @@ EV.pu = d => { const p = W.packs[d[0]]; if (p) { p.up = true; flash(v3(p.p.x, p.
 // The host still keeps its health and how long it lasts, and tells everybody where it is. Computer wizards' summons run on the host.
 // If a player's machine goes quiet for QUIET seconds (a hidden tab, a lost connection), the host runs theirs until it is back
 const QUIET = 1.5;
+const SUMMONS_EACH = 20;   // the most one player can have out. One more sends the oldest away
+// host: makes room for one more
+function roomForSummon(e) {
+  const mine = [...minions.values()].filter(m => m.by === e.id);
+  while (mine.length >= SUMMONS_EACH) killMinion(mine.shift());
+}
+// how many the host tells everybody about. The live room only carries small messages, a direct link can take them all
+const summonsTold = () => NET.mode === 'room' ? 24 : SUMMONS_EACH * 8;
 function drives(m) {
   const e = ents.get(m.by);
   if (!isHost()) return !!e && e === me;
@@ -15319,9 +15329,9 @@ const packEnt = e => [e.id, Math.round(e.pos.x * 50), Math.round(e.pos.y * 50), 
 function pushSnap(e, a) { if (!a.every(Number.isFinite)) return; const s = { t: T, x: a[1] / 50, y: a[2] / 50, z: a[3] / 50, yaw: a[4] / 100, p: a[5] / 100, g: a[6] & 1, low: !!(a[6] & 2), vx: a[7] / 10, vy: a[8] / 10, vz: a[9] / 10 }; if (e.home) { if (T > e.home.u) e.home = null; else if (s.y < e.home.y - 6 || (!e.home.ok && Math.hypot(s.x - e.home.x, s.z - e.home.z) > 7)) return; else e.home.ok = 1; }   // just respawned: news from before it, still on its way, would drag them back to where they died
   const l = e.buf[e.buf.length - 1]; if (l && T - l.t < .012) e.buf.pop(); e.buf.push(s); if (e.buf.length > 14) e.buf.shift(); }
 function publish() {
-  if (NET.mode === 'solo' || !MS) return; if (!isHost()) { if (me) { const n = []; for (const m of minions.values()) if (n.length < 20 && drives(m)) n.push(packMinion(m)); netSet('s', n.length ? { e: [packEnt(me)], n } : { e: [packEnt(me)] }); } return; }
+  if (NET.mode === 'solo' || !MS) return; if (!isHost()) { if (me) { const n = []; for (const m of minions.values()) if (n.length < SUMMONS_EACH && drives(m)) n.push(packMinion(m)); netSet('s', n.length ? { e: [packEnt(me)], n } : { e: [packEnt(me)] }); } return; }
   const E = [], hp = []; for (const e of ents.values()) { if (e.local && !e.dead) E.push(packEnt(e)); hp.push([e.id, Math.round(e.hp), Math.round(e.shield), e.maxHp, e.dead ? 1 : 0]); } let k = 0; W.packs.forEach((p, i) => { if (p.up) k |= 1 << i; });
-  const S = { l: r2(phLeft), e: E, h: hp, k, m: [...minions.values()].slice(0, isMode('last') ? 40 : 24).map(m => [m.id, UNIT_IDS.indexOf(m.kind), m.team, Math.round(m.pos.x * 50), Math.round(m.pos.y * 50), Math.round(m.pos.z * 50), Math.round(m.yaw * 100), Math.round(m.hp / m.maxHp * 100), m.atN, m.by]) }; packModes(S); const c = []; W.packs.forEach((p, i) => { if (!p.up && H.packT[i] > T) c.push(i, Math.ceil(H.packT[i] - T)); }); if (c.length) S.c = c; netSet('s', S);
+  const S = { l: r2(phLeft), e: E, h: hp, k, m: [...minions.values()].slice(0, summonsTold()).map(m => [m.id, UNIT_IDS.indexOf(m.kind), m.team, Math.round(m.pos.x * 50), Math.round(m.pos.y * 50), Math.round(m.pos.z * 50), Math.round(m.yaw * 100), Math.round(m.hp / m.maxHp * 100), m.atN, m.by]) }; packModes(S); const c = []; W.packs.forEach((p, i) => { if (!p.up && H.packT[i] > T) c.push(i, Math.ceil(H.packT[i] - T)); }); if (c.length) S.c = c; netSet('s', S);
 }
 NET.onState = (from, s) => {
   if (!MS) return; const hp = hostPeer(), fh = !isHost() && hp && hp.id === from; if (Array.isArray(s.e)) for (const a of s.e) { const e = ents.get(a[0]); if (e && !e.local && (fh || e.peer === from)) pushSnap(e, a); } if (isHost() && Array.isArray(s.n)) heardMinions(from, s.n); if (!fh) return;
@@ -15401,7 +15411,8 @@ function shuffleTeams() {
   const n = [0, 0], first = Math.random() < .5 ? 0 : 1; deal(MS.ps.filter(r => !r[5])).forEach((r, i) => { r[2] = (i + first) % 2; n[r[2]]++; });
   for (const r of deal(MS.ps.filter(r => r[5]))) { r[2] = n[0] < n[1] ? 0 : n[1] < n[0] ? 1 : first; n[r[2]]++; }
 }
-function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.song = drawSong(); MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } delete MS.dr; delete MS.lad; delete MS.siege; fillBots(); if (MS.cfg.bans && !isMode('last')) startDraft(); else afterDraft(); }
+function hostStart() { if (notReady().length) return; H.turns = [];   // a Class Swap match can end with a change of class still waiting
+  if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.song = drawSong(); MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } delete MS.dr; delete MS.lad; delete MS.siege; fillBots(); if (MS.cfg.bans && !isMode('last')) startDraft(); else afterDraft(); }
 // the classes are settled: on to the first shop, or straight into the arena when there is nothing to buy
 function afterDraft() {
   if (isMode('swap')) { startLadder(); return; }
@@ -18392,7 +18403,7 @@ SHAPE.arrow = [0, 1, 2, 3, 4, 5, 6]; FROM_HOST.add('arrow');
 EV.arrow = d => {
   const m = minions.get(d[0]); if (!m) return; const p = v3(d[1], d[2], d[3]), v = v3(d[4], d[5], d[6]).sub(p), id = m.id, team = m.team, sp = m.sp, dmg = m.dmg; if (v.length() < .1) return; v.setLength(46);
   const o = new THREE.Mesh(lkGeo('arG', () => mergeGeometries([new THREE.CylinderGeometry(.018, .018, .85, 6), new THREE.ConeGeometry(.045, .14, 6).translate(0, .48, 0), new THREE.BoxGeometry(.13, .16, .006).translate(0, -.36, 0), new THREE.BoxGeometry(.006, .16, .13).translate(0, -.36, 0)].map(g => g.toNonIndexed()))), lkMat('arM', () => gm('#5dff8a', 1.6, { color: '#c9bd9a' }))); o.position.copy(p); o.quaternion.setFromUnitVectors(_c.set(0, 1, 0), _bd.copy(v).normalize()); sfx('blade_c', p, .5, 1.7);
-  const s = { team }, q = v3(), L = addLive(o, 1.1, (k, dt) => { if (!dt || L.dead) return; q.copy(p).addScaledVector(v, dt); const f = ray(p, q, .04); let end = f < 1; if (end) q.lerpVectors(p, q, f); if (curtainStops(s, p, q)) end = true; for (const D of domes) if (D.team !== team && D.u > T && p.distanceTo(D.p) > D.r && q.distanceTo(D.p) <= D.r) { end = true; D.hit = 1; } for (const z of zones) if (z.c && z.c.sp && z.c.sp.swirl && z.c.e.team !== team && z.u > T && q.distanceTo(z.c.e.pos) < z.c.sp.r) end = true;
+  const s = { team, v }, q = v3(), L = addLive(o, 1.1, (k, dt) => { if (!dt || L.dead) return; q.copy(p).addScaledVector(v, dt); const f = ray(p, q, .04); let end = f < 1; if (end) q.lerpVectors(p, q, f); if (curtainStops(s, p, q)) end = true; for (const D of domes) if (D.team !== team && D.u > T && p.distanceTo(D.p) > D.r && q.distanceTo(D.p) <= D.r) { end = true; D.hit = 1; } for (const z of zones) if (z.c && z.c.sp && z.c.sp.swirl && z.c.e.team !== team && z.u > T && q.distanceTo(z.c.e.pos) < z.c.sp.r) end = true;
     if (!end || f < 1) for (const u of foes(team)) if (segUnit(p, q, u, .1) >= 0) { end = true; if (MS.ph === 'fight' && sp && drives(m)) minionHit([id, u.id, sp.i, dmg, r2(v.x * .04), .6, r2(v.z * .04), 0, 0, 0, 0]); break; }
     p.copy(q); o.position.copy(p); P(p.x, p.y, p.z, 0, 0, 0, .16, .1, .02, 0, EL.necro.l, .5, { hdr: 1.6 }); if (end) { L.dead = true; burst(p, 6, { spd: [1, 4], life: [.2, .4], s0: .06, s1: .01, tile: 14, c: EL.necro.l, hdr: 2.5 }); sfx('necro_i', p, .35, 1.7); } });
 };

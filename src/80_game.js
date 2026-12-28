@@ -69,6 +69,7 @@ const STATES = new Set(['age', 'baby', 'bleed', 'blind', 'burn', 'dance', 'float
 function sound(t, d) { const S = SHAPE[t]; if (S) for (const i of S) if (typeof d[i] !== 'number' || !(Math.abs(d[i]) < 2e4)) return false; if (t === 'hit' && d[7] && !STATES.has(d[7])) return false; if (t === 'dmg' && d[8] && !STATES.has(d[8])) return false; if (t === 'hit') tameHit(d); if (t === 'cast' || t === 'boom') { d[2] = clamp(d[2], 1, 3); const k = t === 'cast' ? 13 : 6; d[k] = clamp(d[k], .2, 12); if (t === 'cast' && Math.hypot(d[6], d[7], d[8]) > 1.5) return false; } return true; }
 // a hit reported by a guest stays within what spells can really do
 function tameHit(d) {
+  d.length = 11;   // anything after these is a note only the host may add, such as 'this goes past guards and parries'
   for (const i of [4, 5, 6]) d[i] = clamp(d[i], -80, 80);
   d[8] = clamp(d[8], 0, 8);
   d[9] = clamp(d[9], 0, 12);
@@ -248,7 +249,7 @@ const KIND = {
     const { sp, e } = c;
     if (UNIT[sp.unit].solo && isHost() && !REPLAY.on) for (const m of [...minions.values()]) if (m.by === e.id && m.kind === sp.unit) killMinion(m);   // one at a time: the new one replaces the old
     const n = sp.n + (sp.unit === 'skel' && c.rk > 2 ? 1 : 0); for (let i = 0; i < n; i++) { const a = e.yaw + (n > 1 ? (i / (n - 1) - .5) * 1.800 : 0), far = UNIT[sp.unit].aim ? clamp(Math.hypot(t.x - e.pos.x, t.z - e.pos.z), UNIT[sp.unit].ahead, UNIT[sp.unit].aim) : UNIT[sp.unit].ahead, q = v3(e.pos.x + Math.sin(a) * far, e.pos.y, e.pos.z + Math.cos(a) * far), g = groundAt(q.x, q.z, (UNIT[sp.unit].aim ? Math.max(t.y, e.pos.y) : e.pos.y) + 1.500); if (g < -5) q.copy(e.pos); else q.y = g; if (UNIT[sp.unit].fixed) pushOut(q, 1.1, q.y + STEP, q.y + 3); const big = sp.unit !== 'skel'; runeCircle(q, EL[sp.el].c, big ? 2.6 : 1.3, 1.300); decal(q, big ? 2.600 : 1.300, sp.el, 10); fxImpact(sp, q, UNIT[sp.unit].folds ? .4 : big ? 1.800 : 1.2, big && !UNIT[sp.unit].folds); if (sp.unit === 'tower') { lightPillar(q, 3, 1.400); flash(v3(q.x, q.y + 3, q.z), EL.holy.c, 160, 1.2, 26); wave(v3(q.x, q.y + 2, q.z), 1.600, .7); } if (!UNIT[sp.unit].folds) debris(q, 6, 5, .15, '#6a5a48');   // paper folds up on the floor, it does not break out of it
-      if (isHost() && !REPLAY.on) { const id = H.minId++; const hp = UNIT[sp.unit].hp * c.pw; minions.set(id, new Minion(id, sp.unit, e.team, q, a, { hp, by: e.id, dmg: sp.dmg * c.pw, u: T + sp.dur, sp })); } }
+      if (isHost() && !REPLAY.on) { roomForSummon(e); const id = H.minId++; const hp = UNIT[sp.unit].hp * c.pw; minions.set(id, new Minion(id, sp.unit, e.team, q, a, { hp, by: e.id, dmg: sp.dmg * c.pw, u: T + sp.dur, sp })); } }
     if (!UNIT[sp.unit].folds) sfx(sp.unit === 'skel' ? 'necro_i' : 'boom', e.pos, 1.2);
   }
 };
@@ -440,6 +441,14 @@ EV.pu = d => { const p = W.packs[d[0]]; if (p) { p.up = true; flash(v3(p.p.x, p.
 // The host still keeps its health and how long it lasts, and tells everybody where it is. Computer wizards' summons run on the host.
 // If a player's machine goes quiet for QUIET seconds (a hidden tab, a lost connection), the host runs theirs until it is back
 const QUIET = 1.5;
+const SUMMONS_EACH = 20;   // the most one player can have out. One more sends the oldest away
+// host: makes room for one more
+function roomForSummon(e) {
+  const mine = [...minions.values()].filter(m => m.by === e.id);
+  while (mine.length >= SUMMONS_EACH) killMinion(mine.shift());
+}
+// how many the host tells everybody about. The live room only carries small messages, a direct link can take them all
+const summonsTold = () => NET.mode === 'room' ? 24 : SUMMONS_EACH * 8;
 function drives(m) {
   const e = ents.get(m.by);
   if (!isHost()) return !!e && e === me;
@@ -581,9 +590,9 @@ const packEnt = e => [e.id, Math.round(e.pos.x * 50), Math.round(e.pos.y * 50), 
 function pushSnap(e, a) { if (!a.every(Number.isFinite)) return; const s = { t: T, x: a[1] / 50, y: a[2] / 50, z: a[3] / 50, yaw: a[4] / 100, p: a[5] / 100, g: a[6] & 1, low: !!(a[6] & 2), vx: a[7] / 10, vy: a[8] / 10, vz: a[9] / 10 }; if (e.home) { if (T > e.home.u) e.home = null; else if (s.y < e.home.y - 6 || (!e.home.ok && Math.hypot(s.x - e.home.x, s.z - e.home.z) > 7)) return; else e.home.ok = 1; }   // just respawned: news from before it, still on its way, would drag them back to where they died
   const l = e.buf[e.buf.length - 1]; if (l && T - l.t < .012) e.buf.pop(); e.buf.push(s); if (e.buf.length > 14) e.buf.shift(); }
 function publish() {
-  if (NET.mode === 'solo' || !MS) return; if (!isHost()) { if (me) { const n = []; for (const m of minions.values()) if (n.length < 20 && drives(m)) n.push(packMinion(m)); netSet('s', n.length ? { e: [packEnt(me)], n } : { e: [packEnt(me)] }); } return; }
+  if (NET.mode === 'solo' || !MS) return; if (!isHost()) { if (me) { const n = []; for (const m of minions.values()) if (n.length < SUMMONS_EACH && drives(m)) n.push(packMinion(m)); netSet('s', n.length ? { e: [packEnt(me)], n } : { e: [packEnt(me)] }); } return; }
   const E = [], hp = []; for (const e of ents.values()) { if (e.local && !e.dead) E.push(packEnt(e)); hp.push([e.id, Math.round(e.hp), Math.round(e.shield), e.maxHp, e.dead ? 1 : 0]); } let k = 0; W.packs.forEach((p, i) => { if (p.up) k |= 1 << i; });
-  const S = { l: r2(phLeft), e: E, h: hp, k, m: [...minions.values()].slice(0, isMode('last') ? 40 : 24).map(m => [m.id, UNIT_IDS.indexOf(m.kind), m.team, Math.round(m.pos.x * 50), Math.round(m.pos.y * 50), Math.round(m.pos.z * 50), Math.round(m.yaw * 100), Math.round(m.hp / m.maxHp * 100), m.atN, m.by]) }; packModes(S); const c = []; W.packs.forEach((p, i) => { if (!p.up && H.packT[i] > T) c.push(i, Math.ceil(H.packT[i] - T)); }); if (c.length) S.c = c; netSet('s', S);
+  const S = { l: r2(phLeft), e: E, h: hp, k, m: [...minions.values()].slice(0, summonsTold()).map(m => [m.id, UNIT_IDS.indexOf(m.kind), m.team, Math.round(m.pos.x * 50), Math.round(m.pos.y * 50), Math.round(m.pos.z * 50), Math.round(m.yaw * 100), Math.round(m.hp / m.maxHp * 100), m.atN, m.by]) }; packModes(S); const c = []; W.packs.forEach((p, i) => { if (!p.up && H.packT[i] > T) c.push(i, Math.ceil(H.packT[i] - T)); }); if (c.length) S.c = c; netSet('s', S);
 }
 NET.onState = (from, s) => {
   if (!MS) return; const hp = hostPeer(), fh = !isHost() && hp && hp.id === from; if (Array.isArray(s.e)) for (const a of s.e) { const e = ents.get(a[0]); if (e && !e.local && (fh || e.peer === from)) pushSnap(e, a); } if (isHost() && Array.isArray(s.n)) heardMinions(from, s.n); if (!fh) return;
@@ -663,7 +672,8 @@ function shuffleTeams() {
   const n = [0, 0], first = Math.random() < .5 ? 0 : 1; deal(MS.ps.filter(r => !r[5])).forEach((r, i) => { r[2] = (i + first) % 2; n[r[2]]++; });
   for (const r of deal(MS.ps.filter(r => r[5]))) { r[2] = n[0] < n[1] ? 0 : n[1] < n[0] ? 1 : first; n[r[2]]++; }
 }
-function hostStart() { if (notReady().length) return; if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.song = drawSong(); MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } delete MS.dr; delete MS.lad; delete MS.siege; fillBots(); if (MS.cfg.bans && !isMode('last')) startDraft(); else afterDraft(); }
+function hostStart() { if (notReady().length) return; H.turns = [];   // a Class Swap match can end with a change of class still waiting
+  if (mixed()) shuffleTeams(); for (const r of MS.ps) r[12] = 0; MS.rd = 0; MS.song = drawSong(); MS.win = zeros(); for (const r of MS.ps) r[6] = r[7] = r[8] = r[9] = r[11] = r[14] = 0; for (const e of ents.values()) { e.build = newBuild(e.school); e.gold = 0; } delete MS.dr; delete MS.lad; delete MS.siege; fillBots(); if (MS.cfg.bans && !isMode('last')) startDraft(); else afterDraft(); }
 // the classes are settled: on to the first shop, or straight into the arena when there is nothing to buy
 function afterDraft() {
   if (isMode('swap')) { startLadder(); return; }
