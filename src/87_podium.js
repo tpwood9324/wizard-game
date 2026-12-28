@@ -1,5 +1,5 @@
 // ============================================================ SILLY AWARDS: things nobody was trying to win
-const funOf = id => { const s = statOf(id); return s.fun || (s.fun = { laugh: 0, freeze: 0, stuck: 0, burns: 0, fell: 0, arena: 0, dodges: 0, casts: 0, punch: 0, hits: 0, blind: 0, metres: 0, prey: {}, at: null }); };
+const funOf = id => { const s = statOf(id); return s.fun || (s.fun = { laugh: 0, freeze: 0, stuck: 0, burns: 0, fell: 0, dodges: 0, casts: 0, punch: 0, hits: 0, blind: 0, metres: 0, prey: {}, at: null }); };
 function noteFun(t, d) {
   if (t === 'dodge' && ents.has(d[0])) funOf(d[0]).dodges++;
   if (t === 'cast' && ents.has(d[0]) && SPELLS[SPELL_IDS[d[1]]]) funOf(d[0]).casts++;
@@ -15,7 +15,6 @@ function noteFun(t, d) {
   }
   if (t === 'die' && ents.has(d[0])) {
     if (d[2] === -1) funOf(d[0]).fell++;
-    if (d[2] < -1) funOf(d[0]).arena++;
     if (d[1] && d[1] !== d[0] && ents.has(d[1])) { const p = funOf(d[1]).prey; p[d[0]] = (p[d[0]] || 0) + 1; }
   }
 }
@@ -35,7 +34,6 @@ const FUN = [
   ['Most Tickled', 'palm', 'tickle', f => f.laugh, 1.5, v => 'Laughed for ' + spanOf(v)],
   ['Fell Off the Map', 'fall', 'arcane', f => f.fell, 1, v => 'Went over the edge ' + times(v)],
   ['Human Popsicle', 'shard', 'ice', f => f.freeze, 1.5, v => 'Frozen for ' + spanOf(v)],
-  ['Lost to the Furniture', 'rock', 'earth', f => f.arena, 1, v => 'Finished off by the arena ' + times(v)],
   ['Well Done', 'flame', 'fire', f => f.burns, 4, v => 'Set alight ' + times(v)],
   ['Going Nowhere', 'leaf', 'nature', f => f.stuck, 3, v => 'Held in place for ' + spanOf(v)],
   ['Who Turned Out the Lights', 'eye', 'void', f => f.blind, 3, v => 'Blind for ' + spanOf(v)],
