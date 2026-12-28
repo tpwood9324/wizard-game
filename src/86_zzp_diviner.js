@@ -81,6 +81,7 @@ const orbOut = e => e.orb && T >= e.orb.t0 ? e.orb : null;
 const scrying = e => !!(e && e.st && has(e, 'scry') && e.orb && !e.dead);
 // where a spell starts from, if not from her
 function orbSeat(e, sp, t) {
+  if (e.shade) return shadeSeat(e, sp, t);   // a Shadowthief's shadow
   const O = orbOut(e);
   if (!O || !sp || sp.self) return null;
   if (scrying(e)) return ['dash', 'fatestep', 'sendorb', 'scry', 'punch'].includes(sp.kind) ? null : O.p.clone();
@@ -88,7 +89,7 @@ function orbSeat(e, sp, t) {
   const f = ray(O.p, t, .1);
   return f * O.p.distanceTo(t) > O.p.distanceTo(t) - .6 ? O.p.clone() : null;
 }
-const seatedAt = (e, o) => { const O = e.orb; return !!O && O.p.distanceTo(o) < 1.2 && o.distanceTo(e.pos) > 2.5; };
+const seatedAt = (e, o) => { const O = e.orb || e.shade; return !!O && (e.orb ? O.p : shadeMid(O)).distanceTo(o) < 1.2 && o.distanceTo(e.pos) > 2.5; };
 // how long until she can use it again
 function orbWait(e, id, sec) {
   if (!e.local) return;

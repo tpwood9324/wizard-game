@@ -45,6 +45,7 @@ function newRules(u, by, sp, st, sd, sv, lingering) {
   }
   if (st === 'baby' && (!body(u) || tooBig(u) || T < (u.babyRest || 0))) return [0, 0, 0];
   if (PZ_STATES.has(st) && !mayPuzzle(u, st)) return [0, 0, 0];
+  if ((st === 'pinned' || st === 'robbed') && !mayPin(u, st)) return [0, 0, 0];
   return [st, sd, sv];
 }
 // every machine: the moment it takes hold
@@ -352,7 +353,7 @@ function markText(u) {
 }
 const newLabels = u => ({
   roll: ['Rolling', '#ffd06a'], baby: ['Baby: you can only roll', '#8ff0d8'], puzzled: ['Slide into your missing pieces', '#ffd84a'], riddle: [riddleSays(u), '#ffd84a'], scramble: ['Scrambled', '#b9a4ff'],
-  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: [(u.school === 'swarm' ? 'Crows ' : 'Hawk ') + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
+  dance: ['Dancing', '#8ff0ff'], silence: ['Silenced', '#b9b9e6'], shushed: ['Shushed: no abilities', '#8fc2ff'], bird: [(u.school === 'swarm' ? 'Crows ' : u.school === 'umbra' ? 'Shadow bird ' : 'Hawk ') + (has(u, 'bird') ? Math.max(1, Math.ceil(u.st.bird.u - T)) : ''), '#cdd8ff'], flat: ['Flat', '#ffe6bd'], glide: ['Gliding ' + (has(u, 'glide') ? Math.max(1, Math.ceil(u.st.glide.u - T)) : ''), '#ffe6bd'], quick: ['Fast hands', '#8ff0d8'], ...fighterLabels(u), ...supportLabels
 });
 
 // ============================================================ THREADS: solid, lit cord between two points. Asked for every frame, gone the frame nobody asks

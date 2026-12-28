@@ -40,6 +40,11 @@ function ownMeter(e) {
     const n = nestsOf(e).length;
     return { id: 'nests', name: 'Swarms out', says: n + ' of ' + SWARMS_MOST, col: EL.swarm.c, n, most: SWARMS_MOST, left: 0, hot: n >= SWARMS_MOST };
   }
+  if (e.school === 'umbra') {
+    if (e.mutiny) return { id: 'mutiny', name: 'Mutiny', says: Math.max(1, Math.ceil(e.mutiny.u - T)) + ' s', col: '#c9d2f4', fill: clamp((e.mutiny.u - T) / SPELLS.mutiny.dur, 0, 1), left: 0, hot: true };
+    const O = e.shade, out = shadeStunned(e);
+    return { id: 'shade', name: 'Your shadow', says: out ? 'Knocked out' : O ? 'Out' : 'At your feet', col: '#aab4da', fill: out ? 1 - clamp((e.shadeStunU - T) / SHADE_STUN, 0, 1) : O ? clamp((O.u - T) / SPELLS.castoff.dur, 0, 1) : 1, left: 0, hot: !!O };
+  }
   if (e.school === 'carver') {
     if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
     if (masqOn(e)) return { id: 'masq', name: 'Masquerade', says: secsOf(e, 'masq'), col: '#ff8a3c', fill: leftOf(e, 'masq', e.st.masq.u - e.st.masq.t0), left: 0, hot: true };
