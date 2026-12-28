@@ -101,7 +101,7 @@ KIND.teastorm = (c, o, dir, t, R) => {
       if (T - q.t < DROP_FOR) { stormDrop(q, top); continue; }
       fly.splice(i, 1);
       q.u = q.t + DROP_FOR + PUD_FOR;
-      surface(q.p);
+      tileSurface(q.p);
       P2.push(q);
       layPuddle(q, r, (me && me.team !== e.team) === !!q.k.bad);
       const near = camera.position.distanceTo(q.p) < 34;

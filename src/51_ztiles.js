@@ -138,7 +138,7 @@ function carryAll(q) {
 function settleOn(q, dy) { if (Math.abs(dy) < 1e-4) return; Object.assign(q.m, { dx: 0, dz: 0, da: 0, dy }); carryAll(q); }
 // a thing that lay on the floor, or was about to land on it, where a tile has come up since: it belongs on top
 // deep: only where it is further down than a moving floor would still find it. See moverUnder
-function surface(p, deep = .05) {
+function tileSurface(p, deep = .05) {
   for (const q of TILES) if (p.y < q.top - (q.m.dy || q.path ? deep : .05) && p.y > q.y - .4 && inside(tileCol(q), p.x, p.z, -.05)) { p.y = q.top; return q.m; }
   return null;
 }

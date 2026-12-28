@@ -38,7 +38,7 @@ function placeMover(m, t, dt) {
 const moverUnder = p => { for (const m of W.movers) for (const q of m.cols) if (Math.abs(p.y - q.c.y1) < .6 && inside(q.c, p.x, p.z, .25)) return m; return null; };
 // moves a point along with the floor it stands on, and says which floor that was
 function floorCarry(p, walks) {
-  if (TILES.length && !walks) { const up = surface(p, .55); if (up) return up; }
+  if (TILES.length && !walks) { const up = tileSurface(p, .55); if (up) return up; }
   const m = W.movers.length ? moverUnder(p) : null; if (m) { if (m.da) spinPoint(p, m.da, m.x - m.dx, m.z - m.dz); p.x += m.dx; p.y += m.dy; p.z += m.dz; return m; }
   const o = W.rotors.length ? rotorUnder(p) : null; if (o) spinPoint(p, o.da, o.cx, o.cz); return o;
 }

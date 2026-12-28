@@ -93,7 +93,8 @@ function makeWizard(code, teamCol, school) {
   const fit = k.fit; let legs, arms; const chest = new THREE.Group(); chest.position.y = 1; body.add(chest);
   // a hand, hung from a forearm
   const handOn = (E, s, m) => { const H = new THREE.Group(); H.position.y = -.385; E.add(H); mesh(handGeo(s), m, H); return H; };
-  const X = { k, C, M, plain, mesh, tile, gold, leather, skin, hair, glow, em, dyed, mats, body, chest, handOn, lip: fit === 2 ? plain(new THREE.Color(C('skin')).multiplyScalar(.62), { roughness: .7 }) : null };
+  const eyeM = k.eye ? plain('#111', { emissive: new THREE.Color(C('eye')), emissiveIntensity: 2.6 }) : glow;
+  const X = { eyeM, k, C, M, plain, mesh, tile, gold, leather, skin, hair, glow, em, dyed, mats, body, chest, handOn, lip: fit === 2 ? plain(new THREE.Color(C('skin')).multiplyScalar(.62), { roughness: .7 }) : null };
   if (fit) ({ legs, arms } = dress(fit, X));
   else {
   // legs
@@ -119,7 +120,7 @@ function makeWizard(code, teamCol, school) {
   const bare = !dark && !helmed && !masked;
   if (bare && k.form) femaleFace(X, head);
   if (bare) { if (k.form) mesh(new THREE.ConeGeometry(.019, .066, 8).rotateX(-.35), skin, head, 0, .108, .144); else [-1, 1].forEach(s => { const lid = mesh(new THREE.SphereGeometry(.0195, 14, 8, 0, Math.PI * 2, 0, 1.15).scale(1.3, .95, .8), skin, head, s * .05, .1425, .1295); lid.rotation.x = .5; mesh(new THREE.TorusGeometry(.023, .0055, 6, 16, 4.6).scale(1, 1.35, 1), skin, head, s * .143, .122, -.004).rotation.set(0, s * 1.35, .6); }); [-1, 1].forEach(s => { mesh(new THREE.SphereGeometry(.03, 10, 8).scale(.5, 1.3, .8), skin, head, s * .135, .12, 0); if (k.form) return; const b = mesh(new THREE.CapsuleGeometry(.011, .05, 3, 6), hair, head, s * .053, .172, .13); b.rotation.z = Math.PI / 2 - s * .22; }); }
-  const eyes = [-1, 1].map(s => mesh(new THREE.SphereGeometry(dark ? .022 : .016, 10, 8).scale(1.25, .8, .7), glow, head, s * .05, .142, dark ? .138 : .131)); eyes.forEach(e => e.castShadow = false);
+  const eyes = [-1, 1].map(s => mesh(new THREE.SphereGeometry(dark ? .022 : .016, 10, 8).scale(1.25, .8, .7), eyeM, head, s * .05, .142, dark ? .138 : .131)); eyes.forEach(e => e.castShadow = false);
   if (k.face <= 1 && !helmed) { const bd = lathe(k.face ? [[.0, -.42], [.03, -.38], [.055, -.22], [.11, -.07], [.135, .03], [.12, .07]] : [[0, -.52], [.05, -.4], [.12, -.2], [.15, -.04], [.142, .05], [.12, .08]], 26, .22, 13); bd.scale(.86, 1, .55); mesh(bd, hair, head, 0, .07, .075).rotation.x = -.13; const ms = curveTube([[0, .09, .165], [.06, .075, .17], [.11, .02, .14], [.12, -.06, .12]], .024, .006, 14, 6); mesh(ms, hair, head); mesh(mirrored(ms), hair, head); if (k.face) [-.28, -.17].forEach(y => mesh(new THREE.TorusGeometry(.04 + (y + .3) * .25, .012, 6, 16).rotateX(Math.PI / 2), gold, head, 0, .06 + y, .1)); }
   if (k.face === 3 && !helmed) { const ms = curveTube([[0, .085, .16], [.07, .08, .165], [.14, .1, .13], [.17, .15, .11]], .022, .004, 14, 6); mesh(ms, hair, head); mesh(mirrored(ms), hair, head); }
   if (k.face === 5 && masked) maskFace(X, head);
@@ -139,6 +140,9 @@ function makeWizard(code, teamCol, school) {
   else if (k.hat === 5) { const bone = plain('#e6dcc4', { roughness: .55 }); const sk = new THREE.SphereGeometry(.16, 28, 20), p = sk.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); for (const s of [-1, 1]) { const d = Math.hypot(x - s * .056, y - .0); if (z > 0 && d < .042) z -= (.042 - d) * 1.6; } if (y < -.05) { x *= .78; z *= .97; } if (z < -.05) z = -.05; p.setXYZ(i, x, y * 1.15, z); } sk.computeVertexNormals(); mesh(sk, bone, hat, 0, -.045, .022); for (let i = -2; i <= 2; i++) mesh(new RoundedBoxGeometry(.02, .035, .02, 1, .004), bone, hat, i * .023, -.205, .145 - Math.abs(i) * .008); [-1, 1].forEach(s => { const e = mesh(new THREE.SphereGeometry(.021, 10, 8), glow, hat, s * .056, -.045, .135); e.castShadow = false; mesh(curveTube([[s * .1, .07, .06], [s * .19, .16, .03], [s * .2, .3, -.04], [s * .15, .4, -.12]], .032, .004, 18, 7), bone, hat); }); }
   // back
   let wings = null, spin = null; const bz = BACK_Z[fit];
+  if (k.neck) NECKS[k.neck - 1](X);
+  if (k.waist) WAISTS[k.waist - 1](X);
+  const pet = k.pet ? petOn(X) : null, orbit = k.feet ? feetOn(X) : null;
   if (k.back > 4) ({ wings = null, spin = null } = MORE_BACKS[k.back - 5](X, bz) || {});
   if (k.sh) MORE_SHOULDERS[k.sh - 1](X);
   if (k.back <= 1) { const g = new THREE.PlaneGeometry(.74, 1.22, 12, 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), t = .5 - y / 1.22; const w = .62 + t * .55; p.setX(i, x * w); p.setZ(i, -.03 - .035 * Math.cos(x * 26) * t - (.37 * .37 - x * x) * .9 * (1 - t * .5) - .02); if (k.back === 1 && t > .82) p.setY(i, y + (.12 + .12 * Math.sin(x * 47) + .08 * Math.sin(x * 23)) * (t - .82) / .18); } g.computeVertexNormals(); const c = mesh(tile(g, 1, 1), M('cloth', C('c2'), Object.assign({ side: THREE.DoubleSide }, k.pat && k.back === 0 ? em : {}), Object.assign({ cape: 1 }, k.back === 0 ? dyed('c2') : {})), chest, 0, -.1, bz); mesh(new THREE.TorusGeometry(.03, .01, 6, 14), gold, chest, -.2, .48, .17); mesh(new THREE.TorusGeometry(.03, .01, 6, 14), gold, chest, .2, .48, .17); }
@@ -150,7 +154,8 @@ function makeWizard(code, teamCol, school) {
   if (school === 'drake') gem.position.y = SPEAR_TIP;
   const moveStaff = makeHeld(CARRIED[school] || STAFFS, k.staff, X, staff, U, mats);
   if (FITTINGS[school]) FITTINGS[school](X, arms, chest, head, body);
-  if (k.form) femaleForm({ body, chest, head, legs, arms }, fit, [staff, spin, ...(wings || [])]);
+  settle(X);
+  if (k.form) femaleForm({ body, chest, head, legs, arms }, fit, [staff, spin, pet && pet.g, ...(orbit || []), ...(wings || [])]);
   bake(root);
   // status and shield shells
   const shield = new THREE.Mesh(G.sph, shellMat('#fff', 2)); shield.position.y = 1; shield.scale.set(1, 1.28, 1); shield.visible = false; shield.renderOrder = 12; root.add(shield);
@@ -213,6 +218,8 @@ function makeWizard(code, teamCol, school) {
       if (STANCE[school] && (!st.emo || A.fight)) STANCE[school]({ body, chest, head, legs, arms, staff, A, fit, tail: X.wolfTail }, pitch, w, m);
       if (A.wards) stepWards(A.wards, k1);
       if (moveStaff && staff.visible) moveStaff(k1); if (wings) wings.forEach((g, i) => { g.rotation.y = (i ? -1 : 1) * (.35 + .22 * Math.sin(T * 2.600) + A.air * .4 * Math.sin(T * 12)); }); if (spin) spin.rotation.z = T * .4;
+      if (pet) stepPet(pet);
+      if (orbit) stepFeet(orbit);
       glow.emissiveIntensity = 3 + Math.sin(T * 3) * .4 + k1 * 7;
       const S = shield.material.uniforms; S.t.value = T; S.hit.value = Math.max(0, S.hit.value - dt * 4);
       iceB.visible = !!st.freeze; U.uTA.value = damp(U.uTA.value, st.freeze ? .6 : st.slow ? .28 : st.poison ? .25 : 0, 8, dt); if (st.hidden) { U.uTA.value = damp(U.uTA.value, .85, 8, dt); U.uTint.value.set('#2f6b48'); } else if (st.freeze || st.slow) U.uTint.value.set('#9fdcff'); else if (st.poison) U.uTint.value.set('#9fe05a');
