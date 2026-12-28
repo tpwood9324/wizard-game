@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-VgJrqYjpc8VKgElCSgh7pjFLiE1ftm6RTwywknAXOOk=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-a2E+6nRshs591xdV2p/xNvy62x+pFwlwCGGpIJrh0bs=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -722,7 +722,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 164';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 165';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -17876,7 +17876,7 @@ SHAPE.arrow = [0, 1, 2, 3, 4, 5, 6]; FROM_HOST.add('arrow');
 EV.arrow = d => {
   const m = minions.get(d[0]); if (!m) return; const p = v3(d[1], d[2], d[3]), v = v3(d[4], d[5], d[6]).sub(p), id = m.id, team = m.team, sp = m.sp, dmg = m.dmg; if (v.length() < .1) return; v.setLength(46);
   const o = new THREE.Mesh(lkGeo('arG', () => mergeGeometries([new THREE.CylinderGeometry(.018, .018, .85, 6), new THREE.ConeGeometry(.045, .14, 6).translate(0, .48, 0), new THREE.BoxGeometry(.13, .16, .006).translate(0, -.36, 0), new THREE.BoxGeometry(.006, .16, .13).translate(0, -.36, 0)].map(g => g.toNonIndexed()))), lkMat('arM', () => gm('#5dff8a', 1.6, { color: '#c9bd9a' }))); o.position.copy(p); o.quaternion.setFromUnitVectors(_c.set(0, 1, 0), _bd.copy(v).normalize()); sfx('blade_c', p, .5, 1.7);
-  const s = { team }, q = v3(), L = addLive(o, 1.1, (k, dt) => { if (!dt || L.dead) return; q.copy(p).addScaledVector(v, dt); const f = ray(p, q, .04); let end = f < 1; if (end) q.lerpVectors(p, q, f); if (curtainStops(s, p, q)) end = true; for (const D of domes) if (D.team !== team && D.u > T && p.distanceTo(D.p) > D.r && q.distanceTo(D.p) <= D.r) { end = true; D.hit = 1; } for (const z of zones) if (z.c && z.c.sp && z.c.sp.swirl && z.c.e.team !== team && z.u > T && q.distanceTo(z.c.e.pos) < z.c.sp.r) end = true;
+  const s = { team, v }, q = v3(), L = addLive(o, 1.1, (k, dt) => { if (!dt || L.dead) return; q.copy(p).addScaledVector(v, dt); const f = ray(p, q, .04); let end = f < 1; if (end) q.lerpVectors(p, q, f); if (curtainStops(s, p, q)) end = true; for (const D of domes) if (D.team !== team && D.u > T && p.distanceTo(D.p) > D.r && q.distanceTo(D.p) <= D.r) { end = true; D.hit = 1; } for (const z of zones) if (z.c && z.c.sp && z.c.sp.swirl && z.c.e.team !== team && z.u > T && q.distanceTo(z.c.e.pos) < z.c.sp.r) end = true;
     if (!end || f < 1) for (const u of foes(team)) if (segUnit(p, q, u, .1) >= 0) { end = true; if (MS.ph === 'fight' && sp && drives(m)) minionHit([id, u.id, sp.i, dmg, r2(v.x * .04), .6, r2(v.z * .04), 0, 0, 0, 0]); break; }
     p.copy(q); o.position.copy(p); P(p.x, p.y, p.z, 0, 0, 0, .16, .1, .02, 0, EL.necro.l, .5, { hdr: 1.6 }); if (end) { L.dead = true; burst(p, 6, { spd: [1, 4], life: [.2, .4], s0: .06, s1: .01, tile: 14, c: EL.necro.l, hdr: 2.5 }); sfx('necro_i', p, .35, 1.7); } });
 };
