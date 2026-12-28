@@ -9,7 +9,7 @@ Object.assign(MAPS, {
 ARENAS.citadel = K => {
   const { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror } = K; W.fallR = 74; W.pv = v3(0, 0, 34);
   slab(K, 0, 0, 100, 104); underside(K, 0, 0, 98, 102, 32);
-  for (const [r, y] of [[11.5, 0], [10.4, .4], [9.3, .8]]) cyl(0, y, 0, r, .4, 'marble'); cyl(0, 1.2, 0, 2.2, .4, 'marble'); pack(0, 1.6, 0, 'surge');
+  for (const [r, y] of [[11.5, 0], [10.4, .4], [9.3, .8]]) cyl(0, y, 0, r, .4, 'marble'); cyl(0, 1.2, 0, 2.2, .4, 'marble'); 
   for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; column(Math.cos(a) * 6.6, 1.2, Math.sin(a) * 6.6, 6, false); } box(0, 7.7, 0, 12, .7, 12, 0, 'marble'); box(0, 8.4, 0, 8.5, .7, 8.5, 0, 'block'); box(0, 9.1, 0, 5, .7, 5, 0, 'marble');
   const obelisk = (x, z, h) => { box(x, 0, z, 2.4, .6, 2.4, 0, 'marble'); box(x, .6, z, 1.5, h, 1.5, 0, 'block'); K.put('metal', new THREE.ConeGeometry(1.1, 1.5, 4, 1).rotateY(Math.PI / 4), x, h + 1.35, z); };
   mirror(m => {
@@ -42,7 +42,7 @@ ARENAS.isles = K => {
   const isle = (x, z, r, h = 18) => { cyl(x, -3, z, r, 3, 'stone', { seg: 72 }); W.cols[W.cols.length - 1].floor = true; underside(K, x, z, r * 1.5, r * 1.5, h); };
   // a level bridge with broken rails, running along z (or along x when turned)
   const bridge = (x, z, L, along, w = 4.4) => { const [a, b] = along === 'x' ? [L, w] : [w, L]; box(x, -.6, z, a, .6, b, 0, 'marble'); for (const s of [-1, 1]) for (const q of [-.3, .3]) { const o = s * (w / 2 - .2); along === 'x' ? box(x + q * L, 0, z + o, L * .26, .95, .35, 0, 'marble') : box(x + o, 0, z + q * L, .35, .95, L * .26, 0, 'marble'); } };
-  isle(0, 0, 14); for (const [r, y] of [[5, 0], [4, .4]]) cyl(0, y, 0, r, .4, 'marble'); pack(0, .8, 0, 'surge'); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + .52; column(Math.sin(a) * 9, 0, Math.cos(a) * 9, i % 3 === 1 ? 3 : 6, i % 3 === 1); }
+  isle(0, 0, 14); for (const [r, y] of [[5, 0], [4, .4]]) cyl(0, y, 0, r, .4, 'marble'); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + .52; column(Math.sin(a) * 9, 0, Math.cos(a) * 9, i % 3 === 1 ? 3 : 6, i % 3 === 1); }
   mirror(m => {
     const fwd = m > 0 ? Math.PI : 0, back = m > 0 ? 0 : Math.PI, team = m > 0 ? 0 : 1, out = m > 0 ? Math.PI / 2 : -Math.PI / 2;
     box(m * 6.5, 0, m * 10.5, 4.5, 2.6, 1.2, .5, 'block'); box(-m * 6.5, 0, m * 10, 3.2, 1.3, 1.3, -.4, 'marble'); box(m * 10.8, 0, m * 3.5, 1.2, 1.3, 3.4, 0, 'marble');
@@ -69,7 +69,7 @@ ARENAS.wilds = K => {
   const { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror } = K; W.fallR = 70; W.pv = v3(0, 0, 32); slab(K, 0, 0, 94, 94); underside(K, 0, 0, 92, 92, 30);
   const hedges = [], trees = []; const hedge = (x, z, w, d, h) => { box(x, 0, z, w, h, d, 0, 'hedge'); hedges.push([x, z, w, d, h]); }; const tree = (x, z, s, y = 0) => { trees.push([x, y, z, s]); W.cols.push(cylCol(x, y, z, .42 * s, 3.2 * s)); };
   // the green mound and its ring of standing stones
-  for (let i = 0; i < 6; i++) cyl(0, i * .4, 0, 13 - i * 1.15, .4, i % 2 ? 'stone' : 'rock', { seg: 48 }); cyl(0, 2.4, 0, 1.8, .4, 'marble'); pack(0, 2.8, 0, 'surge'); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .39, r = 5.6; box(Math.sin(a) * r, 2.4, Math.cos(a) * r, 1.5, i % 2 ? 3 : 1.25, .8, a, 'rock'); }
+  for (let i = 0; i < 6; i++) cyl(0, i * .4, 0, 13 - i * 1.15, .4, i % 2 ? 'stone' : 'rock', { seg: 48 }); cyl(0, 2.4, 0, 1.8, .4, 'marble'); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .39, r = 5.6; box(Math.sin(a) * r, 2.4, Math.cos(a) * r, 1.5, i % 2 ? 3 : 1.25, .8, a, 'rock'); }
   mirror(m => {
     const fwd = m > 0 ? Math.PI : 0, team = m > 0 ? 0 : 1, out = m > 0 ? Math.PI / 2 : -Math.PI / 2;
     for (const s of [-1, 1]) { // a two-floor ruin in each corner: doorways below, a broken floor above

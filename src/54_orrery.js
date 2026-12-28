@@ -33,7 +33,7 @@ ARENAS.orrery = K => {
   const q = Math.PI / 2; const tint = c => Object.assign({}, M, { stone: c }); rotor(K, 0, 8, 15.7, .17, .8, [[.3, 12, 3.6, 1.3, 1], [.3 + q, 11.6, 1.5, 3, 1.5, 'block'], [.3 + 2 * q, 12, 3.6, 1.3, 1], [.3 + 3 * q, 11.6, 1.5, 3, 1.5, 'block']], tint('#e3cfae'));
   rotor(K, 0, 15.85, 23.6, -.12, .8, [0, 1, 2, 3, 4, 5].map(i => i % 2 ? [i * 1.0472, 19.8, 5, 2.8, 1.1, 'block'] : [i * 1.0472, 19.4, 3.4, 1.3, 1.1]), tint('#7fa3cf'));
   rotor(K, 7.2, 3.4, 9.6, .22, .5, [0, 1, 2, 3].map(i => [i * q + .5, i % 2 ? 8.3 : 6.4, 2.8, 1.1, .6]), tint('#d9b9d6'));
-  pack(0, 9.3, 0, 'surge'); W.anim.push(['armillary', 0, 21, 0]);
+  W.anim.push(['armillary', 0, 21, 0]);
   mirror(m => {
     const fwd = m > 0 ? Math.PI : 0, team = m > 0 ? 0 : 1, out = m > 0 ? Math.PI / 2 : -Math.PI / 2;
     // each team's terrace

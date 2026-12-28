@@ -388,7 +388,7 @@ function stepHawk(e, dt) {
 // flight. mx, mz: where she wants to go, flat along the ground. Looking up or down tilts the forward part of that
 const BIRD_CEIL = 14;   // metres above where she took off
 function fly(e, mx, mz, jump, dt) {
-  const b = e.st.bird, V = b.v * (has(e, 'slow') ? e.st.slow.v : 1) * (has(e, 'surge') ? 1.05 : 1), fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), f = mx * fx + mz * fz, cp = Math.cos(e.pitch);
+  const b = e.st.bird, V = b.v * (has(e, 'slow') ? e.st.slow.v : 1), fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), f = mx * fx + mz * fz, cp = Math.cos(e.pitch);
   if (jump) e.flapU = T + .4;
   let vx = (mx - fx * f) * V * .8 + fx * f * cp * V, vz = (mz - fz * f) * V * .8 + fz * f * cp * V, vy = f * Math.sin(e.pitch) * V;
   if (T < (e.flapU || 0) || (e === me && INPUT.keys.jump)) vy += 9;

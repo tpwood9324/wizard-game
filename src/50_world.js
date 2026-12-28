@@ -131,7 +131,6 @@ function buildMap(id) {
     // centre dais
     cyl(0, 0, 0, 8.4, .4, 'marble'); cyl(0, .4, 0, 7.6, .4, 'marble'); cyl(0, .8, 0, 6.8, .4, 'marble'); cyl(0, 1.2, 0, 2.6, .4, 'marble');
     for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, h = i % 2 ? 2.4 : 5.2; column(Math.cos(a) * 5.6, 1.2, Math.sin(a) * 5.6, h, i % 2); }
-    pack(0, 1.6, 0, 'surge');
     mirror(m => {
       // spawn terrace
       box(0, 0, m * 29, 20, 2.4, 8, 0, 'block'); stairs(0, 0, m * 20.8, m > 0 ? 0 : Math.PI, 6, 6); stairs(m * 14.2, 0, m * 29, m > 0 ? -Math.PI / 2 : Math.PI / 2, 5, 6);
@@ -162,7 +161,7 @@ function buildMap(id) {
   } else {
     // ring floor around an open shaft
     const ringG = new THREE.RingGeometry(9, 35, 96, 6).rotateX(-Math.PI / 2); boxUV(ringG); put('stone', ringG, 0, 0, 0); W.cols.push(Object.assign(cylCol(0, -3, 0, 35, 3, 9), { floor: true })); put('rock', new THREE.CylinderGeometry(35, 33, 3, 96, 1, true), 0, -1.5, 0); const inn = new THREE.CylinderGeometry(9, 8.6, 9, 64, 3, true); inn.scale(-1, 1, 1); inn.computeVertexNormals(); put('block', inn, 0, -4.500, 0); W.fallR = 35;
-    { const o = voidPit(.96); o.scale.set(9, 8.9, 9); W.root.add(o); } cyl(0, -14, 0, 3.6, 15.2, 'marble'); cyl(0, 1.2, 0, 2.2, .4, 'marble'); pack(0, 1.6, 0, 'surge');
+    { const o = voidPit(.96); o.scale.set(9, 8.9, 9); W.root.add(o); } cyl(0, -14, 0, 3.6, 15.2, 'marble'); cyl(0, 1.2, 0, 2.2, .4, 'marble');
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; if (i % 3 === 0) continue; box(Math.cos(a) * 9.500, 0, Math.sin(a) * 9.500, .7, 1.1, 3.4, -a, 'marble'); }
     mirror(m => {
       // bridges, one each axis, arched by steps
@@ -259,12 +258,11 @@ function buildDressing(M) {
   const gr = new THREE.InstancedMesh(bl, gm, n), c = new THREE.Color(), e = new THREE.Euler(); let i = 0, tries = 0;
   while (i < n && tries++ < (M.big ? 9000 : 4000)) { const a = R() * 6.283, r = 10 + Math.sqrt(R()) * (M.big ? W.fallR - 12 : 24), cx = Math.cos(a) * r, cz = Math.sin(a) * r; let near = R() < .12; for (const k of W.cols) if (k.y0 >= 0 && k.y0 < .1 && inside(k, cx, cz, .8)) near = true; if (!near) continue; const m = 8 + Math.floor(R() * 26); for (let k = 0; k < m && i < n; k++) { const x = cx + (R() - .5) * 1.5, z = cz + (R() - .5) * 1.5; if (Math.hypot(x, z) > W.fallR - .6 || (W.rotors.length && rotorUnder({ x, y: 0, z })) || groundAt(x, z, 9, .02) > .05 || groundAt(x, z, 9, .02) < -1) continue; const s = .5 + R() * .9; e.set((R() - .5) * .5, R() * 6.283, (R() - .5) * .5); gr.setMatrixAt(i, _m.compose(_a.set(x, -.02, z), _q.setFromEuler(e), _s.set(s, s, s))); gr.setColorAt(i, c.setHSL(M.snow ? .55 : .17 + R() * .07, M.snow ? .12 : .4, .4 + R() * .3)); i++; } }
   gr.count = i; gr.receiveShadow = true; W.root.add(gr);
-  // health flasks and the surge shard
+  // health flasks
   for (const p of W.packs) {
     const g = new THREE.Group(); g.position.copy(p.p); W.root.add(g); p.g = g; p.in = new THREE.Group(); g.add(p.in);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .06, 8, 40).rotateX(Math.PI / 2), pbr('metal', '#d9ab58')); ring.position.y = .06; g.add(ring);
     if (p.k === 'hp') { const gl = new THREE.MeshPhysicalMaterial({ color: '#ffd9d2', roughness: .06, metalness: 0, transparent: true, opacity: .32, clearcoat: 1, depthWrite: false }); const liq = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.2, .02], [.26, .14], [.22, .27], [0, .3]].map(q => new THREE.Vector2(...q)), 24), new THREE.MeshStandardMaterial({ color: '#7a0612', emissive: '#ff2a35', emissiveIntensity: 1.7, roughness: .3 })); const bot = new THREE.Mesh(new THREE.LatheGeometry([[0, -.03], [.23, 0], [.31, .14], [.25, .32], [.1, .42], [.09, .55], [.13, .58]].map(q => new THREE.Vector2(...q)), 28), gl); const ck = new THREE.Mesh(new THREE.CylinderGeometry(.09, .075, .14, 10), pbr('wood', '#fff')); ck.position.y = .62; p.in.add(liq, bot, ck); p.in.scale.setScalar(1.15); }
-    else { const c1 = new THREE.Mesh(new THREE.OctahedronGeometry(.42, 0).scale(.7, 1.5, .7), new THREE.MeshStandardMaterial({ color: '#c23a8c', emissive: '#d0408f', emissiveIntensity: .22, roughness: .06, envMapIntensity: 2.4, flatShading: true })); c1.position.y = .4; c1.castShadow = true; p.in.add(c1); }
   }
 }
 function stepWorld(dt) {
@@ -282,7 +280,7 @@ function stepWorld(dt) {
   stepVision(dt);
   if (ROOM.on) { WIND.value += dt; const c = ROOM.c; if (Math.random() < dt * 7) P(c.x + rnd(-6, 6), rnd(.2, 4), c.z + rnd(-6, 6), rnd(-.2, .2), rnd(.02, .15), rnd(-.2, .2), 5, .025, .025, 14, [1, .75, .5], .6, { hdr: 1.6, fin: .3 }); return; }   // none of the arena is on show
   WIND.value += dt; skyMesh.material.uniforms.t.value += dt; seaMesh.material.uniforms.t.value += dt; for (const f of W.anim) if (typeof f === 'function') f();
-  for (const p of W.packs) { p.in.visible = p.up; p.in.rotation.y = T * 1.4; p.in.position.y = .45 + Math.sin(T * 2 + p.p.x) * .1; if (p.up && Math.random() < dt * 5) { const c = p.k === 'hp' ? [1, .16, .16] : EL.arcane.l; P(p.p.x + rnd(-.5, .5), p.p.y + .1, p.p.z + rnd(-.5, .5), 0, rnd(.5, 1.2), 0, 1.1, .06, .01, 14, c, .9, { hdr: 2.500 }); } }
+  for (const p of W.packs) { p.in.visible = p.up; p.in.rotation.y = T * 1.4; p.in.position.y = .45 + Math.sin(T * 2 + p.p.x) * .1; if (p.up && Math.random() < dt * 5) { const c = [1, .16, .16]; P(p.p.x + rnd(-.5, .5), p.p.y + .1, p.p.z + rnd(-.5, .5), 0, rnd(.5, 1.2), 0, 1.1, .06, .01, 14, c, .9, { hdr: 2.500 }); } }
   const fr = Q ? 26 : 12; for (const f of W.flames) if (Math.random() < dt * fr) { const s = f.s; P(f.p.x + rnd(-.25, .25) * s, f.p.y + .1, f.p.z + rnd(-.25, .25) * s, rnd(-.2, .2), rnd(1.2, 2.200), rnd(-.2, .2), rnd(.45, .85), .5 * s, .1, 3, MAPS[W.map].snow ? [.25, .65, 1] : EL.fire.l, .75, { hdr: 1.900, rot: rnd(-.3, .3), spin: rnd(-1, 1), fin: .15 }); if (Math.random() < .12) P(f.p.x, f.p.y + .5, f.p.z, rnd(-.5, .5), rnd(1.500, 3), rnd(-.5, .5), rnd(1, 2), .035, .01, 14, EL.fire.l2, 1, { hdr: 4 }); }
   if (Q > 0 && Math.random() < dt * 5) { const a = rnd(6.28), r = rnd(4, 32), q = MAPS[W.map].big ? camera.position : _n.set(0, 0, 0), x = q.x + Math.cos(a) * r, z = q.z + Math.sin(a) * r, g = groundAt(x, z, 3); if (g > -5) P(x, g + .7, z, rnd(.2, .7), .02, rnd(-.2, .3), rnd(6, 9), rnd(2, 3), rnd(4, 6), 2, MAPS[W.map].snow ? [.55, .7, .85] : [.9, .62, .46], .07, { add: .3, fin: .4, spin: rnd(-.1, .1) }); } // low drifting haze
   const we = MAPS[W.map].weather, cp = camera.position; for (const d of W.pads) if (Math.random() < dt * 16) P(d.p.x + rnd(-.6, .6), d.p.y + .2, d.p.z + rnd(-.6, .6), 0, rnd(4, 8), 0, rnd(.4, .7), .08, .05, 15, PAD_L, .8, { str: .05, add: .6, hdr: 1.6 });

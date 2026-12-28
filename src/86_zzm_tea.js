@@ -350,7 +350,7 @@ KIND.teaparty = c => {
 function packsFor(e) {
   if (!POTS.length) return W.packs;
   const L = POTS.filter(q => q.good && !q.gone && T > q.t0 && q.e.team === e.team && q.e !== e && wouldDrink(e, q));
-  return L.length ? [...W.packs, ...L.map(q => ({ p: q.p, k: q.sp.id === 'mendtea' ? 'hp' : 'surge', up: true }))] : W.packs;
+  return L.length ? [...W.packs, ...L.map(q => ({ p: q.p, k: q.sp.id === 'mendtea' ? 'hp' : 'brew', up: true }))] : W.packs;
 }
 Object.assign(BOT_HELP, {
   brew: (e, s) => {

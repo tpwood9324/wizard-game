@@ -10,7 +10,7 @@ Object.assign(MAPS, {
 // ---- a volcano's crown: a wide crater, a mound in the middle, and a ring of stone high over both
 ARENAS.caldera = K => {
   W.fallR = 46; W.pv = v3(.4, 4, 28.7); W.seaY = -17; W.drop = 9; ringLand(K, 4, -3, 24, 46); K.cyl(0, -3, 0, 24.5, 3, 'rock'); W.cols[W.cols.length - 1].floor = true;
-  for (let i = 0; i < 10; i++) K.cyl(0, i * .4, 0, 11.3 - i * .66, .4, i % 2 ? 'stone' : 'rock', { seg: 48 }); K.cyl(0, 4, 0, 1.7, .4, 'marble'); K.pack(0, 4.4, 0, 'surge');
+  for (let i = 0; i < 10; i++) K.cyl(0, i * .4, 0, 11.3 - i * .66, .4, i % 2 ? 'stone' : 'rock', { seg: 48 }); K.cyl(0, 4, 0, 1.7, .4, 'marble');
   ringDeck(K, 8, 12.4, 16.6); for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4; K.column(Math.sin(a) * 14.5, 0, Math.cos(a) * 14.5, 7.1, false); if (i % 2) K.box(Math.sin(a) * 13, 8, Math.cos(a) * 13, 3.4, 1.1, .5, a, 'block'); else K.box(Math.sin(a) * 16, 8, Math.cos(a) * 16, 3.4, 1.1, .5, a, 'block'); }
   for (let i = 0; i < 4; i++) { const a = (i + .5) * Math.PI / 2; K.stairs(Math.sin(a) * 17, 0, Math.cos(a) * 17, a, 4.6, 10); }
 
@@ -33,7 +33,7 @@ ARENAS.clockwork = K => {
   W.fallR = 60; W.pv = v3(0, 0, 29); W.drop = 9; slab(K, 0, 0, 84, 92); underside(K, 0, 0, 82, 90, 28);
   rotor(K, .4, 0, 13, .2, .4, [0, 1, 2, 3].map(i => i % 2 ? [i * q + .4, 9.4, 1.5, 2.8, 1.5, 'block'] : [i * q + .4, 9, 3.8, 1.25, 1]), Object.assign({}, M, { stone: '#d9b878' }));
   teeth(13, 40); for (const s of [-1, 1]) { rotor(K, .4, 0, 8, -.325, .4, [0, 1, 2].map(i => [i * 2.0944, 5.2, 2.8, i ? 1.25 : 2.7, 1.1]), Object.assign({}, M, { stone: '#8fa6a0' }), s * 22.4, 0); teeth(8, 25); }
-  rotor(K, 8, 4.8, 11, -.24, .5, [0, 1, 2, 3].map(i => [i * q, i % 2 ? 9.8 : 6.2, 2.8, 1.1, .6]), Object.assign({}, M, { stone: '#c98f6a' })); teeth(11, 34); K.cyl(0, .4, 0, 1.5, .3, 'metal'); K.pack(0, .7, 0, 'surge');
+  rotor(K, 8, 4.8, 11, -.24, .5, [0, 1, 2, 3].map(i => [i * q, i % 2 ? 9.8 : 6.2, 2.8, 1.1, .6]), Object.assign({}, M, { stone: '#c98f6a' })); teeth(11, 34); K.cyl(0, .4, 0, 1.5, .3, 'metal');
   K.box(0, 20, 0, 1.6, 1.5, 37, 0, 'metal', { ghost: 1 });
   halves(K, S => {
     S.box(0, 0, 17.6, 1.6, 20, 1.6, 0, 'block'); S.box(0, 0, 17.6, 2.4, .8, 2.4, 0, 'marble', { ghost: 1 });
@@ -56,7 +56,7 @@ ARENAS.pyramid = K => {
   W.fallR = 68; W.pv = v3(0, 0, 31); W.drop = 9; slab(K, 0, 0, 100, 104); underside(K, 0, 0, 98, 102, 32);
   for (const a of [-1, 1]) for (const b of [-1, 1]) K.box(a * 7.75, 0, b * 7.75, 10.5, 3.6, 10.5, 0, 'block');
   for (const b of [-1, 1]) { K.box(0, 3.6, b * 7.75, 26.3, .4, 10.5, 0, 'marble'); K.box(b * 10.25, 3.6, 0, 5.5, .4, 5, 0, 'marble'); K.box(0, 4, b * 5.5, 17, 4, 6, 0, 'block'); K.box(0, 7.7, b * 5.5, 17.3, .22, 6.3, 0, 'marble', { ghost: 1 }); K.box(b * 8, 4, 0, 1, 4, 5, 0, 'block'); } K.box(0, 3.6, 0, 7.4, .4, 5, 0, 'marble'); K.box(0, 4, 0, 7.4, 4, 5, 0, 'block');
-  K.cyl(0, 8, 0, 1.6, .4, 'metal'); K.pack(0, 8.4, 0, 'surge'); for (const a of [-1, 1]) for (const b of [-1, 1]) K.column(a * 6.6, 8, b * 6.6, 3.6, false); K.box(0, 12.1, 0, 15.4, .6, 15.4, 0, 'marble'); K.put('metal', K.boxUV(new THREE.ConeGeometry(9.6, 6, 4, 1).rotateY(Math.PI / 4).toNonIndexed()), 0, 15.7, 0); pyramidCols(0, 12.7, 0, 9.6, 6); W.anim.push(['armillary', 0, 25, 0]);
+  K.cyl(0, 8, 0, 1.6, .4, 'metal'); for (const a of [-1, 1]) for (const b of [-1, 1]) K.column(a * 6.6, 8, b * 6.6, 3.6, false); K.box(0, 12.1, 0, 15.4, .6, 15.4, 0, 'marble'); K.put('metal', K.boxUV(new THREE.ConeGeometry(9.6, 6, 4, 1).rotateY(Math.PI / 4).toNonIndexed()), 0, 15.7, 0); pyramidCols(0, 12.7, 0, 9.6, 6); W.anim.push(['armillary', 0, 25, 0]);
   for (const r of [21.7, 25.5]) K.put('metal', new THREE.TorusGeometry(r, .07, 5, 120).rotateX(Math.PI / 2), 0, .02, 0);
   const obelisk = (S, x, z, h) => { S.box(x, 0, z, 2.6, .6, 2.6, 0, 'marble'); S.box(x, .6, z, 1.6, h, 1.6); S.box(x, h * .5, z, 1.66, .3, 1.66, 0, 'glow', { ghost: 1 }); S.put('metal', new THREE.ConeGeometry(1.15, 1.6, 4, 1).rotateY(Math.PI / 4), x, h + 1.4, z); pyramidCols(S.m * x, h + .6, S.m * z, 1.15, 1.6); };
   halves(K, S => {
@@ -83,7 +83,7 @@ ARENAS.armada = K => {
     for (const s of [-1, 1]) { K.box(s * (a + 3), -1, z, 6, 1, w * .78, 0, wood); K.box(s * (a + 5.7), 0, z, .5, 1, w * .7, 0, 'marble'); K.put('metal', new THREE.CylinderGeometry(.16, .4, 9, 10).rotateZ(-s * 1.25), s * (a + 14), 1.6, z); for (const q of [-1, 1]) K.put('metal', new THREE.TorusGeometry(b * .5, .2, 6, 30), s * (a - 6), -3.4, z + q * (b + .3)); }
   };
   const mast = (x, z, h, sw) => { K.put(wood, new THREE.CylinderGeometry(.28, .46, h, 14), x, h / 2, z); W.cols.push(cylCol(x, 0, z, .46, h)); for (const y of [h - .6, h - 6.6]) W.cols.push(boxCol(x, y - .15, z, .3, .3, sw + 1)); K.put(wood, new THREE.CylinderGeometry(.15, .15, sw + 1, 8).rotateX(Math.PI / 2), x, h - .6, z); K.put(wood, new THREE.CylinderGeometry(.15, .15, sw + 1, 8).rotateX(Math.PI / 2), x, h - 6.6, z); W.root.add(Object.assign(new THREE.Mesh(sailGeo(sw, 5.6), clothMat({ color: MAPS.armada.cloth }, .25)), { castShadow: true })); const s = W.root.children[W.root.children.length - 1]; s.position.set(x + .5, h - 3.6, z); s.rotation.y = Math.PI / 2; };
-  ship(0, 60, 18); K.cyl(0, 0, 0, 2.2, .4, 'marble'); K.pack(0, .4, 0, 'surge'); K.box(0, 8.6, 0, 15, .4, 2.4, 0, wood);
+  ship(0, 60, 18); K.cyl(0, 0, 0, 2.2, .4, 'marble'); K.box(0, 8.6, 0, 15, .4, 2.4, 0, wood);
   halves(K, S => {
     const nest = (x, z, turn = .35) => { S.cyl(x, 8.5, z, 2.9, .5, wood, { seg: 28 }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + turn; if (i % 3 === 1) continue; const X = x + Math.sin(a) * 2.75, Z = z + Math.cos(a) * 2.75; W.cols.push(boxCol(S.m * X, 9, S.m * Z, 1.7, .8, .14, a)); S.put(wood, new THREE.BoxGeometry(1.7, .8, .14).rotateY(a), x + Math.sin(a) * 2.75, 9.4, z + Math.cos(a) * 2.75); } };
     // the flagship's castles, masts and walk between the crow's nests
@@ -103,7 +103,7 @@ ARENAS.armada = K => {
 // ---- a roofless cathedral with tall arches across the nave
 ARENAS.blades = K => {
   W.fallR = 57; W.pv = v3(0, 0, 32); W.drop = 10; slab(K, 0, 0, 60, 98); underside(K, 0, 0, 58, 96, 28); const M = MAPS.blades;
-  rotor(K, .4, 0, 7, .3, .4, [0, 1, 2, 3].map(i => [i * Math.PI / 2, 5, i % 2 ? 2.8 : 1.4, i % 2 ? 1.25 : 3, 1.2, i % 2 ? 'marble' : 'block']), Object.assign({}, M, { stone: '#c79ab0' })); K.cyl(0, .4, 0, 1.4, .3, 'metal'); K.pack(0, .7, 0, 'surge');
+  rotor(K, .4, 0, 7, .3, .4, [0, 1, 2, 3].map(i => [i * Math.PI / 2, 5, i % 2 ? 2.8 : 1.4, i % 2 ? 1.25 : 3, 1.2, i % 2 ? 'marble' : 'block']), Object.assign({}, M, { stone: '#c79ab0' })); K.cyl(0, .4, 0, 1.4, .3, 'metal');
   K.box(0, 8.4, 0, 12, .4, 17, 0, 'marble'); K.put('glow', new THREE.TorusGeometry(3.4, .12, 6, 48).rotateX(Math.PI / 2), 0, 8.82, 0); K.put('glow', new THREE.TorusGeometry(1.6, .1, 6, 36).rotateX(Math.PI / 2), 0, 8.82, 0); K.pack(0, 8.8, 0);
   const pane = cvTex(128, 512, g => { g.fillStyle = '#120612'; g.fillRect(0, 0, 128, 512); const R = seeded(8), C = ['#ff3a5a', '#ffb03a', '#7a4aff', '#3ab0ff', '#ff7ad0']; for (let y = 0; y < 16; y++) for (let x = 0; x < 4; x++) { g.fillStyle = C[Math.floor(R() * 5)]; g.globalAlpha = .55 + R() * .45; g.beginPath(); g.moveTo(x * 32 + 3, y * 32 + 3 + R() * 6); g.lineTo(x * 32 + 29, y * 32 + 3); g.lineTo(x * 32 + 29 - R() * 5, y * 32 + 29); g.lineTo(x * 32 + 3, y * 32 + 29); g.fill(); } g.globalAlpha = 1; g.strokeStyle = '#1a0a14'; g.lineWidth = 7; g.beginPath(); g.arc(64, 130, 44, 0, 7); g.stroke(); }), glass = new THREE.MeshStandardMaterial({ map: pane, emissiveMap: pane, emissive: '#ffffff', emissiveIntensity: .75, side: THREE.DoubleSide, roughness: .3 });
   halves(K, S => {
