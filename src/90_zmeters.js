@@ -36,11 +36,20 @@ function ownMeter(e) {
     const n = foresightOf(e);
     return { id: 'foresight', name: 'Foresight', says: n >= FORESIGHT ? 'Next prophecy +50%' : '', col: '#c8b8ff', n, most: FORESIGHT, left: 0, hot: n >= FORESIGHT };
   }
+  if (e.school === 'tile') {
+    const n = TILES.filter(q => q.by === e.id && !q.gone && !q.big).length;
+    return n ? { id: 'tiles', name: 'Tiles up', says: n + ' of ' + SHIFT.most, col: EL.tile.c2, fill: n / SHIFT.most, left: 0, hot: n >= SHIFT.most } : null;
+  }
   if (e.school === 'dream') return e.dream && e.dream.by === e.id ? { id: 'scape', name: 'Dreamscape', says: secsOf(e, 'dream'), col: '#ff9ad8', fill: leftOf(e, 'dream', SPELLS.dreamscape.dur), left: 0, hot: true } : null;
   if (e.school === 'swarm') {
     if (has(e, 'greatswarm')) return { id: 'great', name: 'The Great Swarm', says: secsOf(e, 'greatswarm'), col: '#ffd86a', fill: leftOf(e, 'greatswarm', SPELLS.greatswarm.dur), left: 0, hot: true };
     const n = nestsOf(e).length;
     return { id: 'nests', name: 'Swarms out', says: n + ' of ' + SWARMS_MOST, col: EL.swarm.c, n, most: SWARMS_MOST, left: 0, hot: n >= SWARMS_MOST };
+  }
+  if (e.school === 'umbra') {
+    if (e.mutiny) return { id: 'mutiny', name: 'Mutiny', says: Math.max(1, Math.ceil(e.mutiny.u - T)) + ' s', col: '#c9d2f4', fill: clamp((e.mutiny.u - T) / SPELLS.mutiny.dur, 0, 1), left: 0, hot: true };
+    const O = e.shade, out = shadeStunned(e);
+    return { id: 'shade', name: 'Your shadow', says: out ? 'Knocked out' : O ? 'Out' : 'At your feet', col: '#aab4da', fill: out ? 1 - clamp((e.shadeStunU - T) / SHADE_STUN, 0, 1) : O ? clamp((O.u - T) / SPELLS.castoff.dur, 0, 1) : 1, left: 0, hot: !!O };
   }
   if (e.school === 'carver') {
     if (totemOn(e)) return { id: 'totem', name: 'Unfinished Face', says: secsOf(e, 'colossal'), col: '#ffb45e', fill: leftOf(e, 'colossal', e.st.colossal.u - e.st.colossal.t0), left: 0, hot: true };
@@ -49,6 +58,10 @@ function ownMeter(e) {
     const q = maskCharge(e), kept = Math.round(soakOf(e));
     if (!b) return q > 0 ? { id: 'maskoff', name: 'Mask charge', says: q < 1 ? Math.floor(q * 100) + '%' : 'Put a mask on', col: '#ff8a3c', fill: q, left: 0, hot: q >= 1, gains: true } : null;
     return { id: 'mask' + b, name: BEASTS[b].name + (kept ? ', ' + kept + ' stored' : ' Mask'), says: q < 1 ? Math.floor(q * 100) + '%' : TOUCH.on ? 'Ready' : 'Press ' + keyOf('punch'), col: PAINT[b][4], fill: q, left: 0, hot: q >= 1, gains: true };
+  }
+  if (e.school === 'glass') {
+    const k = snapGrow(e), now = snapNow(e);
+    return { id: 'snap', name: 'Snap', says: now ? 'Swing now' : '', col: '#d9f2ff', fill: now ? 1 : k, left: 0, hot: now };
   }
   if (e.school === 'fist') {
     const n = comboOf(e);

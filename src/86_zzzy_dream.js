@@ -34,7 +34,7 @@ const ramp = (s, a, b) => clamp((s - a) / (b - a), 0, 1);
 const hit01 = x => x * x * x;                       // slow, then all at once
 const bez = [v3(), v3(), v3(), v3()];
 // a limb from a to d that bows by out in the middle
-function reachTo(l, a, d, n, out, S, aim, aimUp, up) {
+function limbTo(l, a, d, n, out, S, aim, aimUp, up) {
   const L = a.distanceTo(d);
   bez[1].copy(a).addScaledVector(n, L * .38).addScaledVector(out, .6);
   bez[2].lerpVectors(a, d, .72).add(out);
@@ -147,7 +147,7 @@ SHOT_END.dreadarm = s => {
   // the arm that throws them comes in from the other side
   reachIn(e.team, .62, [{ p: back, n: d, w: 1.1, h: 1.6, dream: 0 }], ['dreadArm'], (q, dt, [l]) => {
     const k = ramp(q, .02, .26), h = midOf(u).addScaledVector(d, -.5 - 1.3 * ramp(q, .34, .6));
-    reachTo(l, back, h, d, _c.copy(side).multiplyScalar(.7 * (1 - k)).setY(.5).clone(), .72, d).fingers(q < .3 ? .75 : .15, .3);
+    limbTo(l, back, h, d, _c.copy(side).multiplyScalar(.7 * (1 - k)).setY(.5).clone(), .72, d).fingers(q < .3 ? .75 : .15, .3);
   });
   if (!s.own) return;
   hurt(e, u, s.sp, 1, { kb: d.clone().multiplyScalar(s.sp.hurl).setY(3.5) });
@@ -171,7 +171,7 @@ KIND.lullaby = (c, o, dir) => {
   reachIn(e.team, D, [info], ['lullHead'], (q, dt, [l]) => {
     const f = DRY.on ? f0 : place(), out = easeOut(ramp(q, .1, sp.wind)) * (1 - hit01(ramp(q, D - .4, D))), sing = q > sp.wind && q < D - .4;
     const h = info.p.clone().addScaledVector(f, .3 + 1.7 * out).add(v3(0, .15 + .06 * Math.sin(T * 3), 0));
-    reachTo(l, info.p, h, f, v3(0, .5 * out, 0), .56, v3(f.x, f.y - .1, f.z)).jaw(sing ? .3 + .12 * Math.sin(q * 21) : .04);
+    limbTo(l, info.p, h, f, v3(0, .5 * out, 0), .56, v3(f.x, f.y - .1, f.z)).jaw(sing ? .3 + .12 * Math.sin(q * 21) : .04);
   });
   const hitN = new Map();
   zones.push({ c, custom: true, i: 0, at: T + sp.wind, step() {
@@ -226,7 +226,7 @@ KIND.heavyhand = (c, o, dir, t, R) => {
   reachIn(e.team, D, [{ p: hole, n: v3(0, -1, 0), w: 1.9, h: 2.3, dream: 1, roll: R() * 3 }], ['lullArm'], (q, dt, [l]) => {
     const k = hit01(ramp(q, .12, sp.wind)), back = hit01(ramp(q, D - .42, D)), y = lerp(lerp(h - .8, .22, k), h, back), w = v3(t.x - f.x * .95, t.y + y, t.z - f.z * .95), press = q > sp.wind ? .06 * Math.sin((q - sp.wind) * 50) * Math.exp(-(q - sp.wind) * 9) : 0;
     w.y += press;
-    reachTo(l, hole, w, v3(0, -1, 0), f.clone().multiplyScalar(-.9), 1.3, v3(f.x, -.12 * (1 - k), f.z), UP1, f).fingers(lerp(.35, -.06, k), 0);
+    limbTo(l, hole, w, v3(0, -1, 0), f.clone().multiplyScalar(-.9), 1.3, v3(f.x, -.12 * (1 - k), f.z), UP1, f).fingers(lerp(.35, -.06, k), 0);
   });
   after(sp.wind, () => {
     const q = v3(t.x, t.y + .4, t.z);
@@ -242,7 +242,7 @@ function floorBite(c, t, r, wind, S, spin) {
   reachIn(e.team, D, [{ p: hole, n: v3(0, 1, 0), w: 1.7 * S, h: 2 * S, dream: 0, roll: spin }], ['dreadHead'], (q, dt, [l]) => {
     const k = hit01(ramp(q, wind - .3, wind)), back = hit01(ramp(q, D - .38, D)), y = lerp(-1.5 * S + 1.5 * S * ramp(q, .1, wind - .3) * .35, 1.05 * S, k) * (1 - back) - 1.7 * S * back, h = v3(hole.x, hole.y + Math.max(.02, y), hole.z);
     l.o.visible = y > -1.1 * S;
-    reachTo(l, hole, h, UP1, f.clone().multiplyScalar(.12), S, v3(f.x * .12, 1, f.z * .12), f, f).jaw(q < wind ? .25 + .75 * k : Math.max(.02, .95 * (1 - ramp(q, wind, wind + .09))) + (q > wind + .1 ? .05 * Math.sin(q * 60) * (1 - back) : 0));
+    limbTo(l, hole, h, UP1, f.clone().multiplyScalar(.12), S, v3(f.x * .12, 1, f.z * .12), f, f).jaw(q < wind ? .25 + .75 * k : Math.max(.02, .95 * (1 - ramp(q, wind, wind + .09))) + (q > wind + .1 ? .05 * Math.sin(q * 60) * (1 - back) : 0));
   });
   after(wind, () => {
     const q = v3(t.x, t.y + 1.2, t.z);
@@ -268,7 +268,7 @@ KIND.tailspike = (c, o, dir, t, R) => {
     const coil = ramp(q, .1, sp.wind - .06), k = hit01(ramp(q, sp.wind - .06, sp.wind + .02)), back = smooth01(q, sp.wind + .16, D), reach = lerp(.4 + .9 * coil, L, k) * (1 - back) + .1;
     l.stretch = Math.max(1, reach / (8 * .95));
     const h = hole.clone().addScaledVector(n, reach).addScaledVector(UP1, .25 * coil * (1 - k) * Math.sin(q * 30));
-    reachTo(l, hole, h, n, v3(0, .45 * coil * (1 - k) + .25 * back, 0), .95, n);
+    limbTo(l, hole, h, n, v3(0, .45 * coil * (1 - k) + .25 * back, 0), .95, n);
   }, null);
   after(sp.wind, () => {
     sfx('stab', a, 1.4);
@@ -340,7 +340,7 @@ KIND.pincer = (c, o, dir, t, R) => {
     L.forEach((l, i) => {
       const s = i ? -1 : 1, H = holes[i], n = H.n, open = lerp(H.p.distanceTo(a) - .9, .34, k) + 3 * back, h = v3(t.x, t.y + 1.05 + .5 * (1 - k), t.z).addScaledVector(side, s * open).addScaledVector(f, -.75);
       // palms face each other, fingers forward and round
-      reachTo(l, H.p, h, n, f.clone().multiplyScalar(-.8).setY(.5), .92, v3(f.x + n.x * .25, .05, f.z + n.z * .25), n.clone().negate().setY(.15)).fingers(q < sp.wind ? .12 : .5, i ? .5 : .1);
+      limbTo(l, H.p, h, n, f.clone().multiplyScalar(-.8).setY(.5), .92, v3(f.x + n.x * .25, .05, f.z + n.z * .25), n.clone().negate().setY(.15)).fingers(q < sp.wind ? .12 : .5, i ? .5 : .1);
     });
   });
   after(sp.wind, () => {
@@ -366,7 +366,7 @@ CAST_FX.cradle = c => {
       const b = e.yaw + (i ? -1.95 : 1.95), h = v3(at.x + Math.sin(b) * (.95 + .5 * (1 - k)), at.y + .95 + .04 * Math.sin(T * 2.4 + i), at.z + Math.cos(b) * (.95 + .5 * (1 - k)));
       h.lerpVectors(H.p, h, .25 + .75 * k);
       const f = v3(Math.sin(e.yaw + s * -.45), .15, Math.cos(e.yaw + s * -.45));
-      reachTo(l, H.p, h, H.n, v3(Math.sin(b) * .5, .1, Math.cos(b) * .5), .42, f, v3(Math.sin(b), .1, Math.cos(b))).fingers(.32 * k, 0);
+      limbTo(l, H.p, h, H.n, v3(Math.sin(b) * .5, .1, Math.cos(b) * .5), .42, f, v3(Math.sin(b), .1, Math.cos(b))).fingers(.32 * k, 0);
       l.o.visible = !fp;
       H.w = H.h = fp ? .01 : .85;
       l.mat.userData.u.uHit.value = damp(l.mat.userData.u.uHit.value, 0, 6, dt);
@@ -388,7 +388,7 @@ KIND.devour = (c, o, dir) => {
     info.p.set(at.x, at.y + (fp ? .55 : 2.35), at.z).addScaledVector(r, fp ? -2 : -1.25).addScaledVector(f, fp ? .9 : .1);   // in first person it leans in from low on one side, out of the way
     info.n.copy(f);
     const h = v3(at.x, at.y + 1.45 - fp * .62, at.z).addScaledVector(f, .55 + .75 * k + fp * .75).addScaledVector(r, -.15 - .5 * (1 - k)), snap = clamp((T - K.bit) / .22, 0, 1);
-    reachTo(l, info.p, h, f, r.clone().multiplyScalar(-.5).setY(fp ? -.2 : .35), fp ? .72 : .9, v3(f.x, .06, f.z)).jaw((.95 + .05 * Math.sin(T * 9)) * k * (snap < 1 ? Math.abs(snap * 2 - 1) : 1) + .05);
+    limbTo(l, info.p, h, f, r.clone().multiplyScalar(-.5).setY(fp ? -.2 : .35), fp ? .72 : .9, v3(f.x, .06, f.z)).jaw((.95 + .05 * Math.sin(T * 9)) * k * (snap < 1 ? Math.abs(snap * 2 - 1) : 1) + .05);
   });
 };
 
@@ -405,7 +405,7 @@ KIND.tailtoss = (c, o, dir) => {
   const hole = v3(p.x, p.y + .3, p.z).addScaledVector(f, -2.2), n = v3(f.x, .5, f.z).normalize();
   reachIn(e.team, D, [{ p: hole, n, w: .9, h: 1.1, dream: 1 }], ['lullTail'], (q, dt, [l]) => {
     const k = ramp(q, 0, .16), back = ramp(q, .4, D), h = hole.clone().addScaledVector(f, 2.4 * k * (1 - back) + .1).add(v3(0, (.2 + 3.2 * easeOut(ramp(q, .05, .3))) * (1 - back), 0));
-    reachTo(l, hole, h, n, f.clone().multiplyScalar(1.1 * (1 - back)).setY(-.3), .55, null, null, side.clone().cross(f));
+    limbTo(l, hole, h, n, f.clone().multiplyScalar(1.1 * (1 - back)).setY(-.3), .55, null, null, side.clone().cross(f));
   });
   dreamDust(p, 26, 6); shock(p, 2.4, '#cfa8ff', .4); sfx('tailwhip', p, 1, 1.35); sfx('jump', p, 1, .8);
 };

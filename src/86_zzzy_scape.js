@@ -239,7 +239,7 @@ FROM_HOST.add('dreamin').add('dreamout');
 const scapeOf = by => SCAPE.on.get(by);
 // host only: may this one be pulled in?
 function mayDream(u, by) {
-  if (!body(u) || u.minion || !by || by.dead || !body(by) || dreamer(u) || tooBig(u) || has(u, 'aloft') || has(u, 'greatswarm') || has(by, 'loom')) return false;
+  if (!body(u) || u.minion || !by || by.dead || !body(by) || dreamer(u) || tooBig(u) || has(u, 'aloft') || has(u, 'greatswarm') || isSunk(u) || has(by, 'loom')) return false;
   const D = scapeOf(by.id);
   return D ? D.ids.length < SCAPE_MOST : !dreamer(by) && freeSlot2() >= 0;
 }
@@ -350,7 +350,7 @@ KIND.dreamscape = (c, o, dir) => {
     const s = Math.max(0, q - wind), k = easeOut(ramp(q, 0, wind)) * (stop ? 1 - ramp(T - stop, 0, .25) : 1);
     info.p.copy(from).addScaledVector(f, gone).setY(y + sp.h / 2 - .2);
     info.w = sp.w / 2 * k * 1.5; info.h = sp.h / 2 * k * 1.12;
-    L.forEach((l, i) => { const x = i ? -1 : 1, h = info.p.clone().addScaledVector(side, x * sp.w * .42 * k).addScaledVector(f, .4).add(v3(0, .3 + .3 * Math.sin(T * 9 + i), 0)), b = info.p.clone().addScaledVector(side, x * .5).addScaledVector(f, -.1); reachTo(l, b, h, f, v3(0, .7, 0), .7 * Math.max(.05, k), f.clone().addScaledVector(side, x * .3), side.clone().multiplyScalar(x)).fingers(.45, .5); });
+    L.forEach((l, i) => { const x = i ? -1 : 1, h = info.p.clone().addScaledVector(side, x * sp.w * .42 * k).addScaledVector(f, .4).add(v3(0, .3 + .3 * Math.sin(T * 9 + i), 0)), b = info.p.clone().addScaledVector(side, x * .5).addScaledVector(f, -.1); limbTo(l, b, h, f, v3(0, .7, 0), .7 * Math.max(.05, k), f.clone().addScaledVector(side, x * .3), side.clone().multiplyScalar(x)).fingers(.45, .5); });
     if (!stop && s > 0) for (let i = 0; i < (Q ? 3 : 1); i++) { const a = rnd(-1, 1) * sp.w * .5, p = info.p.clone().addScaledVector(side, a); P(p.x, y + rnd(.1, sp.h), p.z, f.x * 6 + rnd(-1, 1), rnd(-.5, 1.5), f.z * 6 + rnd(-1, 1), rnd(.4, .9), .16, .02, 14, i % 2 ? HERS : HIS, 1, { hdr: 2.6, drag: 2 }); }
   });
   const t0 = T;

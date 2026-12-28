@@ -83,7 +83,7 @@ ZONE_IN.soup = (c, t, r, D) => {
   liquidDisc(t, r * .94, D, '#4f7a1e', '#e2f59a', { bubbles: 1 });
   const b = piece(shapeOf('bowlR', () => new THREE.TorusGeometry(1, .06, 10, 60).rotateX(Math.PI / 2)), dough('china', '#f7f3ea', { roughness: .2 }));
   b.scale.set(r, 3, r);
-  standing(b, v3(t.x, t.y + .02, t.z), D, .3, .4, .6);
+  standing(b, t, D, .3, .4, .6);
   for (let i = 0; i < 9; i++) { const a = i * 2.4, q = r * (.25 + (i % 3) * .22), o = i % 3 ? piece(shapeOf('car', () => new THREE.CylinderGeometry(.24, .24, .1, 16)), dough('car', '#ff8a2a')) : piece(G.sphL, leafy()); if (!(i % 3)) o.scale.set(.2, .05, .12); addLive(o, D, k => { o.position.set(t.x + Math.cos(a + T * .3) * q, t.y + .13 + Math.sin(T * 2 + i) * .03, t.z + Math.sin(a + T * .3) * q); o.scale.y = (i % 3 ? 1 : .05) * Math.max(.001, Math.min(1, k * D * 3) * Math.min(1, (1 - k) * D * 3)); }); }
 };
 ZONE_FX.soup = (x, y, z) => { P(x, y + .3, z, rnd(-.1, .1), rnd(.7, 1.500), rnd(-.1, .1), 1.600, .4, 1.300, 2, [1, .93, .8], .16, { add: .4, fin: .3 }); if (Math.random() < .3) P(x, y + .2, z, 0, 1.200, 0, 1.200, .13, .05, 13, [.5, 1, .5], .9, { hdr: 1.500, rot: 0, fin: .2 }); };

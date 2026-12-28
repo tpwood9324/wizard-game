@@ -24,7 +24,7 @@ function nextPunch(e) { const n = T - (e.jabT || -9) < .95 ? ((e.jabN ?? 2) + 1)
 // ---- the steady aim, for the Runefist and the Dragoon. The game never turns the view for the player.
 // While the crosshair is over an enemy in reach, the player's own turning is slowed, which makes a blow easier to time. A fast turn is never slowed
 const LOCK = { u: null, hold: 0, asked: 0, rate: 0 };   // hold: 0 to 1, how much of the slowing is on. asked: how far the player turned since the last frame. rate: how fast they are turning
-const LOCK_EDGE = { fist: 1.2, drake: 1.5 };   // how many metres from their middle the crosshair may pass. The Dragoon fights from further off
+const LOCK_EDGE = { fist: 1.2, drake: 1.5, glass: 1.3 };   // how many metres from their middle the crosshair may pass. The Dragoon fights from further off
 const LOCK_FULL = .5;                          // this close to their middle, all of the slowing is on
 const LOCK_SLOW = .5;                          // how much of the turning is taken away at most
 const LOCK_CALM = 1.5, LOCK_FLICK = 4;         // radians a second: up to the first, all of the slowing. From the second, none

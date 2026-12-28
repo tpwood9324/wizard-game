@@ -18,10 +18,10 @@ CUTS.dream = { D: 6.2, hit: 3.5,
       for (const k of ['roar', 'claw']) L[k].o.visible = b > .05 && t > 3.1;
       const s = ss(t, 1, 1.9) * (1 - out), s2 = ss(t, 3.1, 3.5) * (1 - out), shake = t > 3.5 && t < 4.6 ? .05 * Math.sin(t * 70) * (4.6 - t) : 0;
       const wide = ss(t, 3.3, 3.7);
-      reachTo(L.sing, p, p.clone().lerp(at(lerp(.78, 1.35, wide), lerp(2.12, 2.75, wide) + .05 * Math.sin(t * 2.2), lerp(-.1, .45, wide)), .15 + .85 * s), n, v3(0, .35, 0), .62, f.clone().addScaledVector(r, -.5 + .3 * wide).setY(-.3 + .1 * wide)).jaw(t > 1.7 && t < 3 ? .2 + .12 * Math.sin(t * 15) : .05 + .3 * wide * (1 - out));
-      reachTo(L.soft, p.clone().add(v3(0, -.5, 0)), p.clone().lerp(at(lerp(.62, 2.3, wide), lerp(1.15, 1.5, wide), lerp(.1, .9, wide)), .1 + .9 * s), n, r.clone().multiplyScalar(.5), .42, f.clone().addScaledVector(r, -.6).setY(.1)).fingers(.35 - .3 * wide, .1);
-      reachTo(L.roar, q, q.clone().lerp(at(-1.25, 2.75 + shake, .75), .05 + .95 * easeOut(s2)), m, v3(0, .5, 0), .72, f.clone().addScaledVector(r, .16).setY(-.12)).jaw(.12 + .95 * ss(t, 3.35, 3.6) * (1 - ss(t, 4.7, 5.2)) + shake);
-      reachTo(L.claw, q.clone().add(v3(0, -.5, 0)), q.clone().lerp(at(-2.25, 1.35, 1.0), .05 + .95 * easeOut(s2)), m, r.clone().multiplyScalar(-.6), .5, f.clone().addScaledVector(r, .5).setY(.1)).fingers(.1, .8);
+      limbTo(L.sing, p, p.clone().lerp(at(lerp(.78, 1.35, wide), lerp(2.12, 2.75, wide) + .05 * Math.sin(t * 2.2), lerp(-.1, .45, wide)), .15 + .85 * s), n, v3(0, .35, 0), .62, f.clone().addScaledVector(r, -.5 + .3 * wide).setY(-.3 + .1 * wide)).jaw(t > 1.7 && t < 3 ? .2 + .12 * Math.sin(t * 15) : .05 + .3 * wide * (1 - out));
+      limbTo(L.soft, p.clone().add(v3(0, -.5, 0)), p.clone().lerp(at(lerp(.62, 2.3, wide), lerp(1.15, 1.5, wide), lerp(.1, .9, wide)), .1 + .9 * s), n, r.clone().multiplyScalar(.5), .42, f.clone().addScaledVector(r, -.6).setY(.1)).fingers(.35 - .3 * wide, .1);
+      limbTo(L.roar, q, q.clone().lerp(at(-1.25, 2.75 + shake, .75), .05 + .95 * easeOut(s2)), m, v3(0, .5, 0), .72, f.clone().addScaledVector(r, .16).setY(-.12)).jaw(.12 + .95 * ss(t, 3.35, 3.6) * (1 - ss(t, 4.7, 5.2)) + shake);
+      limbTo(L.claw, q.clone().add(v3(0, -.5, 0)), q.clone().lerp(at(-2.25, 1.35, 1.0), .05 + .95 * easeOut(s2)), m, r.clone().multiplyScalar(-.6), .5, f.clone().addScaledVector(r, .5).setY(.1)).fingers(.1, .8);
     });
   }],
   [.85, () => sfx('tearsoft', null, 1)], [1.7, () => sfx('lull', null, .9)], [2.3, () => sfx('lull', null, .8, 1.12)],

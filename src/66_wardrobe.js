@@ -32,7 +32,7 @@ function maskShell(bump, wide = 1) {
 }
 function maskStrap(X, head) { X.mesh(new THREE.TorusGeometry(.152, .009, 6, 40).rotateX(Math.PI / 2).scale(.94, 1.6, 1), X.leather, head, 0, .15, -.004); }
 function maskEyes(X, head, tilt, z = .15, w = 1.45) {
-  bothSides(s => { const e = X.mesh(new THREE.SphereGeometry(.021, 12, 8).scale(w, .6, .5), X.glow, head, s * .054, .142, z); e.rotation.z = s * tilt; e.castShadow = false; });
+  bothSides(s => { const e = X.mesh(new THREE.SphereGeometry(.021, 12, 8).scale(w, .6, .5), X.eyeM, head, s * .054, .142, z); e.rotation.z = s * tilt; e.castShadow = false; });
 }
 
 // ============================================================ HAIR
@@ -55,6 +55,7 @@ function hairOn(X, head) {
   if (H === 6 && top) { const g = new THREE.SphereGeometry(.205, 60, 44); bent(g, (x, y, z) => { const n = 1 + .03 * Math.sin(x * 95) * Math.sin(y * 100) * Math.sin(z * 95 + 1); return [x * n * 1.06, y * n * .95, z * n]; }); put(g, 0, .245, -.055); }
   if (H === 6 && !top) { const g = new THREE.SphereGeometry(.2, 40, 24, 0, Math.PI * 2, 1.35, .95); bent(g, (x, y, z) => { const n = 1 + .02 * Math.sin(x * 90) * Math.sin(z * 90); if (z > .03) z = .03 - (z - .03) * .3; return [x * n, y, z * n]; }); put(g, 0, .16, -.03); }
   if (H === 7 && top) { const R = seeded(77); for (let i = 0; i < 26; i++) { const a = i * 2.4, q = .25 + (i / 26) * 1.15, d = v3(Math.sin(a) * Math.sin(q), Math.cos(q), Math.cos(a) * Math.sin(q)); if (d.z > .55 && d.y < .75) continue; const L = .1 + R() * .06, c = new THREE.ConeGeometry(.034, L, 6); c.translate(0, L * .4, 0); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), v3(d.x, d.y + .15, d.z - .25).normalize())); put(c, d.x * .145, .125 + d.y * .165, d.z * .145); } }
+  if (H > 8) MORE_HAIR[H - 9](X, head, put, top);
 }
 
 // ============================================================ FACES

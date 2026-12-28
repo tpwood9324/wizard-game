@@ -8,7 +8,7 @@ const BLOWS = new Set(['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'g
 REACH.push('jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'gutpunch', 'fiststorm', 'groundpound', 'hundredfists', 'flurry', 'spearsweep', 'skewer', 'breathcone', 'claws', 'bite', 'throat', 'frenzyclaws', 'shakeoff', 'dreadhowl');
 GROUNDED.add('dive').add('spearfield').add('dragonfall');
 const FIGHTER_KINDS = ['jab', 'hammerfist', 'ghosthand', 'uppercut', 'spike', 'groundpound', 'flurry', 'spearsweep', 'breathcone', 'spearfield', 'spearspin', 'wyrm', 'claws', 'bite', 'dreadhowl', 'throat', 'pack', 'howlblast', 'stampede'];   // worth drawing once before the match. See REHEARSE in 95_main.js
-const FIGHTERS = new Set(['fist', 'drake', 'wolf', 'carver']), noHook = e => e.school === 'blade' || FIGHTERS.has(e.school);   // their own hands are busy, so no left hook on the side
+const FIGHTERS = new Set(['fist', 'drake', 'wolf', 'carver', 'glass']), noHook = e => e.school === 'blade' || FIGHTERS.has(e.school);   // their own hands are busy, so no left hook on the side
 
 // ---- where people are
 const isUp = u => !u.minion && !u.g && u.pos.y > groundY(u.pos.x, u.pos.z, u.pos.y) + .7;
@@ -84,6 +84,7 @@ const fighterSpeed = e => moonstruck(e) ? 1.05 : beastly(e) ? 1.2 : flurrying(e)
 const steady = u => moonstruck(u) ? .12 : beastly(u) ? .7 : has(u, 'guard') ? .4 : totemOn(u) || has(u, 'greatswarm') ? .2 : isForm(u, 'turtle') ? .35 : isForm(u, 'bull') ? .55 : 1;   // how far a knock sends them
 // host only: how much of a hit gets through
 function hardened(u, by, sp, a) {
+  a *= glassBends(u, by, sp);
   if (has(u, 'guard') && by && facing(u, by.pos, -.1)) a *= 1 - u.st.guard.v;
   if (moonstruck(u)) a *= .7;
   else if (beastly(u)) a *= .82;
@@ -106,7 +107,7 @@ function fighterHit(u, by, sp, amt) {
   if (sp.kind === 'spike' && !u.g) { u.vel.set(u.vel.x * .2, -30, u.vel.z * .2); u.dash = null; }
 }
 const fighterLabels = () => ({
-  guard: ['Guarding', '#ffc95a'], twirl: ['Spear spinning', '#ff9a7a'], mend: ['Mending', '#8dffab']
+  guard: ['Guarding', '#ffc95a'], refract: ['Refraction', '#d9f2ff'], mirror: ['Mirror Stance', '#eef8ff'], twirl: ['Spear spinning', '#ff9a7a'], mend: ['Mending', '#8dffab']
 });
 
 // ---- healing over a few seconds: Dragon's Blood and Lick Your Wounds
@@ -132,7 +133,8 @@ function stepFighter(e, dt) {
   if (e.school === 'fist') stepFist(e, dt);
   else if (e.school === 'drake') stepDragoon(e, dt);
   else if (e.school === 'carver') stepCarver(e, dt);
+  else if (e.school === 'glass') stepGlass(e, dt);
   else stepWolfForm(e, dt);
 }
 // dashes that close the gap, for computer wizards
-const CLOSERS = new Set(['blade', 'fist', 'drake', 'wolf', 'music', 'carver']);
+const CLOSERS = new Set(['blade', 'fist', 'drake', 'wolf', 'music', 'carver', 'glass']);

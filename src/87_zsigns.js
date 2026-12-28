@@ -47,6 +47,7 @@ const SIGN = {
   smith: [['fist', UPW, INW, [.04, .1, -.02]], ['fist', AWAY, INW, [0, -.06, .06], .6], ['flat', AWAY, DOWNW, [0, .02, .16]]],
   // fighters, for as long as they have hands to spare: a fist, a grip, a set of claws
   fist: [['fist', UPW, INW, [0, 0, .02]], ['fist', AWAY, DOWNW, [0, .02, .06]], ['fist', AWAY, DOWNW, [0, .03, .18]]],
+  glass: [['flat', UPW, AWAY, [0, 0, .02]], ['claw', AWAY, DOWNW, [0, .03, .08]], ['open', AWAY, DOWNW, [0, .02, .16]]],
   drake: [['fist', ACROSS, DOWNW, [.04, 0, .02]], ['claw', UPW, AWAY, [0, .05, .04]], ['open', AWAY, DOWNW, [0, .03, .16]]],
   wolf: [['claw', UPW, BACK, [0, .02, .02]], ['claw', [-.4, .6, .6], AWAY, [-.05, .06, .04]], ['claw', AWAY, DOWNW, [.06, -.04, .16]]],
   // the tea witch pinches, lifts the lid and pours
@@ -58,6 +59,10 @@ const SIGN = {
   marrow: [['open', UPW, AWAY, [0, -.02, .02]], ['claw', [-.5, .6, .6], DOWNW, [-.06, .04, .06]], ['open', AWAY, DOWNW, [0, .02, .16]]],
   // the swarmcaller cups them, lifts them out, and lets them go
   swarm: [['cup', [-.3, .3, .9], SKYW, [0, -.08, .02]], ['claw', [-.4, .7, .5], AWAY, [-.05, .05, .05]], ['open', [0, .3, 1], SKYW, [0, .02, .17]]],
+  // the tileshifter lays a palm on the floor, lifts it, and turns it
+  tile: [['flat', AWAY, DOWNW, [0, -.1, .04]], ['flat', AWAY, SKYW, [0, .04, .06]], ['open', [0, .3, 1], DOWNW, [0, .02, .16]]],
+  // the shadowthief makes puppets: a head, a head with its mouth open, and then it lets go
+  umbra: [['bless', [-.7, .4, .5], INW, [-.06, 0, .02]], ['horns', [-.6, .5, .6], BACK, [-.02, .05, .05]], ['open', [0, .3, 1], DOWNW, [0, .02, .17]]],
   // the dreamcaller cups a dream, turns it over and lets it go
   dream: [['cup', [-.3, .5, .8], SKYW, [-.04, 0, .02]], ['claw', [.3, .8, .4], BACK, [.04, .07, .02]], ['open', [0, .4, 1], DOWNW, [0, .03, .17]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
@@ -119,7 +124,10 @@ const GESTURE_FOR = {
   flycast: 'pull', sethook: 'pull', crabpot: 'drop', netfence: 'raise', reelin: 'pull', leviathan: 'call', deeplure: 'press',
   nest: 'press', hive: 'call', swfrenzy: 'burst', herd: 'shape', locusts: 'raise', moths: 'mend', scatter: 'vanish', tradeplaces: 'turn', greatswarm: 'spread',
   lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', goodasnew: 'spread',
-  tangram: 'spread', dominoes: 'call', blockdrop: 'fall', quarterturn: 'turn', jigwall: 'raise', lullaby: 'hush', lowsweep: 'spread', heavyhand: 'fall', dreadbite: 'crack', tailspike: 'hold', nightwatch: 'drop', pincer: 'circle', devour: 'guard', tailtoss: 'jump', dreamscape: 'pull', knightmove: 'jump', stepstones: 'press', grandcube: 'fall', labyrinth: 'raise'
+  tangram: 'spread', dominoes: 'call', blockdrop: 'fall', quarterturn: 'turn', jigwall: 'raise', knightmove: 'jump', stepstones: 'press', grandcube: 'fall', labyrinth: 'raise',
+  tremor: 'crack', raisetile: 'raise', stairway: 'raise', battlements: 'raise', slidefloor: 'go', springtile: 'press', fliptile: 'turn', checkerboard: 'spread', capstone: 'fall', mendsquare: 'mend', walkway: 'pull', greatdial: 'circle',
+  longshadow: 'crack', pickpocket: 'pull', shadewolf: 'shape', shadecroc: 'press', standin: 'shape', sink: 'vanish', castoff: 'go', tradeshadows: 'turn', falsedoor: 'raise', mutiny: 'call',
+  lullaby: 'hush', lowsweep: 'spread', heavyhand: 'fall', dreadbite: 'crack', tailspike: 'hold', nightwatch: 'drop', pincer: 'circle', devour: 'guard', tailtoss: 'jump', dreamscape: 'pull'
 };
 const SIGN_GATHER = [
   [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],
