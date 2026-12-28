@@ -316,7 +316,7 @@ HELP.mothshroud = (c, u) => {
 };
 
 // ============================================================ COMING APART: rats, crows, and all of them at once
-const swGone = e => !!(has(e, 'ratrun') || has(e, 'greatswarm') || (e.school === 'swarm' && has(e, 'bird')));
+const swGone = e => !!(has(e, 'ratrun') || has(e, 'greatswarm') || has(e, 'sunk') || (e.school === 'swarm' && has(e, 'bird')));
 KIND.scatter = (c, o, dir) => {
   const { sp, e } = c, st = { u: T + sp.dur * (1 + .1 * (c.rk - 1)), v: 1 };
   for (const n of ['slow', 'root', 'heavy', 'laugh', 'grab', 'dance', 'roll', 'float']) delete e.st[n];

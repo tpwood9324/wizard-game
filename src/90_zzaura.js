@@ -34,10 +34,10 @@ const AURA_OF = {
   surge: 'power', spice: 'power', edge: 'power', frenzy: 'power', masq: 'power', beast: 'power', moonwolf: 'power',
   mend: 'heal', rivets: 'heal', hunger: 'heal',
   guard: 'ward', burden: 'ward', candle: 'ward', flies: 'ward', patch: 'ward', vigil: 'ward', ribs: 'ward', foretold: 'ward', snapback: 'ward', thirdeye: 'sight', encase: 'ward', parry: 'ward', borrow: 'ward', twirl: 'ward', refract: 'ward', mirror: 'ward', colossal: 'ward',
-  quick: 'quick', hidden: 'unseen', flat: 'unseen', light: 'light', glide: 'light',
-  slow: 'slow', heavy: 'slow', burn: 'burn', poison: 'toxic', venom: 'toxic', age: 'toxic', bleed: 'bleed', root: 'root', freeze: 'frost',
+  quick: 'quick', hidden: 'unseen', flat: 'unseen', sunk: 'unseen', light: 'light', glide: 'light',
+  slow: 'slow', heavy: 'slow', burn: 'burn', poison: 'toxic', venom: 'toxic', age: 'toxic', bleed: 'bleed', root: 'root', pinned: 'root', freeze: 'frost',
   stun: 'held', float: 'held', dance: 'held', laugh: 'held', grab: 'held', roll: 'held', baby: 'held', puzzled: 'piece', riddle: 'piece', scramble: 'mixed',
-  silence: 'mute', shushed: 'mute', jinx: 'mute', wither: 'weak', lit: 'shown', glow: 'shown', mark: 'shown', starmark: 'shown', doom: 'shown'
+  silence: 'mute', shushed: 'mute', jinx: 'mute', robbed: 'mute', wither: 'weak', lit: 'shown', glow: 'shown', mark: 'shown', starmark: 'shown', doom: 'shown'
 };
 const AURA_CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);   // then they fade in and out where they are
 const AUR = { on: {}, motes: [], who: 0, armour: 0, hp: 0, healed: 0, mendK: 0, drip: 0, blank: true, w: 0, h: 0 };
