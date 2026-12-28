@@ -1,12 +1,12 @@
 // ============================================================ THE COLOSS: the Marrowmender's body in his ultimate
-// One solid shape with 35 bones, fingers included. Its numbers and pictures are GIANT_DATA in 65_giant_data.js, made by tools/giant/sculpt.py
+// One solid shape with 35 bones, fingers included. Its numbers and pictures are GIANT_DATA in 65_giant_data.js and the files it names in models/, made by tools/giant/sculpt.py
 const GB = { body: 0, chest: 1, head: 2, A: [3, 6], E: [4, 7], H: [5, 8], L: [9, 12], K: [10, 13], F: [11, 14], finger: 15, n: 35 };   // which bone is which. [his right, his left]
 const COLOSS = { ready: false, rest: [], par: null, whole: null, shell: null, hands: null, side: [null, null], tex: null };
 const ARM_A = .44, ARM_B = .47, SHOULDER = [.222, .535, -.004];   // shoulder to elbow, elbow to wrist, and where a shoulder sits in the chest
 
+askForModels([GIANT_DATA.shape, ...GIANT_DATA.art]);
 async function loadGiant() {
-  const D = GIANT_DATA, zip = Uint8Array.from(atob(D.shape), c => c.charCodeAt(0));
-  const buf = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(), n = D.nv, B = new Float32Array(buf, 0, GB.n * 12);
+  const D = GIANT_DATA, buf = await modelNumbers(D.shape), n = D.nv, B = new Float32Array(buf, 0, GB.n * 12);
   let at = GB.n * 48;
   COLOSS.par = new Int32Array(buf.slice(at, at += GB.n * 4));
   for (let i = 0; i < GB.n; i++) { const b = B.subarray(i * 12, i * 12 + 12); COLOSS.rest.push(new THREE.Matrix4().makeBasis(v3(b[0], b[1], b[2]), v3(b[3], b[4], b[5]), v3(b[6], b[7], b[8])).setPosition(b[9], b[10], b[11])); }
@@ -35,10 +35,9 @@ async function loadGiant() {
   COLOSS.side = [some((a, b, c) => isHand(a, b, c) && pos[a * 3] < 0), some((a, b, c) => isHand(a, b, c) && pos[a * 3] > 0)];
   // the four pictures become the four channels of one texture
   const N = Q > 1 ? 2048 : 1024, px = new Uint8Array(N * N * 4), can = Object.assign(document.createElement('canvas'), { width: N, height: N }), g = can.getContext('2d', { willReadFrequently: true });
-  for (let k = 0; k < 4; k++) { const im = new Image(); im.src = D.art[k]; await im.decode(); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; for (let i = 0; i < N * N; i++) px[i * 4 + k] = d[i * 4]; }
+  for (let k = 0; k < 4; k++) { const im = await modelPicture(D.art[k]); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; for (let i = 0; i < N * N; i++) px[i * 4 + k] = d[i * 4]; }
   const t = COLOSS.tex = new THREE.DataTexture(px, N, N);
   t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true;
-  D.shape = null; D.art = null;
   COLOSS.ready = true;
 }
 

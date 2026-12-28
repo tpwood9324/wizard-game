@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Sculpts the Shadowthief's hand puppets and writes them to src/86_zzz_tpuppets_data.js.
+"""Sculpts the Shadowthief's hand puppets and writes them to models/ and src/86_zzz_tpuppets_data.js.
 Needs numpy, scikit-image and fast-simplification. Run it from anywhere; it takes about a minute.
 Every animal faces +z with +y up. Each part is a soft blend of simple shapes, turned into triangles, then given fur, scales or feathers.
 What a corner carries: its place, what it is made of (0 hide, 1 wet, 2 tooth, 3 eye) and how open to the light it is."""
-import base64, os, sys, zlib
+import os, sys, zlib
 import numpy as np
 from skimage.measure import marching_cubes
 import fast_simplification
@@ -238,7 +238,8 @@ def pack(name, S, w):
     raw = b''.join((c & 255).astype(np.uint8).tobytes() + (c >> 8).astype(np.uint8).tobytes() for c in cols) + (m * 64 + np.round(a * 63)).astype(np.uint8).tobytes()
     z = zlib.compressobj(9, zlib.DEFLATED, -15); b = z.compress(raw) + z.flush()
     print(f'{name}: {len(v)} corners, {len(t)} triangles, {len(b) // 1024} KB')
-    w.append("  %s: { nv: %d, nt: %d, lo: [%s], hi: [%s], z: '%s' }" % (name, len(v), len(t), ', '.join('%.4f' % x for x in lo), ', '.join('%.4f' % x for x in hi), base64.b64encode(b).decode()))
+    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../models', name + '.bin'), 'wb').write(b)
+    w.append("  %s: { nv: %d, nt: %d, lo: [%s], hi: [%s], z: '%s' }" % (name, len(v), len(t), ', '.join('%.4f' % x for x in lo), ', '.join('%.4f' % x for x in hi), 'models/%s.bin?%08x' % (name, zlib.crc32(b))))
 
 if __name__ == '__main__':
     out = []

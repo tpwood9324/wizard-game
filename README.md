@@ -145,7 +145,7 @@ There are 36 arenas. The host picks one from a screen of pictures, which can be 
 
 Everything that moves follows the round clock, so all players see it in the same place.
 
-To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts. `W.pv` is where the wizard stands on the menu screens: pick a spot with about 6 m of clear ground toward +x, +z. `side(K, m)` builds one team's half and mirrors it for the other. Everything solid that stands still can have a hole blown in it (`src/51_bores.js`), with nothing extra to set up. Holes and traps are refused on the platform a team appears on, which is found from `W.spawns`. Its picture on the arena screen goes in `MAP_PIC` in `src/91_mappics.js` (400 by 225 WebP). Until it has one, its card shows the colours of its sky.
+To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts. `W.pv` is where the wizard stands on the menu screens: pick a spot with about 6 m of clear ground toward +x, +z. `side(K, m)` builds one team's half and mirrors it for the other. Everything solid that stands still can have a hole blown in it (`src/51_bores.js`), with nothing extra to set up. Holes and traps are refused on the platform a team appears on, which is found from `W.spawns`. Its picture on the arena screen is a file in `pictures/arenas/` (400 by 225 WebP), named in `MAP_PIC` in `src/91_mappics.js`. Until it has one, its card shows the colours of its sky.
 
 **Wild arenas:** Emerald Deep, Redcliff Narrows, Skylight Cenote, Elder Redwoods, Frosthorn Valley and Castaway Cove (`src/59_zz_wilds.js`) stand inside cliffs and have ground under all of it, so nobody can fall off. Their rock, paths, trees and plants come from `src/59_zz_wild_kit.js`. `ground` in `MAPS` picks the scan the ground is made of: `turf` or `grit`. In the kit, what is solid is still boxes and cylinders, and the rough shapes drawn over them stay within a hand's width of those.
 
@@ -198,6 +198,8 @@ That joins the files in `src/`, in number order, into `index.html`. Commit both.
 To try it on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 
 Three.js and PeerJS load from public CDNs, so the game needs an internet connection.
+
+The sculpted models are in `models/` and the pictures of the classes and arenas are in `pictures/`, so a new version of the game does not download them again. Both have to sit next to `index.html`, like `textures/` and `music/`. `src/12_files.js` fetches the models, and falls back to the live site for a copy of the page opened straight from a disk. The sculpting tools write the files in `models/` and the lists in `src/` that name them. A class's picture is `pictures/classes/<class>.webp`, named in `PORTRAIT` in `src/91_portraits.js`.
 
 The stone, cloth, metal and wood are pictures in `textures/`, which has to sit next to `index.html`. Without that folder the game still runs, but it paints simpler ones itself, and on some Windows computers that takes over ten seconds.
 

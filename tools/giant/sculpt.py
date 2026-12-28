@@ -1,6 +1,6 @@
 # Builds the Marrowmender's giant body: the shape in sculpt.c becomes a mesh, a skeleton and one picture with the fine detail.
-# Writes src/65_giant_data.js.   Needs: pip install numpy scikit-image fast_simplification xatlas pillow, and gcc.   Run: python3 tools/giant/sculpt.py
-import base64, ctypes, io, os, subprocess, sys, tempfile, time, zlib
+# Writes models/giant.bin, models/giant-1.webp to giant-4.webp and src/65_giant_data.js.   Needs: pip install numpy scikit-image fast_simplification xatlas pillow, and gcc.   Run: python3 tools/giant/sculpt.py
+import ctypes, io, os, subprocess, sys, tempfile, time, zlib
 import numpy as np, fast_simplification, xatlas
 from concurrent.futures import ThreadPoolExecutor
 from scipy.sparse import coo_matrix
@@ -91,8 +91,11 @@ for i, x in enumerate(t.ravel()): code[i] = high - x; high = max(high, x + 1)
 B, par = np.zeros((NB, 12), np.float32), np.zeros(NB, np.int32); L.bones(B, par)
 raw = B.astype('<f4').tobytes() + par.astype('<i4').tobytes() + split(delta(q16(v, lo, hi))) + split(delta(q16(uv, 0, 1))) + split(delta(q16(np.stack([ox, oy], 1), -1, 1, 1023))) + idx.astype(np.uint8).T.tobytes() + wq.astype(np.uint8).T.tobytes() + split(code[:, None])
 c = zlib.compressobj(9, zlib.DEFLATED, -15); z = c.compress(raw) + c.flush(); say('numbers', len(raw), len(z))
-b64 = lambda b: base64.b64encode(b).decode()
+# saves a file for the game and gives back its name, with a number that changes when the file does
+def save(name, data):
+    open(HERE + '/../../models/' + name, 'wb').write(data)
+    return 'models/%s?%08x' % (name, zlib.crc32(data))
 out = os.environ.get('OUT', HERE + '/../../src/65_giant_data.js')
-open(out, 'w').write("// The Marrowmender's giant body: made by tools/giant/sculpt.py, not by hand. Shape and skeleton, then four pictures: two for the slope of the skin, one for shade, one for what is mask and what glows\n" + 'const GIANT_DATA = { nv: %d, nt: %d, lo: [%s], hi: [%s], shape: \'%s\', art: [%s] };\n' % (nv, len(t), ', '.join(map(str, lo)), ', '.join(map(str, hi)), b64(z), ', '.join("'data:image/webp;base64," + b64(x) + "'" for x in sheet)))
+open(out, 'w').write("// The Marrowmender's giant body: made by tools/giant/sculpt.py, not by hand. Shape and skeleton, then four pictures: two for the slope of the skin, one for shade, one for what is mask and what glows\n" + 'const GIANT_DATA = { nv: %d, nt: %d, lo: [%s], hi: [%s], shape: \'%s\', art: [%s] };\n' % (nv, len(t), ', '.join(map(str, lo)), ', '.join(map(str, hi)), save('giant.bin', z), ', '.join("'" + save('giant-%d.webp' % (i + 1), x) + "'" for i, x in enumerate(sheet))))
 say('written', os.path.getsize(out)); print(TMP)
 Image.fromarray(planes[2]).resize((900, 900)).save('/tmp/shade.png'); np.save('/tmp/planes.npy', np.stack(planes)); import shutil; shutil.copy(TMP + '/m.npz', '/tmp/m.npz')

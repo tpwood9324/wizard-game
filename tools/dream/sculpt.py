@@ -1,6 +1,6 @@
 # Builds the Dreamcaller's twins: the shapes in sculpt.c become meshes with bones, colours and shading at every point.
-# Writes src/65_twins_data.js.   Needs: pip install numpy scipy scikit-image fast_simplification, and gcc.   Run: python3 tools/dream/sculpt.py
-import base64, ctypes, json, os, subprocess, tempfile, time, zlib
+# Writes models/twins.bin and src/65_twins_data.js.   Needs: pip install numpy scipy scikit-image fast_simplification, and gcc.   Run: python3 tools/dream/sculpt.py
+import ctypes, json, os, subprocess, tempfile, time, zlib
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, fast_simplification
 from skimage.measure import marching_cubes
@@ -61,6 +61,7 @@ for name, id, box, cell, tris in PARTS:
     raw.append(two(z) + np.round(nn * 127).astype(np.int8).T.tobytes() + c.T.tobytes() + ix.astype(np.uint8).T.tobytes() + w.astype(np.uint8).T.tobytes() + two(code))
     out[name] = dict(n=n, t=len(t), lo=[round(float(x), 4) for x in lo], hi=[round(float(x), 4) for x in hi], par=par, bones=[[round(x, 4) for x in b] for b in B])
 co = zlib.compressobj(9, zlib.DEFLATED, -15); z = co.compress(b''.join(raw)) + co.flush()
+open(HERE + '/../../models/twins.bin', 'wb').write(z)
 dst = os.environ.get('OUT', HERE + '/../../src/65_twins_data.js')
-open(dst, 'w').write("// The Dreamcaller's twins, Lull and Dread: made by tools/dream/sculpt.py, not by hand. Each part's size, bones and box, then every part's points one after another\nconst TWINS_DATA = { parts: " + json.dumps(out, separators=(',', ':')) + ", shape: '" + base64.b64encode(z).decode() + "' };\n")
+open(dst, 'w').write("// The Dreamcaller's twins, Lull and Dread: made by tools/dream/sculpt.py, not by hand. Each part's size, bones and box, then every part's points one after another\nconst TWINS_DATA = { parts: " + json.dumps(out, separators=(',', ':')) + ", shape: 'models/twins.bin?%08x" % zlib.crc32(z) + "' };\n")
 print('written', os.path.getsize(dst))

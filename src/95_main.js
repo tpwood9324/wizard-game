@@ -272,6 +272,10 @@ addEventListener('pagehide', e => { if (!e.persisted) netStop(); });
 setInterval(() => { const n = performance.now(); if (NET.mode === 'p2p' && MS && isHost()) for (const p of [...NET.peers.values()]) if (n - p.at > 25000) { NET.conns.get(p.id) && NET.conns.get(p.id).close(); dropPeer(p.id); }
   if (NET.mode !== 'solo' && MS && n - netLast > 200) { let g = Math.min(1, (n - netLast) / 1000); netLast = n; while (g > 0) { tick(Math.min(.05, g)); g -= .05; } } }, 100);
 
+// the pictures of the classes and arenas, brought in once the title screen is up, so the screens that show them open complete
+function fetchPictures() {
+  for (const src of [...Object.values(PORTRAIT), ...Object.values(MAP_PIC)]) new Image().src = src;
+}
 const BOOTED = [];   // when each part of the loading began
 async function boot() {
   const say = async (p, m) => { BOOTED.push([m, Math.round(performance.now()), renderer ? renderer.info.programs.length : 0]); $('bar').firstChild.style.width = p + '%'; $('loadmsg').textContent = m; await new Promise(r => setTimeout(r, 30)); };
@@ -279,7 +283,7 @@ async function boot() {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; checkDevice(renderer.getContext()); gaugeDriver(); watchHalves(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); LOADTALLY.off = true; show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
   await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); await loadGiant(); await loadPuppets(); await loadTwins(); readyCaustics(); readyBounce(); LIT.uMir.value = noMirror(); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
-  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); drawSlowNote(); requestAnimationFrame(t => { lastT = t; loop(t); });
+  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); drawSlowNote(); fetchPictures(); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
 // asks for the graphics-card code of everything in o: see 94_zgate.js. The driver works on it in the background.

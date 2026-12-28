@@ -210,9 +210,10 @@ const doorEdge = () => lkGeo('umDoorE', () => { const w = DOOR_W / 2, s = new TH
 // ============================================================ HAND PUPPETS: animals sculpted out of ink. Their shapes are in 86_zzz_tpuppets_data.js
 const PUPPET_GEO = {};
 // once, while the game loads
+askForModels(Object.values(PUPPET_DATA).map(D => D.z));
 async function loadPuppets() {
   for (const k in PUPPET_DATA) {
-    const D = PUPPET_DATA[k], zip = Uint8Array.from(atob(D.z), c => c.charCodeAt(0)), n = D.nv, B = new Uint8Array(await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    const D = PUPPET_DATA[k], n = D.nv, B = new Uint8Array(await modelNumbers(D.z));
     let at = 0;
     // numbers are kept as steps from the one before: all the low bytes, then all the high ones
     const column = count => { const o = new Int32Array(count); let sum = 0; for (let i = 0; i < count; i++) { const x = B[at + i] | B[at + count + i] << 8; o[i] = sum += x & 1 ? -(x + 1) / 2 : x / 2; } at += count * 2; return o; };
@@ -226,7 +227,6 @@ async function loadPuppets() {
     g.setIndex(new THREE.BufferAttribute(ix, 1));
     g.computeVertexNormals();
     PUPPET_GEO[k] = g;
-    delete D.z;
   }
 }
 // living ink. rim: colour of the light along the edge. gone: 0 whole, 1 all smoke. foot: below this height it frays away, fray: over how many metres. eye: how brightly the eyes burn

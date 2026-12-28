@@ -5,8 +5,9 @@ const TWIN = { ready: false, parts: {}, pool: {}, tears: [], n: 0 };
 const TWIN_MOST = 6;   // how many of each part are kept to be used again
 const PART_LEN = { lullArm: 7, dreadArm: 7, lullHead: 3.6, dreadHead: 3.6, lullTail: 8, dreadTail: 8 };   // from the tear to the last bone of the chain, at full size
 
+askForModels([TWINS_DATA.shape]);
 async function loadTwins() {
-  const zip = Uint8Array.from(atob(TWINS_DATA.shape), c => c.charCodeAt(0)), buf = new Uint8Array(await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  const buf = new Uint8Array(await modelNumbers(TWINS_DATA.shape));
   let at = 0;
   const bytes = n => buf.subarray(at, at += n);
   const lin = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c < .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); });
@@ -33,7 +34,6 @@ async function loadTwins() {
     TWIN.parts[name] = { g, rest, inv, par: D.par, local: rest.map((m, i) => D.par[i] < 0 ? m.clone() : inv[D.par[i]].clone().multiply(m)), chain: name === 'body' ? 0 : D.par.filter(p => p < 0).length };
     TWIN.pool[name] = [];
   }
-  TWINS_DATA.shape = null;
   TWIN.ready = true;
 }
 
