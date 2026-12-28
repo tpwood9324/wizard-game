@@ -1,10 +1,11 @@
 // ============================================================ THE MENU ROOM: one small, plain backdrop for the title screen, wardrobe, lobby and class select
 // It stands far outside every arena and never changes. While it is up, the arena, its sky and its sea are not drawn at all.
 const ROOM_R = 12.5;
-const ROOM = { on: false, root: null, g: null, dome: null, env: null, c: v3(-300, 0, -520), a: .5, mats: {},
+const ROOM = { on: false, slot: -1, root: null, g: null, dome: null, env: null, c: v3(-300, 0, -520), a: .5, mats: {},
   sky: { top: '#161a3c', mid: '#5a3a78', low: '#e2906c', sun: '#ffd9b0', sunI: 4.4, amb: 1.5, fog: '#8a6f86', stars: 0, exp: 1.15, dir: v3(.2, .5, .94).normalize() } };
 const menuRoom = () => ['home', 'ward', 'lobby', 'pick', 'draft', 'podium'].includes(screenNow);
-const skyNow = () => ROOM.on ? ROOM.sky : MAPS[W.map].sky;
+const skyNow = () => ROOM.on ? ROOM.slot >= 0 ? SCAPE.sky : ROOM.sky : MAPS[W.map].sky;
+const roomAt = () => ROOM.slot >= 0 ? scapeAt(ROOM.slot) : ROOM.c;   // the middle of whichever room is up
 // something to stand on, so that spells shown here find the ground
 const roomFloor = () => Object.assign(cylCol(ROOM.c.x, -6, ROOM.c.z, ROOM_R, 6), { floor: true });
 
@@ -165,7 +166,7 @@ function lightRoom(on) {
   scene.fog.color.set(s.fog);
   scene.environment = on ? ROOM.env.texture : envRT.texture;
   FX.exposure = on ? s.exp : M.exp;
-  sun.target.position.copy(on ? ROOM.c : _a.set(0, 0, 0));
+  sun.target.position.copy(on ? roomAt() : _a.set(0, 0, 0));
   sun.position.copy(on ? s.dir : W.sunDir).multiplyScalar(on ? 60 : far).add(sun.target.position);
   sun.shadow.normalBias = on ? .025 : M.big ? .06 : .045;
   c.left = c.bottom = -e;
@@ -175,16 +176,18 @@ function lightRoom(on) {
 }
 // puts up the room or the arena, whichever the screen calls for. Safe to call at any time: it does nothing unless something changed
 function stepRoom() {
-  const on = menuRoom();
-  if (on === ROOM.on && ROOM.root === W.root) return;
+  const menu = menuRoom(), slot = menu ? -1 : scapeSeen(), on = menu || slot >= 0;   // slot: which Dreamscape the camera is in, if any
+  if (on === ROOM.on && slot === ROOM.slot && ROOM.root === W.root) return;
   if (!ROOM.g) buildRoom();
-  if (on !== ROOM.on || !on) CAM.menu = false;   // the camera starts at the new place, it does not fly across
+  if (menu !== (ROOM.on && ROOM.slot < 0) || !on) CAM.menu = false;   // the camera starts at the new place, it does not fly across
   ROOM.on = on;
+  ROOM.slot = slot;
   ROOM.root = W.root;
   W.root.visible = skyMesh.visible = seaMesh.visible = !on;
-  ROOM.g.visible = ROOM.dome.visible = on;
+  ROOM.g.visible = ROOM.dome.visible = menu;
+  showScape(slot);
   lightRoom(on);
-  if (on) PV.pos.copy(ROOM.c); else arenaSpot(PV.pos);
+  if (menu) PV.pos.copy(ROOM.c); else if (!on) arenaSpot(PV.pos);
 }
 // where the preview wizard stands in the arena itself, which the shop still looks at
 function arenaSpot(p) {

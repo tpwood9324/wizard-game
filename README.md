@@ -45,6 +45,14 @@ The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there
 
 **Time trial:** break every target in a part to open its door, and run to the finish. One hit from anything breaks a target, cooldowns are always on, and the ultimate starts empty. The best time for each name and class is kept in your browser. The targets are `COURSE_TARGETS` in `src/59_zyards.js` and the rules are in `src/92_ztrial.js`.
 
+## The Dreamcaller
+
+He attacks through tears in the air with two creatures, **Lull** (dream) and **Dread** (nightmare). A spell marked `lull` in `src/20_zzz_xdream.js` leaves people drowsy for `DROWSY_FOR` seconds, and one marked `dread` hits drowsy people `DROWSY_HURT` harder and wakes them. `wind` is how long a tear glows before the blow. What the spells do is in `src/86_zzzy_dream.js`.
+
+The creatures are sculpted by `tools/dream/sculpt.py`, which writes `src/65_twins_data.js`. A `Limb` (`src/66_zzzzz_twins.js`) is one arm, head or tail that follows a curve from its tear, and `reachIn` puts limbs through tears for a while. Limbs and tears are kept and used again.
+
+**Waking Nightmare** is a summon (`UNIT.twins`), so the caster's own browser runs it. **Dreamscape** (`src/86_zzzy_scape.js`) takes up to `SCAPE_MOST` enemies and the caster to a bedroom far outside the arena. The host decides who goes in and when they wake (`dreamin`, `dreamout`). Whoever is inside draws only the room and everybody else only the arena, the same way the menus have a room of their own (`stepRoom` in `src/94_room.js`). There are four places for it (`SCAPE_N`), so four can happen at once.
+
 ## Supports
 
 The **Mask Carver** turns into whichever mask he has on. Press a mask's key to wear it, which changes his main attack and how he moves. It stays on until he swaps it or holds its key to take it off, and its wait starts then. Damage dealt fills one charge that he keeps when he changes masks (`fill` in the numbers). When it is full, the punch key does the finisher of whichever mask is on, and the mask stays on. The bull builds up speed and gores at a full run (`stepRun`), the monkey springs onto people and bounces off (`spring`), and the turtle stores the damage it takes for its next stomp (`soakOf`). The numbers are in `src/20_zzz_tcarver.js`, the bodies in `src/66_zzmasks.js` and the spells in `src/86_zzi_carver.js`.
