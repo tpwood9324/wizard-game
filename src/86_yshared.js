@@ -37,6 +37,7 @@ const spentMarks = (u, sp) => (sp.rupture ? venomOf(u) * sp.rupture : 0) + (sp.u
 // host only: may this hit do what it is trying to do? Returns the affliction, its length and its strength
 function newRules(u, by, sp, st, sd, sv, lingering) {
   if (lingering) return [st, sd, sv];
+  if (T < (u.prismU || 0) && by && !REACH.includes(sp.kind) && sp.cat !== 'ult') return [0, 0, 0];   // bent aside by a Glassblade's Refraction
   if (sp.stuff && body(u) && T >= (u.fullU || 0) && helpings(u) + sp.stuff >= FULL) return ['roll', ROLL_FOR, 1];
   if (st === 'silence' && !body(u)) return [0, 0, 0];
   if (st === 'dance') {

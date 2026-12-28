@@ -3,7 +3,7 @@
 // n: the group's name      w: how many portraits wide it is on the class select screen
 const ROLES = {
   damage: { n: 'Damage', w: 3, k: ['fire', 'storm', 'necro', 'venom', 'blood', 'hunt', 'card', 'bomb', 'paper'] },
-  melee: { n: 'Melee', w: 3, k: ['blade', 'fist', 'drake', 'wolf', 'carver', 'tickle', 'music'] },
+  melee: { n: 'Melee', w: 3, k: ['blade', 'glass', 'fist', 'drake', 'wolf', 'carver', 'tickle', 'music'] },
   zone: { n: 'Zone control', w: 3, k: ['ice', 'earth', 'water', 'gravity', 'craft', 'lore', 'rift', 'swarm'] },
   trick: { n: 'Trickster', w: 3, k: ['void', 'time', 'thread', 'angler', 'paint', 'food', 'puzzle'] },
   support: { n: 'Support', w: 3, k: ['lamp', 'smith', 'marrow', 'tea', 'divine', 'holy', 'nature'] }

@@ -13,6 +13,7 @@ const cursed = u => !!has(u, 'blind') && u.st.blind.si === SPELLS.cursedmask.i;
 // which spell a key really casts right now. '' means the key does nothing
 function formSpell(e, slot) {
   const id = e.build.slots[slot];
+  if (e.school === 'glass') return glassSpell(e, id);
   if (e.school !== 'carver') return id;
   if (slot === 'punch') return totemOn(e) || !wornBy(e) ? '' : BEASTS[masqOn(e) ? BEAST_KEYS[(e.masqN || 0) % 6] : wornBy(e)].end;   // one key for every finisher
   if (!id) return id;

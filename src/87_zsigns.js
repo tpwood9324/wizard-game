@@ -47,6 +47,7 @@ const SIGN = {
   smith: [['fist', UPW, INW, [.04, .1, -.02]], ['fist', AWAY, INW, [0, -.06, .06], .6], ['flat', AWAY, DOWNW, [0, .02, .16]]],
   // fighters, for as long as they have hands to spare: a fist, a grip, a set of claws
   fist: [['fist', UPW, INW, [0, 0, .02]], ['fist', AWAY, DOWNW, [0, .02, .06]], ['fist', AWAY, DOWNW, [0, .03, .18]]],
+  glass: [['flat', UPW, AWAY, [0, 0, .02]], ['claw', AWAY, DOWNW, [0, .03, .08]], ['open', AWAY, DOWNW, [0, .02, .16]]],
   drake: [['fist', ACROSS, DOWNW, [.04, 0, .02]], ['claw', UPW, AWAY, [0, .05, .04]], ['open', AWAY, DOWNW, [0, .03, .16]]],
   wolf: [['claw', UPW, BACK, [0, .02, .02]], ['claw', [-.4, .6, .6], AWAY, [-.05, .06, .04]], ['claw', AWAY, DOWNW, [.06, -.04, .16]]],
   // the tea witch pinches, lifts the lid and pours

@@ -48,6 +48,10 @@ function ownMeter(e) {
     if (!b) return q > 0 ? { id: 'maskoff', name: 'Mask charge', says: q < 1 ? Math.floor(q * 100) + '%' : 'Put a mask on', col: '#ff8a3c', fill: q, left: 0, hot: q >= 1, gains: true } : null;
     return { id: 'mask' + b, name: BEASTS[b].name + (kept ? ', ' + kept + ' stored' : ' Mask'), says: q < 1 ? Math.floor(q * 100) + '%' : TOUCH.on ? 'Ready' : 'Press ' + keyOf('punch'), col: PAINT[b][4], fill: q, left: 0, hot: q >= 1, gains: true };
   }
+  if (e.school === 'glass') {
+    const k = snapGrow(e), now = snapNow(e);
+    return { id: 'snap', name: 'Snap', says: now ? 'Swing now' : '', col: '#d9f2ff', fill: now ? 1 : k, left: 0, hot: now };
+  }
   if (e.school === 'fist') {
     const n = comboOf(e);
     return { id: 'combo', name: 'Combo', says: `Finisher +${n * 12}%`, col: '#ffc95a', n, most: COMBO_MAX, left: leftOf(e, 'combo', COMBO_FOR), hot: n >= COMBO_MAX };
