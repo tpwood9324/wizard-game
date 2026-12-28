@@ -2,7 +2,7 @@
 // Every class is in one group. The order here is the order on screen
 // n: the group's name      w: how many portraits wide it is on the class select screen
 const ROLES = {
-  damage: { n: 'Damage', w: 3, k: ['fire', 'storm', 'necro', 'venom', 'blood', 'hunt', 'card', 'bomb', 'paper'] },
+  damage: { n: 'Damage', w: 4, k: ['fire', 'storm', 'necro', 'venom', 'blood', 'hunt', 'card', 'bomb', 'paper', 'dream'] },
   melee: { n: 'Melee', w: 3, k: ['blade', 'fist', 'drake', 'wolf', 'carver', 'tickle', 'music'] },
   zone: { n: 'Zone control', w: 3, k: ['ice', 'earth', 'water', 'gravity', 'craft', 'lore', 'rift', 'swarm'] },
   trick: { n: 'Trickster', w: 3, k: ['void', 'time', 'thread', 'angler', 'paint', 'food', 'puzzle'] },
@@ -11,7 +11,7 @@ const ROLES = {
 // a second thing the class is good at, shown after its group
 const ROLE_ALSO = {
   necro: 'zone', venom: 'zone', bomb: 'zone', paper: 'trick',
-  carver: 'trick', tickle: 'trick', music: 'support',
+  dream: 'trick', carver: 'trick', tickle: 'trick', music: 'support',
   gravity: 'trick', lore: 'trick', rift: 'trick', swarm: 'trick',
   time: 'support', angler: 'zone', puzzle: 'zone', paint: 'support',
   holy: 'damage', nature: 'zone', divine: 'trick'

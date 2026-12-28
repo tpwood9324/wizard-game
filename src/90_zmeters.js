@@ -7,7 +7,8 @@ const STACKS = [
   { id: 'stuffed', name: 'Stuffed', glyph: 'meat', col: '#ffd06a', most: FULL, lasts: 9, count: u => Math.floor(helpings(u) + .05) },
   { id: 'venom', name: 'Venom', glyph: 'snake', col: '#c8f04a', most: VENOM_MAX, lasts: 6, count: u => Math.floor(venomOf(u)) },
   { id: 'stitch', name: 'Stitched', glyph: 'needle', col: '#ff9fb4', most: STITCH_MAX, lasts: 9, count: u => Math.floor(stitchesOf(u) + .05) },
-  { id: 'barb', name: 'Hooked', glyph: 'agHook', col: '#a8f4ff', most: BARBS, lasts: 4, count: u => barbsOf(u) }
+  { id: 'barb', name: 'Hooked', glyph: 'agHook', col: '#a8f4ff', most: BARBS, lasts: 4, count: u => barbsOf(u) },
+  { id: 'drowsy', name: 'Drowsy', glyph: 'drMoon', col: '#c9a6ff', most: 1, lasts: DROWSY_FOR, count: u => isDrowsy(u) ? 1 : 0 }
 ];
 const leftOf = (u, n, lasts) => has(u, n) ? clamp((u.st[n].u - T) / lasts, 0, 1) : 0;
 const secsOf = (u, n) => Math.max(1, Math.ceil(u.st[n].u - T)) + ' s';
@@ -35,6 +36,7 @@ function ownMeter(e) {
     const n = foresightOf(e);
     return { id: 'foresight', name: 'Foresight', says: n >= FORESIGHT ? 'Next prophecy +50%' : '', col: '#c8b8ff', n, most: FORESIGHT, left: 0, hot: n >= FORESIGHT };
   }
+  if (e.school === 'dream') return e.dream && e.dream.by === e.id ? { id: 'scape', name: 'Dreamscape', says: secsOf(e, 'dream'), col: '#ff9ad8', fill: leftOf(e, 'dream', SPELLS.dreamscape.dur), left: 0, hot: true } : null;
   if (e.school === 'swarm') {
     if (has(e, 'greatswarm')) return { id: 'great', name: 'The Great Swarm', says: secsOf(e, 'greatswarm'), col: '#ffd86a', fill: leftOf(e, 'greatswarm', SPELLS.greatswarm.dur), left: 0, hot: true };
     const n = nestsOf(e).length;

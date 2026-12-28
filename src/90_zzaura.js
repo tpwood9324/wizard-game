@@ -22,6 +22,7 @@ const AURAS = {
   root: { col: '#a3d060', move: 'stay', deep: .25, line: 1, path: 'M0-5A3.500 5 0 1 0 0 5 3.500 5 0 1 0 0-5M0-10V-5M0 5V10' },
   frost: { col: '#c8f1ff', move: 'stay', deep: .6, line: 1, path: 'M0-9V9M-8-4.500 8 4.500M-8 4.500 8-4.500M-3-8 0-5 3-8M-3 8 0 5 3 8' },
   held: { col: '#fff0a8', move: 'stay', deep: .2, path: 'M0-10 2.600-3.500 9.500-3 4.200 1.400 5.900 8.100 0 4.400-5.900 8.100-4.200 1.400-9.500-3-2.600-3.500Z' },
+  drowsy: { col: '#c9a6ff', move: 'down', deep: .28, line: 1, path: 'M-9-8H-1L-9 1H-1M2-1H9L2 7H9' },
   mute: { col: '#b9b9e6', move: 'down', deep: .25, line: 1, path: 'M-8-7H8V4H0L-4 8V4H-8ZM-3-4 3 1M3-4-3 1' },
   weak: { col: '#a79aa8', move: 'down', deep: .2, path: 'M0 10 9 0H4V-9H-4V0H-9Z' },
   piece: { col: '#ffd84a', move: 'stay', deep: .22, path: 'M-8-6H-2.500C-5-11 5-11 2.500-6H8V-1C13-3.500 13 6 8 3.500V9H2.500C5 4 -5 4 -2.500 9H-8V3.500C-3 6-3-3.500-8-1Z' },
@@ -37,7 +38,7 @@ const AURA_OF = {
   quick: 'quick', hidden: 'unseen', flat: 'unseen', light: 'light', glide: 'light',
   slow: 'slow', heavy: 'slow', burn: 'burn', poison: 'toxic', venom: 'toxic', age: 'toxic', bleed: 'bleed', root: 'root', freeze: 'frost',
   stun: 'held', float: 'held', dance: 'held', laugh: 'held', grab: 'held', roll: 'held', baby: 'held', puzzled: 'piece', riddle: 'piece', scramble: 'mixed',
-  silence: 'mute', shushed: 'mute', jinx: 'mute', wither: 'weak', lit: 'shown', glow: 'shown', mark: 'shown', starmark: 'shown', doom: 'shown'
+  drowsy: 'drowsy', silence: 'mute', shushed: 'mute', jinx: 'mute', wither: 'weak', lit: 'shown', glow: 'shown', mark: 'shown', starmark: 'shown', doom: 'shown'
 };
 const AURA_CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);   // then they fade in and out where they are
 const AUR = { on: {}, motes: [], who: 0, armour: 0, hp: 0, healed: 0, mendK: 0, drip: 0, blank: true, w: 0, h: 0 };
