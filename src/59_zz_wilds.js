@@ -18,7 +18,7 @@ ARENAS.emerald = K => {
     const m = S.m, T = (x, z, r, h) => tree(m * x, m * z, r, h);
     S.den(42.4, 8.4);
     // the rock in the middle, a path up it from each side
-    if (m > 0) { S.mesa(0, 0, 6.8, 4); K.pack(0, 4, 0, 'surge'); }
+    if (m > 0) { S.mesa(0, 0, 6.8, 4); }
     S.trail(0, 16.8, 0, 6.2, 0, 4, 4.4); S.lowRock(3.8, 2.4, 2.6, 1.3, .8, 4); S.pack(-4.4, 4, 2.4);
     // a long ledge under each cliff, a path at both ends
     S.ledge(38.6, -13, 38.6, 13, 6.4, 4); S.trail(34.6, 29.6, 35.6, 17.6, 0, 4, 4.4); S.trail(34.6, -29.6, 35.6, -17.6, 0, 4, 4.4);
@@ -66,7 +66,7 @@ ARENAS.redcliff = K => {
   wildWater(0, -.17, 0, { w: 74, d: 9.4 });
   for (let i = 0; i < 40; i++) { const x = -31 + i * 1.6, s = i % 2 ? 1 : -1, q = seeded(i + 3)(); K.put('rock', G.rock[i % 4].clone().scale(.45 + q * .5, .3 + q * .22, .4 + q * .3), x, -.12, s * (4.5 + q * .5), q * 6); }
   mover(K, [['bark', 0, -.3, 0, 4.4, .34, 3], ['wood', 0, -.02, 1.2, 4.4, .12, .3, 0, 1], ['wood', 0, -.02, -1.2, 4.4, .12, .3, 0, 1]], t => [22 * Math.sin(t * .22), .02 + .04 * Math.sin(t * 1.4), 0, .06 * Math.sin(t * .7)]);
-  K.pack(0, 4, 0, 'surge');
+ 
   const palms = [], tufts = [];
   wildHalves(K, S => {
     const m = S.m, hoodoo = (x, z, r, h) => { rockPrism(K, roundOutline(m * x, m * z, r * .86), 0, h, { top: 'rock' }); W.cols.push(cylCol(m * x, 0, m * z, r * .9, h)); for (const [y, k, t] of [[h, 1.5, .8], [h + .8, 1.1, .7]]) { K.put('rock', K.boxUV(new THREE.SphereGeometry(1, 14, 8).scale(r * k, t * .62, r * k).toNonIndexed()), m * x, y + t * .4, m * z); W.cols.push(cylCol(m * x, y, m * z, r * k * .86, t)); } };
@@ -109,7 +109,7 @@ ARENAS.cenote = K => {
   wildGround(K, 10, { y: -.55, mat: 'rock' }); wildGround(K, 9.4, { y: -.28, ri: 7.8, mat: 'rock' }); wildGround(K, 42, { ri: 8.7 }); cliffWall(K, R, H, { lean: .06, step: 1.1, hills: 3 });
   wildWater(0, -.15, 0, { r: 9 });
   for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283, q = seeded(i + 40)(); K.put('rock', G.rock[i % 4].clone().scale(.6 + q * .4, .24 + q * .12, .4 + q * .2), Math.sin(a) * 8.8, -.08, Math.cos(a) * 8.8, a); }
-  K.cyl(0, -.6, 0, 2.6, .9, 'rock', { seg: 24 }); K.pack(0, .3, 0, 'surge');
+  K.cyl(0, -.6, 0, 2.6, .9, 'rock', { seg: 24 });
   // lily pads that drift round the pool
   for (let i = 0; i < 5; i++) { const pad = mover(K, [['hedge', 0, -.14, 0, 1.7, .14, 1.7]], t => { const a = i * 1.2566 + t * .16; return [Math.sin(a) * 5.6, .02 + .03 * Math.sin(t * 1.1 + i), Math.cos(a) * 5.6, a * 1.4]; }, []), leaf = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.25, .1, 40, 1, false, .25, 5.9).translate(0, -.05, 0), new THREE.MeshStandardMaterial({ color: '#3f7a34', roughness: .5, normalMap: TEX.cloth.normalMap })); leaf.receiveShadow = true; pad.g.children[0].visible = false; pad.g.add(leaf); W.rot.splice(W.rot.indexOf(pad.cols[0].c), 1); pad.cols[0].c = cylCol(0, 0, 0, 1.3, .14); W.rot.push(pad.cols[0].c); if (i % 2) { const f = new THREE.Mesh(blossomGeo(.42), leafSkin()); f.position.set(.5, .04, .4); pad.g.add(f); } }
   for (const o of [0, 180]) { arcTrail(K, 28.4, o + 23, o + 41, 0, 3.4, 4.4); arcLedge(K, 25, 35, o + 39, o + 86, 3.4); arcTrail(K, 31, o + 68, o + 88, 3.4, 6.8, 4); arcLedge(K, 25.6, 35, o + 86, o + 130, 6.8); }
@@ -140,7 +140,7 @@ ARENAS.redwood = K => {
   // the tree on stilts
   trunk(K, 0, 0, 3.3, 28, { y: 4.4 }); crown(0, 27, 0, 5.4);
   for (let i = 0; i < 6; i++) { const a = i * 1.0472 + .52, s = Math.sin(a), c = Math.cos(a); K.put('bark', curveTube([[s * 2.6, 7, c * 2.6], [s * 3.3, 4.6, c * 3.3], [s * 4.4, 2.6, c * 4.4], [s * 5, .9, c * 5], [s * 6, -.4, c * 6]], .95, .5, 22, 12), 0, 0, 0); leanCols(s * 5.3, 0, c * 5.3, s * 3.2, 4.6, c * 3.2, .62); }
-  W.cols.push(cylCol(0, 4.1, 0, 3.4, 1)); K.pack(0, 0, 0, 'surge');
+  W.cols.push(cylCol(0, 4.1, 0, 3.4, 1));
   wildHalves(K, S => {
     const m = S.m, T = (x, z, r, h = 28) => { S.trunk(x, z, r, h); crown(m * x, h - 4, m * z, r * 1.3 + 1.6); };
     S.den(28.8, 7, 15);
@@ -168,7 +168,7 @@ ARENAS.frosthorn = K => {
   wildGround(K, 60); cliffWall(K, R, H, { lean: .3, step: 1.2, hills: 9 });
   // the lake, frozen right through
   const ice = new THREE.Mesh(new THREE.CircleGeometry(1, 80).rotateX(-Math.PI / 2), pbr('marble', '#8cc8e4', { roughness: .22, envMapIntensity: 1.5 })); { const p = ice.geometry.attributes.position, u = ice.geometry.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), r = i ? 13.4 + 1.1 * Math.sin(a * 2 + .7) + .7 * Math.sin(a * 6) : 0; p.setXYZ(i, Math.sin(a) * r, 0, Math.cos(a) * r); u.setXY(i, p.getX(i) / 7, p.getZ(i) / 7); } } ice.position.y = .045; ice.receiveShadow = true; W.root.add(ice);
-  K.cyl(0, 0, 0, 2.4, .4, 'rock', { seg: 24 }); K.pack(0, .4, 0, 'surge');
+  K.cyl(0, 0, 0, 2.4, .4, 'rock', { seg: 24 });
   wildHalves(K, S => {
     const m = S.m, pine = (x, z, k) => { pines.push([m * x, 0, m * z, k]); W.cols.push(cylCol(m * x, 0, m * z, .34 * k, 3 * k)); K.put('bark', new THREE.CylinderGeometry(.2 * k, .34 * k, 2.4 * k, 9), m * x, 1.1 * k, m * z); };
     S.den(44.2, 8.4);
@@ -198,7 +198,7 @@ ARENAS.cove = K => {
   wildHalves(K, S => {
     const m = S.m;
     S.den(28.6, 7, 15);
-    S.mesa(10.4, 5, 4.2, 4); S.trail(17.6, 15.6, 12.2, 8, 0, 4, 3.8); if (m > 0) { S.arch([7.6, 3.6], [-7.6, -3.6], 4, 3.6, 2.6, 1); K.pack(0, 4, 0, 'surge'); } S.lowRock(12, 3.4, 1.1, 2.6, .5, 4); S.pack(9.4, 4, 7);
+    S.mesa(10.4, 5, 4.2, 4); S.trail(17.6, 15.6, 12.2, 8, 0, 4, 3.8); if (m > 0) { S.arch([7.6, 3.6], [-7.6, -3.6], 4, 3.6, 2.6, 1); } S.lowRock(12, 3.4, 1.1, 2.6, .5, 4); S.pack(9.4, 4, 7);
     // a headland ledge with a sea cave under it
     S.ledge(-15.6, 23, -15.6, 31, 2, 3.2); S.ledge(-24.6, 23, -24.6, 31, 2, 3.2); S.roof(-20.1, 24.6, -20.1, 31, 6.6, 3.1, 4.4); S.trail(-30, 9.4, -26.4, 20.4, -.4, 4.4, 3.6); S.pack(-20, 0, 29.6); S.lowRock(-18, 21, 3.2, 1.1, .1, 4.4); S.pack(-22, 4.4, 26.6); S.vent(-20, 0, 15.6, 17.4);
     S.ledge(27.6, 21, 21.6, 28, 4.4, 3.4); S.trail(31.4, 8.6, 29, 18.4, -.4, 3.4, 3.8); S.lowRock(24.6, 21.6, 3, 1.1, -.7, 3.4); S.pack(26, 3.4, 26);

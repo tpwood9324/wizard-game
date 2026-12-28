@@ -58,7 +58,7 @@ function drawHud(dt) {
   if (me && !me.dead || MS.ph !== 'fight') { show('dcard', false); show('recap', false); } if (T > ui.banT) $('ban').style.opacity = Math.max(0, +$('ban').style.opacity - dt * 4); $('hurt').style.opacity = Math.max(FX.hurt, me && !me.dead && me.hp < me.maxHp * .3 ? .35 + .15 * Math.sin(T * 6) : 0);
   if (me) {
     const k = clamp(me.hp / me.maxHp, 0, 1); $('hpn').innerHTML = `${Math.ceil(Math.max(0, me.hp))} <small>/ ${me.maxHp}${me.shieldU > T && me.shield > 0 ? ' + ' + Math.round(me.shield) : ''}</small>`; const b = $('hpb').children; b[0].style.transform = b[1].style.transform = `scaleX(${k})`; b[2].style.transform = `scaleX(${me.shieldU > T ? clamp(me.shield / me.maxHp, 0, 1) : 0})`; barMood(k);
-    const L = { safe: [me.sanc && MS.ph === 'fight' ? sancLeft(me) > 0 ? 'Safe in here for ' + Math.ceil(sancLeft(me)) : 'Time to go' : 'Protected ' + (MS.ph === 'fight' && me.st.safe ? Math.max(1, Math.ceil(me.st.safe.u - T)) : ''), '#ffffff'], burn: ['Burning', '#ff8a4a'], poison: ['Poisoned', '#b6f05a'], slow: ['Slowed', '#8fdcff'], root: ['Rooted', '#c2e86a'], freeze: ['Frozen', '#c8f1ff'], stun: ['Stunned', '#ffe27a'], haste: ['Quick', '#ffe14a'], surge: ['Ley surge', '#ff8272'], float: ['Suspended', '#d3b0ff'], heavy: ['Crushed', '#b98bff'], light: ['Weightless', '#ead6ff'], blind: ['Blinded', '#ff7a86'], hidden: ['Unseen', '#9dffb8'], encase: ['Untouchable', '#c8f1ff'], parry: ['Parrying', '#bfe0ff'], edge: ['Sharpened', '#ff8272'], bleed: ['Bleeding', '#ff8a96'], frenzy: ['Frenzy', '#ff5a72'], rig: ['War Rig', '#9ff2ff'], age: ['Ageing', '#ffd9a0'], mark: ['Marked', '#ffd9a0'], borrow: ['Borrowed time', '#8ff0d8'], laugh: ['Laughing', '#ff9fe6'], grab: ['Grabbed', '#ff9fe6'], ...newLabels(me) }; const s = Object.keys(L).filter(n => has(me, n)).map(n => `<span style="color:${L[n][1]}">${L[n][0]}</span>`).join(''); if ($('sts').innerHTML !== s) $('sts').innerHTML = s;
+    const L = { safe: [me.sanc && MS.ph === 'fight' ? sancLeft(me) > 0 ? 'Safe in here for ' + Math.ceil(sancLeft(me)) : 'Time to go' : 'Protected ' + (MS.ph === 'fight' && me.st.safe ? Math.max(1, Math.ceil(me.st.safe.u - T)) : ''), '#ffffff'], burn: ['Burning', '#ff8a4a'], poison: ['Poisoned', '#b6f05a'], slow: ['Slowed', '#8fdcff'], root: ['Rooted', '#c2e86a'], freeze: ['Frozen', '#c8f1ff'], stun: ['Stunned', '#ffe27a'], haste: ['Quick', '#ffe14a'], float: ['Suspended', '#d3b0ff'], heavy: ['Crushed', '#b98bff'], light: ['Weightless', '#ead6ff'], blind: ['Blinded', '#ff7a86'], hidden: ['Unseen', '#9dffb8'], encase: ['Untouchable', '#c8f1ff'], parry: ['Parrying', '#bfe0ff'], edge: ['Sharpened', '#ff8272'], bleed: ['Bleeding', '#ff8a96'], frenzy: ['Frenzy', '#ff5a72'], rig: ['War Rig', '#9ff2ff'], age: ['Ageing', '#ffd9a0'], mark: ['Marked', '#ffd9a0'], borrow: ['Borrowed time', '#8ff0d8'], laugh: ['Laughing', '#ff9fe6'], grab: ['Grabbed', '#ff9fe6'], ...newLabels(me) }; const s = Object.keys(L).filter(n => has(me, n)).map(n => `<span style="color:${L[n][1]}">${L[n][0]}</span>`).join(''); if ($('sts').innerHTML !== s) $('sts').innerHTML = s;
     drawBar(); drawFlagMe();
     if (me.dead && MS.ph === 'fight' && !KC.on) { if (T > ui.banT - .4) { $('ban').style.opacity = 1; ui.banT = T + .4; const h = $('ban').children; h[0].textContent = me.respawn ? Math.max(1, Math.ceil(me.respawn - T)) : 'Out this round'; h[1].textContent = me.respawn ? 'until you return' : 'Your team has no respawns left. Watching ' + ((CAM.spec && CAM.spec.name) || 'the arena'); } }
   }
@@ -232,7 +232,9 @@ const WARD_TABS = {
   outfit: { n: 'Outfit', keys: ['form', 'fit', 'sh', 'back'], close: 0 },
   weapon: { n: 'Weapon', keys: [], close: 0 },
   head: { n: 'Head', keys: ['hat', 'hair', 'hairc'], close: 1 },
-  face: { n: 'Face', keys: ['face', 'skin'], close: 1 },
+  face: { n: 'Face', keys: ['face', 'eye', 'skin'], close: 1 },
+  extras: { n: 'Extras', keys: ['neck', 'waist'], close: .35 },
+  magic: { n: 'Familiar', keys: ['pet', 'feet'], close: 0 },
   colour: { n: 'Colours', keys: ['pat', 'dye', 'c1', 'c2', 'met', 'glow'], close: 0 }
 };
 const wardTab = { now: 'sets', look: '' };   // look: the class on show while its weapon is being picked
@@ -244,6 +246,7 @@ function wardOption(id, k) {
   const chips = L.map((o, i) => {
     const on = now === i;
     if (S.o) return `<button data-k="${id}" data-i="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}">${o}</button>`;
+    if (o === 'glow') return `<button data-k="${id}" data-i="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}">Same as magic</button>`;
     return `<button data-k="${id}" data-i="${i}" class="sw ${on ? 'on' : ''}" aria-pressed="${on}" style="background:${o}" aria-label="${S.n} ${i + 1}"></button>`;
   });
   return `<div class="opt"><b>${S.n}</b><div class="chips">${chips.join('')}</div></div>`;
@@ -266,8 +269,31 @@ function pickWeapon(kind, i) {
   wardTab.look = weaponKind(save.school) === kind ? save.school : kind === 'staff' ? 'fire' : kind;
   wearSkin(save.skin);
 }
+// ---- your own looks, kept in this browser. A look is everything but the weapons, which each class remembers for itself
+const MY_LOOKS = 8;
+const swatches = k => '<i>' + ['c1', 'c2', 'met', 'glow'].map(id => `<u style="background:${SKIN[id].c[k[id]]}"></u>`).join('') + '</i>';
+const bareLook = code => code.split('_')[0].slice(0, SKIN_KEYS.length).padEnd(SKIN_KEYS.length, '0');
+if (!Array.isArray(save.looks)) save.looks = [];
+save.looks = save.looks.filter(q => typeof q === 'string').slice(0, MY_LOOKS).map(bareLook);
+function wardMine() {
+  const now = bareLook(save.skin), have = save.looks.includes(now), full = save.looks.length >= MY_LOOKS;
+  const L = save.looks.map((code, i) => {
+    const k = parseSkin(code), on = code === now;
+    return `<div class="mine2"><button data-look="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}">${swatches(k)}${SKIN.fit.o[k.fit]}<small>${SKIN.hat.o[k.hat]}</small></button><button data-drop="${i}" class="drop" aria-label="Delete saved look ${i + 1}">×</button></div>`;
+  }).join('');
+  const say = have ? 'This look is saved' : full ? 'All ' + MY_LOOKS + ' places are full' : 'Save this look';
+  return `<div class="opt"><b>Your looks</b><div class="sets">${L}</div><div class="chips" style="margin-top:8px"><button id="lookSave" ${have || full ? 'disabled' : ''}>${say}</button></div></div>`;
+}
+function saveLook() {
+  save.looks.push(bareLook(save.skin));
+  wearSkin(save.skin);
+}
+function dropLook(i) {
+  save.looks.splice(i, 1);
+  wearSkin(save.skin);
+}
 function wardSets(k) {
-  return '<div class="sets">' + SETS.map((q, i) => {
+  return '<b style="display:block;margin:0 0 6px">Ready-made looks</b><div class="sets">' + SETS.map((q, i) => {
     const on = wearing(k, suited(q.o, k.form)), c = id => SKIN[id].c[q.o[id]];
     return `<button data-set="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}"><i><u style="background:${c('c1')}"></u><u style="background:${c('c2')}"></u><u style="background:${c('met')}"></u><u style="background:${c('glow')}"></u></i>${q.n}</button>`;
   }).join('') + '</div>';
@@ -275,7 +301,7 @@ function wardSets(k) {
 function drawWard() {
   const k = parseSkin(save.skin);
   $('wardTabs').innerHTML = Object.keys(WARD_TABS).map(t => `<button data-t="${t}" class="${wardTab.now === t ? 'on' : ''}" aria-pressed="${wardTab.now === t}">${WARD_TABS[t].n}</button>`).join('');
-  $('wardOpts').innerHTML = wardTab.now === 'sets' ? wardOption('form', k) + wardSets(k) : wardTab.now === 'weapon' ? wardWeapons() : WARD_TABS[wardTab.now].keys.map(id => wardOption(id, k)).join('');
+  $('wardOpts').innerHTML = wardTab.now === 'sets' ? wardOption('form', k) + wardMine() + wardSets(k) : wardTab.now === 'weapon' ? wardWeapons() : WARD_TABS[wardTab.now].keys.map(id => wardOption(id, k)).join('');
 }
 function wearSkin(code) {
   save.skin = withArms(code);
@@ -298,6 +324,9 @@ $('wardTabs').addEventListener('click', e => {
 $('wardOpts').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.id === 'lookSave') { saveLook(); return; }
+  if (b.dataset.look) { wearSkin(save.looks[+b.dataset.look]); return; }
+  if (b.dataset.drop) { dropLook(+b.dataset.drop); return; }
   if (b.dataset.w) { pickWeapon(b.dataset.w, +b.dataset.i); return; }
   if (b.dataset.set) { wearSkin(skinWith(save.skin, suited(SETS[+b.dataset.set].o, parseSkin(save.skin).form))); return; }
   const key = b.dataset.k, i = +b.dataset.i, was = parseSkin(save.skin);

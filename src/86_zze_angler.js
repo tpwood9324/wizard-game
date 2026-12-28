@@ -221,6 +221,7 @@ KIND.crabpot = (c, o, dir, t) => {
   after(.45, () => { splashUp(v3(p.x, p.y + .2, p.z), .8, 3); sfx('clunk', p, .9, .8); });
   zones.push({ c, custom: true, mine: e.id, t0: T, u: T + sp.dur, gone: false, step() {
     if (this.gone || T > this.u) { L2.dead = true; fxImpact('angler', v3(p.x, p.y + .4, p.z), .6); return false; }
+    floorCarry(p);
     if (T - this.t0 < 1) return true;
     for (const u of foes(e.team)) if (Math.hypot(u.pos.x - p.x, u.pos.z - p.z) < 1.9 && Math.abs(u.pos.y - p.y) < 1.8) { who = u; break; }
     if (!who) return true;

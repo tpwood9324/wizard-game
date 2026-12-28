@@ -37,13 +37,14 @@ function placeMover(m, t, dt) {
 }
 const moverUnder = p => { for (const m of W.movers) for (const q of m.cols) if (Math.abs(p.y - q.c.y1) < .6 && inside(q.c, p.x, p.z, .25)) return m; return null; };
 // moves a point along with the floor it stands on, and says which floor that was
-function floorCarry(p) {
+function floorCarry(p, walks) {
+  if (TILES.length && !walks) { const up = tileSurface(p, .55); if (up) return up; }
   const m = W.movers.length ? moverUnder(p) : null; if (m) { if (m.da) spinPoint(p, m.da, m.x - m.dx, m.z - m.dz); p.x += m.dx; p.y += m.dy; p.z += m.dz; return m; }
   const o = W.rotors.length ? rotorUnder(p) : null; if (o) spinPoint(p, o.da, o.cx, o.cz); return o;
 }
-// carries whoever stands on a moving floor, and lets them keep that speed when they jump off it
+// carries whoever stands on a moving floor, and lets them keep that speed when they jump off it. A flag never gets a ride on a sliding tile
 function ride(e) {
-  const o = e.g ? floorCarry(e.pos) : null; if (o) { e.ridden = o; return; } const r = e.ridden; if (!r) return; e.ridden = null; if (e.g) return;
+  const o = e.g ? floorCarry(e.pos, true) : null; if (o) { if (o.tile && !o.tile.big && carrying(e)) { e.pos.x -= o.dx; e.pos.z -= o.dz; return; } e.ridden = o; return; } const r = e.ridden; if (!r) return; e.ridden = null; if (e.g) return;
   if (r.at) { e.vel.x += r.vx; e.vel.z += r.vz; } else { e.vel.x += (e.pos.z - r.cz) * r.w; e.vel.z -= (e.pos.x - r.cx) * r.w; }
 }
 function stepMoving(dt) {

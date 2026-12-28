@@ -59,6 +59,8 @@ const SIGN = {
   marrow: [['open', UPW, AWAY, [0, -.02, .02]], ['claw', [-.5, .6, .6], DOWNW, [-.06, .04, .06]], ['open', AWAY, DOWNW, [0, .02, .16]]],
   // the swarmcaller cups them, lifts them out, and lets them go
   swarm: [['cup', [-.3, .3, .9], SKYW, [0, -.08, .02]], ['claw', [-.4, .7, .5], AWAY, [-.05, .05, .05]], ['open', [0, .3, 1], SKYW, [0, .02, .17]]],
+  // the tileshifter lays a palm on the floor, lifts it, and turns it
+  tile: [['flat', AWAY, DOWNW, [0, -.1, .04]], ['flat', AWAY, SKYW, [0, .04, .06]], ['open', [0, .3, 1], DOWNW, [0, .02, .16]]],
   // the shadowthief makes puppets: a head, a head with its mouth open, and then it lets go
   umbra: [['bless', [-.7, .4, .5], INW, [-.06, 0, .02]], ['horns', [-.6, .5, .6], BACK, [-.02, .05, .05]], ['open', [0, .3, 1], DOWNW, [0, .02, .17]]],
   arcane: [['pinch', UPW, INW, [0, 0, .02]], ['open', UPW, AWAY, [0, .04, .1]], ['open', [0, .7, .7], AWAY, [0, .03, .14]]]
@@ -121,6 +123,7 @@ const GESTURE_FOR = {
   nest: 'press', hive: 'call', swfrenzy: 'burst', herd: 'shape', locusts: 'raise', moths: 'mend', scatter: 'vanish', tradeplaces: 'turn', greatswarm: 'spread',
   lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', goodasnew: 'spread',
   tangram: 'spread', dominoes: 'call', blockdrop: 'fall', quarterturn: 'turn', jigwall: 'raise', knightmove: 'jump', stepstones: 'press', grandcube: 'fall', labyrinth: 'raise',
+  tremor: 'crack', raisetile: 'raise', stairway: 'raise', battlements: 'raise', slidefloor: 'go', springtile: 'press', fliptile: 'turn', checkerboard: 'spread', capstone: 'fall', mendsquare: 'mend', walkway: 'pull', greatdial: 'circle',
   longshadow: 'crack', pickpocket: 'pull', shadewolf: 'shape', shadecroc: 'press', standin: 'shape', sink: 'vanish', castoff: 'go', tradeshadows: 'turn', falsedoor: 'raise', mutiny: 'call'
 };
 const SIGN_GATHER = [

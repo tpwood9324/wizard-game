@@ -9,6 +9,13 @@ const GATE_RUSH = clamp((navigator.hardwareConcurrency || 4) - 2, GATE_MOST, 12)
 // Drawing with it in that time stops the game for seconds. There, a shader is left to settle for as long as its place in that line needs.
 // GATE.stage: how long that is for one shader, in ms. 0 where there is no such wait
 function gaugeDriver() {
+  const each = timeShader() / 2;
+  GATE.each = each;
+  GATE.stage = each > 50 || /[?&]cold\b/.test(location.search) ? clamp(each, 256, 290) : 0;
+  checkSlow(each * 2);   // see 94_zslow.js
+}
+// builds one very small shader that no browser has kept from before, and says how many ms it took
+function timeShader() {
   const gl = renderer.getContext(), n = Math.random().toFixed(7), t0 = performance.now(), p = gl.createProgram(), made = [];
   for (const [type, src] of [[gl.VERTEX_SHADER, `void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.${n.slice(2)}-1.,0.,1.);}`], [gl.FRAGMENT_SHADER, `precision highp float;out vec4 c;void main(){c=vec4(gl_FragCoord.x+${n});}`]]) {
     const s = gl.createShader(type);
@@ -19,11 +26,10 @@ function gaugeDriver() {
   }
   gl.linkProgram(p);
   gl.getProgramParameter(p, gl.LINK_STATUS);
-  const each = (performance.now() - t0) / 2;
-  GATE.each = each;
-  GATE.stage = each > 50 || /[?&]cold\b/.test(location.search) ? clamp(each, 256, 290) : 0;
+  const took = performance.now() - t0;
   gl.deleteProgram(p);
   for (const s of made) gl.deleteShader(s);
+  return took;
 }
 // what a program costs there: each half that has not been seen before takes its turn, and the ones that work out stone and reflections are three times as long
 const HALF = { cost: new WeakMap(), seen: new Set() };

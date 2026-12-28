@@ -61,6 +61,8 @@ The **Shadowthief** fights with two bodies. Cast Off sends her shadow along the 
 
 The **Diviner** keeps people from getting hurt instead of healing them. She sends out her crystal ball (`e.orb`), which shows enemies near it through walls every four seconds (`ORB_SEES`), can be shot down (`ORB_HP`) and can be cast from. Scrying Pool puts her own camera in it. Foretold hits, undone deaths, fizzled spells, fulfilled dooms and enemies caught in a Circle of Omens each give Foresight (`cameTrue`), and three of those make her next prophecy half again as strong (`foretell`). Every way of dying goes through `undone` first, which is where Second Chance and her ultimate, The Grand Vision, step in. What her team sees through walls is only drawn on their own screens (`stepSights`). The numbers are in `src/20_zzz_wdiviner.js`, the ball in `src/66_zzzz_diviner.js`, the spells in `src/86_zzp_diviner.js` and the ultimate in `src/86_zzq_vision.js`. The Grand Vision is painted on the sky, behind everything else. If a full moon, an eclipse or the tea dome already has the sky, only the eye opens, smaller and out of its way, and the light stays theirs. The Watcher's eye pushes it aside too. That is `skyShare`; a new ultimate that fills the sky should be added there.
 
+The **Tileshifter** moves the arena's floor. A raised tile is a small moving floor of its own (`addTile` in `src/51_ztiles.js`), so feet, bodies, sight and shots already know about it, and everything on it goes with it: people, summons, flasks, tags, traps, puddles and marks. Her machine works out where a tile fits (`tileSite`) and tells everybody (the `tile`, `tilego`, `tiledown` and `dial` messages), so every machine holds the same tiles. Nothing goes up on a spawn platform, a flag stand, a jump pad, the hill or a floor that already moves, and tiles stop short of ceilings. One wizard can have 14 up (`SHIFT.most`). Any Tileshifter can lower any raised tile by aiming Raise Tile at it. Things wider than a tile, such as a large fire, stay on the floor around it and still reach whoever is on top. Walls always stand on the arena's own floor: a new kind of wall should be added to `FLOORED` in `src/86_zzt_shift.js`. Something new that lies on the floor and remembers where it is should call `floorCarry` on that spot every step. Her names and numbers are in `src/20_zzz_xshift.js`, her staff in `src/66_zzzz_tilestaff.js`, her spells in `src/86_zzt_shift.js` and The Great Dial in `src/86_zzu_dial.js`.
+
 The **Lanternkeeper** and the **Runesmith** mostly help other people. A helping spell goes to the teammate you look at, who is marked with a green ring, or to yourself if nobody is in view. Healing, armour that soaks up damage and boosts all charge the helper's ultimate, and helping somebody within six seconds of their kill pays like an assist. That goes for every class that shields or heals its team.
 
 The Runesmith is the plain healer: what he throws heals, and healing somebody does not need becomes armour (`fixUp` in `src/86_zzh_smith.js`). A Patch Kit is opened by the host, the moment its wearer drops below 45% health.
@@ -77,13 +79,19 @@ Rage, the Mask Carver's charge, the Runefist's combo and the Maestro's crescendo
 
 ## Wardrobe
 
-The wardrobe has whole looks to put on in one press, and pages for building your own: 13 outfits, 24 kinds of headwear, 18 faces, 9 hairstyles, 14 backs, 8 kinds of shoulders and 20 patterns. A pattern can glow, be dyed in your other colour, or be stitched in metal.
+The wardrobe has whole looks to put on in one press, and pages for building your own: 13 outfits, 32 kinds of headwear, 24 faces, 14 hairstyles, 18 backs, 11 kinds of shoulders, 28 patterns, 8 things for the neck and 8 for the belt. A pattern can glow, be dyed in your other colour, or be stitched in metal.
 
 **Body** switches between male and female. Everything else you are wearing stays on. Every part is drawn once, for the male body, and `src/66_zform.js` refits it to the female one, so new parts fit both without extra work. The table `FORM` at the top of that file sets her proportions.
 
+**Your looks**, at the top of the first page, keeps up to eight looks of your own in this browser (`save.looks`). A saved look is everything except the weapons.
+
+**Familiar** has a small companion that hovers by the left shoulder, and magic that drifts round your feet. Both are only for looks. They are part of the body, so they disappear with it when a wizard turns invisible or changes shape. A familiar's builder may return a function that moves its own joints.
+
+Necklaces and belts measure the outfit underneath (`surface` in `src/66_wardrobe3.js`), so a new outfit needs nothing extra for them to fit.
+
 **Weapon** lists what every class carries, your own class first. Each class remembers its own pick, and picking one shows that class holding it. A class's list is `SKIN.staff.own.<class>`; classes without one carry a staff.
 
-To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js` and its builder at the end of the matching list in `src/66_wardrobe.js` or `src/66_outfits2.js`. Only ever add to the end of a list, or saved looks will change. A new kind of part goes at the end of `SKIN` itself.
+To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js` and its builder at the end of the matching list in `src/66_wardrobe3.js` (outfits are in `src/66_outfits2.js`). Pieces that only need placing go in a `fixed` group, which costs nothing to draw. Only ever add to the end of a list, or saved looks will change. A new kind of part goes at the end of `SKIN` itself.
 
 ## Modes
 
@@ -183,5 +191,7 @@ The stone, cloth, metal and wood are pictures in `textures/`, which has to sit n
 Nothing is drawn until the graphics driver has finished building its shader (`src/94_zgate.js`), so new effects never freeze the game. To have something ready before it is first seen, pass it to `prime()`.
 
 On some Windows computers Chrome takes about a quarter of a second for each half of every new shader, and stops all drawing now and then while it does. `gaugeDriver()` measures that at the start. There the title screen comes up with only what it shows, the rest is built behind the menus, and whatever is left when somebody goes in to play is finished behind a bar (`startHold`). Shaders are kept by the browser, so this happens once for each new version. Add `?cold` to the address to see what a first visit is like.
+
+The usual cause is the folder where NVIDIA's driver keeps finished shaders. Once a file in it has grown very large, every new shader takes a quarter of a second or more and the game freezes in fights. A web page cannot empty that folder, so `src/94_zslow.js` puts a note on the title screen with the steps, and says on the next visit whether it worked. It only shows on Windows with an NVIDIA card, where the steps are known to help. Add `?slow` to the address to see the note, or `?slow=fixed` for the one that follows.
 
 **Automatic graphics** (`src/11_device.js`, `autoScale()` in `src/95_main.js`). On the first three visits the game times the graphics card for a tenth of a second and starts at Low, Medium or High. Slow fights then lower the resolution, or, when the processor is what holds things up, the number of separate things drawn. What that teaches is kept in `save.device` for two weeks, and picking Automatic in the settings starts over. A computer without a graphics card, such as one running tests, starts at Low: set `q` in the saved settings to test another level.

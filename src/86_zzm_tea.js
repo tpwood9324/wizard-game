@@ -190,8 +190,8 @@ KIND.brew = KIND.badbrew = (c, o, dir, t, R) => {
   POTS.push(pot);
   zones.push({ c, custom: true, step(dt) {
     if (pot.gone || T > pot.u || ents.get(e.id) !== e) { pot.gone = true; L.dead = true; const i = POTS.indexOf(pot); if (i >= 0) POTS.splice(i, 1); return false; }
-    if (T < pot.t0) return true;
     floorCarry(p);
+    if (T < pot.t0) return true;
     const h = groundAt(p.x, p.z, p.y + .6, .1);
     if (h < p.y - 6) { pot.gone = true; return true; }   // the floor went away
     p.y = damp(p.y, h, 14, dt);
@@ -350,7 +350,7 @@ KIND.teaparty = c => {
 function packsFor(e) {
   if (!POTS.length) return W.packs;
   const L = POTS.filter(q => q.good && !q.gone && T > q.t0 && q.e.team === e.team && q.e !== e && wouldDrink(e, q));
-  return L.length ? [...W.packs, ...L.map(q => ({ p: q.p, k: q.sp.id === 'mendtea' ? 'hp' : 'surge', up: true }))] : W.packs;
+  return L.length ? [...W.packs, ...L.map(q => ({ p: q.p, k: q.sp.id === 'mendtea' ? 'hp' : 'brew', up: true }))] : W.packs;
 }
 Object.assign(BOT_HELP, {
   brew: (e, s) => {

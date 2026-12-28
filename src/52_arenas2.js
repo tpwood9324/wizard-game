@@ -28,7 +28,7 @@ function fallSheet(x, y, z, w, h, yaw, lava) { const m = new THREE.ShaderMateria
 // ---- CTF: two castles on facing cliffs, joined by three bridges over open air
 ARENAS.keeps = K => {
   const { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror } = K; W.fallR = 46; W.pv = v3(0, 0, 23);
-  slab(K, 0, 0, 6, 18.4); cyl(0, 0, 0, 1.700, .4, 'marble'); pack(0, .4, 0, 'surge');
+  slab(K, 0, 0, 6, 18.4); cyl(0, 0, 0, 1.700, .4, 'marble');
   mirror(s => { // side bridges, arched by steps, and stepping stones for the brave
     box(s * 15, .6, 0, 3.400, .6, 8, 0, 'marble'); box(s * 15, .2, 5, 3.400, .6, 2.600, 0, 'marble'); box(s * 15, .2, -5, 3.400, .6, 2.600, 0, 'marble'); box(s * 15, -.2, 7.600, 3.400, .6, 3.400, 0, 'marble'); box(s * 15, -.2, -7.600, 3.400, .6, 3.400, 0, 'marble'); pack(s * 15, 1.2, 0); cyl(s * 7.700, -1.600, 0, 1.900, 1.600, 'rock', { r1: 1.2, seg: 9 });
   });
@@ -58,7 +58,7 @@ ARENAS.basilica = K => {
     box(s * 15.400, 3.600, 0, 5, .4, 44, 0, 'marble'); for (const z of [-19, -11, 11, 19]) column(s * 13.500, 0, z, 3.100, false); stairs(s * 15.400, 0, 29, Math.PI, 4, 10); stairs(s * 15.400, 0, -29, 0, 4, 10); pack(s * 15.400, 4, 0);
     for (let i = -3; i <= 3; i++) { box(s * 18.700, 0, i * 12, 1.400, 9.500, 2.600, 0, 'block'); K.put('marble', K.boxUV(new THREE.TorusGeometry(4.700, .4, 6, 16, Math.PI).scale(1, .8, 1.500).toNonIndexed()), s * 18.700, 6.200, i * 12 + 6, Math.PI / 2); if (i < 3 && i !== -1) box(s * 18.700, 0, i * 12 + 6, .9, i === 0 ? .7 : 1.300, 9.400, 0, 'block'); }
   });
-  slab(K, 0, 0, 8, 8); underside(K, 0, 0, 36, 82, 26); cyl(0, 0, 0, 2.200, .4, 'marble'); pack(0, .4, 0, 'surge');
+  slab(K, 0, 0, 8, 8); underside(K, 0, 0, 36, 82, 26); cyl(0, 0, 0, 2.200, .4, 'marble');
   for (let i = -3; i <= 3; i++) if (i % 2 === 0 || i === 3) box(0, 9.500, i * 12, 38.800, .9, 1.500, 0, 'block', { ghost: 1 });
   mirror(m => {
     const back = m > 0 ? 0 : Math.PI, fwd = m > 0 ? Math.PI : 0; slab(K, 0, m * 27, 8, 30);
@@ -72,7 +72,7 @@ ARENAS.basilica = K => {
 // ---- Kill Confirmed: a tight iron-and-basalt forge on two levels, above a sea of lava
 ARENAS.foundry = K => {
   const { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror } = K; W.fallR = 31; W.pv = v3(0, 1.2, 2.300); W.seaY = -17;
-  cyl(0, -3, 0, 31, 3, 'stone', { seg: 96 }); W.cols[W.cols.length - 1].floor = true; cyl(0, 0, 0, 5.400, .4, 'marble'); cyl(0, .4, 0, 4.600, .4, 'marble'); cyl(0, .8, 0, 3.800, .4, 'marble'); cyl(0, 1.2, 0, 1.500, .4, 'metal'); pack(0, 1.600, 0, 'surge');
+  cyl(0, -3, 0, 31, 3, 'stone', { seg: 96 }); W.cols[W.cols.length - 1].floor = true; cyl(0, 0, 0, 5.400, .4, 'marble'); cyl(0, .4, 0, 4.600, .4, 'marble'); cyl(0, .8, 0, 3.800, .4, 'marble'); cyl(0, 1.2, 0, 1.500, .4, 'metal');
   // the catwalk: a ring you can fight on, under and through
   { const r0 = 10.800, r1 = 14.600, y = 3.200, sh = new THREE.Shape(); sh.absarc(0, 0, r1, 0, Math.PI * 2); const ho = new THREE.Path(); ho.absarc(0, 0, r0, 0, Math.PI * 2, true); sh.holes.push(ho); K.put('marble', K.boxUV(new THREE.ExtrudeGeometry(sh, { depth: .36, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2, curveSegments: 96 }).rotateX(-Math.PI / 2).toNonIndexed()), 0, y - .4, 0); W.cols.push(cylCol(0, y - .4, 0, r1, .4, r0)); for (const r of [r0, r1]) K.put('metal', new THREE.TorusGeometry(r, .09, 8, 96).rotateX(Math.PI / 2), 0, y - .02, 0); }
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; column(Math.sin(a) * 12.700, 0, Math.cos(a) * 12.700, 2.300, false); }
@@ -93,7 +93,7 @@ ARENAS.foundry = K => {
 // ---- Kill Confirmed: terraces, hedges and blossom under a rising moon
 ARENAS.gardens = K => {
   const { box, cyl, column, stairs, pack, brazier, banner, trim, mirror } = K; W.fallR = 38; W.pv = v3(-.7, 0, 8.8); slab(K, 0, 0, 54, 54); underside(K, 0, 0, 53, 53, 24);
-  cyl(0, 0, 0, 5.200, .45, 'marble'); cyl(0, .45, 0, 1.700, .5, 'marble'); pack(0, .95, 0, 'surge'); W.anim.push(['pool', 0, .47, 0, 5]);
+  cyl(0, 0, 0, 5.200, .45, 'marble'); cyl(0, .45, 0, 1.700, .5, 'marble'); W.anim.push(['pool', 0, .47, 0, 5]);
   const hedges = [], trees = []; const hedge = (x, z, w, d, h) => { box(x, 0, z, w, h, d, 0, 'hedge'); hedges.push([x, z, w, d, h]); }; const tree = (x, z, s) => { trees.push([x, 0, z, s]); W.cols.push(cylCol(x, 0, z, .42 * s, 3.200 * s)); };
   mirror(m => {
     for (const s of [-1, 1]) { // corner pavilions

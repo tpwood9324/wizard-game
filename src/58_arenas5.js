@@ -12,7 +12,7 @@ Object.assign(MAPS, {
 // ---- two quays across a strait, with ferries, high gantries and a lower dock
 ARENAS.tidegate = K => {
   W.fallR = 66; W.pv = v3(3, 1.6, 38); W.seaY = -3.6; W.drop = 10;
-  const isle = side(K, 1); isle.isle(0, 0, 11, 14); K.cyl(0, 0, 0, 6.2, 4, 'block'); K.cyl(0, 3.7, 0, 6.4, .22, 'marble', { ghost: 1 }); K.cyl(0, 4, 0, 2.5, 5, 'marble'); K.cyl(0, 9, 0, 4.2, .4, 'marble'); K.cyl(0, 12.4, 0, 1.3, 2.2, 'glow'); K.put('metal', new THREE.ConeGeometry(2.6, 2.4, 24), 0, 15.8, 0); coneCols(0, 14.6, 0, 2.6, 2.4); K.pack(0, 9.4, 0, 'surge'); for (let i = 0; i < 4; i++) K.box(Math.sin(i * 1.571 + .785) * 2, 9.4, Math.cos(i * 1.571 + .785) * 2, .3, 5.2, .3, 0, 'metal');
+  const isle = side(K, 1); isle.isle(0, 0, 11, 14); K.cyl(0, 0, 0, 6.2, 4, 'block'); K.cyl(0, 3.7, 0, 6.4, .22, 'marble', { ghost: 1 }); K.cyl(0, 4, 0, 2.5, 5, 'marble'); K.cyl(0, 9, 0, 4.2, .4, 'marble'); K.cyl(0, 12.4, 0, 1.3, 2.2, 'glow'); K.put('metal', new THREE.ConeGeometry(2.6, 2.4, 24), 0, 15.8, 0); coneCols(0, 14.6, 0, 2.6, 2.4); for (let i = 0; i < 4; i++) K.box(Math.sin(i * 1.571 + .785) * 2, 9.4, Math.cos(i * 1.571 + .785) * 2, .3, 5.2, .3, 0, 'metal');
   spinning([['glow', new THREE.BoxGeometry(.5, .5, 5).translate(0, 0, 2.6)]], 0, 13.5, 0, g => { g.rotation.y = W.clk * .8; });
   halves(K, S => {
     slab(K, 0, S.m * 37, 78, 34); for (let i = -4; i <= 4; i++) for (const z of [20.6, 34]) S.put('plank', new THREE.CylinderGeometry(.5, .5, 9, 10), i * 9, -4.4, z + (z > 30 ? 0 : -.2)); underside(K, 0, S.m * 38, 74, 32, 16);
@@ -33,7 +33,7 @@ ARENAS.tidegate = K => {
 
 // ---- five high islands in a thunderstorm
 ARENAS.stormspires = K => {
-  W.fallR = 66; W.pv = v3(0, 0, 36); W.drop = 6; const E = side(K, 1); E.isle(0, 0, 12.4, 22); K.cyl(0, 0, 0, 7, 4, 'block'); K.cyl(0, 3.7, 0, 7.2, .22, 'marble', { ghost: 1 }); K.cyl(0, 9, 0, 3.4, .4, 'marble'); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5; K.column(Math.sin(a) * 2.4, 4, Math.cos(a) * 2.4, 4.5, false); } K.pack(0, 9.4, 0, 'surge'); K.pack(0, 4, 0);
+  W.fallR = 66; W.pv = v3(0, 0, 36); W.drop = 6; const E = side(K, 1); E.isle(0, 0, 12.4, 22); K.cyl(0, 0, 0, 7, 4, 'block'); K.cyl(0, 3.7, 0, 7.2, .22, 'marble', { ghost: 1 }); K.cyl(0, 9, 0, 3.4, .4, 'marble'); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5; K.column(Math.sin(a) * 2.4, 4, Math.cos(a) * 2.4, 4.5, false); } K.pack(0, 4, 0);
   K.put('metal', new THREE.CylinderGeometry(.08, .3, 12, 10), 0, 15.4, 0); W.cols.push(cylCol(0, 9.4, 0, .25, 12)); for (const y of [13, 16, 19]) K.put('glow', new THREE.TorusGeometry(.9 - (y - 13) * .1, .1, 8, 24).rotateX(Math.PI / 2), 0, y, 0);
   halves(K, S => {
     S.stairs(0, 0, 11.7, Math.PI, 4, 9, .51); S.vent(5, 4, 1.4, 17.2); S.low(-9.4, 4.6, 1.2, 3.4, -.4); S.wall(8.6, 6.4, 3.2, 1.1, .8, 0, 2.6); S.low(-4, 4.6, 3, .9, -.6, 4);
@@ -52,7 +52,7 @@ ARENAS.stormspires = K => {
 
 // ---- two ice shelves with a rift between them. Floes drift across, and one high arch crosses it all
 ARENAS.glacier = K => {
-  W.fallR = 68; W.pv = v3(0, 0, 27); W.drop = 9; K.cyl(0, -3, 0, 7.4, 7, 'rock', { r1: 5.6, seg: 11 }); K.cyl(0, 3.6, 0, 7.6, .4, 'marble', { seg: 44 }); rootRock(K, 0, 0, 0, 6, 26); K.pack(0, 4, 0, 'surge'); K.cyl(0, 9, 0, 3.2, .4, 'marble'); K.pack(0, 9.4, 0); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .3; K.column(Math.sin(a) * 2.5, 4, Math.cos(a) * 2.5, 4.5, false); }
+  W.fallR = 68; W.pv = v3(0, 0, 27); W.drop = 9; K.cyl(0, -3, 0, 7.4, 7, 'rock', { r1: 5.6, seg: 11 }); K.cyl(0, 3.6, 0, 7.6, .4, 'marble', { seg: 44 }); rootRock(K, 0, 0, 0, 6, 26); K.cyl(0, 9, 0, 3.2, .4, 'marble'); K.pack(0, 9.4, 0); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .3; K.column(Math.sin(a) * 2.5, 4, Math.cos(a) * 2.5, 4.5, false); }
   halves(K, S => {
     slab(K, 0, S.m * 38, 86, 36); underside(K, 0, S.m * 38, 84, 35, 26);
     // the bluff the arch springs from, with a cave under it
@@ -73,7 +73,7 @@ ARENAS.glacier = K => {
 // ---- a road of broken stone through the night sky
 ARENAS.astral = K => {
   const M = MAPS.astral; W.fallR = 66; W.pv = v3(-4, 0, 34); W.drop = 9; const plate = (S, x, z, r, y) => { S.cyl(x, y - 1.2, z, r, 1.2, 'stone', { seg: 48 }); if (!y) W.cols[W.cols.length - 1].floor = true; S.cyl(x, y - .34, z, r + .14, .2, 'glow', { ghost: 1, seg: 48 }); rootRock(K, S.m * x, y + 1.8, S.m * z, r * .96, r * 1.3); };
-  rotor(K, 0, 4.6, 13, .16, .8, [0, 1, 2, 3].map(i => [i * Math.PI / 2 + .4, i % 2 ? 11 : 8.4, 3.6, i % 2 ? 2.7 : 1.25, 1.1, i % 2 ? 'block' : 'marble']), Object.assign({}, M, { stone: '#8fc0e0' })); K.cyl(0, -6, 0, 3.4, 6, 'marble', { r1: 1.4 }); for (let i = 0; i < 4; i++) K.box(Math.sin(i * 1.5708) * 4, -.4, Math.cos(i * 1.5708) * 4, 2.6, .4, 2.6, i * 1.5708, 'metal'); K.pack(0, 0, 0, 'surge');
+  rotor(K, 0, 4.6, 13, .16, .8, [0, 1, 2, 3].map(i => [i * Math.PI / 2 + .4, i % 2 ? 11 : 8.4, 3.6, i % 2 ? 2.7 : 1.25, 1.1, i % 2 ? 'block' : 'marble']), Object.assign({}, M, { stone: '#8fc0e0' })); K.cyl(0, -6, 0, 3.4, 6, 'marble', { r1: 1.4 }); for (let i = 0; i < 4; i++) K.box(Math.sin(i * 1.5708) * 4, -.4, Math.cos(i * 1.5708) * 4, 2.6, .4, 2.6, i * 1.5708, 'metal');
   K.cyl(0, 8.6, 0, 6, .4, 'marble'); K.put('glow', new THREE.TorusGeometry(6.05, .12, 8, 64).rotateX(Math.PI / 2), 0, 8.8, 0); W.anim.push(['armillary', 0, 18, 0]);
   halves(K, S => {
     plate(S, 0, 47, 15.6, 0); S.home(52, 0, { w: 19, d: 6, wall: 6 });
@@ -90,7 +90,7 @@ ARENAS.astral = K => {
 
 // ---- a railway hub in the hills: two lines, two trains, and nobody slows down
 ARENAS.skyrail = K => {
-  W.fallR = 64; W.pv = v3(.6, 0, 29.6); W.drop = 9; slab(K, 0, 0, 92, 92); underside(K, 0, 0, 90, 90, 28); K.box(0, 0, 0, 34, 1.2, 6, 0, 'marble'); for (const s of [-1, 1]) K.stairs(s * 19.1, 0, 0, -s * Math.PI / 2, 5, 3); K.cyl(0, 1.2, 0, 1.6, .4, 'metal'); K.pack(0, 1.6, 0, 'surge');
+  W.fallR = 64; W.pv = v3(.6, 0, 29.6); W.drop = 9; slab(K, 0, 0, 92, 92); underside(K, 0, 0, 90, 90, 28); K.box(0, 0, 0, 34, 1.2, 6, 0, 'marble'); for (const s of [-1, 1]) K.stairs(s * 19.1, 0, 0, -s * Math.PI / 2, 5, 3); K.cyl(0, 1.2, 0, 1.6, .4, 'metal');
   halves(K, S => {
     // the line. A train crosses every 15 seconds, each line its own way; its roof can be ridden, if you can get there
     const z0 = 6.6, P = 15, V = 25, at = t => { const p = cycleOf(t, P, S.t * 7.5)[1]; return -96 + p * V; }, away = x => x > 96; for (const o of [-1.1, 1.1]) S.put('metal', new THREE.BoxGeometry(170, .1, .16), 0, .05, z0 + o); for (let i = -26; i <= 26; i++) S.put('plank', new THREE.BoxGeometry(.5, .06, 3.2), i * 1.75, .02, z0); for (const s of [-1, 1]) { S.box(s * 66, -.9, z0, 40, .8, 4, 0, 'plank'); for (let i = 0; i < 5; i++) S.put('plank', new THREE.BoxGeometry(.6, 26, 3.4), s * (50 + i * 8), -13.6, z0); }
@@ -116,7 +116,7 @@ ARENAS.skyrail = K => {
 ARENAS.titanforge = K => {
   W.fallR = 58; W.pv = v3(.4, 0, 26.6); W.seaY = -18; W.drop = 9; K.box(0, -3, 0, 84, 3, 28, 0, 'stone'); W.cols[W.cols.length - 1].floor = true; underside(K, 0, 0, 82, 84, 28);
   for (const s of [-1, 1]) K.box(s * 2.75, 0, 0, .5, 8.8, .5, 0, 'metal');
-  K.pack(0, 9.2, 0, 'surge'); K.box(0, 8.8, 0, 9, .4, 5, 0, 'marble');
+  K.box(0, 8.8, 0, 9, .4, 5, 0, 'marble');
   halves(K, S => {
     slab(K, 0, S.m * 28, 84, 28); for (const x of [0, 17, -17, 33, -33]) { S.box(x, -.4, 12.5, 5, .45, 3.8, 0, 'metal'); }
     // the anvil belt
@@ -142,7 +142,7 @@ ARENAS.mill = K => {
     { const w = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 43.6).rotateX(-Math.PI / 2), poolMat(1, S.m * 3)); w.position.set(0, -.45, S.m * 23.2); w.renderOrder = 4; W.root.add(w); addPool({ x: 0, z: S.m * 23.2, hx: 5.1, hz: 21.8, level: () => -.45 }); } W.flow.push((e, F) => { const p = e.pos; if (Math.abs(p.x) < 5 && p.z * S.m > 1.6 && p.y < -.4) F.z += S.m * 5.4; }); fallSheet(0, -.5, S.m * 45.1, 9.6, 22, 0);
     for (const s of [-1, 1]) S.stairs(s * 3.3, -1, 13.6, s * Math.PI / 2, 5, 3, .7); for (const z of [9.6, 22, 36]) { S.deck(0, .4, z, 9, 4.4, 'plank'); for (const s of [-1, 1]) S.deck(s * 5, .2, z, 1.6, 4.4, 'plank'); } S.rail(0, .4, 24, 7, .3, 'plank'); S.rail(0, .4, 7.6, 7, .3, 'plank');
     // the mill house: open floor below, loft above, galleries to the wheel
-    for (const x of [11, 25]) for (const z of [-5.4, 5.4]) S.box(x, 0, z, 1.2, 4.4, 1.2, 0, 'plank'); S.deck(18, 4.8, 0, 17, 14, 'plank'); S.wall(25.6, 0, .6, 6, 0, 0, 4.4, 'plank'); S.wall(18, 6.6, 6, .6, 0, 0, 4.4, 'plank'); S.stairs(18, 0, -15.4, 0, 4.4, 12); S.stairs(34.9, 0, 0, -Math.PI / 2, 4.4, 12); S.deck(18, 9.6, 1, 15, 9, 'plank'); for (const x of [12, 24]) for (const z of [-2.6, 4.6]) S.box(x, 4.8, z, .7, 4.4, .7, 0, 'plank'); S.vent(20, 4.8, -5.2, 17); S.put('metal', K.boxUV(new THREE.CylinderGeometry(5.8, 5.8, 15.6, 3, 1).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).scale(1, .6, 1).toNonIndexed()), 18, 15.34, 1); for (let i = 0; i < 6; i++) W.cols.push(boxCol(S.m * 18, 13.6 + i * .87, S.m, 15.6, .87, 10 * (1 - (i + .5) / 6))); for (const x of [11.4, 24.6]) for (const z of [-2.6, 4.6]) S.box(x, 9.6, z, .5, 4, .5, 0, 'plank'); S.deck(8.6, 9.6, 1, 4, 3.4, 'plank'); S.low(14, 2.6, .8, 3, 0, 9.6, 'plank'); S.low(12, 5.4, 4, .8, 0, 4.8, 'plank'); S.wall(22, -.4, 3.6, .8, 0, 4.8, 2.2, 'plank'); S.pack(20, 9.6, 2.4); S.pack(23.4, 4.8, 3.6); K.pack(0, .4, S.m * 9.6, 'surge');
+    for (const x of [11, 25]) for (const z of [-5.4, 5.4]) S.box(x, 0, z, 1.2, 4.4, 1.2, 0, 'plank'); S.deck(18, 4.8, 0, 17, 14, 'plank'); S.wall(25.6, 0, .6, 6, 0, 0, 4.4, 'plank'); S.wall(18, 6.6, 6, .6, 0, 0, 4.4, 'plank'); S.stairs(18, 0, -15.4, 0, 4.4, 12); S.stairs(34.9, 0, 0, -Math.PI / 2, 4.4, 12); S.deck(18, 9.6, 1, 15, 9, 'plank'); for (const x of [12, 24]) for (const z of [-2.6, 4.6]) S.box(x, 4.8, z, .7, 4.4, .7, 0, 'plank'); S.vent(20, 4.8, -5.2, 17); S.put('metal', K.boxUV(new THREE.CylinderGeometry(5.8, 5.8, 15.6, 3, 1).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).scale(1, .6, 1).toNonIndexed()), 18, 15.34, 1); for (let i = 0; i < 6; i++) W.cols.push(boxCol(S.m * 18, 13.6 + i * .87, S.m, 15.6, .87, 10 * (1 - (i + .5) / 6))); for (const x of [11.4, 24.6]) for (const z of [-2.6, 4.6]) S.box(x, 9.6, z, .5, 4, .5, 0, 'plank'); S.deck(8.6, 9.6, 1, 4, 3.4, 'plank'); S.low(14, 2.6, .8, 3, 0, 9.6, 'plank'); S.low(12, 5.4, 4, .8, 0, 4.8, 'plank'); S.wall(22, -.4, 3.6, .8, 0, 4.8, 2.2, 'plank'); S.pack(20, 9.6, 2.4); S.pack(23.4, 4.8, 3.6);
     S.belt(17.3, 0, 0, 3.4, 11, 0, 3.2);
     // the log yard, with stacks to climb
     const logs = (x, z, yaw, n) => { for (let r = 0; r < n; r++) for (let i = 0; i < n - r; i++) { const o = (i - (n - r - 1) / 2) * 1.24; S.put('wood', new THREE.CylinderGeometry(.6, .62, 6, 12).rotateX(Math.PI / 2), x + Math.cos(yaw) * o, .6 + r * 1.06, z - Math.sin(yaw) * o, yaw); } for (let r = 0; r < n; r++) S.box(x, r * 1.06, z, (n - r) * 1.24, 1.1, 5.9, yaw, 'wood'); };

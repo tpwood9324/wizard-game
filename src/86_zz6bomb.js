@@ -265,6 +265,7 @@ function plantDrill(c, p, n, late) {
   });
   zones.push({ custom: true, buzz: 0, beep: 0, step() {
     if (q.gone || T > q.u) { q.gone = true; L.dead = true; CHARGES.splice(CHARGES.indexOf(q), 1); if (!q.blown) { fxImpact('bomb', p.clone().addScaledVector(n, .3), .4); sfx('fizzle', p, .8); } return false; }
+    if (n.y > .5) { floorCarry(p); ring.position.copy(p).addScaledVector(n, .09); spot.position.copy(p).addScaledVector(n, .12); }
     if (T < armed - (sp.arm || .5)) return true;
     if (!this.buzz) { this.buzz = 1; sfx('drillin', p, big ? 1.3 : 1); }
     if (T < armed) return true;
@@ -386,9 +387,9 @@ KIND.carpet = (c, o, dir) => {
       const b = sized(roundBomb(), .34), fall = .5, lie = .34, s = { sp, c, p: q, team: e.team, life: fall + lie, shown: 0 };
       b.rotation.set(Math.PI + i, i, 0);
       s.ring = reachRing(s);
-      const L = addLive(b, fall + lie, k => { const t = k * (fall + lie), d = clamp(t / fall, 0, 1), z = Math.max(0, t - fall); s.shown = t; b.position.set(q.x, q.y + .34 + (1 - d * d) * 20 + Math.abs(Math.sin(z / lie * 3.14)) * .5 * (z > 0 ? 1 : 0), q.z); b.scale.setScalar(.34 * (1 + .2 * Math.sin(z * 50) * (z > 0 ? 1 : 0))); if (d < 1) fxTrail('bomb', b.position, v3(), 1.3); });
+      const L = addLive(b, fall + lie, k => { tileSurface(q); const t = k * (fall + lie), d = clamp(t / fall, 0, 1), z = Math.max(0, t - fall); s.shown = t; b.position.set(q.x, q.y + .34 + (1 - d * d) * 20 + Math.abs(Math.sin(z / lie * 3.14)) * .5 * (z > 0 ? 1 : 0), q.z); b.scale.setScalar(.34 * (1 + .2 * Math.sin(z * 50) * (z > 0 ? 1 : 0))); if (d < 1) fxTrail('bomb', b.position, v3(), 1.3); });
       after(fall, () => sfx('clunk', q, .8, .7));
-      after(fall + lie, () => { L.dead = true; blast(c, v3(q.x, q.y + .2, q.z), UPV); });
+      after(fall + lie, () => { L.dead = true; tileSurface(q); blast(c, v3(q.x, q.y + .2, q.z), UPV); });
     });
   }
 };

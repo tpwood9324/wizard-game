@@ -439,6 +439,9 @@ KIND.shadecroc = (c, o, dir, t) => {
     if (!zones.includes(Z)) { g.visible = false; if (L) L.dead = true; return; }
     const up = easeOut(clamp((T - Z.t0) * 2, 0, 1)), s = Z.snap ? T - Z.snap : 0;
     stain.visible = bed.visible = !Z.snap;
+    stain.position.set(t.x, t.y + .045, t.z);   // the floor it lies on may move
+    bed.position.set(t.x, t.y + .035, t.z);
+    K.u.foot.value = t.y - .1;
     if (stain.visible) {
       stain.scale.set(up, .035, up);
       bed.scale.set(1.15 * up, 1, (w / 2 + .35) * up);
@@ -586,7 +589,7 @@ for (const k of ['tradeshadows', 'sink']) MOVERS.add(k);
 // where it would go, and where it comes out. Worked out from the arena alone, so every machine gets the same answer. Null: no wall there, or too much of it
 function doorPlan(o, t, reach, deep) {
   const d = t.clone().sub(o), L = d.length() || 1, b = o.clone().addScaledVector(d.divideScalar(L), Math.min(L + 1.2, reach)), f = ray(o, b, .04), n = RH.n.clone();
-  if (f >= 1 || Math.abs(n.y) > .4) return null;
+  if (f >= 1 || Math.abs(n.y) > .4 || (RH.c && RH.c.tile)) return null;   // a raised tile does not stay long enough for a door
   n.setY(0).normalize();
   const p = o.clone().lerp(b, f), g = groundAt(p.x + n.x * .7, p.z + n.z * .7, p.y + .4, .1);
   if (g < -5 || p.y - g > 5) return null;
