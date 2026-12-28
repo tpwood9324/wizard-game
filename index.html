@@ -9,7 +9,7 @@ if (self === top) {
   m.httpEquiv = 'Content-Security-Policy';
   m.content = [
     "default-src 'none'",
-    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-4uc3JEeX5yKoMGQSbkTn9P71pP0IQZASGK7L9loD2Ds=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
+    "script-src 'sha256-QZtCYhHOZSVBtFNmjPNNdn/wVt1ONbfooUhlAi5573M=' 'sha256-fxik7OiPlcVSr1MQTn4qP7KT3O3o9nH6fvnar7+PfEE=' https://cdn.jsdelivr.net/npm/three@0.170.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/",
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
@@ -363,6 +363,21 @@ body.touch #aidBy{bottom:auto;top:100%;left:0}body.touch #aidBy div{font-size:15
 #help .panel{width:min(680px,100%)}
 #help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}#help dt{font-weight:800}#help dd{margin:0}
 #help p{margin:0}
+/* the note about slow shaders: 94_zslow.js */
+#home #slowNote{position:absolute;right:calc(24px + var(--sar));bottom:calc(44px + var(--sab));width:min(360px,calc(100% - 48px));display:grid;gap:10px}
+#home #slowNote.hide{display:none}
+#slowNote b{font-size:20px}#slowNote p{margin:0;line-height:1.45}
+#slow{display:grid;place-items:center;background:rgba(30,12,18,.6);z-index:30}
+#slow.hide{display:none}
+#slow .panel{width:min(620px,100%);max-height:100%;display:grid;gap:14px}
+#slow h2{font-size:44px}#slow p{margin:0;line-height:1.5}#slow p.hide{display:none}
+#slow ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:16px}
+#slow li{counter-increment:n;display:grid;grid-template-columns:38px 1fr;gap:12px}
+#slow li::before{content:counter(n);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--hot);color:#2a0f0a;font-weight:800;font-size:20px}
+#slow li>div{display:grid;gap:6px}#slow li>div>b{font-size:19px;line-height:38px}
+#slow code{flex:1;min-width:0;overflow-wrap:anywhere;padding:10px 12px;border-radius:8px;background:rgba(10,2,6,.5);user-select:all;font-size:15px}
+#slow kbd{font:inherit;font-weight:700;padding:1px 8px;border:1px solid var(--line);border-radius:5px;background:var(--panel2)}
+@media(max-width:860px){#home #slowNote{position:static;width:min(380px,100%);order:-1}}
 #rgOpen{position:absolute;left:calc(104px + var(--sal));top:calc(12px + var(--sat));pointer-events:auto;padding:6px 14px;z-index:6}
 #spar{display:grid;place-items:center;background:rgba(30,12,18,.55)}#spar.hide{display:none}#spar .panel{width:min(1180px,100%);max-height:100%;display:grid;gap:12px}#spar h2{font-size:44px}#spar h3{margin:0}#spClasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}#spClasses .sch{min-width:0;padding:6px 1px;font-size:13px}#spDiff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#rgClasses .sch{min-width:0;padding:5px 1px;font-size:11.5px}
 @media(max-width:900px),(max-height:620px){#rgOpen{left:calc(12px + var(--sal));top:calc(54px + var(--sat))}}
@@ -521,7 +536,20 @@ button.go{background:linear-gradient(#ffa266,var(--hot) 55%,#ee6f2e);box-shadow:
     <claude-share hidden class="full"><button style="width:100%">Share this game with friends</button></claude-share>
     <div id="netmsg" class="full" role="status"></div>
   </div>
+  <div id="slowNote" class="panel hide" role="status"><b id="slowT"></b><p id="slowP"></p><div class="row"><button class="go" id="slowGo">Show me how</button><button id="slowNo">Not now</button></div></div>
 </div>
+<div id="slow" class="scr hide"><div class="panel" role="dialog" aria-labelledby="slowH">
+  <h2 id="slowH">Fix the freezing</h2>
+  <p>Your graphics card keeps a folder of saved graphics, and yours has probably filled up. It holds no games, saves or settings, so it is safe to delete, and your PC makes a new one by itself. <b>Read all three steps first</b>, because this page closes with your browser.</p>
+  <p id="slowAgain" class="hide"><b>Still slow after last time?</b> Do steps 1 and 2 now, then restart your PC. Before you open your browser, press <kbd>Windows</kbd> + <kbd>R</kbd> and <kbd>Enter</kbd> (the address should still be there) and delete DXCache again.</p>
+  <ol>
+    <li><div><b>Copy the folder address</b><div class="row"><code id="slowPath"></code><button class="go" id="slowCopy">Copy</button></div></div></li>
+    <li><div><b>Open the folder</b><p>Press <kbd>Windows</kbd> + <kbd>R</kbd>, then <kbd>Ctrl</kbd> + <kbd>V</kbd>, then <kbd>Enter</kbd>.</p></div></li>
+    <li><div><b>Close your browser, then delete DXCache</b><p>Close every browser window. In the folder you opened, delete <b>DXCache</b> and nothing else. If it isn't there, look inside <b>PerDriverVersion</b>. If Windows says a file is in use, choose <b>Skip</b>.</p></div></li>
+  </ol>
+  <p>Then open Leybreak again. It will tell you if it worked. Leybreak and your other games may load a little slower the first time, while they save their graphics again.</p>
+  <button id="slowBack">Back</button>
+</div></div>
 
 <div id="ward" class="scr hide" style="pointer-events:none"><div class="side" style="pointer-events:auto">
   <h2>Wardrobe</h2><div id="wardTabs"></div><div class="panel" style="flex:1" id="wardOpts"></div>
@@ -694,7 +722,7 @@ const colLin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 function seeded(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let T = 0;            // game clock in seconds
-const BUILD = 'Version 157';   // shown on the title screen, so two players can check they match
+const BUILD = 'Version 158';   // shown on the title screen, so two players can check they match
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const STORE = 'leybreak.v1';
 const save = Object.assign({ name: '', school: 'fire', skin: null, sens: 1, vol: .7, mus: .6, fov: 72, q: 'auto', inv: false, aa: 'smart', shake: true, blur: true, crt: false, fp: false, full: true, kc: true, bans: 0 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
@@ -38299,6 +38327,13 @@ const GATE_RUSH = clamp((navigator.hardwareConcurrency || 4) - 2, GATE_MOST, 12)
 // Drawing with it in that time stops the game for seconds. There, a shader is left to settle for as long as its place in that line needs.
 // GATE.stage: how long that is for one shader, in ms. 0 where there is no such wait
 function gaugeDriver() {
+  const each = timeShader() / 2;
+  GATE.each = each;
+  GATE.stage = each > 50 || /[?&]cold\b/.test(location.search) ? clamp(each, 256, 290) : 0;
+  checkSlow(each * 2);   // see 94_zslow.js
+}
+// builds one very small shader that no browser has kept from before, and says how many ms it took
+function timeShader() {
   const gl = renderer.getContext(), n = Math.random().toFixed(7), t0 = performance.now(), p = gl.createProgram(), made = [];
   for (const [type, src] of [[gl.VERTEX_SHADER, `void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.${n.slice(2)}-1.,0.,1.);}`], [gl.FRAGMENT_SHADER, `precision highp float;out vec4 c;void main(){c=vec4(gl_FragCoord.x+${n});}`]]) {
     const s = gl.createShader(type);
@@ -38309,11 +38344,10 @@ function gaugeDriver() {
   }
   gl.linkProgram(p);
   gl.getProgramParameter(p, gl.LINK_STATUS);
-  const each = (performance.now() - t0) / 2;
-  GATE.each = each;
-  GATE.stage = each > 50 || /[?&]cold\b/.test(location.search) ? clamp(each, 256, 290) : 0;
+  const took = performance.now() - t0;
   gl.deleteProgram(p);
   for (const s of made) gl.deleteShader(s);
+  return took;
 }
 // what a program costs there: each half that has not been seen before takes its turn, and the ones that work out stone and reflections are three times as long
 const HALF = { cost: new WeakMap(), seen: new Set() };
@@ -38540,6 +38574,74 @@ function tellLoad() {
   $('loadquip').textContent = LOAD_QUIPS[Math.floor(secs / 4) % LOAD_QUIPS.length];
 }
 setInterval(tellLoad, 200);
+// ============================================================ A NOTE WHEN SHADERS ARE SLOW
+// NVIDIA's driver on Windows keeps finished shaders in a folder. When a file in it has grown very large, every new shader takes a quarter of a second or more,
+// and the game freezes in fights. A web page cannot empty that folder, so the title screen shows how to.
+const SLOW = { ms: 0, state: '' };   // state: '' nothing to say, 'slow' or 'fixed'
+const SLOW_MS = 100;   // for one tiny shader. A healthy computer takes about 3
+const SLOW_PATH = '%USERPROFILE%\\AppData\\LocalLow\\NVIDIA';   // DXCache is in here, or in PerDriverVersion in here, depending on the driver
+
+function hasNvidiaOnWindows() {
+  const gl = renderer.getContext(), g = gl.getExtension('WEBGL_debug_renderer_info');
+  const card = String(gl.getParameter(g ? g.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  return /Windows/.test(navigator.userAgent) && /nvidia|geforce/i.test(card);
+}
+// first: how long the first one took. Only a slow one is measured again, so nobody else waits for this
+function checkSlow(first) {
+  SLOW.ms = first;
+  const test = /[?&]slow(=fixed)?\b/.exec(location.search);
+  if (test) { SLOW.state = test[1] ? 'fixed' : 'slow'; return; }
+  if (!hasNvidiaOnWindows()) return;
+  if (first > SLOW_MS) {
+    const all = [first];
+    for (let i = 0; i < 4; i++) all.push(timeShader());
+    all.sort((a, b) => a - b);
+    SLOW.ms = all[2];   // the middle one, so a single hiccup does not count
+  }
+  if (SLOW.ms > SLOW_MS) SLOW.state = 'slow';
+  else if (save.slowFix) {
+    SLOW.state = 'fixed';
+    save.slowFix = 0;
+    persist();
+  }
+}
+function drawSlowNote() {
+  show('slowNote', SLOW.state !== '');
+  if (SLOW.state === 'slow') {
+    $('slowT').textContent = 'Your game may freeze in fights';
+    $('slowP').textContent = 'A folder on your PC has probably filled up and is slowing the game down. The fix takes about a minute.';
+    $('slowNo').textContent = 'Not now';
+  }
+  if (SLOW.state === 'fixed') {
+    $('slowT').textContent = 'Fixed!';
+    $('slowP').textContent = 'Your PC is back to full speed.';
+    $('slowNo').textContent = 'Great';
+  }
+  show('slowGo', SLOW.state === 'slow');
+}
+function closeSlow() { show('slow', false); }
+
+$('slowPath').textContent = SLOW_PATH;
+$('slowNo').onclick = () => { SLOW.state = ''; drawSlowNote(); };
+$('slowGo').onclick = () => {
+  show('slowAgain', !!save.slowFix);
+  $('slowCopy').textContent = 'Copy';
+  show('slow', true);
+  $('slowCopy').focus();
+};
+$('slowCopy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(SLOW_PATH);
+    $('slowCopy').textContent = 'Copied';
+  } catch (e) {   // the browser said no: mark it, so that Ctrl+C works
+    getSelection().selectAllChildren($('slowPath'));
+    $('slowCopy').textContent = 'Press Ctrl+C';
+  }
+  save.slowFix = Date.now();   // the next visit says whether it worked
+  persist();
+};
+$('slowBack').onclick = closeSlow;
+addEventListener('keydown', e => { if (e.code === 'Escape' && !$('slow').classList.contains('hide')) { e.stopImmediatePropagation(); closeSlow(); } }, true);
 // ============================================================ INPUT
 const CAM = { yaw: 0, pitch: 0, jump: 1, dead: 0, killer: null, spec: null, d: 4 };
 const INPUT = { keys: {}, fire: false, jump: false, duck: false, soft: 0, cast: {} };
@@ -38821,7 +38923,7 @@ async function boot() {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true; checkDevice(renderer.getContext()); gaugeDriver(); watchHalves(); gateDraws(); scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 900);
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); LOADTALLY.off = true; show('load'); $('loadmsg').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
   await say(15, 'Quarrying stone and weaving robes'); await loadTextures(renderer); await loadGiant(); await loadPuppets(); readyCaustics(); readyBounce(); LIT.uMir.value = noMirror(); initGeo(); await say(35, 'Lighting the braziers'); initLights(); initParticles(); initDecals(); initDebris();
-  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); requestAnimationFrame(t => { lastT = t; loop(t); });
+  await say(50, 'Raising the arena'); buildMap(save.lastMap && MAPS[save.lastMap] ? save.lastMap : 'coliseum'); await say(75, 'Rehearsing the spells'); buildComposer(); screenNow = 'home'; setPreview(); stepCamera(.016); await warm(p => { $('bar').firstChild.style.width = 75 + 20 * p + '%'; }); await say(95, 'Opening the gates'); step(.016); await new Promise(r => setTimeout(r, 30)); G_BOOTED.on = true; show('load', false); setScreen('home'); drawSlowNote(); requestAnimationFrame(t => { lastT = t; loop(t); });
 }
 // draw one of everything once so nothing hitches the first time it is cast
 // asks for the graphics-card code of everything in o: see 94_zgate.js. The driver works on it in the background.
