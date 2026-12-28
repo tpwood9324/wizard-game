@@ -65,7 +65,7 @@ function lullMark(u, by, sp) {
     delete u.st.drowsy;
     const p = midOf(u);
     sign(p, 'star', '#ff6a5a', 1.1, .3, { roll: rnd(3), grow: .5, hdr: 3 });
-    if (by === me) haWord(u, 'WAKE UP!', '#ff6a5a', '#1c0410');
+    if (by === me) haWord(u, 'NIGHTMARE!', '#ff6a5a', '#1c0410');
     sfx('startle', p, 1);
   }
   if (sp.lull && alive(u)) u.st.drowsy = { u: T + DROWSY_FOR, v: 1, by: by ? by.id : 0, si: sp.i };
