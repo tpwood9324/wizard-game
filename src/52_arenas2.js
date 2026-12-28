@@ -38,11 +38,10 @@ ARENAS.keeps = K => {
       box(s * 5.750, 0, m * 30, 5.500, 4, 2.400, 0, 'block'); box(s * 14.750, 0, m * 30, 4.500, 4, 2.400, 0, 'block'); box(s * 10.500, 3.600, m * 30, 4.200, .4, 2.400, 0, 'marble'); trim(s * 5.750, 4, m * 30, 5.500, 2.400); trim(s * 14.750, 4, m * 30, 4.500, 2.400);
       for (let i = 0; i < 6; i++) box(s * (3.700 + i * 2.500), 4, m * 29.050, 1.300, .95, .5, 0, 'block');
       stairs(s * 14.750, 0, m * 38.200, fwd, 2.600, 10); box(s * 19.400, 0, m * 37, 1.2, 3.600, 12, 0, 'block'); cyl(s * 18.600, 0, m * 30, 1.750, 6.600, 'block', { seg: 28 }); cyl(s * 18.600, 6.600, m * 30, 2.050, .5, 'marble', { seg: 28 }); const cone = new THREE.ConeGeometry(2.200, 3, 28); K.put('metal', cone, s * 18.600, 8.600, m * 30); coneCols(s * 18.600, 7.1, m * 30, 2.2, 3);
-      box(s * 9, 0, m * 41, 9, 1.600, 3.600, 0, 'block'); stairs(s * 9, 0, m * 36.400, back, 5, 4); for (const x of [6.500, 9, 11.500]) W.spawns[m > 0 ? 0 : 1].push(v3(s * x, 1.600, m * 41));
       banner(s * 5.750, 3.700, m * 28.700, fwd, m > 0 ? 0 : 1, 3.200); brazier(s * 4.200, 0, m * 27.300);
     }
-    box(0, 0, m * 43.300, 40, 5.600, 1.2, 0, 'block'); trim(0, 5.600, m * 43.300, 40, 1.2); banner(0, 5.400, m * 42.600, fwd, m > 0 ? 0 : 1, 4.600);
-    cyl(0, 0, m * 37.500, 3.200, .4, 'marble'); cyl(0, .4, m * 37.500, 2.300, .4, 'marble'); W.bases[m > 0 ? 0 : 1] = v3(0, .8, m * 37.500);
+    box(0, 0, m * 43.300, 40, 5.600, 1.2, 0, 'block'); trim(0, 5.600, m * 43.300, 40, 1.2); havenRoom(side(K, m), 39.4, 0, 15, 6.4);
+    cyl(0, 0, m * 32.6, 2, .4, 'marble'); W.bases[m > 0 ? 0 : 1] = v3(0, .4, m * 32.6);
     // the field in front of each keep
     box(m * 12, 0, m * 18.500, 6, 2.400, 6, 0, 'block'); trim(m * 12, 2.400, m * 18.500, 6, 6); stairs(m * 12, 0, m * 25.700, fwd, 4, 6); box(m * 12, 2.400, m * 16, 5, 1.100, .7, 0, 'marble'); column(m * 14.200, 2.400, m * 20.600, 4, true); pack(m * 11.500, 2.400, m * 18.800);
     box(-m * 11, 0, m * 17, 1.400, 2.800, 7, .15, 'block'); box(-m * 6, 0, m * 21.500, 4.500, 1.250, 1.400, .4, 'marble'); box(m * 4.800, 0, m * 15, 3.600, 1.300, 1.300, -.3, 'marble'); box(-m * 4.200, 0, m * 13, 1.300, 2.600, 3.200, 0, 'block'); column(-m * 16.500, 0, m * 12, 6, false); column(m * 18, 0, m * 12, 3.200, true); column(-m * 17, 0, m * 24, 5, false); pack(-m * 14.500, 0, m * 21.500); rubble(m * 7, 0, m * 21, 12, 4); rubble(-m * 13, 0, m * 14, 9, 4);
@@ -63,10 +62,10 @@ ARENAS.basilica = K => {
   for (let i = -3; i <= 3; i++) if (i % 2 === 0 || i === 3) box(0, 9.500, i * 12, 38.800, .9, 1.500, 0, 'block', { ghost: 1 });
   mirror(m => {
     const back = m > 0 ? 0 : Math.PI, fwd = m > 0 ? Math.PI : 0; slab(K, 0, m * 27, 8, 30);
-    for (const s of [-1, 1]) { for (const z of [6, 14, 22, 30]) column(s * 6, 0, m * z, z === 14 ? 4 : 8.500, z === 14 && s === m); box(s * 6, 0, m * 18, 1, 2.900, 5, 0, 'block'); box(s * 13, 4, m * 6, .5, 1.150, 6, 0, 'marble'); box(s * 13, 4, m * 17, .5, 1.150, 4, 0, 'marble'); box(s * 12, 0, m * 39.500, 8, 1.200, 4.400, 0, 'block'); stairs(s * 12, 0, m * 35.200, back, 5, 3); for (const x of [9.500, 12, 14.500]) W.spawns[m > 0 ? 0 : 1].push(v3(s * x, 1.2, m * 39.500)); brazier(s * 3.300, 0, m * 31.500); box(s * 10.200, 0, m * 8, 3.200, 1.300, 1.400, s * .2, 'marble'); banner(s * 6, 8, m * 21.200, fwd, m > 0 ? 0 : 1, 4.200); }
+    for (const s of [-1, 1]) { for (const z of [6, 14, 22, 30]) column(s * 6, 0, m * z, z === 14 ? 4 : 8.500, z === 14 && s === m); box(s * 6, 0, m * 18, 1, 2.900, 5, 0, 'block'); box(s * 13, 4, m * 6, .5, 1.150, 6, 0, 'marble'); box(s * 13, 4, m * 17, .5, 1.150, 4, 0, 'marble'); brazier(s * 4.4, 0, m * 34); box(s * 10.200, 0, m * 8, 3.200, 1.300, 1.400, s * .2, 'marble'); banner(s * 6, 8, m * 21.200, fwd, m > 0 ? 0 : 1, 4.200); }
     box(m * 6, 0, m * 26, 1, 1.250, 5, 0, 'marble'); box(m * 10.500, 0, m * 16.500, 1.300, 2.700, 4, .2, 'block'); box(-m * 10, 0, m * 24, 3.600, 1.250, 1.400, .3, 'marble'); box(-m * 9.500, 0, m * 14, 2.200, 1.700, 2.200, .5, 'block'); box(m * 9.800, 0, m * 31, 1.200, 2.600, 3.200, -.1, 'block');
-    box(0, 0, m * 42.500, 38.800, 9.500, 1.2, 0, 'block'); banner(-3.500, 8.500, m * 41.800, fwd, m > 0 ? 0 : 1, 5); banner(3.500, 8.500, m * 41.800, fwd, m > 0 ? 0 : 1, 5);
-    cyl(0, 0, m * 35.500, 3.400, .4, 'marble'); cyl(0, .4, m * 35.500, 2.400, .4, 'marble'); W.bases[m > 0 ? 0 : 1] = v3(0, .8, m * 35.500); pack(-m * 8.500, 0, m * 32.500); pack(m * 8.500, 0, m * 20.500); rubble(m * 2, 0, m * 14, 12, 4); rubble(-m * 11, 0, m * 19, 12, 5);
+    box(0, 0, m * 42.500, 38.800, 9.500, 1.2, 0, 'block'); havenRoom(side(K, m), 38.6, 0, 14, 6.4);
+    cyl(0, 0, m * 30.4, 2.8, .4, 'marble'); cyl(0, .4, m * 30.4, 2, .4, 'marble'); W.bases[m > 0 ? 0 : 1] = v3(0, .8, m * 30.4); pack(-m * 8.500, 0, m * 32.500); pack(m * 8.500, 0, m * 20.500); rubble(m * 2, 0, m * 14, 12, 4); rubble(-m * 11, 0, m * 19, 12, 5);
   });
 };
 
@@ -83,10 +82,10 @@ ARENAS.foundry = K => {
     for (const [o, r, h, w] of [[.36, 17.600, 2.600, 3.600], [-.36, 17.600, 1.250, 2.600], [.3, 25.500, 1.300, 3], [-.3, 25.500, 2.700, 3.400]]) box(Math.sin(d + o) * r, 0, Math.cos(d + o) * r, w, h, 1.300, d + o, h > 2 ? 'block' : 'marble');
   }
   mirror(m => {
-    box(m * 26.300, 0, 0, 5.600, 2, 9, 0, 'block'); trim(m * 26.300, 2, 0, 5.600, 9); stairs(m * 26.300, 0, 8, Math.PI, 4, 5); stairs(m * 26.300, 0, -8, 0, 4, 5); box(m * 24, 2, 0, .6, 1.150, 4, 0, 'marble'); pack(m * 27, 2, 0); pack(m * 12.700, 3.200, 0); pack(m * 5, 0, m * 23.300);
-    box(0, 0, m * 27.600, 13, 1.200, 4.600, 0, 'block'); stairs(0, 0, m * 23.200, m > 0 ? 0 : Math.PI, 8, 3); for (let i = 0; i < 6; i++) W.spawns[m > 0 ? 0 : 1].push(v3(-5 + i * 2, 1.2, m * 27.800)); brazier(-7.500, 0, m * 26, 1.2); brazier(7.500, 0, m * 26, 1.2); W.bases[m > 0 ? 0 : 1] = v3(-m * 5.500, 0, m * 22.600);
+    box(m * 26.300, 0, 0, 5.600, 2, 9, 0, 'block'); trim(m * 26.300, 2, 0, 5.600, 9); stairs(m * 26.300, 0, 8, Math.PI, 4, 5); stairs(m * 26.300, 0, -8, 0, 4, 5); box(m * 24, 2, 0, .6, 1.150, 4, 0, 'marble'); pack(m * 27, 2, 0); pack(m * 12.700, 3.200, 0); pack(m * 9.4, 0, m * 20.4);
+    box(0, 0, m * 26.6, 14, 1.2, 6.4, 0, 'block'); stairs(0, 0, m * 21.3, m > 0 ? 0 : Math.PI, 7, 3); for (const s of [-1, 1]) stairs(s * 9.1, 0, m * 27.4, -s * Math.PI / 2, 3.4, 3); havenRoom(side(K, m), 26.6, 1.2, 14, 6.4); brazier(-4.6, 0, m * 22.6, 1.2); brazier(4.6, 0, m * 22.6, 1.2); W.bases[m > 0 ? 0 : 1] = v3(-m * 6.4, 0, m * 19.8);
     fallSheet(m * 44, 26, -m * 14, 7, 50, .6, true); fallSheet(-m * 30, 30, -m * 42, 9, 54, .2, true); fallSheet(m * 12, 34, m * 58, 8, 56, 0, true);
-    banner(-7.500, 6.500, m * 30.300, m > 0 ? Math.PI : 0, m > 0 ? 0 : 1, 4.500); banner(7.500, 6.500, m * 30.300, m > 0 ? Math.PI : 0, m > 0 ? 0 : 1, 4.500); box(0, 0, m * 30.300, 17, 3, .9, 0, 'block'); for (const s of [-1, 1]) column(s * 8.500, 0, m * 30, 7, false);
+    box(0, 0, m * 30.300, 15, 3, .9, 0, 'block');
   });
   for (let i = 0; i < 32; i++) { const a = i / 32 * 6.283 + .098; if (i % 4 === 1 || Math.abs(Math.cos(a)) > .92) continue; box(Math.sin(a) * 30.300, 0, Math.cos(a) * 30.300, 5, i % 3 ? 1.250 : .6, .9, a, 'block'); }
 };
@@ -100,9 +99,9 @@ ARENAS.gardens = K => {
     for (const s of [-1, 1]) { // corner pavilions
       const x = s * 18.500, z = m * 18.500; box(x, 0, z, 9, 3.200, 9, 0, 'block'); trim(x, 3.200, z, 9, 9); stairs(s * 8.400, 0, z, s > 0 ? Math.PI / 2 : -Math.PI / 2, 4, 8); for (const a of [-1, 1]) for (const b of [-1, 1]) column(x + a * 3.800, 3.200, z + b * 3.800, 3.600, false); box(x, 7.300, z, 10, .5, 10, 0, 'marble'); K.put('metal', K.boxUV(new THREE.ConeGeometry(6.600, 2.600, 4, 1).rotateY(Math.PI / 4).toNonIndexed()), x, 9.100, z); pyramidCols(x, 7.8, z, 6.6, 2.6); box(x + s * 0, 3.200, z - m * 0 + m * 3.900, 4.600, 1.050, .5, 0, 'marble'); }
     box(m * 18.500, 2.800, 0, 3.200, .4, 28, 0, 'marble'); for (const z of [-7, 7]) column(m * 18.500, 0, z, 2.300, false); box(m * 17.150, 3.200, m * 4, .4, 1, 5, 0, 'marble'); box(m * 19.850, 3.200, -m * 4, .4, 1, 5, 0, 'marble'); pack(m * 18.500, 3.200, 0); pack(m * 18.500, 3.200, m * 18.500); pack(-m * 12, 0, m * 8.500);
-    hedge(m * 9, m * 6.500, 7, 1.400, 2.500); hedge(-m * 7.500, m * 9.500, 1.400, 6, 2.500); hedge(m * 13, m * 1.500, 1.400, 5, 1.300); hedge(-m * 11.500, m * 3.500, 5, 1.400, 2.500); hedge(m * 4, m * 13.500, 1.400, 5, 2.500); hedge(-m * 2.500, m * 17.500, 5.500, 1.400, 1.300); hedge(m * 23, m * 8, 1.400, 6, 2.500); hedge(0, m * 26.300, 24, 1.200, 3);
-    tree(m * 7, m * 22.500, 1.150); tree(-m * 7.500, m * 23.500, 1); tree(m * 23.500, -m * 5.500, 1.100); tree(-m * 13.500, m * 12, .9); tree(m * 11, m * 10.500, 1);
-    for (let i = 0; i < 6; i++) W.spawns[m > 0 ? 0 : 1].push(v3(-5 + i * 2, 0, m * 24.600)); W.bases[m > 0 ? 0 : 1] = v3(0, 0, m * 20.800); brazier(-3.500, 0, m * 21.500); brazier(3.500, 0, m * 21.500);
+    hedge(m * 9, m * 6.500, 7, 1.400, 2.500); hedge(-m * 7.500, m * 9.500, 1.400, 6, 2.500); hedge(m * 13, m * 1.500, 1.400, 5, 1.300); hedge(-m * 11.500, m * 3.500, 5, 1.400, 2.500); hedge(m * 4, m * 13.500, 1.400, 5, 2.500); hedge(-m * 4.4, m * 14.4, 4.4, 1.4, 1.3); hedge(m * 23, m * 8, 1.400, 6, 2.500); hedge(0, m * 26.300, 24, 1.200, 3);
+    tree(m * 11.4, m * 24.6, 1.15); tree(-m * 11.6, m * 24.4, 1); tree(m * 23.500, -m * 5.500, 1.100); tree(-m * 13.500, m * 12, .9); tree(m * 11, m * 10.500, 1);
+    havenRoom(side(K, m), 22.4, 0, 13, 6.4); W.bases[m > 0 ? 0 : 1] = v3(0, 0, m * 16); brazier(-4.4, 0, m * 18.2); brazier(4.4, 0, m * 18.2);
     for (let i = 0; i < 12; i++) { const q = -24.500 + i * 4.450; if (i % 4 !== 1) box(m * 26.600, 0, q, .55, .95, 4, 0, 'marble'); if (Math.abs(q) > 13 && i % 5 !== 2) box(q, 0, m * 26.600, 4, .95, .55, 0, 'marble'); }
   });
   plantLife(hedges, trees, { bark: '#6a4a52', glow: '#5a1f3a', glowI: .35, petals: true, leaf: (c, r) => c.setHSL(.92 + r() * .05, .6, .62 + r() * .22) });

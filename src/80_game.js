@@ -272,7 +272,7 @@ function shotModel(sp, by) {
 }
 function addShot(c, p, v, i) {
   const { sp, e } = c; const m = shotModel(sp, e); if (sp.roll) m.userData.roll = sp.roll[(sp.roll.length > 2 ? c.e.combo + (c.e.rollN = (c.e.rollN || 0) + 1) : i) % sp.roll.length]; m.position.copy(p); scene.add(m); const el = EL[sp.el];
-  shots.push({ c, sp, own: c.own, team: e.team, p, v, m, life: sp.fuse ? fuseOf(sp, i) : sp.life ? sp.life : sp.boom ? 3 : sp.bounce ? 3.500 : sp.speed > 30 ? 2.200 : 4.500, age: 0, bounce: sp.bounce || 0, back: false, home: sp.home || 0, wait: sp.fan ? .12 : sp.home > 3 ? .12 : 0, hit: new Set(), tr: sp.el === 'earth' || ['hail', 'fly', 'wasp', 'fish', 'bubble', 'eye', 'slash'].includes(sp.look) || sp.fuse ? null : new Trail(el.c, sp.big ? .5 : sp.el === 'angler' ? .035 : sp.el === 'nature' ? .07 : sp.el === 'storm' ? .12 : .24, sp.fan ? 20 : 12), fx: 0, n: i });
+  shots.push({ c, sp, own: c.own, team: e.team, p, v, m, life: sp.fuse ? fuseOf(sp, i) : sp.life ? sp.life : sp.boom ? 3 : sp.bounce ? 3.500 : sp.speed > 30 ? 2.200 : 4.500, age: 0, bounce: sp.bounce || 0, back: false, home: sp.home || 0, wait: sp.fan ? .12 : sp.home > 3 ? .12 : 0, hit: new Set(), tr: sp.el === 'earth' || ['hail', 'fly', 'wasp', 'fish', 'bubble', 'eye', 'slash', 'lullclaw', 'dreadclaw', 'dreadhand'].includes(sp.look) || sp.fuse ? null : new Trail(el.c, sp.big ? .5 : sp.el === 'angler' ? .035 : sp.el === 'nature' ? .07 : sp.el === 'storm' ? .12 : .24, sp.fan ? 20 : 12), fx: 0, n: i });
 }
 const _p = v3(), _n = v3();
 function segUnit(a, b, u, r) { // closest approach of a segment to an upright capsule
@@ -359,6 +359,7 @@ EV.hit = d => { // host only
   if (by && LUCK.pay && LUCK.pay.team === by.team && LUCK.pay.u > T) a *= 1.25;   // payday
   if (u.kind === 'wardstone') a *= WARDSTONE.soft;
   if (sp.el === 'fire' && !d[11] && has(u, 'burn')) a *= 1.1;   // Pyromancers: burning things burn better
+  if (!d[11]) a *= wakesUp(u, sp);   // Dread, on somebody Lull has made drowsy
   a = eased(u, by, sp, a, d[11]);   // help from a teammate: see 86_zzf_support.js
   if (body(u) && u.shield > 0 && u.shieldU > T) { ab = Math.min(u.shield, a); u.shield -= ab; soaked(u, ab); if (u.shieldSp && u.shieldSp.reflect && by && !d[11]) { const b = [uid, bid, u.shieldSp.i, +(a * u.shieldSp.reflect).toFixed(1), 0, 0, 0, 0, 0, 0, 0, 1]; setTimeout(() => EV.hit(b), 60); } }
   if (ab > 0 && u.shieldSp && (u.shieldSp.blind || u.shieldSp.back) && by && !by.minion && !d[11] && T - (by.vb || -9) > 2.500) { by.vb = T; const b = [uid, bid, u.shieldSp.i, 5, 0, 0, 0, ...(u.shieldSp.back || ['blind', u.shieldSp.blind, 1]), 0, 1]; setTimeout(() => EV.hit(b), 60); }
@@ -391,7 +392,7 @@ EV.dmg = d => {
   if (isMode('range')) rangeHit(by, a + ab);
   if (!d[12]) { countMarks(u, by, sp, st, bid); fighterHit(u, by, sp, a + ab); }
   else if (sp && TICK_FX[sp.id]) TICK_FX[sp.id](u, a);
-  u.model.hit(); u.hurtT = T; if (st && !isHost()) u.st[st] = { u: T + sd * (st === 'blind' && u === me ? 1 - .25 * (me.build.pas.eye || 0) : 1), v: sv, si, by: bid }; if (st === 'laugh' || st === 'grab') caught(u, st); if (st === 'dance' || st === 'roll' || st === 'silence' || st === 'baby' || PZ_STATES.has(st)) struck(u, st, by); if (st === 'freeze') { fxImpact('ice', p, 1.3); u.vel.set(0, 0, 0); } if (st === 'float') { if (T - (u.fT || -9) > 1.700) u.fy = u.pos.y; u.fT = T; u.vel.set(0, 0, 0); if (u.dash) u.dash = null; fxImpact('gravity', p, 1); } if (st === 'blind') { burst(v3(u.pos.x, u.pos.y + 1.650, u.pos.z), 10, { spd: [.2, .8], rad: .3, life: [.7, 1.4], s0: .4, s1: .9, tile: 2, c: [.01, .001, .004], a: .9, add: 0 }); if (u === me) sfx('void_i', null, .8); } if (st === 'root') showHold(u, sp, sd);
+  u.model.hit(); u.hurtT = T; if (st && !isHost()) u.st[st] = { u: T + sd * (st === 'blind' && u === me ? 1 - .25 * (me.build.pas.eye || 0) : 1), v: sv, si, by: bid }; if (st === 'laugh' || st === 'grab') caught(u, st); if (st === 'dance' || st === 'roll' || st === 'silence' || st === 'baby' || st === 'dream' || PZ_STATES.has(st)) struck(u, st, by); if (st === 'freeze') { fxImpact('ice', p, 1.3); u.vel.set(0, 0, 0); } if (st === 'float') { if (T - (u.fT || -9) > 1.700) u.fy = u.pos.y; u.fT = T; u.vel.set(0, 0, 0); if (u.dash) u.dash = null; fxImpact('gravity', p, 1); } if (st === 'blind') { burst(v3(u.pos.x, u.pos.y + 1.650, u.pos.z), 10, { spd: [.2, .8], rad: .3, life: [.7, 1.4], s0: .4, s1: .9, tile: 2, c: [.01, .001, .004], a: .9, add: 0 }); if (u === me) sfx('void_i', null, .8); } if (st === 'root') showHold(u, sp, sd);
   if (ab > 0 && body(u)) { u.model.shield.material.uniforms.hit.value = 1; if (!isHost()) u.shield = Math.max(0, u.shield - ab); burst(p, 6, { spd: [2, 5], life: [.2, .4], s0: .1, s1: .02, tile: 9, c: el.l2, hdr: 2 }); }
   if (sp && sp.popup && ky > 5) bounced(u);
   if (kx || ky || kz) { if (u.local && body(u) && !has(u, 'freeze')) { if (u.dash) u.dash = null; const kf = shoveK(u) * steady(u); u.vel.x += kx * kf; u.vel.z += kz * kf; u.vel.y = Math.max(u.vel.y, ky); if (ky > 2) u.g = false; u.kbT = T + .35; } else if (u.minion && drives(u)) { u.kv.set(kx, 0, kz).multiplyScalar(u.kind === 'skel' ? .8 : .15); } }
@@ -490,7 +491,7 @@ function minionAI(m, dt, walk) {
   if (UNIT[m.kind].nest) { nestAI(m, dt); return; }
   if (m.kind === 'standin') { standInAI(m, dt); return; }
   if (m.kind === 'target' || m.kind === 'falseface' || m.kind === 'falseimage' || m.kind === 'shadepin') return;
-  if (m.kind === 'echo') { m.local = true; botStep(m, dt); return; } if (T - m.born < .9) return; if (UNIT[m.kind].fixed) { const o = floorCarry(m.pos); if (o) m.yaw += o.da; return UNIT[m.kind].turn ? turretAI(m) : m.kind === 'treant' ? treantAI(m, dt) : towerAI(m); } if (T - m.born < (UNIT[m.kind].wake || 0)) return; let t = null, bd = 1e9; const Y = UNIT[m.kind]; for (const u of foes(m.team)) { if (Y.area && (Math.hypot(u.pos.x - m.home.x, u.pos.z - m.home.z) > Y.area || Math.abs(u.pos.y - m.home.y) > 5)) continue; const d = u.pos.distanceTo(m.pos) + (Y.shoot && !(m.seen && m.seen.has(u)) ? 26 : 0); if (d < bd) { bd = d; t = u; } }
+  if (m.kind === 'echo') { m.local = true; botStep(m, dt); return; } if (T - m.born < .9) return; if (UNIT[m.kind].fixed) { const o = floorCarry(m.pos); if (o) m.yaw += o.da; return UNIT[m.kind].turn ? turretAI(m) : m.kind === 'treant' ? treantAI(m, dt) : towerAI(m); } if (T - m.born < (UNIT[m.kind].wake || 0)) return; let t = null, bd = 1e9; const Y = UNIT[m.kind]; for (const u of foes(m.team)) { if (inScape(u.pos) !== inScape(m.pos)) continue; if (Y.area && (Math.hypot(u.pos.x - m.home.x, u.pos.z - m.home.z) > Y.area || Math.abs(u.pos.y - m.home.y) > 5)) continue; const d = u.pos.distanceTo(m.pos) + (Y.shoot && !(m.seen && m.seen.has(u)) ? 26 : 0); if (d < bd) { bd = d; t = u; } }
   if (Y.shoot) { if (T > (m.seenT || 0)) { m.seenT = T + .2; m.seen = new Set(); const a = v3(m.pos.x, m.pos.y + 1.35, m.pos.z); for (const u of foes(m.team)) if (!has(u, 'hidden') && u.pos.distanceTo(m.pos) < Y.shoot && los(a, v3(u.pos.x, u.pos.y + chestY(u), u.pos.z))) m.seen.add(u); } }
   if (m.foe) [t, bd] = foeTarget(m);
   else if (m.kind === 'skel') { const q = preyOf(m); if (q) { t = q; bd = q.pos.distanceTo(m.pos) + (m.seen && m.seen.has(q) ? 0 : 26); } }
@@ -821,6 +822,7 @@ function botStep(e, dt) {
   if (TILES.length && !e.duck && (mx || mz) && (e.g || e.vel.y < 1) && tileAhead(e.pos, A.goal || (t && t.pos))) jump = true;   // up onto a raised tile, with the second jump at the top of the first
   { const q = dodgeBombs(e, D); if (q) [mx, mz] = q; }
   { const q = puzzleBot(e, D, mx, mz); if (q) { [mx, mz] = q; jump = false; } }
+  { const q = scapeBot(e, mx, mz); if (q) [mx, mz] = q; }
   stepMove(e, mx, mz, jump, dt);
 }
 // spells that come up from, or down on, a chosen piece of ground. A bot has to see that ground, not just the head of whoever stands on it

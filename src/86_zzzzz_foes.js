@@ -146,7 +146,7 @@ const FOES = {
 };
 const FOE_UNIT = Object.fromEntries(Object.values(FOES).map(F => [F.unit, F]));
 // what their blows are called in the death recap
-for (const [k, name, el, ic] of [['husk', 'Rusted sword', 'necro', 'sword'], ['wolf', 'Bite', 'nature', 'claws'], ['archer', 'Grave arrow', 'necro', 'arrow'], ['cinder', 'Molten fist', 'fire', 'nova'], ['hawk', 'Talons', 'storm', 'wings'], ['shade', 'Claws in the dark', 'void', 'claws'], ['golem', 'Fist of slag', 'earth', 'nova'], ['packmother', 'The Pack Mother’s jaws', 'nature', 'claws'], ['vulkar', 'Molten hammer', 'fire', 'nova'], ['hollowking', 'The King’s blade', 'necro', 'sword']]) {
+for (const [k, name, el, ic] of [['husk', 'Rusted sword', 'necro', 'sword'], ['wolf', 'Bite', 'nature', 'claws'], ['archer', 'Grave arrow', 'necro', 'bow'], ['cinder', 'Molten fist', 'fire', 'nova'], ['hawk', 'Talons', 'storm', 'wings'], ['shade', 'Claws in the dark', 'void', 'claws'], ['golem', 'Fist of slag', 'earth', 'nova'], ['packmother', 'The Pack Mother’s jaws', 'nature', 'claws'], ['vulkar', 'Molten hammer', 'fire', 'nova'], ['hollowking', 'The King’s blade', 'necro', 'sword']]) {
   const id = 'foe_' + k;
   SPELLS[id] = { id, name, el, cat: 'innate', kind: 'foe', foe: FOES[k].n, cd: 1, mana: 0, dmg: 0, price: 0, d: '', i: SPELL_IDS.length };
   SPELL_IDS.push(id);

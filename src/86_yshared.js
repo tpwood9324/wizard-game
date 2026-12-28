@@ -25,6 +25,7 @@ function countMarks(u, by, sp, st, bid) {
   if (sp.unpick) delete u.st.stitch;
   if (sp.stitch) u.st.stitch = { u: T + 9, v: Math.min(STITCH_MAX, stitchesOf(u) + sp.stitch), by: bid, si };
   if (sp.barb) addBarb(u, by, sp);
+  if (sp.lull || sp.dread) lullMark(u, by, sp);
   if (HIT_SEEN[sp.id]) HIT_SEEN[sp.id](u, by, sp);
   if (by && by.local && sp.el === 'music' && sp.cat === 'pri' && !sp.quiet) {
     const was = Math.floor(marksOf(by, 'tempo')), n = Math.min(TEMPO_MAX, was + 1);
@@ -47,6 +48,7 @@ function newRules(u, by, sp, st, sd, sv, lingering) {
   if (st === 'baby' && (!body(u) || tooBig(u) || T < (u.babyRest || 0))) return [0, 0, 0];
   if (PZ_STATES.has(st) && !mayPuzzle(u, st)) return [0, 0, 0];
   if ((st === 'pinned' || st === 'robbed') && !mayPin(u, st)) return [0, 0, 0];
+  if (st === 'dream' && !mayDream(u, by)) return [0, 0, 0];
   return [st, sd, sv];
 }
 // every machine: the moment it takes hold
@@ -71,6 +73,7 @@ function struck(u, st, by) {
     return;
   }
   if (st === 'baby') { babied(u); return; }
+  if (st === 'dream') { delete u.st.dream; dreamTake(u, by); return; }
   if (PZ_STATES.has(st)) { puzzled(u, st, by); return; }
   sfx('hushed', p, .8);
 }

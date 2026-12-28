@@ -45,6 +45,14 @@ The dummies are the list `RANGE_DUMMIES` in `src/59_zrange.js`: add a line there
 
 **Time trial:** break every target in a part to open its door, and run to the finish. One hit from anything breaks a target, cooldowns are always on, and the ultimate starts empty. The best time for each name and class is kept in your browser. The targets are `COURSE_TARGETS` in `src/59_zyards.js` and the rules are in `src/92_ztrial.js`.
 
+## The Dreamcaller
+
+He attacks through tears in the air with two creatures, **Lull** (dream) and **Dread** (nightmare). A spell marked `lull` in `src/20_zzz_xdream.js` leaves people drowsy for `DROWSY_FOR` seconds, and one marked `dread` hits drowsy people `DROWSY_HURT` harder and wakes them. `wind` is how long a tear glows before the blow. What the spells do is in `src/86_zzzy_dream.js`.
+
+The creatures are sculpted by `tools/dream/sculpt.py`, which writes `src/65_twins_data.js`. A `Limb` (`src/66_zzzzz_twins.js`) is one arm, head or tail that follows a curve from its tear, and `reachIn` puts limbs through tears for a while. Limbs and tears are kept and used again.
+
+**Waking Nightmare** is a summon (`UNIT.twins`), so the caster's own browser runs it. **Dreamscape** (`src/86_zzzy_scape.js`) takes up to `SCAPE_MOST` enemies and the caster to a bedroom far outside the arena. The host decides who goes in and when they wake (`dreamin`, `dreamout`). Whoever is inside draws only the room and everybody else only the arena, the same way the menus have a room of their own (`stepRoom` in `src/94_room.js`). There are four places for it (`SCAPE_N`), so four can happen at once.
+
 ## Supports
 
 The **Mask Carver** turns into whichever mask he has on. Press a mask's key to wear it, which changes his main attack and how he moves. It stays on until he swaps it or holds its key to take it off, and its wait starts then. Damage dealt fills one charge that he keeps when he changes masks (`fill` in the numbers). When it is full, the punch key does the finisher of whichever mask is on, and the mask stays on. The bull builds up speed and gores at a full run (`stepRun`), the monkey springs onto people and bounces off (`spring`), and the turtle stores the damage it takes for its next stomp (`soakOf`). The numbers are in `src/20_zzz_tcarver.js`, the bodies in `src/66_zzmasks.js` and the spells in `src/86_zzi_carver.js`.
@@ -125,17 +133,19 @@ After the play of the match, a podium shows the best three wizards and a few sil
 
 ## Arenas
 
-There are 30 arenas. The host picks one from a screen of pictures, which can be sorted by the mode an arena was built for and by size. The large ones suit full teams, and any arena works in any mode. Most of the newer arenas have three levels to fight on and moving parts:
+There are 36 arenas. The host picks one from a screen of pictures, which can be sorted by the mode an arena was built for and by size. The large ones suit full teams, and any arena works in any mode. Most of the newer arenas have three levels to fight on and moving parts:
 
 - **Moving parts:** lifts, ferries, turning floors, wheels, siege towers and trains carry you along with them.
 - **No stage hazards:** nothing in an arena deals damage. The only danger is falling off, and knocking somebody off makes the kill yours. Trains slide people off the track.
 - **Jump pads:** always green, and their arrows point to where they can take you.
 
-**Spawn rooms (being tried out in The Crucible):** a team comes back inside a walled room with three doorways and a hatch in the roof. A barrier in each stops every spell from both sides. You are safe inside, cannot cast there, and are walked out after 10 seconds. Outside you have 1.5 seconds of protection, or until you attack, and you cannot go back in. A jump pad at the back throws you out through a fourth barrier in the roof, and that time only starts once you land. The roof is too steep to stand on. It is all in `src/57_rooms.js`, with the times in `HAVEN`. To give another arena one, call `havenRoom` right after `S.home`, and put `W.bases` outside the room. Free For All leaves the rooms shut.
+**Spawn rooms:** in every arena each team comes back inside a walled room with three doorways and a hatch in the roof. A barrier in each stops every spell from both sides. You are safe inside, cannot cast there, and are walked out after 10 seconds. Outside you have 1.5 seconds of protection, or until you attack, and you cannot go back in. A jump pad at the back throws you out through a fourth barrier in the roof, and that time only starts once you land. The roof is too steep to stand on. It is all in `src/57_rooms.js`, with the times in `HAVEN`. `S.home` and, in the wild arenas, `S.den` build the room and put the flag outside it. `S.home` takes `flag` to move the flag and `room: false` for no room. Free For All leaves the rooms shut.
 
 Everything that moves follows the round clock, so all players see it in the same place.
 
 To add an arena, give it an entry in `MAPS` and a builder in `ARENAS`. `src/56_kit.js` has the pieces and `src/55_moving.js` has the moving parts. `W.pv` is where the wizard stands on the menu screens: pick a spot with about 6 m of clear ground toward +x, +z. `side(K, m)` builds one team's half and mirrors it for the other. Everything solid that stands still can have a hole blown in it (`src/51_bores.js`), with nothing extra to set up. Holes and traps are refused on the platform a team appears on, which is found from `W.spawns`. Its picture on the arena screen goes in `MAP_PIC` in `src/91_mappics.js` (400 by 225 WebP). Until it has one, its card shows the colours of its sky.
+
+**Wild arenas:** Emerald Deep, Redcliff Narrows, Skylight Cenote, Elder Redwoods, Frosthorn Valley and Castaway Cove (`src/59_zz_wilds.js`) stand inside cliffs and have ground under all of it, so nobody can fall off. Their rock, paths, trees and plants come from `src/59_zz_wild_kit.js`. `ground` in `MAPS` picks the scan the ground is made of: `turf` or `grit`. In the kit, what is solid is still boxes and cylinders, and the rough shapes drawn over them stay within a hand's width of those.
 
 ## Music
 

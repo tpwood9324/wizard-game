@@ -9,7 +9,7 @@ const shuttle = (t, per, off = 0, rest = .3) => { const p = cycleOf(t, per, off)
 // ---- shared looks, made once an arena and freed with it
 function partMat(name) {
   const M = MAPS[W.map]; if (W.mats[name]) return W.mats[name];
-  const make = { stone: () => pbr('flag', M.stone), block: () => pbr('block', M.block), rock: () => pbr('rock', M.rock), marble: () => pbr('marble', M.marble), metal: () => borable(pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), true), plank: () => plankMat(M), wood: () => pbr('wood', '#fff'), glow: () => glowMat(M.glow || '#ffb04a'), gem: () => gemMat(M.gem || '#7ad0ff'), steel: () => borable(pbr('metal', '#c9d2dc', { envMapIntensity: 1.6 }), true), cloth: () => pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), hedge: () => pbr('cloth', '#22401a') };
+  const make = { stone: () => pbr(M.ground || 'flag', M.stone), bark: () => pbr('bark', M.bark || '#b09878'), block: () => pbr('block', M.block), rock: () => pbr('rock', M.rock), marble: () => pbr('marble', M.marble), metal: () => borable(pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), true), plank: () => plankMat(M), wood: () => pbr('wood', '#fff'), glow: () => glowMat(M.glow || '#ffb04a'), gem: () => gemMat(M.gem || '#7ad0ff'), steel: () => borable(pbr('metal', '#c9d2dc', { envMapIntensity: 1.6 }), true), cloth: () => pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), hedge: () => pbr('cloth', '#22401a') };
   return W.mats[name] = make[name]();
 }
 const plankMat = M => { const m = pbr('wood', M.plank || '#ffffff'); m.color.multiplyScalar(1.9); return m; };

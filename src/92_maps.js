@@ -1,6 +1,6 @@
 // ============================================================ ARENA SELECT: a picture of every arena, sorted by the mode it was built for and by size
 const MAPSEL = { mode: 'all', size: 'all' };
-const MAP_MODES = { all: 'All modes', tdm: 'Team Deathmatch', ctf: 'Capture the Flag', kc: 'Kill Confirmed' };
+const MAP_MODES = { all: 'All modes', tdm: 'Team Deathmatch', ctf: 'Capture the Flag', kc: 'Kill Confirmed', hill: 'King of the Hill', ffa: 'Free For All' };
 const MAP_SIZES = { all: 'Any size', small: 'Small', large: 'Large' };
 const mapMode = k => MAPS[k].made || 'tdm';
 const mapSize = k => MAPS[k].big ? 'large' : 'small';
@@ -32,7 +32,8 @@ function openMaps() {
   if (!MS || !isHost() || MS.ph !== 'lobby') return;
   sfx('ui');
   // starts on the arenas built for the mode being played, unless the chosen arena is not one of them
-  MAPSEL.mode = mapMode(MS.cfg.map) === MS.cfg.mode ? MS.cfg.mode : 'all';
+  const mode = MS.cfg.mode === 'swap' ? 'ffa' : MS.cfg.mode;   // Class Swap is a free for all too
+  MAPSEL.mode = mapMode(MS.cfg.map) === mode ? mode : 'all';
   MAPSEL.size = 'all';
   drawMaps(); show('maps');
   const on = $('mpGrid').querySelector('.on');

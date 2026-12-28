@@ -47,7 +47,7 @@ function searchFor(e, A) {
   }
   const there = A.roam && Math.hypot(A.roam.x - e.pos.x, A.roam.z - e.pos.z) < 3;
   if (!A.roam || there || T > A.roamU) {
-    const L = SPAR.on ? [me] : [...foes(e.team)].filter(u => body(u));
+    const L = SPAR.on ? [me] : [...foes(e.team)].filter(u => body(u) && !!u.dream === !!e.dream);
     A.roam = L.length && L[0] ? pick(L).pos.clone() : null;
     A.roamU = T + rnd(4, 8);
   }
