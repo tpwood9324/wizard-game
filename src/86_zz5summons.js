@@ -424,6 +424,7 @@ function makeSkeleton(col) {
   });
   // a long bow of horn in the left hand, its string and arrow made of soul light
   const bow = joint(arms[1].E, 0, -.3, 0);
+  root.userData.rig = { bow, arms };   // a Hollow soldier in Last Ward puts the bow away
   part(curveTube([[0, .06, -.8], [0, -.06, -.7], [0, -.2, -.46], [0, -.27, -.16], [0, -.2, 0], [0, -.27, .16], [0, -.2, .46], [0, -.06, .7], [0, .06, .8]], .026, .026, 36, 7), wood, bow);
   for (const s of [-1, 1]) { part(new THREE.ConeGeometry(.03, .2, 6).rotateX(s * 1.1), bone, bow, 0, .1, s * .8); part(new THREE.CylinderGeometry(.034, .034, .07, 8).rotateX(Math.PI / 2), iron, bow, 0, -.24, s * .3); }
   part(new THREE.CylinderGeometry(.034, .034, .16, 8).rotateX(Math.PI / 2), cloth, bow, 0, -.205, 0);

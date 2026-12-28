@@ -101,6 +101,9 @@ To add a part, put its name at the end of its list in `SKIN` in `src/20_data.js`
 - **Free For All:** no teams. First to the kill goal wins the round.
 - **King of the Hill:** a glowing platform travels round the arena. A team scores a point for every second it has the platform to itself. The host picks a new route each round (`hillRoute` in `src/83_zhill.js`), and size, speed and waiting time are at the top of that file.
 - **Class Swap:** free for all where every kill turns you into the next class, with a full set of spells and no shop. Everybody climbs the same shuffled order. The two supports are left out because they need a team, and the Riftwalker is left out while there are computer wizards. The rules are in `src/83_zladder.js`.
+- **Last Ward:** one to eight players on one side, holding a crystal against waves of creatures. The first waves are gentle. Every one after that is bigger, tougher and quicker, more rifts open (up to four), new kinds of enemy join in, and from wave eight some waves have a twist (`TWISTS`). Every fifth wave has a boss, and from wave twenty they come in pairs. You shop between waves, the crystal gets a fifth of its health back after each one, and the match is over when it breaks. **Waves to survive** can be set to Endless, and your best wave is kept in your browser.
+
+  The host picks where the crystal stands (`stoneSpot`) and where the rifts open (`riftSpots`), so it works on any arena. The number of enemies follows `waveBudget` and the size of the team (`siegeSize`), and `FOE_GROWS` says how much stronger they get. To make it easier or harder, change those two first. It is all in `src/83_zlast.js`. The enemies and bosses are the list `FOES` in `src/86_zzzzz_foes.js`: add a line there, with a body in `UNIT`, to add one.
 
 ## Class groups
 

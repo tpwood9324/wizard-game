@@ -35,7 +35,7 @@ function drawRecap(by, si) {
   };
   const part = w => {
     const e = ents.get(w.id), back = Math.round(RECAP.dealt.get(w.id) || 0), S = [...w.sp.values()].sort((a, b) => b.n - a.n);
-    return `<div class="rp ${w.id === killer && killer ? 'by' : ''}"><div class="rh"><b style="color:${e ? TEAMS[e.team].col : 'var(--ink)'}">${e ? esc(e.name) : 'You and the arena'}</b><span>${Math.round(w.n)}</span></div>${S.slice(0, 4).map(line).join('')}${S.length > 4 ? `<small>and ${S.length - 4} more</small>` : ''}${e ? `<small>${back ? 'You dealt ' + back + ' back' : 'You did not hit them'}</small>` : ''}</div>`;
+    return `<div class="rp ${w.id === killer && killer ? 'by' : ''}"><div class="rh"><b style="color:${e ? TEAMS[e.team].col : 'var(--ink)'}">${e ? esc(e.name) : isMode('last') ? 'Out of the rifts' : 'You and the arena'}</b><span>${Math.round(w.n)}</span></div>${S.slice(0, 4).map(line).join('')}${S.length > 4 ? `<small>and ${S.length - 4} more</small>` : ''}${e ? `<small>${back ? 'You dealt ' + back + ' back' : 'You did not hit them'}</small>` : ''}</div>`;
   };
   const secs = Math.max(1, Math.round(T - L[0].t));
   box.innerHTML = `<h3>What hit you</h3><small>${Math.round(sum)} damage in ${secs} ${secs === 1 ? 'second' : 'seconds'}${by ? ', from ' + Math.round(by.pos.distanceTo(me.pos)) + ' m away at the end' : ''}</small>${people.slice(0, 3).map(part).join('')}${people.length > 3 ? `<small>and ${people.length - 3} others</small>` : ''}`;

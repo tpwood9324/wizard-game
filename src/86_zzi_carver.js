@@ -45,7 +45,7 @@ function fillMask(e, n) {
 }
 const soakOf = e => isForm(e, 'turtle') ? e.st.worn.soak || 0 : 0;
 function maskHit(u, by, sp, amt) {
-  if (by && !by.minion && by !== u && !u.minion && !sp.finish) fillMask(by, amt);
+  if (by && !by.minion && by !== u && (!u.minion || isFoe(u)) && !sp.finish) fillMask(by, amt);
   if (u.minion || !isForm(u, 'turtle')) return;
   fillMask(u, amt * TURTLE_FILL);
   u.st.worn.soak = Math.min(SPELLS.turtlebash.store, soakOf(u) + amt * 1.2);

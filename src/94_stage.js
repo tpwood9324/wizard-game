@@ -60,7 +60,7 @@ function buildStage(L) {
 // picks the layout that shows the wizards largest and keeps their names (about 96 pixels) from overlapping, and builds it again when the team size or the window calls for another
 function fitStage() {
   const gap = stageGap(); placeEmoteBar(gap);
-  const size = clamp(MS.cfg.size, 1, 4), one = stageLayout(size, 1), two = stageLayout(size, 2), d1 = stageFit(one, gap), d2 = stageFit(two, gap), apart = 1.5 / d1 / (2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight), rows = size > 2 && (d2 * 1.4 < d1 || apart < 96) ? 2 : 1, key = size + ' ' + rows;
+  const size = clamp(isMode('last') ? Math.ceil(MS.cfg.size / 2) : MS.cfg.size, 1, 4), one = stageLayout(size, 1), two = stageLayout(size, 2), d1 = stageFit(one, gap), d2 = stageFit(two, gap), apart = 1.5 / d1 / (2 * Math.tan(STAGE_FOV * Math.PI / 360) / innerHeight), rows = size > 2 && (d2 * 1.4 < d1 || apart < 96) ? 2 : 1, key = size + ' ' + rows;
   if (LSTAGE.key !== key) { LSTAGE.key = key; buildStage(rows === 1 ? one : two); }
   LSTAGE.D = rows === 1 ? d1 : d2;
   LSTAGE.high = rows === 1 ? .75 : 1.45;
@@ -70,7 +70,7 @@ function fitStage() {
 // the wizard on a platform: you first, then the other players, then the computer's
 function stageRow(s) {
   const L = MS.ps.filter(r => r[2] === s.team).sort((a, b) => (b[10] === NET.id) - (a[10] === NET.id) || a[5] - b[5] || a[0] - b[0]);
-  return L[s.i] || null;
+  return L[isMode('last') ? s.team * Math.ceil(MS.cfg.size / 2) + s.i : s.i] || null;   // in Last Ward everybody is on one side, and fills both halves
 }
 const STAGE_EMOTES = [1, 2, 3, 6, 7];   // what the computer's wizards do by themselves. Players only do what they ask for
 // ---- emotes in the lobby. n: the one playing, from and end: when it started and stops, s: when its sound is next due, next: what follows it, at: when a bot does its next one
@@ -137,7 +137,7 @@ function stepStage(dt) {
   stepRoom();
   if (T > LSTAGE.t || !LSTAGE.g) { LSTAGE.t = T + .4; fitStage(); }
   LSTAGE.g.visible = true;
-  const free = noTeams() || mixed(), here = new Set(); let tags = '';
+  const free = noTeams() || mixed() || isMode('last'), here = new Set(); let tags = '';
   for (const s of LSTAGE.spots) {
     const r = stageRow(s), e = r && ents.get(r[0]), y = s.p.y + Math.sin(T * .9 + s.off) * .035;
     s.o.position.y = y; s.ring.material.emissive.set(mixed() ? '#ffe2b0' : r ? TEAMS[sideOf(r)].col : free ? '#8a7a70' : TEAMS[s.team].col); s.ring.material.emissiveIntensity = e ? 1.8 : .5;

@@ -111,6 +111,7 @@ function draftLate(r) {
 function cleanExtras(m, o) {
   const keys = L => (Array.isArray(L) ? L : []).filter(k => typeof k === 'string' && Object.hasOwn(SCHOOLS, k)).slice(0, 40);
   if (Array.isArray(m.hill)) o.hill = cleanHill(m.hill);
+  if (m.siege) { const q = cleanSiege(m.siege); if (q) o.siege = q; }
   if (Array.isArray(m.lad)) { const L = keys(m.lad); if (L.length) o.lad = L; }
   if (m.dr && typeof m.dr === 'object') o.dr = { st: ['ban', 'pick', 'done'].includes(m.dr.st) ? m.dr.st : 'done', bans: keys(m.dr.bans), by: numList(m.dr.by, 12), turns: (Array.isArray(m.dr.turns) ? m.dr.turns : []).filter(Array.isArray).slice(0, 20).map(L => L.slice(0, 16).map(num)), i: num(m.dr.i), done: (Array.isArray(m.dr.done) ? m.dr.done : []).slice(0, 40).map(num) };
   o.ps.forEach((r, i) => { const q = m.ps.filter(Array.isArray)[i]; r[15] = q && typeof q[15] === 'string' ? keys(q[15].split(',')).join(',') : ''; });

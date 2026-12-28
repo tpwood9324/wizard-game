@@ -48,13 +48,13 @@ function introCards(team) {
 const ease = t => t * t * (3 - 2 * t);
 // moves the camera; returns true while the intro owns it
 function stepIntro() {
-  const t = introT(), was = INTRO.on; INTRO.on = t >= 0 && screenNow === 'play'; if (was !== INTRO.on) { $('hud').classList.toggle('cine', INTRO.on); $('touch').classList.toggle('cine', INTRO.on); show('intro', INTRO.on); if (!INTRO.on) { INTRO.shot = ''; introCards(-1); if (MS && MS.ph === 'count') { CAM.jump = 1; ui.banner('Round 1', modeOf().how(goalN()), 1.2); sfx('horn', null, .8); } } }
+  const t = introT(), was = INTRO.on; INTRO.on = t >= 0 && screenNow === 'play'; if (was !== INTRO.on) { $('hud').classList.toggle('cine', INTRO.on); $('touch').classList.toggle('cine', INTRO.on); show('intro', INTRO.on); if (!INTRO.on) { INTRO.shot = ''; introCards(-1); if (MS && MS.ph === 'count') { CAM.jump = 1; ui.banner(isMode('last') ? 'Wave 1' : 'Round 1', modeOf().how(goalN()), 1.2); sfx('horn', null, .8); } } }
   if (!INTRO.on) return false; introSpots(); setT('inSkip', isHost() ? (TOUCH.on ? 'Tap to skip' : 'Press ' + keyOf('jump') + ' to skip') : '');
   let s = SHOTS.find(q => t < q[2]) || SHOTS[3]; const k = clamp((t - s[1]) / (s[2] - s[1]), 0, 1), team = s[0] === 'sol' ? 0 : s[0] === 'umbra' ? 1 : -1, ext = (MAPS[W.map].ext || 36) * .82, up = MAPS[W.map].big ? 1.25 : 1, por = innerWidth / innerHeight < .8;
   if (INTRO.shot !== s[0]) {
     INTRO.shot = s[0]; const el = $('inTitle'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); introCards(team);
     if (team < 0) { if (s[0] === 'fly') { sfx('horn', null, .8, .75); } setT('inA', MAPS[W.map].name); setT('inB', modeOf().name + '. ' + modeOf().how(goalN())); $('inA').style.color = ''; }
-    else { const ffa = noTeams(); setT('inA', ffa ? (team ? 'And the rest' : 'The contenders') : TEAMS[team].name); setT('inB', ffa ? 'Every wizard for themselves' : me && me.team === team ? 'Your team' : 'Your rivals'); $('inA').style.color = ffa ? '' : TEAMS[team].col; sfx('tick', null, 1, .7); }
+    else { const ffa = noTeams(); setT('inA', isMode('last') ? (team ? 'The rifts' : 'The defenders') : ffa ? (team ? 'And the rest' : 'The contenders') : TEAMS[team].name); setT('inB', isMode('last') ? (team ? 'They open somewhere new every wave' : 'Keep the crystal standing') : ffa ? 'Every wizard for themselves' : me && me.team === team ? 'Your team' : 'Your rivals'); $('inA').style.color = ffa ? '' : TEAMS[team].col; sfx('tick', null, 1, .7); }
     show('inTitle', s[0] !== 'low');
   }
   const e = ease(k), L = team >= 0 && INTRO.line[team];

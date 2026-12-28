@@ -6,7 +6,8 @@ const MODES = {
   kc: { name: 'Kill Confirmed', key: 'tags', goal: 'Tags to win a round', opts: [5, 10, 15, 20, 30], def: 15, secs: 240, resp: 3.5, how: n => 'Collect what they drop. First to ' + n + ' tags.', d: 'Fallen wizards leave a soul tag behind. Pick up enemy tags to score, and your own team’s to deny them.' },
   ffa: { name: 'Free For All', key: 'frags', goal: 'Kills to win a round', opts: [5, 10, 15, 20, 25, 30], def: 10, secs: 300, resp: 3, how: n => 'Every wizard for themselves. First to ' + n + ' kills.', d: 'No teams. Everyone is an enemy, and the first to the kill goal takes the round. Respawns are unlimited.' },
   hill: { name: 'King of the Hill', key: 'hold', goal: 'Seconds to hold', opts: [30, 45, 60, 90, 120], def: 60, secs: 300, resp: 4.5, how: n => 'Hold the moving platform for ' + n + ' seconds.', d: 'A glowing platform travels round the arena. Your team scores every second it stands there alone. If both teams are on it, nobody scores. Respawns are unlimited.' },
-  swap: { name: 'Class Swap', key: 'steps', goal: 'Kills to win a round', opts: [5, 8, 10, 15, 20], def: 10, secs: 300, resp: 3, how: n => 'Every kill changes your class. First to ' + n + ' kills.', d: 'No teams and no shop. Everyone starts as the same class, and every kill turns you into the next one with a full set of spells. The order is the same for everybody.' }
+  swap: { name: 'Class Swap', key: 'steps', goal: 'Kills to win a round', opts: [5, 8, 10, 15, 20], def: 10, secs: 300, resp: 3, how: n => 'Every kill changes your class. First to ' + n + ' kills.', d: 'No teams and no shop. Everyone starts as the same class, and every kill turns you into the next one with a full set of spells. The order is the same for everybody.' },
+  last: { name: 'Last Ward', key: 'waves', goal: 'Waves to survive', opts: [5, 10, 15, 20, 30, 99], say: n => n === ENDLESS ? 'Endless' : n, def: 15, secs: 900, resp: 6, how: n => n === ENDLESS ? 'Hold the ward for as long as you can.' : 'Hold the ward for ' + n + ' waves.', d: 'Everyone on one side. Creatures pour out of the rifts to break the crystal, stronger and in greater numbers every wave, with a boss every fifth. You shop between waves. When the crystal breaks, it is over.' }
 };
 // which side somebody fights for: a team, or in Free For All only themselves. Colours come from the same number
 const sideOf = r => noTeams() ? 2 + (r[13] || 0) : r[2];
@@ -40,8 +41,8 @@ function flagMesh(t) {
 }
 function tagMesh(t) { const g = new THREE.Group(), q = new THREE.Group(), c = TEAMS[t].col, r = new THREE.Mesh(lkGeo('tgR', () => new THREE.TorusGeometry(.36, .06, 8, 28)), lkMat('tgM', () => pbr('metal', '#e2b45a'))), d = new THREE.Mesh(lkGeo('tgD', () => new THREE.CylinderGeometry(.33, .33, .05, 28).rotateX(Math.PI / 2)), lkMat('tgE' + t, () => new THREE.MeshStandardMaterial({ map: emblemTex(t), emissiveMap: emblemTex(t), emissive: '#ffffff', emissiveIntensity: .7, roughness: .4 }))), b = beam(c, .3, 5); r.castShadow = true; q.add(r, d); q.position.y = 1; g.add(q, b); g.userData.q = q; return g; }
 function dropMesh(o) { if (!o) return; scene.remove(o); o.traverse(m => { if (m.isMesh && m.material.isShaderMaterial) { m.material.dispose(); m.geometry.dispose(); } }); }
-function clearModes() { for (const f of FLAGS) { dropMesh(f.g); f.g = null; f.st = 0; f.by = 0; } for (const t of tags.values()) dropMesh(t.g); tags.clear(); dropHill(); }
-function setupModes() { clearModes(); if (isMode('ctf')) for (const f of FLAGS) { f.p.copy(W.bases[f.team]); f.g = flagMesh(f.team); scene.add(f.g); } if (isMode('hill')) raiseHill(); }
+function clearModes() { for (const f of FLAGS) { dropMesh(f.g); f.g = null; f.st = 0; f.by = 0; } for (const t of tags.values()) dropMesh(t.g); tags.clear(); dropHill(); dropSiege(); }
+function setupModes() { clearModes(); if (isMode('ctf')) for (const f of FLAGS) { f.p.copy(W.bases[f.team]); f.g = flagMesh(f.team); scene.add(f.g); } if (isMode('hill')) raiseHill(); if (isMode('last')) raiseSiege(); }
 
 // ---- events. The host decides, everyone sees and hears
 const FLAG_TXT = { take: 'took the', drop: 'dropped the', ret: 'returned the', cap: 'captured the' };
@@ -92,14 +93,16 @@ function modeWinner() {
 }
 
 // ---- keeping guests in step: the host's fast state always carries the truth, events only add the show
-const packModes = s => { if (isMode('hill')) s.hl = [HILL.owner, HILL.both ? 1 : 0]; if (isMode('ctf')) s.f = FLAGS.map(f => [f.st, f.by, Math.round(f.p.x * 20), Math.round(f.p.y * 20), Math.round(f.p.z * 20)]); if (isMode('kc')) s.g = [...tags.values()].map(t => [t.id, t.team, Math.round(t.p.x * 20), Math.round(t.p.y * 20), Math.round(t.p.z * 20)]); };
+const packModes = s => { if (isMode('last')) s.lw = [SIEGE.left, SIEGE.queue.length ? 1 : 0]; if (isMode('hill')) s.hl = [HILL.owner, HILL.both ? 1 : 0]; if (isMode('ctf')) s.f = FLAGS.map(f => [f.st, f.by, Math.round(f.p.x * 20), Math.round(f.p.y * 20), Math.round(f.p.z * 20)]); if (isMode('kc')) s.g = [...tags.values()].map(t => [t.id, t.team, Math.round(t.p.x * 20), Math.round(t.p.y * 20), Math.round(t.p.z * 20)]); };
 function readModes(s) {
+  if (isMode('last') && Array.isArray(s.lw)) { SIEGE.left = num(s.lw[0]); SIEGE.open = !!s.lw[1]; }
   if (isMode('hill') && Array.isArray(s.hl)) { HILL.owner = s.hl[0] === 0 || s.hl[0] === 1 ? s.hl[0] : -1; HILL.both = !!s.hl[1]; }
   if (isMode('ctf') && Array.isArray(s.f)) s.f.forEach((a, i) => { const f = FLAGS[i]; if (!f || !a.every(Number.isFinite)) return; f.st = a[0]; f.by = a[1]; f.p.set(a[2] / 20, a[3] / 20, a[4] / 20); });
   if (isMode('kc') && Array.isArray(s.g)) { const seen = new Set(); for (const a of s.g) { seen.add(a[0]); if (!tags.has(a[0]) && a.every(Number.isFinite)) addTag(a[0], a[1] ? 1 : 0, v3(a[2] / 20, a[3] / 20, a[4] / 20)); } for (const t of [...tags.values()]) if (!seen.has(t.id) && T - t.t0 > 1) { dropMesh(t.g); tags.delete(t.id); } }
 }
 function stepModes(dt) {
   stepHill(dt);
+  stepSiege(dt);
   for (const f of FLAGS) { if (!f.g) continue; const c = f.st === 1 ? ents.get(f.by) : null; if (c && !c.dead) { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); f.g.position.set(c.pos.x - s * .42, c.pos.y + (c.sy || 0) + .35, c.pos.z - k * .42); f.g.rotation.set(-.22 * k, c.yaw + Math.PI, .22 * s); f.g.scale.setScalar(.8); f.g.userData.beam.visible = c !== me; f.g.visible = !seeFp(c); if (Math.random() < dt * 24) P(c.pos.x + rnd(-.5, .5), c.pos.y + rnd(.2, 2.500), c.pos.z + rnd(-.5, .5), 0, rnd(.5, 1.500), 0, .8, .1, .02, 14, colLin(TEAMS[f.team].col), 1, { hdr: 3 }); } else { f.g.position.copy(f.p); f.g.rotation.set(f.st === 2 ? .3 : 0, .6, 0); f.g.visible = true; f.g.scale.setScalar(1); f.g.userData.beam.visible = true; } }
   for (const t of tags.values()) { const q = t.g.userData.q; q.rotation.y = T * 2.400; q.position.y = 1 + Math.sin(T * 3 + t.id) * .1; t.g.visible = t.u - T > 5 || !isHost() || Math.sin(T * 14) > -.3; if (Math.random() < dt * 6) P(t.p.x + rnd(-.4, .4), t.p.y + .2, t.p.z + rnd(-.4, .4), 0, rnd(.5, 1.300), 0, 1, .07, .02, 14, colLin(TEAMS[t.team].col), 1, { hdr: 2.500 }); }
   if (me && !me.dead && me.local) for (const d of W.pads) if (me.g && Math.hypot(me.pos.x - d.p.x, me.pos.z - d.p.z) < 1.150 && Math.abs(me.pos.y - d.p.y) < .5) launch(me, d);
@@ -111,6 +114,7 @@ function botGoal(e, A) {
   if (e.minion) return null;   // a Chronomancer's double cannot carry flags or collect tags, so it goes after people
   if (isMode('kc')) { let b = null, bd = 24; for (const t of tags.values()) { const d = t.p.distanceTo(e.pos) + Math.abs(t.p.y - e.pos.y) * 2; if (d < bd) { bd = d; b = t; } } return b ? { p: b.p, push: true } : null; }
   if (isMode('hill')) return hillGoal(e);
+  if (isMode('last')) return siegeGoal(e);
   if (!isMode('ctf')) return null; const own = FLAGS[e.team], foe = FLAGS[1 - e.team], base = W.bases[e.team], mates = [...ents.values()].filter(q => q.team === e.team && q.bot).sort((a, b) => a.id - b.id), role = mates.indexOf(e) % 3;
   if (carrying(e)) return { p: base, push: base.distanceTo(e.pos) > 3 || own.st === 0 };
   const dOwn = own.p.distanceTo(e.pos); if (own.st === 2 && dOwn < (role === 2 ? 99 : 30)) return { p: own.p, push: true }; if (own.st === 1 && dOwn < (role === 2 ? 99 : foe.st === 1 ? 60 : 24)) { const c = ents.get(own.by); return { p: c ? c.pos : own.p, push: dOwn > 9 }; }
@@ -123,6 +127,7 @@ function drawMarks() {
   const L = []; if (isMode('ctf') && MS.ph === 'fight' && me) for (const f of FLAGS) { const c = f.st === 1 ? ents.get(f.by) : null; if (c === me) { const b = W.bases[me.team]; L.push([b.x, b.y + 3.800, b.z, TEAMS[me.team].col, 'Bring it here']); continue; } const own = f.team === me.team; if (own && f.st === 0 && carrying(me)) continue; const p = c ? c.pos : f.p; L.push([p.x, p.y + 4, p.z, TEAMS[f.team].col, own ? (f.st === 0 ? 'Defend' : f.st === 1 ? 'Stop them' : 'Return') : (f.st === 1 ? 'Escort' : 'Take')]); }
   if (isMode('kc') && MS.ph === 'fight' && me) for (const t of [...tags.values()].sort((a, b) => a.p.distanceTo(me.pos) - b.p.distanceTo(me.pos)).slice(0, 5)) L.push([t.p.x, t.p.y + 2.200, t.p.z, TEAMS[t.team].col, t.team === me.team ? 'Deny' : 'Confirm']);
   if (isMode('hill') && MS.ph === 'fight' && me) hillMarks(L);
+  if (isMode('last') && MS.ph === 'fight' && me) siegeMarks(L);
   while (marks.length < L.length) { const d = document.createElement('div'); d.className = 'mk'; d.append(document.createElement('i'), document.createElement('span'), document.createElement('small')); $('plates').append(d); marks.push(d); }
   marks.forEach((d, i) => { const m = L[i]; d.style.display = m ? '' : 'none'; if (!m) return; wp.set(m[0], m[1], m[2]); const dist = me ? Math.round(me.pos.distanceTo(wp)) : 0; wp.applyMatrix4(camera.matrixWorldInverse); const behind = wp.z > 0; wp.set(m[0], m[1], m[2]).project(camera); let x = wp.x, y = wp.y; if (behind) { x = -x; y = -1; const k = Math.max(Math.abs(x), .001); x = x / k; } const edge = Math.abs(x) > .9 || Math.abs(y) > .8 || behind; x = clamp(x, -.9, .9); y = clamp(y, -.62, .72); d.style.transform = `translate(-50%,-100%) translate(${((x * .5 + .5) * innerWidth).toFixed(1)}px,${((-y * .5 + .5) * innerHeight).toFixed(1)}px)`; d.style.setProperty('--c', m[3]); d.classList.toggle('edge', edge); if (d.children[1].textContent !== m[4]) d.children[1].textContent = m[4]; const t = dist + ' m'; if (d.children[2].textContent !== t) d.children[2].textContent = t; });
 }
