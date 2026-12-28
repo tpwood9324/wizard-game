@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the pictures in textures/ from photo scans by Poly Haven and ambientCG. Both give them away under CC0 (public domain).
 
-usage: make-textures.py <folder with the clones of github.com/zuujis-cc0/..., named zuujis-cc0__<repo>> <folder with the old textures>
+usage: make-textures.py <folder with the clones of github.com/zuujis-cc0/..., named zuujis-cc0__<repo>> <folder with the old textures> [only these names]
 
 Each scan is brought to the average colour of the texture it replaces, so that an arena keeps the colours its stone is tinted with.
 Writes <name>-map, <name>-normalMap and <name>-orm at 1024, and at 2048 in textures/hi/ for the Ultra setting.
@@ -24,7 +24,10 @@ SETS = {
     'wood':   (PH + 'wood', 'dark_wood', .6, 1.0, True, False),
     'bark':   (PH + 'wood', 'bark_brown_02', .7, 1.0, False, False),
     'cloth':  (PH + 'textiles-and-leather-2', 'rough_linen', 0, .8, False, False),
+    'turf':   (PH + 'ground-and-terrain-2', 'forrest_ground_01', 1, 1.15, False, True),
+    'grit':   (PH + 'ground-and-terrain', 'coast_sand_01', .8, 1.05, False, True),
 }
+GROUND = {'turf', 'grit'}   # open ground for the wild arenas: as bright as the flagstones, but in its own colours
 
 RELIEF = {'marble': 2.2, 'metal': 1.6, 'wood': 2.6, 'cloth': 1.5}
 
@@ -55,6 +58,8 @@ def save(a, name, sizes, quality):
 
 
 for name, (repo, asset, own, contrast, turn, hi) in SETS.items():
+    if sys.argv[3:] and name not in sys.argv[3:]:
+        continue
     poly = repo.startswith(PH)
     col = load(repo, asset, 'diff' if poly else 'Color')
     nor = load(repo, asset, 'nor_gl' if poly else 'NormalGL')
@@ -69,14 +74,17 @@ for name, (repo, asset, own, contrast, turn, hi) in SETS.items():
         maps[1] = np.stack([-n[..., 1], n[..., 0], n[..., 2]], -1) * .5 + .5
     # the game reads the first row of a picture as the bottom
     col, nor, rough, ao, disp, bare = [m if m is None else m[::-1] for m in maps]
-    was = lin(np.asarray(Image.open(os.path.join(OLD, ('wood' if name == 'bark' else name) + '-map.avif')).convert('RGB')).astype(np.float32) / 255).reshape(-1, 3).mean(0)
+    was = lin(np.asarray(Image.open(os.path.join(OLD, ('wood' if name == 'bark' else 'flag' if name in GROUND else name) + '-map.avif')).convert('RGB')).astype(np.float32) / 255).reshape(-1, 3).mean(0)
     c = lin(col)
     grey = c @ np.array([.2126, .7152, .0722], np.float32)
     mean = c.reshape(-1, 3).mean(0)
     hue = c / mean * grey.mean()
     c = (grey[..., None] * (1 - own) + hue * own) / grey.mean()
     c = np.clip(c, .02, None) ** contrast
-    c = c / c.reshape(-1, 3).mean(0) * was
+    if name in GROUND:
+        c = c / c.mean() * was.mean()
+    else:
+        c = c / c.reshape(-1, 3).mean(0) * was
     h = disp[..., 0] if disp is not None else np.full((2048, 2048), .5, np.float32)
     h = (h - np.percentile(h, 1)) / max(1e-3, np.percentile(h, 99) - np.percentile(h, 1))
     # the flat ones get their relief from their own detail: dark veins, scratches and grain lie a little deeper

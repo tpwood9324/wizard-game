@@ -49,7 +49,7 @@ function havenRoom(S, z, y, w, d) {
   W.havens.push(H);
   W.spawns[S.t] = [];
   for (let i = 0; i < 5; i++) W.spawns[S.t].push(v3(S.m * (i - 2) * 1.7, y, S.m * (z - 1.3)));   // near the front, so the camera has room behind
-  if (S.t === 0) W.out = v3(0, 0, S.m * (front - 4));
+  for (const s of [-1, 1]) S.banner(s * (VEIL_FRONT / 4 + w / 4), y + h - .5, front - .36, 3);
 }
 
 function veilMat(H, w, h) {
@@ -186,11 +186,16 @@ function offRoof(e, dt) {
   const H = W.havens.find(q => e.pos.y > q.y1 && Math.abs(e.pos.x - q.x) < q.hx + .8 && Math.abs(e.pos.z - q.z) < q.hz + 1.2);
   if (H) e.pos.z -= H.m * 11 * dt;
 }
+// open ground between the middle of the arena and this side of it
+function roamSpots(z) {
+  const all = mainGround(), near = all.filter(n => n.z * z > 0 && Math.hypot(n.x, n.z) < W.fallR * .5);
+  return near.length ? near : all;
+}
 // where a computer player goes when it is still in the room, or when everybody it could hunt is still in theirs
 function botOut(e, A) {
   if (!W.havens.length) return null;
   if (!e.sanc) {
-    if (!A.roam || Math.hypot(A.roam.x - e.pos.x, A.roam.z - e.pos.z) < 2) A.roam = pick(W.nodes.filter(n => n.e.length && Math.abs(n.y) < .1 && Math.abs(Math.hypot(n.x, n.z) - 13) < 4 && n.z * e.pos.z > 0));
+    if (!A.roam || Math.hypot(A.roam.x - e.pos.x, A.roam.z - e.pos.z) < 2) A.roam = pick(roamSpots(e.pos.z));
     return A.roam ? v3(A.roam.x, A.roam.y, A.roam.z) : null;
   }
   const H = havenAt(e.pos);

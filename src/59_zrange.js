@@ -113,7 +113,7 @@ ARENAS.range = K => {
   S.isle(0, 0, 36, 20);
 
   // where you start. Both teams are given the same spawns, so the no-traps rule covers this platform and nothing out on the range
-  S.home(28, 0, { w: 20, d: 7 });
+  S.home(28, 0, { w: 20, d: 7, room: false });
   W.spawns[0] = [v3(0, 1.2, 25.6)];   // the middle of its front edge, with a clear view of everything
   W.spawns[1] = W.spawns[0];
   W.bases[1] = W.bases[0];

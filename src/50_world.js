@@ -100,13 +100,13 @@ const MAPS = {
   spire: { name: 'Frostspire Observatory', sky: { top: '#0b1c3c', mid: '#25507a', low: '#79b7c4', sun: '#cfe2ff', sunI: 3.1, dir: [.5, .62, -.38], amb: .62, fog: '#4f7f9c', cloud: '#a9d2e6', cloudD: '#27486a', stars: 1 }, stone: '#a9b4c4', block: '#9aa7ba', rock: '#7d8ba0', marble: '#dbe6f2', snow: 1, moss: '#56602c', exp: 1.32, weather: 'snow' }
 };
 function buildMap(id) {
-  if (W.lastMap === id) return; W.lastMap = W.map = id; const M = MAPS[id];
+  if (W.lastMap === id) return; W.lastMap = W.map = id; W.cliff = null; const M = MAPS[id];
   if (W.root) { scene.remove(W.root); W.root.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); if (o.material && o.material.dispose && !o.material.keep) o.material.dispose(); }); }
   W.root = new THREE.Group(); scene.add(W.root); W.havens = []; W.veils = []; W.out = null; W.cols = []; W.sq = null; W.temp = []; W.holes = []; W.bores = []; W.cor = []; W.pits = []; W.pads = []; W.pv = null; W.seaY = -26; W.packs = []; W.pools = []; W.spawns = [[], []]; W.flames = []; W.anim = []; W.movers = []; W.flow = []; W.vis = []; W.mats = {}; W.rotors = []; W.rot = []; W.shaft = null; W.low = -2; W.drop = 5; W.clk = 0;
   WEATHER.uSnow.value = M.snow; WEATHER.uMossC.value.set(M.moss); WEATHER.uWet.value = M.snow ? .5 : 1;
   WEATHER.uAS.value = (M.ext || 40) * 2;
   LIT.uBio.value = M.snow ? 0 : M.sky.stars ? 1 : M.sky.amb < .7 ? .5 : .12; LIT.uBioC.value.set(M.moss).lerp(new THREE.Color('#3dffc0'), .65);   // moss glows in the dark
-  const geo = { hedge: [], stone: [], block: [], rock: [], marble: [], metal: [], wood: [], plank: [], glow: [], gem: [], cloth: [] };
+  const geo = { hedge: [], stone: [], block: [], rock: [], marble: [], metal: [], wood: [], plank: [], bark: [], glow: [], gem: [], cloth: [] };
   const S = 3.2;
   const boxUV = (g, sc = S) => { const p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); let a, b; if (ay >= ax && ay >= az) { a = p.getX(i); b = p.getZ(i); } else if (ax > az) { a = p.getZ(i); b = p.getY(i); } else { a = p.getX(i); b = p.getY(i); } u[i * 2] = a / sc; u[i * 2 + 1] = b / sc; } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; };
   const flatten = g => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g; };
@@ -125,7 +125,8 @@ function buildMap(id) {
   const rubble = (x, y, z, n, sp) => { for (let i = 0; i < n; i++) { const s = .12 + R() * .4, g = G.rock[i % 4].clone(); g.scale(s, s * .7, s); boxUV(g); put('rock', g, x + (R() - .5) * sp, y + s * .2, z + (R() - .5) * sp, R() * 6); } };
   W.kind = id; const trim = (x, y, z, w, d, yaw = 0) => { box(x, y - .3, z, w + .34, .24, d + .34, yaw, 'marble', { ghost: 1 }); box(x, 0, z, w + .4, .34, d + .4, yaw, 'marble', { ghost: 1 }); };
 
-  if (ARENAS[id]) ARENAS[id]({ box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror, put, boxUV });
+  const K = { box, cyl, column, stairs, pack, brazier, banner, rubble, trim, mirror, put, boxUV };
+  if (ARENAS[id]) ARENAS[id](K);
   else if (id === 'coliseum') {
     cyl(0, -3, 0, 36, 3, 'stone', { seg: 96 }); W.cols[W.cols.length - 1].floor = true; W.fallR = 36;
     // centre dais
@@ -134,9 +135,8 @@ function buildMap(id) {
     pack(0, 1.6, 0, 'surge');
     mirror(m => {
       // spawn terrace
-      box(0, 0, m * 29, 20, 2.4, 8, 0, 'block'); stairs(0, 0, m * 20.8, m > 0 ? 0 : Math.PI, 6, 6); stairs(m * 14.2, 0, m * 29, m > 0 ? -Math.PI / 2 : Math.PI / 2, 5, 6);
-      box(-m * 6.6, 2.4, m * 25.4, 5.6, 1.1, .6, 0, 'marble'); box(m * 6.6, 2.4, m * 25.4, 5.6, 1.1, .6, 0, 'marble');
-      for (let i = 0; i < 6; i++) W.spawns[m > 0 ? 0 : 1].push(v3(-6 + i * 2.4, 2.4, m * 30.5));
+      box(0, 0, m * 29, 20, 2.4, 8, 0, 'block'); stairs(0, 0, m * 20.8, m > 0 ? 0 : Math.PI, 7, 6); for (const s of [-1, 1]) stairs(s * 14.2, 0, m * 29, -s * Math.PI / 2, 5, 6);
+      havenRoom(side(K, m), 28.6, 2.4, 15, 7);
       trim(0, 2.4, m * 29, 20, 8); trim(m * 25, 4, 0, 8, 12); trim(-m * 16, 1.8, m * 18.500, 5, 5); trim(m * 9.500, 2.6, m * 14, 6.5, 1.2, .25); trim(-m * 8, 3.2, m * 15.500, 1.2, 5, -.2); trim(m * 17.500, 3, m * 21.500, 1.4, 6, .6);
       brazier(-9, 2.4, m * 26, 1.1); brazier(9, 2.4, m * 26, 1.1);
       // tall side galleries, stairs from each end, walkway toward the middle
@@ -169,10 +169,9 @@ function buildMap(id) {
       box(0, .4, m * 6.4, 3, .4, 6.4, 0, 'marble'); box(0, .8, m * 4.200, 3, .4, 2.6, 0, 'marble'); box(m * 6.4, .4, 0, 6.4, .4, 3, 0, 'marble'); box(m * 4.200, .8, 0, 2.6, .4, 3, 0, 'marble'); box(0, 0, m * 9.900, 3, .4, 1.4, 0, 'marble'); box(m * 9.900, 0, 0, 1.4, .4, 3, 0, 'marble');
       // spawn hall
       box(0, 0, m * 29, 16, 1.6, 7, 0, 'block'); stairs(0, 0, m * 22.700, m > 0 ? 0 : Math.PI, 9, 4); stairs(m * 10.800, 0, m * 29, m > 0 ? -Math.PI / 2 : Math.PI / 2, 5, 4); stairs(-m * 10.800, 0, m * 29, m > 0 ? Math.PI / 2 : -Math.PI / 2, 5, 4);
-      for (let i = 0; i < 6; i++) W.spawns[m > 0 ? 0 : 1].push(v3(-5 + i * 2, 1.6, m * 30.5));
+      havenRoom(side(K, m), 29, 1.6, 14, 6.8);
       trim(0, 1.6, m * 29, 16, 7); trim(m * 24, 4.4, 9, 6.5, 6.5); trim(m * 24, 4.4, -9, 6.5, 6.5); trim(m * 13, 2.5, m * 13.500, 5.5, 1.2, .78); trim(-m * 13, 2.5, m * 13.500, 5.5, 1.2, -.78); trim(m * 17, 1.6, m * 23, 4, 4, .5);
-      box(0, 0, m * 33.400, 18, 6, 1.4, 0, 'block'); column(-7, 1.6, m * 26.200, 5, false); column(7, 1.6, m * 26.200, 5, false); box(0, 7.1, m * 26.200, 16, .7, 1.6, 0, 'marble'); brazier(-4.600, 1.6, m * 26.300); brazier(4.600, 1.6, m * 26.300);
-      banner(-4, 5.800, m * 32.600, m > 0 ? Math.PI : 0, m > 0 ? 0 : 1, 4); banner(4, 5.800, m * 32.600, m > 0 ? Math.PI : 0, m > 0 ? 0 : 1, 4);
+      box(0, 0, m * 33.400, 18, 6, 1.4, 0, 'block'); brazier(-5.4, 0, m * 23.6); brazier(5.4, 0, m * 23.6);
       // two towers a side with a high bridge between
       box(m * 24, 0, 9, 6.5, 4.4, 6.5, 0, 'block'); box(m * 24, 0, -9, 6.5, 4.4, 6.5, 0, 'block'); box(m * 24, 4, 0, 3, .4, 11.6, 0, 'marble');
       stairs(m * 24, 0, 19.950, Math.PI, 3.600, 11); stairs(m * 24, 0, -19.950, 0, 3.600, 11);
@@ -187,19 +186,19 @@ function buildMap(id) {
     W.anim.push(['armillary', 0, 11, 0]);
     for (let i = 0; i < 26; i++) { const a = R() * 6.283, r = 46 + R() * 22, h = 10 + R() * 34, w = 3 + R() * 6; const g = boxUV(new THREE.ConeGeometry(w, h, 6, 1).toNonIndexed(), 6); put('rock', g, Math.cos(a) * r, -14 + h * .3, Math.sin(a) * r, R() * 6); }
   }
-  if (id === 'coliseum') W.bases = [v3(0, 2.4, 27.300), v3(0, 2.4, -27.300)]; if (id === 'spire') W.bases = [v3(0, 1.6, 28.300), v3(0, 1.6, -28.300)];
+  if (id === 'coliseum') W.bases = [v3(0, 0, 18.4), v3(0, 0, -18.4)]; if (id === 'spire') W.bases = [v3(0, 0, 19.8), v3(0, 0, -19.8)];
   for (const q of W.pits) W.holes.push({ x: q.x, z: q.z, r: q.r, t0: -9, in: .01, u: 1e9 });
   // island underside
   if (M.island !== false) { const g = new THREE.CylinderGeometry(W.fallR - .6, 5, 26, 64, 14, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + (y < 12 ? .16 * Math.sin(a * 5 + y * .4) + .12 * Math.sin(a * 11 - y * .8) + .06 * Math.sin(a * 23 + y) : 0); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); if (y < 12) p.setY(i, y - 3 * Math.abs(Math.sin(a * 7))); } g.computeVertexNormals(); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 24, u.getY(i) * 4); put('rock', g, 0, -15.900, 0); }
   // far islands
-  for (let i = 0; i < 14; i++) { const a = R() * 6.283, r = 95 + R() * 120, s = 6 + R() * 16, g = G.rock[i % 4].clone(); g.scale(s, s * (.8 + R()), s); const p = g.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) > s * .15) p.setY(k, s * .15 + (p.getY(k) - s * .15) * .15); g.computeVertexNormals(); boxUV(g, 8); put('rock', g, Math.cos(a) * r, -24 + R() * 34, Math.sin(a) * r, R() * 6); }
+  if (!M.wild) for (let i = 0; i < 14; i++) { const a = R() * 6.283, r = 95 + R() * 120, s = 6 + R() * 16, g = G.rock[i % 4].clone(); g.scale(s, s * (.8 + R()), s); const p = g.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) > s * .15) p.setY(k, s * .15 + (p.getY(k) - s * .15) * .15); g.computeVertexNormals(); boxUV(g, 8); put('rock', g, Math.cos(a) * r, -24 + R() * 34, Math.sin(a) * r, R() * 6); }
 
-  const mats = { stone: weathered(pbr('flag', M.stone)), block: weathered(pbr('block', M.block)), rock: weathered(pbr('rock', M.rock), .9), marble: weathered(pbr('marble', M.marble), .55), metal: borable(pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), true), plank: weathered(plankMat(M), .35), glow: glowMat(M.glow || '#ffb04a'), gem: gemMat(M.gem || '#7ad0ff'), cloth: pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), wood: pbr('wood', '#fff'), hedge: pbr('cloth', '#22401a') };
+  const mats = { stone: weathered(pbr(M.ground || 'flag', M.stone)), bark: weathered(pbr('bark', M.bark || '#b09878'), .8), block: weathered(pbr('block', M.block)), rock: weathered(pbr('rock', M.rock), .9), marble: weathered(pbr('marble', M.marble), .55), metal: borable(pbr('metal', M.metal || '#b98a4a', { envMapIntensity: 1.3 }), true), plank: weathered(plankMat(M), .35), glow: glowMat(M.glow || '#ffb04a'), gem: gemMat(M.gem || '#7ad0ff'), cloth: pbr('cloth', M.cloth || '#8a3030', { side: THREE.DoubleSide }), wood: pbr('wood', '#fff'), hedge: pbr('cloth', '#22401a') };
   for (const k of ['glow', 'gem', 'cloth', 'wood', 'hedge']) borable(mats[k]);
   const stone = []; STILL.list = [];
-  for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(stillShadow(o)); geo[k].length = 0; if (['stone', 'block', 'rock', 'marble', 'plank'].includes(k)) stone.push(o); }
+  for (const k in geo) if (geo[k].length) { const o = new THREE.Mesh(mergeGeometries(geo[k]), mats[k]); o.castShadow = o.receiveShadow = true; W.root.add(stillShadow(o)); geo[k].length = 0; if (['stone', 'block', 'rock', 'marble', 'plank', 'bark'].includes(k)) stone.push(o); }
   depthFirst(stone);
-  W.cols.push(roomFloor()); indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); closeHavens(); aimPads(); W.rot = moving;   // the graph covers the floor; what turns on it is walked around
+  W.cols.push(roomFloor()); indexCols(); bakeContact(); buildSky(M); buildDressing(M); const moving = W.rot; W.rot = []; buildNav(); closeHavens(); if (W.havens.length) W.out = W.bases[0]; aimPads(); W.rot = moving;   // the graph covers the floor; what turns on it is walked around
 }
 
 // soft shading where walls, columns and steps meet the floor, painted once per arena from above
@@ -253,11 +252,11 @@ function buildDressing(M) {
     float g=a/6.28318*64.;vec2 q=vec2(fract(g)-.5,(r-23.2)/1.1);float n=h21(vec2(floor(g),3.));float gl=ln(q.x+.25*sin(q.y*6.+n*20.),.09)*step(abs(q.y),.42)+ln(q.y-.3*(n-.5),.1)*step(abs(q.x),.3)*step(.4,n);k+=gl*step(.25,n);
     float p=.35+.65*pow(.5+.5*sin(r*.5-t*1.6),4.);k*=p*(.4+.8*fbm(w.xz*.5,999.));if(k<.01)discard;gl_FragColor=vec4(c*k*1.15,1.);}` })); ley.position.y = .002; ley.renderOrder = 1; W.root.add(ley); }
   // grass and flowers in the cracks
-  const n = M.bare ? 0 : QUAL[Q].grass, R = seeded(77), bl = bladeGeo();
+  const n = M.bare ? 0 : QUAL[Q].grass * (M.wild ? 2 : 1), R = seeded(77), bl = bladeGeo();
   const gm = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, vertexColors: true, roughness: .62, color: M.snow ? '#9fb8c4' : '#93a83e' }); gm.onBeforeCompile = s => { s.uniforms.wt = WIND; s.uniforms.uHole = WEATHER.uHole; s.uniforms.uTread = TREAD; s.uniforms.nz = NZ; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;uniform vec3 uHole[10];uniform vec4 uTread[4];uniform sampler2D nz;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{float k=position.y/.42;vec3 o=instanceMatrix[3].xyz;for(int i=0;i<10;i++)if(length(o.xz-uHole[i].xy)<uHole[i].z)transformed*=0.;float gust=textureLod(nz,o.xz*.018-vec2(wt*.035,wt*.02),3.).r;mat3 im=mat3(instanceMatrix);vec3 push=vec3(gust-.38,0.,(gust-.38)*.6)*k*k*.62+vec3(sin(wt*3.1+o.x*2.+o.z*1.3),0.,cos(wt*2.7+o.z*2.2))*k*k*.022;for(int i=0;i<4;i++)if(uTread[i].w>0.){vec2 d=o.xz-uTread[i].xz;float l=length(d);if(l<.9&&abs(o.y-uTread[i].y)<1.){float f=1.-l/.9;push+=vec3(d.x/(l+.05),-.55,d.y/(l+.05))*f*k*.42;}}transformed+=(push*im)/dot(im[0],im[0]);}'); };
   thin(gm, [.75, 1, .35], 'grass');
   const gr = new THREE.InstancedMesh(bl, gm, n), c = new THREE.Color(), e = new THREE.Euler(); let i = 0, tries = 0;
-  while (i < n && tries++ < (M.big ? 9000 : 4000)) { const a = R() * 6.283, r = 10 + Math.sqrt(R()) * (M.big ? W.fallR - 12 : 24), cx = Math.cos(a) * r, cz = Math.sin(a) * r; let near = R() < .12; for (const k of W.cols) if (k.y0 >= 0 && k.y0 < .1 && inside(k, cx, cz, .8)) near = true; if (!near) continue; const m = 8 + Math.floor(R() * 26); for (let k = 0; k < m && i < n; k++) { const x = cx + (R() - .5) * 1.5, z = cz + (R() - .5) * 1.5; if (Math.hypot(x, z) > W.fallR - .6 || (W.rotors.length && rotorUnder({ x, y: 0, z })) || groundAt(x, z, 9, .02) > .05 || groundAt(x, z, 9, .02) < -1) continue; const s = .5 + R() * .9; e.set((R() - .5) * .5, R() * 6.283, (R() - .5) * .5); gr.setMatrixAt(i, _m.compose(_a.set(x, -.02, z), _q.setFromEuler(e), _s.set(s, s, s))); gr.setColorAt(i, c.setHSL(M.snow ? .55 : .17 + R() * .07, M.snow ? .12 : .4, .4 + R() * .3)); i++; } }
+  while (i < n && tries++ < (M.big ? 9000 : 4000)) { const a = R() * 6.283, r = 10 + Math.sqrt(R()) * (M.big ? W.fallR - 12 : 24), cx = Math.cos(a) * r, cz = Math.sin(a) * r; let near = R() < (M.wild ? .6 : .12); for (const k of W.cols) if (k.y0 >= 0 && k.y0 < .1 && inside(k, cx, cz, .8)) near = true; if (!near) continue; const m = 8 + Math.floor(R() * 26); for (let k = 0; k < m && i < n; k++) { const x = cx + (R() - .5) * 1.5, z = cz + (R() - .5) * 1.5; if (Math.hypot(x, z) > (W.cliff ? W.cliff.R(Math.atan2(x, z)) : W.fallR) - .6 || (W.rotors.length && rotorUnder({ x, y: 0, z })) || groundAt(x, z, 9, .02) > .05 || groundAt(x, z, 9, .02) < -1) continue; const s = .5 + R() * .9; e.set((R() - .5) * .5, R() * 6.283, (R() - .5) * .5); gr.setMatrixAt(i, _m.compose(_a.set(x, -.02, z), _q.setFromEuler(e), _s.set(s, s, s))); gr.setColorAt(i, c.setHSL(M.snow ? .55 : .17 + R() * .07, M.snow ? .12 : .4, .4 + R() * .3)); i++; } }
   gr.count = i; gr.receiveShadow = true; W.root.add(gr);
   // health flasks and the surge shard
   for (const p of W.packs) {

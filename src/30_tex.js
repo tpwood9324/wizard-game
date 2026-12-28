@@ -65,10 +65,10 @@ void main(){
  float ao=kind==3||kind==4?1.:mix(.5,1.,smoothstep(.05,.55,h.x));
  gl_FragColor=vec4(ao,ro,kind==4?1.:0.,1.);
 }`;
-const TEX = {}, TEX_NAMES = ['flag', 'block', 'rock', 'cloth', 'metal', 'wood', 'marble', 'bark'], TEX_MAPS = ['map', 'normalMap', 'orm'];
+const TEX = {}, TEX_NAMES = ['flag', 'block', 'rock', 'cloth', 'metal', 'wood', 'marble', 'bark', 'turf', 'grit'], TEX_MAPS = ['map', 'normalMap', 'orm'];
 const FLAT_VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 // these also come in twice the size, for Ultra
-const TEX_HI = /^(flag|block|rock|marble)-(map|normalMap)$/;
+const TEX_HI = /^(flag|block|rock|marble|turf|grit)-(map|normalMap)$/;
 async function texPicture(name) {
   const im = new Image(), hi = Q > 2 && TEX_HI.test(name);
   im.src = 'textures/' + (hi ? 'hi/' : '') + name + '.avif';
@@ -117,7 +117,7 @@ function makeTextures(r) {
     TEX[n] = {};
     TEX_MAPS.forEach((m, i) => {
       const rt = new THREE.WebGLRenderTarget(size, size, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, colorSpace: i === 0 ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: Q >= 2 ? 8 : 4 });
-      mat.uniforms.kind.value = n === 'bark' ? 5 : k; mat.uniforms.mode.value = i;
+      mat.uniforms.kind.value = n === 'bark' ? 5 : k > 7 ? 2 : k; mat.uniforms.mode.value = i;
       r.setRenderTarget(rt); r.render(sc, cam); TEX[n][m] = rt.texture;
     });
   });

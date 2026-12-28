@@ -37,8 +37,8 @@ ARENAS.orrery = K => {
   mirror(m => {
     const fwd = m > 0 ? Math.PI : 0, team = m > 0 ? 0 : 1, out = m > 0 ? Math.PI / 2 : -Math.PI / 2;
     // each team's terrace
-    box(0, 0, m * 31.6, 18, 1.6, 6, 0, 'block'); trim(0, 1.6, m * 31.6, 18, 6); stairs(0, 0, m * 25.8, m > 0 ? 0 : Math.PI, 7, 4); stairs(m * 11.8, 0, m * 31, -out, 4.4, 4); stairs(-m * 11.8, 0, m * 31, out, 4.4, 4); for (const s of [-1, 1]) { box(s * 6.4, 1.6, m * 29.2, 4, 1.1, .6, 0, 'marble'); column(s * 8, 1.6, m * 33.4, 6, false); brazier(s * 4.4, 1.6, m * 29.4); }
-    box(0, 0, m * 35.2, 17, 5.6, 1.1, 0, 'block'); trim(0, 5.6, m * 35.2, 17, 1.1); banner(-4, 5.3, m * 34.55, fwd, team, 3.8); banner(4, 5.3, m * 34.55, fwd, team, 3.8); for (let i = 0; i < 6; i++) W.spawns[team].push(v3(-5.5 + i * 2.2, 1.6, m * 32.4)); W.bases[team] = v3(0, 1.6, m * 30.6);
+    box(0, 0, m * 31.6, 18, 1.6, 6, 0, 'block'); trim(0, 1.6, m * 31.6, 18, 6); stairs(0, 0, m * 25.8, m > 0 ? 0 : Math.PI, 7, 4); stairs(m * 11.8, 0, m * 31, -out, 4.4, 4); stairs(-m * 11.8, 0, m * 31, out, 4.4, 4); havenRoom(side(K, m), 31.6, 1.6, 15, 6); for (const s of [-1, 1]) brazier(s * 4.6, 0, m * 27.4);
+    box(0, 0, m * 35.2, 17, 5.6, 1.1, 0, 'block'); trim(0, 5.6, m * 35.2, 17, 1.1); W.bases[team] = v3(-m * 9.4, 0, m * 26);
     // a tall tower on each side, with a bridge to the upper ring
     box(m * 31, 0, 0, 8, 7.2, 9, 0, 'block'); trim(m * 31, 7.2, 0, 8, 9); stairs(m * 31, 0, 13.5, Math.PI, 3.4, 18, .5); stairs(m * 31, 0, -13.5, 0, 3.4, 18, .5); box(m * 18.3, 6.8, 0, 17.8, .4, 3.2, 0, 'marble'); for (const s of [-1, 1]) { box(m * 22.4, 7.2, s * 1.42, 4.6, .9, .34, 0, 'marble'); box(m * (13.4 + s * .6), 7.2, s * 1.42, 3, .9, .34, 0, 'marble'); column(m * 33.6, 7.2, s * 3.2, 4.4, s * m < 0); } box(m * 28.2, 7.2, m * 2.6, .6, 1.2, 2.6, 0, 'marble'); pack(m * 32.6, 7.2, 0);
     // cover around the rim

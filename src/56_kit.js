@@ -26,12 +26,34 @@ function side(K, m) {
   // a level bridge, or a stepped one, between two points
   S.span = (x0, z0, x1, z1, y, w = 4, mat = 'marble', rails = true) => { const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, c = Math.cos(yaw), s = Math.sin(yaw); K.box(m * cx, y - .5, m * cz, w, .5, L, yaw, mat); if (rails) for (const a of [-1, 1]) for (const q of [-.29, .29]) K.box(m * (cx + c * a * (w / 2 - .18) + s * q * L), y, m * (cz - s * a * (w / 2 - .18) + c * q * L), .32, .9, L * .26, yaw, mat); };
   S.ramp = (x0, z0, x1, z1, y0, y1, w = 4) => { const n = Math.round((y1 - y0) / .4), L = Math.hypot(x1 - x0, z1 - z0); K.stairs(m * x0, y0, m * z0, Math.atan2(x1 - x0, z1 - z0) + flip, w, n, L / n); };
-  // where a team starts: a low stage with a wall behind it, room for ten, and the flag in front
+  // where a team starts: a low stage with a wall behind it, and on it the spawn room (see 57_rooms.js). The flag stands outside, in front.
+  // flag: where, if not straight ahead. room: false leaves the stage open
   S.home = (z, y = 0, o = {}) => {
-    const w = o.w || 22, d = o.d || 7.6, h = 1.2, top = y + h, mat = o.mat || 'block', lip = o.lip || 'marble'; S.plat(0, y, z, w, h, d, mat, lip); S.stairs(0, y, z - d / 2 - 2.1, 0, w * .4, 3); for (const s of [-1, 1]) S.stairs(s * (w / 2 + 2.1), y, z + 1, -s * Math.PI / 2, 4, 3);
-    if (o.wall !== 0) { const H = o.wall || 5.4; S.box(0, y, z + d / 2 + .6, w + 3, H, 1.2, 0, mat); S.box(0, y + H - .1, z + d / 2 + .6, w + 3.4, .35, 1.6, 0, lip, { ghost: 1 }); for (const s of [-1, 1]) S.banner(s * w * .24, y + H - .3, z + d / 2 - .1, H * .7); }
-    for (const s of [-1, 1]) { if (o.colH !== 0) S.col(s * (w / 2 - 1), top, z + d / 2 - 1, o.colH || 4.4); S.fire(s * (w * .2 + 1.1), top, z - d / 2 + .8, 1); }
-    for (const r of [.3, Math.min(2.3, d / 2 - .8)]) for (let i = 0; i < 5; i++) W.spawns[t].push(v3(m * (i - 2) * w * .16, top, m * (z + r))); W.bases[t] = v3(0, top, m * (z - d / 2 + 1.9));
+    const room = o.room !== false, w = o.w || 22, h = 1.2, top = y + h, mat = o.mat || 'block', lip = o.lip || 'marble';
+    const back = z + (o.d || 7.6) / 2, d = room ? Math.max(6.4, o.d || 7.6) : o.d || 7.6, rw = Math.min(15, w);
+    z = back - d / 2;
+    S.plat(0, y, z, w, h, d, mat, lip);
+    S.stairs(0, y, z - d / 2 - 2.1, 0, Math.max(room ? 6.8 : 0, w * .4), 3);
+    for (const s of [-1, 1]) S.stairs(s * (w / 2 + 2.1), y, z + 1, -s * Math.PI / 2, 4, 3);
+    if (o.wall !== 0) {
+      const H = o.wall || 5.4;
+      S.box(0, y, back + .6, w + 3, H, 1.2, 0, mat);
+      S.box(0, y + H - .1, back + .6, w + 3.4, .35, 1.6, 0, lip, { ghost: 1 });
+      if (!room) for (const s of [-1, 1]) S.banner(s * w * .24, y + H - .3, back - .1, H * .7);
+    }
+    for (const s of [-1, 1]) {
+      if (o.colH !== 0 && (!room || w / 2 - 1 > rw / 2 + 1)) S.col(s * (w / 2 - 1), top, back - 1, o.colH || 4.4);
+      if (room) S.fire(s * (Math.max(6.8, w * .4) / 2 + .8), y, z - d / 2 - 1, 1);
+      else S.fire(s * (w * .2 + 1.1), top, z - d / 2 + .8, 1);
+    }
+    if (room) {
+      havenRoom(S, z, top, rw, d);
+      const f = o.flag || [0, y, z - d / 2 - 5.2];
+      W.bases[t] = v3(m * f[0], f[1], m * f[2]);
+      return;
+    }
+    for (const r of [.3, Math.min(2.3, d / 2 - .8)]) for (let i = 0; i < 5; i++) W.spawns[t].push(v3(m * (i - 2) * w * .16, top, m * (z + r)));
+    W.bases[t] = v3(0, top, m * (z - d / 2 + 1.9));
   };
   return S;
 }

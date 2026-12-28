@@ -30,8 +30,8 @@ ARENAS.citadel = K => {
     for (const [x, w] of [[-39.5, 17], [-16, 14], [16, 14], [39.5, 17]]) { box(x, 0, m * 31.2, w, 4.6, 1.5, 0, 'block'); trim(x, 4.6, m * 31.2, w, 1.5); } for (const s of [-1, 1]) { column(s * 8.2, 0, m * 31.2, 6.5, false); banner(s * 16, 4.4, m * 30.3, fwd, team, 3.4); brazier(s * 6, 0, m * 34, 1.1); }
     box(0, 6.9, m * 31.2, 18.6, .9, 1.8, 0, 'marble');
     // the team's own court
-    cyl(0, 0, m * 42, 3.4, .4, 'marble'); cyl(0, .4, m * 42, 2.4, .4, 'marble'); W.bases[team] = v3(0, .8, m * 42); for (const s of [-1, 1]) { box(s * 11, 0, m * 38, 5, 1.3, 1.4, 0, 'marble'); box(s * 27, 0, m * 41, 7, 2.6, 6, 0, 'block'); trim(s * 27, 2.6, m * 41, 7, 6); column(s * 18, 0, m * 47, 6, false); for (const x of [6, 10, 14]) W.spawns[team].push(v3(s * x, 0, m * 46.5)); }
-    box(0, 0, m * 50.8, 98, 5.2, 1.4, 0, 'block'); trim(0, 5.2, m * 50.8, 98, 1.4); banner(-5, 5, m * 50, fwd, team, 4.4); banner(5, 5, m * 50, fwd, team, 4.4);
+    havenRoom(side(K, m), 46.7, 0, 15, 6.6); cyl(0, 0, m * 38.6, 3, .4, 'marble'); cyl(0, .4, m * 38.6, 2.1, .4, 'marble'); W.bases[team] = v3(0, .8, m * 38.6); for (const s of [-1, 1]) { box(s * 11, 0, m * 38, 5, 1.3, 1.4, 0, 'marble'); box(s * 27, 0, m * 41, 7, 2.6, 6, 0, 'block'); trim(s * 27, 2.6, m * 41, 7, 6); column(s * 18, 0, m * 47, 6, false); }
+    box(0, 0, m * 50.8, 98, 5.2, 1.4, 0, 'block'); trim(0, 5.2, m * 50.8, 98, 1.4);
     for (let i = 0; i < 12; i++) { const z = -44 + i * 8; if (i % 4 !== 2) box(m * 49.3, 0, z, .9, i % 3 ? 1.3 : .7, 6.4, 0, 'block'); }
   });
 };
@@ -57,10 +57,10 @@ ARENAS.isles = K => {
     slab(K, 0, m * 46.5, 58, 23); underside(K, 0, m * 46.5, 57, 23, 26);
     for (const s of [-1, 1]) {
       box(s * 9, 0, m * 38.5, 9, 3.6, 1.6, 0, 'block'); trim(s * 9, 3.6, m * 38.5, 9, 1.6); box(s * 16.5, 0, m * 41, 1.2, 2.7, 5, 0, 'block'); box(s * 19, 0, m * 49, 8, 3.2, 8, 0, 'block'); trim(s * 19, 3.2, m * 49, 8, 8); stairs(s * 19, 0, m * 39.7, back, 3.4, 8, .66); box(s * 16, 3.2, m * 47, .6, 1.1, 3.4, 0, 'marble');
-      column(s * 26.5, 0, m * 38.5, 6, false); box(s * 27.5, 0, m * 46, .8, 1.3, 9, 0, 'block'); brazier(s * 3.4, 0, m * 38.3, 1.1); banner(s * 9, 3.4, m * 37.5, fwd, team, 2.9); box(s * 7, 0, m * 44, 3.2, 1.3, 1.3, s * .3, 'marble'); for (const x of [4.5, 8, 11.5]) W.spawns[team].push(v3(s * x, 0, m * 54.5));
+      column(s * 26.5, 0, m * 38.5, 6, false); box(s * 27.5, 0, m * 46, .8, 1.3, 9, 0, 'block'); brazier(s * 3.4, 0, m * 38.3, 1.1); banner(s * 9, 3.4, m * 37.5, fwd, team, 2.9); box(s * 7, 0, m * 44, 3.2, 1.3, 1.3, s * .3, 'marble');
     }
-    pack(m * 19, 3.2, m * 50); pack(-m * 12, 0, m * 47.5); box(0, 0, m * 57.2, 56, 5, 1.2, 0, 'block'); trim(0, 5, m * 57.2, 56, 1.2); banner(0, 4.8, m * 56.5, fwd, team, 4.2);
-    cyl(0, 0, m * 48.5, 3.2, .4, 'marble'); cyl(0, .4, m * 48.5, 2.3, .4, 'marble'); W.bases[team] = v3(0, .8, m * 48.5); fallSheet(m * 12, -.4, m * 34.9, 5, 26, 0); fallSheet(-m * 22, -.4, m * 34.9, 3, 24, 0);
+    pack(m * 19, 3.2, m * 50); pack(-m * 12, 0, m * 47.5); box(0, 0, m * 57.2, 56, 5, 1.2, 0, 'block'); trim(0, 5, m * 57.2, 56, 1.2); havenRoom(side(K, m), 53.2, 0, 15, 6.6);
+    cyl(0, 0, m * 45, 2.8, .4, 'marble'); cyl(0, .4, m * 45, 2, .4, 'marble'); W.bases[team] = v3(0, .8, m * 45); fallSheet(m * 12, -.4, m * 34.9, 5, 26, 0); fallSheet(-m * 22, -.4, m * 34.9, 3, 24, 0);
   });
 };
 
@@ -83,7 +83,7 @@ ARENAS.wilds = K => {
     box(m * 3, 0, m * 16, 3.4, 1.3, 1.4, .3, 'marble'); box(-m * 6, 0, m * 22, 1.2, 2.7, 4.5, .2, 'block'); box(m * 13, 0, m * 24.5, 3, 1.3, 1.4, -.5, 'marble'); box(-m * 30, 0, m * 9, 4, 1.3, 1.4, .2, 'marble'); box(m * 31, 0, m * 11.5, 1.3, 2.6, 4, -.2, 'block'); K.put('wood', new THREE.CylinderGeometry(.6, .7, 8, 12).rotateZ(Math.PI / 2), -m * 7, .55, m * 34, .35); W.cols.push(boxCol(-m * 7, 0, m * 34, 8, 1.15, 1.2, .35)); rubble(m * 20, 0, m * 15, 12, 5); rubble(-m * 20, 0, m * 34, 12, 5);
     for (const [x, z, s] of [[12, 36, 1.5], [-20, 38, 1.7], [22, 40, 1.3], [-34, 38, 1.4], [36, 38, 1.6], [-9, 12.5, 1.1], [18, 18, 1.2], [-17, 24, 1.4], [43, 18, 1.5], [-43, 18, 1.3], [44, -9, 1.4], [6, 31, 1.2], [-44, 4, 1.5]]) tree(m * x, m * z, s);
     pack(-m * 4, 0, m * 30); pack(m * 22, 0, m * 6); brazier(-4.5, 0, m * 36.5, 1.1); brazier(4.5, 0, m * 36.5, 1.1);
-    for (let i = 0; i < 6; i++) W.spawns[team].push(v3(-7.5 + i * 3, 0, m * 43.5)); cyl(0, 0, m * 39, 3, .4, 'marble'); W.bases[team] = v3(0, .4, m * 39); box(0, 0, m * 46.3, 26, 4.4, 1, 0, 'block'); trim(0, 4.4, m * 46.3, 26, 1); banner(-6, 4.2, m * 45.7, fwd, team, 3.6); banner(6, 4.2, m * 45.7, fwd, team, 3.6);
+    havenRoom(side(K, m), 42.4, 0, 15, 6.6); cyl(m * .8, 0, m * 34.2, 2.3, .4, 'marble'); W.bases[team] = v3(m * .8, .4, m * 34.2); box(0, 0, m * 46.3, 26, 4.4, 1, 0, 'block'); trim(0, 4.4, m * 46.3, 26, 1);
     for (let i = 0; i < 15; i++) { const q = -43 + i * 6.15; if (i % 4 !== 1) box(m * 46.4, 0, q, .8, i % 3 ? 1.25 : .7, 5.4, 0, 'block'); if (Math.abs(q) > 15 && i % 5 !== 2) box(q, 0, m * 46.4, 5.4, i % 2 ? 1.25 : .7, .8, 0, 'block'); }
   });
   plantLife(hedges, trees, { bark: '#5a4632', glow: '#1c3a08', glowI: .12, leaf: (c, r) => c.setHSL(.22 + r() * .1, .5, .2 + r() * .2) });
