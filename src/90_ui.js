@@ -26,18 +26,17 @@ const ui = {
   dir(p) { const el = document.createElement('div'); $('dirs').append(el); const o = { el, p: p.clone(), t: T }; this.dirs.push(o); requestAnimationFrame(() => requestAnimationFrame(() => el.style.opacity = 0)); setTimeout(() => { el.remove(); this.dirs.splice(this.dirs.indexOf(o), 1); }, 900); }, dirs: [],
   // who killed whom, and with what. Lines about you stay longer and stand out
   feed(by, u, si) {
-    const d = document.createElement('div'), nm = e => `<span style="color:${TEAMS[e.team].col}">${esc(e.name)}</span>`, mine = u === me || by === me, how = si >= 0 ? SPELLS[SPELL_IDS[si]].name : hazName(si) ? hazName(si) : by && by !== u ? 'knocked off the edge' : 'fell';
+    const d = document.createElement('div'), nm = e => `<span style="color:${TEAMS[e.team].col}">${esc(e.name)}</span>`, mine = u === me || by === me, how = si >= 0 ? SPELLS[SPELL_IDS[si]].name : by && by !== u ? 'knocked off the edge' : 'fell';
     d.className = 'kf' + (mine ? ' mine' : '') + (u === me ? ' bad' : ''); d.innerHTML = (by && by !== u ? nm(by) : '') + (si >= 0 ? spellIcon(SPELL_IDS[si]) : icon('fall', 'arcane')) + `<small>${esc(how)}</small>` + nm(u);
     $('feed').append(d); setTimeout(() => d.remove(), mine ? 9000 : 6500); while ($('feed').children.length > 6) $('feed').firstChild.remove();
   },
   // the card you see when you fall
   death(by, si, fell) {
-    const hz = hazName(si), sea = { lava: 'into the lava below', water: 'into the sea' }[MAPS[W.map].sea] || 'into the open sky', tip = hz ? `<small>${HAZ_TIP[hz]}</small>` : '', sp = si >= 0 ? SPELLS[SPELL_IDS[si]] : null, c = $('dcard'); c.innerHTML = by
-      ? `${sp ? spellIcon(SPELL_IDS[si]) : icon('fall', 'arcane')}<div><small>Killed by</small><b style="color:${TEAMS[by.team].col}">${esc(by.name)}</b><span>${sp ? 'with ' + esc(sp.name) : hz ? (fell ? 'and you were knocked off by: ' : 'and the arena: ') + hz.toLowerCase() : 'who knocked you off the edge'}</span><small>${SCHOOLS[by.school].name}${by.dead ? '' : ' · ' + Math.max(1, Math.ceil(by.hp)) + ' health left'}</small>${tip}</div>`
-      : `${icon('fall', 'arcane')}<div><small>${hz ? 'Killed by the arena' : 'No one pushed you'}</small><b>${hz || 'You fell'}</b><span>${sp ? esc(sp.name) : hz ? fell ? 'You fell ' + sea : 'It finished you off' : sea}</span>${tip}</div>`; show('dcard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+    const sea = { lava: 'into the lava below', water: 'into the sea' }[MAPS[W.map].sea] || 'into the open sky', sp = si >= 0 ? SPELLS[SPELL_IDS[si]] : null, c = $('dcard'); c.innerHTML = by
+      ? `${sp ? spellIcon(SPELL_IDS[si]) : icon('fall', 'arcane')}<div><small>Killed by</small><b style="color:${TEAMS[by.team].col}">${esc(by.name)}</b><span>${sp ? 'with ' + esc(sp.name) : 'who knocked you off the edge'}</span><small>${SCHOOLS[by.school].name}${by.dead ? '' : ' · ' + Math.max(1, Math.ceil(by.hp)) + ' health left'}</small></div>`
+      : `${icon('fall', 'arcane')}<div><small>No one pushed you</small><b>You fell</b><span>${sp ? esc(sp.name) : sea}</span></div>`; show('dcard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
   },
   // the arena hurt you: say what it was, and for how much
-  hazHit(name, n) { this.hz = { name, n: T < (this.hz || {}).u && this.hz.name === name ? this.hz.n + n : n, u: T + 1.6 }; },
   gold(n, why) { if (why !== 'start' && MS.ph !== 'shop') { const el = $('prompt'); el.textContent = '+' + n + ' gold' + ({ kill: ' for the takedown', assist: ' for the assist', round: ' for the round', lost: ' for the round, catch-up bonus included', cap: ' for the capture', team: ' for your team’s capture', ret: ' for the return', tag: ' for the tag', hill: ' for holding the hill', deny: ' for the denial' }[why] || ''); el.style.color = '#ffc857'; clearTimeout(this.gt); this.gt = setTimeout(() => { el.textContent = ''; }, 1800); } if (screenNow === 'shop') drawShop(); }
 };
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -54,14 +53,8 @@ function drawScore() {
   const mine = me ? me.team : 2, top = MS.ps.filter(r => sideOf(r) !== mine).sort((a, b) => (MS.sc[sideOf(b)] || 0) - (MS.sc[sideOf(a)] || 0))[0];
   box(0, MS.sc[mine] || 0, `You · of ${goalN()} · ${rounds(mine)}`, TEAMS[mine].col); if (top) box(1, MS.sc[sideOf(top)] || 0, `${top[1]} · ${rounds(sideOf(top))}`, TEAMS[sideOf(top)].col);
 }
-// one line under the middle of the screen: what is about to hurt you and what to do about it, or what just did
-let hzWas = '', hzT = 0, hzKeep = null, hzU = 0;
-function drawHazard() {
-  const el = $('hzw'), on = me && !me.dead && MS.ph === 'fight', now = on ? hazTell(me) : null, h = on && ui.hz && T < ui.hz.u ? ui.hz : null; if (now) { hzKeep = now; hzU = T + .3; } const t = now || (on && T < hzU ? hzKeep : null); el.classList.toggle('hide', !t && !h); el.classList.toggle('hit', !!h);
-  if (t || h) { setT('hzA', t ? t[0] : h.name); setT('hzB', (t ? t[1] : '') + (h && t && t[0] !== h.name ? ' · ' + h.name : '') + (h ? (t ? ' ' : '') + '-' + h.n : '')); } const n = t ? t[0] : ''; if (n && n !== hzWas && T > hzT) { sfx('danger'); hzT = T + 1.2; } hzWas = n;
-}
 function drawHud(dt) {
-  if (!MS) return; drawScore(); drawHazard(); setT('clk', isMode('range') ? rangeClock() : mmss(phLeft)); setT('rnd', TRIAL.on ? 'part ' + Math.min(5, TRIAL.part + 1) + ' of 5' : isMode('range') ? (TOUCH.on ? 'practice' : keyOf('swap') + ' to change class') : MS.ot ? 'Overtime' : 'Round ' + Math.max(1, MS.rd)); drawMarks(); drawPacks();
+  if (!MS) return; drawScore(); setT('clk', isMode('range') ? rangeClock() : mmss(phLeft)); setT('rnd', TRIAL.on ? 'part ' + Math.min(5, TRIAL.part + 1) + ' of 5' : isMode('range') ? (TOUCH.on ? 'practice' : keyOf('swap') + ' to change class') : MS.ot ? 'Overtime' : 'Round ' + Math.max(1, MS.rd)); drawMarks(); drawPacks();
   if (me && !me.dead || MS.ph !== 'fight') { show('dcard', false); show('recap', false); } if (T > ui.banT) $('ban').style.opacity = Math.max(0, +$('ban').style.opacity - dt * 4); $('hurt').style.opacity = Math.max(FX.hurt, me && !me.dead && me.hp < me.maxHp * .3 ? .35 + .15 * Math.sin(T * 6) : 0);
   if (me) {
     const k = clamp(me.hp / me.maxHp, 0, 1); $('hpn').innerHTML = `${Math.ceil(Math.max(0, me.hp))} <small>/ ${me.maxHp}${me.shieldU > T && me.shield > 0 ? ' + ' + Math.round(me.shield) : ''}</small>`; const b = $('hpb').children; b[0].style.transform = b[1].style.transform = `scaleX(${k})`; b[2].style.transform = `scaleX(${me.shieldU > T ? clamp(me.shield / me.maxHp, 0, 1) : 0})`; barMood(k);

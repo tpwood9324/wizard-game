@@ -50,7 +50,6 @@ function trHook() {
   if (trHooked) return;
   trHooked = true;
   hostTick = trTimed('hostTick', hostTick);
-  hazardTick = trTimed('hazardTick', hazardTick);
   botStep = trTimed('botStep', botStep);
   path = trTimed('path', path);
   stepMoving = trTimed('stepMoving', stepMoving);

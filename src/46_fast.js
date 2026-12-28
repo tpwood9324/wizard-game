@@ -110,13 +110,6 @@ function findMovers(u) {
     for (const e of ents.values()) if (e !== me && e.model && !e.dead) put(e.model.root, e.model.body, 1.15, 3.2);
     for (const m of minions.values()) if (m.model && m.model.root) put(m.model.root, m.model.root, (m.r || .6) + .6, (m.h || 2) + .9);
   }
-  // the blade of a pendulum. at: the lowest point it reaches
-  if (!ROOM.on) for (const s of W.swings) {
-    s.g.updateWorldMatrix(true, false);
-    s.at.set(0, -s.L, 0).applyMatrix4(s.g.matrixWorld);
-    s.at.y -= s.r;
-    put(s.g, s.g, s.r + .2, s.r * 2 + .6, s.at);
-  }
   if (n < TAA_MOVERS) u.uMv.value[n].w = 0;
   let k = 0;
   if (!ROOM.on) for (const e of ents.values()) {
