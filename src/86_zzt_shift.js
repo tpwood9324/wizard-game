@@ -268,36 +268,6 @@ KIND.mendsquare = (c, o, dir, t) => {
   } });
 };
 
-// ---- Springboard
-KIND.springtile = (c, o, dir, t) => {
-  const { sp, e } = c, p = t.clone(), f = flatDir(dir), dur = tileLasts(c), up = sp.up * (1 + .06 * (c.rk - 1));
-  let last = -9;
-  sfx('tilechime', p, .8, 1.4);
-  floorPlate(p, .95, glaze(true), sideCol(e.team), dur, (g, s, dt, top) => {
-    const z = T - last;
-    top.position.y = .07 + (z < 1 ? .55 * Math.exp(-z * 7) * Math.cos(z * 26) : .04 * Math.sin(T * 4));
-    if (Math.random() < dt * 14) { const k = rnd(-.6, .6); P(p.x + f.z * k, p.y + .2, p.z - f.x * k, f.x * 3, 4.5, f.z * 3, .45, .08, .03, 14, TILE_G, .9, { hdr: 2.4 }); }
-  });
-  if (DRY.on) return;
-  zones.push({ c, custom: true, u: T + dur, step() {
-    floorCarry(p);
-    for (const u of ents.values()) {
-      if (u.team !== e.team || !alive(u) || !(u.g || u.vel.y < 0) || carrying(u) || Math.hypot(u.pos.x - p.x, u.pos.z - p.z) > sp.near || Math.abs(u.pos.y - p.y) > .7 || T < (u.springT || 0) || ['root', 'freeze', 'stun', 'float', 'grab', 'roll', 'heavy'].some(k => has(u, k)) || changed(u)) continue;
-      if (u.bot && groundAt(u.pos.x + f.x * 9, u.pos.z + f.z * 9, u.pos.y + 3) < -5) continue;   // never over the edge
-      u.springT = T + 1;
-      last = T;
-      sfx('boing', p, 1.1, .8);
-      shock(p, 1.8, EL.tile.c2, .35);
-      burst(p, 14, { spd: [1, 3], up: 5, life: [.3, .6], s0: .1, s1: .03, tile: 14, c: TILE_G, hdr: 2.6, rad: .6 });
-      if (u !== e) aided(u, e.id);
-      if (!u.local) continue;
-      u.vel.set(f.x * sp.fwd, up, f.z * sp.fwd);
-      u.g = false; u.gT = -9; u.jumps = 0; u.dash = null; u.leap = null; u.kbT = T + .5;
-    }
-    return T < this.u;
-  } });
-};
-
 // ---- Tremor Line: a ripple along the floor. Every machine runs it the same way
 const TREMOR_STEP = .55;
 KIND.tremor = (c, o, dir) => {
@@ -353,9 +323,50 @@ KIND.tremor = (c, o, dir) => {
   } });
 };
 
+// ---- Kick Up: one tile, straight up. It strikes at the height its floor has by then
+KIND.kickup = (c, o, dir, t) => {
+  const { sp, e } = c, p = t.clone(), r = sp.r * (1 + .05 * (c.rk - 1)), S = r * 2, D = sp.delay + .42, g = new THREE.Group(), top = new THREE.Mesh(bitGeo(), glaze(true)), mark = new THREE.Mesh(lkGeo('tsHole', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), tileBeam(sideCol(e.team), .45)), yaw = Math.atan2(dir.x, dir.z);
+  top.castShadow = true;
+  mark.renderOrder = 10;
+  g.add(top, mark);
+  sfx('tilerattle', p, .35, 1.4);
+  addLive(g, D, k => {
+    const s = k * D, z = s - sp.delay, up = z < 0 ? 0 : z < .07 ? z / .07 : clamp(1 - (z - .16) / .24, 0, 1);
+    g.position.copy(p);
+    g.rotation.y = yaw;
+    mark.visible = z < 0;
+    mark.position.y = .05;
+    mark.scale.set(S * clamp(s / sp.delay, .1, 1), 1, S * clamp(s / sp.delay, .1, 1));
+    top.scale.set(S * .94, 5, S * .94);
+    top.position.y = -.42 + 1.05 * up + (z < 0 ? Math.abs(Math.sin(s * 60)) * .03 : 0);
+    top.visible = z < 0 || up > 0;
+  });
+  if (DRY.on) return;
+  zones.push({ c, custom: true, end: T + sp.delay, step() {
+    floorCarry(p);
+    if (T < this.end) return true;
+    sfx('boardstab', p, .6, rnd(1.15, 1.3));
+    shakeAt(p, .1, 14);
+    debris(p, 4, 5, .11, '#9a8d78');
+    puffs(v3(p.x, p.y + .15, p.z), 3, 2, [.5, .46, .4], .3, .3);
+    burst(v3(p.x, p.y + .6, p.z), 8, { spd: [1, 3], up: 5, life: [.25, .5], s0: .08, s1: .02, tile: 14, c: TILE_L, c2: TILE_G, hdr: 3, rad: r * .7, grav: 8 });
+    for (const u of [...foes(e.team), ...matesOf(e), e]) {
+      if (!alive(u) || !inSquare(u, p, r, 1.2, 1.9)) continue;
+      if (u.team === e.team) {
+        mendMark(c, u);
+        if (u.hp < u.maxHp - .5) { mendFx(sp, u); if (c.own) giveHeal(e, u, sp.mend * c.pw * (u === e ? .5 : 1)); }
+        continue;
+      }
+      fxImpact('tile', midOf(u), .9);
+      ctxHurt(c, u, sp.dmg, { kb: v3(0, sp.up, 0) });
+    }
+    return false;
+  } });
+};
+
 // ---- Flip Tile
 KIND.fliptile = (c, o, dir, t) => {
-  const { sp, e } = c, p = t.clone(), S = sp.r * 2, D = sp.delay + .75, g = new THREE.Group(), lid = new THREE.Mesh(bitGeo(), glaze(true)), under = new THREE.Mesh(lkGeo('tsHole', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), lkMat('tsHoleM', () => new THREE.MeshBasicMaterial({ color: '#0a0c1a' }))), mark = new THREE.Mesh(lkGeo('tsHole', () => 0), tileBeam(sideCol(e.team), .3)), away2 = flatDir(v3(e.pos.x - p.x, 0, e.pos.z - p.z)), yaw = Math.atan2(away2.x, away2.z);
+  const { sp, e } = c, p = t.clone(), S = sp.r * 2, D = sp.delay + .75, g = new THREE.Group(), lid = new THREE.Mesh(bitGeo(), glaze(true)), under = new THREE.Mesh(lkGeo('tsHole', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), lkMat('tsHoleM', () => new THREE.MeshBasicMaterial({ color: '#0a0c1a' }))), mark = new THREE.Mesh(lkGeo('tsHole', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), tileBeam(sideCol(e.team), .3)), away2 = flatDir(v3(e.pos.x - p.x, 0, e.pos.z - p.z)), yaw = Math.atan2(away2.x, away2.z);
   lid.castShadow = true;
   g.add(under, mark, lid);
   under.position.y = .015; mark.position.y = .05;
@@ -457,43 +468,6 @@ KIND.capstone = (c, o, dir, t) => {
   } });
 };
 
-// ---- Moving Walkway
-const chevrons = () => lkMat('tsChev', () => { const t = cvTex(128, 128, g => { g.fillStyle = '#16338f'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#f3ead6'; g.fillRect(0, 0, 7, 128); g.fillRect(121, 0, 7, 128); g.strokeStyle = '#ffd88a'; g.lineWidth = 15; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(24, 84); g.lineTo(64, 44); g.lineTo(104, 84); g.stroke(); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; });
-KIND.walkway = (c, o, dir) => {
-  const { sp, e } = c, f = flatDir(dir), yaw = Math.atan2(f.x, f.z), step = 1.5, dur = tileLasts(c), g = new THREE.Group(), L = [], p0 = v3(e.pos.x, floorOfUnit(e), e.pos.z), map = chevrons().clone(), mat = new THREE.MeshStandardMaterial({ map, roughness: .35, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: .35 }), t0 = T;
-  mat.own = true;
-  map.needsUpdate = true;
-  let y = p0.y;
-  for (let i = 0; i < sp.len / step; i++) {
-    const s = .4 + (i + .5) * step, x = p0.x + f.x * s, z = p0.z + f.z * s, h = DRY.on ? y : bareGround(x, z, y + .65);
-    if (h < y - 1.1 || (!DRY.on && solidNear(x, z, .1, h + .6, h + 1.5))) break;
-    y = h;
-    const m = new THREE.Mesh(lkGeo('tsWk' + sp.w, () => new THREE.PlaneGeometry(sp.w, step).rotateX(-Math.PI / 2)), mat);
-    m.position.set(x, h + .035, z);
-    m.rotation.y = yaw + Math.PI;
-    m.receiveShadow = true;
-    m.renderOrder = 3;
-    g.add(m);
-    L.push({ y: h, m });
-  }
-  if (!L.length) { if (c.own) notUsed(c, 'No room for it there'); mat.dispose(); return; }
-  sfx('walkstart', p0, 1.1);
-  addLive(g, dur, k => {
-    const s = k * dur;
-    map.offset.y = -(T - t0) * 1.6 % 1;
-    L.forEach((q, i) => { const a = easeOut(clamp((s - i * .035) * 7, 0, 1)) * clamp((dur - s - i * .02) * 6, 0, 1); q.m.scale.set(Math.max(.001, a), 1, 1); q.m.visible = a > .01; });
-  }, () => map.dispose());
-  if (DRY.on) return;
-  const lane = u => { const x = u.pos.x - p0.x, z = u.pos.z - p0.z, a = x * f.x + z * f.z - .4, b = x * f.z - z * f.x, q = L[Math.floor(a / step)]; return a >= 0 && q && Math.abs(b) < sp.w / 2 + .15 && u.pos.y > q.y - .5 && u.pos.y < q.y + .9; };
-  zones.push({ c, custom: true, u: T + dur, force(u, F) {
-    if (!alive(u) || has(u, 'root') || has(u, 'freeze') || !lane(u)) return;
-    const mine = u.team === e.team;
-    if (mine && !u.minion && carrying(u)) return;
-    const k = mine ? sp.push : -sp.push;
-    F.x += f.x * k; F.z += f.z * k;
-  }, step() { return T < this.u; } });
-};
-
 // ---- Firm Footing
 const FIRM_OFF = ['slow', 'root', 'heavy'];
 HELP.firmfooting = (c, u) => {
@@ -531,24 +505,23 @@ HELP.mosaic = (c, u) => {
 };
 
 // ---- how her spells reach: onto the floor pointed at, and through the Riftwalker's doors like everybody's
-for (const k of ['raisetile', 'mendsquare', 'springtile', 'fliptile', 'checkerboard', 'capstone', 'greatdial']) GROUNDED.add(k);
-for (const k of ['raisetile', 'mendsquare', 'springtile', 'fliptile', 'checkerboard', 'capstone']) THROUGH.add(k);
+for (const k of ['raisetile', 'mendsquare', 'fliptile', 'checkerboard', 'capstone', 'kickup', 'greatdial', 'checkmate']) GROUNDED.add(k);
+for (const k of ['raisetile', 'mendsquare', 'fliptile', 'checkerboard', 'capstone', 'kickup']) THROUGH.add(k);
 EACH_FRAME.push(() => { for (const u of ents.values()) if (u.st.firm) stepFirm(u); });
 ON_CLEAR.push(clearTiles);
 
 // ---- computer wizards
-for (const k of ['raisetile', 'fliptile', 'checkerboard', 'capstone', 'greatdial']) PLACED.add(k);
+for (const k of ['raisetile', 'fliptile', 'checkerboard', 'capstone', 'kickup', 'greatdial', 'checkmate']) PLACED.add(k);
 Object.assign(BOT_USE, {
   raisetile: (e, t, s, dist) => dist < 24 && t.g && !tileAt(t.pos),
   stairway: (e, t, s, dist) => dist > 6 && dist < 18 && t.pos.y > e.pos.y + 1.8 && e.g,
   battlements: (e, t, s, dist, low) => dist > 7 && (low || (e.lastHit && T - e.lastHit.t < .6)),
   slidefloor: (e, t, s, dist, low) => dist > 13 && !low && e.g,
-  springtile: () => false,
   fliptile: (e, t, s, dist) => dist < 26 && t.g,
   checkerboard: (e, t, s, dist) => dist < 26,
   capstone: (e, t, s, dist) => dist < 26,
   mendsquare: () => false,
-  walkway: (e, t, s, dist) => dist < 13 && dist > 3 && Math.abs(t.pos.y - e.pos.y) < 1,
+  checkmate: (e, t, s, dist) => dist < 26 && t.g,
   greatdial: (e, t, s, dist) => dist < 26 && t.g
 });
 BOT_HELP.mendsquare = (e, s) => matesOf(e).concat(e).filter(u => u.pos.distanceTo(e.pos) < 6 && u.hp < u.maxHp * .72).length > 0;
@@ -566,9 +539,8 @@ addLayers({
   tileflip: [['n', .2, 'bandpass', 400, 1500, 1.4, 1.2], ['o', .16, 'sine', 90, 210, 0, 1.1], ['n', .08, 'lowpass', 1600, 260, 1, 1.4, .3]],
   boardlay: [0, .05, .1, .15, .2].map((a, i) => ['o', .1, 'triangle', 520 + i * 90, 500 + i * 90, 0, .22, a]),
   boardstab: [['n', .1, 'bandpass', 1500, 700, 1.6, 1.4], ['o', .22, 'sine', 150, 48, 0, 1.4], ['n', .2, 'lowpass', 900, 200, 1, .9, .03]],
-  walkstart: [['o', .7, 'sawtooth', 55, 96, 0, .3], ['n', .8, 'lowpass', 300, 640, 1.2, 1]],
   mosaicset: [0, .05, .1, .14, .18, .22, .26].map((a, i) => ['o', .09, 'triangle', 900 + (i * 370) % 700, 880 + (i * 370) % 700, 0, .2, a]),
   dialturn: [['n', .6, 'lowpass', 240, 480, 1.4, 1.5], ['o', .5, 'sine', 44, 62, 0, 1.2], ['n', .05, 'bandpass', 1100, 700, 3, 1.3, .56], ['o', .5, 'triangle', 196, 194, 0, .4, .56]],
   dialrise: [['n', 1.1, 'lowpass', 160, 620, 1.3, 1.8], ['o', 1.1, 'sine', 36, 74, 0, 1.6], ['o', .9, 'triangle', 392, 390, 0, .2, .5], ['o', .9, 'triangle', 587, 585, 0, .16, .62], ['o', .9, 'triangle', 784, 781, 0, .13, .74]],
   dialstrike: [['n', .12, 'bandpass', 1500, 600, 1.4, 1.5], ['o', .3, 'sine', 130, 40, 0, 1.5], ['o', .6, 'triangle', 294, 292, 0, .3]]
-}, { tremor: -16.5, tileflick: -17, tileup: -12.5, tiledown: -14.5, tileslide: -13, tilechime: -15, tilerattle: -15, tileflip: -12, boardlay: -17, boardstab: -11.5, walkstart: -14, mosaicset: -16, dialturn: -12, dialrise: -10, dialstrike: -11.5 });
+}, { tremor: -16.5, tileflick: -17, tileup: -12.5, tiledown: -14.5, tileslide: -13, tilechime: -15, tilerattle: -15, tileflip: -12, boardlay: -17, boardstab: -11.5, mosaicset: -16, dialturn: -12, dialrise: -10, dialstrike: -11.5 });

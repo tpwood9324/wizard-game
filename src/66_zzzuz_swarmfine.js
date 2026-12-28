@@ -189,11 +189,6 @@ const FINE = {
       ...[-1, 1].flatMap(s => [.95, .35, -.25, -.85].flatMap((a, i) => { const x = Math.cos(a) * s, z = Math.sin(a), ph = (i + (s > 0 ? 1 : 0)) % 2 ? 1 : -1, mv = (px, py, pz) => [0, ph * clamp(Math.hypot(px, pz) - .06, 0, .2) * .16, 0], pts = [[s * .034, .078, .03 + z * .03], [x * .09, .125, .03 + z * .1], [x * .165, .175, .03 + z * .175], [x * .235, .07, .03 + z * .25], [x * .265, .004, .03 + z * .285]];
         return [swLimb(pts, .0115, .0035, (px, py) => Math.sin(Math.hypot(px, py) * 95) > .2 ? colLin('#2a1c25') : colLin('#6d4f58'), { mv, sides: 6 }), fineBit(swBlades(Array.from({ length: 10 }, (_, j) => { const k = j / 10 * 3.6, q = Math.floor(k), f = k - q, p = [0, 1, 2].map(n => lerp(pts[q][n], pts[q + 1][n], f)); return [p, [p[0] + x * .008, p[1] + .018, p[2] + z * .008 + (j % 2 ? .012 : -.012)], .0016]; })), '#8a6c74', { mv })]; }))];
   },
-  fly: () => [
-    fineBit(swLoft([[.0, 0, .016, .015, .014], [.03, 0, .021, .017, .014], [.052, -.002, .012, .011, .01]], 10), (x, y, z) => Math.abs(x) < .007 && z > .01 ? colLin('#20140a') : colLin('#c8542a')), ...swBoth(s => swGlint(s * .01, .003, .05, .0065, AMBER_EYE)).flat(), ...swBoth(s => swLimb([[s * .005, .004, .055], [s * .018, .012, .08], [s * .026, .008, .105]], .0022, .001, '#1a120a', { sides: 4 })),
-    fineBit(swLoft([[-.105, -.012, .004, .005, .005], [-.085, -.01, .019, .014, .016], [-.045, -.006, .024, .016, .019], [-.005, -.002, .018, .012, .013]], 12, 4), (x, y, z) => z < -.04 ? (Math.sin(z * 380) > -.75 ? [4.8, 4.4, .8] : [1.6, 1.5, .3]) : colLin('#241a10'), { rough: .1 }),
-    ...swBoth(s => fineBit(swLoft([[-.075, 0, .003, .004, .002], [-.045, 0, .012, .008, .003], [0, 0, .013, .009, .003], [.012, 0, .005, .005, .003]], 8).rotateZ(s * -.5).rotateY(s * .55).translate(s * .03, .02, .004), (x, y, z) => Math.abs(Math.abs(x) - .03) > .012 ? colLin('#d9a23a') : colLin('#2a1d10'))),
-    ...swBoth(s => veined(s, [[.006, .014, .012], [.06, .022, .016], [.095, .024, -.012], [.085, .022, -.045], [.03, .016, -.025]], '#8d8460', '#3a3020', .002)).flat(), ...[-1, 1].flatMap(s => [.03, .012, -.008].map(z => swLimb([[s * .012, -.012, z], [s * .03, -.014, z], [s * .032, -.032, z - .004]], .003, .0014, '#1a120a', { sides: 4 })))],
   moth: () => {
     // wings are fine sheets, so that bands, eyes and scalloped edges can be painted on them
     const sheet = (s, W0, H0, z0, sweep, eye) => {
@@ -221,14 +216,5 @@ const FINE = {
       swLimb([[0, .045, .148], [0, .085, .178], [0, .132, .182], [0, .165, .16]], .0125, .0055, '#132a1c', { sides: 8 }), ...swBoth(s => swLimb([[0, .16, .164], [s * .026, .182, .152]], .006, .0016, '#1c3a28', { sides: 5 })), swLimb([[0, .078, .1], [0, .11, .12]], .01, .0016, '#1c3a28', { sides: 6 }),
       ...swBoth(s => swGlint(s * .024, .04, .148, .0062, AMBER_EYE)).flat(), ...swBoth(s => [swLimb([[s * .014, .025, .154], [s * .022, .02, .178], [s * .006, .018, .192]], .0055, .0012, '#0b170f', { sides: 4 }), swLimb([[s * .02, .04, .156], [s * .044, .05, .176], [s * .056, .046, .196]], .0032, .0038, '#1c3a28', { sides: 4 })]).flat(),
       ...[-1, 1].flatMap(s => [[.08, .04, 1], [.0, 0, -1], [-.085, -.045, 1]].flatMap(([z, b, ph]) => { const mv = stepBy(ph * s, .05); return [swLimb([[s * .045, .034, z], [s * .088, .056, z + b * .5], [s * .118, .016, z + b], [s * .138, .002, z + b * 1.5]], .0105, .003, '#0f2016', { mv, sides: 5 }), fineBit(swBlades([.25, .5, .75].map(k => [[s * lerp(.088, .118, k), lerp(.056, .016, k), z + b * lerp(.5, 1, k)], [s * (lerp(.088, .118, k) + .014), lerp(.056, .016, k) + .003, z + b * lerp(.5, 1, k) - .005], .0026])), '#0b170f', { mv })]; }))];
-  },
-  leech: () => {
-    const g = curveTube([[0, .004, -.17], [0, .02, -.1], [0, .035, -.03], [0, .08, .035], [0, .15, .065], [0, .205, .12]], 1, 1, 46, 12), p = g.attributes.position, C = new THREE.CatmullRomCurve3([[0, .004, -.17], [0, .02, -.1], [0, .035, -.03], [0, .08, .035], [0, .15, .065], [0, .205, .12]].map(q => v3(...q))), q = v3();
-    for (let i = 0; i <= 46; i++) { const k = i / 46, r = (.012 + .026 * Math.sin(Math.min(1, k * 1.25 + .08) * 2.3)) * (1 + .1 * Math.sin(i * 2.1)); C.getPointAt(k, q); for (let j = 0; j <= 12; j++) { const n = i * 13 + j; p.setXYZ(n, q.x + (p.getX(n) - q.x) * r, q.y + (p.getY(n) - q.y) * r, q.z + (p.getZ(n) - q.z) * r); } }
-    g.computeVertexNormals();
-    const mv = (x, y) => [0, 0, clamp((y - .04) * .2, 0, .035)], ring = (r, y, z) => new THREE.TorusGeometry(r, r * .36, 7, 16).rotateX(-.65).translate(0, y, z);
-    return [fineBit(g, (x, y, z) => { const k = Math.abs(x) > .012 && Math.abs(x) < .02; return k ? [.42, .1, .05] : swMix(colLin('#5a1626'), colLin('#1d060d'), swGrain(Math.round(z * 60), Math.round(x * 90), Math.round(y * 60))); }, { mv }),
-      fineBit(ring(.021, .209, .125), '#a53a48', { mv }), fineBit(ring(.012, .211, .127), '#d8747a', { mv, rough: .1 }), fineBit(new THREE.CircleGeometry(.014, 12).rotateX(-.65).translate(0, .21, .127), [.03, 0, .005], { mv }),
-      fineBit(swBlades(Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.283, c = Math.cos(a), s = Math.sin(a); return [[c * .017, .211 + s * .0135, .128 + s * .01], [c * .006, .213 + s * .005, .134 + s * .004], .0032]; })), '#f1e6cf', { mv, rough: .1 }), fineBit(new THREE.TorusGeometry(.016, .007, 6, 14).rotateX(1.5).translate(0, .006, -.172), '#6a2030')];
   }
 };

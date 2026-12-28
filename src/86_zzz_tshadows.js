@@ -33,6 +33,16 @@ const UM_SHAPES = {
     umPoly(g, [[64, 52], [76, 48, 86, 45], ...umRags(87, 49, 72, 60, 3, 6), [68, 66]]);
     umHand(g, 22.5, 83, .22, .92, 1); umHand(g, 85, 47, -1.75, 1, 1);
   }, umEyes, umFolds],
+  // a dragon seen from above, flying toward the top of the card
+  beast: [g => {
+    umPoly(g, [[50, 2], [53, 8], [56, 14], [62, 6], [59, 19], [55, 24], [54, 34], [57, 44], [57, 62], [54, 78], [52, 96], [55, 108], [50, 123], [45, 108], [48, 96], [46, 78], [43, 62], [43, 44], [46, 34], [45, 24], [41, 19], [38, 6], [44, 14], [47, 8]]);
+    for (const x of [-1, 1]) {
+      const q = L => L.map(([a, b]) => [50 + x * a, b]);
+      umPoly(g, q([[5, 40], [16, 30], [30, 27], [47, 38], [49, 60], [42, 52], [38, 70], [31, 57], [25, 76], [19, 60], [12, 72], [6, 62]]));   // a wing, with the skin torn between its fingers
+      umPoly(g, q([[5, 66], [14, 76], [18, 88], [15, 86], [13, 91], [10, 85], [4, 76]]));   // a hind leg
+      umPoly(g, q([[4, 33], [11, 24], [13, 15], [16, 24], [19, 18], [17, 29], [7, 40]]));
+    }
+  }, g => { for (const x of [-1, 1]) umPoly(g, [[50 + x * 1.6, 17], [50 + x * 5.4, 13.5], [50 + x * 5, 17.4]]); }],
   // the end of a long arm: it reaches upward
   claw: [g => { umPoly(g, [[38, 124], [36, 88], [26, 70], [30, 62], [12, 34], [9, 10], [20, 32], [35, 54], [34, 24], [38, 2], [43, 26], [46, 52], [54, 24], [61, 3], [61, 28], [56, 55], [72, 36], [86, 18], [80, 42], [65, 66], [70, 74], [90, 66], [76, 84], [64, 94], [62, 124]]); }, null]
 };
@@ -163,24 +173,6 @@ HELD.umbra = m => {
     for (const a of this.arms) if (Math.random() < dt * (7 + 40 * this.A.cast)) { a.H.getWorldPosition(h); P(h.x + rnd(-.06, .06), h.y - .12, h.z + rnd(-.06, .06), rnd(-.15, .15), rnd(-.5, .1), rnd(-.15, .15), rnd(.4, .8), .09, .2, 2, Math.random() < .12 ? drip : INK, .8, { add: 0, drag: 1 }); }
   };
 };
-// ---- the bird her hands make: a sculpted raven on the Huntress's hawk's joints, with longer wings
-const ravenInk = () => lkMat('umRvM', () => { const m = inkBody(SHADERIM, { eye: 1.1 }); m.own = false; return m; });
-const feathersOf = (k, g) => lkGeo('umRv' + k, () => { const q = g.clone(), n = q.attributes.position.count; q.setAttribute('stuff', new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => i % 2 ? .8 : 0), 2)); q.computeVertexNormals(); return q; });
-function inkBird() {
-  const h = makeHawk(false), ink = ravenInk(), names = new Map(['inner', 'outer', 'tips', 'tail', 'bands'].map(k => [hawkGeo[k](), k]));
-  for (const o of h.root.children.filter(o => o.isMesh)) h.root.remove(o);
-  h.root.add(new THREE.Mesh(PUPPET_GEO.raven, ink));
-  h.root.traverse(o => {
-    const k = o.isMesh && names.get(o.geometry);
-    if (!k) return;
-    o.geometry = feathersOf(k, o.geometry);
-    o.material = ink;
-    o.castShadow = false;
-    if (k === 'tips') o.scale.set(1.35, 1, 1.45); else if (k === 'inner' || k === 'outer') o.scale.z = 1.3; else o.scale.setScalar(1.15);
-  });
-  return h;
-}
-
 // ---- an open doorway, painted. From a few steps away it looks like the real thing
 const falseDoorTex = () => lkMat('umDoorT', () => cvTex(384, 640, g => {
   g.clearRect(0, 0, 384, 640);
@@ -265,6 +257,14 @@ function makePuppet(k, rim, o) {
   root.add(head, jaw);
   // the head lifts a little as the jaw drops, as a real one does
   return { root, head, jaw, m, u: m.uniforms, open(a) { jaw.rotation.x = a * .78; head.rotation.x = -a * .22; }, dispose() { m.dispose(); } };
+}
+// ---- the beast's head: the crocodile's jaws under a pair of horns and a crest
+const inkPart = (k, make) => lkGeo('umBst' + k, () => { const g = make(), n = g.attributes.position.count; g.setAttribute('stuff', new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => i % 2 ? .8 : 0), 2)); return g; });
+function makeShadeBeast(rim) {
+  const K = makePuppet('croc', rim, { eye: 1.6, fray: 1 });
+  for (const s of [-1, 1]) K.head.add(new THREE.Mesh(inkPart('h' + s, () => curveTube([[s * .2, .2, -.15], [s * .42, .5, -.4], [s * .46, .72, -.85], [s * .34, .8, -1.3]], .11, .008, 16, 8)), K.m), new THREE.Mesh(inkPart('k' + s, () => curveTube([[s * .3, .08, -.3], [s * .58, .16, -.6], [s * .72, .12, -1]], .08, .006, 12, 7)), K.m));
+  for (let i = 0; i < 5; i++) K.head.add(new THREE.Mesh(inkPart('c' + i, () => new THREE.ConeGeometry(.07, .3 - i * .03, 5).rotateX(-.7).translate(0, .3 - i * .015, -.35 - i * .32)), K.m));
+  return K;
 }
 // the hole in the light that they come up out of
 function inkPool(rim) {

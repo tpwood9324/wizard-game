@@ -12,7 +12,7 @@ TRAIL.dream = (x, y, z, v, big) => { if (Math.random() < .5) P(x, y, z, rnd(-.4,
 IMPACT.dream = (p, s) => { dreamDust(p, 14 * s, 5); shock(p, 1.1 * s, EL.dream.c, .3, false); };
 HIT_LOOK.lullclaw = (p, s) => { dreamDust(p, 14 * s, 4.5); sign(p, 'moon', '#d9c2ff', .5 * s, .4, { spin: 2, grow: .4 }); };
 HIT_LOOK.dreadclaw = (p, s) => { gloom(p, 8 * s, 5); sign(p, 'claws', '#ff5a48', .75 * s, .28, { roll: rnd(-.8, .8), grow: .2 }); };
-HIT_LOOK.dreadbite = HIT_LOOK.nightwatch = (p, s) => { gloom(p, 16 * s, 8); sign(p, 'fangs', '#ff6a55', 1.1 * s, .35, { roll: 0, grow: -.4, hdr: 3 }); };
+HIT_LOOK.dreadbite = HIT_LOOK.baddream = HIT_LOOK.nightwatch = (p, s) => { gloom(p, 16 * s, 8); sign(p, 'fangs', '#ff6a55', 1.1 * s, .35, { roll: 0, grow: -.4, hdr: 3 }); };
 HIT_LOOK.dreadarm = HIT_LOOK.dreadwall = HIT_LOOK.tailspike = (p, s) => { gloom(p, 14 * s, 8); sign(p, 'star', '#ff4a3a', .8 * s, .25, { roll: rnd(3), hdr: 3 }); };
 DECALS.dream = g => { g.strokeStyle = 'rgba(150,100,230,.7)'; g.lineWidth = 5; for (let i = 0; i < 5; i++) { g.beginPath(); for (let a = 0; a < 6.4; a += .2) { const r = 24 + i * 19 + 7 * Math.sin(a * 3 + i * 1.7); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); } };
 
@@ -237,7 +237,8 @@ KIND.heavyhand = (c, o, dir, t, R) => {
 
 // ============================================================ DREAD
 // jaws that come up through the floor and shut
-function floorBite(c, t, r, wind, S, spin) {
+// loud: below 1 for a bite that comes every second
+function floorBite(c, t, r, wind, S, spin, loud = 1) {
   const { e } = c, D = wind + .85, f = v3(Math.sin(spin), 0, Math.cos(spin)), hole = v3(t.x, t.y + .07, t.z);
   reachIn(e.team, D, [{ p: hole, n: v3(0, 1, 0), w: 1.7 * S, h: 2 * S, dream: 0, roll: spin }], ['dreadHead'], (q, dt, [l]) => {
     const k = hit01(ramp(q, wind - .3, wind)), back = hit01(ramp(q, D - .38, D)), y = lerp(-1.5 * S + 1.5 * S * ramp(q, .1, wind - .3) * .35, 1.05 * S, k) * (1 - back) - 1.7 * S * back, h = v3(hole.x, hole.y + Math.max(.02, y), hole.z);
@@ -246,7 +247,7 @@ function floorBite(c, t, r, wind, S, spin) {
   });
   after(wind, () => {
     const q = v3(t.x, t.y + 1.2, t.z);
-    gloom(q, 34, 9); debris(t, 9, 7, .17, '#5c5058'); shock(t, r * 1.4, '#ff4a3a', .4); decal(t, r * .9, 'dream', 9); shakeAt(t, .55); sfx('jawsnap', t, 1.5);
+    gloom(q, Math.ceil(34 * loud), 9); debris(t, Math.ceil(9 * loud), 7, .17, '#5c5058'); shock(t, r * 1.4, '#ff4a3a', .4); decal(t, r * .9, 'dream', 9 * loud); shakeAt(t, .55 * loud * loud); sfx('jawsnap', t, 1.5 * loud);
   });
 }
 KIND.dreadbite = (c, o, dir, t, R) => {
@@ -254,28 +255,30 @@ KIND.dreadbite = (c, o, dir, t, R) => {
   if (!DRY.on && onSpawn(t)) return noTrapHere(c);
   const r = sp.r * (1 + .06 * (c.rk - 1));
   landHere(c, t, r, sp.wind + .2);
-  floorBite(c, t, r, sp.wind, 1.15, R() * 6.283);
+  floorBite(c, t, r, sp.wind, .95, R() * 6.283, .6);
   after(sp.wind, () => { if (landed(c)) strikeAll(c, t, r, u => ctxHurt(c, u, sp.dmg, { kb: away(u, t, 2, sp.launch) }), 2.6); });
 };
 KIND.tailspike = (c, o, dir, t, R) => {
-  const { sp, e } = c, s = R() < .5 ? -1 : 1, r = v3(-dir.z, 0, dir.x).normalize(), a = v3(e.pos.x, e.pos.y + 1.45, e.pos.z), far = ray(a, a.clone().addScaledVector(dir, sp.range), .08) * sp.range, end = a.clone().addScaledVector(dir, far), D = sp.wind + .6;
-  const hole = a.clone().addScaledVector(r, s * 1.15).addScaledVector(UP1, 1.15).addScaledVector(flatDir(dir), -.7), fr = ray(a, hole, .1);
+  const { sp, e } = c, s = -1, a = v3(e.pos.x, e.pos.y + 1.45 - duckBy(e) * .8, e.pos.z);
+  if (t.distanceTo(a) > 2) dir = t.clone().sub(a).normalize();   // straight at the crosshair
+  const r = v3(-dir.z, 0, dir.x).normalize(), far = ray(a, a.clone().addScaledVector(dir, sp.range), .08) * sp.range, end = a.clone().addScaledVector(dir, far), D = sp.wind + .6;
+  const hole = a.clone().addScaledVector(r, s * 1.05).addScaledVector(UP1, -.1).addScaledVector(flatDir(dir), .1), fr = ray(a, hole, .1);
   if (fr < 1) hole.lerpVectors(a, hole, Math.max(0, fr - .1));
   const n = end.clone().sub(hole), L = n.length() || 1;
   n.divideScalar(L);
   if (!DRY.on) for (let i = 1; i <= 6; i++) after(i * .03, () => { const q = a.clone().addScaledVector(dir, far * i / 6), g = groundAt(q.x, q.z, q.y + .3, .1); if (q.y - g < 5) sign(v3(q.x, g + .12, q.z), 'aim', sideCol(e.team), .5, sp.wind, { flat: 1, spin: 2, grow: -.4 }); });
-  reachIn(e.team, D, [{ p: hole, n, w: 1.05, h: 1.5, dream: 0 }], ['dreadTail'], (q, dt, [l]) => {
-    const coil = ramp(q, .1, sp.wind - .06), k = hit01(ramp(q, sp.wind - .06, sp.wind + .02)), back = smooth01(q, sp.wind + .16, D), reach = lerp(.4 + .9 * coil, L, k) * (1 - back) + .1;
-    l.stretch = Math.max(1, reach / (8 * .95));
+  reachIn(e.team, D, [{ p: hole, n, w: .55, h: .8, dream: 0 }], ['dreadTail'], (q, dt, [l]) => {
+    const coil = ramp(q, .02, sp.wind - .06), k = hit01(ramp(q, sp.wind - .06, sp.wind + .02)), back = smooth01(q, sp.wind + .16, D), reach = lerp(.4 + .9 * coil, L, k) * (1 - back) + .1;
+    l.stretch = Math.max(1, reach / (8 * .5));
     const h = hole.clone().addScaledVector(n, reach).addScaledVector(UP1, .25 * coil * (1 - k) * Math.sin(q * 30));
-    limbTo(l, hole, h, n, v3(0, .45 * coil * (1 - k) + .25 * back, 0), .95, n);
+    limbTo(l, hole, h, n, v3(0, .45 * coil * (1 - k) + .25 * back, 0), .5, n);
   }, null);
   after(sp.wind, () => {
-    sfx('stab', a, 1.4);
-    for (let i = 0; i < 12; i++) { const q = a.clone().addScaledVector(dir, far * (i + .5) / 12); gloom(q, 3, 3); }
-    gloom(end, 16, 8); debris(end, 7, 6, .14, '#5c5058'); shakeAt(end, .4);
+    sfx('stab', a, .9, rnd(.94, 1.06));
+    for (let i = 0; i < 12; i++) { const q = a.clone().addScaledVector(dir, far * (i + .5) / 12); gloom(q, 1, 3); }
+    gloom(end, 8, 7); debris(end, 3, 5, .12, '#5c5058'); shakeAt(end, .12);
     if (!c.own || !landed(c)) return;
-    for (const u of [...foes(e.team)]) if (segUnit(a, end, u, sp.w * (1 + .08 * (c.rk - 1))) >= 0) ctxHurt(c, u, sp.dmg, { kb: flatDir(dir).multiplyScalar(7).setY(3) });
+    for (const u of [...foes(e.team)]) if (segUnit(a, end, u, sp.w * (1 + .08 * (c.rk - 1))) >= 0) ctxHurt(c, u, sp.dmg, { kb: flatDir(dir).multiplyScalar(2).setY(1) });
   });
 };
 // ---- Night Watch: a slit pupil in the floor
@@ -329,27 +332,6 @@ KIND.nightwatch = (c, o, dir, t, R) => {
   });
 };
 
-// ============================================================ PINCER
-KIND.pincer = (c, o, dir, t, R) => {
-  const { sp, e } = c, f = flatDir(dir), r = sp.r * (1 + .06 * (c.rk - 1)), D = sp.wind + .8, side = v3(-f.z, 0, f.x), a = v3(t.x, t.y + 1.7, t.z);
-  if (!DRY.on && onSpawn(t)) return noTrapHere(c);
-  const holes = [1, -1].map(s => { const far = 4.6, b = a.clone().addScaledVector(side, s * far), k = ray(a, b, .1); return { p: a.clone().lerp(b, k < 1 ? Math.max(.3, k - .03) : 1), n: side.clone().multiplyScalar(-s), w: 1.5, h: 2, dream: s > 0 ? 1 : 0 }; });
-  landHere(c, t, r, sp.wind + .2);
-  reachIn(e.team, D, holes, ['lullArm', 'dreadArm'], (q, dt, L) => {
-    const k = hit01(ramp(q, .14, sp.wind)), back = hit01(ramp(q, D - .42, D));
-    L.forEach((l, i) => {
-      const s = i ? -1 : 1, H = holes[i], n = H.n, open = lerp(H.p.distanceTo(a) - .9, .34, k) + 3 * back, h = v3(t.x, t.y + 1.05 + .5 * (1 - k), t.z).addScaledVector(side, s * open).addScaledVector(f, -.75);
-      // palms face each other, fingers forward and round
-      limbTo(l, H.p, h, n, f.clone().multiplyScalar(-.8).setY(.5), .92, v3(f.x + n.x * .25, .05, f.z + n.z * .25), n.clone().negate().setY(.15)).fingers(q < sp.wind ? .12 : .5, i ? .5 : .1);
-    });
-  });
-  after(sp.wind, () => {
-    const q = v3(t.x, t.y + 1.1, t.z);
-    dreamDust(q, 26, 8); gloom(q, 20, 9); shock(q, r * 1.3, '#ffd0f0', .4, false); wave(q, 1, .45); shakeAt(t, .7); sfx('clapboom', t, 1.5); flash(q, '#ff9ae0', 90, .4, 14);
-    if (landed(c)) strikeAll(c, t, r, u => ctxHurt(c, u, sp.dmg, { kb: v3(0, 5, 0) }), 3);
-  });
-};
-
 // ============================================================ CRADLE AND SWALLOW
 CAST_FX.cradle = c => {
   const { sp, e } = c, inf = [0, 1].map(() => ({ p: v3(), n: v3(), w: .8, h: 1, dream: 1 }));
@@ -392,6 +374,49 @@ KIND.devour = (c, o, dir) => {
   });
 };
 
+// ---- Bad Dream: he leans over the shoulder and waits for somebody to hurt her
+KIND.baddream = c => {
+  const { sp, e } = c, D = sp.dur * (1 + .12 * (c.rk - 1)), mine = { u: T + D, v: sp.stop }, s = -1.05, info = { p: v3(), n: v3(), w: .5, h: .7, dream: 0 };
+  sfx('growl', e.pos, 1.1, 1.15);
+  if (!DRY.on) { e.st.baddream = mine; e.badPw = c.pw; e.badRk = c.rk; }
+  let gone = 0;
+  reachIn(e.team, D, [info], ['dreadHead'], (q, dt, [l]) => {
+    const on = DRY.on || (e.st.baddream === mine && has(e, 'baddream') && !e.dead), f = facingOf(e), r = v3(-f.z, 0, f.x).normalize(), at = e.model.root.position, seen = !seeFp(e) && !has(e, 'hidden');
+    if (!on) gone = Math.min(1, gone + dt * 5);
+    const k = easeOut(ramp(q, .06, .4)) * (1 - ramp(q, D - .3, D)) * (1 - gone);
+    info.p.set(at.x, at.y + 2.45, at.z).addScaledVector(r, s).addScaledVector(flatDir(f), -.9);
+    info.n.copy(f);
+    info.w = seen ? .5 * (1 - gone) + .01 : .01;
+    info.h = seen ? .7 * (1 - gone) + .01 : .01;
+    const look = Math.sin(T * 1.7) * .55, h = info.p.clone().addScaledVector(f, .25 + 1.3 * k).addScaledVector(r, look * .3).add(v3(0, .1 + .05 * Math.sin(T * 3), 0));
+    limbTo(l, info.p, h, f, v3(0, .35 * k, 0), .5, v3(f.x + r.x * look, f.y - .1, f.z + r.z * look)).jaw(.08 + .1 * Math.max(0, Math.sin(T * 4)));
+    l.o.visible = seen && k > .02;
+  });
+};
+STATES.add('baddream');
+FROM_HOST.add('badbite');
+SHAPE.badbite = [0, 1];
+// host only: how much of the blow gets through
+function watchedOver(u, by, a) {
+  if (!has(u, 'baddream') || !by || a < SPELLS.baddream.least) return a;
+  const k = u.st.baddream.v;
+  delete u.st.baddream;
+  bcast('badbite', [u.id, by.minion && !unit(by.id) ? by.by : by.id]);
+  return a * (1 - k);
+}
+EV.badbite = d => {
+  const u = ents.get(d[0]), by = unit(d[1]), sp = SPELLS.baddream;
+  if (!u) return;
+  delete u.st.baddream;
+  gloom(midOf(u), 14, 6);
+  haWord(u, 'BAD DREAM', '#ff6a5a', '#1c0410');
+  if (!by || !alive(by)) return;
+  const c = { e: u, sp, rk: u.badRk || 1, pw: u.badPw || 1, own: u.local }, g = groundAt(by.pos.x, by.pos.z, by.pos.y + .6, .1), t = v3(by.pos.x, g > by.pos.y - 4 ? g : by.pos.y, by.pos.z);
+  landHere(c, t, sp.r, sp.wind + .2);
+  floorBite(c, t, sp.r, sp.wind, 1.05, rnd(6.283));
+  after(sp.wind, () => { if (landed(c)) strikeAll(c, t, sp.r, w => ctxHurt(c, w, sp.dmg, { kb: v3(0, 5, 0) }), 2.6); });
+};
+
 // ============================================================ GETTING ABOUT
 CAST_FX.sleepwalk = (c, o, dir, t) => {
   const { e } = c, f = flatDir(dir), a = v3(e.pos.x, e.pos.y + 1.1, e.pos.z), b = v3(t.x, t.y + 1.1, t.z);
@@ -411,7 +436,7 @@ KIND.tailtoss = (c, o, dir) => {
 };
 MOVERS.add('tailtoss').add('dreamscape');
 LEGWORK.add('tailtoss');
-for (const k of ['heavyhand', 'dreadbite', 'nightwatch', 'pincer']) { GROUNDED.add(k); THROUGH.add(k); PLACED.add(k); }
+for (const k of ['heavyhand', 'dreadbite', 'nightwatch']) { GROUNDED.add(k); THROUGH.add(k); PLACED.add(k); }
 
 // ============================================================ WAKING NIGHTMARE: both of them, all the way out, in one body
 const TWIN_S = .82, TWIN_UP = 1.35;   // its size, and seconds to climb out
@@ -531,15 +556,13 @@ Object.assign(BOT_USE, {
   lullaby: (e, t, s, dist) => dist < s.range * .85,
   lowsweep: (e, t, s, dist) => dist < s.r * .9 && Math.abs(t.pos.y - e.pos.y) < 1,
   heavyhand: (e, t, s, dist) => dist < s.reach,
-  dreadbite: (e, t, s, dist) => dist < s.reach && (isDrowsy(t) || Math.random() < .5),
-  tailspike: (e, t, s, dist) => dist < s.range * .9 && (isDrowsy(t) || Math.random() < .5),
   nightwatch: (e, t, s, dist) => dist < s.reach && zones.filter(z => z.watch === e.id).length < WATCH_MOST,
-  pincer: (e, t, s, dist) => dist < s.reach,
   devour: (e, t, s, dist, low) => dist > 5 && (low || !!(e.lastHit && T - e.lastHit.t < .6)),
+  baddream: (e, t, s, dist, low) => low || !!(e.lastHit && T - e.lastHit.t < .6),
   tailtoss: (e, t, s, dist, low) => low && dist < 7 && Math.random() < .5,
   dreamscape: (e, t, s, dist) => dist < s.range * .7
 });
-Object.assign(supportLabels, { drowsy: ['Drowsy: Dread hits harder', '#cfa8ff'], dream: ['In the Dreamscape', '#ff9ad8'] });
+Object.assign(supportLabels, { baddream: ['Dread is watching', '#ff8a7a'], drowsy: ['Drowsy: Dread hits harder', '#cfa8ff'], dream: ['In the Dreamscape', '#ff9ad8'] });
 STATES.add('drowsy');
 NEW_AILS.push('drowsy');
 
@@ -554,7 +577,6 @@ addLayers({
   bigpat: [['o', .5, 'sine', 96, 32, 0, 1.2], ['n', .3, 'lowpass', 900, 160, 1, 1], ['n', .12, 'highpass', 2200, 1600, .8, .3]],
   jawsnap: [['n', .05, 'highpass', 2600, 1800, .8, 1], ['o', .3, 'sine', 140, 38, 0, 1.1], ['n', .22, 'bandpass', 900, 300, 1.5, .9, .02], ['o', .3, 'sawtooth', 88, 50, 0, .4, .04]],
   stab: [['n', .14, 'bandpass', 1500, 5200, 1.5, .9], ['o', .2, 'sawtooth', 210, 58, 0, .5], ['n', .12, 'lowpass', 700, 200, 1, .8, .06]],
-  clapboom: [['n', .1, 'highpass', 1800, 900, .7, 1.1], ['o', .55, 'sine', 110, 30, 0, 1.2], ['o', .5, 'sine', 660, 330, 0, .2], ['n', .35, 'lowpass', 800, 150, 1, .9]],
   dreamshield: [['o', .7, 'sine', 294, 440, 0, .4], ['o', .7, 'sine', 441, 660, 0, .25, .07], ['n', .5, 'lowpass', 600, 1500, 1, .3]],
   gulp: [['o', .16, 'sine', 300, 90, 0, .7], ['n', .1, 'bandpass', 900, 300, 3, .7]],
   growl: [['o', .8, 'sawtooth', 70, 54, 0, .5], ['o', .8, 'sawtooth', 74, 50, 0, .45], ['n', .8, 'bandpass', 260, 160, 2, .9]],
@@ -562,4 +584,4 @@ addLayers({
   nightrise: [['o', 1.9, 'sawtooth', 42, 96, 0, .5], ['o', 1.9, 'sine', 330, 247, 0, .25], ['o', 1.9, 'sine', 349, 233, 0, .22], ['n', 1.8, 'lowpass', 200, 1400, 1.2, 1]],
   dreamfall: [['o', 1.6, 'sine', 880, 110, 0, .35], ['o', 1.6, 'sine', 932, 104, 0, .3], ['n', 1.5, 'bandpass', 2600, 240, 1.4, .8], ['o', 1.2, 'sine', 60, 34, 0, 1, .3]],
   dreamwake: [['o', .7, 'sine', 220, 880, 0, .35], ['n', .6, 'bandpass', 400, 3600, 1.6, .7]]
-}, { clawrip: -16, tearsoft: -19, tearrip: -17, lull: -16, tailwhip: -13, bigpat: -10, jawsnap: -10.5, stab: -12, clapboom: -9.5, dreamshield: -15, gulp: -15, growl: -15, startle: -17, nightrise: -8.5, dreamfall: -9, dreamwake: -12 });
+}, { clawrip: -16, tearsoft: -19, tearrip: -17, lull: -16, tailwhip: -13, bigpat: -10, jawsnap: -10.5, stab: -12, dreamshield: -15, gulp: -15, growl: -15, startle: -17, nightrise: -8.5, dreamfall: -9, dreamwake: -12 });

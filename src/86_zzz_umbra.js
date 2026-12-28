@@ -729,6 +729,147 @@ KIND.mutiny = c => {
   } });
 };
 
+// ============================================================ BEAST ON THE WALL
+// Her machine runs it after wherever she looks, says five times a second where it is ('beastat'), and decides when it bites. Everybody else's follows that
+const BEAST_W = 4.6, _wbQ = v3(), _wbW = v3(), _wbG = v3();
+// where she wants it: the feet of an enemy close to where she looks, or whatever her look falls on
+function beastGoal(e, sp, out) {
+  const E = eye(e), f = facingOf(e);
+  let b = null, bs = .965;
+  for (const u of foes(e.team)) {
+    if (has(u, 'hidden') || isNest(u)) continue;
+    const q = midOf(u).sub(E), L = q.length();
+    if (L > sp.reach) continue;
+    const k = q.divideScalar(L || 1).dot(f);
+    if (k > bs && los(E, midOf(u))) { bs = k; b = u; }
+  }
+  if (b) { const g = groundAt(b.pos.x, b.pos.z, b.pos.y + .5, .1); return out.set(b.pos.x, g > b.pos.y - 6 ? g : b.pos.y, b.pos.z); }
+  const far = out.copy(E).addScaledVector(f, sp.reach), k = ray(E, far, .05);
+  return out.lerpVectors(E, far, k);
+}
+// one step along whatever it is lying on. Walls ahead are climbed, and at an edge it drops to what is below, or goes over the top
+function beastRun(B, goal, step) {
+  _wbW.subVectors(goal, B.p);
+  _wbW.addScaledVector(B.n, -_wbW.dot(B.n));
+  const L = _wbW.length();
+  if (L < .15) return;
+  _wbW.divideScalar(L);
+  B.way.lerp(_wbW, .25);
+  const d = Math.min(step, L), a = _wbG.copy(B.p).addScaledVector(B.n, .5), b = _wbQ.copy(a).addScaledVector(_wbW, d + .3);
+  if (ray(a, b, .02) < 1 && RH.n.dot(B.n) < .8) {   // up a wall, or from a wall onto the floor
+    const n = RH.n.clone(), k = ray(a, b, .02);
+    B.p.lerpVectors(a, b, k);
+    B.n.copy(n).normalize();
+    return;
+  }
+  const c = v3().copy(B.p).addScaledVector(_wbW, d), o = c.clone().addScaledVector(B.n, .6), i = c.clone().addScaledVector(B.n, -.7), k = ray(o, i, .02);
+  if (k < 1) {
+    const n = RH.n.clone();
+    if (onSpawn(c)) return;
+    B.p.lerpVectors(o, i, k);
+    B.n.copy(n).normalize();
+    return;
+  }
+  const g = groundAt(c.x - B.n.x * .7, c.z - B.n.z * .7, c.y + 1.4, .1);
+  if (g < -5 || onSpawn(c)) return;   // nothing there to lie on
+  B.p.set(c.x - B.n.x * .7, g, c.z - B.n.z * .7);
+  B.n.set(0, 1, 0);
+}
+KIND.wallbeast = c => {
+  const { sp, e } = c, D = sp.dur * (1 + .1 * (c.rk - 1)), g0 = groundAt(e.pos.x, e.pos.z, e.pos.y + .6, .1), f = flatDir(facingOf(e)), at = v3(e.pos.x, g0 > e.pos.y - 8 && g0 > -5 ? g0 : e.pos.y, e.pos.z);
+  sfx('mutinyrise', e.pos, 1.3, .8);
+  sfx('growl', e.pos, 1.4, .7);
+  shock(e.pos, 5, EL.umbra.c, .6);
+  inkPuff(v3(e.pos.x, e.pos.y + .4, e.pos.z), 40, 8, { flat: .25 });
+  if (DRY.on) return;
+  const B = e.beast = { c, p: at, n: v3(0, 1, 0), up: v3(0, 1, 0), way: f.clone(), t0: T, u: T + D, busy: 0, next: T + .7, bite: null, hum: 0 };
+  if (e === me) ui.banner('', 'The beast goes where you look', 1.8);
+  const g = new THREE.Group(), body = umFig('beast', new THREE.Color(SHADERIM).lerp(new THREE.Color(sideCol(e.team)), .5).multiplyScalar(1.7), { eye: 3.4, wob: 1.6 }), K = makeShadeBeast(SHADERIM), pool = inkPool(SHADERIM), S = 1.75, goal = v3(), head = v3(), root = v3(), way = v3();
+  K.root.scale.setScalar(S);
+  K.root.visible = pool.visible = false;
+  g.add(body, K.root, pool);
+  const on = () => e.beast === B && T < B.u && !e.dead && ents.get(e.id) === e && MS.ph === 'fight';
+  addLive(g, D + .8, (k, dt) => {
+    const live_ = on(), s = T - B.t0;
+    B.fade = damp(B.fade ?? 0, live_ ? 1 : 0, live_ ? 5 : 8, dt);
+    if (live_ && T > B.busy && s > .35) beastRun(B, c.own ? beastGoal(e, sp, goal) : B.to || beastGoal(e, sp, goal), sp.speed * Math.min(1, s) * dt * (c.own ? 1 : 1.25));
+    B.up.lerp(B.n, 1 - Math.exp(-14 * dt)).normalize();
+    if (B.way.lengthSq() < .01) B.way.copy(f);
+    // the shadow itself: flat against whatever it runs on, head first
+    way.copy(B.way).normalize();
+    const w = BEAST_W * easeOut(Math.min(1, s * 2.2)) * (1 + .03 * Math.sin(T * 9));
+    layCard(body, _ua.copy(B.p).addScaledVector(way, -w * .8), way, B.up, w, w * 1.25, .07);
+    body.material.uniforms.a.value = B.fade;
+    body.visible = B.fade > .02;
+    if (live_ && Math.random() < dt * 70) P(B.p.x + rnd(-1.4, 1.4) * (1 - Math.abs(B.n.x)), B.p.y + rnd(-1.2, 1.2) * (1 - Math.abs(B.n.y)) + B.n.y * .1, B.p.z + rnd(-1.4, 1.4) * (1 - Math.abs(B.n.z)), B.n.x * rnd(.3, 1.2), B.n.y * rnd(.3, 1.2) + .2, B.n.z * rnd(.3, 1.2), .8, .25, .8, 2, INK, .75, { add: 0, drag: 1 });
+    if (live_ && T > B.hum) { B.hum = T + .55; sfx('shadeslide', B.p, .7, rnd(.6, .75)); }
+    // its jaws, while they are out of the dark
+    const q = B.bite;
+    K.root.visible = pool.visible = !!q && T < q.t + .8;
+    if (!K.root.visible) return;
+    const z = T - q.t, out = easeOut(clamp(z / sp.wind, 0, 1)), shut = clamp((z - sp.wind + .06) / .07, 0, 1), back = ss(z, sp.wind + .16, .8);
+    head.subVectors(q.at, q.from).normalize();
+    root.copy(q.at).addScaledVector(head, -1.05 * S).lerp(way.copy(q.from).addScaledVector(q.n, -1.6 * S), Math.max(1 - out, back));
+    K.root.position.copy(root);
+    K.root.lookAt(_ua.copy(root).add(head));
+    if (z > sp.wind) K.root.rotateY(Math.sin(z * 36) * .16 * Math.max(0, 1 - (z - sp.wind) * 4));
+    K.open(shut < 1 ? .35 + .65 * out : .08);
+    K.u.gone.value = Math.max(back, 1 - out * 1.8);
+    K.u.foot.value = q.n.y > .7 ? q.from.y - .1 : -999;
+    pool.quaternion.setFromUnitVectors(_ua.set(0, 1, 0), q.n);
+    pool.position.copy(q.from).addScaledVector(q.n, .08);
+    pool.scale.setScalar(Math.max(.001, 2.2 * easeOut(clamp(z * 6, 0, 1)) * (1 - back)));
+  });
+  zones.push({ c, custom: true, step() {
+    if (!on()) { if (e.beast === B) { e.beast = null; inkPuff(B.p, 40, 6, { rad: 1 }); sfx('shadebreak', B.p, 1); } return false; }
+    if (!c.own) return true;
+    if (T > (B.told || 0)) { B.told = T + .2; bcast('beastat', [e.id, r2(B.p.x), r2(B.p.y), r2(B.p.z), r2(B.n.x), r2(B.n.y), r2(B.n.z)]); }
+    if (T < B.next) return true;
+    let u = null, bd = sp.sees;
+    const from = _ub.copy(B.p).addScaledVector(B.n, .5);
+    for (const w of foes(e.team)) {
+      if (has(w, 'hidden') || has(w, 'safe') || w.sanc || isPuzzle(w)) continue;
+      const m = midOf(w), L = m.distanceTo(from) - (w.minion ? w.r : 0);
+      if (L < bd && los(from, m)) { bd = L; u = w; }
+    }
+    if (!u) return true;
+    B.next = T + sp.every;
+    const m = midOf(u);
+    bcast('beast', [e.id, r2(B.p.x), r2(B.p.y), r2(B.p.z), r2(B.n.x), r2(B.n.y), r2(B.n.z), r2(m.x), r2(m.y), r2(m.z)]);
+    return true;
+  } });
+};
+OWN.add('beast').add('beastat');
+SHAPE.beastat = span(0, 6);
+EV.beastat = d => {
+  const e = ents.get(d[0]), B = e && e.beast;
+  if (!B || e.local) return;
+  B.to = (B.to || v3()).set(d[1], d[2], d[3]);
+  if (B.p.distanceTo(B.to) < 3) return;   // too far behind: put it where it is
+  B.p.copy(B.to);
+  B.n.set(d[4], d[5], d[6]);
+};
+SHAPE.beast = span(0, 9);
+EV.beast = d => {
+  const e = ents.get(d[0]), B = e && e.beast;
+  if (!B) return;
+  const { c } = B, { sp } = c, at = v3(d[7], d[8], d[9]);
+  B.p.set(d[1], d[2], d[3]);
+  B.n.set(d[4], d[5], d[6]);
+  B.busy = T + sp.wind + .2;
+  B.bite = { t: T, from: B.p.clone(), n: B.n.clone(), at };
+  sfx('growl', B.p, .9, 1.3);
+  guardRing(v3(at.x, groundY(at.x, at.z, at.y - 1), at.z), sp.r, sideCol(e.team), sp.wind + .1);
+  after(sp.wind, () => {
+    sfx('crocsnap', at, 1.4, .85);
+    fxImpact('umbra', at, 1.2);
+    inkPuff(at, 22, 7);
+    glints(at, 8, 8);
+    shakeAt(at, .35);
+    if (c.own && !e.dead) for (const u of [...foes(e.team)]) if (midOf(u).distanceTo(at) < sp.r + (u.minion ? u.r : 0) && los(at, midOf(u))) ctxHurt(c, u, sp.dmg, { kb: away(u, B.p, sp.kb, 4) });
+  });
+};
+
 // ============================================================ EVERY FRAME, AND WHAT COMPUTER WIZARDS DO
 // whoever has lost their shadow does not cast one. This is the real one
 function castsNone(e) {
@@ -751,11 +892,12 @@ EACH_FRAME.push(() => {
   for (const m of minions.values()) if (m.kind === 'standin' && !m.name) { const e = ents.get(m.by); if (e) m.name = e.name; }
 });
 ON_CLEAR.push(() => {
-  for (const e of ents.values()) { dropShade(e); e.mutiny = null; e.pin = null; e.shadeStunU = 0; e.robbedN = 0; e.crossed = null; }
+  for (const e of ents.values()) { dropShade(e); e.mutiny = null; e.beast = null; e.pin = null; e.shadeStunU = 0; e.robbedN = 0; e.crossed = null; }
   for (const F of FALSEDOORS) F.u = 0;
   FALSEDOORS.length = 0;
 });
 Object.assign(BOT_USE, {
+  wallbeast: (e, t, s, dist) => dist < 24,
   castoff: (e, t, s, dist) => !e.shade && dist < s.reach && !shadeStunned(e),
   tradeshadows: (e, t, s, dist, low) => { const O = shadeOut(e); return !!O && low && O.p.distanceTo(t.pos) > 9; },
   pickpocket: (e, t, s, dist) => dist < s.range && body(t) && !has(t, 'robbed'),

@@ -15,7 +15,7 @@ DECALS.swarm = g => { g.fillStyle = 'rgba(16,12,8,.75)'; for (let i = 0; i < 110
 RINGS.swarm = { flow: [.02, '#8a6a14', '#ffe08a', .02, 0], look: 'wasp', n: 13, s: .75 };
 
 // ============================================================ PUTTING A SWARM DOWN
-for (const [k, hp] of [['swrats', 60], ['swhive', 65], ['swcrows', 60], ['swwebs', 40], ['swflies', 45], ['swleech', 60]]) {
+for (const [k, hp] of [['swrats', 60], ['swhive', 65], ['swcrows', 60], ['swwebs', 40]]) {
   UNIT[k] = { make: col => makeNest(k, col), el: 'swarm', hp, fixed: 1, folds: true, nest: 1 };
   UNIT_IDS.push(k);
 }
@@ -47,46 +47,32 @@ KIND.hive = (c, o, dir, t) => {
   if (!n || n.y > .5) p.y += .75;
   putNest(c, p);
 };
-GROUNDED.add('nest').add('herd');
-THROUGH.add('nest').add('herd');
+GROUNDED.add('nest');
+THROUGH.add('nest');
 
 // ============================================================ WHAT EACH SWARM DOES. Runs only where the summon is run: see WHO RUNS A SUMMON
-STATES.add('glow');
-NEW_AILS.push('glow');
 const onFloorOf = (m, u) => Math.abs(u.pos.y - m.pos.y) < .55, flatFrom = (m, u) => Math.hypot(u.pos.x - m.pos.x, u.pos.z - m.pos.z);
 const nestSees = (m, u) => los(v3(m.pos.x, m.pos.y + (m.kind === 'swhive' ? 0 : .8), m.pos.z), midOf(u));
 const inNest = (m, u, R) => {
   const w = .15;   // the ring on the floor is honest: the middle of the body has to be in it
   if (has(u, 'hidden') && m.kind === 'swcrows') return false;
-  if (m.kind === 'swhive' || m.kind === 'swflies') return midOf(u).distanceTo(m.kind === 'swhive' ? m.pos : swUp(m.pos)) < R + w && nestSees(m, u);
+  if (m.kind === 'swhive') return midOf(u).distanceTo(m.pos) < R + w && nestSees(m, u);
   if (m.kind === 'swcrows') return flatFrom(m, u) < R + w && u.pos.y > m.pos.y - 1.2 && u.pos.y < m.pos.y + nestSpell(m).tall && nestSees(m, u);
   return flatFrom(m, u) < R + w && onFloorOf(m, u) && nestSees(m, u);
 };
 const NESTS = {
   swrats: (m, u, k) => nestBite(m, u, m.dmg * k, m.sp.st),
-  swleech: (m, u, k) => {   // in his own name, so that what they drink reaches him
-    const e = ents.get(m.by);
-    if (e) hurt(e, u, m.sp, m.dmg * k, { st: ['slow', .7, .85] });
-  },
   swhive: (m, u, k) => {
     const S = m.stay || (m.stay = new Map()), q = S.get(u.id), n = q && T - q.t < SWARM_TICK * 1.7 ? q.n + 1 : 0;
     S.set(u.id, { t: T, n });
     nestBite(m, u, Math.min(m.sp.most / m.sp.dmg * m.dmg, m.dmg * (1 + n * m.sp.ramp / m.sp.dmg)) * k);
-  },
-  swflies: (m, u) => nestBite(m, u, 0, ['glow', 1, 1])
+  }
 };
 function nestBite(m, u, amt, st, kb) {
   minionHit([m.id, u.id, m.sp.i, +amt.toFixed(1), kb ? r2(kb.x) : 0, kb ? r2(kb.y) : 0, kb ? r2(kb.z) : 0, st ? st[0] : 0, st ? st[1] : 0, st ? st[2] : 0, 0]);
 }
 function nestAI(m, dt) {
   if (!m.sp || !m.home) return;
-  if (m.go) {   // on its way somewhere else. It bites nobody until it gets there
-    const k = clamp((T - m.go.t) / m.go.d, 0, 1);
-    m.pos.lerpVectors(m.go.from, m.go.to, k);
-    m.pos.y += Math.sin(k * Math.PI) * 1.4;
-    if (k >= 1) { m.pos.copy(m.go.to); m.home.copy(m.go.to); m.go = null; m.at = T + .35; }
-    return;
-  }
   if (m.kind === 'swhive' && TILES.length) {   // a hive hangs a little above its floor
     if (m.hang === undefined) { const h = m.pos.y - groundAt(m.pos.x, m.pos.z, m.pos.y); m.hang = h < 1.6 ? h : 0; }
     for (const p of [m.pos, m.home]) { p.y -= m.hang; floorCarry(p); p.y += m.hang; }
@@ -111,7 +97,7 @@ function nestAI(m, dt) {
   if (any) m.atN++;
 }
 // ---- the main spell draws the nearest one toward whoever it stung. It never leaves its place by more than LURE_FAR, or its floor
-const LEANS = ['swrats', 'swleech', 'swcrows'];
+const LEANS = ['swrats', 'swcrows'];
 function leanNest(m, dt) {
   if (!LEANS.includes(m.kind)) return;
   const q = m.lure && T < m.lure.u && alive(m.lure.t) ? m.lure.t.pos : null, x = q ? q.x - m.home.x : 0, z = q ? q.z - m.home.z : 0, l = Math.hypot(x, z), k = l > .05 ? Math.min(1, LURE_FAR / l) : 0;
@@ -127,7 +113,7 @@ SHOT_END.stingers = s => {
   if (!s.own || !s.hit.size) return;
   const u = [...s.hit][0];
   let b = null, bd = 9;
-  for (const m of nestsOf(s.c.e)) { const d = flatFrom(m, u); if (LEANS.includes(m.kind) && !m.go && d < bd && u !== m) { bd = d; b = m; } }
+  for (const m of nestsOf(s.c.e)) { const d = flatFrom(m, u); if (LEANS.includes(m.kind) && d < bd && u !== m) { bd = d; b = m; } }
   if (b) b.lure = { t: u, u: T + .9 };
 };
 // ---- crows: whoever has been still for a moment is dived on
@@ -155,7 +141,7 @@ function crowsWatch(m, R, k, dt) {
 function springWebs() {
   if (!isHost() || !MS || MS.ph !== 'fight' || REPLAY.on) return;
   for (const m of [...minions.values()]) {
-    if (m.kind !== 'swwebs' || T - m.born < NEST_WAKE || m.go) continue;
+    if (m.kind !== 'swwebs' || T - m.born < NEST_WAKE) continue;
     for (const u of [...foes(m.team)]) {
       if (u.minion || flatFrom(m, u) > nestR(m) + .2 || !onFloorOf(m, u)) continue;
       const st = m.sp.st;
@@ -177,7 +163,7 @@ function crowsBetween(a, b) {
 }
 
 // ---- how they look and sound, on every machine
-const NEST_CRY = { swrats: 'squeak', swhive: 'buzz', swcrows: 'caw', swwebs: 'skitter', swflies: 'twinkle', swleech: 'slurp' };
+const NEST_CRY = { swrats: 'squeak', swhive: 'buzz', swcrows: 'caw', swwebs: 'skitter' };
 function showNest(m, dt) {
   const R = nestR(m), M = m.model, p = m.pos, l = m.team === (me ? me.team : 0);
   if (M.bit > (m.bitSeen || 0)) {
@@ -185,19 +171,15 @@ function showNest(m, dt) {
     let u = null, bd = R + 1.2;
     for (const f of foes(m.team)) if (!isNest(f)) { const d = flatFrom(m, f); if (d < bd) { bd = d; u = f; } }
     if (m.kind === 'swcrows' && u) { M.dive = { i: Math.floor(rnd(5)), at: midOf(u), u: T + .34, t: u }; sfx('caw', u.pos, .9, rnd(1, 1.25)); }
-    else if (u) { specks(midOf(u), 5, 3); if (m.kind !== 'swflies') sfx(NEST_CRY[m.kind], u.pos, .4, rnd(1.1, 1.4)); }
+    else if (u) { specks(midOf(u), 5, 3); sfx(NEST_CRY[m.kind], u.pos, .4, rnd(1.1, 1.4)); }
   }
   if (M.dive) { if (T > M.dive.u) M.dive = null; else M.dive.at.copy(midOf(M.dive.t)); }
   M.show(m, R, dt);
-  if (!m.hum || T > m.hum) { m.hum = T + rnd(1.3, 2.2); if (m.kind !== 'swwebs' && m.kind !== 'swflies') sfx(NEST_CRY[m.kind], p, .28, rnd(.85, 1.1)); }
+  if (!m.hum || T > m.hum) { m.hum = T + rnd(1.3, 2.2); if (m.kind !== 'swwebs') sfx(NEST_CRY[m.kind], p, .28, rnd(.85, 1.1)); }
   const rate = Q ? 1 : .5;
   if (m.kind === 'swcrows') {   // loose feathers, and for the other side a gloom that is hard to see through
     if (Math.random() < dt * 5 * rate) P(p.x + rnd(-R, R) * .7, p.y + rnd(2, 4), p.z + rnd(-R, R) * .7, rnd(-.4, .4), -.6, rnd(-.4, .4), 1.6, .13, .1, 8, [.05, .05, .08], 1, { add: 0, spin: 3, fin: .1 });
     if (!l && Math.random() < dt * 24 * rate) { const a = rnd(6.283), r = R * Math.sqrt(Math.random()) * .9; P(p.x + Math.cos(a) * r, p.y + rnd(1, 3.6), p.z + Math.sin(a) * r, -Math.sin(a) * 2, 0, Math.cos(a) * 2, .9, .9, 1.4, 2, [.02, .02, .035], .5, { add: 0, fin: .3 }); }
-  } else if (m.kind === 'swflies') {
-    if (Math.random() < dt * 22 * rate) { const a = rnd(6.283), r = R * Math.sqrt(Math.random()); P(p.x + Math.cos(a) * r, p.y + rnd(.1, 1.9), p.z + Math.sin(a) * r, rnd(-.3, .3), rnd(-.1, .4), rnd(-.3, .3), 1.2, .09, .02, 14, [.95, 1, .3], 1, { hdr: 2.6, fin: .4 }); }
-  } else if (m.kind === 'swleech') {
-    if (Math.random() < dt * 7 * rate) { const a = rnd(6.283), r = R * Math.random(); P(p.x + Math.cos(a) * r, p.y + .08, p.z + Math.sin(a) * r, 0, .5, 0, .6, .07, .15, 14, [.3, .02, .06], .8, { add: .1 }); }
   } else if (m.kind === 'swrats' && Math.random() < dt * 5 * rate) { const a = rnd(6.283); P(p.x + Math.cos(a) * R * .8, p.y + .08, p.z + Math.sin(a) * R * .8, 0, .4, 0, .7, .15, .4, 2, [.3, .25, .2], .25, { add: 0, fin: .3 }); }
   if (frenzied(m) && Math.random() < dt * 50 * rate) { const a = rnd(6.283); P(p.x + Math.cos(a) * R, p.y + .1, p.z + Math.sin(a) * R, -Math.sin(a) * 3, rnd(.5, 2), Math.cos(a) * 3, .5, .1, .02, 14, [1, .35, .1], 1, { hdr: 2.6 }); }
 }
@@ -209,31 +191,13 @@ KIND.swfrenzy = c => {
   sfx('buzz', e.pos, 1.2, 1.3);
   for (const m of L) { m.frenzyT = T; m.frenzyU = T + sp.dur; shock(m.pos, nestR(m) * 1.3, '#ff6a2a', .4); specks(swUp(m.pos), 22, 7); sfx(NEST_CRY[m.kind], m.pos, 1.2, 1.25); }
 };
-// the one furthest from t goes there. Hives hang themselves up again at head height
-KIND.herd = (c, o, dir, t) => {
-  const { sp, e } = c, L = nestsOf(e).filter(m => !m.go);
-  if (!L.length) { if (c.own) notUsed(c, 'You have no swarms out'); return; }
-  if (onSpawn(t)) return noTrapHere(c);
-  const m = L.reduce((a, b) => b.pos.distanceTo(t) > a.pos.distanceTo(t) ? b : a), to = t.clone();
-  if (m.kind === 'swhive') to.y += .75;
-  m.go = { from: m.pos.clone(), to, t: T, d: clamp(m.pos.distanceTo(to) / 26, .35, 1.3) };
-  m.lure = null;
-  if (m.stay) m.stay.clear();
-  if (isHost() && m.u) m.u += sp.more;
-  sfx(NEST_CRY[m.kind], m.pos, 1.3, .9);
-  specks(swUp(m.pos), 20, 6);
-  after(m.go.d, () => { shock(to, nestSpell(m).r, EL.swarm.c, .35); sfx(NEST_CRY[m.kind], to, 1); });
-};
-// on machines that do not run it, the summon's place comes over the network and this only has to end
-function endGo(m) { if (m.go && !drives(m) && T > m.go.t + m.go.d) { m.go = null; m.home.copy(m.pos); } }
-
 // ---- Trade Places. The caster's machine picks which swarm, and says so by sending where it comes out
 const swOut = m => { const g = groundAt(m.pos.x, m.pos.z, m.pos.y + .4, .1); return g > -5 && m.pos.y - g < 9 ? v3(m.pos.x, g, m.pos.z) : null; };
 function swarmToward(e, dir, sp) {
   const E = eye(e);
   let b = null, bs = -9;
   for (const m of nestsOf(e)) {
-    if (m.go || m.pos.distanceTo(e.pos) > sp.reach || m.pos.distanceTo(e.pos) < 2.5) continue;
+    if (m.pos.distanceTo(e.pos) > sp.reach || m.pos.distanceTo(e.pos) < 2.5) continue;
     const p = swOut(m);
     if (!p) continue;
     const s = swUp(m.pos).sub(E).normalize().dot(dir);
@@ -259,6 +223,30 @@ KIND.tradeplaces = (c, o, dir, t) => {
   startWarp(e, from, 'swarm');
 };
 for (const k of ['scatter', 'tradeplaces', 'greatswarm']) MOVERS.add(k);
+
+// ============================================================ CROW DART AND RAT TOSS
+LOOK.crowdart = () => { const c = bugMesh('crow', 1, true); c.setMatrixAt(0, _bugM.makeScale(.5, 1, 1.25)); const o = inGroup([0, 0, 0], c); o.scale.setScalar(1.45); return o; };
+LOOK.ratball = () => {
+  const im = bugMesh('rat', 9, true);
+  for (let i = 0; i < 9; i++) { const y = 1 - 2 * (i + .5) / 9, r = Math.sqrt(1 - y * y), a = i * 2.4; im.setMatrixAt(i, _bugM.compose(_bugP.set(Math.cos(a) * r * .2, y * .2, Math.sin(a) * r * .2), _bugQ.setFromEuler(_bugE.set(a * 1.3, a, y * 2)), _bugS.setScalar(.95))); }
+  return inGroup([9, 3, 0], im);
+};
+SHOT_STEP.crowdart = s => { if (Math.random() < .35) P(s.p.x, s.p.y, s.p.z, rnd(-.6, .6), rnd(-.4, .3), rnd(-.6, .6), 1, .12, .08, 8, [.05, .05, .08], 1, { add: 0, spin: 4, fin: .05 }); };
+HIT_LOOK.crowdart = (p, s) => { burst(p, 12 * s, { spd: [2, 6], life: [.5, 1.1], s0: .14, s1: .1, tile: 8, c: [.05, .05, .08], add: 0, drag: 2.5, spin: 6, grav: 2 }); IMPACT.swarm(p, .6 * s); };
+CAST_FX.crowdart = c => sfx('caw', c.e.pos, .55, rnd(1.15, 1.35));
+CAST_FX.rattoss = c => sfx('squeak', c.e.pos, .55, rnd(1, 1.2));
+// they scatter from where they land. Only for looks: the bite is the burst itself
+SHOT_END.rattoss = s => {
+  const p = s.p.clone(), g = groundAt(p.x, p.z, p.y + .7, .1);
+  if (g < p.y - 3) return;
+  p.y = g;
+  const n = swMany(9), im = bugMesh('rat', n, true, false), L = Array.from({ length: n }, (_, i) => ({ a: i / n * 6.283 + rnd(.5), v: rnd(3.5, 6.5), s: rnd(.85, 1.15) }));
+  sfx('scurry', p, .7, 1.2);
+  addLive(im, .75, k => {
+    L.forEach((q, i) => { const r = q.v * k * .75 + .15; im.setMatrixAt(i, _bugM.compose(_bugP.set(p.x + Math.sin(q.a) * r, p.y + Math.max(0, .5 - k * 1.6) + Math.abs(Math.sin(k * 20 + i)) * .05, p.z + Math.cos(q.a) * r), _bugQ.setFromEuler(_bugE.set(0, q.a, 0)), _bugS.setScalar(q.s * Math.min(1, (1 - k) * 4) + .001))); });
+    im.instanceMatrix.needsUpdate = true;
+  }, () => im.dispose());
+};
 
 // ============================================================ LOCUST CURTAIN
 KIND.locusts = (c, o, dir, t) => {
@@ -321,7 +309,7 @@ HELP.mothshroud = (c, u) => {
 };
 
 // ============================================================ COMING APART: rats, crows, and all of them at once
-const swGone = e => !!(has(e, 'ratrun') || has(e, 'greatswarm') || has(e, 'sunk') || (e.school === 'swarm' && has(e, 'bird')));
+const swGone = e => !!(has(e, 'ratrun') || has(e, 'greatswarm') || has(e, 'sunk'));
 KIND.scatter = (c, o, dir) => {
   const { sp, e } = c, st = { u: T + sp.dur * (1 + .1 * (c.rk - 1)), v: 1 };
   for (const n of ['slow', 'root', 'heavy', 'laugh', 'grab', 'dance', 'roll', 'float']) delete e.st[n];
@@ -405,13 +393,28 @@ KIND.greatswarm = c => {
     return live_ || trod.length > 0;
   } });
 };
+// ---- the Rat King. What it looks like is in 66_zzzuz_vratking.js
+UNIT.ratking = { make: makeRatKing, folds: true, solo: true, el: 'swarm', hp: 470, spd: 7.8, reach: 2.2, cd: 1.05, wind: .36, kb: 6, up: 5, ahead: 3.5, slam: 3.2, wake: KING_UP };
+UNIT_IDS.push('ratking');
+function ratSlam(m) {
+  const p = m.pos.clone(), q = p.clone().add(v3(Math.sin(m.yaw) * 1.9, 0, Math.cos(m.yaw) * 1.9));
+  shock(p, UNIT.ratking.slam + .6, EL.swarm.c, .4);
+  specks(v3(q.x, q.y + .5, q.z), 34, 8, { flat: .4 });
+  puffs(v3(q.x, q.y + .2, q.z), 6, 4, [.42, .36, .3], .4, .4);
+  debris(q, 7, 6, .15, '#8a7a68');
+  decal(q, 2.1, 'swarm', 7);
+  shakeAt(p, .45, 28);
+  sfx('land', q, 1.4, .7);
+  sfx('munch', q, 1.3, .6);
+}
+CAST_FX.ratking = c => { const p = c.e.pos; specks(swUp(p), 50, 9, { rad: .6 }); sfx('squeak', p, 1.2, .8); };
 // the body is out of sight for as long as he is in pieces. Every machine works that out for itself
 function stepApart(e) {
   if (has(e, 'ratrun') && ['freeze', 'stun', 'float', 'grab', 'baby', 'roll', 'dance', 'laugh'].some(n => has(e, n))) dropRats(e);
   const apart = !!(has(e, 'ratrun') || has(e, 'greatswarm')), m = e.model;
   if (apart === !!m.apart) return;
   m.apart = apart;
-  if (!has(e, 'bird')) m.root.children[0].visible = !apart;
+  m.root.children[0].visible = !apart;
   if (e === me) CAM.jump = 1;
   if (!apart && !e.dead) { specks(v3(e.pos.x, e.pos.y + 1, e.pos.z), 36, 6, { rad: .6 }); sfx('scurry', e.pos, 1, 1.3); }
 }
@@ -425,7 +428,7 @@ HELD.swarm = m => { noStaff(m); dressSwarm(m); };
 EACH_FRAME.push(dt => {
   swClock.value = T % 600;
   springWebs();
-  for (const m of minions.values()) if (isNest(m)) { endGo(m); showNest(m, dt); }
+  for (const m of minions.values()) if (isNest(m)) showNest(m, dt);
   for (const e of ents.values()) if (e.school === 'swarm' && e.model && !e.dead) stepApart(e);
 });
 
@@ -433,16 +436,15 @@ EACH_FRAME.push(dt => {
 Object.assign(BOT_USE, {
   nest: (e, t, s, dist) => dist < s.reach && !onSpawn(t.pos) && !nestsOf(e).some(m => m.pos.distanceTo(t.pos) < 1.5) && (nestsOf(e).length < SWARMS_MOST || Math.random() < .3),
   hive: (e, t, s, dist) => dist < s.reach && !onSpawn(t.pos) && (nestsOf(e).length < SWARMS_MOST || Math.random() < .3),
-  swfrenzy: (e, t) => nestsOf(e).some(m => m.kind !== 'swwebs' && m.kind !== 'swflies' && inNest(m, t, nestR(m))),
-  herd: (e, t, s, dist) => dist < s.reach && nestsOf(e).some(m => !m.go && T - m.born > 2 && m.pos.distanceTo(t.pos) > 9),
+  swfrenzy: (e, t) => nestsOf(e).some(m => m.kind !== 'swwebs' && inNest(m, t, nestR(m))),
   locusts: (e, t, s, dist, low) => dist > 5 && (low || (e.lastHit && T - e.lastHit.t < .6)),
   moths: (e, t, s, dist, low) => low,
   scatter: (e, t, s, dist, low) => low || dist < 4,
   tradeplaces: (e, t, s, dist, low) => low && nestsOf(e).some(m => m.pos.distanceTo(t.pos) > 9),
   greatswarm: (e, t, s, dist) => dist < 10
 });
-PLACED.add('nest').add('hive').add('herd');
-Object.assign(supportLabels, { glow: ['Fireflies: they can see you', '#f0ff7a'], ratrun: ['Scattered', '#c9a58f'], greatswarm: ['The Great Swarm', '#ffd86a'] });
+PLACED.add('nest').add('hive');
+Object.assign(supportLabels, { ratrun: ['Scattered', '#c9a58f'], greatswarm: ['The Great Swarm', '#ffd86a'] });
 HOLDS.spidernest = () => HOLDS.spiderweb();
 
 addLayers({
@@ -453,10 +455,8 @@ addLayers({
   scurry: [...Array.from({ length: 9 }, (_, i) => ['n', .04, 'bandpass', 900 + i * 90, 600, 3, .7, i * .035]), ['o', .1, 'sine', 2500, 3200, 0, .1, .1], ['o', .08, 'sine', 2800, 2300, 0, .1, .24]],
   caw: [['o', .26, 'sawtooth', 640, 470, 0, .24], ['o', .26, 'square', 655, 480, 0, .07], ['n', .24, 'bandpass', 1500, 1000, 4, .8]],
   skitter: Array.from({ length: 10 }, (_, i) => ['n', .025, 'bandpass', 2600 + (i % 3) * 500, 1800, 5, .8, i * .028]),
-  slurp: [['n', .35, 'lowpass', 300, 1100, 6, .9], ['o', .3, 'sine', 120, 260, 0, .4], ['o', .1, 'sine', 420, 180, 0, .25, .28]],
-  twinkle: [0, 1, 2, 3].map(i => ['o', .3, 'sine', 1500 + i * 330, 1560 + i * 320, 0, .1, i * .07]),
   munch: [0, .06, .12].map(d => ['n', .045, 'bandpass', 1700, 700, 2, .9, d]),
   clack: [0, .04, .07, .12, .15].map((d, i) => ['n', .03, 'bandpass', 1300 + i * 200, 800, 6, 1, d]).concat([['o', .12, 'triangle', 240, 120, 0, .5, .12]]),
   flutter: Array.from({ length: 7 }, (_, i) => ['n', .06, 'lowpass', 1200, 400, 1, .5, i * .055]),
   swarmrise: [['o', 1.8, 'sawtooth', 70, 210, 0, .35], ['o', 1.8, 'sawtooth', 73, 201, 0, .3], ['n', 1.9, 'bandpass', 400, 2600, 1.5, 1], ['o', 1.6, 'sine', 48, 36, 0, 1]]
-}, { buzz: -19, squeak: -20, scurry: -15, caw: -17, skitter: -18, slurp: -18, twinkle: -21, munch: -18, clack: -15, flutter: -18, swarmrise: -8 });
+}, { buzz: -19, squeak: -20, scurry: -15, caw: -17, skitter: -18, munch: -18, clack: -15, flutter: -18, swarmrise: -8 });

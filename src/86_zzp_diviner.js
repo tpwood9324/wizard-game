@@ -298,9 +298,9 @@ const orbEyes = () => [...ents.values()].filter(e => me && e.team === me.team &&
 function stepSights() {
   const on = me && !me.dead && MS && MS.ph === 'fight' && screenNow === 'play' && !REPLAY.on && !KC.on;
   if (on) {
-    const all = visionFor(me.team), third = has(me, 'thirdeye'), E = all ? [] : orbEyes();
-    if (all || third || E.length) for (const u of foes(me.team)) {
-      if (!all && !(third && u.pos.distanceTo(me.pos) < 45) && !E.some(e => Math.hypot(u.pos.x - e.orb.p.x, u.pos.z - e.orb.p.z) < SPELLS.sendorb.r && Math.abs(u.pos.y - e.orb.p.y) < 9)) continue;
+    const all = visionFor(me.team), E = all ? [] : orbEyes();
+    if (all || E.length) for (const u of foes(me.team)) {
+      if (!all && !E.some(e => Math.hypot(u.pos.x - e.orb.p.x, u.pos.z - e.orb.p.z) < SPELLS.sendorb.r && Math.abs(u.pos.y - e.orb.p.y) < 9)) continue;
       let o = SIGHTS.get(u.id);
       if (!o) { o = new THREE.Sprite(sightMat()); o.renderOrder = 19; scene.add(o); SIGHTS.set(u.id, o); }
       const h = u.minion ? u.h : 2.1 + giantBy(u) * 2.4;
@@ -313,7 +313,9 @@ function stepSights() {
 }
 
 // ============================================================ FOR ONE TEAMMATE
-CAST_FX.thirdeye = CAST_FX.foretold = CAST_FX.secondchance = CAST_FX.lentmoment = c => setAct(c.e, 'raise', .6);
+CAST_FX.foretold = CAST_FX.secondchance = CAST_FX.lentmoment = c => setAct(c.e, 'raise', .6);
+CAST_FX.fallingstar = c => setAct(c.e, 'raise', .4);
+CAST_FX.moonbeam = c => setAct(c.e, 'gaze', .3);
 CAST_FX.starlance = c => setAct(c.e, 'push', .4);
 CAST_FX.illomen = c => setAct(c.e, 'push', .6);
 // a thread of stars from the ball to whoever is being helped
@@ -324,13 +326,6 @@ function starThread(c, u) {
   for (let i = 0; i < n; i++) { const k = i / n; P(lerp(a.x, b.x, k), lerp(a.y, b.y, k) + Math.sin(k * Math.PI) * .6, lerp(a.z, b.z, k), 0, .15, 0, .35 + k * .4, .13, .02, i % 3 ? 14 : 9, i % 2 ? NIGHT : STARGOLD, 1, { hdr: 2.8 }); }
 }
 const blessed = (c, u) => { starThread(c, u); burst(midOf(u), 20, { spd: [.6, 2.6], up: 1.2, rad: .4, life: [.5, 1.1], s0: .15, s1: .03, tile: 9, c: NIGHT, c2: STARGOLD, hdr: 2.4, drag: 2, spin: 2 }); shock(u.pos, 1.8, EL.divine.c, .4); if (isHost() && u !== c.e && !DRY.on) owe(c.e.id, 10); };
-HELP.thirdeye = (c, u) => {
-  blessed(c, u);
-  sfx('scrychime', u.pos, 1.2, .8);
-  u.st.thirdeye = { u: T + c.sp.dur * (.85 + .15 * c.rk), v: 1, by: c.e.id };
-  sign(v3(u.pos.x, u.pos.y + 2.25, u.pos.z), 'eye', EL.divine.c2, .55, 1, { roll: 0, grow: .25 });
-  if (u === me && u !== c.e) ui.banner('', c.e.name + ' opened your third eye', 1.4);
-};
 HELP.foretold = (c, u) => {
   const { sp, e } = c, D = sp.dur * (.85 + .15 * c.rk);
   blessed(c, u);
@@ -346,10 +341,9 @@ HELP.foretold = (c, u) => {
     g.scale.setScalar(easeOut(k * D * 5) * clamp((1 - k) * D * 5, .001, 1));
   });
 };
-FROM_HOST.add('foretold').add('undone').add('starlink').add('doomed');
+FROM_HOST.add('foretold').add('undone').add('doomed');
 SHAPE.foretold = [0, 1, 2];
 SHAPE.undone = span(0, 6);
-SHAPE.starlink = span(0, 4);
 SHAPE.doomed = span(0, 6);
 // host only, before the shield: takes most of one big hit away
 function foreseen(u, by, a) {
@@ -448,39 +442,102 @@ function stepGlimpse() {
   for (const [o, c] of [[GLIM.beads, n], [GLIM.rings, r]]) { o.count = c; o.visible = c > 0; o.instanceMatrix.needsUpdate = true; o.instanceColor.needsUpdate = true; }
 }
 
-// ============================================================ ALL-SEEING GLARE
-const eyeCard = () => lkMat('dvEy', () => cvTex(512, 512, g => {
-  g.clearRect(0, 0, 512, 512); g.translate(256, 256);
-  const lid = () => { g.beginPath(); g.moveTo(-240, 0); g.quadraticCurveTo(0, -210, 240, 0); g.quadraticCurveTo(0, 210, -240, 0); };
-  lid(); g.save(); g.clip(); g.fillStyle = '#241a52'; g.fillRect(-256, -256, 512, 512);
-  const G2 = g.createRadialGradient(0, 0, 20, 0, 0, 104); G2.addColorStop(0, '#fff6d8'); G2.addColorStop(.35, '#ffd98a'); G2.addColorStop(.75, '#8a72ff'); G2.addColorStop(1, '#2a1a70'); g.fillStyle = G2; g.beginPath(); g.arc(0, 0, 104, 0, 7); g.fill();
-  g.strokeStyle = 'rgba(255,240,200,.5)'; g.lineWidth = 2; for (let i = 0; i < 60; i++) { const a = i * .1047; g.beginPath(); g.moveTo(Math.cos(a) * 40, Math.sin(a) * 40); g.lineTo(Math.cos(a + .06) * (80 + i % 4 * 7), Math.sin(a + .06) * (80 + i % 4 * 7)); g.stroke(); }
-  g.fillStyle = '#0a0618'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * .7854, r = i % 2 ? 14 : 58; g.lineTo(Math.sin(a) * r, Math.cos(a) * r); } g.fill(); g.restore();
-  g.strokeStyle = '#ffe9b8'; g.lineWidth = 11; g.shadowColor = '#b9a8ff'; g.shadowBlur = 22; lid(); g.stroke();
-}));
-KIND.allglare = (c, o) => {
-  const { sp, e } = c, O = orbOut(e), D = sp.delay, at = () => e.orb && e.orb === O && O ? O.p.clone() : v3(e.pos.x, e.pos.y + 2.05, e.pos.z), r = sp.r * (1 + .05 * (c.rk - 1));
-  setAct(e, 'raise', D + .35);
-  const m = Object.assign(new THREE.SpriteMaterial({ map: eyeCard(), color: new THREE.Color(1.5, 1.5, 1.5), transparent: true, depthWrite: false }), { own: true }), q = new THREE.Sprite(m);
-  q.renderOrder = 18;
-  sfx('scryin', at(), 1.3, .8);
-  addLive(q, D + .35, k => { const s = k * (D + .35), open = smooth01(s, .04, D * .8), out = clamp((D + .35 - s) * 4, 0, 1); q.position.copy(at()); if (!O && e === me && FPV.on) q.position.addScaledVector(camDir(), 1.4); const w = 2.1 * (1 + .5 * smooth01(s, D, D + .3)); q.scale.set(w, Math.max(.02, w * open), 1); m.opacity = out; });
-  after(D, () => {
-    if (e.dead) return;
-    const p = at();
-    flash(p, EL.divine.c2, 320, .5, r * 1.8);
-    bubble(p, r * .5, EL.divine.c2, .35); shock(v3(p.x, groundY(p.x, p.z, p.y - 1), p.z), r, EL.divine.c2, .5); wave(p, 1, .4);
-    sfx('divine_i', p, 1.8, .7); sfx('orbbreak', p, .8, 1.5);
-    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; rayMesh(p, v3(p.x + Math.cos(a) * r * .7, p.y + rnd(-1, .6), p.z + Math.sin(a) * r * .7), .09, 'divine', .28); }
-    if (me && !me.dead && screenNow === 'play' && camDir().dot(_a.subVectors(p, camera.position).normalize()) > .3 && camera.position.distanceTo(p) < r + 6) { FX.flashA = Math.max(FX.flashA, me.team === e.team ? .15 : .75); FX.flashC.set(EL.divine.c2); }
-    if (c.own) for (const u of [...foes(e.team)]) {
-      const h = u.minion ? midOf(u) : v3(u.pos.x, u.pos.y + 1.6 - duckBy(u), u.pos.z);
-      if (h.distanceTo(p) > r || !los(p, h)) continue;
-      if (!u.minion && facingOf(u).dot(_a.subVectors(p, h).normalize()) < .3) continue;   // looked away in time
+// ============================================================ FALLING STAR AND MOONBEAM
+BURST_IN.fallingstar = (c, t, r, D) => {
+  const m = new THREE.Mesh(starShape(), starGold()), o = omenRing(r), high = Math.max(1.5, ray(v3(t.x, t.y + .5, t.z), v3(t.x, t.y + 14, t.z), .2) * 13.5), from = v3(t.x - 2.5 * high / 13.5, t.y + .4 + high, t.z + 1.5 * high / 13.5), was = from.clone();
+  sfx('orbsend', t, .6, 1.5);
+  o.position.set(t.x, t.y + .07, t.z);
+  addLive(o, D + .15, k => { const s = k * (D + .15); o.rotation.y = s * 2; o.scale.setScalar(r * easeOut(s * 6)); o.material.opacity = .75 * clamp((D + .15 - s) * 7, 0, 1); });
+  addLive(m, D, k => {
+    m.position.lerpVectors(from, t, k * k);
+    m.rotation.set(T * 9, T * 7, 0);
+    m.scale.setScalar(.34);
+    for (let i = 0; i < 3; i++) P(lerp(was.x, m.position.x, i / 3), lerp(was.y, m.position.y, i / 3), lerp(was.z, m.position.z, i / 3), rnd(-.3, .3), .4, rnd(-.3, .3), .35, .3, .04, i % 2 ? 14 : 9, i % 2 ? NIGHT : STARGOLD, 1, { hdr: 2.6 });
+    was.copy(m.position);
+  });
+};
+BURST_OUT.fallingstar = (c, t, r) => {
+  const p = v3(t.x, t.y + .4, t.z);
+  shock(t, r * 1.2, EL.divine.c2, .35);
+  flash(p, EL.divine.c2, 60, .25, 9);
+  decal(t, r * .7, 'divine', 6);
+  burst(p, 20, { spd: [2, 7], up: 3, life: [.3, .7], s0: .16, s1: .03, tile: 9, c: STARGOLD, c2: NIGHT, hdr: 2.6, grav: 8, spin: 5 });
+  sfx('orbclink', t, .9, rnd(.8, .95));
+};
+GROUNDED.add('fallingstar');
+KIND.moonbeam = (c, o, dir) => {
+  const { sp, e } = c, met = new Set(), w = sp.w * (1 + .08 * (c.rk - 1));
+  doorRay(o, dir, sp.range).forEach(([a, b], i) => {
+    const from = i || !e.model.root.visible || seatedAt(e, o) ? a : e.model.tip(v3());
+    rayMesh(from, b, .15, 'divine', .2);
+    rayMesh(from, b, .05, 'divine', .24);
+    for (let k = 0; k < 2; k++) { const q = from.clone().lerp(b, Math.random()); starMote(q.x, q.y, q.z, .4); }
+    if (Math.random() < .5) burst(b, 3, { spd: [1, 3], life: [.2, .4], s0: .1, s1: .02, tile: 14, c: NIGHT, c2: STARGOLD, hdr: 2.4 });
+    for (const u of [...foes(e.team), ...matesOf(e)]) {
+      if (met.has(u) || segUnit(a, b, u, w) < 0) continue;
+      met.add(u);
+      if (u.team === e.team) {
+        mendMark(c, u);
+        if (u.hp >= u.maxHp - .5) continue;
+        starMote(u.pos.x + rnd(-.4, .4), u.pos.y + rnd(.3, 1.7), u.pos.z + rnd(-.4, .4), 1.5);
+        if (c.own) giveHeal(e, u, sp.mend * c.pw);
+        continue;
+      }
+      fxImpact('divine', midOf(u), .4);
       ctxHurt(c, u, sp.dmg, { st: sp.st });
     }
   });
 };
+REACH.push('moonbeam');
+
+// ============================================================ WRITTEN IN THE STARS
+// While it lasts, whatever this team throws with a main spell bends toward its enemies. Every machine bends its own copy of a shot the same way
+const FATES = [];
+const fateFor = team => FATES.find(f => f.team === team && f.u > T) || null;
+const isMain = sp => sp.cat === 'pri' || !!sp.formHit || sp.id === 'lullclaw' || sp.id === 'dreadclaw';
+function starSteer(s, dt) {
+  if (!FATES.length || !isMain(s.sp) || s.back || s.mate || s.life <= 0 || !fateFor(s.team)) return;
+  const sp = SPELLS.writtenstars, V = s.v.length();
+  let b = null, bs = .55;
+  for (const u of foes(s.team)) {
+    if (has(u, 'hidden') || s.hit.has(u)) continue;
+    const q = midOf(u).sub(s.p), L = q.length();
+    if (L > sp.reach) continue;
+    const k = q.dot(s.v) / (L * V || 1) - L * .004;
+    if (k > bs) { bs = k; b = q.divideScalar(L || 1); }
+  }
+  if (b) s.v.addScaledVector(b, V * sp.bend * dt).setLength(V);
+}
+// host only: how much harder a main spell lands on somebody whose star is up
+const inStars = (u, by, sp) => by && FATES.length && isMain(sp) && fateFor(by.team) && by.team !== u.team ? SPELLS.writtenstars.up : 1;
+KIND.writtenstars = c => {
+  const { sp, e } = c, D = sp.dur * (1 + .1 * (c.rk - 1)), o = omenRing(5);
+  setAct(e, 'raise', 1);
+  sfx('visionrise', e.pos, 1.2, 1.3);
+  sfx('omenbell', e.pos, 1.4, 1.4);
+  shock(e.pos, 7, EL.divine.c2, .7);
+  addLive(o, 1.4, k => { o.position.set(e.pos.x, groundY(e.pos.x, e.pos.z, e.pos.y) + .08, e.pos.z); o.rotation.y = -k * 2; o.scale.setScalar(5 * easeOut(k * 3)); o.material.opacity = Math.min(1, (1 - k) * 2.5); });
+  if (DRY.on) return;
+  for (let i = FATES.length - 1; i >= 0; i--) if (FATES[i].u < T || FATES[i].e === e) FATES.splice(i, 1);
+  const F = { e, team: e.team, u: T + D }, t0 = T, most = 12, L = [], g = new THREE.Group(), lines = [], at = Array.from({ length: most }, () => v3());
+  FATES.push(F);
+  if (me) ui.banner('', me.team === e.team ? 'Your main spells bend toward every enemy' : 'Your fate is written: main spells bend toward you', 2.2);
+  for (let i = 0; i < most; i++) { const m = new THREE.Mesh(starShape(), starGold()); L.push(m); g.add(m); }
+  for (let i = 1; i < most; i++) { const m = new THREE.Mesh(lkGeo('dvLn', () => new THREE.CylinderGeometry(.035, .035, 1, 5).rotateX(Math.PI / 2).translate(0, 0, .5)), starGold()); lines.push(m); g.add(m); }
+  addLive(g, D, k => {
+    const s = T - t0, on = FATES.includes(F) && F.u > T, grow = easeOut(s * 2.5) * clamp((D - s) * 3, 0, 1);
+    let n = 0;
+    if (on) for (const u of ents.values()) {
+      if (u.team === e.team || !alive(u) || n >= most) continue;
+      if (!has(u, 'fated')) u.st.fated = { u: F.u, v: 1, by: e.id };
+      if (has(u, 'hidden') || seeFp(u)) continue;
+      at[n++].set(u.pos.x, u.pos.y + 2.75 + giantBy(u) * 2.4 + .08 * Math.sin(T * 2 + u.id), u.pos.z);
+    }
+    L.forEach((m, i) => { m.visible = i < n; if (i < n) { m.position.copy(at[i]); m.rotation.y = T * 2 + i; m.scale.setScalar(.001 + .42 * grow); } });
+    lines.forEach((m, i) => { m.visible = i < n - 1; if (!m.visible) return; m.position.copy(at[i]); m.lookAt(at[i + 1]); m.scale.set(1, 1, Math.max(.01, at[i].distanceTo(at[i + 1]) * grow)); });
+  });
+};
+ON_CLEAR.push(() => { FATES.length = 0; });
 
 // ============================================================ SIDESTEP FATE
 function makeFalseImage(col, by) {
@@ -566,36 +623,6 @@ BURST_OUT.omencircle = (c, t, r) => {
   for (const u of foes(e.team)) if (!u.minion && Math.hypot(u.pos.x - t.x, u.pos.z - t.z) < r + PR && Math.abs(u.pos.y - t.y) < 3.5) any = 1;
   for (const u of [...matesOf(e), e]) if (alive(u) && Math.hypot(u.pos.x - t.x, u.pos.z - t.z) < r + .4 && Math.abs(u.pos.y - t.y) < 3.5) { mendFx(sp, u); if (c.own) giveHeal(e, u, sp.mend * c.pw); }
   if (any && c.own) cameTrue(e.id);   // somebody stood where she said they would
-};
-// ---- Crossed Stars. She picks the first, the host checks both and tells everybody
-KIND.crossedstars = (c, o, dir) => {
-  const { sp, e } = c;
-  setAct(e, 'spread', .7);
-  sfx('scryin', e.pos, 1);
-  if (!c.own) return;
-  const a = enemyAt(e, o, dir, sp.range);
-  if (!a) { unsaid(c, 'Look at an enemy first'); return; }
-  const b = [...foes(e.team)].filter(u => u !== a && u.pos.distanceTo(a.pos) < sp.near).sort((x, y) => (x.minion ? 20 : 0) - (y.minion ? 20 : 0) + x.pos.distanceTo(a.pos) - y.pos.distanceTo(a.pos))[0];
-  if (!b) { unsaid(c, 'Nobody else is near them'); return; }
-  const d = [e.id, a.id, b.id, c.pw];
-  if (isHost()) EV.starask(d); else netEmit('starask', d);
-};
-OWN.add('starask');
-SHAPE.starask = span(0, 3);
-EV.starask = d => {
-  if (!isHost() || MS.ph !== 'fight') return;
-  const e = ents.get(d[0]), a = unit(d[1]), b = unit(d[2]), sp = SPELLS.crossedstars, pw = clamp(d[3], .2, 4);
-  if (!e || !a || !b || e.school !== 'divine' || a === b || a.team === e.team || b.team === e.team || a.pos.distanceTo(b.pos) > sp.near + 4) return;
-  bcast('starlink', [a.id, b.id, sp.dur, r2(Math.min(.85, sp.share * pw)), e.id]);
-  for (const u of [a, b]) EV.hit([e.id, u.id, sp.i, sp.dmg * pw, 0, 0, 0, 0, 0, 0, 0, 1]);
-};
-EV.starlink = d => {
-  const u = unit(d[0]), w = unit(d[1]);
-  if (!u || !w) return;
-  u.sewn = { id: d[1], u: T + d[2], k: d[3], col: EL.divine.c2 };
-  w.sewn = { id: d[0], u: T + d[2], k: d[3], col: EL.divine.c2 };
-  for (const q of [u, w]) { sign(midOf(q), 'star', EL.divine.c2, 1.1, .6, { spin: .6 }); fxImpact('divine', midOf(q), .8); }
-  sfx('omenbell', midOf(u), 1.2, 1.5);
 };
 // ---- Ill Omen
 SHOT_STEP.illomen = s => {
@@ -729,14 +756,13 @@ Object.assign(BOT_HELP, { glimpse: (e, s) => shots.filter(q => q.team !== e.team
 Object.assign(BOT_USE, {
   sendorb: (e, t, s, dist) => !e.orb && dist < 28,
   scry: () => false,   // a computer wizard has no use for a second pair of eyes
-  allglare: (e, t, s, dist) => facingOf(t).dot(_a.subVectors(e.pos, t.pos).normalize()) > .5 && (orbOut(e) ? e.orb.p.distanceTo(t.pos) : dist) < s.r * .85,
   fatestep: (e, t, s, dist, low) => low && dist < 14,
+  writtenstars: (e, t, s, dist) => dist < 34 && [...foes(e.team)].filter(body).length > 0,
   doomsaid: (e, t, s, dist) => dist < s.range && t.hp < t.maxHp * .7,
-  crossedstars: (e, t, s, dist) => dist < s.range && [...foes(e.team)].some(u => u !== t && u.pos.distanceTo(t.pos) < s.near),
   grandvision: e => matesOf(e).concat(e).some(u => u.hp < u.maxHp * .6 && underFire(u))
 });
-Object.assign(WORN, { foretold: 'foretold', secondchance: 'snapback', thirdeye: 'thirdeye' });
-Object.assign(supportLabels, { scry: ['Scrying', '#c8bfff'], thirdeye: ['Third eye', '#ffe6a6'], foretold: ['Wound foretold', '#c8bfff'], snapback: ['Second chance', '#ffe6a6'], glimpse: ['Glimpse ahead', '#c8bfff'], doom: ['Doomed', '#ff9a8a'], jinx: ['Ill omen', '#b9a8ff'], starmark: ['Starmarked', '#ffe6a6'] });
+Object.assign(WORN, { foretold: 'foretold', secondchance: 'snapback' });
+Object.assign(supportLabels, { scry: ['Scrying', '#c8bfff'], foretold: ['Wound foretold', '#c8bfff'], snapback: ['Second chance', '#ffe6a6'], glimpse: ['Glimpse ahead', '#c8bfff'], doom: ['Doomed', '#ff9a8a'], jinx: ['Ill omen', '#b9a8ff'], starmark: ['Starmarked', '#ffe6a6'], fated: ['Fate is written: they cannot miss', '#ffe6a6'] });
 
 addLayers({
   divine_c: [['o', .22, 'sine', 1180, 1760, 0, .2], ['o', .26, 'triangle', 1770, 2360, 0, .07, .02], ['n', .1, 'bandpass', 3600, 6200, 1.6, .25]],

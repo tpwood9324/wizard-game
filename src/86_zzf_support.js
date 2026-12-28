@@ -146,7 +146,7 @@ function eased(u, by, sp, a, lingering) {
     const g = has(by, 'spice') ? by.st.spice.by : 0;
     if (g && g !== by.id) owe(g, a * .22);
   }
-  if (!lingering && body(u) && !u.minion) a = foreseen(u, by, a);
+  if (!lingering && body(u) && !u.minion) a = watchedOver(u, by, foreseen(u, by, a));
   const b = has(u, 'burden') && !lingering ? u.st.burden : null;
   if (!b) return a;
   const h = ents.get(b.by);
@@ -209,7 +209,7 @@ function aimRing(dt) {
 const LITS = new Map();
 function litMarks() {
   for (const u of allUnits()) {
-    if (!(has(u, 'lit') || has(u, 'glow')) || !alive(u)) continue;
+    if (!has(u, 'lit') || !alive(u)) continue;
     if (!u.minion) delete u.st.hidden;
     if (!me || u.team === me.team) { if (Math.random() < .2) P(u.pos.x + rnd(-.4, .4), u.pos.y + rnd(.2, 1.8), u.pos.z + rnd(-.4, .4), 0, .8, 0, .6, .08, .02, 14, EL.lamp.l, 1, { hdr: 2.4 }); continue; }
     let o = LITS.get(u.id);

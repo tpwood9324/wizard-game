@@ -45,14 +45,12 @@ const BUGS = {
   spider: { glow: .14, make: () => [
     swPiece(swEgg(.08, .07, .1).translate(0, .09, -.08), '#241a22'), swPiece(swEgg(.045, .04, .05).translate(0, .08, .05), '#33242e'), swPiece(swEgg(.03, .012, .045).translate(0, .155, -.09), [1.6, .12, .06]), ...swBoth(s => swPiece(swEgg(.009, .009, .009, 5, 4).translate(s * .018, .1, .092), RED_EYE)),
     ...[-1, 1].flatMap(s => [.7, .25, -.25, -.75].flatMap(a => { const x = Math.cos(a) * s, z = Math.sin(a), k = [x * .14, .19, .02 + z * .14]; return [swPiece(swLeg([s * .03, .08, .03], k, .009), '#33242e'), swPiece(swLeg(k, [x * .24, 0, .02 + z * .25], .007), '#1c1419')]; }))] },
-  fly: { beat: 40, glow: 1, make: () => [swPiece(swEgg(.018, .018, .035, 6, 5), '#1a1408'), swPiece(swEgg(.026, .026, .03, 6, 5).translate(0, -.004, -.045), [4.6, 4.2, .9]), ...swBoth(s => swPiece(swWing(s, [[.01, .015, .02], [.07, .02, .02], [.08, .02, -.03], [.02, .015, -.02]]), '#7a7450', 1))] },
   moth: { beat: 13, glow: .45, make: () => [
     swPiece(swEgg(.025, .025, .075), '#8d7f6c'), swPiece(swEgg(.022, .022, .022, 6, 5).translate(0, .005, .08), '#b7a88f'),
     ...swBoth(s => swPiece(swWing(s, [[.01, .015, .05], [.13, .02, .13], [.24, .02, .09], [.2, .02, 0], [.05, .015, -.02]]), '#d9ccb2', 1)), ...swBoth(s => swPiece(swWing(s, [[.01, .012, .01], [.17, .018, -.01], [.17, .018, -.1], [.08, .015, -.14]]), '#b09c7d', 1)), ...swBoth(s => swPiece(new THREE.CircleGeometry(.026, 8).rotateX(-Math.PI / 2).translate(s * .15, .026, .06), '#5a3f2c', 1))] },
   beetle: { glow: .3, gloss: .22, make: () => [
     ...swBoth(s => swPiece(swEgg(.065, .07, .12).translate(s * .02, .05, -.03), s > 0 ? '#2a6b46' : '#2f7a50')), swPiece(swEgg(.05, .045, .045).translate(0, .045, .1), '#16301f'), swPiece(new THREE.ConeGeometry(.014, .11, 6).rotateX(.9).translate(0, .1, .16), '#0f2016'),
-    ...[-1, 1].flatMap(s => [.07, 0, -.08].map(z => swPiece(swLeg([s * .05, .04, z], [s * .12, 0, z + .02], .01), '#101a14')))] },
-  leech: { glow: .3, gloss: .2, make: () => [swPiece(curveTube([[0, 0, -.14], [0, .02, -.05], [0, .07, .04], [0, .15, .08], [0, .2, .16]], .03, .02, 12, 7), '#3a0f1c'), swPiece(new THREE.TorusGeometry(.02, .009, 5, 9).translate(0, .2, .165), [2.6, .3, .35])] }
+    ...[-1, 1].flatMap(s => [.07, 0, -.08].map(z => swPiece(swLeg([s * .05, .04, z], [s * .12, 0, z + .02], .01), '#101a14')))] }
 };
 const swClock = { value: 0 };
 // fine: the full model from 66_zzzuz_swarmfine.js
@@ -189,39 +187,13 @@ const NEST_LOOK = {
       swSeq(12, i => { const a = i * .5236 + .1, r = .62 + .22 * (i % 2); return fineBit(curveTube([[Math.cos(a) * .1, .5 - .03 * (i % 3), Math.sin(a) * .1], [Math.cos(a) * r * .5, .22, Math.sin(a) * r * .5], [Math.cos(a) * r, .03, Math.sin(a) * r]], .005, .0032, 10, 4), silk); }),
       swSeq(3, i => fineBit(new THREE.TorusGeometry(.3 + i * .13, .003, 4, 40).rotateX(Math.PI / 2).translate(0, .3 - i * .09, 0), silk))], nestM.bits(), g);
     const w = new THREE.Mesh(webGeo(), lkMat('swSk', () => new THREE.MeshStandardMaterial({ color: '#ece6da', roughness: .7, emissive: '#8d8778', emissiveIntensity: .35 }))); w.scale.set(SPELLS.spidernest.r, 1, SPELLS.spidernest.r); g.add(w);
-  },
-  // bulrushes and long grass out of a mossy stone, with lamps in the flowers
-  swflies(g) {
-    nestBits('fr', () => [
-      fineBit((() => { const q = new THREE.IcosahedronGeometry(.24, 4), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .12 * Math.sin(x * 17) * Math.sin(z * 15 + 1) + .05 * Math.sin(y * 40); p.setXYZ(i, x * k * 1.15, Math.max(-.02, y * k * .42), z * k); } return q; })(), (x, y, z) => swMix(colLin('#6b6a60'), colLin('#5d7f2c'), (y - .045) * 26 + swGrain(Math.round(x * 40), 1, Math.round(z * 40)) - .4), { rough: .5 }),
-      fineBit(swBlades(swSeq(64, (i, R) => { const a = R() * 6.283, r = .04 + R() * .2, h = .2 + R() * .55, o = .06 + R() * .22; return [[Math.cos(a) * r, .04, Math.sin(a) * r], [Math.cos(a) * (r + o), h, Math.sin(a) * (r + o)], .0095]; })), (x, y) => swMix(colLin('#3b5a1e'), colLin('#b3c95a'), y * 1.7), { rough: .4 }),
-      swSeq(6, (i, R) => { const a = i * 1.047 + .3, r = .08 + R() * .05, h = .55 + R() * .32, x = Math.cos(a) * r, z = Math.sin(a) * r, X = x * 1.9, Z = z * 1.9; return [fineBit(curveTube([[x, .03, z], [x * 1.3, h * .6, z * 1.3], [X, h, Z]], .0085, .005, 12, 6), '#6f8a34'), fineBit(new THREE.CapsuleGeometry(.021, .085, 5, 12).translate(X, h + .02, Z), (px, py) => swMix(colLin('#5a3418'), colLin('#8a5a2c'), swGrain(Math.round(py * 260), Math.round(px * 260), 2))), fineBit(swBlades([[[X, h + .08, Z], [X, h + .16, Z], .003]]), '#b8a060')]; }),
-      swSeq(5, i => { const a = i * 1.257 + .9, x = Math.cos(a) * .2, z = Math.sin(a) * .2, h = .3 + .06 * (i % 3); return [fineBit(curveTube([[x * .5, .05, z * .5], [x, h, z], [x * 1.25, h + .02, z * 1.25], [x * 1.35, h - .04, z * 1.35]], .005, .003, 10, 5), '#5d7f2c'), swSeq(6, j => { const b = j * 1.047; return fineBit(swPlume([x * 1.35, h - .03, z * 1.35], [x * 1.35 + Math.cos(b) * .042, h - .105, z * 1.35 + Math.sin(b) * .042], .015, [-Math.sin(b), 0, Math.cos(b)]), '#f0e6b8'); })]; })], nestM.bits(), g);
-    nestPart('fg', () => mergeGeometries(swSeq(5, i => { const a = i * 1.257 + .9, h = .3 + .06 * (i % 3); return new THREE.IcosahedronGeometry(.021, 2).translate(Math.cos(a) * .27, h - .075, Math.sin(a) * .27); })), nestM.light(), g);
-  },
-  // black water inside a rim of mud and stones, and in the middle something with a mouth
-  swleech(g) {
-    const R0 = SPELLS.leechpool.r;
-    nestPart('lp', () => new THREE.CircleGeometry(1, 56).rotateX(-Math.PI / 2), nestM.pool(), g, 0, .05).scale.setScalar(R0 * .97);
-    nestPart('lr', () => { const q = new THREE.TorusGeometry(R0 * .97, .075, 9, 90).rotateX(Math.PI / 2), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .025 * Math.sin(a * 9) + .02 * Math.sin(a * 23 + 1); p.setXYZ(i, x * k, p.getY(i) * (.75 + .35 * Math.sin(a * 13)), z * k); } q.computeVertexNormals(); return q; }, nestM.mud(), g, 0, .02);
-    nestBits('lm', () => {
-      const L = [], col = (x, y, z) => swMix(colLin('#7a2236'), colLin('#2c0812'), swGrain(Math.round(x * 28), Math.round(y * 28), Math.round(z * 28)));
-      L.push(fineBit((() => { const q = lathe([[.36, 0], [.34, .06], [.27, .15], [.2, .22], [.16, .25], [.125, .24], [.1, .17], [0, .12]], 40), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .08 * Math.sin(a * 7 + y * 12) * (Math.hypot(x, z) > .14 ? 1 : 0); p.setXYZ(i, x * k, y, z * k); } q.computeVertexNormals(); return q; })(), col, { rough: .3 }), fineBit(new THREE.TorusGeometry(.145, .024, 9, 34).rotateX(Math.PI / 2).translate(0, .25, 0), '#b8485a', { rough: .3 }));
-      for (let j = 0; j < 2; j++) L.push(swSeq(16 - j * 4, i => { const n = 16 - j * 4, a = i / n * 6.283 + j * .2, r = .128 - j * .032; return swLimb([[Math.cos(a) * r, .245 - j * .05, Math.sin(a) * r], [Math.cos(a) * r * .55, .27 - j * .055, Math.sin(a) * r * .55]], .0125, .0008, '#f1e3c4', { sides: 5 }); }));
-      L.push(swSeq(7, i => { const a = i * .9, c = Math.cos(a), s = Math.sin(a), l = .4 + .16 * (i % 3) * .5; return fineBit(curveTube([[c * .28, .08, s * .28], [c * .4, .1 + .04 * (i % 2), s * .4], [c * l * 1.25 - s * .1, .055, s * l * 1.25 + c * .1], [c * l * 1.5 - s * .22, .05, s * l * 1.5 + c * .22]], .04, .006, 22, 9), col, { rough: .3 }); }));   // feelers
-      L.push(swSeq(14, (i, R) => { const a = R() * 6.283, r = .4 + R() * (R0 - .6); return fineBit(new THREE.SphereGeometry(.025 + R() * .035, 12, 6, 0, 6.283, 0, 1.5).translate(Math.cos(a) * r, .045, Math.sin(a) * r), '#3a0c18', { rough: .1 }); }));   // bubbles
-      L.push(swSeq(15, (i, R) => { const a = i * .419 + R() * .2; return fineBit(new THREE.IcosahedronGeometry(.055 + R() * .05, 2).scale(1.25, .65, 1).rotateY(a).translate(Math.cos(a) * R0 * .98, .045, Math.sin(a) * R0 * .98), '#5d5852', { rough: .5 }); }));
-      return L;
-    }, nestM.wet(), g);
   }
 };
 const nestHerds = {
   swrats: () => [makeHerd('rat', swMany(20), 'floor', { shadow: true, size: 1.15 })],
   swhive: () => [makeHerd('bee', swMany(34), 'air', { size: 1.05 })],
   swcrows: mine => [makeHerd('crow', swMany(mine ? 13 : 24), 'wheel', { tall: 2.4, size: 1.15 })],   // his own side sees fewer, so that they are not blinded by them
-  swwebs: () => [makeHerd('spider', swMany(5), 'floor', { speed: .45, size: 1.1 })],
-  swflies: () => [makeHerd('fly', swMany(30), 'air', { size: 1.25, speed: .5 })],
-  swleech: () => [makeHerd('leech', swMany(13), 'floor', { speed: .3, size: 1.1 })]
+  swwebs: () => [makeHerd('spider', swMany(5), 'floor', { speed: .45, size: 1.1 })]
 };
 // col: green for a friend's, red for an enemy's
 function makeNest(kind, col) {
@@ -280,14 +252,4 @@ function dressSwarm(m) {
     bees.instanceMatrix.needsUpdate = true;
     crows.forEach((o, i) => { const q = Math.sin(T * .7 + i * 2.6); o.rotation.y = (i ? -.35 : .35) + (q > .6 ? .5 : q < -.7 ? -.4 : 0) * Math.min(1, Math.abs(q)); o.rotation.x = this.A.cast * -.4; });
   };
-}
-// seven crows flying as one, in place of the Huntress's hawk. beat is what stepHawk calls on either of them
-const FLOCK = [[0, 0, .3], [-.42, .14, 0], [.44, .1, -.04], [-.2, -.2, -.36], [.22, .24, -.42], [-.66, -.06, -.44], [.68, -.12, -.5]];
-function makeFlock() {
-  const root = new THREE.Group(), im = bugMesh('crow', 7, true);
-  root.add(im);
-  return { root, beat(ph) {
-    FLOCK.forEach(([x, y, z], i) => im.setMatrixAt(i, _bugM.compose(_bugP.set(x + .06 * Math.sin(ph * .7 + i * 2), y + .09 * Math.sin(ph + i * 1.3), z + .07 * Math.sin(ph * .5 + i)), _bugQ.setFromEuler(_bugE.set(0, .12 * Math.sin(ph * .4 + i), 0)), _bugS.setScalar(.95))));
-    im.instanceMatrix.needsUpdate = true;
-  } };
 }

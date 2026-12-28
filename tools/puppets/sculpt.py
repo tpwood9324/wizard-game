@@ -210,22 +210,6 @@ def make_croc():
             U.append(spike((w * s, -.095, z), ((w + .014) * s, -.095 + .1 * big, z + .006), .02 * (.7 + .3 * big), (.006 * s, 0, 0), sides=6, rings=4))
     return join(H, *T), join(*U)
 
-# ============================================================ THE BIRD: a raven, without its wings and tail, which are jointed in the game
-def raven(P):
-    d = blend(.07, ell(P, (0, -.005, -.02), (.125, .115, .27), 0), cone(P, (0, .01, .12), (0, .055, .3), .1, .078, (1, 1, 1), 0), ell(P, (0, .075, .34), (.074, .072, .092), 0))
-    d = mix(d, cone(P, (0, -.01, -.2), (0, .01, -.42), .085, .03, (.8, 1.3, 1), 0), .06)
-    d = mix(d, cone(P, (.03, .105, .4), (.062, .098, .345), .016, .02), .025)
-    d = cut(d, ell(P, (.066, .083, .375), (.017, .014, .018)), .01)
-    lay = P[..., 2] * 1.0 + np.abs(P[..., 0]) * .35
-    return d + .006 * np.sin(lay * 62) * np.clip((.32 - P[..., 2]) * 5, 0, 1) + .004 * noise(P, (30, 24, 12))
-def make_raven():
-    B = surface(raven, (-.22, -.22, -.55), (.22, .24, .5), .0068, 5200, 0)
-    up = surface(lambda P: np.maximum(cone(P, (0, .072, .4), (0, .05, .6), .034, .008, (1.15, .9, 1), 0), -(P[..., 1] - .058 + (P[..., 2] - .4) * .12)), (-.06, .0, .36), (.06, .13, .64), .005, 420, 1)
-    lo = surface(lambda P: np.maximum(cone(P, (0, .048, .4), (0, .012, .565), .026, .007, (1.15, 1, 1), 0), (P[..., 1] - .045 + (P[..., 2] - .4) * .2)), (-.06, -.04, .36), (.06, .09, .6), .005, 300, 1)
-    E = both(lambda s: eye((.066 * s, .083, .375), (.014, .016, .018), .0095, .2, 500))
-    def h(p, n): x, y, z = p.T; th = np.exp(-(((y - .0) / .05) ** 2 + ((z - .27) / .08) ** 2)); return np.where(z > .36, 0, .5 + 3 * th), .045 + .05 * th + .03 * (z < -.1), np.stack([x * .8, -.5 * th, -1 + 0 * x], 1)
-    return join(B, up, lo, *E, fur(B, 420, h))
-
 def pack(name, S, w):
     v, t = S['v'], np.asarray(S['t']); lo, hi = v.min(0), v.max(0); assert len(v) < 65536, name
     order = np.full(len(v), -1); k = 0
@@ -245,7 +229,6 @@ if __name__ == '__main__':
     out = []
     wh, wj = make_wolf(); pack('wolf', wh, out); pack('wolfjaw', wj, out)
     ch, cj = make_croc(); pack('croc', ch, out); pack('crocjaw', cj, out)
-    pack('raven', make_raven(), out)
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, '../../src/86_zzz_tpuppets_data.js'), 'w') as f:
         f.write("// The Shadowthief's hand puppets: made by tools/puppets/sculpt.py, not by hand. How they are unpacked and drawn is in 86_zzz_tshadows.js\nconst PUPPET_DATA = {\n" + ',\n'.join(out) + '\n};\n')

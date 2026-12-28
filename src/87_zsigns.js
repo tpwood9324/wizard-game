@@ -122,12 +122,12 @@ const GESTURE_FOR = {
   bigdice: 'drop', pickup52: 'spread', roulette: 'turn', cardhouse: 'raise', fold: 'vanish', jackpot: 'pull', royalflush: 'fall',
   greatblade: 'crack', spears: 'raise', paperwall: 'raise', turnflat: 'vanish', rideplane: 'jump', paperdragon: 'call', cranestorm: 'fall',
   flycast: 'pull', sethook: 'pull', crabpot: 'drop', netfence: 'raise', reelin: 'pull', leviathan: 'call', deeplure: 'press',
-  nest: 'press', hive: 'call', swfrenzy: 'burst', herd: 'shape', locusts: 'raise', moths: 'mend', scatter: 'vanish', tradeplaces: 'turn', greatswarm: 'spread',
-  lamplight: 'hold', lend: 'mend', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', goodasnew: 'spread',
+  nest: 'press', hive: 'call', swfrenzy: 'burst', locusts: 'raise', moths: 'mend', scatter: 'vanish', tradeplaces: 'turn', greatswarm: 'spread',
+  lamplight: 'hold', lend: 'mend', moonbeam: 'hold', writtenstars: 'spread', toally: 'pull', dimlights: 'guard', vigil: 'raise', relight: 'call', dropanvil: 'fall', ringanvil: 'crack', forgegate: 'raise', goodasnew: 'spread',
   tangram: 'spread', dominoes: 'call', blockdrop: 'fall', quarterturn: 'turn', jigwall: 'raise', knightmove: 'jump', stepstones: 'press', grandcube: 'fall', labyrinth: 'raise',
-  tremor: 'crack', raisetile: 'raise', stairway: 'raise', battlements: 'raise', slidefloor: 'go', springtile: 'press', fliptile: 'turn', checkerboard: 'spread', capstone: 'fall', mendsquare: 'mend', walkway: 'pull', greatdial: 'circle',
-  longshadow: 'crack', pickpocket: 'pull', shadewolf: 'shape', shadecroc: 'press', standin: 'shape', sink: 'vanish', castoff: 'go', tradeshadows: 'turn', falsedoor: 'raise', mutiny: 'call',
-  lullaby: 'hush', lowsweep: 'spread', heavyhand: 'fall', dreadbite: 'crack', tailspike: 'hold', nightwatch: 'drop', pincer: 'circle', devour: 'guard', tailtoss: 'jump', dreamscape: 'pull'
+  tremor: 'crack', raisetile: 'raise', stairway: 'raise', battlements: 'raise', slidefloor: 'go', fliptile: 'turn', checkerboard: 'spread', capstone: 'fall', mendsquare: 'mend', greatdial: 'circle', kickup: 'raise', checkmate: 'raise',
+  longshadow: 'crack', pickpocket: 'pull', shadewolf: 'shape', shadecroc: 'press', standin: 'shape', sink: 'vanish', castoff: 'go', tradeshadows: 'turn', falsedoor: 'raise', mutiny: 'call', wallbeast: 'shape',
+  lullaby: 'hush', lowsweep: 'spread', heavyhand: 'fall', dreadbite: 'crack', tailspike: 'hold', nightwatch: 'drop', devour: 'guard', baddream: 'guard', tailtoss: 'jump', dreamscape: 'pull'
 };
 const SIGN_GATHER = [
   [['open', [-.5, .2, .8], SKYW, [.04, -.1, 0]], ['fist', UPW, BACK, [-.02, .08, -.04]]],

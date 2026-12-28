@@ -359,10 +359,10 @@ function changeShape(e, bird) {
   sfx('flap', p, 1.2);
 }
 function stepHawk(e, dt) {
-  if (e.school !== 'hunt' && e.school !== 'swarm' && e.school !== 'umbra' && !e.model.hawk) return;
+  if (e.school !== 'hunt' && !e.model.hawk) return;
   if (flying(e) && (carrying(e) || BIRD_ENDS.some(n => has(e, n)))) delete e.st.bird;
   const m = e.model, on = flying(e);
-  if (on && !m.hawk) { m.hawk = e.school === 'swarm' ? makeFlock() : e.school === 'umbra' ? inkBird() : makeHawk(false); m.hawk.ph = 0; m.hawk.root.position.y = .82; m.hawk.root.scale.setScalar(1.15); m.hawk.root.visible = false; m.root.add(m.hawk.root); }
+  if (on && !m.hawk) { m.hawk = makeHawk(false); m.hawk.ph = 0; m.hawk.root.position.y = .82; m.hawk.root.scale.setScalar(1.15); m.hawk.root.visible = false; m.root.add(m.hawk.root); }
   if (!m.hawk) return;
   if (on !== m.hawk.root.visible) changeShape(e, on);
   if (!on) return;

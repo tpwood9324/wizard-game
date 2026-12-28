@@ -181,11 +181,13 @@ function buildScape() {
   // the paintings share one picture, side by side
   const sheet = cvTex(1792, 336, c => { for (let k = 0; k < 7; k++) c.drawImage(scapeArt(k), k * 256, 0); }), art = [];
   SC_FRAMES.forEach(([a, w, h], k) => { const q = new THREE.PlaneGeometry(w, h), u = q.attributes.uv; for (let i = 0; i < 4; i++) u.setX(i, (k + u.getX(i)) / 7); art.push(q.rotateY(a + Math.PI).translate(Math.sin(a) * (SCAPE_R - .13), SC_FRAME_Y, Math.cos(a) * (SCAPE_R - .13))); });
-  g.add(new THREE.Mesh(mergeGeometries(art), new THREE.MeshStandardMaterial({ map: sheet, roughness: .3, emissiveMap: sheet, emissive: '#ffffff', emissiveIntensity: .16 })));
+  SCAPE.art = new THREE.MeshStandardMaterial({ map: sheet, roughness: .3, emissiveMap: sheet, emissive: '#ffffff', emissiveIntensity: .16 });
+  g.add(new THREE.Mesh(mergeGeometries(art), SCAPE.art));
   const white = [];
   SCAPE.eyes = [];
   SC_FRAMES.forEach(([a, w, h]) => { for (const s of [-1, 1]) { const x = s * 21 / 256 * w, y = SC_FRAME_Y + (168 - 134) / 336 * h, r = SCAPE_R - .12, n0 = v3(-Math.sin(a), 0, -Math.cos(a)), tx = v3(n0.z, 0, -n0.x), p = v3(Math.sin(a) * r, y, Math.cos(a) * r).addScaledVector(tx, x); white.push(new THREE.SphereGeometry(.066 * w / 1.5, 12, 10).scale(1, .72, .3).rotateY(a + Math.PI).translate(p.x, p.y, p.z)); SCAPE.eyes.push({ p, n: n0, tx, s: w / 1.5 }); } });
-  g.add(new THREE.Mesh(mergeGeometries(white), new THREE.MeshStandardMaterial({ color: '#efe6da', roughness: .2, emissive: '#6a5a50', emissiveIntensity: .5 })));
+  SCAPE.whites = new THREE.MeshStandardMaterial({ color: '#efe6da', roughness: .2, emissive: '#6a5a50', emissiveIntensity: .5 });
+  g.add(new THREE.Mesh(mergeGeometries(white), SCAPE.whites));
   SCAPE.pupils = new THREE.InstancedMesh(new THREE.SphereGeometry(.031, 10, 8), new THREE.MeshBasicMaterial({ color: '#0a0206' }), SCAPE.eyes.length);
   SCAPE.pupils.frustumCulled = false;
   g.add(SCAPE.pupils);
@@ -197,6 +199,8 @@ function buildScape() {
   pane.position.copy(wp); pane.lookAt(0, 4.05, 0); g.add(pane);
   SCAPE.pane = pane;
   { const fr = [], add = (x, y, w, h) => fr.push(new RoundedBoxGeometry(w, h, .2, 1, .04).translate(x, y, .05)); add(-1.33, 0, .2, 3.7); add(1.33, 0, .2, 3.7); add(0, 1.75, 2.9, .22); add(0, -1.75, 3.1, .26); const o = new THREE.Mesh(mergeGeometries(fr), M.wood); o.position.copy(pane.position); o.quaternion.copy(pane.quaternion); g.add(o); }
+  SCAPE.flame = M.flame;
+  sleepersIn(g);
   g.visible = false;
   g.traverse(o => { if (o.geometry) o.geometry.keep = true; });
   scene.add(g);
@@ -205,6 +209,7 @@ function buildScape() {
 // put up or taken away by stepRoom, together with the arena: see 94_room.js
 function showScape(slot) {
   SCAPE.slot = slot;
+  calmScape();
   if (slot < 0) { if (SCAPE.g) SCAPE.g.visible = false; return; }
   if (!SCAPE.g) buildScape();
   SCAPE.g.position.copy(scapeAt(slot));
@@ -226,8 +231,9 @@ function stepScapeLook(dt) {
   const l = SCAPE.pane.material.uniforms.look.value, to = SCAPE.pane.worldToLocal(_b.copy(camera.position));
   l.x = damp(l.x, clamp(to.x / 9, -1, 1), 3, dt); l.y = damp(l.y, clamp(to.y / 9, -1, 1), 3, dt);
   const fl = 1 + .08 * Math.sin(T * 13) + .06 * Math.sin(T * 29);
-  holdLight(SCAPE, v3(c.x + SC_TABLE.x, 2.6, c.z + SC_TABLE.z), '#ffa85a', 60 * fl, 15);
-  holdLight(SCAPE.sky, v3(c.x - 3.2, 5.2, c.z - 1), '#b07aff', 60, 17);
+  // both go red as it gets worse: see stepDread
+  holdLight(SCAPE, v3(c.x + SC_TABLE.x, 2.6, c.z + SC_TABLE.z), DREAD.candle, 60 * fl * DREAD.lit * (1 - .55 * DREAD.k), 15);
+  holdLight(SCAPE.sky, v3(c.x - 3.2, 5.2, c.z - 1), DREAD.lamp, 60 * DREAD.lit * (1 + 1.1 * DREAD.beat * DREAD.k), 17);
   if (Math.random() < dt * 9) P(c.x + rnd(-9, 9), rnd(.3, 5), c.z + rnd(-9, 9), rnd(-.1, .1), rnd(-.05, .1), rnd(-.1, .1), 5, .025, .025, 14, [.8, .7, 1], .6, { hdr: 1.5, fin: .3 });
 }
 
@@ -282,7 +288,7 @@ EV.dreamin = d => {
   const from = e.pos.clone(), p = v3(d[5], d[6], d[7]), c = scapeAt(slot), D = clamp(d[4], .1, 12), him = e === by;
   dreamPop(v3(from.x, from.y + 1, from.z));
   if (him) sfx('dreamfall', from, 1.4);
-  e.dream = { by: d[1], slot, u: T + D, back: from, yaw: e.yaw };
+  e.dream = { by: d[1], slot, u: T + D, t0: T, back: from, yaw: e.yaw };
   e.st.dream = { u: T + D, v: 1, by: d[1], si: SPELLS.dreamscape.i };
   moveTo(e, p, Math.atan2(c.x - p.x, c.z - p.z));
   if (him && !REPLAY.on) {   // what is left behind: a tear that stands there until they wake
@@ -293,7 +299,7 @@ EV.dreamin = d => {
     FX.darkU = 0; FX.dark = 0;
     FX.flashA = .5; FX.flashC.set('#d9b8ff'); FX.chroma = 1;
     sfx('dreamfall', null, 1.1);
-    ui.banner(him ? 'Your nightmare' : 'The Dreamscape', him ? 'The twins can reach out of every painting' : 'Beat ' + (by ? by.name : 'him') + ' to wake early', 2.6);
+    ui.banner(him ? 'Your nightmare' : 'The Dreamscape', him ? 'The twins are hunting. Keep them in here' : 'They are in the walls. Keep moving, or beat ' + (by ? by.name : 'him') + ' to wake', 2.6);
   }
   dreamPop(v3(p.x, p.y + 1, p.z), 26);
 };
